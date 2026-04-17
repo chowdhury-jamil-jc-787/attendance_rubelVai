@@ -45,6 +45,8 @@ jobs:
             pip install --upgrade pip
             pip install -r requirements.txt
 
+            python manage.py collectstatic --noinput
+
             cat > /etc/systemd/system/gunicorn.service <<'EOF'
             [Unit]
             Description=Gunicorn for Django project
@@ -65,4 +67,5 @@ jobs:
             systemctl daemon-reload
             systemctl enable gunicorn
             systemctl restart gunicorn
+            systemctl restart apache2
             systemctl status gunicorn --no-pager
