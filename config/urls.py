@@ -19,11 +19,12 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
 
 
 @login_required
 def dashboard(request):
-    return HttpResponse("<h2>Welcome to Dashboard</h2><p>You are logged in successfully.</p>")
+    return render(request, 'backend/dashboard.html')
 
 
 urlpatterns = [
