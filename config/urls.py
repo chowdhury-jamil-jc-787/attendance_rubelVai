@@ -29,7 +29,7 @@ def dashboard(request):
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    path('', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
+    path('', auth_views.LoginView.as_view(template_name='authentication/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('dashboard/', dashboard, name='dashboard'),
 ]
