@@ -3,22 +3,59 @@
 {% block title %}Employee Attendance Detail{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
+<style>
+  .page-hero{animation:fadeInUp .6s ease}
+  .stats-card,.main-card{border:0;border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.08)}
+  .stats-card{transition:.25s ease}
+  .stats-card:hover{transform:translateY(-4px)}
+  .main-card{overflow:hidden}
+  .main-card .card-body{padding:1.5rem}
+  .toolbar-btn{border-radius:10px;font-weight:600}
+  .table thead th{background:#eef2f9;border:0;font-weight:700;color:#4f5d73;white-space:nowrap}
+  .table tbody tr{transition:.2s ease}
+  .table tbody tr:hover{background:#f9fbff}
+  .pill{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:600;font-size:12px}
+  .pill-blue{background:#eef4ff;color:#4e67d1}
+  .pill-green{background:#dff7e8;color:#1f9254}
+  .pill-yellow{background:#fff3d8;color:#af7d00}
+  .pill-red{background:#ffe3e3;color:#d63333}
+  .pill-gray{background:#f1f3f7;color:#667085}
+  .page-link{border:0!important;margin:0 3px;border-radius:8px!important;min-width:40px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+  .page-item.active .page-link{background:#6675ef}
+  .summary-box{background:#f8faff;border:1px solid #eef2fb;border-radius:16px;padding:1rem}
+  .shift-window-text{font-size:12px;line-height:1.35;color:#667085;display:block;min-width:180px}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<div class="container-fluid page-hero">
   <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <div>
       <h1 class="h3 mb-1 text-gray-800">{{ employee_name }}</h1>
       <p class="mb-0 text-muted">Enroll ID: {{ enrollid }}</p>
     </div>
-    <a href="{% url 'attendance_list' %}" class="btn btn-primary">Back</a>
+    <a href="{% url 'attendance_list' %}" class="btn btn-primary toolbar-btn">
+      <i class="fas fa-arrow-left mr-1"></i> Back
+    </a>
   </div>
 
-  <div class="card mb-4 shadow">
+  <div class="summary-box mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+      <div>
+        <strong>{{ page_obj.paginator.count }}</strong> record{{ page_obj.paginator.count|pluralize }}
+      </div>
+      <div class="text-muted small">
+        Late and early-out are calculated based on assigned shift rules
+      </div>
+    </div>
+  </div>
+
+  <div class="card main-card mb-4 shadow">
     <div class="card-header py-3">
       <h6 class="m-0 font-weight-bold text-primary">Monthly Summary</h6>
     </div>
     <div class="card-body">
       <div class="table-responsive">
-        <table class="table table-bordered">
+        <table class="table table-bordered mb-0">
           <thead>
             <tr>
               <th>Year</th>
@@ -48,42 +85,96 @@
     </div>
   </div>
 
-  <div class="card shadow">
+  <div class="card main-card shadow">
     <div class="card-header py-3">
       <h6 class="m-0 font-weight-bold text-primary">Daily Attendance Detail</h6>
     </div>
     <div class="card-body">
       <div class="table-responsive">
-        <table class="table table-bordered">
+        <table class="table table-bordered mb-0">
           <thead>
             <tr>
               <th>Date</th>
+              <th>Shift</th>
+              <th>Shift Window</th>
               <th>Login</th>
               <th>Logout</th>
               <th>Duration</th>
               <th>Punches</th>
+              <th>Late</th>
+              <th>Early Out</th>
               <th>Status</th>
             </tr>
           </thead>
           <tbody>
             {% for item in page_obj %}
             <tr>
-              <td>{{ item.date }}</td>
-              <td>{{ item.login_time|time:"h:i A" }}</td>
+              <td>{{ item.date|date:"M d, Y" }}</td>
+
               <td>
-                {% if item.status == "Complete" %}
-                  {{ item.logout_time|time:"h:i A" }}
+                {% if item.shift_name == "Not Assigned" %}
+                  <span class="pill pill-gray">No Shift</span>
                 {% else %}
-                  -
+                  <span class="pill pill-blue">{{ item.shift_name }}</span>
                 {% endif %}
               </td>
-              <td>{{ item.duration }}</td>
+
+              <td>
+                <span class="shift-window-text" title="{{ item.shift_window }}">
+                  {{ item.shift_window }}
+                </span>
+              </td>
+
+              <td>
+                <span class="pill pill-blue">{{ item.login_time|time:"h:i A" }}</span>
+              </td>
+
+              <td>
+                {% if item.logout_time %}
+                  <span class="pill pill-gray">{{ item.logout_time|time:"h:i A" }}</span>
+                  {% if item.logout_date and item.logout_date != item.date %}
+                    <div class="small text-muted mt-1">{{ item.logout_date|date:"M d, Y" }}</div>
+                  {% endif %}
+                {% else %}
+                  <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+
+              <td>
+                <span class="pill pill-green">{{ item.duration }}</span>
+              </td>
+
               <td>{{ item.total_punches }}</td>
-              <td>{{ item.status }}</td>
+
+              <td>
+                {% if item.is_late %}
+                  <span class="pill pill-red">Late</span>
+                {% else %}
+                  <span class="pill pill-green">On Time</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if item.is_early %}
+                  <span class="pill pill-yellow">Early</span>
+                {% else %}
+                  <span class="pill pill-green">OK</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if item.status == "Complete" %}
+                  <span class="pill pill-green">{{ item.status }}</span>
+                {% elif item.status == "Missing Logout" or item.status == "Missing / Wrong Logout" %}
+                  <span class="pill pill-red">{{ item.status }}</span>
+                {% else %}
+                  <span class="pill pill-yellow">{{ item.status }}</span>
+                {% endif %}
+              </td>
             </tr>
             {% empty %}
             <tr>
-              <td colspan="6" class="text-center">No detail found.</td>
+              <td colspan="10" class="text-center">No detail found.</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -91,10 +182,12 @@
       </div>
 
       {% if page_obj.has_other_pages %}
-      <nav class="mt-3">
-        <ul class="pagination justify-content-center">
+      <nav class="mt-4">
+        <ul class="pagination justify-content-center flex-wrap">
           {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a></li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a>
+            </li>
           {% endif %}
 
           {% for num in page_obj.paginator.page_range %}
@@ -106,7 +199,9 @@
           {% endfor %}
 
           {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
           {% endif %}
         </ul>
       </nav>

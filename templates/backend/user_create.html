@@ -1,0 +1,483 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .page-enter {
+    animation: pageFade .45s ease;
+  }
+
+  .user-create-card {
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.08);
+    animation: cardRise .5s ease;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+
+  .user-create-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.10);
+  }
+
+  .user-create-card .card-header {
+    background: #fff;
+    border-bottom: 1px solid #eef2f7;
+  }
+
+  .form-group label {
+    font-weight: 600;
+    color: #50607a;
+    margin-bottom: 8px;
+  }
+
+  .form-control {
+    border-radius: 12px;
+    min-height: 48px;
+    border: 1px solid #dbe2ef;
+    box-shadow: none !important;
+    transition: all .2s ease;
+  }
+
+  .form-control:focus {
+    border-color: #6675ef;
+    transform: translateY(-1px);
+  }
+
+  .section-box {
+    border: 1px solid #e9edf5;
+    border-radius: 16px;
+    background: #fff;
+    padding: 18px;
+    height: 100%;
+    transition: all .25s ease;
+    animation: fadeUp .5s ease;
+  }
+
+  .section-box:hover {
+    border-color: #dce4f7;
+    box-shadow: 0 8px 24px rgba(0,0,0,.04);
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #4b5675;
+    margin-bottom: 14px;
+  }
+
+  .switch-box {
+    border: 1px solid #e9edf5;
+    border-radius: 14px;
+    padding: 16px 18px;
+    background: #fff;
+    transition: all .25s ease;
+    animation: fadeUp .55s ease;
+  }
+
+  .switch-box:hover {
+    border-color: #dce4f7;
+    box-shadow: 0 8px 24px rgba(0,0,0,.04);
+  }
+
+  .custom-switch {
+    padding-left: 3.2rem;
+    min-height: 1.8rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .custom-switch .custom-control-label {
+    cursor: pointer;
+    font-weight: 600;
+    color: #4f5d73;
+    line-height: 1.4;
+  }
+
+  .custom-switch .custom-control-label::before {
+    left: -3.2rem;
+    top: 0.1rem;
+    width: 2.55rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    background-color: #d8dfeb;
+    border: none;
+    box-shadow: none;
+    transition: all .2s ease;
+  }
+
+  .custom-switch .custom-control-label::after {
+    top: calc(0.1rem + 2px);
+    left: calc(-3.2rem + 2px);
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background-color: #fff;
+    transition: transform .2s ease;
+  }
+
+  .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #6675ef;
+  }
+
+  .custom-switch .custom-control-input:checked ~ .custom-control-label::after {
+    transform: translateX(1.2rem);
+  }
+
+  .custom-control-input:focus ~ .custom-control-label::before {
+    box-shadow: none;
+  }
+
+  .check-scroll {
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .check-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .check-scroll::-webkit-scrollbar-track {
+    background: #f1f4f9;
+    border-radius: 20px;
+  }
+
+  .check-scroll::-webkit-scrollbar-thumb {
+    background: #c9d4e6;
+    border-radius: 20px;
+  }
+
+  .check-item {
+    border: 1px solid #edf1f7;
+    border-radius: 12px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+    background: #fafcff;
+    transition: all .2s ease;
+    animation: fadeUp .35s ease;
+  }
+
+  .check-item:hover {
+    background: #f3f7ff;
+    border-color: #d7e3ff;
+    transform: translateX(2px);
+  }
+
+  .check-item .custom-control {
+    min-height: 1.4rem;
+  }
+
+  .check-item .custom-control-label {
+    cursor: pointer;
+    color: #49566f;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .check-item .custom-control-label::before {
+    top: 0.15rem;
+    border-radius: 4px;
+    border: 1px solid #cfd8e6;
+    box-shadow: none;
+  }
+
+  .check-item .custom-control-label::after {
+    top: 0.15rem;
+  }
+
+  .custom-checkbox .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #6675ef;
+    border-color: #6675ef;
+  }
+
+  .pw-rules {
+    border: 1px solid #edf1f7;
+    background: #fafcff;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 13px;
+    color: #67748a;
+    animation: fadeUp .65s ease;
+  }
+
+  .btn {
+    border-radius: 12px;
+    transition: all .2s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-theme {
+    background: #6675ef;
+    border-color: #6675ef;
+    color: #fff;
+  }
+
+  .btn-theme:hover {
+    background: #5567e8;
+    border-color: #5567e8;
+    color: #fff;
+  }
+
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .error-text {
+    display: block;
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 6px;
+  }
+
+  @keyframes pageFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes cardRise {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(.99);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .action-bar .btn {
+      width: 100%;
+    }
+
+    .check-scroll {
+      max-height: 260px;
+    }
+  }
+</style>
+
+<div class="container-fluid page-enter">
+
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h3 mb-1 text-gray-800">Create User</h1>
+      <p class="mb-0 text-muted">Create a new account and assign role and permissions.</p>
+    </div>
+    <a href="{% url 'user_list' %}" class="btn btn-theme">
+      <i class="fas fa-arrow-left mr-1"></i> Back
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card user-create-card mb-4">
+    <div class="card-header py-3">
+      <h6 class="m-0 font-weight-bold text-primary">New User Form</h6>
+    </div>
+
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <div class="form-group">
+              <label for="{{ form.username.id_for_label }}">Username <span class="text-danger">*</span></label>
+              {{ form.username }}
+              {% if form.username.errors %}
+                <small class="error-text">{{ form.username.errors.0 }}</small>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="form-group">
+              <label for="{{ form.email.id_for_label }}">Email</label>
+              {{ form.email }}
+              {% if form.email.errors %}
+                <small class="error-text">{{ form.email.errors.0 }}</small>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="form-group">
+              <label for="{{ form.first_name.id_for_label }}">First Name</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}
+                <small class="error-text">{{ form.first_name.errors.0 }}</small>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="form-group">
+              <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}
+                <small class="error-text">{{ form.last_name.errors.0 }}</small>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="form-group">
+              <label for="{{ form.password.id_for_label }}">Password <span class="text-danger">*</span></label>
+              {{ form.password }}
+              {% if form.password.errors %}
+                {% for err in form.password.errors %}
+                  <small class="error-text">{{ err }}</small>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="form-group">
+              <label for="{{ form.confirm_password.id_for_label }}">Confirm Password <span class="text-danger">*</span></label>
+              {{ form.confirm_password }}
+              {% if form.confirm_password.errors %}
+                {% for err in form.confirm_password.errors %}
+                  <small class="error-text">{{ err }}</small>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-12 mb-4">
+            <div class="pw-rules">
+              <strong>Password rules:</strong>
+              <ul class="mb-0 pl-3 mt-2">
+                <li>Must not be too similar to user information</li>
+                <li>Must contain at least 8 characters</li>
+                <li>Cannot be a common password</li>
+                <li>Cannot be fully numeric</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-12 mb-4">
+            <div class="switch-box">
+              <div class="custom-control custom-switch">
+                {{ form.is_active }}
+                <label class="custom-control-label" for="{{ form.is_active.id_for_label }}">
+                  Active User
+                </label>
+              </div>
+              {% if form.is_active.errors %}
+                <small class="error-text">{{ form.is_active.errors.0 }}</small>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-4">
+            <div class="section-box">
+              <div class="section-title">Roles</div>
+              <div class="check-scroll">
+                {% for checkbox in form.groups %}
+                  <div class="check-item">
+                    <div class="custom-control custom-checkbox">
+                      <input
+                        type="checkbox"
+                        name="{{ checkbox.data.name }}"
+                        value="{{ checkbox.data.value }}"
+                        id="{{ checkbox.id_for_label }}"
+                        class="custom-control-input"
+                        {% if checkbox.data.selected %}checked{% endif %}
+                      >
+                      <label class="custom-control-label" for="{{ checkbox.id_for_label }}">
+                        {{ checkbox.choice_label }}
+                      </label>
+                    </div>
+                  </div>
+                {% empty %}
+                  <p class="text-muted mb-0">No roles available.</p>
+                {% endfor %}
+              </div>
+              {% if form.groups.errors %}
+                <small class="error-text">{{ form.groups.errors.0 }}</small>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-4">
+            <div class="section-box">
+              <div class="section-title">Extra Permissions</div>
+              <div class="check-scroll">
+                {% for checkbox in form.user_permissions %}
+                  <div class="check-item">
+                    <div class="custom-control custom-checkbox">
+                      <input
+                        type="checkbox"
+                        name="{{ checkbox.data.name }}"
+                        value="{{ checkbox.data.value }}"
+                        id="{{ checkbox.id_for_label }}"
+                        class="custom-control-input"
+                        {% if checkbox.data.selected %}checked{% endif %}
+                      >
+                      <label class="custom-control-label" for="{{ checkbox.id_for_label }}">
+                        {{ checkbox.choice_label }}
+                      </label>
+                    </div>
+                  </div>
+                {% empty %}
+                  <p class="text-muted mb-0">No permissions available.</p>
+                {% endfor %}
+              </div>
+              {% if form.user_permissions.errors %}
+                <small class="error-text">{{ form.user_permissions.errors.0 }}</small>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="submit" class="btn btn-theme">
+            <i class="fas fa-save mr-1"></i> Create User
+          </button>
+          <a href="{% url 'user_list' %}" class="btn btn-outline-secondary">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

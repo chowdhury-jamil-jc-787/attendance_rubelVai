@@ -1,0 +1,164 @@
+<div class="mb-3 d-flex justify-content-between align-items-center flex-wrap">
+  <div>
+    <strong>{{ page_obj.paginator.count }}</strong> suggestion{{ page_obj.paginator.count|pluralize }} found
+  </div>
+  <div class="text-muted small">
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover table-bordered mb-0">
+    <thead class="thead-light">
+      <tr>
+        <th>#</th>
+        <th>Employee</th>
+        <th>Enroll ID</th>
+        <th>Shift</th>
+        <th>Shift Date</th>
+        <th>First Punch</th>
+        <th>Last Punch</th>
+        <th>Confidence</th>
+        <th>Status</th>
+        <th>Risk</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in page_obj %}
+      <tr class="table-row-animate {% if item.has_conflict %}table-warning{% endif %}">
+        <td>{{ forloop.counter }}</td>
+        <td>{{ item.employee.machine_name|default:item.employee.user.username }}</td>
+        <td>{{ item.employee.enrollid }}</td>
+        <td>{{ item.shift.name }}</td>
+        <td>{{ item.shift_date }}</td>
+        <td>{{ item.first_punch_date }} {{ item.first_punch_time }}</td>
+        <td>{{ item.last_punch_date|default:"-" }} {{ item.last_punch_time|default:"-" }}</td>
+
+        <td>
+          {% if item.confidence == 'high' %}
+            <span class="confidence-pill confidence-high">High</span>
+          {% elif item.confidence == 'medium' %}
+            <span class="confidence-pill confidence-medium">Medium</span>
+          {% else %}
+            <span class="confidence-pill confidence-low">Low</span>
+          {% endif %}
+        </td>
+
+        <td>
+          {% if item.status == 'pending' %}
+            <span class="status-pill status-pending">Pending</span>
+          {% elif item.status == 'approved' %}
+            <span class="status-pill status-approved">Approved</span>
+          {% else %}
+            <span class="status-pill status-rejected">Rejected</span>
+          {% endif %}
+        </td>
+
+        <td>
+          {% if item.has_conflict %}
+            <span class="status-pill status-rejected" title="{{ item.conflict_reason|default:'Conflict detected' }}">
+              Conflict
+            </span>
+            {% if item.conflict_reason %}
+              <div class="small text-danger mt-1">{{ item.conflict_reason }}</div>
+            {% endif %}
+          {% else %}
+            <span class="status-pill status-approved">Clean</span>
+          {% endif %}
+        </td>
+
+        <td>
+          <div class="action-stack">
+            <a href="{% url 'shift_suggestion_update' item.id %}"
+               class="btn btn-info btn-sm action-btn"
+               title="Edit">
+              <i class="fas fa-pen"></i>
+            </a>
+
+            {% if item.status == 'pending' %}
+              <button
+                type="button"
+                class="btn btn-success btn-sm action-btn approve-suggestion-btn"
+                data-toggle="modal"
+                data-target="#approveSuggestionModal"
+                data-suggestion-id="{{ item.id }}"
+                data-employee-name="{{ item.employee.machine_name|default:item.employee.user.username }}"
+                data-shift-name="{{ item.shift.name }}"
+                data-shift-date="{{ item.shift_date }}"
+                title="Approve"
+              >
+                <i class="fas fa-check"></i>
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-warning btn-sm action-btn reject-suggestion-btn"
+                data-toggle="modal"
+                data-target="#rejectSuggestionModal"
+                data-suggestion-id="{{ item.id }}"
+                data-employee-name="{{ item.employee.machine_name|default:item.employee.user.username }}"
+                data-shift-name="{{ item.shift.name }}"
+                data-shift-date="{{ item.shift_date }}"
+                title="Reject"
+              >
+                <i class="fas fa-times text-white"></i>
+              </button>
+            {% endif %}
+
+            <button
+              type="button"
+              class="btn btn-danger btn-sm action-btn delete-suggestion-btn"
+              data-toggle="modal"
+              data-target="#deleteSuggestionModal"
+              data-suggestion-id="{{ item.id }}"
+              data-employee-name="{{ item.employee.machine_name|default:item.employee.user.username }}"
+              data-shift-name="{{ item.shift.name }}"
+              data-shift-date="{{ item.shift_date }}"
+              title="Delete"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="11" class="text-center text-muted">No suggestions found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center flex-wrap">
+    {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link ajax-page-link" href="#" data-page="1">First</a>
+      </li>
+      <li class="page-item">
+        <a class="page-link ajax-page-link" href="#" data-page="{{ page_obj.previous_page_number }}">Prev</a>
+      </li>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+          <a class="page-link ajax-page-link" href="#" data-page="{{ num }}">{{ num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link ajax-page-link" href="#" data-page="{{ page_obj.next_page_number }}">Next</a>
+      </li>
+      <li class="page-item">
+        <a class="page-link ajax-page-link" href="#" data-page="{{ page_obj.paginator.num_pages }}">Last</a>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}

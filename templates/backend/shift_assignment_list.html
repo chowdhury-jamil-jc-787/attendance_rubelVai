@@ -1,0 +1,599 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Shift Assignments{% endblock %}
+
+{% block content %}
+<style>
+  html { scroll-behavior: smooth; }
+
+  .page-enter { animation: fadeUp .5s ease; }
+
+  .hero-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .main-card {
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.08);
+    animation: fadeUp .7s ease;
+  }
+
+  .search-area {
+    width: 100%;
+    max-width: 430px;
+    position: relative;
+  }
+
+  .search-toolbar {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    gap: 0;
+  }
+
+  .search-input-wrap {
+    position: relative;
+    flex: 1;
+  }
+
+  .search-toolbar .form-control {
+    height: 46px;
+    border-radius: 10px 0 0 10px;
+    width: 100%;
+    border-right: 0;
+  }
+
+  .search-toolbar .btn-search {
+    height: 46px;
+    border-radius: 0;
+    min-width: 58px;
+  }
+
+  .search-toolbar .btn-reset {
+    height: 46px;
+    border-radius: 0 10px 10px 0;
+    margin-left: 0 !important;
+  }
+
+  .search-suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e5eaf3;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.10);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 999;
+    display: none;
+    animation: fadeDropdown .2s ease;
+  }
+
+  .search-suggestion-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background .18s ease;
+  }
+
+  .search-suggestion-item:hover {
+    background: #f5f8ff;
+  }
+
+  .table thead th {
+    background: #eef2f8;
+    border: 0;
+    color: #4f5d73;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .table tbody tr { transition: all .2s ease; }
+  .table tbody tr:hover { background: #f9fbff; }
+  .table-row-animate { animation: fadeRow .25s ease; }
+
+  .status-pill {
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .status-active {
+    background: #dff7e8;
+    color: #1f9254;
+  }
+
+  .status-inactive {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .action-stack {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s ease;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-2px) scale(1.05);
+  }
+
+  .delete-assignment-info {
+    border: 1px solid #eef2f7;
+    background: #fafcff;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .pagination .page-link {
+    border: 0 !important;
+    margin: 0 3px;
+    border-radius: 8px !important;
+    min-width: 40px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,.06);
+    color: #5b6de8;
+  }
+
+  .pagination .page-item.active .page-link {
+    background: #6675ef;
+    color: #fff;
+  }
+
+  .modal-content {
+    border-radius: 18px;
+    border: 0;
+    box-shadow: 0 20px 50px rgba(0,0,0,.18);
+    animation: popIn .25s ease;
+  }
+
+  .modal-header, .modal-footer { border: 0; }
+
+  .sync-progress-wrap {
+    width: 100%;
+    background: #edf2ff;
+    border-radius: 999px;
+    overflow: hidden;
+    height: 14px;
+    margin-top: 16px;
+  }
+
+  .sync-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #6675ef, #49c5ff);
+    border-radius: 999px;
+    transition: width .35s ease;
+  }
+
+  .sync-status-text {
+    font-size: 14px;
+    color: #667085;
+    margin-top: 14px;
+  }
+
+  .sync-success-box {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #e9f8ee;
+    color: #1f9254;
+    font-weight: 600;
+    animation: fadeUp .25s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeRow {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes fadeDropdown {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 991px) {
+    .search-area {
+      max-width: 100%;
+      width: 100%;
+      margin-top: 10px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero-actions { width: 100%; }
+    .hero-actions a,
+    .hero-actions button { width: 100%; }
+
+    .search-toolbar {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-toolbar .form-control,
+    .search-toolbar .btn-search,
+    .search-toolbar .btn-reset {
+      width: 100%;
+      border-radius: 10px !important;
+      border-right: 1px solid #ced4da;
+    }
+
+    .table-responsive {
+      border-radius: 12px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+</style>
+
+<div class="container-fluid page-enter">
+
+  <div class="hero-wrap mb-4">
+    <div>
+      <h1 class="h3 mb-1 text-gray-800">Shift Assignments</h1>
+      <p class="mb-0 text-muted">Assign employees to shifts by date.</p>
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="btn btn-outline-primary" id="syncSuggestionBtn">
+        <i class="fas fa-sync-alt mr-1"></i> Sync Suggestions
+      </button>
+
+      <a href="{% url 'shift_suggestion_list' %}" class="btn btn-outline-success">
+        <i class="fas fa-lightbulb mr-1"></i> View Suggestions
+      </a>
+
+      <a href="{% url 'shift_assignment_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus mr-1"></i> Create Assignment
+      </a>
+    </div>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card main-card mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap">
+      <h6 class="m-0 font-weight-bold text-primary">All Assignments</h6>
+
+      <div class="search-area mt-2 mt-md-0">
+        <form id="assignmentSearchForm">
+          <div class="search-toolbar">
+            <div class="search-input-wrap">
+              <input
+                type="text"
+                class="form-control"
+                name="search"
+                id="assignmentSearchInput"
+                value="{{ search }}"
+                placeholder="Search employee / enrollid / shift"
+                autocomplete="off"
+              >
+              <div class="search-suggestions" id="assignmentSuggestions">
+                {% for name in employee_names %}
+                  <div class="search-suggestion-item" data-value="{{ name }}">{{ name }}</div>
+                {% endfor %}
+                {% for shift_name in shift_names %}
+                  <div class="search-suggestion-item" data-value="{{ shift_name }}">{{ shift_name }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-search" type="submit">
+              <i class="fas fa-search"></i>
+            </button>
+
+            <button type="button" class="btn btn-secondary btn-reset" id="resetAssignmentSearchBtn">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card-body" id="assignmentTableContainer">
+      {% include 'backend/shift_assignment_table_partial.html' %}
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="syncSuggestionModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-primary">Sync Shift Suggestions</h5>
+        <button type="button" class="close sync-close-btn" data-dismiss="modal" aria-label="Close" style="display:none;">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">Detecting likely shift suggestions from attendance punches...</p>
+
+        <div class="sync-progress-wrap">
+          <div class="sync-progress-bar" id="syncProgressBar"></div>
+        </div>
+
+        <div class="sync-status-text" id="syncStatusText">Preparing suggestion sync...</div>
+
+        <div class="sync-success-box" id="syncSuccessBox"></div>
+      </div>
+
+      <div class="modal-footer" id="syncModalFooter" style="display:none;">
+        <button type="button" class="btn btn-primary" data-dismiss="modal">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteAssignmentModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">Delete Shift Assignment</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">Are you sure you want to delete this assignment?</p>
+        <div class="delete-assignment-info">
+          <strong>Employee:</strong> <span id="deleteEmployeeName"></span><br>
+          <strong>Shift:</strong> <span id="deleteShiftName"></span><br>
+          <strong>Date:</strong> <span id="deleteShiftDate"></span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+
+        <form method="post" id="deleteAssignmentForm">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('assignmentSearchInput');
+    const form = document.getElementById('assignmentSearchForm');
+    const resetBtn = document.getElementById('resetAssignmentSearchBtn');
+    const suggestions = document.getElementById('assignmentSuggestions');
+    const suggestionItems = document.querySelectorAll('.search-suggestion-item');
+    const tableContainer = document.getElementById('assignmentTableContainer');
+
+    const syncBtn = document.getElementById('syncSuggestionBtn');
+    const syncProgressBar = document.getElementById('syncProgressBar');
+    const syncStatusText = document.getElementById('syncStatusText');
+    const syncSuccessBox = document.getElementById('syncSuccessBox');
+    const syncModalFooter = document.getElementById('syncModalFooter');
+    const syncCloseBtn = document.querySelector('.sync-close-btn');
+
+    let debounceTimer;
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    function loadAssignments(page = 1, search = '') {
+      const url = `{% url 'shift_assignment_list' %}?page=${page}&search=${encodeURIComponent(search)}`;
+
+      fetch(url, {
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        tableContainer.style.opacity = '0.35';
+
+        setTimeout(() => {
+          tableContainer.innerHTML = data.table_html;
+          tableContainer.style.opacity = '1';
+          bindPagination();
+          bindDeleteButtons();
+        }, 120);
+      });
+    }
+
+    function bindPagination() {
+      document.querySelectorAll('.ajax-page-link').forEach(link => {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          loadAssignments(this.dataset.page, input.value.trim());
+        });
+      });
+    }
+
+    function bindDeleteButtons() {
+      const deleteButtons = document.querySelectorAll('.delete-assignment-btn');
+      const deleteForm = document.getElementById('deleteAssignmentForm');
+      const deleteEmployeeName = document.getElementById('deleteEmployeeName');
+      const deleteShiftName = document.getElementById('deleteShiftName');
+      const deleteShiftDate = document.getElementById('deleteShiftDate');
+
+      deleteButtons.forEach(button => {
+        button.addEventListener('click', function () {
+          deleteEmployeeName.textContent = this.getAttribute('data-employee-name');
+          deleteShiftName.textContent = this.getAttribute('data-shift-name');
+          deleteShiftDate.textContent = this.getAttribute('data-shift-date');
+          deleteForm.action = `/shift-assignments/${this.getAttribute('data-assignment-id')}/delete/`;
+        });
+      });
+    }
+
+    input.addEventListener('focus', function () {
+      if (suggestionItems.length > 0) {
+        suggestions.style.display = 'block';
+      }
+    });
+
+    input.addEventListener('input', function () {
+      const value = this.value.toLowerCase().trim();
+      suggestions.style.display = 'block';
+
+      suggestionItems.forEach(item => {
+        const text = item.dataset.value.toLowerCase();
+        item.style.display = text.includes(value) ? 'block' : 'none';
+      });
+
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        loadAssignments(1, input.value.trim());
+      }, 350);
+    });
+
+    suggestionItems.forEach(item => {
+      item.addEventListener('click', function () {
+        input.value = this.dataset.value;
+        suggestions.style.display = 'none';
+        loadAssignments(1, input.value.trim());
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.search-input-wrap')) {
+        suggestions.style.display = 'none';
+      }
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      loadAssignments(1, input.value.trim());
+    });
+
+    resetBtn.addEventListener('click', function () {
+      input.value = '';
+      suggestions.style.display = 'none';
+      loadAssignments(1, '');
+    });
+
+    syncBtn.addEventListener('click', function () {
+      syncProgressBar.style.width = '0%';
+      syncStatusText.textContent = 'Preparing suggestion sync...';
+      syncSuccessBox.style.display = 'none';
+      syncSuccessBox.style.background = '#e9f8ee';
+      syncSuccessBox.style.color = '#1f9254';
+      syncSuccessBox.textContent = '';
+      syncModalFooter.style.display = 'none';
+      syncCloseBtn.style.display = 'none';
+
+      $('#syncSuggestionModal').modal({
+        backdrop: 'static',
+        keyboard: false
+      });
+
+      $('#syncSuggestionModal').modal('show');
+
+      setTimeout(() => {
+        syncProgressBar.style.width = '25%';
+        syncStatusText.textContent = 'Reading attendance punches...';
+      }, 250);
+
+      setTimeout(() => {
+        syncProgressBar.style.width = '55%';
+        syncStatusText.textContent = 'Matching punches with shift rules...';
+      }, 700);
+
+      setTimeout(() => {
+        syncProgressBar.style.width = '80%';
+        syncStatusText.textContent = 'Saving pending suggestions...';
+      }, 1200);
+
+      fetch("{% url 'shift_assignment_sync_ajax' %}", {
+        method: "POST",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+          "X-CSRFToken": getCookie('csrftoken'),
+          "Content-Type": "application/json"
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (!data.success) {
+          throw new Error(data.message || 'Suggestion sync failed');
+        }
+
+        syncProgressBar.style.width = '100%';
+        syncStatusText.textContent = 'Suggestion sync complete';
+
+        setTimeout(() => {
+          syncSuccessBox.style.display = 'block';
+          syncSuccessBox.textContent = `Success: ${data.created} suggestion(s) created, ${data.skipped} skipped.`;
+          syncModalFooter.style.display = 'flex';
+          syncCloseBtn.style.display = 'block';
+
+          setTimeout(() => {
+            $('#syncSuggestionModal').modal('hide');
+          }, 1800);
+        }, 350);
+      })
+      .catch((error) => {
+        syncStatusText.textContent = 'Suggestion sync failed. Please try again.';
+        syncSuccessBox.style.display = 'block';
+        syncSuccessBox.style.background = '#ffe3e3';
+        syncSuccessBox.style.color = '#d63333';
+        syncSuccessBox.textContent = error.message || 'Something went wrong during suggestion sync.';
+        syncModalFooter.style.display = 'flex';
+        syncCloseBtn.style.display = 'block';
+      });
+    });
+
+    bindPagination();
+    bindDeleteButtons();
+  });
+</script>
+{% endblock %}

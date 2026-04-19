@@ -1,99 +1,186 @@
-    {% load static %}
-    
-    <ul class="navbar-nav sidebar sidebar-light accordion" id="accordionSidebar">
-      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/">
-        <div class="sidebar-brand-icon">
-          <img src="{% static 'theme/img/logo/login.webp' %}">
-        </div>
-        <div class="sidebar-brand-text mx-3">Admin</div>
-      </a>
-      <hr class="sidebar-divider my-0">
-      <li class="nav-item active">
-        <a class="nav-link" href="/">
-          <i class="fas fa-fw fa-tachometer-alt"></i>
-          <span>Dashboard</span></a>
-      </li>
-      <hr class="sidebar-divider">
-      <div class="sidebar-heading">
-        Features
+{% load static %}
+{% with current_url=request.resolver_match.url_name %}
+
+<style>
+  /* Main active menu */
+  .sidebar .nav-item.active > .nav-link {
+    background-color: #e9efff !important;
+    color: #4e73df !important;
+    font-weight: 600;
+    border-left: 4px solid #4e73df;
+  }
+
+  .sidebar .nav-item.active > .nav-link i {
+    color: #4e73df !important;
+  }
+
+  /* Open collapse parent */
+  .sidebar .nav-item .nav-link[aria-expanded="true"] {
+    background-color: #eef3ff !important;
+    color: #4e73df !important;
+    font-weight: 600;
+  }
+
+  .sidebar .nav-item .nav-link[aria-expanded="true"] i {
+    color: #4e73df !important;
+  }
+
+  /* Active collapse child */
+  .sidebar .collapse-inner .collapse-item.active {
+    background-color: #4e73df !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    border-radius: 6px;
+  }
+
+  .sidebar .collapse-inner .collapse-item.active:hover {
+    background-color: #3f63d3 !important;
+    color: #ffffff !important;
+  }
+
+  /* Normal hover */
+  .sidebar .nav-link:hover {
+    background-color: #f3f6ff;
+    color: #4e73df !important;
+  }
+
+  .sidebar .collapse-inner .collapse-item:hover {
+    background-color: #eef3ff;
+    color: #4e73df !important;
+    border-radius: 6px;
+  }
+</style>
+
+<ul class="navbar-nav sidebar sidebar-light accordion" id="accordionSidebar">
+  <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{% url 'dashboard' %}">
+    <div class="sidebar-brand-icon">
+      <img src="{% static 'theme/img/logo/login.webp' %}">
+    </div>
+    <div class="sidebar-brand-text mx-3">Admin</div>
+  </a>
+
+  <hr class="sidebar-divider my-0">
+
+  <li class="nav-item {% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'employee_dashboard' %}active{% endif %}">
+    <a class="nav-link" href="{% url 'dashboard' %}">
+      <i class="fas fa-fw fa-tachometer-alt"></i>
+      <span>Dashboard</span>
+    </a>
+  </li>
+
+  <hr class="sidebar-divider">
+
+  <div class="sidebar-heading">
+    Features
+  </div>
+
+  <li class="nav-item">
+    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseBootstrap"
+      aria-expanded="false" aria-controls="collapseBootstrap">
+      <i class="far fa-fw fa-window-maximize"></i>
+      <span>Bootstrap UI</span>
+    </a>
+    <div id="collapseBootstrap" class="collapse" aria-labelledby="headingBootstrap" data-parent="#accordionSidebar">
+      <div class="bg-white py-2 collapse-inner rounded">
+        <h6 class="collapse-header">Bootstrap UI</h6>
+        <a class="collapse-item" href="#">Alerts</a>
+        <a class="collapse-item" href="#">Buttons</a>
+        <a class="collapse-item" href="#">Dropdowns</a>
+        <a class="collapse-item" href="#">Modals</a>
+        <a class="collapse-item" href="#">Popovers</a>
+        <a class="collapse-item" href="#">Progress Bars</a>
       </div>
-      <li class="nav-item">
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseBootstrap"
-          aria-expanded="true" aria-controls="collapseBootstrap">
-          <i class="far fa-fw fa-window-maximize"></i>
-          <span>Bootstrap UI</span>
-        </a>
-        <div id="collapseBootstrap" class="collapse" aria-labelledby="headingBootstrap" data-parent="#accordionSidebar">
-          <div class="bg-white py-2 collapse-inner rounded">
-            <h6 class="collapse-header">Bootstrap UI</h6>
-            <a class="collapse-item" href="alerts.html">Alerts</a>
-            <a class="collapse-item" href="buttons.html">Buttons</a>
-            <a class="collapse-item" href="dropdowns.html">Dropdowns</a>
-            <a class="collapse-item" href="modals.html">Modals</a>
-            <a class="collapse-item" href="popovers.html">Popovers</a>
-            <a class="collapse-item" href="progress-bar.html">Progress Bars</a>
-          </div>
-        </div>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseForm" aria-expanded="true"
-          aria-controls="collapseForm">
-          <i class="fab fa-fw fa-wpforms"></i>
-          <span>Forms</span>
-        </a>
-        <div id="collapseForm" class="collapse" aria-labelledby="headingForm" data-parent="#accordionSidebar">
-          <div class="bg-white py-2 collapse-inner rounded">
-            <h6 class="collapse-header">Forms</h6>
-            <a class="collapse-item" href="form_basics.html">Form Basics</a>
-            <a class="collapse-item" href="form_advanceds.html">Form Advanceds</a>
-          </div>
-        </div>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTable" aria-expanded="true"
-          aria-controls="collapseTable">
-          <i class="fas fa-fw fa-table"></i>
-          <span>Tables</span>
-        </a>
-        <div id="collapseTable" class="collapse" aria-labelledby="headingTable" data-parent="#accordionSidebar">
-          <div class="bg-white py-2 collapse-inner rounded">
-            <h6 class="collapse-header">Tables</h6>
-            <a class="collapse-item" href="simple-tables.html">Simple Tables</a>
-            <a class="collapse-item" href="datatables.html">DataTables</a>
-          </div>
-        </div>
-      </li>
-      <li class="nav-item">
-          <a class="nav-link" href="{% url 'attendance_list' %}">
-              <i class="fas fa-fw fa-user-check"></i>
-              <span>Attendance</span>
-          </a>
-      </li>
-      <hr class="sidebar-divider">
-      <div class="sidebar-heading">
-        Authentication
+    </div>
+  </li>
+
+  <li class="nav-item">
+    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseForm"
+      aria-expanded="false" aria-controls="collapseForm">
+      <i class="fab fa-fw fa-wpforms"></i>
+      <span>Forms</span>
+    </a>
+    <div id="collapseForm" class="collapse" aria-labelledby="headingForm" data-parent="#accordionSidebar">
+      <div class="bg-white py-2 collapse-inner rounded">
+        <h6 class="collapse-header">Forms</h6>
+        <a class="collapse-item" href="#">Form Basics</a>
+        <a class="collapse-item" href="#">Form Advanceds</a>
       </div>
-      <li class="nav-item">
-        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePage" aria-expanded="true"
-          aria-controls="collapsePage">
-          <i class="fas fa-fw fa-columns"></i>
-          <span>Pages</span>
+    </div>
+  </li>
+
+  <!-- SHIFTS -->
+  <li class="nav-item {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}active{% endif %}">
+    <a class="nav-link {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}{% else %}collapsed{% endif %}"
+       href="#"
+       data-toggle="collapse"
+       data-target="#collapseShift"
+       aria-expanded="{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}true{% else %}false{% endif %}"
+       aria-controls="collapseShift">
+      <i class="fas fa-fw fa-business-time"></i>
+      <span>Shifts</span>
+    </a>
+
+    <div id="collapseShift"
+         class="collapse {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}show{% endif %}"
+         data-parent="#accordionSidebar">
+      <div class="bg-white py-2 collapse-inner rounded">
+        <h6 class="collapse-header">Shifts</h6>
+
+        <a class="collapse-item {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' %}active{% endif %}"
+           href="{% url 'shift_list' %}">
+          Shift List
         </a>
-        <div id="collapsePage" class="collapse" aria-labelledby="headingPage" data-parent="#accordionSidebar">
-          <div class="bg-white py-2 collapse-inner rounded">
-            <h6 class="collapse-header">Pages</h6>
-            <a class="collapse-item" href="register.html">Registration</a>
-            <!--<a class="collapse-item" href="404.html">404 Page</a>
-            <a class="collapse-item" href="blank.html">Blank Page</a>-->
-          </div>
-        </div>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="charts.html">
-          <i class="fas fa-fw fa-chart-area"></i>
-          <span>Charts</span>
+
+        <a class="collapse-item {% if current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}active{% endif %}"
+           href="{% url 'shift_assignment_list' %}">
+          Shift Assignment
         </a>
-      </li>
-      <hr class="sidebar-divider">
-      <div class="version" id="version-ruangadmin"></div>
-    </ul>
+
+        <a class="collapse-item {% if current_url == 'shift_suggestion_list' %}active{% endif %}"
+          href="{% url 'shift_suggestion_list' %}">
+          Shift Suggestions
+        </a>
+      </div>
+    </div>
+  </li>
+
+  <li class="nav-item {% if current_url == 'attendance_list' %}active{% endif %}">
+    <a class="nav-link" href="{% url 'attendance_list' %}">
+      <i class="fas fa-fw fa-user-check"></i>
+      <span>Attendance</span>
+    </a>
+  </li>
+
+  <hr class="sidebar-divider">
+
+  <div class="sidebar-heading">
+    Authentication
+  </div>
+
+  <li class="nav-item">
+    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePage"
+      aria-expanded="false" aria-controls="collapsePage">
+      <i class="fas fa-fw fa-columns"></i>
+      <span>Pages</span>
+    </a>
+    <div id="collapsePage" class="collapse" aria-labelledby="headingPage" data-parent="#accordionSidebar">
+      <div class="bg-white py-2 collapse-inner rounded">
+        <h6 class="collapse-header">Pages</h6>
+        <a class="collapse-item" href="#">Registration</a>
+      </div>
+    </div>
+  </li>
+
+  <li class="nav-item {% if current_url == 'user_list' or current_url == 'user_create' or current_url == 'user_update' %}active{% endif %}">
+    <a class="nav-link" href="{% url 'user_list' %}">
+      <i class="fas fa-fw fa-users-cog"></i>
+      <span>User Management</span>
+    </a>
+  </li>
+
+  <hr class="sidebar-divider">
+
+  <div class="version" id="version-ruangadmin"></div>
+</ul>
+
+{% endwith %}

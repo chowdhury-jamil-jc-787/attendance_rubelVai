@@ -1,0 +1,734 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .user-page-enter {
+    animation: fadeUp .5s ease;
+  }
+
+  .user-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stats-row {
+    margin-bottom: 18px;
+  }
+
+  .stats-card {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.08);
+    transition: all .25s ease;
+    overflow: hidden;
+    animation: fadeUp .6s ease;
+  }
+
+  .stats-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 18px 36px rgba(0,0,0,.12);
+  }
+
+  .stats-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    animation: softFloat 3s ease-in-out infinite;
+  }
+
+  .main-card {
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.08);
+    animation: fadeUp .7s ease;
+  }
+
+  .search-area {
+    width: 100%;
+    max-width: 430px;
+    position: relative;
+  }
+
+  .search-toolbar {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    gap: 0;
+  }
+
+  .search-input-wrap {
+    position: relative;
+    flex: 1;
+  }
+
+  .search-toolbar .form-control {
+    height: 46px;
+    border-radius: 10px 0 0 10px;
+    width: 100%;
+    border-right: 0;
+  }
+
+  .search-toolbar .btn-search {
+    height: 46px;
+    border-radius: 0;
+    min-width: 58px;
+  }
+
+  .search-toolbar .btn-reset {
+    height: 46px;
+    border-radius: 0 10px 10px 0;
+    margin-left: 0 !important;
+  }
+
+  .search-suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e5eaf3;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.10);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 999;
+    display: none;
+    animation: fadeDropdown .2s ease;
+  }
+
+  .search-suggestion-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background .18s ease;
+  }
+
+  .search-suggestion-item:hover {
+    background: #f5f8ff;
+  }
+
+  .table thead th {
+    background: #eef2f8;
+    border: 0;
+    color: #4f5d73;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .user-table-wrap {
+    transition: opacity .2s ease;
+  }
+
+  .table tbody tr {
+    transition: all .2s ease;
+  }
+
+  .table tbody tr:hover {
+    background: #f9fbff;
+  }
+
+  .table-row-animate {
+    animation: fadeRow .25s ease;
+  }
+
+  .role-badge {
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .role-admin {
+    background: #e8ecff;
+    color: #4e63d8;
+  }
+
+  .role-employee {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .status-pill {
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .status-active {
+    background: #dff7e8;
+    color: #1f9254;
+  }
+
+  .status-inactive {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .action-stack {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s ease;
+    box-shadow: 0 8px 18px rgba(0,0,0,.08);
+  }
+
+  .action-btn:hover {
+    transform: translateY(-2px) scale(1.05);
+  }
+
+  .empty-state {
+    padding: 50px 20px;
+    text-align: center;
+    color: #9098aa;
+    animation: fadeUp .4s ease;
+  }
+
+  .pagination .page-link {
+    border: 0 !important;
+    margin: 0 3px;
+    border-radius: 8px !important;
+    min-width: 40px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,.06);
+    color: #5b6de8;
+  }
+
+  .pagination .page-item.active .page-link {
+    background: #6675ef;
+    color: #fff;
+  }
+
+  .modal-content {
+    border-radius: 18px;
+    border: 0;
+    box-shadow: 0 20px 50px rgba(0,0,0,.18);
+    animation: popIn .25s ease;
+  }
+
+  .modal-header,
+  .modal-footer {
+    border: 0;
+  }
+
+  .permissions-btn {
+    border-radius: 8px;
+  }
+
+  .delete-user-info {
+    border: 1px solid #eef2f7;
+    background: #fafcff;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .sync-progress-wrap {
+    width: 100%;
+    background: #edf2ff;
+    border-radius: 999px;
+    overflow: hidden;
+    height: 14px;
+    margin-top: 16px;
+  }
+
+  .sync-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #6675ef, #49c5ff);
+    border-radius: 999px;
+    transition: width .35s ease;
+  }
+
+  .sync-status-text {
+    font-size: 14px;
+    color: #667085;
+    margin-top: 14px;
+  }
+
+  .sync-success-box {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #e9f8ee;
+    color: #1f9254;
+    font-weight: 600;
+    animation: fadeUp .25s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeRow {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes softFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes fadeDropdown {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 991px) {
+    .search-area {
+      max-width: 100%;
+      width: 100%;
+      margin-top: 10px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero-actions {
+      width: 100%;
+    }
+
+    .hero-actions a,
+    .hero-actions button {
+      width: 100%;
+    }
+
+    .search-toolbar {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-toolbar .form-control,
+    .search-toolbar .btn-search,
+    .search-toolbar .btn-reset {
+      width: 100%;
+      border-radius: 10px !important;
+      border-right: 1px solid #ced4da;
+    }
+
+    .search-suggestions {
+      top: calc(100% + 4px);
+    }
+
+    .action-stack {
+      justify-content: center;
+    }
+
+    .table-responsive {
+      border-radius: 12px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .stats-card {
+      margin-bottom: 8px;
+    }
+  }
+</style>
+
+<div class="container-fluid user-page-enter">
+
+  <div class="user-hero mb-4">
+    <div>
+      <h1 class="h3 mb-1 text-gray-800">User Management</h1>
+      <p class="mb-0 text-muted">Create users, assign roles, manage access, and control permissions.</p>
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="btn btn-outline-primary" id="syncUsersBtn">
+        <i class="fas fa-sync-alt mr-1"></i> Sync
+      </button>
+
+      <a href="{% url 'user_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus mr-1"></i> Create User
+      </a>
+    </div>
+  </div>
+
+  <div class="row stats-row">
+    <div class="col-xl-4 col-md-6 mb-3">
+      <div class="card stats-card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-uppercase text-muted">Total Users</div>
+            <h3 class="mb-0" id="statTotalUsers">{{ total_users }}</h3>
+          </div>
+          <div class="stats-icon bg-primary text-white">
+            <i class="fas fa-users"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6 mb-3">
+      <div class="card stats-card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-uppercase text-muted">Current Page</div>
+            <h3 class="mb-0" id="statCurrentPage">{{ page_obj.number }}</h3>
+          </div>
+          <div class="stats-icon bg-success text-white">
+            <i class="fas fa-layer-group"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-12 mb-3">
+      <div class="card stats-card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-uppercase text-muted">Showing</div>
+            <h3 class="mb-0" id="statShowing">{{ page_obj|length }}</h3>
+          </div>
+          <div class="stats-icon bg-info text-white">
+            <i class="fas fa-eye"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card main-card mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap">
+      <h6 class="m-0 font-weight-bold text-primary">All Users</h6>
+
+      <div class="search-area mt-2 mt-md-0">
+        <form id="userSearchForm">
+          <div class="search-toolbar">
+            <div class="search-input-wrap">
+              <input
+                type="text"
+                class="form-control"
+                name="search"
+                id="userSearchInput"
+                value="{{ search }}"
+                placeholder="Search by username"
+                autocomplete="off"
+              >
+              <div class="search-suggestions" id="searchSuggestions">
+                {% for username in all_usernames %}
+                  <div class="search-suggestion-item" data-value="{{ username }}">{{ username }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-search" type="submit">
+              <i class="fas fa-search"></i>
+            </button>
+
+            <button type="button" class="btn btn-secondary btn-reset" id="resetSearchBtn">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card-body" id="userTableContainer">
+      {% include 'backend/user_table_partial.html' %}
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="syncUsersModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-primary">Sync Users</h5>
+        <button type="button" class="close sync-close-btn" data-dismiss="modal" aria-label="Close" style="display:none;">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">Syncing new users from attendance machine data...</p>
+
+        <div class="sync-progress-wrap">
+          <div class="sync-progress-bar" id="syncProgressBar"></div>
+        </div>
+
+        <div class="sync-status-text" id="syncStatusText">Preparing sync...</div>
+
+        <div class="sync-success-box" id="syncSuccessBox"></div>
+      </div>
+
+      <div class="modal-footer" id="syncModalFooter" style="display:none;">
+        <button type="button" class="btn btn-primary" data-dismiss="modal">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteUserModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">Delete User</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">Are you sure you want to delete this user?</p>
+        <div class="delete-user-info">
+          <strong>Username:</strong> <span id="deleteUsername"></span><br>
+          <strong>Email:</strong> <span id="deleteEmail"></span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+
+        <form method="post" id="deleteUserForm">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('userSearchInput');
+    const form = document.getElementById('userSearchForm');
+    const resetBtn = document.getElementById('resetSearchBtn');
+    const suggestions = document.getElementById('searchSuggestions');
+    const suggestionItems = document.querySelectorAll('.search-suggestion-item');
+    const tableContainer = document.getElementById('userTableContainer');
+    const statTotalUsers = document.getElementById('statTotalUsers');
+    const statCurrentPage = document.getElementById('statCurrentPage');
+    const statShowing = document.getElementById('statShowing');
+
+    const syncBtn = document.getElementById('syncUsersBtn');
+    const syncProgressBar = document.getElementById('syncProgressBar');
+    const syncStatusText = document.getElementById('syncStatusText');
+    const syncSuccessBox = document.getElementById('syncSuccessBox');
+    const syncModalFooter = document.getElementById('syncModalFooter');
+    const syncCloseBtn = document.querySelector('.sync-close-btn');
+
+    let debounceTimer;
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    function loadUsers(page = 1, search = '') {
+      const url = `{% url 'user_list' %}?page=${page}&search=${encodeURIComponent(search)}`;
+
+      fetch(url, {
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        tableContainer.style.opacity = '0.35';
+
+        setTimeout(() => {
+          tableContainer.innerHTML = data.table_html;
+          tableContainer.style.opacity = '1';
+          statTotalUsers.textContent = data.total_users;
+          statCurrentPage.textContent = data.current_page;
+          statShowing.textContent = document.querySelectorAll('#userTableContainer tbody tr').length;
+          bindPagination();
+          bindDeleteButtons();
+        }, 120);
+      });
+    }
+
+    function bindPagination() {
+      document.querySelectorAll('.ajax-page-link').forEach(link => {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          loadUsers(this.dataset.page, input.value.trim());
+        });
+      });
+    }
+
+    function bindDeleteButtons() {
+      const deleteButtons = document.querySelectorAll('.delete-user-btn');
+      const deleteForm = document.getElementById('deleteUserForm');
+      const deleteUsername = document.getElementById('deleteUsername');
+      const deleteEmail = document.getElementById('deleteEmail');
+
+      deleteButtons.forEach(button => {
+        button.addEventListener('click', function () {
+          deleteUsername.textContent = this.getAttribute('data-username');
+          deleteEmail.textContent = this.getAttribute('data-email');
+          deleteForm.action = `/accounts/users/${this.getAttribute('data-user-id')}/delete/`;
+        });
+      });
+    }
+
+    input.addEventListener('focus', function () {
+      if (suggestionItems.length > 0) {
+        suggestions.style.display = 'block';
+      }
+    });
+
+    input.addEventListener('input', function () {
+      const value = this.value.toLowerCase().trim();
+      suggestions.style.display = 'block';
+
+      suggestionItems.forEach(item => {
+        const text = item.dataset.value.toLowerCase();
+        item.style.display = text.includes(value) ? 'block' : 'none';
+      });
+
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        loadUsers(1, input.value.trim());
+      }, 350);
+    });
+
+    suggestionItems.forEach(item => {
+      item.addEventListener('click', function () {
+        input.value = this.dataset.value;
+        suggestions.style.display = 'none';
+        loadUsers(1, input.value.trim());
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.search-input-wrap')) {
+        suggestions.style.display = 'none';
+      }
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      loadUsers(1, input.value.trim());
+    });
+
+    resetBtn.addEventListener('click', function () {
+      input.value = '';
+      suggestions.style.display = 'none';
+      loadUsers(1, '');
+    });
+
+    syncBtn.addEventListener('click', function () {
+      syncProgressBar.style.width = '0%';
+      syncStatusText.textContent = 'Preparing sync...';
+      syncSuccessBox.style.display = 'none';
+      syncSuccessBox.style.background = '#e9f8ee';
+      syncSuccessBox.style.color = '#1f9254';
+      syncSuccessBox.textContent = '';
+      syncModalFooter.style.display = 'none';
+      syncCloseBtn.style.display = 'none';
+
+      $('#syncUsersModal').modal({
+        backdrop: 'static',
+        keyboard: false
+      });
+
+      $('#syncUsersModal').modal('show');
+
+      setTimeout(() => {
+        syncProgressBar.style.width = '25%';
+        syncStatusText.textContent = 'Checking attendance users...';
+      }, 250);
+
+      setTimeout(() => {
+        syncProgressBar.style.width = '55%';
+        syncStatusText.textContent = 'Creating missing accounts...';
+      }, 700);
+
+      setTimeout(() => {
+        syncProgressBar.style.width = '80%';
+        syncStatusText.textContent = 'Finalizing sync...';
+      }, 1200);
+
+      fetch("{% url 'sync_users_ajax' %}", {
+        method: "POST",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+          "X-CSRFToken": getCookie('csrftoken'),
+          "Content-Type": "application/json"
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (!data.success) {
+          throw new Error(data.message || 'Sync failed');
+        }
+
+        syncProgressBar.style.width = '100%';
+        syncStatusText.textContent = 'Sync complete';
+
+        setTimeout(() => {
+          syncSuccessBox.style.display = 'block';
+          syncSuccessBox.textContent = `Success: ${data.created} new user(s) created, ${data.skipped} already existed.`;
+          syncModalFooter.style.display = 'flex';
+          syncCloseBtn.style.display = 'block';
+
+          loadUsers(1, input.value.trim());
+
+          setTimeout(() => {
+            $('#syncUsersModal').modal('hide');
+          }, 1800);
+        }, 350);
+      })
+      .catch((error) => {
+        syncStatusText.textContent = 'Sync failed. Please try again.';
+        syncSuccessBox.style.display = 'block';
+        syncSuccessBox.style.background = '#ffe3e3';
+        syncSuccessBox.style.color = '#d63333';
+        syncSuccessBox.textContent = error.message || 'Something went wrong during sync.';
+        syncModalFooter.style.display = 'flex';
+        syncCloseBtn.style.display = 'block';
+      });
+    });
+
+    bindPagination();
+    bindDeleteButtons();
+  });
+</script>
+{% endblock %}

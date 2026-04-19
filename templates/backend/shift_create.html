@@ -1,0 +1,133 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Create Shift{% endblock %}
+
+{% block content %}
+<style>
+  .shift-form-card {
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.08);
+  }
+
+  .custom-switch {
+    padding-left: 3rem;
+    min-height: 1.6rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .custom-switch .custom-control-label::before {
+    left: -3rem;
+    top: 0.15rem;
+    width: 2.4rem;
+    height: 1.25rem;
+    border-radius: 999px;
+  }
+
+  .custom-switch .custom-control-label::after {
+    top: calc(0.15rem + 2px);
+    left: calc(-3rem + 2px);
+  }
+
+  .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #6675ef;
+    border-color: #6675ef;
+  }
+</style>
+
+<div class="container-fluid">
+
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h3 mb-1 text-gray-800">Create Shift</h1>
+      <p class="mb-0 text-muted">Add a new shift rule.</p>
+    </div>
+    <a href="{% url 'shift_list' %}" class="btn btn-primary">
+      <i class="fas fa-arrow-left mr-1"></i> Back
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card shift-form-card mb-4">
+    <div class="card-header py-3">
+      <h6 class="m-0 font-weight-bold text-primary">New Shift</h6>
+    </div>
+
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Name</label>
+            {{ form.name }}
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label>Login Start</label>
+            {{ form.login_start }}
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label>Login End</label>
+            {{ form.login_end }}
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label>Logout Start</label>
+            {{ form.logout_start }}
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label>Logout End</label>
+            {{ form.logout_end }}
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label>Duration Hours</label>
+            {{ form.duration_hours }}
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label>&nbsp;</label>
+            <div class="custom-control custom-switch">
+              {{ form.crosses_midnight }}
+              <label class="custom-control-label" for="{{ form.crosses_midnight.id_for_label }}">
+                Crosses Midnight
+              </label>
+            </div>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label>&nbsp;</label>
+            <div class="custom-control custom-switch">
+              {{ form.is_active }}
+              <label class="custom-control-label" for="{{ form.is_active.id_for_label }}">
+                Active
+              </label>
+            </div>
+          </div>
+
+          <div class="col-md-12 mb-3">
+            <label>Description</label>
+            {{ form.description }}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save mr-1"></i> Create Shift
+        </button>
+        <a href="{% url 'shift_list' %}" class="btn btn-outline-secondary ml-2">Cancel</a>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

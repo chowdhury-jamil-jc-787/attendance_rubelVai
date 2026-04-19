@@ -1,0 +1,102 @@
+<div class="mb-3 d-flex justify-content-between align-items-center flex-wrap">
+  <div>
+    <strong>{{ page_obj.paginator.count }}</strong> assignment{{ page_obj.paginator.count|pluralize }} found
+  </div>
+  <div class="text-muted small">
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover table-bordered mb-0">
+    <thead class="thead-light">
+      <tr>
+        <th>#</th>
+        <th>Employee</th>
+        <th>Enroll ID</th>
+        <th>Shift</th>
+        <th>Shift Date</th>
+        <th>Assigned By</th>
+        <th>Status</th>
+        <th>Notes</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in page_obj %}
+      <tr class="table-row-animate">
+        <td>{{ forloop.counter }}</td>
+        <td>{{ item.employee.machine_name|default:item.employee.user.username }}</td>
+        <td>{{ item.employee.enrollid }}</td>
+        <td>{{ item.shift.name }}</td>
+        <td>{{ item.shift_date }}</td>
+        <td>{{ item.assigned_by.username|default:"-" }}</td>
+        <td>
+          {% if item.is_active %}
+            <span class="status-pill status-active">Active</span>
+          {% else %}
+            <span class="status-pill status-inactive">Inactive</span>
+          {% endif %}
+        </td>
+        <td>{{ item.notes|default:"-" }}</td>
+        <td>
+          <div class="action-stack">
+            <a href="{% url 'shift_assignment_update' item.id %}" class="btn btn-info btn-sm action-btn" title="Edit">
+              <i class="fas fa-pen"></i>
+            </a>
+
+            <button
+              type="button"
+              class="btn btn-danger btn-sm action-btn delete-assignment-btn"
+              data-toggle="modal"
+              data-target="#deleteAssignmentModal"
+              data-assignment-id="{{ item.id }}"
+              data-employee-name="{{ item.employee.machine_name|default:item.employee.user.username }}"
+              data-shift-name="{{ item.shift.name }}"
+              data-shift-date="{{ item.shift_date }}"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="9" class="text-center text-muted">No assignments found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center flex-wrap">
+    {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link ajax-page-link" href="#" data-page="1">First</a>
+      </li>
+      <li class="page-item">
+        <a class="page-link ajax-page-link" href="#" data-page="{{ page_obj.previous_page_number }}">Prev</a>
+      </li>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+          <a class="page-link ajax-page-link" href="#" data-page="{{ num }}">{{ num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link ajax-page-link" href="#" data-page="{{ page_obj.next_page_number }}">Next</a>
+      </li>
+      <li class="page-item">
+        <a class="page-link ajax-page-link" href="#" data-page="{{ page_obj.paginator.num_pages }}">Last</a>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}

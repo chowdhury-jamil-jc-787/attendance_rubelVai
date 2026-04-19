@@ -18,12 +18,28 @@ from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from attendance.utils import is_admin
+from attendance.decorators import admin_required, employee_required
 
 
 @login_required
-def dashboard(request):
+def dashboard_redirect(request):
+    if is_admin(request.user):
+        return redirect('admin_dashboard')
+    return redirect('employee_dashboard')
+
+
+@login_required
+@admin_required
+def admin_dashboard(request):
     return render(request, 'backend/dashboard.html')
+
+
+@login_required
+@employee_required
+def employee_dashboard(request):
+    return render(request, 'backend/employee_dashboard.html')
 
 
 urlpatterns = [
@@ -37,8 +53,15 @@ urlpatterns = [
         ),
         name='login'
     ),
+
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
-    path('dashboard/', dashboard, name='dashboard'),
+
+    path('dashboard/', dashboard_redirect, name='dashboard'),
+    path('admin-dashboard/', admin_dashboard, name='admin_dashboard'),
+    path('employee-dashboard/', employee_dashboard, name='employee_dashboard'),
 
     path('attendance/', include('attendance.urls')),
+    path('accounts/', include('accounts.urls')),
+    path('shifts/', include('shifts.urls')),
+    path('shift-assignments/', include('shift_assignment.urls')),
 ]

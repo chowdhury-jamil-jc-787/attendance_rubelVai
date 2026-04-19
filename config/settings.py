@@ -38,6 +38,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'attendance',
+    'accounts',
+    'shifts',
+    'shift_assignment',
 ]
 
 MIDDLEWARE = [

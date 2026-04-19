@@ -1,0 +1,285 @@
+{% extends 'components/backend/layouts/master.html' %}
+
+{% block title %}Edit Shift Suggestion{% endblock %}
+
+{% block content %}
+<style>
+  .form-card {
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.08);
+    overflow: hidden;
+  }
+
+  .info-box {
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .info-box p {
+    margin-bottom: 0;
+  }
+
+  .conflict-box {
+    background: #fff4e5;
+    border: 1px solid #ffd8a8;
+    color: #8a4b08;
+  }
+
+  .note-box {
+    background: #eef6ff;
+    border: 1px solid #cfe2ff;
+    color: #0c5460;
+  }
+
+  .summary-box {
+    background: #f8f9fc;
+    border: 1px solid #e3e6f0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .summary-item {
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .summary-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .label-title {
+    font-weight: 600;
+    color: #4e5d78;
+    margin-bottom: 8px;
+  }
+
+  .form-control {
+    min-height: 44px;
+    border-radius: 10px;
+  }
+
+  textarea.form-control {
+    min-height: 90px;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .btn {
+    border-radius: 10px;
+  }
+
+  .btn i {
+    margin-right: 6px;
+  }
+
+  .error-text {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 6px;
+    display: block;
+  }
+
+  @media (max-width: 768px) {
+    .action-buttons .btn {
+      width: 100%;
+      margin-left: 0 !important;
+    }
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h3 mb-1 text-gray-800">Edit Shift Suggestion</h1>
+      <p class="mb-0 text-muted">Review and adjust suggestion before approval.</p>
+    </div>
+    <a href="{% url 'shift_suggestion_list' %}" class="btn btn-primary">
+      <i class="fas fa-arrow-left"></i> Back
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card form-card mb-4">
+    <div class="card-header py-3">
+      <h6 class="m-0 font-weight-bold text-primary">Edit Suggestion</h6>
+    </div>
+
+    <div class="card-body">
+
+      {% if suggestion.has_conflict %}
+        <div class="info-box conflict-box">
+          <p>
+            <strong>Conflict detected:</strong>
+            {{ suggestion.conflict_reason|default:"This suggestion has a potential conflict." }}
+          </p>
+        </div>
+      {% endif %}
+
+      {% if suggestion.detection_note %}
+        <div class="info-box note-box">
+          <p>
+            <strong>Detection Note:</strong>
+            {{ suggestion.detection_note }}
+          </p>
+        </div>
+      {% endif %}
+
+      <div class="summary-box">
+        <div class="summary-item"><strong>Employee:</strong> {{ suggestion.employee.machine_name|default:suggestion.employee.user.username }}</div>
+        <div class="summary-item"><strong>Enroll ID:</strong> {{ suggestion.employee.enrollid }}</div>
+        <div class="summary-item"><strong>Current Suggested Shift:</strong> {{ suggestion.shift.name }}</div>
+        <div class="summary-item"><strong>Current Status:</strong> {{ suggestion.get_status_display }}</div>
+        <div class="summary-item"><strong>Confidence:</strong> {{ suggestion.get_confidence_display }}</div>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="label-title">Employee</label>
+            {{ form.employee }}
+            {% if form.employee.errors %}
+              {% for error in form.employee.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="label-title">Shift</label>
+            {{ form.shift }}
+            {% if form.shift.errors %}
+              {% for error in form.shift.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="label-title">Shift Date</label>
+            {{ form.shift_date }}
+            {% if form.shift_date.errors %}
+              {% for error in form.shift_date.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="label-title">Confidence</label>
+            {{ form.confidence }}
+            {% if form.confidence.errors %}
+              {% for error in form.confidence.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="label-title">First Punch Date</label>
+            {{ form.first_punch_date }}
+            {% if form.first_punch_date.errors %}
+              {% for error in form.first_punch_date.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="label-title">First Punch Time</label>
+            {{ form.first_punch_time }}
+            {% if form.first_punch_time.errors %}
+              {% for error in form.first_punch_time.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="label-title">Last Punch Date</label>
+            {{ form.last_punch_date }}
+            {% if form.last_punch_date.errors %}
+              {% for error in form.last_punch_date.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="label-title">Last Punch Time</label>
+            {{ form.last_punch_time }}
+            {% if form.last_punch_time.errors %}
+              {% for error in form.last_punch_time.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="label-title">Status</label>
+            {{ form.status }}
+            {% if form.status.errors %}
+              {% for error in form.status.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="label-title">Detection Note</label>
+            {{ form.detection_note }}
+            {% if form.detection_note.errors %}
+              {% for error in form.detection_note.errors %}
+                <span class="error-text">{{ error }}</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Update Suggestion
+          </button>
+
+          {% if suggestion.status == 'pending' %}
+            <button type="submit"
+                    formaction="{% url 'shift_suggestion_approve' suggestion.id %}"
+                    formmethod="post"
+                    class="btn btn-success">
+              <i class="fas fa-check"></i> Approve Now
+            </button>
+          {% endif %}
+
+          <a href="{% url 'shift_suggestion_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-times"></i> Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

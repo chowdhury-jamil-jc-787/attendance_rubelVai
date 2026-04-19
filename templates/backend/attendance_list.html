@@ -28,6 +28,7 @@
   .page-link{border:0!important;margin:0 3px;border-radius:8px!important;min-width:40px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.06)}
   .page-item.active .page-link{background:#6675ef}
   .empty-box{padding:55px 20px;text-align:center;color:#9098aa}
+  .shift-window-text{font-size:12px;line-height:1.35;color:#667085;display:block;min-width:180px}
   @keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 </style>
 
@@ -35,7 +36,7 @@
   <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <div>
       <h1 class="h3 mb-1 text-gray-800">Attendance Report</h1>
-      <p class="mb-0 text-muted">Smart grouped report with login, logout, duration, export, and employee details.</p>
+      <p class="mb-0 text-muted">Smart grouped report with login, logout, duration, export, employee details, and shift-based timing.</p>
     </div>
     <div>
       <a href="{% url 'attendance_export_csv' %}?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&quick={{ quick }}" class="btn btn-success toolbar-btn mr-2">
@@ -148,7 +149,7 @@
 
       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
         <div><strong>{{ page_obj.paginator.count }}</strong> result{{ page_obj.paginator.count|pluralize }}</div>
-        <div class="text-muted small">Late after 09:30 AM • Early before 06:00 PM</div>
+        <div class="text-muted small">Late and early-out are calculated based on assigned shift rules</div>
       </div>
 
       <div class="table-responsive">
@@ -158,6 +159,8 @@
               <th>Enroll ID</th>
               <th>Name</th>
               <th>Date</th>
+              <th>Shift</th>
+              <th>Shift Window</th>
               <th>Login</th>
               <th>Logout</th>
               <th>Duration</th>
@@ -174,16 +177,40 @@
               <td><strong>#{{ item.enrollid }}</strong></td>
               <td>{{ item.name }}</td>
               <td>{{ item.date|date:"M d, Y" }}</td>
-              <td><span class="pill pill-blue">{{ item.login_time|time:"h:i A" }}</span></td>
+
               <td>
-                {% if item.status == "Complete" %}
+                {% if item.shift_name == "Not Assigned" %}
+                  <span class="pill pill-gray">No Shift</span>
+                {% else %}
+                  <span class="pill pill-blue">{{ item.shift_name }}</span>
+                {% endif %}
+              </td>
+
+              <td>
+                <span class="shift-window-text" title="{{ item.shift_window }}">
+                  {{ item.shift_window }}
+                </span>
+              </td>
+
+              <td>
+                <span class="pill pill-blue">{{ item.login_time|time:"h:i A" }}</span>
+              </td>
+
+              <td>
+                {% if item.logout_time %}
                   <span class="pill pill-gray">{{ item.logout_time|time:"h:i A" }}</span>
+                  {% if item.logout_date and item.logout_date != item.date %}
+                    <div class="small text-muted mt-1">{{ item.logout_date|date:"M d, Y" }}</div>
+                  {% endif %}
                 {% else %}
                   <span class="text-muted">-</span>
                 {% endif %}
               </td>
+
               <td><span class="pill pill-green">{{ item.duration }}</span></td>
+
               <td>{{ item.total_punches }}</td>
+
               <td>
                 {% if item.is_late %}
                   <span class="pill pill-red">Late</span>
@@ -191,6 +218,7 @@
                   <span class="pill pill-green">On Time</span>
                 {% endif %}
               </td>
+
               <td>
                 {% if item.is_early %}
                   <span class="pill pill-yellow">Early</span>
@@ -198,13 +226,17 @@
                   <span class="pill pill-green">OK</span>
                 {% endif %}
               </td>
+
               <td>
                 {% if item.status == "Complete" %}
                   <span class="pill pill-green">{{ item.status }}</span>
+                {% elif item.status == "Missing Logout" or item.status == "Missing / Wrong Logout" %}
+                  <span class="pill pill-red">{{ item.status }}</span>
                 {% else %}
                   <span class="pill pill-yellow">{{ item.status }}</span>
                 {% endif %}
               </td>
+
               <td>
                 <a href="{% url 'employee_attendance_detail' item.enrollid %}" class="btn btn-sm btn-outline-primary">
                   View
@@ -213,7 +245,7 @@
             </tr>
             {% empty %}
             <tr>
-              <td colspan="11">
+              <td colspan="13">
                 <div class="empty-box">
                   <i class="fas fa-inbox fa-2x mb-3"></i>
                   <div>No attendance records found.</div>
