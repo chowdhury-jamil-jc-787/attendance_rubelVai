@@ -15,9 +15,8 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from django.contrib.auth import views as auth_views
-from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
@@ -30,7 +29,16 @@ def dashboard(request):
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    path('', auth_views.LoginView.as_view(template_name='authentication/login.html'), name='login'),
+    path(
+        '',
+        auth_views.LoginView.as_view(
+            template_name='authentication/login.html',
+            redirect_authenticated_user=True
+        ),
+        name='login'
+    ),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('dashboard/', dashboard, name='dashboard'),
+
+    path('attendance/', include('attendance.urls')),
 ]

@@ -1,0 +1,292 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Attendance List{% endblock %}
+
+{% block content %}
+<style>
+  .page-hero{animation:fadeInUp .6s ease}
+  .stats-card,.main-card{border:0;border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.08)}
+  .stats-card{transition:.25s ease}
+  .stats-card:hover{transform:translateY(-4px)}
+  .icon-box{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .main-card{overflow:hidden}
+  .main-card .card-body{padding:1.5rem}
+  .toolbar-btn{border-radius:10px;font-weight:600}
+  .filter-card{background:#f8faff;border:1px solid #eef2fb;border-radius:16px;padding:1rem}
+  .filter-label{font-size:13px;font-weight:700;color:#566}
+  .form-control,.custom-select{border-radius:10px;height:44px}
+  .table thead th{background:#eef2f9;border:0;font-weight:700;color:#4f5d73;white-space:nowrap}
+  .table tbody tr{transition:.2s ease}
+  .table tbody tr:hover{background:#f9fbff}
+  .pill{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:600;font-size:12px}
+  .pill-blue{background:#eef4ff;color:#4e67d1}
+  .pill-green{background:#dff7e8;color:#1f9254}
+  .pill-yellow{background:#fff3d8;color:#af7d00}
+  .pill-red{background:#ffe3e3;color:#d63333}
+  .pill-gray{background:#f1f3f7;color:#667085}
+  .page-link{border:0!important;margin:0 3px;border-radius:8px!important;min-width:40px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+  .page-item.active .page-link{background:#6675ef}
+  .empty-box{padding:55px 20px;text-align:center;color:#9098aa}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<div class="container-fluid page-hero">
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h3 mb-1 text-gray-800">Attendance Report</h1>
+      <p class="mb-0 text-muted">Smart grouped report with login, logout, duration, export, and employee details.</p>
+    </div>
+    <div>
+      <a href="{% url 'attendance_export_csv' %}?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&quick={{ quick }}" class="btn btn-success toolbar-btn mr-2">
+        <i class="fas fa-file-csv mr-1"></i> CSV
+      </a>
+      <a href="{% url 'attendance_export_excel' %}?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&quick={{ quick }}" class="btn btn-primary toolbar-btn">
+        <i class="fas fa-file-excel mr-1"></i> Excel
+      </a>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-xl-2 col-md-4 col-6 mb-3">
+      <div class="card stats-card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div><div class="small text-uppercase text-muted">Total Records</div><h4 class="mb-0">{{ total_records }}</h4></div>
+          <div class="icon-box bg-primary text-white"><i class="fas fa-database"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6 mb-3">
+      <div class="card stats-card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div><div class="small text-uppercase text-muted">Today Records</div><h4 class="mb-0">{{ today_total }}</h4></div>
+          <div class="icon-box bg-success text-white"><i class="fas fa-calendar-check"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6 mb-3">
+      <div class="card stats-card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div><div class="small text-uppercase text-muted">Employees</div><h4 class="mb-0">{{ today_unique_employees }}</h4></div>
+          <div class="icon-box bg-info text-white"><i class="fas fa-users"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6 mb-3">
+      <div class="card stats-card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div><div class="small text-uppercase text-muted">Single Punch</div><h4 class="mb-0">{{ single_punch_count }}</h4></div>
+          <div class="icon-box bg-warning text-white"><i class="fas fa-fingerprint"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6 mb-3">
+      <div class="card stats-card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div><div class="small text-uppercase text-muted">Late</div><h4 class="mb-0">{{ late_count }}</h4></div>
+          <div class="icon-box bg-danger text-white"><i class="fas fa-clock"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-6 mb-3">
+      <div class="card stats-card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div><div class="small text-uppercase text-muted">Early Out</div><h4 class="mb-0">{{ early_count }}</h4></div>
+          <div class="icon-box bg-secondary text-white"><i class="fas fa-sign-out-alt"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card main-card mb-4">
+    <div class="card-body">
+      <div class="filter-card mb-4">
+        <form method="get" id="filterForm">
+          <div class="row">
+            <div class="col-lg-3 col-md-6 mb-3">
+              <label class="filter-label">Name / Enroll ID</label>
+              <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search name or id">
+            </div>
+
+            <div class="col-lg-2 col-md-6 mb-3">
+              <label class="filter-label">Single Date</label>
+              <input type="date" name="date" id="single_date" class="form-control" value="{{ single_date }}">
+            </div>
+
+            <div class="col-lg-2 col-md-6 mb-3">
+              <label class="filter-label">Start Date</label>
+              <input type="date" name="start_date" id="start_date" class="form-control" value="{{ start_date }}">
+            </div>
+
+            <div class="col-lg-2 col-md-6 mb-3">
+              <label class="filter-label">End Date</label>
+              <input type="date" name="end_date" id="end_date" class="form-control" value="{{ end_date }}">
+            </div>
+
+            <div class="col-lg-1 col-md-6 mb-3">
+              <label class="filter-label">Rows</label>
+              <select name="per_page" class="custom-select">
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+              </select>
+            </div>
+
+            <div class="col-lg-2 col-md-12 mb-3 d-flex align-items-end">
+              <button type="submit" class="btn btn-primary toolbar-btn mr-2">Search</button>
+              <a href="{% url 'attendance_list' %}" class="btn btn-secondary toolbar-btn">Reset</a>
+            </div>
+          </div>
+
+          <div class="mt-2">
+            <a href="?quick=today" class="btn btn-sm btn-outline-primary mr-2">Today</a>
+            <a href="?quick=this_month" class="btn btn-sm btn-outline-info mr-2">This Month</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+        <div><strong>{{ page_obj.paginator.count }}</strong> result{{ page_obj.paginator.count|pluralize }}</div>
+        <div class="text-muted small">Late after 09:30 AM • Early before 06:00 PM</div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover table-bordered mb-0">
+          <thead>
+            <tr>
+              <th>Enroll ID</th>
+              <th>Name</th>
+              <th>Date</th>
+              <th>Login</th>
+              <th>Logout</th>
+              <th>Duration</th>
+              <th>Punches</th>
+              <th>Late</th>
+              <th>Early Out</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in page_obj %}
+            <tr>
+              <td><strong>#{{ item.enrollid }}</strong></td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.date|date:"M d, Y" }}</td>
+              <td><span class="pill pill-blue">{{ item.login_time|time:"h:i A" }}</span></td>
+              <td>
+                {% if item.status == "Complete" %}
+                  <span class="pill pill-gray">{{ item.logout_time|time:"h:i A" }}</span>
+                {% else %}
+                  <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+              <td><span class="pill pill-green">{{ item.duration }}</span></td>
+              <td>{{ item.total_punches }}</td>
+              <td>
+                {% if item.is_late %}
+                  <span class="pill pill-red">Late</span>
+                {% else %}
+                  <span class="pill pill-green">On Time</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.is_early %}
+                  <span class="pill pill-yellow">Early</span>
+                {% else %}
+                  <span class="pill pill-green">OK</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.status == "Complete" %}
+                  <span class="pill pill-green">{{ item.status }}</span>
+                {% else %}
+                  <span class="pill pill-yellow">{{ item.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{% url 'employee_attendance_detail' item.enrollid %}" class="btn btn-sm btn-outline-primary">
+                  View
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="11">
+                <div class="empty-box">
+                  <i class="fas fa-inbox fa-2x mb-3"></i>
+                  <div>No attendance records found.</div>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page_obj.has_other_pages %}
+      <nav class="mt-4">
+        <ul class="pagination justify-content-center flex-wrap">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page=1&quick={{ quick }}">First</a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page={{ page_obj.previous_page_number }}&quick={{ quick }}">Prev</a>
+            </li>
+          {% endif %}
+
+          {% for num in page_obj.paginator.page_range %}
+            {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
+              <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page={{ num }}&quick={{ quick }}">{{ num }}</a>
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page={{ page_obj.next_page_number }}&quick={{ quick }}">Next</a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page={{ page_obj.paginator.num_pages }}&quick={{ quick }}">Last</a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const singleDate = document.getElementById('single_date');
+    const startDate = document.getElementById('start_date');
+    const endDate = document.getElementById('end_date');
+
+    function toggleDateFields() {
+        if (singleDate.value) {
+            startDate.disabled = true;
+            endDate.disabled = true;
+        } else {
+            startDate.disabled = false;
+            endDate.disabled = false;
+        }
+
+        if (startDate.value || endDate.value) {
+            singleDate.disabled = true;
+        } else {
+            singleDate.disabled = false;
+        }
+    }
+
+    singleDate.addEventListener('change', toggleDateFields);
+    startDate.addEventListener('change', toggleDateFields);
+    endDate.addEventListener('change', toggleDateFields);
+
+    toggleDateFields();
+});
+</script>
+{% endblock %}
