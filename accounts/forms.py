@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.models import User, Group, Permission
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from profiles.models import Profile
 
 
 class UserCreateForm(forms.ModelForm):
@@ -103,6 +104,49 @@ class UserUpdateForm(forms.ModelForm):
             'last_name': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
         }
+
+
+class ProfileUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = [
+            'enrollid',
+            'machine_name',
+            'father_name',
+            'address',
+            'mobile_no',
+            'nid_number',
+            'nid_pic',
+            'profile_pic',
+            'factory_category',
+            'factory_no',
+            'blood_group',
+            'designation',
+            'birthday',
+            'department',
+            'joining_date',
+            'emergency_contact_name',
+            'emergency_contact_no',
+            'is_active',
+            'gender',
+        ]
+
+        widgets = {
+            'birthday': forms.DateInput(attrs={'type': 'date'}),
+            'joining_date': forms.DateInput(attrs={'type': 'date'}),
+            'address': forms.Textarea(attrs={'rows': 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        for field_name, field in self.fields.items():
+            if field_name in ['nid_pic', 'profile_pic']:
+                field.widget.attrs.update({'class': 'form-control-file'})
+            elif field_name == 'is_active':
+                field.widget.attrs.update({'class': 'custom-control-input'})
+            else:
+                field.widget.attrs.update({'class': 'form-control'})
 
 
 class PasswordChangeByAdminForm(forms.Form):

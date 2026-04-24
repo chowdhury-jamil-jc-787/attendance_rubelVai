@@ -19,6 +19,9 @@ from django.urls import path, include
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
+from django.conf import settings
+from django.conf.urls.static import static
+
 from attendance.utils import is_admin
 from attendance.decorators import admin_required, employee_required
 
@@ -65,3 +68,7 @@ urlpatterns = [
     path('shifts/', include('shifts.urls')),
     path('shift-assignments/', include('shift_assignment.urls')),
 ]
+
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

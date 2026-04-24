@@ -7,8 +7,14 @@ from django.template.loader import render_to_string
 from django.http import JsonResponse
 
 from attendance.decorators import admin_required
-from .forms import UserCreateForm, UserUpdateForm, PasswordChangeByAdminForm
+from .forms import (
+    UserCreateForm,
+    UserUpdateForm,
+    PasswordChangeByAdminForm,
+    ProfileUpdateForm,
+)
 from .services import sync_attendance_users_from_db
+from profiles.models import Profile
 
 
 @login_required
@@ -61,7 +67,12 @@ def sync_users_ajax(request):
             'success': True,
             'created': result['created'],
             'skipped': result['skipped'],
-            'message': f"Sync complete. Created {result['created']} new user(s)."
+            'repaired': result['repaired'],
+            'message': (
+                f"Sync complete. Created {result['created']} new user(s), "
+                f"repaired {result['repaired']} existing user(s), "
+                f"skipped {result['skipped']} user(s)."
+            )
         })
     except Exception as e:
         return JsonResponse({
@@ -91,20 +102,52 @@ def user_create(request):
 def user_update(request, user_id):
     user_obj = get_object_or_404(User, id=user_id)
 
+    attendance_map = getattr(user_obj, 'attendance_map', None)
+
+    profile_defaults = {
+        'machine_name': user_obj.first_name,
+        'is_active': user_obj.is_active,
+    }
+
+    if attendance_map:
+        profile_defaults['enrollid'] = attendance_map.enrollid
+        profile_defaults['machine_name'] = attendance_map.machine_name or user_obj.first_name
+    else:
+        profile_defaults['enrollid'] = user_obj.id
+
+    profile_obj, created = Profile.objects.get_or_create(
+        user=user_obj,
+        defaults=profile_defaults
+    )
+
     if request.method == 'POST':
         form = UserUpdateForm(request.POST, instance=user_obj)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'User updated successfully.')
+        profile_form = ProfileUpdateForm(
+            request.POST,
+            request.FILES,
+            instance=profile_obj
+        )
+
+        if form.is_valid() and profile_form.is_valid():
+            user = form.save()
+            profile = profile_form.save(commit=False)
+            profile.user = user
+            profile.save()
+
+            messages.success(request, 'User and profile updated successfully.')
             return redirect('user_update', user_id=user_obj.id)
+
         messages.error(request, 'Please fix the errors below.')
     else:
         form = UserUpdateForm(instance=user_obj)
+        profile_form = ProfileUpdateForm(instance=profile_obj)
 
     password_form = PasswordChangeByAdminForm(user=user_obj)
 
     return render(request, 'backend/user_update.html', {
         'form': form,
+        'profile_form': profile_form,
+        'profile_obj': profile_obj,
         'user_obj': user_obj,
         'password_form': password_form,
     })
