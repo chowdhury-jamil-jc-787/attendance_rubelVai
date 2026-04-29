@@ -1,10 +1,20 @@
 from django.db import models
-from django.contrib.auth.models import User
-from accounts.models import AttendanceUserMap
 
 
 class Shift(models.Model):
+    SHIFT_CATEGORY_CHOICES = [
+        ('regular', 'Regular'),
+        ('special', 'Special'),
+    ]
+
     name = models.CharField(max_length=100, unique=True)
+
+    category = models.CharField(
+        max_length=20,
+        choices=SHIFT_CATEGORY_CHOICES,
+        default='regular'
+    )
+
     login_start = models.TimeField()
     login_end = models.TimeField()
     logout_start = models.TimeField()
@@ -19,6 +29,12 @@ class Shift(models.Model):
 
     class Meta:
         ordering = ['name']
+        permissions = [
+            ('view_shift_management', 'Can view shift management'),
+            ('create_shift_management', 'Can create shift'),
+            ('edit_shift_management', 'Can edit shift'),
+            ('delete_shift_management', 'Can delete shift'),
+        ]
 
     def __str__(self):
         return self.name

@@ -6,6 +6,7 @@ from .models import Shift
 class ShiftAdmin(admin.ModelAdmin):
     list_display = (
         'name',
+        'category',
         'login_start',
         'login_end',
         'logout_start',
@@ -15,4 +16,4 @@ class ShiftAdmin(admin.ModelAdmin):
         'is_active',
     )
     search_fields = ('name',)
-    list_filter = ('crosses_midnight', 'is_active')
+    list_filter = ('category', 'crosses_midnight', 'is_active')

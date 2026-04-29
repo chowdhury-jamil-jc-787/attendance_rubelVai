@@ -17,6 +17,7 @@ class ShiftForm(forms.ModelForm):
         model = Shift
         fields = [
             'name',
+            'category',
             'login_start',
             'login_end',
             'logout_start',
@@ -28,6 +29,7 @@ class ShiftForm(forms.ModelForm):
         ]
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'category': forms.Select(attrs={'class': 'form-control'}),
             'login_start': forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}),
             'login_end': forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}),
             'logout_start': forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}),
