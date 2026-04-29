@@ -6,6 +6,11 @@ from .views import (
     user_update,
     user_delete,
     user_change_password,
+
+    role_list,
+    role_create,
+    role_update,
+    role_delete,
 )
 
 urlpatterns = [
@@ -15,4 +20,9 @@ urlpatterns = [
     path('users/<int:user_id>/edit/', user_update, name='user_update'),
     path('users/<int:user_id>/delete/', user_delete, name='user_delete'),
     path('users/<int:user_id>/change-password/', user_change_password, name='user_change_password'),
+
+    path('roles/', role_list, name='role_list'),
+    path('roles/create/', role_create, name='role_create'),
+    path('roles/<int:role_id>/edit/', role_update, name='role_update'),
+    path('roles/<int:role_id>/delete/', role_delete, name='role_delete'),
 ]

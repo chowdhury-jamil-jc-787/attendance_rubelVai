@@ -10,5 +10,13 @@ class AttendanceUserMap(models.Model):
     is_synced = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        permissions = [
+            ('view_role_management', 'Can view role management'),
+            ('create_role', 'Can create role'),
+            ('edit_role', 'Can edit role'),
+            ('delete_role', 'Can delete role'),
+        ]
+
     def __str__(self):
         return f"{self.enrollid} -> {self.user.username}"

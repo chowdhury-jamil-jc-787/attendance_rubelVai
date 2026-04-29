@@ -123,4 +123,4 @@ def sync_attendance_users_from_db():
         "created": created_count,
         "skipped": skipped_count,
         "repaired": repaired_count,
-    }
+    } 

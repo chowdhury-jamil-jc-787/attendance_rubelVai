@@ -3,6 +3,7 @@ from django.contrib.auth.models import User, Group, Permission
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from profiles.models import Profile
+from django.contrib.contenttypes.models import ContentType
 
 
 class UserCreateForm(forms.ModelForm):
@@ -178,3 +179,39 @@ class PasswordChangeByAdminForm(forms.Form):
                 self.add_error('new_password', e)
 
         return cleaned_data
+
+
+class RoleForm(forms.ModelForm):
+    permissions = forms.ModelMultipleChoiceField(
+        queryset=Permission.objects.select_related('content_type').all().order_by(
+            'content_type__app_label',
+            'content_type__model',
+            'codename'
+        ),
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+        label='Permissions'
+    )
+
+    class Meta:
+        model = Group
+        fields = ['name', 'permissions']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data.get('name')
+
+        if name:
+            name = name.strip()
+
+        qs = Group.objects.filter(name__iexact=name)
+
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+
+        if qs.exists():
+            raise forms.ValidationError('Role with this name already exists.')
+
+        return name

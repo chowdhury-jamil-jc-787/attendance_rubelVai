@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group, Permission
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
@@ -12,9 +12,11 @@ from .forms import (
     UserUpdateForm,
     PasswordChangeByAdminForm,
     ProfileUpdateForm,
+    RoleForm,
 )
 from .services import sync_attendance_users_from_db
 from profiles.models import Profile
+from attendance.decorators import admin_required, permission_required_custom
 
 
 @login_required
@@ -190,3 +192,91 @@ def user_delete(request, user_id):
         messages.success(request, f'User "{username}" deleted successfully.')
 
     return redirect('user_list')
+
+
+
+@login_required
+@permission_required_custom('accounts.view_role_management')
+def role_list(request):
+    search = request.GET.get('search', '').strip()
+
+    roles = Group.objects.all().order_by('name')
+    all_role_names = Group.objects.all().order_by('name').values_list('name', flat=True)
+
+    if search:
+        roles = roles.filter(name__icontains=search)
+
+    paginator = Paginator(roles, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'backend/role/role_list.html', {
+        'page_obj': page_obj,
+        'search': search,
+        'total_roles': roles.count(),
+        'all_role_names': all_role_names,
+    })
+
+
+@login_required
+@permission_required_custom('accounts.create_role')
+def role_create(request):
+    if request.method == 'POST':
+        form = RoleForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Role created successfully.')
+            return redirect('role_list')
+
+        messages.error(request, 'Please fix the errors below.')
+    else:
+        form = RoleForm()
+
+    return render(request, 'backend/role/role_create.html', {
+        'form': form,
+    })
+
+
+@login_required
+@permission_required_custom('accounts.edit_role')
+def role_update(request, role_id):
+    role = get_object_or_404(Group, id=role_id)
+
+    if role.name == 'Super Admin':
+        messages.error(request, 'Super Admin role cannot be edited.')
+        return redirect('role_list')
+
+    if request.method == 'POST':
+        form = RoleForm(request.POST, instance=role)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Role updated successfully.')
+            return redirect('role_list')
+
+        messages.error(request, 'Please fix the errors below.')
+    else:
+        form = RoleForm(instance=role)
+
+    return render(request, 'backend/role/role_update.html', {
+        'form': form,
+        'role': role,
+    })
+
+
+@login_required
+@permission_required_custom('accounts.delete_role')
+def role_delete(request, role_id):
+    role = get_object_or_404(Group, id=role_id)
+
+    if role.name == 'Super Admin':
+        messages.error(request, 'Super Admin role cannot be deleted.')
+        return redirect('role_list')
+
+    if request.method == 'POST':
+        role_name = role.name
+        role.delete()
+        messages.success(request, f'Role "{role_name}" deleted successfully.')
+
+    return redirect('role_list')
