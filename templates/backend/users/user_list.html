@@ -1,0 +1,1872 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<style>
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .user-page {
+    max-width: 100%;
+    overflow-x: hidden;
+    animation: pageFadeUp .55s ease;
+  }
+
+  .toast-container-custom {
+    position: fixed;
+    top: 88px;
+    right: 24px;
+    z-index: 99999;
+    width: 360px;
+    max-width: calc(100% - 32px);
+  }
+
+  .custom-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    color: #fff;
+    box-shadow: 0 14px 34px rgba(0,0,0,.18);
+    animation: toastSlideIn .35s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .custom-toast::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 100%;
+    background: rgba(255,255,255,.55);
+    animation: toastProgress 4s linear forwards;
+  }
+
+  .custom-toast.success {
+    background: linear-gradient(135deg, #1f9254, #31c978);
+  }
+
+  .custom-toast.error,
+  .custom-toast.danger {
+    background: linear-gradient(135deg, #d63333, #ff5c5c);
+  }
+
+  .custom-toast.warning {
+    background: linear-gradient(135deg, #af7d00, #ffc94d);
+  }
+
+  .custom-toast.info {
+    background: linear-gradient(135deg, #4e73df, #36b9cc);
+  }
+
+  .toast-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .toast-content {
+    flex: 1;
+  }
+
+  .toast-title {
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+
+  .toast-message {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .toast-close {
+    background: transparent;
+    border: 0;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    opacity: .85;
+  }
+
+  .user-hero {
+    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
+    border-radius: 26px;
+    padding: 30px;
+    color: #fff;
+    box-shadow: 0 22px 46px rgba(78, 115, 223, .28);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .user-hero::before {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.13);
+    top: -95px;
+    right: -70px;
+    animation: floatBubble 6s ease-in-out infinite;
+  }
+
+  .user-hero::after {
+    content: "";
+    position: absolute;
+    width: 135px;
+    height: 135px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.11);
+    right: 160px;
+    bottom: -70px;
+    animation: floatBubble 7s ease-in-out infinite reverse;
+  }
+
+  .user-hero-content {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .user-hero h1 {
+    font-weight: 900;
+    margin-bottom: 7px;
+    letter-spacing: -.5px;
+  }
+
+  .user-hero p {
+    color: rgba(255,255,255,.88);
+    margin-bottom: 0;
+    max-width: 720px;
+    font-weight: 600;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .hero-btn {
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: #344054;
+    padding: 13px 18px;
+    font-weight: 900;
+    box-shadow: 0 14px 26px rgba(0,0,0,.16);
+    transition: .25s ease;
+    white-space: nowrap;
+  }
+
+  .hero-btn:hover {
+    color: #4e73df;
+    transform: translateY(-4px);
+    box-shadow: 0 18px 35px rgba(0,0,0,.22);
+  }
+
+  .hero-btn-sync {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .hero-btn-suggestion {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .quick-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .quick-stat-card {
+    border: 0;
+    border-radius: 22px;
+    background: #fff;
+    padding: 20px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.075);
+    position: relative;
+    overflow: hidden;
+    transition: .25s ease;
+    animation: statCardIn .45s ease;
+  }
+
+  .quick-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 42px rgba(0,0,0,.11);
+  }
+
+  .quick-stat-card::after {
+    content: "";
+    position: absolute;
+    right: -28px;
+    bottom: -28px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: #f4f7ff;
+  }
+
+  .quick-stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .quick-stat-blue {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .quick-stat-green {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .quick-stat-yellow {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .quick-stat-purple {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .quick-stat-label {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .quick-stat-value {
+    font-size: 28px;
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 0;
+    line-height: 1.1;
+    position: relative;
+    z-index: 2;
+  }
+
+  .filter-card {
+    border: 0;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 16px 42px rgba(0,0,0,.075);
+    margin-bottom: 24px;
+    animation: controlSlide .45s ease;
+  }
+
+  .filter-card-body {
+    padding: 22px;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 120px 120px;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .filter-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 900;
+    color: #4f5d73;
+    margin-bottom: 7px;
+  }
+
+  .user-search-wrap {
+    position: relative;
+  }
+
+  .user-search-icon {
+    position: absolute;
+    left: 15px;
+    top: 44px;
+    color: #98a2b3;
+    z-index: 3;
+  }
+
+  .user-search-input {
+    height: 48px;
+    border-radius: 14px;
+    border: 1px solid #dbe3f0;
+    transition: .25s ease;
+    width: 100%;
+    background: #fff;
+    padding-left: 42px;
+  }
+
+  .user-search-input:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 4px rgba(78, 115, 223, .12);
+  }
+
+  .filter-btn,
+  .reset-btn {
+    height: 48px;
+    border-radius: 14px;
+    font-weight: 900;
+    transition: .25s ease;
+    white-space: nowrap;
+  }
+
+  .filter-btn:hover,
+  .reset-btn:hover {
+    transform: translateY(-3px);
+  }
+
+  .user-suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e5eaf3;
+    border-radius: 16px;
+    box-shadow: 0 18px 38px rgba(0,0,0,.13);
+    max-height: 260px;
+    overflow-y: auto;
+    z-index: 9999;
+    display: none;
+    animation: dropdownShow .22s ease;
+  }
+
+  .user-suggestion-item {
+    padding: 12px 15px;
+    cursor: pointer;
+    transition: .2s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #4f5d73;
+    font-weight: 800;
+  }
+
+  .user-suggestion-item:hover {
+    background: #f3f6ff;
+    color: #4e73df;
+    padding-left: 22px;
+  }
+
+  .user-suggestion-item i {
+    color: #4e73df;
+  }
+
+  .no-suggestion {
+    padding: 14px;
+    color: #98a2b3;
+    display: none;
+  }
+
+  .user-table-shell {
+    border: 0;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 18px 45px rgba(0,0,0,.08);
+    overflow: hidden;
+    animation: listFade .5s ease;
+  }
+
+  .user-table-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #eef2f7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .list-title {
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 4px;
+  }
+
+  .list-subtitle {
+    color: #667085;
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+
+  .result-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #eef3ff;
+    color: #4e73df;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .smart-table-wrap {
+    padding: 18px 20px 22px;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .smart-user-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    margin-bottom: 0;
+  }
+
+  .smart-user-table thead th {
+    border: 0;
+    background: #f4f7fb;
+    color: #4f5d73;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 14px 12px;
+    white-space: nowrap;
+  }
+
+  .smart-user-table thead th:first-child {
+    border-radius: 14px 0 0 14px;
+  }
+
+  .smart-user-table thead th:last-child {
+    border-radius: 0 14px 14px 0;
+  }
+
+  .smart-user-table tbody tr {
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(0,0,0,.055);
+    transition: .22s ease;
+    animation: rowFade .25s ease;
+  }
+
+  .smart-user-table tbody tr:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(0,0,0,.09);
+  }
+
+  .smart-user-table tbody td {
+    border-top: 1px solid #eef2f7;
+    border-bottom: 1px solid #eef2f7;
+    padding: 14px 12px;
+    vertical-align: middle;
+    color: #344054;
+    min-width: 0;
+  }
+
+  .smart-user-table tbody td:first-child {
+    border-left: 1px solid #eef2f7;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .smart-user-table tbody td:last-child {
+    border-right: 1px solid #eef2f7;
+    border-radius: 0 14px 14px 0;
+  }
+
+  .col-id {
+    width: 70px;
+  }
+
+  .col-username {
+    width: 20%;
+  }
+
+  .col-name {
+    width: 20%;
+  }
+
+  .col-role {
+    width: 20%;
+  }
+
+  .col-status {
+    width: 110px;
+  }
+
+  .col-staff {
+    width: 95px;
+  }
+
+  .col-action {
+    width: 115px;
+    text-align: right;
+  }
+
+  .id-pill,
+  .username-pill,
+  .role-pill,
+  .status-pill,
+  .info-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .id-pill {
+    background: #f1f3f7;
+    color: #4f5d73;
+  }
+
+  .username-pill {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .role-pill {
+    background: #fff3d8;
+    color: #af7d00;
+    margin-right: 4px;
+    margin-bottom: 4px;
+  }
+
+  .status-active {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .status-inactive {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .info-pill {
+    background: #f1f3f7;
+    color: #4f5d73;
+  }
+
+  .truncate-text {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .role-wrap {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .action-stack {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+
+  .action-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: .22s ease;
+    flex-shrink: 0;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-3px) scale(1.06);
+  }
+
+  .empty-box {
+    padding: 60px 20px;
+    text-align: center;
+    color: #98a2b3;
+  }
+
+  .empty-box i {
+    font-size: 42px;
+    margin-bottom: 13px;
+  }
+
+  .pagination-wrap {
+    padding: 0 20px 24px;
+  }
+
+  .pagination .page-link {
+    border: 0 !important;
+    margin: 0 4px;
+    border-radius: 10px !important;
+    min-width: 42px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,.07);
+    color: #5b6de8;
+    font-weight: 800;
+  }
+
+  .pagination .page-item.active .page-link {
+    background: #6675ef;
+    color: #fff;
+  }
+
+  .custom-delete-backdrop,
+  .custom-sync-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .55);
+    backdrop-filter: blur(6px);
+    z-index: 99998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    animation: modalFadeIn .22s ease;
+  }
+
+  .custom-delete-backdrop.show,
+  .custom-sync-backdrop.show {
+    display: flex;
+  }
+
+  .custom-modal {
+    width: 100%;
+    max-width: 455px;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 28px 80px rgba(0,0,0,.28);
+    overflow: hidden;
+    animation: modalPopIn .28s ease;
+    position: relative;
+  }
+
+  .custom-modal-top {
+    padding: 28px 26px 18px;
+    text-align: center;
+    background:
+      radial-gradient(circle at top right, rgba(78, 115, 223, .14), transparent 35%),
+      radial-gradient(circle at bottom left, rgba(54, 185, 204, .12), transparent 35%),
+      #fff;
+  }
+
+  .modal-icon-wrap {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: #eef3ff;
+    color: #4e73df;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    margin-bottom: 16px;
+    position: relative;
+    animation: modalIconPulse 1.45s ease-in-out infinite;
+  }
+
+  .modal-icon-danger {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .custom-modal-title {
+    font-weight: 900;
+    color: #1f2937;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+
+  .custom-modal-text {
+    color: #667085;
+    margin-bottom: 0;
+    line-height: 1.5;
+  }
+
+  .modal-close-x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f3f7;
+    color: #667085;
+    cursor: pointer;
+    transition: .2s ease;
+    z-index: 3;
+  }
+
+  .modal-close-x:hover {
+    background: #ffe3e3;
+    color: #d63333;
+    transform: rotate(90deg);
+  }
+
+  .modal-body-custom {
+    padding: 20px 26px 0;
+  }
+
+  .delete-user-name-box {
+    padding: 14px 16px;
+    background: #f8faff;
+    border: 1px solid #eef2f7;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .delete-user-label {
+    color: #667085;
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .delete-user-value {
+    color: #4e73df;
+    font-weight: 900;
+    text-align: right;
+  }
+
+  .custom-modal-warning {
+    margin: 14px 26px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fff3d8;
+    color: #af7d00;
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .custom-modal-actions {
+    padding: 22px 26px 26px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+
+  .modal-cancel-btn,
+  .modal-delete-btn,
+  .modal-done-btn {
+    border: 0;
+    border-radius: 13px;
+    padding: 11px 18px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .modal-cancel-btn {
+    background: #eef2f7;
+    color: #4f5d73;
+  }
+
+  .modal-delete-btn {
+    background: linear-gradient(135deg, #d63333, #ff5c5c);
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(214, 51, 51, .28);
+  }
+
+  .modal-done-btn {
+    background: linear-gradient(135deg, #4e73df, #6675ef);
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(78, 115, 223, .28);
+  }
+
+  .sync-progress-wrap {
+    width: 100%;
+    background: #edf2ff;
+    border-radius: 999px;
+    overflow: hidden;
+    height: 14px;
+    margin-top: 16px;
+  }
+
+  .sync-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #6675ef, #49c5ff);
+    border-radius: 999px;
+    transition: width .35s ease;
+  }
+
+  .sync-status-text {
+    font-size: 14px;
+    color: #667085;
+    margin-top: 14px;
+    font-weight: 700;
+  }
+
+  .sync-result-box {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #e9f8ee;
+    color: #1f9254;
+    font-weight: 800;
+    animation: fadeUp .25s ease;
+  }
+
+  @keyframes pageFadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatBubble {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(18px) rotate(8deg); }
+  }
+
+  @keyframes statCardIn {
+    from { opacity: 0; transform: translateY(16px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes controlSlide {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes listFade {
+    from { opacity: 0; transform: translateY(18px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes rowFade {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes dropdownShow {
+    from { opacity: 0; transform: translateY(-7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes toastSlideIn {
+    from { opacity: 0; transform: translateX(35px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes toastSlideOut {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(35px); }
+  }
+
+  @keyframes toastProgress {
+    from { width: 100%; }
+    to { width: 0%; }
+  }
+
+  @keyframes modalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes modalPopIn {
+    from { opacity: 0; transform: translateY(20px) scale(.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes modalIconPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(78,115,223,0); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 12px rgba(78,115,223,.08); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 1400px) {
+    .col-id {
+      display: none;
+    }
+
+    .col-name {
+      width: 24%;
+    }
+
+    .col-username {
+      width: 24%;
+    }
+
+    .col-role {
+      width: 24%;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .quick-stats-row {
+      grid-template-columns: repeat(2, minmax(160px, 1fr));
+    }
+
+    .filter-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-btn,
+    .reset-btn {
+      width: 100%;
+    }
+
+    .col-staff {
+      display: none;
+    }
+
+    .col-name {
+      width: 27%;
+    }
+
+    .col-username {
+      width: 27%;
+    }
+
+    .col-role {
+      width: 25%;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .user-hero-content {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-actions {
+      justify-content: stretch;
+    }
+
+    .hero-btn {
+      width: 100%;
+      text-align: center;
+    }
+
+    .col-name {
+      display: none;
+    }
+
+    .col-username {
+      width: 36%;
+    }
+
+    .col-role {
+      width: 34%;
+    }
+
+    .col-status {
+      width: 110px;
+    }
+
+    .col-action {
+      width: 105px;
+    }
+
+    .smart-table-wrap {
+      padding: 14px;
+    }
+
+    .smart-user-table thead th,
+    .smart-user-table tbody td {
+      padding: 12px 9px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .toast-container-custom {
+      top: 78px;
+      right: 16px;
+      left: 16px;
+      width: auto;
+      max-width: none;
+    }
+
+    .user-hero {
+      padding: 23px;
+      border-radius: 22px;
+    }
+
+    .quick-stats-row {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .user-search-icon {
+      top: 44px;
+    }
+
+    .filter-card-body {
+      padding: 18px;
+    }
+
+    .user-table-header {
+      display: block;
+      padding: 20px;
+    }
+
+    .result-pill {
+      margin-top: 12px;
+    }
+
+    .col-role {
+      display: none;
+    }
+
+    .col-username {
+      width: auto;
+    }
+
+    .col-status {
+      width: 98px;
+    }
+
+    .col-action {
+      width: 92px;
+    }
+
+    .username-pill,
+    .status-pill,
+    .info-pill,
+    .role-pill {
+      padding: 7px 9px;
+      font-size: 11px;
+    }
+
+    .action-stack {
+      gap: 5px;
+    }
+
+    .action-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
+
+    .custom-modal-actions {
+      flex-direction: column-reverse;
+    }
+
+    .modal-cancel-btn,
+    .modal-delete-btn,
+    .modal-done-btn {
+      width: 100%;
+    }
+
+    .delete-user-name-box {
+      display: block;
+    }
+
+    .delete-user-value {
+      display: block;
+      margin-top: 5px;
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .smart-table-wrap {
+      padding: 10px;
+    }
+
+    .smart-user-table {
+      border-spacing: 0 8px;
+    }
+
+    .smart-user-table thead {
+      display: none;
+    }
+
+    .smart-user-table tbody td {
+      padding: 11px 8px;
+    }
+
+    .col-status {
+      width: 88px;
+    }
+
+    .col-action {
+      width: 82px;
+    }
+
+    .status-pill span,
+    .username-pill i {
+      display: none;
+    }
+
+    .username-pill {
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .action-btn {
+      width: 32px;
+      height: 32px;
+    }
+  }
+</style>
+
+{% if messages %}
+  <div class="toast-container-custom" id="toastContainer">
+    {% for message in messages %}
+      <div class="custom-toast {{ message.tags|default:'info' }}">
+        <div class="toast-icon">
+          {% if message.tags == 'success' %}
+            <i class="fas fa-check"></i>
+          {% elif message.tags == 'error' or message.tags == 'danger' %}
+            <i class="fas fa-times"></i>
+          {% elif message.tags == 'warning' %}
+            <i class="fas fa-exclamation"></i>
+          {% else %}
+            <i class="fas fa-info"></i>
+          {% endif %}
+        </div>
+
+        <div class="toast-content">
+          <div class="toast-title">
+            {% if message.tags == 'success' %}Success
+            {% elif message.tags == 'error' or message.tags == 'danger' %}Error
+            {% elif message.tags == 'warning' %}Warning
+            {% else %}Notice{% endif %}
+          </div>
+          <div class="toast-message">{{ message }}</div>
+        </div>
+
+        <button type="button" class="toast-close">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="container-fluid user-page">
+
+  <div class="user-hero">
+    <div class="user-hero-content">
+      <div>
+        <h1 class="h3">User Management</h1>
+        <p>Manage users, sync attendance machine suggestions, and approve new employee accounts safely.</p>
+      </div>
+
+      <div class="hero-actions">
+        {% if request.user.is_superuser or perms.accounts.sync_user_suggestions %}
+          <button type="button" class="btn hero-btn hero-btn-sync" id="syncUsersBtn" data-url="{% url 'sync_users_ajax' %}">
+            <i class="fas fa-sync-alt mr-1"></i> Sync Suggestions
+          </button>
+        {% endif %}
+
+        {% if request.user.is_superuser or perms.accounts.view_user_suggestions %}
+          <a href="{% url 'user_suggestion_list' %}" class="btn hero-btn hero-btn-suggestion">
+            <i class="fas fa-lightbulb mr-1"></i>
+            View Suggestions
+            {% if pending_suggestions_count %}
+              <span class="badge badge-danger ml-1">{{ pending_suggestions_count }}</span>
+            {% endif %}
+          </a>
+        {% endif %}
+
+        <a href="{% url 'user_create' %}" class="btn hero-btn">
+          <i class="fas fa-user-plus mr-1"></i> Create User
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-stats-row">
+    <div class="quick-stat-card">
+      <div class="quick-stat-icon quick-stat-blue">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="quick-stat-label">Total Users</div>
+      <p class="quick-stat-value">{{ total_users }}</p>
+    </div>
+
+    <div class="quick-stat-card">
+      <div class="quick-stat-icon quick-stat-yellow">
+        <i class="fas fa-lightbulb"></i>
+      </div>
+      <div class="quick-stat-label">Pending Suggestions</div>
+      <p class="quick-stat-value">{{ pending_suggestions_count|default:"0" }}</p>
+    </div>
+
+    <div class="quick-stat-card">
+      <div class="quick-stat-icon quick-stat-green">
+        <i class="fas fa-user-check"></i>
+      </div>
+      <div class="quick-stat-label">Accounts</div>
+      <p class="quick-stat-value">Active</p>
+    </div>
+
+    <div class="quick-stat-card">
+      <div class="quick-stat-icon quick-stat-purple">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+      <div class="quick-stat-label">Permission</div>
+      <p class="quick-stat-value">Secure</p>
+    </div>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-card-body">
+      <form method="get" action="{% url 'user_list' %}">
+        <div class="filter-grid">
+          <div class="user-search-wrap">
+            <label class="filter-label">Search User</label>
+            <i class="fas fa-search user-search-icon"></i>
+
+            <input
+              type="text"
+              name="search"
+              id="userSearchInput"
+              value="{{ search }}"
+              class="form-control user-search-input"
+              placeholder="Search by username, name, or email..."
+              autocomplete="off"
+            >
+
+            <div class="user-suggestions" id="userSuggestions">
+              {% for username in all_usernames %}
+                <div class="user-suggestion-item" data-value="{{ username }}">
+                  <i class="fas fa-user"></i>
+                  <span>{{ username }}</span>
+                </div>
+              {% endfor %}
+              <div class="no-suggestion" id="noSuggestion">No user found</div>
+            </div>
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-xl-block">&nbsp;</label>
+            <button type="submit" class="btn btn-primary filter-btn">
+              <i class="fas fa-filter mr-1"></i> Filter
+            </button>
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-xl-block">&nbsp;</label>
+            <a href="{% url 'user_list' %}" class="btn btn-secondary reset-btn d-flex align-items-center justify-content-center">
+              <i class="fas fa-redo mr-1"></i> Reset
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="user-table-shell">
+    <div class="user-table-header">
+      <div>
+        <h6 class="list-title">All Users</h6>
+        <p class="list-subtitle">Responsive table without horizontal scroll.</p>
+      </div>
+
+      <div class="result-pill">
+        <i class="fas fa-list"></i>
+        {{ total_users }} result{{ total_users|pluralize }}
+      </div>
+    </div>
+
+    <div class="smart-table-wrap">
+      {% if page_obj %}
+        <table class="smart-user-table">
+          <thead>
+            <tr>
+              <th class="col-id">ID</th>
+              <th class="col-username">Username</th>
+              <th class="col-name">Name</th>
+              <th class="col-role">Role</th>
+              <th class="col-status">Status</th>
+              <th class="col-staff">Staff</th>
+              <th class="col-action">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for user_obj in page_obj %}
+              <tr>
+                <td class="col-id">
+                  <span class="id-pill">#{{ user_obj.id }}</span>
+                </td>
+
+                <td class="col-username">
+                  <span class="username-pill">
+                    <i class="fas fa-user"></i>
+                    <span class="truncate-text">{{ user_obj.username }}</span>
+                  </span>
+                </td>
+
+                <td class="col-name">
+                  <span class="info-pill">
+                    <i class="fas fa-id-card"></i>
+                    <span class="truncate-text">
+                      {% if user_obj.first_name or user_obj.last_name %}
+                        {{ user_obj.first_name }} {{ user_obj.last_name }}
+                      {% else %}
+                        N/A
+                      {% endif %}
+                    </span>
+                  </span>
+                </td>
+
+                <td class="col-role">
+                  <div class="role-wrap">
+                    {% if user_obj.groups.all %}
+                      {% for group in user_obj.groups.all %}
+                        <span class="role-pill">
+                          <i class="fas fa-user-shield"></i>
+                          {{ group.name }}
+                        </span>
+                      {% endfor %}
+                    {% else %}
+                      <span class="info-pill">
+                        <i class="fas fa-minus"></i>
+                        No Role
+                      </span>
+                    {% endif %}
+                  </div>
+                </td>
+
+                <td class="col-status">
+                  {% if user_obj.is_active %}
+                    <span class="status-pill status-active">
+                      <i class="fas fa-check"></i>
+                      <span>Active</span>
+                    </span>
+                  {% else %}
+                    <span class="status-pill status-inactive">
+                      <i class="fas fa-times"></i>
+                      <span>Inactive</span>
+                    </span>
+                  {% endif %}
+                </td>
+
+                <td class="col-staff">
+                  {% if user_obj.is_staff %}
+                    <span class="status-pill status-active">
+                      <i class="fas fa-check"></i>
+                      <span>Yes</span>
+                    </span>
+                  {% else %}
+                    <span class="info-pill">
+                      <i class="fas fa-minus"></i>
+                      No
+                    </span>
+                  {% endif %}
+                </td>
+
+                <td class="col-action">
+                  <div class="action-stack">
+                    <a href="{% url 'user_update' user_obj.id %}" class="btn btn-info btn-sm action-btn" title="Edit">
+                      <i class="fas fa-edit"></i>
+                    </a>
+
+                    {% if request.user.id != user_obj.id and not user_obj.is_superuser %}
+                      <button
+                        type="button"
+                        class="btn btn-danger btn-sm action-btn delete-user-btn"
+                        title="Delete"
+                        data-action="{% url 'user_delete' user_obj.id %}"
+                        data-username="{{ user_obj.username }}"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-box">
+          <i class="fas fa-inbox"></i>
+          <div>No users found.</div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="pagination-wrap">
+        <nav>
+          <ul class="pagination justify-content-center flex-wrap">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page=1">First</a>
+              </li>
+
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page={{ page_obj.previous_page_number }}">Prev</a>
+              </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                  <a class="page-link" href="?search={{ search }}&page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page={{ page_obj.next_page_number }}">Next</a>
+              </li>
+
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="custom-delete-backdrop" id="deleteModalBackdrop">
+  <div class="custom-modal">
+    <button type="button" class="modal-close-x" id="deleteModalClose">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="custom-modal-top">
+      <div class="modal-icon-wrap modal-icon-danger">
+        <i class="fas fa-trash-alt"></i>
+      </div>
+
+      <div class="custom-modal-title">Delete User?</div>
+      <p class="custom-modal-text">
+        This user account will be removed from the system.
+      </p>
+    </div>
+
+    <div class="modal-body-custom">
+      <div class="delete-user-name-box">
+        <span class="delete-user-label">Selected User</span>
+        <span class="delete-user-value" id="deleteUserName">Username</span>
+      </div>
+    </div>
+
+    <form method="post" id="deleteUserForm">
+      {% csrf_token %}
+      <div class="custom-modal-warning">
+        <i class="fas fa-exclamation-triangle mr-1"></i>
+        This action cannot be undone.
+      </div>
+
+      <div class="custom-modal-actions">
+        <button type="button" class="modal-cancel-btn" id="deleteCancelBtn">
+          Cancel
+        </button>
+
+        <button type="submit" class="modal-delete-btn">
+          <i class="fas fa-trash mr-1"></i>
+          Yes, Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="custom-sync-backdrop" id="syncModalBackdrop">
+  <div class="custom-modal">
+    <button type="button" class="modal-close-x" id="syncModalClose" style="display:none;">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="custom-modal-top">
+      <div class="modal-icon-wrap">
+        <i class="fas fa-sync-alt"></i>
+      </div>
+
+      <div class="custom-modal-title">Sync Suggestions</div>
+      <p class="custom-modal-text">
+        Checking attendance machine data and creating pending suggestions only.
+      </p>
+    </div>
+
+    <div class="modal-body-custom">
+      <div class="sync-progress-wrap">
+        <div class="sync-progress-bar" id="syncProgressBar"></div>
+      </div>
+
+      <div class="sync-status-text" id="syncStatusText">
+        Preparing sync...
+      </div>
+
+      <div class="sync-result-box" id="syncResultBox"></div>
+    </div>
+
+    <div class="custom-modal-actions" id="syncModalActions" style="display:none;">
+      <button type="button" class="modal-done-btn" id="syncDoneBtn">
+        Done
+      </button>
+
+      {% if request.user.is_superuser or perms.accounts.view_user_suggestions %}
+        <a href="{% url 'user_suggestion_list' %}" class="modal-done-btn text-center">
+          View Suggestions
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<br>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const input = document.getElementById('userSearchInput');
+  const suggestions = document.getElementById('userSuggestions');
+  const suggestionItems = document.querySelectorAll('.user-suggestion-item');
+  const noSuggestion = document.getElementById('noSuggestion');
+  const toasts = document.querySelectorAll('.custom-toast');
+
+  const deleteButtons = document.querySelectorAll('.delete-user-btn');
+  const deleteBackdrop = document.getElementById('deleteModalBackdrop');
+  const deleteForm = document.getElementById('deleteUserForm');
+  const deleteUserName = document.getElementById('deleteUserName');
+  const deleteModalClose = document.getElementById('deleteModalClose');
+  const deleteCancelBtn = document.getElementById('deleteCancelBtn');
+
+  const syncBtn = document.getElementById('syncUsersBtn');
+  const syncBackdrop = document.getElementById('syncModalBackdrop');
+  const syncModalClose = document.getElementById('syncModalClose');
+  const syncDoneBtn = document.getElementById('syncDoneBtn');
+  const syncProgressBar = document.getElementById('syncProgressBar');
+  const syncStatusText = document.getElementById('syncStatusText');
+  const syncResultBox = document.getElementById('syncResultBox');
+  const syncModalActions = document.getElementById('syncModalActions');
+
+  function getCookie(name) {
+    let cookieValue = null;
+
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+
+    return cookieValue;
+  }
+
+  function closeToast(toast) {
+    toast.style.animation = 'toastSlideOut .25s ease forwards';
+
+    setTimeout(() => {
+      toast.remove();
+    }, 250);
+  }
+
+  function createToastContainer() {
+    const container = document.createElement('div');
+    container.className = 'toast-container-custom';
+    container.id = 'toastContainer';
+    document.body.appendChild(container);
+    return container;
+  }
+
+  function createToast(type, title, message) {
+    const container = document.getElementById('toastContainer') || createToastContainer();
+
+    const toast = document.createElement('div');
+    toast.className = 'custom-toast ' + type;
+    toast.innerHTML = `
+      <div class="toast-icon">
+        <i class="fas ${type === 'success' ? 'fa-check' : type === 'warning' ? 'fa-exclamation' : type === 'danger' || type === 'error' ? 'fa-times' : 'fa-info'}"></i>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">${title}</div>
+        <div class="toast-message">${message}</div>
+      </div>
+      <button type="button" class="toast-close">&times;</button>
+    `;
+
+    container.appendChild(toast);
+
+    toast.querySelector('.toast-close').addEventListener('click', function () {
+      closeToast(toast);
+    });
+
+    setTimeout(() => {
+      closeToast(toast);
+    }, 4500);
+  }
+
+  toasts.forEach(toast => {
+    const closeBtn = toast.querySelector('.toast-close');
+
+    closeBtn.addEventListener('click', function () {
+      closeToast(toast);
+    });
+
+    setTimeout(() => {
+      closeToast(toast);
+    }, 4000);
+  });
+
+  function showSuggestions() {
+    if (suggestions) {
+      suggestions.style.display = 'block';
+    }
+  }
+
+  function hideSuggestions() {
+    if (suggestions) {
+      suggestions.style.display = 'none';
+    }
+  }
+
+  function filterSuggestions(value) {
+    let visibleCount = 0;
+    const searchValue = value.toLowerCase().trim();
+
+    suggestionItems.forEach(item => {
+      const text = item.dataset.value.toLowerCase();
+
+      if (text.includes(searchValue)) {
+        item.style.display = 'flex';
+        visibleCount++;
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    if (noSuggestion) {
+      noSuggestion.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+  }
+
+  if (input) {
+    input.addEventListener('focus', function () {
+      showSuggestions();
+      filterSuggestions(input.value);
+    });
+
+    input.addEventListener('click', function () {
+      showSuggestions();
+      filterSuggestions(input.value);
+    });
+
+    input.addEventListener('input', function () {
+      showSuggestions();
+      filterSuggestions(input.value);
+    });
+  }
+
+  suggestionItems.forEach(item => {
+    item.addEventListener('click', function () {
+      input.value = this.dataset.value;
+      hideSuggestions();
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.user-search-wrap')) {
+      hideSuggestions();
+    }
+  });
+
+  function openDeleteModal(actionUrl, username) {
+    deleteForm.action = actionUrl;
+    deleteUserName.textContent = username;
+    deleteBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDeleteModal() {
+    deleteBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+    deleteForm.action = '';
+    deleteUserName.textContent = 'Username';
+  }
+
+  deleteButtons.forEach(button => {
+    button.addEventListener('click', function () {
+      const actionUrl = this.getAttribute('data-action');
+      const username = this.getAttribute('data-username');
+      openDeleteModal(actionUrl, username);
+    });
+  });
+
+  if (deleteModalClose) {
+    deleteModalClose.addEventListener('click', closeDeleteModal);
+  }
+
+  if (deleteCancelBtn) {
+    deleteCancelBtn.addEventListener('click', closeDeleteModal);
+  }
+
+  if (deleteBackdrop) {
+    deleteBackdrop.addEventListener('click', function (e) {
+      if (e.target === deleteBackdrop) {
+        closeDeleteModal();
+      }
+    });
+  }
+
+  function openSyncModal() {
+    syncProgressBar.style.width = '0%';
+    syncStatusText.textContent = 'Preparing sync...';
+    syncResultBox.style.display = 'none';
+    syncResultBox.style.background = '#e9f8ee';
+    syncResultBox.style.color = '#1f9254';
+    syncResultBox.textContent = '';
+    syncModalActions.style.display = 'none';
+    syncModalClose.style.display = 'none';
+
+    syncBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSyncModal() {
+    syncBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  if (syncBtn) {
+    syncBtn.addEventListener('click', function () {
+      const url = syncBtn.getAttribute('data-url');
+      const originalText = syncBtn.innerHTML;
+
+      openSyncModal();
+
+      syncBtn.disabled = true;
+      syncBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Syncing...';
+
+      setTimeout(() => {
+        syncProgressBar.style.width = '30%';
+        syncStatusText.textContent = 'Checking attendance machine users...';
+      }, 250);
+
+      setTimeout(() => {
+        syncProgressBar.style.width = '60%';
+        syncStatusText.textContent = 'Creating pending suggestions...';
+      }, 700);
+
+      setTimeout(() => {
+        syncProgressBar.style.width = '85%';
+        syncStatusText.textContent = 'Finalizing suggestion sync...';
+      }, 1200);
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        syncBtn.disabled = false;
+        syncBtn.innerHTML = originalText;
+
+        if (data.success) {
+          syncProgressBar.style.width = '100%';
+          syncStatusText.textContent = 'Sync complete';
+
+          syncResultBox.style.display = 'block';
+          syncResultBox.style.background = '#e9f8ee';
+          syncResultBox.style.color = '#1f9254';
+          syncResultBox.textContent = data.message || 'Suggestions synced successfully.';
+
+          syncModalActions.style.display = 'flex';
+          syncModalClose.style.display = 'block';
+
+          createToast('success', 'Sync Complete', data.message || 'Suggestions synced successfully.');
+        } else {
+          throw new Error(data.message || 'Sync failed.');
+        }
+      })
+      .catch(error => {
+        syncBtn.disabled = false;
+        syncBtn.innerHTML = originalText;
+
+        syncProgressBar.style.width = '100%';
+        syncStatusText.textContent = 'Sync failed';
+
+        syncResultBox.style.display = 'block';
+        syncResultBox.style.background = '#ffe3e3';
+        syncResultBox.style.color = '#d63333';
+        syncResultBox.textContent = error.message || 'Something went wrong during sync.';
+
+        syncModalActions.style.display = 'flex';
+        syncModalClose.style.display = 'block';
+
+        createToast('danger', 'Sync Failed', error.message || 'Something went wrong during sync.');
+      });
+    });
+  }
+
+  if (syncModalClose) {
+    syncModalClose.addEventListener('click', closeSyncModal);
+  }
+
+  if (syncDoneBtn) {
+    syncDoneBtn.addEventListener('click', function () {
+      window.location.reload();
+    });
+  }
+
+  if (syncBackdrop) {
+    syncBackdrop.addEventListener('click', function (e) {
+      if (e.target === syncBackdrop && syncModalClose.style.display !== 'none') {
+        closeSyncModal();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (deleteBackdrop.classList.contains('show')) {
+        closeDeleteModal();
+      }
+
+      if (syncBackdrop.classList.contains('show') && syncModalClose.style.display !== 'none') {
+        closeSyncModal();
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

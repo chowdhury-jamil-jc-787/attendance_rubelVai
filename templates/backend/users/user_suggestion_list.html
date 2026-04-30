@@ -1,0 +1,2025 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}User Suggestions{% endblock %}
+
+{% block content %}
+<style>
+  html,
+  body {
+    overflow-x: hidden;
+    background: #ffffff !important;
+  }
+
+  .suggestion-page,
+  .suggestion-page * {
+    box-sizing: border-box;
+  }
+
+  .suggestion-page {
+    max-width: 100%;
+    animation: fadeUp .45s ease;
+    background: #ffffff !important;
+  }
+
+  .page-hero {
+    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
+    border-radius: 24px;
+    padding: 30px;
+    color: #fff;
+    box-shadow: 0 22px 46px rgba(78, 115, 223, .25);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .page-hero::before,
+  .page-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.13);
+    animation: floatShape 6s ease-in-out infinite;
+  }
+
+  .page-hero::before {
+    width: 230px;
+    height: 230px;
+    top: -90px;
+    right: -65px;
+  }
+
+  .page-hero::after {
+    width: 130px;
+    height: 130px;
+    right: 155px;
+    bottom: -70px;
+    animation-direction: reverse;
+  }
+
+  .page-hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .page-hero h1 {
+    font-weight: 900;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+
+  .page-hero p {
+    color: rgba(255,255,255,.9);
+    margin-bottom: 0;
+    font-weight: 600;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hero-btn {
+    border: 0;
+    border-radius: 15px;
+    background: #fff;
+    color: #344054;
+    padding: 12px 18px;
+    font-weight: 900;
+    box-shadow: 0 14px 26px rgba(0,0,0,.16);
+    transition: .22s ease;
+    white-space: nowrap;
+  }
+
+  .hero-btn:hover {
+    color: #4e73df;
+    transform: translateY(-3px);
+  }
+
+  .hero-btn-sync {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .toast-container-custom {
+    position: fixed;
+    top: 88px;
+    right: 24px;
+    z-index: 99999;
+    width: 360px;
+    max-width: calc(100% - 32px);
+  }
+
+  .custom-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    color: #fff;
+    box-shadow: 0 14px 34px rgba(0,0,0,.18);
+    animation: toastSlideIn .35s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .custom-toast::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 100%;
+    background: rgba(255,255,255,.55);
+    animation: toastProgress 4s linear forwards;
+  }
+
+  .custom-toast.success {
+    background: linear-gradient(135deg, #1f9254, #31c978);
+  }
+
+  .custom-toast.error,
+  .custom-toast.danger {
+    background: linear-gradient(135deg, #d63333, #ff5c5c);
+  }
+
+  .custom-toast.warning {
+    background: linear-gradient(135deg, #af7d00, #ffc94d);
+  }
+
+  .custom-toast.info {
+    background: linear-gradient(135deg, #4e73df, #36b9cc);
+  }
+
+  .toast-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .toast-content {
+    flex: 1;
+  }
+
+  .toast-title {
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+
+  .toast-message {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .toast-close {
+    background: transparent;
+    border: 0;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    opacity: .85;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: #fff;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.075);
+    position: relative;
+    overflow: hidden;
+    transition: .22s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 42px rgba(0,0,0,.11);
+  }
+
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    right: -28px;
+    bottom: -28px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: #f4f7ff;
+  }
+
+  .stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .stat-blue {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .stat-yellow {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .stat-green {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .stat-purple {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .stat-label {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+  }
+
+  .stat-value {
+    color: #344054;
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 0;
+    position: relative;
+    z-index: 2;
+    word-break: break-word;
+  }
+
+  .filter-panel {
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.075);
+    margin-bottom: 24px;
+    overflow: visible;
+  }
+
+  .filter-body {
+    padding: 20px;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 220px 120px 120px;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .filter-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 900;
+    color: #4f5d73;
+    margin-bottom: 7px;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 15px;
+    top: 44px;
+    color: #98a2b3;
+    z-index: 2;
+  }
+
+  .search-input,
+  .status-select {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid #dbe3f0;
+    border-radius: 14px;
+    background: #fff;
+    color: #344054;
+    transition: .22s ease;
+  }
+
+  .search-input {
+    padding-left: 42px;
+  }
+
+  .search-input:focus,
+  .status-select:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
+    outline: none;
+  }
+
+  .filter-btn,
+  .reset-btn {
+    min-height: 48px;
+    border-radius: 14px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .filter-btn:hover,
+  .reset-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .list-shell {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 18px 45px rgba(0,0,0,.08);
+    overflow: hidden;
+    margin-bottom: 30px;
+  }
+
+  .list-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #eef2f7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .list-title {
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 4px;
+  }
+
+  .list-subtitle {
+    color: #667085;
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+
+  .result-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #eef3ff;
+    color: #4e73df;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .list-body {
+    padding: 20px 24px 24px;
+  }
+
+  .suggestion-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    table-layout: fixed;
+    margin-bottom: 0;
+  }
+
+  .suggestion-table thead th {
+    background: #f4f7fb;
+    border: 0;
+    color: #4f5d73;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 14px 12px;
+    white-space: nowrap;
+  }
+
+  .suggestion-table thead th:first-child {
+    border-radius: 14px 0 0 14px;
+  }
+
+  .suggestion-table thead th:last-child {
+    border-radius: 0 14px 14px 0;
+  }
+
+  .suggestion-table tbody tr {
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(0,0,0,.055);
+    transition: .22s ease;
+    animation: fadeRow .25s ease;
+  }
+
+  .suggestion-table tbody tr:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(0,0,0,.09);
+  }
+
+  .suggestion-table tbody td {
+    border-top: 1px solid #eef2f7;
+    border-bottom: 1px solid #eef2f7;
+    padding: 14px 12px;
+    vertical-align: middle;
+    color: #344054;
+    min-width: 0;
+  }
+
+  .suggestion-table tbody td:first-child {
+    border-left: 1px solid #eef2f7;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .suggestion-table tbody td:last-child {
+    border-right: 1px solid #eef2f7;
+    border-radius: 0 14px 14px 0;
+  }
+
+  .col-enroll {
+    width: 105px;
+  }
+
+  .col-machine {
+    width: 23%;
+  }
+
+  .col-username {
+    width: 23%;
+  }
+
+  .col-status {
+    width: 120px;
+  }
+
+  .col-created {
+    width: 135px;
+  }
+
+  .col-action {
+    width: 185px;
+    text-align: right;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .pill-id {
+    background: #f1f3f7;
+    color: #4f5d73;
+  }
+
+  .pill-name {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .pill-username {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .pill-date {
+    background: #f1f3f7;
+    color: #4f5d73;
+  }
+
+  .pill-pending {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .pill-approved {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .pill-removed {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .truncate-text {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .action-stack {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+
+  .action-btn {
+    min-width: 78px;
+    height: 38px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: .22s ease;
+    flex-shrink: 0;
+    font-weight: 900;
+    padding: 0 12px;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-3px) scale(1.03);
+  }
+
+  .mobile-list {
+    display: none;
+  }
+
+  .mobile-card {
+    border: 1px solid #eef2f7;
+    border-radius: 18px;
+    padding: 16px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(0,0,0,.06);
+    margin-bottom: 14px;
+    animation: fadeRow .25s ease;
+  }
+
+  .mobile-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-card-title {
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 5px;
+    word-break: break-word;
+  }
+
+  .mobile-card-subtitle {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .mobile-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mobile-info-item {
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 14px;
+    padding: 11px;
+  }
+
+  .mobile-label {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .mobile-value {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .mobile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .mobile-actions .btn {
+    border-radius: 13px;
+    font-weight: 900;
+  }
+
+  .empty-box {
+    padding: 55px 20px;
+    text-align: center;
+    color: #98a2b3;
+  }
+
+  .empty-box i {
+    font-size: 42px;
+    margin-bottom: 12px;
+  }
+
+  .pagination .page-link {
+    border: 0 !important;
+    margin: 0 3px;
+    border-radius: 9px !important;
+    min-width: 40px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,.06);
+    color: #5b6de8;
+    font-weight: 800;
+  }
+
+  .pagination .page-item.active .page-link {
+    background: #6675ef;
+    color: #fff;
+  }
+
+  .custom-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .55);
+    backdrop-filter: blur(6px);
+    z-index: 99998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    animation: modalFadeIn .22s ease;
+  }
+
+  .custom-modal-backdrop.show {
+    display: flex;
+  }
+
+  .custom-modal {
+    width: 100%;
+    max-width: 560px;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 28px 80px rgba(0,0,0,.28);
+    overflow: hidden;
+    animation: modalPopIn .28s ease;
+    position: relative;
+  }
+
+  .custom-modal-wide {
+    max-width: 650px;
+  }
+
+  .modal-top {
+    padding: 28px 26px 18px;
+    text-align: center;
+    background:
+      radial-gradient(circle at top right, rgba(78, 115, 223, .14), transparent 35%),
+      radial-gradient(circle at bottom left, rgba(54, 185, 204, .12), transparent 35%),
+      #fff;
+  }
+
+  .modal-icon-wrap {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: #eef3ff;
+    color: #4e73df;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    margin-bottom: 16px;
+  }
+
+  .modal-icon-danger {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .modal-title-custom {
+    font-weight: 900;
+    color: #1f2937;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+
+  .modal-text-custom {
+    color: #667085;
+    margin-bottom: 0;
+    line-height: 1.5;
+  }
+
+  .modal-close-x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f3f7;
+    color: #667085;
+    cursor: pointer;
+    transition: .2s ease;
+    z-index: 3;
+  }
+
+  .modal-close-x:hover {
+    background: #ffe3e3;
+    color: #d63333;
+    transform: rotate(90deg);
+  }
+
+  .modal-body-custom {
+    padding: 20px 26px 0;
+  }
+
+  .suggestion-info-box {
+    background: #f8faff;
+    border: 1px solid #eef2f7;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .suggestion-info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 0;
+    border-bottom: 1px dashed #e5eaf3;
+  }
+
+  .suggestion-info-row:last-child {
+    border-bottom: 0;
+  }
+
+  .suggestion-info-label {
+    color: #667085;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .suggestion-info-value {
+    color: #344054;
+    font-weight: 900;
+    text-align: right;
+    word-break: break-word;
+  }
+
+  .modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .modal-form-group {
+    margin-bottom: 14px;
+  }
+
+  .modal-form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  .modal-form-group label {
+    color: #4f5d73;
+    font-weight: 900;
+    font-size: 13px;
+    margin-bottom: 7px;
+    display: block;
+  }
+
+  .modal-form-group .form-control {
+    min-height: 48px;
+    border-radius: 14px;
+    border: 1px solid #dbe3f0;
+    transition: .22s ease;
+  }
+
+  .modal-form-group .form-control:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
+    outline: none;
+  }
+
+  .username-feedback {
+    margin-top: 8px;
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-weight: 800;
+    font-size: 13px;
+    display: none;
+  }
+
+  .username-feedback.success {
+    display: block;
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .username-feedback.error {
+    display: block;
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .modal-warning {
+    margin: 14px 26px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fff3d8;
+    color: #af7d00;
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .modal-actions {
+    padding: 22px 26px 26px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+
+  .modal-cancel-btn,
+  .modal-submit-btn,
+  .modal-danger-btn {
+    border: 0;
+    border-radius: 13px;
+    padding: 11px 18px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .modal-cancel-btn {
+    background: #eef2f7;
+    color: #4f5d73;
+  }
+
+  .modal-submit-btn {
+    background: linear-gradient(135deg, #4e73df, #6675ef);
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(78,115,223,.28);
+  }
+
+  .modal-danger-btn {
+    background: linear-gradient(135deg, #d63333, #ff5c5c);
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(214,51,51,.28);
+  }
+
+  .modal-cancel-btn:hover,
+  .modal-submit-btn:hover,
+  .modal-danger-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatShape {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(18px) rotate(8deg); }
+  }
+
+  @keyframes fadeRow {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes toastSlideIn {
+    from { opacity: 0; transform: translateX(35px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes toastSlideOut {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(35px); }
+  }
+
+  @keyframes toastProgress {
+    from { width: 100%; }
+    to { width: 0%; }
+  }
+
+  @keyframes modalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes modalPopIn {
+    from { opacity: 0; transform: translateY(20px) scale(.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (max-width: 1400px) {
+    .col-created {
+      display: none;
+    }
+
+    .col-machine {
+      width: 27%;
+    }
+
+    .col-username {
+      width: 27%;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(160px, 1fr));
+    }
+
+    .filter-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-btn,
+    .reset-btn {
+      width: 100%;
+    }
+
+    .col-enroll {
+      display: none;
+    }
+
+    .col-action {
+      width: 170px;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .page-hero-content {
+      display: block;
+    }
+
+    .hero-actions {
+      margin-top: 18px;
+    }
+
+    .hero-btn {
+      width: 100%;
+      text-align: center;
+    }
+
+    .suggestion-table {
+      display: none;
+    }
+
+    .mobile-list {
+      display: block;
+    }
+
+    .list-header {
+      display: block;
+    }
+
+    .result-pill {
+      margin-top: 12px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .toast-container-custom {
+      top: 78px;
+      right: 16px;
+      left: 16px;
+      width: auto;
+      max-width: none;
+    }
+
+    .page-hero {
+      padding: 23px;
+      border-radius: 22px;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-body {
+      padding: 16px;
+    }
+
+    .list-header {
+      padding: 18px;
+    }
+
+    .list-body {
+      padding: 16px;
+    }
+
+    .mobile-info-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .mobile-actions {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .suggestion-info-row {
+      display: block;
+    }
+
+    .suggestion-info-value {
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    .modal-actions {
+      flex-direction: column-reverse;
+    }
+
+    .modal-cancel-btn,
+    .modal-submit-btn,
+    .modal-danger-btn {
+      width: 100%;
+    }
+  }
+</style>
+
+{% if messages %}
+  <div class="toast-container-custom" id="toastContainer">
+    {% for message in messages %}
+      <div class="custom-toast {{ message.tags|default:'info' }}">
+        <div class="toast-icon">
+          {% if message.tags == 'success' %}
+            <i class="fas fa-check"></i>
+          {% elif message.tags == 'error' or message.tags == 'danger' %}
+            <i class="fas fa-times"></i>
+          {% elif message.tags == 'warning' %}
+            <i class="fas fa-exclamation"></i>
+          {% else %}
+            <i class="fas fa-info"></i>
+          {% endif %}
+        </div>
+
+        <div class="toast-content">
+          <div class="toast-title">
+            {% if message.tags == 'success' %}Success
+            {% elif message.tags == 'error' or message.tags == 'danger' %}Error
+            {% elif message.tags == 'warning' %}Warning
+            {% else %}Notice{% endif %}
+          </div>
+          <div class="toast-message">{{ message }}</div>
+        </div>
+
+        <button type="button" class="toast-close">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="container-fluid suggestion-page">
+
+  <div class="page-hero">
+    <div class="page-hero-content">
+      <div>
+        <h1 class="h3">User Suggestions</h1>
+        <p>Review attendance machine users before creating real accounts.</p>
+      </div>
+
+      <div class="hero-actions">
+        {% if request.user.is_superuser or perms.accounts.sync_user_suggestions %}
+          <button type="button" class="btn hero-btn hero-btn-sync" id="syncSuggestionsBtn" data-url="{% url 'sync_user_suggestions_ajax' %}">
+            <i class="fas fa-sync-alt mr-1"></i> Sync Suggestions
+          </button>
+        {% endif %}
+
+        <a href="{% url 'user_list' %}" class="btn hero-btn">
+          <i class="fas fa-arrow-left mr-1"></i> Back to Users
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon stat-blue">
+        <i class="fas fa-lightbulb"></i>
+      </div>
+      <div class="stat-label">Total Suggestions</div>
+      <p class="stat-value">{{ total_suggestions }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-yellow">
+        <i class="fas fa-hourglass-half"></i>
+      </div>
+      <div class="stat-label">Current Status</div>
+      <p class="stat-value">{{ status|default:"All"|title }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-green">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-label">Approval Flow</div>
+      <p class="stat-value">Safe</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-purple">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <div class="stat-label">Permission</div>
+      <p class="stat-value">Secure</p>
+    </div>
+  </div>
+
+  <div class="filter-panel">
+    <div class="filter-body">
+      <form method="get" action="{% url 'user_suggestion_list' %}">
+        <div class="filter-grid">
+          <div class="search-wrap">
+            <label class="filter-label">Search Suggestion</label>
+            <i class="fas fa-search search-icon"></i>
+
+            <input
+              type="text"
+              name="search"
+              value="{{ search }}"
+              class="form-control search-input"
+              placeholder="Search by name, username, or enroll ID..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div>
+            <label class="filter-label">Status</label>
+            <select name="status" class="form-control status-select">
+              <option value="">All Status</option>
+              {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>
+                  {{ label }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-xl-block">&nbsp;</label>
+            <button type="submit" class="btn btn-primary filter-btn">
+              <i class="fas fa-filter mr-1"></i> Filter
+            </button>
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-xl-block">&nbsp;</label>
+            <a href="{% url 'user_suggestion_list' %}" class="btn btn-secondary reset-btn d-flex align-items-center justify-content-center">
+              <i class="fas fa-redo mr-1"></i> Reset
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="list-shell">
+    <div class="list-header">
+      <div>
+        <h6 class="list-title">Machine User Suggestions</h6>
+        <p class="list-subtitle">Desktop shows table. Mobile changes into clean cards.</p>
+      </div>
+
+      <div class="result-pill">
+        <i class="fas fa-list"></i>
+        {{ total_suggestions }} result{{ total_suggestions|pluralize }}
+      </div>
+    </div>
+
+    <div class="list-body">
+      {% if page_obj %}
+        <table class="suggestion-table">
+          <thead>
+            <tr>
+              <th class="col-enroll">Enroll ID</th>
+              <th class="col-machine">Machine Name</th>
+              <th class="col-username">Username</th>
+              <th class="col-status">Status</th>
+              <th class="col-created">Created</th>
+              <th class="col-action">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for suggestion in page_obj %}
+              <tr>
+                <td class="col-enroll">
+                  <span class="pill pill-id">
+                    <i class="fas fa-fingerprint"></i>
+                    #{{ suggestion.enrollid }}
+                  </span>
+                </td>
+
+                <td class="col-machine">
+                  <span class="pill pill-name">
+                    <i class="fas fa-user"></i>
+                    <span class="truncate-text">{{ suggestion.machine_name }}</span>
+                  </span>
+                </td>
+
+                <td class="col-username">
+                  <span class="pill pill-username">
+                    <i class="fas fa-at"></i>
+                    <span class="truncate-text">{{ suggestion.suggested_username }}</span>
+                  </span>
+                </td>
+
+                <td class="col-status">
+                  {% if suggestion.status == 'pending' %}
+                    <span class="pill pill-pending">
+                      <i class="fas fa-hourglass-half"></i>
+                      Pending
+                    </span>
+                  {% elif suggestion.status == 'approved' %}
+                    <span class="pill pill-approved">
+                      <i class="fas fa-check"></i>
+                      Approved
+                    </span>
+                  {% else %}
+                    <span class="pill pill-removed">
+                      <i class="fas fa-times"></i>
+                      Removed
+                    </span>
+                  {% endif %}
+                </td>
+
+                <td class="col-created">
+                  <span class="pill pill-date">
+                    <i class="fas fa-calendar-alt"></i>
+                    {{ suggestion.created_at|date:"d M Y" }}
+                  </span>
+                </td>
+
+                <td class="col-action">
+                  <div class="action-stack">
+                    {% if suggestion.status == 'pending' %}
+                      {% if request.user.is_superuser or perms.accounts.approve_user_suggestion %}
+                        <button
+                          type="button"
+                          class="btn btn-success btn-sm action-btn approve-suggestion-btn"
+                          data-action="{% url 'user_suggestion_approve' suggestion.id %}"
+                          data-enrollid="{{ suggestion.enrollid }}"
+                          data-machine-name="{{ suggestion.machine_name }}"
+                          data-username="{{ suggestion.suggested_username }}"
+                          title="Accept"
+                        >
+                          <i class="fas fa-check mr-1"></i>
+                          Accept
+                        </button>
+                      {% endif %}
+
+                      {% if request.user.is_superuser or perms.accounts.remove_user_suggestion %}
+                        <button
+                          type="button"
+                          class="btn btn-danger btn-sm action-btn remove-suggestion-btn"
+                          data-action="{% url 'user_suggestion_remove' suggestion.id %}"
+                          data-machine-name="{{ suggestion.machine_name }}"
+                          title="Remove"
+                        >
+                          <i class="fas fa-trash mr-1"></i>
+                          Remove
+                        </button>
+                      {% endif %}
+                    {% else %}
+                      <span class="pill pill-date">
+                        <i class="fas fa-lock"></i>
+                        Reviewed
+                      </span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="mobile-list">
+          {% for suggestion in page_obj %}
+            <div class="mobile-card">
+              <div class="mobile-card-top">
+                <div>
+                  <div class="mobile-card-title">
+                    <i class="fas fa-user text-primary mr-1"></i>
+                    {{ suggestion.machine_name }}
+                  </div>
+                  <div class="mobile-card-subtitle">
+                    Enroll ID: #{{ suggestion.enrollid }}
+                  </div>
+                </div>
+
+                {% if suggestion.status == 'pending' %}
+                  <span class="pill pill-pending">
+                    <i class="fas fa-hourglass-half"></i>
+                    Pending
+                  </span>
+                {% elif suggestion.status == 'approved' %}
+                  <span class="pill pill-approved">
+                    <i class="fas fa-check"></i>
+                    Approved
+                  </span>
+                {% else %}
+                  <span class="pill pill-removed">
+                    <i class="fas fa-times"></i>
+                    Removed
+                  </span>
+                {% endif %}
+              </div>
+
+              <div class="mobile-info-grid">
+                <div class="mobile-info-item">
+                  <div class="mobile-label">Suggested Username</div>
+                  <div class="mobile-value">{{ suggestion.suggested_username }}</div>
+                </div>
+
+                <div class="mobile-info-item">
+                  <div class="mobile-label">Created</div>
+                  <div class="mobile-value">{{ suggestion.created_at|date:"d M Y" }}</div>
+                </div>
+
+                <div class="mobile-info-item">
+                  <div class="mobile-label">Enroll ID</div>
+                  <div class="mobile-value">#{{ suggestion.enrollid }}</div>
+                </div>
+
+                <div class="mobile-info-item">
+                  <div class="mobile-label">Status</div>
+                  <div class="mobile-value">{{ suggestion.get_status_display }}</div>
+                </div>
+              </div>
+
+              {% if suggestion.status == 'pending' %}
+                <div class="mobile-actions">
+                  {% if request.user.is_superuser or perms.accounts.approve_user_suggestion %}
+                    <button
+                      type="button"
+                      class="btn btn-success btn-sm approve-suggestion-btn"
+                      data-action="{% url 'user_suggestion_approve' suggestion.id %}"
+                      data-enrollid="{{ suggestion.enrollid }}"
+                      data-machine-name="{{ suggestion.machine_name }}"
+                      data-username="{{ suggestion.suggested_username }}"
+                    >
+                      <i class="fas fa-check mr-1"></i> Accept
+                    </button>
+                  {% endif %}
+
+                  {% if request.user.is_superuser or perms.accounts.remove_user_suggestion %}
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm remove-suggestion-btn"
+                      data-action="{% url 'user_suggestion_remove' suggestion.id %}"
+                      data-machine-name="{{ suggestion.machine_name }}"
+                    >
+                      <i class="fas fa-trash mr-1"></i> Remove
+                    </button>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-box">
+          <i class="fas fa-inbox"></i>
+          <div>No suggestions found.</div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="px-4 pb-4">
+        <nav>
+          <ul class="pagination justify-content-center flex-wrap mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&status={{ status }}&page=1">First</a>
+              </li>
+
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&status={{ status }}&page={{ page_obj.previous_page_number }}">Prev</a>
+              </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                  <a class="page-link" href="?search={{ search }}&status={{ status }}&page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&status={{ status }}&page={{ page_obj.next_page_number }}">Next</a>
+              </li>
+
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&status={{ status }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="custom-modal-backdrop" id="approveModalBackdrop">
+  <div class="custom-modal custom-modal-wide">
+    <button type="button" class="modal-close-x" id="approveModalClose">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="modal-top">
+      <div class="modal-icon-wrap">
+        <i class="fas fa-user-check"></i>
+      </div>
+
+      <div class="modal-title-custom">Accept User Suggestion</div>
+      <p class="modal-text-custom">
+        Review username, shift category, factory, and factory number before creating the account.
+      </p>
+    </div>
+
+    <form method="post" id="approveSuggestionForm">
+      {% csrf_token %}
+
+      <div class="modal-body-custom">
+        <div class="suggestion-info-box">
+          <div class="suggestion-info-row">
+            <span class="suggestion-info-label">Enroll ID</span>
+            <span class="suggestion-info-value" id="approveEnrollId">---</span>
+          </div>
+
+          <div class="suggestion-info-row">
+            <span class="suggestion-info-label">Machine Name</span>
+            <span class="suggestion-info-value" id="approveMachineName">---</span>
+          </div>
+        </div>
+
+        <div class="modal-grid">
+          <div class="modal-form-group full">
+            <label>Username</label>
+            <input type="text" name="username" id="approveUsername" class="form-control" required>
+            <div id="usernameFeedback" class="username-feedback"></div>
+          </div>
+
+          <div class="modal-form-group">
+            <label>Shift Category</label>
+            <select name="shift_category" id="approveShiftCategory" class="form-control" required>
+              <option value="">Select Shift Category</option>
+              {% for value, label in shift_categories %}
+                <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="modal-form-group">
+            <label>Factory</label>
+            <select name="factory_category" id="approveFactoryCategory" class="form-control" required>
+              <option value="">Select Factory</option>
+              {% for value, label in factory_category_choices %}
+                <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="modal-form-group">
+            <label>Factory No</label>
+            <select
+              name="factory_no"
+              id="approveFactoryNo"
+              class="form-control"
+              required
+              data-factory-nos="{% for value, label in factory_no_choices %}{{ value }}:{{ label }}{% if not forloop.last %}|{% endif %}{% endfor %}"
+            >
+              <option value="">Select Factory No</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-warning">
+        <i class="fas fa-info-circle mr-1"></i>
+        Default password will be 12345678.
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-cancel-btn" id="approveCancelBtn">
+          Cancel
+        </button>
+
+        <button type="submit" class="modal-submit-btn" id="approveSubmitBtn">
+          <i class="fas fa-check mr-1"></i>
+          Create User
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="custom-modal-backdrop" id="removeModalBackdrop">
+  <div class="custom-modal">
+    <button type="button" class="modal-close-x" id="removeModalClose">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="modal-top">
+      <div class="modal-icon-wrap modal-icon-danger">
+        <i class="fas fa-trash-alt"></i>
+      </div>
+
+      <div class="modal-title-custom">Remove Suggestion?</div>
+      <p class="modal-text-custom">
+        This suggestion will be marked as removed.
+      </p>
+    </div>
+
+    <div class="modal-body-custom">
+      <div class="suggestion-info-box">
+        <div class="suggestion-info-row">
+          <span class="suggestion-info-label">Machine Name</span>
+          <span class="suggestion-info-value" id="removeMachineName">---</span>
+        </div>
+      </div>
+    </div>
+
+    <form method="post" id="removeSuggestionForm">
+      {% csrf_token %}
+
+      <div class="modal-warning">
+        <i class="fas fa-exclamation-triangle mr-1"></i>
+        This will not create any user account.
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-cancel-btn" id="removeCancelBtn">
+          Cancel
+        </button>
+
+        <button type="submit" class="modal-danger-btn">
+          <i class="fas fa-trash mr-1"></i>
+          Yes, Remove
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const toasts = document.querySelectorAll('.custom-toast');
+  const syncBtn = document.getElementById('syncSuggestionsBtn');
+
+  const approveBackdrop = document.getElementById('approveModalBackdrop');
+  const approveForm = document.getElementById('approveSuggestionForm');
+  const approveClose = document.getElementById('approveModalClose');
+  const approveCancel = document.getElementById('approveCancelBtn');
+  const approveEnrollId = document.getElementById('approveEnrollId');
+  const approveMachineName = document.getElementById('approveMachineName');
+  const approveUsername = document.getElementById('approveUsername');
+  const approveSubmitBtn = document.getElementById('approveSubmitBtn');
+  const usernameFeedback = document.getElementById('usernameFeedback');
+
+  const approveShiftCategory = document.getElementById('approveShiftCategory');
+  const approveFactoryCategory = document.getElementById('approveFactoryCategory');
+  const approveFactoryNo = document.getElementById('approveFactoryNo');
+
+  const removeBackdrop = document.getElementById('removeModalBackdrop');
+  const removeForm = document.getElementById('removeSuggestionForm');
+  const removeClose = document.getElementById('removeModalClose');
+  const removeCancel = document.getElementById('removeCancelBtn');
+  const removeMachineName = document.getElementById('removeMachineName');
+
+  const factoryNoOptions = [];
+
+  if (approveFactoryNo) {
+    const rawFactoryNos = approveFactoryNo.getAttribute('data-factory-nos') || '';
+
+    rawFactoryNos.split('|').forEach(function (item) {
+      const parts = item.split(':');
+
+      if (parts.length === 2) {
+        factoryNoOptions.push({
+          value: parts[0],
+          label: parts[1]
+        });
+      }
+    });
+  }
+
+  let usernameCheckTimer = null;
+  let usernameAvailable = false;
+
+  function getCookie(name) {
+    let cookieValue = null;
+
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+
+    return cookieValue;
+  }
+
+  function closeToast(toast) {
+    toast.style.animation = 'toastSlideOut .25s ease forwards';
+
+    setTimeout(function () {
+      toast.remove();
+    }, 250);
+  }
+
+  function createToastContainer() {
+    const container = document.createElement('div');
+    container.className = 'toast-container-custom';
+    container.id = 'toastContainer';
+    document.body.appendChild(container);
+    return container;
+  }
+
+  function createToast(type, title, message) {
+    const container = document.getElementById('toastContainer') || createToastContainer();
+
+    const toast = document.createElement('div');
+    toast.className = 'custom-toast ' + type;
+    toast.innerHTML = `
+      <div class="toast-icon">
+        <i class="fas ${type === 'success' ? 'fa-check' : type === 'warning' ? 'fa-exclamation' : type === 'danger' || type === 'error' ? 'fa-times' : 'fa-info'}"></i>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">${title}</div>
+        <div class="toast-message">${message}</div>
+      </div>
+      <button type="button" class="toast-close">&times;</button>
+    `;
+
+    container.appendChild(toast);
+
+    toast.querySelector('.toast-close').addEventListener('click', function () {
+      closeToast(toast);
+    });
+
+    setTimeout(function () {
+      closeToast(toast);
+    }, 4500);
+  }
+
+  toasts.forEach(function (toast) {
+    const closeBtn = toast.querySelector('.toast-close');
+
+    closeBtn.addEventListener('click', function () {
+      closeToast(toast);
+    });
+
+    setTimeout(function () {
+      closeToast(toast);
+    }, 4000);
+  });
+
+  function updateFactoryNoOptions() {
+    if (!approveFactoryCategory || !approveFactoryNo) {
+      return;
+    }
+
+    const factoryCategory = approveFactoryCategory.value;
+
+    approveFactoryNo.innerHTML = '<option value="">Select Factory No</option>';
+
+    if (!factoryCategory) {
+      return;
+    }
+
+    let allowedOptions = factoryNoOptions;
+
+    if (factoryCategory === 'oil_factory') {
+      allowedOptions = factoryNoOptions.filter(function (item) {
+        return item.value === '1';
+      });
+    }
+
+    allowedOptions.forEach(function (item) {
+      const option = document.createElement('option');
+      option.value = item.value;
+      option.textContent = item.label;
+      approveFactoryNo.appendChild(option);
+    });
+  }
+
+  function openApproveModal(actionUrl, enrollid, machineName, username) {
+    approveForm.action = actionUrl;
+    approveEnrollId.textContent = enrollid;
+    approveMachineName.textContent = machineName;
+    approveUsername.value = username;
+
+    if (approveShiftCategory) {
+      approveShiftCategory.value = '';
+    }
+
+    if (approveFactoryCategory) {
+      approveFactoryCategory.value = '';
+    }
+
+    if (approveFactoryNo) {
+      approveFactoryNo.innerHTML = '<option value="">Select Factory No</option>';
+    }
+
+    usernameFeedback.className = 'username-feedback';
+    usernameFeedback.textContent = '';
+    usernameAvailable = false;
+
+    approveBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+
+    checkUsername(username);
+  }
+
+  function closeApproveModal() {
+    approveBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+    approveForm.action = '';
+    approveEnrollId.textContent = '---';
+    approveMachineName.textContent = '---';
+    approveUsername.value = '';
+
+    if (approveShiftCategory) {
+      approveShiftCategory.value = '';
+    }
+
+    if (approveFactoryCategory) {
+      approveFactoryCategory.value = '';
+    }
+
+    if (approveFactoryNo) {
+      approveFactoryNo.innerHTML = '<option value="">Select Factory No</option>';
+    }
+
+    usernameFeedback.className = 'username-feedback';
+    usernameFeedback.textContent = '';
+    usernameAvailable = false;
+  }
+
+  function openRemoveModal(actionUrl, machineName) {
+    removeForm.action = actionUrl;
+    removeMachineName.textContent = machineName;
+    removeBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeRemoveModal() {
+    removeBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+    removeForm.action = '';
+    removeMachineName.textContent = '---';
+  }
+
+  function checkUsername(username) {
+    username = username.trim();
+
+    if (!username) {
+      usernameFeedback.className = 'username-feedback error';
+      usernameFeedback.textContent = 'Username is required.';
+      usernameAvailable = false;
+      return;
+    }
+
+    usernameFeedback.className = 'username-feedback';
+    usernameFeedback.style.display = 'block';
+    usernameFeedback.textContent = 'Checking username...';
+
+    fetch("{% url 'check_username_ajax' %}?username=" + encodeURIComponent(username), {
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      usernameAvailable = data.available;
+
+      if (data.available) {
+        usernameFeedback.className = 'username-feedback success';
+        usernameFeedback.textContent = 'Username available.';
+      } else {
+        usernameFeedback.className = 'username-feedback error';
+        usernameFeedback.textContent = 'Username already exists. Please change username.';
+      }
+    })
+    .catch(function () {
+      usernameAvailable = false;
+      usernameFeedback.className = 'username-feedback error';
+      usernameFeedback.textContent = 'Could not check username.';
+    });
+  }
+
+  function bindApproveButtons() {
+    document.querySelectorAll('.approve-suggestion-btn').forEach(function (button) {
+      button.addEventListener('click', function () {
+        openApproveModal(
+          this.getAttribute('data-action'),
+          this.getAttribute('data-enrollid'),
+          this.getAttribute('data-machine-name'),
+          this.getAttribute('data-username')
+        );
+      });
+    });
+  }
+
+  function bindRemoveButtons() {
+    document.querySelectorAll('.remove-suggestion-btn').forEach(function (button) {
+      button.addEventListener('click', function () {
+        openRemoveModal(
+          this.getAttribute('data-action'),
+          this.getAttribute('data-machine-name')
+        );
+      });
+    });
+  }
+
+  bindApproveButtons();
+  bindRemoveButtons();
+
+  if (approveUsername) {
+    approveUsername.addEventListener('input', function () {
+      clearTimeout(usernameCheckTimer);
+
+      usernameCheckTimer = setTimeout(function () {
+        checkUsername(approveUsername.value);
+      }, 400);
+    });
+  }
+
+  if (approveFactoryCategory) {
+    approveFactoryCategory.addEventListener('change', function () {
+      updateFactoryNoOptions();
+    });
+  }
+
+  if (approveForm) {
+    approveForm.addEventListener('submit', function (e) {
+      if (!usernameAvailable) {
+        e.preventDefault();
+        checkUsername(approveUsername.value);
+        createToast('danger', 'Username Error', 'Please use an available username before creating user.');
+        return;
+      }
+
+      if (!approveShiftCategory.value) {
+        e.preventDefault();
+        createToast('warning', 'Shift Required', 'Please select a shift category.');
+        return;
+      }
+
+      if (!approveFactoryCategory.value) {
+        e.preventDefault();
+        createToast('warning', 'Factory Required', 'Please select a factory.');
+        return;
+      }
+
+      if (!approveFactoryNo.value) {
+        e.preventDefault();
+        createToast('warning', 'Factory No Required', 'Please select a factory number.');
+        return;
+      }
+
+      if (approveFactoryCategory.value === 'oil_factory' && approveFactoryNo.value !== '1') {
+        e.preventDefault();
+        createToast('warning', 'Invalid Factory No', 'Oil Factory only supports Factory No 1.');
+        return;
+      }
+
+      approveSubmitBtn.disabled = true;
+      approveSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Creating...';
+    });
+  }
+
+  if (approveClose) {
+    approveClose.addEventListener('click', closeApproveModal);
+  }
+
+  if (approveCancel) {
+    approveCancel.addEventListener('click', closeApproveModal);
+  }
+
+  if (removeClose) {
+    removeClose.addEventListener('click', closeRemoveModal);
+  }
+
+  if (removeCancel) {
+    removeCancel.addEventListener('click', closeRemoveModal);
+  }
+
+  if (approveBackdrop) {
+    approveBackdrop.addEventListener('click', function (e) {
+      if (e.target === approveBackdrop) {
+        closeApproveModal();
+      }
+    });
+  }
+
+  if (removeBackdrop) {
+    removeBackdrop.addEventListener('click', function (e) {
+      if (e.target === removeBackdrop) {
+        closeRemoveModal();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (approveBackdrop.classList.contains('show')) {
+        closeApproveModal();
+      }
+
+      if (removeBackdrop.classList.contains('show')) {
+        closeRemoveModal();
+      }
+    }
+  });
+
+  if (syncBtn) {
+    syncBtn.addEventListener('click', function () {
+      const url = syncBtn.getAttribute('data-url');
+      const originalText = syncBtn.innerHTML;
+
+      syncBtn.disabled = true;
+      syncBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Syncing...';
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        syncBtn.disabled = false;
+        syncBtn.innerHTML = originalText;
+
+        if (data.success) {
+          createToast('success', 'Sync Complete', data.message || 'Suggestions synced successfully.');
+
+          setTimeout(function () {
+            window.location.reload();
+          }, 900);
+        } else {
+          createToast('danger', 'Sync Failed', data.message || 'Something went wrong.');
+        }
+      })
+      .catch(function () {
+        syncBtn.disabled = false;
+        syncBtn.innerHTML = originalText;
+        createToast('danger', 'Sync Failed', 'Server error while syncing suggestions.');
+      });
+    });
+  }
+});
+</script>
+{% endblock %}
