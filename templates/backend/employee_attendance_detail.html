@@ -1,212 +1,1569 @@
 {% extends 'components/backend/layouts/master.html' %}
+{% load static %}
 
-{% block title %}Employee Attendance Detail{% endblock %}
+{% block title %}Employee Attendance Dashboard{% endblock %}
 
 {% block content %}
 <style>
-  .page-hero{animation:fadeInUp .6s ease}
-  .stats-card,.main-card{border:0;border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.08)}
-  .stats-card{transition:.25s ease}
-  .stats-card:hover{transform:translateY(-4px)}
-  .main-card{overflow:hidden}
-  .main-card .card-body{padding:1.5rem}
-  .toolbar-btn{border-radius:10px;font-weight:600}
-  .table thead th{background:#eef2f9;border:0;font-weight:700;color:#4f5d73;white-space:nowrap}
-  .table tbody tr{transition:.2s ease}
-  .table tbody tr:hover{background:#f9fbff}
-  .pill{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:600;font-size:12px}
-  .pill-blue{background:#eef4ff;color:#4e67d1}
-  .pill-green{background:#dff7e8;color:#1f9254}
-  .pill-yellow{background:#fff3d8;color:#af7d00}
-  .pill-red{background:#ffe3e3;color:#d63333}
-  .pill-gray{background:#f1f3f7;color:#667085}
-  .page-link{border:0!important;margin:0 3px;border-radius:8px!important;min-width:40px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.06)}
-  .page-item.active .page-link{background:#6675ef}
-  .summary-box{background:#f8faff;border:1px solid #eef2fb;border-radius:16px;padding:1rem}
-  .shift-window-text{font-size:12px;line-height:1.35;color:#667085;display:block;min-width:180px}
-  @keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  html,
+  body {
+    overflow-x: hidden;
+    background: #f7f9fc !important;
+  }
+
+  .employee-detail-page,
+  .employee-detail-page * {
+    box-sizing: border-box;
+  }
+
+  .employee-detail-page {
+    animation: pageFadeUp .45s ease both;
+  }
+
+  .detail-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 30px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #5168f4 0%, #4e73df 50%, #19b7c9 100%);
+    color: #fff;
+    box-shadow: 0 24px 50px rgba(78, 115, 223, .28);
+  }
+
+  .detail-hero::before,
+  .detail-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.14);
+    animation: floatingOrb 7s ease-in-out infinite;
+  }
+
+  .detail-hero::before {
+    width: 250px;
+    height: 250px;
+    right: -80px;
+    top: -100px;
+  }
+
+  .detail-hero::after {
+    width: 145px;
+    height: 145px;
+    right: 170px;
+    bottom: -75px;
+    animation-direction: reverse;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .employee-title {
+    color: #fff;
+    font-weight: 900;
+    margin: 0 0 8px;
+    letter-spacing: -.4px;
+  }
+
+  .employee-subtitle {
+    margin: 0;
+    color: rgba(255,255,255,.9);
+    font-weight: 700;
+  }
+
+  .hero-profile-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.22);
+    color: #fff;
+    border-radius: 999px;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 900;
+    backdrop-filter: blur(10px);
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .hero-btn {
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: #344054;
+    padding: 12px 18px;
+    font-weight: 900;
+    box-shadow: 0 14px 28px rgba(0,0,0,.16);
+    transition: .25s ease;
+    white-space: nowrap;
+  }
+
+  .hero-btn:hover {
+    color: #4e73df;
+    transform: translateY(-4px) scale(1.02);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(135px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .075);
+    transition: transform .25s ease, box-shadow .25s ease;
+    animation: cardPop .35s ease both;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 46px rgba(15, 23, 42, .12);
+  }
+
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -30px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: #f4f7ff;
+  }
+
+  .stat-icon {
+    position: relative;
+    z-index: 2;
+    width: 50px;
+    height: 50px;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    margin-bottom: 13px;
+    animation: iconFloat 3.5s ease-in-out infinite;
+  }
+
+  .stat-blue {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .stat-green {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .stat-yellow {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .stat-red {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .stat-purple {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .stat-cyan {
+    background: #e7f8fb;
+    color: #128091;
+  }
+
+  .stat-label {
+    position: relative;
+    z-index: 2;
+    color: #667085;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    position: relative;
+    z-index: 2;
+    color: #344054;
+    font-size: 25px;
+    font-weight: 900;
+    margin: 0;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .info-card,
+  .filter-card,
+  .table-shell,
+  .leave-card {
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, .085);
+    overflow: hidden;
+    animation: slideInSoft .45s ease both;
+  }
+
+  .info-card-body,
+  .filter-card-body,
+  .leave-card-body {
+    padding: 22px;
+  }
+
+  .section-heading {
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 5px;
+  }
+
+  .section-subtitle {
+    color: #667085;
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .profile-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .profile-mini-item {
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 18px;
+    padding: 14px;
+    transition: .22s ease;
+  }
+
+  .profile-mini-item:hover {
+    transform: translateY(-3px);
+    background: #f4f7ff;
+  }
+
+  .mini-label {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .mini-value {
+    color: #344054;
+    font-size: 14px;
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .filter-label {
+    color: #4f5d73;
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 7px;
+    display: block;
+  }
+
+  .filter-input,
+  .filter-select {
+    min-height: 48px;
+    border: 1px solid #dbe3f0;
+    border-radius: 15px;
+    color: #344054;
+    transition: .22s ease;
+  }
+
+  .filter-input:focus,
+  .filter-select:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
+    outline: none;
+  }
+
+  .filter-btn,
+  .reset-btn {
+    min-height: 48px;
+    border-radius: 15px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .filter-btn:hover,
+  .reset-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .active-range-box {
+    margin-top: 16px;
+    background: #eef3ff;
+    color: #4e73df;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .leave-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .leave-item {
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 16px;
+    padding: 13px 14px;
+    transition: .22s ease;
+  }
+
+  .leave-item:hover {
+    transform: translateY(-3px);
+    background: #f4f7ff;
+  }
+
+  .leave-title {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .leave-dates {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .table-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #eef2f7;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .result-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #eef3ff;
+    color: #4e73df;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .table-body {
+    padding: 20px 24px 24px;
+  }
+
+  .table-loader {
+    display: none;
+    text-align: center;
+    padding: 26px;
+    color: #4e73df;
+    font-weight: 900;
+  }
+
+  .table-loader.show {
+    display: block;
+  }
+
+  .detail-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    table-layout: fixed;
+    margin-bottom: 0;
+  }
+
+  .detail-table thead th {
+    border: 0;
+    background: #f4f7fb;
+    color: #4f5d73;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 14px 9px;
+    white-space: nowrap;
+  }
+
+  .detail-table thead th:first-child {
+    border-radius: 14px 0 0 14px;
+  }
+
+  .detail-table thead th:last-child {
+    border-radius: 0 14px 14px 0;
+  }
+
+  .detail-table tbody tr {
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .055);
+    transition: .22s ease;
+    animation: rowReveal .25s ease both;
+  }
+
+  .detail-table tbody tr:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, .1);
+  }
+
+  .detail-table tbody td {
+    border-top: 1px solid #eef2f7;
+    border-bottom: 1px solid #eef2f7;
+    padding: 14px 9px;
+    vertical-align: middle;
+    color: #344054;
+    min-width: 0;
+  }
+
+  .detail-table tbody td:first-child {
+    border-left: 1px solid #eef2f7;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .detail-table tbody td:last-child {
+    border-right: 1px solid #eef2f7;
+    border-radius: 0 14px 14px 0;
+  }
+
+  .col-date {
+    width: 13%;
+  }
+
+  .col-day {
+    width: 10%;
+  }
+
+  .col-shift {
+    width: 15%;
+  }
+
+  .col-time {
+    width: 105px;
+  }
+
+  .col-duration {
+    width: 105px;
+  }
+
+  .col-late {
+    width: 95px;
+  }
+
+  .col-early {
+    width: 105px;
+  }
+
+  .col-note {
+    width: 120px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    max-width: 100%;
+  }
+
+  .pill-date {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .pill-shift {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .pill-time {
+    background: #f1f3f7;
+    color: #344054;
+  }
+
+  .pill-duration {
+    background: #e7f8fb;
+    color: #128091;
+  }
+
+  .pill-late {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .pill-early {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .pill-ok {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .pill-present {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .pill-leave {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .pill-absent {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .pill-upcoming {
+    background: #f1f3f7;
+    color: #667085;
+  }
+
+  .sub-text {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 4px;
+    padding-left: 4px;
+  }
+
+  .truncate-text {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-list {
+    display: none;
+  }
+
+  .mobile-card {
+    background: #fff;
+    border: 1px solid #eef2f7;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, .06);
+    margin-bottom: 14px;
+    animation: rowReveal .25s ease both;
+  }
+
+  .mobile-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-title {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 5px;
+  }
+
+  .mobile-subtitle {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .mobile-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mobile-info {
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 14px;
+    padding: 11px;
+  }
+
+  .mobile-label {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .mobile-value {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .empty-box {
+    padding: 55px 20px;
+    text-align: center;
+    color: #98a2b3;
+  }
+
+  .empty-box i {
+    font-size: 42px;
+    margin-bottom: 12px;
+  }
+
+  .pagination-wrap {
+    padding: 0 24px 24px;
+  }
+
+  .pagination .page-link {
+    border: 0 !important;
+    margin: 0 3px;
+    border-radius: 10px !important;
+    min-width: 40px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
+    color: #5b6de8;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .pagination .page-item.active .page-link {
+    background: #6675ef;
+    color: #fff;
+  }
+
+  @keyframes pageFadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatingOrb {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(18px) rotate(8deg); }
+  }
+
+  @keyframes cardPop {
+    from { opacity: 0; transform: scale(.96) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes slideInSoft {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes rowReveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 1500px) {
+    .stats-grid {
+      grid-template-columns: repeat(4, minmax(135px, 1fr));
+    }
+
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .col-duration {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(135px, 1fr));
+    }
+
+    .filter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .col-late,
+    .col-early {
+      display: none;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-actions {
+      justify-content: flex-start;
+    }
+
+    .hero-btn {
+      width: 100%;
+      text-align: center;
+    }
+
+    .detail-table {
+      display: none;
+    }
+
+    .mobile-list {
+      display: block;
+    }
+
+    .table-header {
+      display: block;
+    }
+
+    .result-pill {
+      margin-top: 12px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .detail-hero {
+      padding: 23px;
+      border-radius: 22px;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-mini-grid,
+    .mobile-info-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .info-card-body,
+    .filter-card-body,
+    .leave-card-body,
+    .table-body {
+      padding: 16px;
+    }
+
+    .table-header {
+      padding: 18px;
+    }
+  }
 </style>
 
-<div class="container-fluid page-hero">
-  <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <div>
-      <h1 class="h3 mb-1 text-gray-800">{{ employee_name }}</h1>
-      <p class="mb-0 text-muted">Enroll ID: {{ enrollid }}</p>
-    </div>
-    <a href="{% url 'attendance_list' %}" class="btn btn-primary toolbar-btn">
-      <i class="fas fa-arrow-left mr-1"></i> Back
-    </a>
-  </div>
-
-  <div class="summary-box mb-4">
-    <div class="d-flex justify-content-between align-items-center flex-wrap">
+<div
+  class="container-fluid employee-detail-page"
+  data-detail-url="{{ request.path }}"
+>
+  <div class="detail-hero">
+    <div class="hero-inner">
       <div>
-        <strong>{{ page_obj.paginator.count }}</strong> record{{ page_obj.paginator.count|pluralize }}
-      </div>
-      <div class="text-muted small">
-        Late and early-out are calculated based on assigned shift rules
-      </div>
-    </div>
-  </div>
+        <h1 class="h3 employee-title">{{ employee_name }}</h1>
+        <p class="employee-subtitle">
+          Employee attendance dashboard for {{ month_name }} {{ selected_year }}
+        </p>
 
-  <div class="card main-card mb-4 shadow">
-    <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary">Monthly Summary</h6>
-    </div>
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-bordered mb-0">
-          <thead>
-            <tr>
-              <th>Year</th>
-              <th>Month</th>
-              <th>Present Days</th>
-              <th>First Login</th>
-              <th>Last Logout</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for item in monthly_summary %}
-            <tr>
-              <td>{{ item.date__year }}</td>
-              <td>{{ item.date__month }}</td>
-              <td>{{ item.days }}</td>
-              <td>{{ item.first_login|time:"h:i A" }}</td>
-              <td>{{ item.last_logout|time:"h:i A" }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="5" class="text-center">No monthly summary found.</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+        <div class="hero-profile-row">
+          <span class="hero-chip">
+            <i class="fas fa-fingerprint"></i>
+            Enroll ID: {{ enrollid }}
+          </span>
+
+          <span class="hero-chip">
+            <i class="fas fa-user"></i>
+            {{ user_obj.username }}
+          </span>
+
+          <span class="hero-chip">
+            <i class="fas fa-industry"></i>
+            {{ factory_display }}
+          </span>
+
+          <span class="hero-chip">
+            <i class="fas fa-business-time"></i>
+            {{ shift_category }}
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="{% url 'attendance_list' %}" class="btn hero-btn">
+          <i class="fas fa-arrow-left mr-1"></i> Back to Attendance
+        </a>
       </div>
     </div>
   </div>
 
-  <div class="card main-card shadow">
-    <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary">Daily Attendance Detail</h6>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon stat-blue">
+        <i class="fas fa-calendar-check"></i>
+      </div>
+      <div class="stat-label">Total Days</div>
+      <p class="stat-value" id="statTotalDays">{{ total_days }}</p>
     </div>
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-bordered mb-0">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Shift</th>
-              <th>Shift Window</th>
-              <th>Login</th>
-              <th>Logout</th>
-              <th>Duration</th>
-              <th>Punches</th>
-              <th>Late</th>
-              <th>Early Out</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for item in page_obj %}
-            <tr>
-              <td>{{ item.date|date:"M d, Y" }}</td>
 
-              <td>
-                {% if item.shift_name == "Not Assigned" %}
-                  <span class="pill pill-gray">No Shift</span>
-                {% else %}
-                  <span class="pill pill-blue">{{ item.shift_name }}</span>
-                {% endif %}
-              </td>
+    <div class="stat-card">
+      <div class="stat-icon stat-green">
+        <i class="fas fa-user-check"></i>
+      </div>
+      <div class="stat-label">Come Days</div>
+      <p class="stat-value" id="statComeDays">{{ come_days }}</p>
+    </div>
 
-              <td>
-                <span class="shift-window-text" title="{{ item.shift_window }}">
-                  {{ item.shift_window }}
+    <div class="stat-card">
+      <div class="stat-icon stat-red">
+        <i class="fas fa-user-times"></i>
+      </div>
+      <div class="stat-label">Absent Days</div>
+      <p class="stat-value" id="statAbsentDays">{{ absent_days }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-blue">
+        <i class="fas fa-plane-departure"></i>
+      </div>
+      <div class="stat-label">Leave Days</div>
+      <p class="stat-value" id="statLeaveDays">{{ leave_days }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-yellow">
+        <i class="fas fa-exclamation-circle"></i>
+      </div>
+      <div class="stat-label">Late Days</div>
+      <p class="stat-value" id="statLateDays">{{ late_days }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-purple">
+        <i class="fas fa-sign-out-alt"></i>
+      </div>
+      <div class="stat-label">Early Out</div>
+      <p class="stat-value" id="statEarlyDays">{{ early_out_days }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-cyan">
+        <i class="fas fa-clock"></i>
+      </div>
+      <div class="stat-label">Total Duration</div>
+      <p class="stat-value" id="statTotalDuration">{{ total_duration }}</p>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="info-card">
+      <div class="info-card-body">
+        <h6 class="section-heading">Employee Overview</h6>
+        <p class="section-subtitle">Key profile information for this employee.</p>
+
+        <div class="profile-mini-grid">
+          <div class="profile-mini-item">
+            <div class="mini-label">Username</div>
+            <div class="mini-value">{{ user_obj.username }}</div>
+          </div>
+
+          <div class="profile-mini-item">
+            <div class="mini-label">Enroll ID</div>
+            <div class="mini-value">#{{ enrollid }}</div>
+          </div>
+
+          <div class="profile-mini-item">
+            <div class="mini-label">Factory Name</div>
+            <div class="mini-value">{{ factory_name }}</div>
+          </div>
+
+          <div class="profile-mini-item">
+            <div class="mini-label">Factory No</div>
+            <div class="mini-value">{{ factory_no }}</div>
+          </div>
+
+          <div class="profile-mini-item">
+            <div class="mini-label">Shift Category</div>
+            <div class="mini-value">{{ shift_category }}</div>
+          </div>
+
+          <div class="profile-mini-item">
+            <div class="mini-label">Date Range</div>
+            <div class="mini-value">{{ range_start|date:"d M Y" }} - {{ range_end|date:"d M Y" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="leave-card">
+      <div class="leave-card-body">
+        <h6 class="section-heading">Recent Leave</h6>
+        <p class="section-subtitle">Leave records from Leave Management.</p>
+
+        <div class="leave-list">
+          {% for leave in latest_leave_applications %}
+            <div class="leave-item">
+              <div class="leave-title">
+                <i class="fas fa-plane-departure text-primary mr-1"></i>
+                Leave #{{ leave.id }} · {{ leave.total_days }} day{{ leave.total_days|pluralize }}
+              </div>
+              <div class="leave-dates">
+                {{ leave.date_list|default:"No dates" }}
+              </div>
+            </div>
+          {% empty %}
+            <div class="empty-box" style="padding:25px 10px;">
+              <i class="fas fa-inbox"></i>
+              <div>No leave record found.</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="filter-card mb-4">
+    <div class="filter-card-body">
+      <h6 class="section-heading">Filter Attendance</h6>
+      <p class="section-subtitle">Current month is shown by default. Select year, month, or one specific date.</p>
+
+      <form method="get" action="{{ request.path }}" id="employeeDetailFilterForm">
+        <div class="filter-grid">
+          <div>
+            <label class="filter-label">Year</label>
+            <select name="year" id="yearFilter" class="form-control filter-select">
+              {% for year_item in year_options %}
+                <option value="{{ year_item }}" {% if selected_year == year_item %}selected{% endif %}>
+                  {{ year_item }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label">Month</label>
+            <select name="month" id="monthFilter" class="form-control filter-select">
+              {% for item in month_options %}
+                <option value="{{ item.value }}" {% if selected_month == item.value %}selected{% endif %}>
+                  {{ item.label }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label">Individual Day</label>
+            <input
+              type="date"
+              name="day"
+              id="dayFilter"
+              value="{{ selected_day }}"
+              class="form-control filter-input"
+            >
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-md-block">&nbsp;</label>
+            <button type="submit" class="btn btn-primary filter-btn w-100">
+              <i class="fas fa-filter mr-1"></i> Apply
+            </button>
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-md-block">&nbsp;</label>
+            <button type="button" class="btn btn-secondary reset-btn w-100" id="resetFilterBtn">
+              <i class="fas fa-redo mr-1"></i> Current Month
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="active-range-box">
+        <i class="fas fa-calendar-alt mr-1"></i>
+        Showing: {{ range_start|date:"d M Y" }} to {{ range_end|date:"d M Y" }}
+      </div>
+    </div>
+  </div>
+
+  <div class="table-shell">
+    <div class="table-header">
+      <div>
+        <h6 class="section-heading mb-1">Daily Attendance Dashboard</h6>
+        <p class="section-subtitle mb-0">Status and shift window columns removed. Leave days are not counted as absent.</p>
+      </div>
+
+      <div class="result-pill">
+        <i class="fas fa-list"></i>
+        <span id="resultCount">{{ page_obj.paginator.count }}</span> day<span id="resultPlural">{{ page_obj.paginator.count|pluralize }}</span>
+      </div>
+    </div>
+
+    <div class="table-body">
+      <div class="table-loader" id="tableLoader">
+        <i class="fas fa-spinner fa-spin mr-1"></i> Loading employee attendance...
+      </div>
+
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th class="col-date">Date</th>
+            <th class="col-day">Day</th>
+            <th class="col-shift">Shift</th>
+            <th class="col-time">Login</th>
+            <th class="col-time">Logout</th>
+            <th class="col-duration">Duration</th>
+            <th class="col-late">Late</th>
+            <th class="col-early">Early Out</th>
+            <th class="col-note">Remarks</th>
+          </tr>
+        </thead>
+
+        <tbody id="detailTableBody">
+          {% for row in page_obj %}
+            <tr>
+              <td class="col-date">
+                <span class="pill pill-date">
+                  <i class="fas fa-calendar-alt"></i>
+                  {{ row.date|date:"d M Y" }}
                 </span>
               </td>
 
-              <td>
-                <span class="pill pill-blue">{{ item.login_time|time:"h:i A" }}</span>
+              <td class="col-day">
+                <strong>{{ row.day_name }}</strong>
               </td>
 
-              <td>
-                {% if item.logout_time %}
-                  <span class="pill pill-gray">{{ item.logout_time|time:"h:i A" }}</span>
-                  {% if item.logout_date and item.logout_date != item.date %}
-                    <div class="small text-muted mt-1">{{ item.logout_date|date:"M d, Y" }}</div>
+              <td class="col-shift">
+                <span class="pill pill-shift">
+                  <i class="fas fa-business-time"></i>
+                  <span class="truncate-text">{{ row.shift_name|default:"Not Assigned" }}</span>
+                </span>
+                <div class="sub-text">{{ row.shift_category_display|default:"-" }}</div>
+              </td>
+
+              <td class="col-time">
+                {% if row.login_time %}
+                  <span class="pill pill-time">
+                    <i class="fas fa-sign-in-alt"></i>
+                    {{ row.login_time|time:"h:i A" }}
+                  </span>
+                {% else %}
+                  <span class="pill pill-time">-</span>
+                {% endif %}
+              </td>
+
+              <td class="col-time">
+                {% if row.logout_time %}
+                  <span class="pill pill-time">
+                    <i class="fas fa-sign-out-alt"></i>
+                    {{ row.logout_time|time:"h:i A" }}
+                  </span>
+                  {% if row.logout_date and row.logout_date != row.date %}
+                    <div class="sub-text">{{ row.logout_date|date:"d M Y" }}</div>
                   {% endif %}
                 {% else %}
-                  <span class="text-muted">-</span>
+                  <span class="pill pill-time">-</span>
                 {% endif %}
               </td>
 
-              <td>
-                <span class="pill pill-green">{{ item.duration }}</span>
+              <td class="col-duration">
+                <span class="pill pill-duration">
+                  <i class="fas fa-clock"></i>
+                  {{ row.duration|default:"-" }}
+                </span>
               </td>
 
-              <td>{{ item.total_punches }}</td>
-
-              <td>
-                {% if item.is_late %}
-                  <span class="pill pill-red">Late</span>
+              <td class="col-late">
+                {% if row.late and row.late != "-" %}
+                  <span class="pill pill-late">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ row.late }}
+                  </span>
                 {% else %}
-                  <span class="pill pill-green">On Time</span>
+                  <span class="pill pill-ok">
+                    <i class="fas fa-check"></i>
+                    -
+                  </span>
                 {% endif %}
               </td>
 
-              <td>
-                {% if item.is_early %}
-                  <span class="pill pill-yellow">Early</span>
+              <td class="col-early">
+                {% if row.early_out and row.early_out != "-" %}
+                  <span class="pill pill-early">
+                    <i class="fas fa-sign-out-alt"></i>
+                    {{ row.early_out }}
+                  </span>
                 {% else %}
-                  <span class="pill pill-green">OK</span>
+                  <span class="pill pill-ok">
+                    <i class="fas fa-check"></i>
+                    -
+                  </span>
                 {% endif %}
               </td>
 
-              <td>
-                {% if item.status == "Complete" %}
-                  <span class="pill pill-green">{{ item.status }}</span>
-                {% elif item.status == "Missing Logout" or item.status == "Missing / Wrong Logout" %}
-                  <span class="pill pill-red">{{ item.status }}</span>
+              <td class="col-note">
+                {% if row.dashboard_status == "Present" %}
+                  <span class="pill pill-present">
+                    <i class="fas fa-check"></i>
+                    Present
+                  </span>
+                {% elif row.dashboard_status == "Leave" %}
+                  <span class="pill pill-leave">
+                    <i class="fas fa-plane-departure"></i>
+                    Leave
+                  </span>
+                {% elif row.dashboard_status == "Absent" %}
+                  <span class="pill pill-absent">
+                    <i class="fas fa-times"></i>
+                    Absent
+                  </span>
                 {% else %}
-                  <span class="pill pill-yellow">{{ item.status }}</span>
+                  <span class="pill pill-upcoming">
+                    <i class="fas fa-clock"></i>
+                    Upcoming
+                  </span>
                 {% endif %}
               </td>
             </tr>
-            {% empty %}
+          {% empty %}
             <tr>
-              <td colspan="10" class="text-center">No detail found.</td>
+              <td colspan="9">
+                <div class="empty-box">
+                  <i class="fas fa-inbox"></i>
+                  <div>No attendance detail found.</div>
+                </div>
+              </td>
             </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="mobile-list" id="detailMobileList">
+        {% for row in page_obj %}
+          <div class="mobile-card">
+            <div class="mobile-card-top">
+              <div>
+                <div class="mobile-title">
+                  <i class="fas fa-calendar-alt text-primary mr-1"></i>
+                  {{ row.date|date:"d M Y" }}
+                </div>
+                <div class="mobile-subtitle">{{ row.day_name }}</div>
+              </div>
+
+              {% if row.dashboard_status == "Present" %}
+                <span class="pill pill-present">Present</span>
+              {% elif row.dashboard_status == "Leave" %}
+                <span class="pill pill-leave">Leave</span>
+              {% elif row.dashboard_status == "Absent" %}
+                <span class="pill pill-absent">Absent</span>
+              {% else %}
+                <span class="pill pill-upcoming">Upcoming</span>
+              {% endif %}
+            </div>
+
+            <div class="mobile-info-grid">
+              <div class="mobile-info">
+                <div class="mobile-label">Shift</div>
+                <div class="mobile-value">{{ row.shift_name|default:"Not Assigned" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Shift Category</div>
+                <div class="mobile-value">{{ row.shift_category_display|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Login</div>
+                <div class="mobile-value">{{ row.login_time|time:"h:i A"|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Logout</div>
+                <div class="mobile-value">{{ row.logout_time|time:"h:i A"|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Duration</div>
+                <div class="mobile-value">{{ row.duration|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Late</div>
+                <div class="mobile-value">{{ row.late|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Early Out</div>
+                <div class="mobile-value">{{ row.early_out|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Remarks</div>
+                <div class="mobile-value">{{ row.dashboard_status }}</div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty-box">
+            <i class="fas fa-inbox"></i>
+            <div>No attendance detail found.</div>
+          </div>
+        {% endfor %}
       </div>
+    </div>
 
+    <div class="pagination-wrap" id="paginationWrap">
       {% if page_obj.has_other_pages %}
-      <nav class="mt-4">
-        <ul class="pagination justify-content-center flex-wrap">
-          {% if page_obj.has_previous %}
-            <li class="page-item">
-              <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a>
-            </li>
-          {% endif %}
-
-          {% for num in page_obj.paginator.page_range %}
-            {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
-              <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+        <nav>
+          <ul class="pagination justify-content-center flex-wrap mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link ajax-page-link" data-page="{{ page_obj.previous_page_number }}">Prev</a>
               </li>
             {% endif %}
-          {% endfor %}
 
-          {% if page_obj.has_next %}
-            <li class="page-item">
-              <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
-            </li>
-          {% endif %}
-        </ul>
-      </nav>
+            {% for num in page_obj.paginator.page_range %}
+              {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                  <a class="page-link ajax-page-link" data-page="{{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link ajax-page-link" data-page="{{ page_obj.next_page_number }}">Next</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
       {% endif %}
     </div>
   </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const page = document.querySelector('.employee-detail-page');
+  const detailUrl = page.dataset.detailUrl;
+
+  const yearFilter = document.getElementById('yearFilter');
+  const monthFilter = document.getElementById('monthFilter');
+  const dayFilter = document.getElementById('dayFilter');
+  const resetFilterBtn = document.getElementById('resetFilterBtn');
+
+  const tableLoader = document.getElementById('tableLoader');
+  const tableBody = document.getElementById('detailTableBody');
+  const mobileList = document.getElementById('detailMobileList');
+  const paginationWrap = document.getElementById('paginationWrap');
+
+  const resultCount = document.getElementById('resultCount');
+  const resultPlural = document.getElementById('resultPlural');
+
+  const statTotalDays = document.getElementById('statTotalDays');
+  const statComeDays = document.getElementById('statComeDays');
+  const statAbsentDays = document.getElementById('statAbsentDays');
+  const statLeaveDays = document.getElementById('statLeaveDays');
+  const statLateDays = document.getElementById('statLateDays');
+  const statEarlyDays = document.getElementById('statEarlyDays');
+  const statTotalDuration = document.getElementById('statTotalDuration');
+
+  let currentPage = 1;
+
+  function escapeHtml(value) {
+    if (value === null || value === undefined) {
+      return '';
+    }
+
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function buildUrl(pageNumber) {
+    const params = new URLSearchParams();
+
+    if (yearFilter.value) {
+      params.set('year', yearFilter.value);
+    }
+
+    if (monthFilter.value) {
+      params.set('month', monthFilter.value);
+    }
+
+    if (dayFilter.value) {
+      params.set('day', dayFilter.value);
+    }
+
+    params.set('page', pageNumber || 1);
+
+    return detailUrl + '?' + params.toString();
+  }
+
+  function remarkPill(status) {
+    if (status === 'Present') {
+      return '<span class="pill pill-present"><i class="fas fa-check"></i> Present</span>';
+    }
+
+    if (status === 'Leave') {
+      return '<span class="pill pill-leave"><i class="fas fa-plane-departure"></i> Leave</span>';
+    }
+
+    if (status === 'Absent') {
+      return '<span class="pill pill-absent"><i class="fas fa-times"></i> Absent</span>';
+    }
+
+    return '<span class="pill pill-upcoming"><i class="fas fa-clock"></i> Upcoming</span>';
+  }
+
+  function latePill(value) {
+    if (value && value !== '-') {
+      return '<span class="pill pill-late"><i class="fas fa-exclamation-circle"></i> ' + escapeHtml(value) + '</span>';
+    }
+
+    return '<span class="pill pill-ok"><i class="fas fa-check"></i> -</span>';
+  }
+
+  function earlyPill(value) {
+    if (value && value !== '-') {
+      return '<span class="pill pill-early"><i class="fas fa-sign-out-alt"></i> ' + escapeHtml(value) + '</span>';
+    }
+
+    return '<span class="pill pill-ok"><i class="fas fa-check"></i> -</span>';
+  }
+
+  function renderTable(rows) {
+    if (!rows || rows.length === 0) {
+      tableBody.innerHTML =
+        '<tr>' +
+          '<td colspan="9">' +
+            '<div class="empty-box">' +
+              '<i class="fas fa-inbox"></i>' +
+              '<div>No attendance detail found.</div>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      return;
+    }
+
+    tableBody.innerHTML = rows.map(function (row) {
+      const logoutSub = row.logout_date ? '<div class="sub-text">' + escapeHtml(row.logout_date) + '</div>' : '';
+
+      return (
+        '<tr>' +
+          '<td class="col-date"><span class="pill pill-date"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(row.date_display) + '</span></td>' +
+          '<td class="col-day"><strong>' + escapeHtml(row.day_name || '-') + '</strong></td>' +
+
+          '<td class="col-shift">' +
+            '<span class="pill pill-shift"><i class="fas fa-business-time"></i><span class="truncate-text">' + escapeHtml(row.shift_name || 'Not Assigned') + '</span></span>' +
+            '<div class="sub-text">' + escapeHtml(row.shift_category || '-') + '</div>' +
+          '</td>' +
+
+          '<td class="col-time"><span class="pill pill-time"><i class="fas fa-sign-in-alt"></i> ' + escapeHtml(row.login_time || '-') + '</span></td>' +
+
+          '<td class="col-time">' +
+            '<span class="pill pill-time"><i class="fas fa-sign-out-alt"></i> ' + escapeHtml(row.logout_time || '-') + '</span>' +
+            logoutSub +
+          '</td>' +
+
+          '<td class="col-duration"><span class="pill pill-duration"><i class="fas fa-clock"></i> ' + escapeHtml(row.duration || '-') + '</span></td>' +
+          '<td class="col-late">' + latePill(row.late || '-') + '</td>' +
+          '<td class="col-early">' + earlyPill(row.early_out || '-') + '</td>' +
+          '<td class="col-note">' + remarkPill(row.dashboard_status || '-') + '</td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+
+  function renderMobile(rows) {
+    if (!rows || rows.length === 0) {
+      mobileList.innerHTML =
+        '<div class="empty-box">' +
+          '<i class="fas fa-inbox"></i>' +
+          '<div>No attendance detail found.</div>' +
+        '</div>';
+      return;
+    }
+
+    mobileList.innerHTML = rows.map(function (row) {
+      return (
+        '<div class="mobile-card">' +
+          '<div class="mobile-card-top">' +
+            '<div>' +
+              '<div class="mobile-title"><i class="fas fa-calendar-alt text-primary mr-1"></i>' + escapeHtml(row.date_display) + '</div>' +
+              '<div class="mobile-subtitle">' + escapeHtml(row.day_name || '-') + '</div>' +
+            '</div>' +
+            remarkPill(row.dashboard_status || '-') +
+          '</div>' +
+
+          '<div class="mobile-info-grid">' +
+            '<div class="mobile-info"><div class="mobile-label">Shift</div><div class="mobile-value">' + escapeHtml(row.shift_name || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Shift Category</div><div class="mobile-value">' + escapeHtml(row.shift_category || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Login</div><div class="mobile-value">' + escapeHtml(row.login_time || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Logout</div><div class="mobile-value">' + escapeHtml(row.logout_time || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Duration</div><div class="mobile-value">' + escapeHtml(row.duration || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Late</div><div class="mobile-value">' + escapeHtml(row.late || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Early Out</div><div class="mobile-value">' + escapeHtml(row.early_out || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Remarks</div><div class="mobile-value">' + escapeHtml(row.dashboard_status || '-') + '</div></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderPagination(data) {
+    if (!data.total_pages || data.total_pages <= 1) {
+      paginationWrap.innerHTML = '';
+      return;
+    }
+
+    let html = '<nav><ul class="pagination justify-content-center flex-wrap mb-0">';
+
+    if (data.has_previous) {
+      html += '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.previous_page_number + '">Prev</a></li>';
+    }
+
+    const start = Math.max(1, data.current_page - 2);
+    const end = Math.min(data.total_pages, data.current_page + 2);
+
+    for (let i = start; i <= end; i++) {
+      html +=
+        '<li class="page-item ' + (i === data.current_page ? 'active' : '') + '">' +
+          '<a class="page-link ajax-page-link" data-page="' + i + '">' + i + '</a>' +
+        '</li>';
+    }
+
+    if (data.has_next) {
+      html += '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.next_page_number + '">Next</a></li>';
+    }
+
+    html += '</ul></nav>';
+
+    paginationWrap.innerHTML = html;
+    bindPagination();
+  }
+
+  function updateStats(data) {
+    statTotalDays.textContent = data.total_days;
+    statComeDays.textContent = data.come_days;
+    statAbsentDays.textContent = data.absent_days;
+    statLeaveDays.textContent = data.leave_days;
+    statLateDays.textContent = data.late_days;
+    statEarlyDays.textContent = data.early_out_days;
+    statTotalDuration.textContent = data.total_duration;
+
+    resultCount.textContent = data.rows.length;
+    resultPlural.textContent = data.rows.length === 1 ? '' : 's';
+  }
+
+  function loadDetail(pageNumber) {
+    currentPage = pageNumber || 1;
+    tableLoader.classList.add('show');
+
+    fetch(buildUrl(currentPage), {
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      tableLoader.classList.remove('show');
+
+      if (!data.success) {
+        alert('Could not load employee attendance.');
+        return;
+      }
+
+      renderTable(data.rows);
+      renderMobile(data.rows);
+      renderPagination(data);
+      updateStats(data);
+
+      window.history.replaceState({}, '', buildUrl(currentPage));
+    })
+    .catch(function () {
+      tableLoader.classList.remove('show');
+      alert('Server error while loading employee attendance.');
+    });
+  }
+
+  function bindPagination() {
+    document.querySelectorAll('.ajax-page-link').forEach(function (link) {
+      link.addEventListener('click', function () {
+        loadDetail(this.getAttribute('data-page'));
+      });
+    });
+  }
+
+  yearFilter.addEventListener('change', function () {
+    dayFilter.value = '';
+    loadDetail(1);
+  });
+
+  monthFilter.addEventListener('change', function () {
+    dayFilter.value = '';
+    loadDetail(1);
+  });
+
+  dayFilter.addEventListener('change', function () {
+    loadDetail(1);
+  });
+
+  resetFilterBtn.addEventListener('click', function () {
+    window.location.href = detailUrl;
+  });
+
+  bindPagination();
+});
+</script>
 {% endblock %}

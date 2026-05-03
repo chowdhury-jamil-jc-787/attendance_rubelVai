@@ -1,0 +1,588 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Leave Detail{% endblock %}
+
+{% block content %}
+<style>
+  html,
+  body {
+    overflow-x: hidden;
+    background: #ffffff !important;
+  }
+
+  .leave-detail-page,
+  .leave-detail-page * {
+    box-sizing: border-box;
+  }
+
+  .leave-detail-page {
+    max-width: 100%;
+    animation: fadeUp .45s ease;
+  }
+
+  .page-hero {
+    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
+    border-radius: 24px;
+    padding: 30px;
+    color: #fff;
+    box-shadow: 0 22px 46px rgba(78, 115, 223, .25);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .page-hero::before,
+  .page-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.13);
+    animation: floatShape 6s ease-in-out infinite;
+  }
+
+  .page-hero::before {
+    width: 230px;
+    height: 230px;
+    top: -90px;
+    right: -65px;
+  }
+
+  .page-hero::after {
+    width: 130px;
+    height: 130px;
+    right: 155px;
+    bottom: -70px;
+    animation-direction: reverse;
+  }
+
+  .page-hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .page-hero h1 {
+    font-weight: 900;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+
+  .page-hero p {
+    color: rgba(255,255,255,.9);
+    margin-bottom: 0;
+    font-weight: 600;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hero-btn {
+    border: 0;
+    border-radius: 15px;
+    background: #fff;
+    color: #344054;
+    padding: 12px 18px;
+    font-weight: 900;
+    box-shadow: 0 14px 26px rgba(0,0,0,.16);
+    transition: .22s ease;
+    white-space: nowrap;
+  }
+
+  .hero-btn:hover {
+    color: #4e73df;
+    transform: translateY(-3px);
+  }
+
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(170px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .summary-card {
+    background: #fff;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.075);
+    position: relative;
+    overflow: hidden;
+    transition: .22s ease;
+  }
+
+  .summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 42px rgba(0,0,0,.11);
+  }
+
+  .summary-card::after {
+    content: "";
+    position: absolute;
+    right: -28px;
+    bottom: -28px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: #f4f7ff;
+  }
+
+  .summary-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .summary-blue {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .summary-green {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .summary-yellow {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .summary-purple {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .summary-label {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+  }
+
+  .summary-value {
+    color: #344054;
+    font-size: 21px;
+    font-weight: 900;
+    margin: 0;
+    position: relative;
+    z-index: 2;
+    word-break: break-word;
+  }
+
+  .detail-shell {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 18px 45px rgba(0,0,0,.08);
+    overflow: hidden;
+    margin-bottom: 30px;
+  }
+
+  .detail-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #eef2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .detail-title {
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 4px;
+  }
+
+  .detail-subtitle {
+    color: #667085;
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+
+  .detail-body {
+    padding: 24px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .info-card {
+    background: #f8faff;
+    border: 1px solid #eef2f7;
+    border-radius: 22px;
+    padding: 20px;
+  }
+
+  .info-card.full {
+    grid-column: 1 / -1;
+  }
+
+  .info-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 18px;
+  }
+
+  .info-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 14px;
+    background: #eef3ff;
+    color: #4e73df;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px dashed #dfe6f2;
+  }
+
+  .info-row:last-child {
+    border-bottom: 0;
+  }
+
+  .info-label {
+    color: #667085;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .info-value {
+    color: #344054;
+    font-weight: 900;
+    text-align: right;
+    word-break: break-word;
+  }
+
+  .date-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .date-card {
+    background: #fff;
+    border: 1px solid #e5eaf3;
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: .22s ease;
+  }
+
+  .date-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(0,0,0,.08);
+    border-color: #b9c8ff;
+  }
+
+  .date-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: #e9f8ee;
+    color: #1f9254;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .date-value {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+
+  .date-day {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .reason-box {
+    background: #fff;
+    border: 1px solid #e5eaf3;
+    border-radius: 16px;
+    padding: 16px;
+    color: #344054;
+    font-weight: 700;
+    line-height: 1.6;
+    min-height: 90px;
+  }
+
+  .empty-reason {
+    color: #98a2b3;
+    font-style: italic;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatShape {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(18px) rotate(8deg); }
+  }
+
+  @media (max-width: 1200px) {
+    .summary-row {
+      grid-template-columns: repeat(2, minmax(170px, 1fr));
+    }
+  }
+
+  @media (max-width: 991px) {
+    .page-hero-content {
+      display: block;
+    }
+
+    .hero-actions {
+      margin-top: 18px;
+    }
+
+    .hero-btn {
+      width: 100%;
+      text-align: center;
+    }
+
+    .detail-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .info-card.full {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-hero {
+      padding: 23px;
+      border-radius: 22px;
+    }
+
+    .summary-row {
+      grid-template-columns: 1fr;
+    }
+
+    .detail-header {
+      display: block;
+      padding: 18px;
+    }
+
+    .detail-body {
+      padding: 16px;
+    }
+
+    .info-card {
+      padding: 16px;
+      border-radius: 18px;
+    }
+
+    .info-row {
+      display: block;
+    }
+
+    .info-value {
+      text-align: left;
+      margin-top: 5px;
+    }
+
+    .date-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="container-fluid leave-detail-page">
+
+  <div class="page-hero">
+    <div class="page-hero-content">
+      <div>
+        <h1 class="h3">Leave Detail</h1>
+        <p>View employee leave dates and leave note.</p>
+      </div>
+
+      <div class="hero-actions">
+        {% if request.user.is_superuser or perms.leave_management.edit_leave %}
+          <a href="{% url 'leave_update' leave.id %}" class="btn hero-btn">
+            <i class="fas fa-edit mr-1"></i> Edit Leave
+          </a>
+        {% endif %}
+
+        <a href="{% url 'leave_list' %}" class="btn hero-btn">
+          <i class="fas fa-arrow-left mr-1"></i> Back to Leaves
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-row">
+    <div class="summary-card">
+      <div class="summary-icon summary-blue">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="summary-label">Employee</div>
+      <p class="summary-value">{{ leave.employee.get_full_name|default:leave.employee.username }}</p>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon summary-green">
+        <i class="fas fa-calendar-check"></i>
+      </div>
+      <div class="summary-label">Total Days</div>
+      <p class="summary-value">{{ leave.total_days }}</p>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon summary-yellow">
+        <i class="fas fa-clock"></i>
+      </div>
+      <div class="summary-label">Created</div>
+      <p class="summary-value">{{ leave.created_at|date:"d M Y" }}</p>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon summary-purple">
+        <i class="fas fa-user-shield"></i>
+      </div>
+      <div class="summary-label">Created By</div>
+      <p class="summary-value">
+        {% if leave.created_by %}
+          {{ leave.created_by.username }}
+        {% else %}
+          N/A
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="detail-shell">
+    <div class="detail-header">
+      <div>
+        <h6 class="detail-title">Leave Information</h6>
+        <p class="detail-subtitle">Complete information for this leave record.</p>
+      </div>
+    </div>
+
+    <div class="detail-body">
+      <div class="detail-grid">
+
+        <div class="info-card">
+          <div class="info-title">
+            <span class="info-icon"><i class="fas fa-user"></i></span>
+            Employee Information
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Name</div>
+            <div class="info-value">{{ leave.employee.get_full_name|default:leave.employee.username }}</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Username</div>
+            <div class="info-value">{{ leave.employee.username }}</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Email</div>
+            <div class="info-value">{{ leave.employee.email|default:"N/A" }}</div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-title">
+            <span class="info-icon"><i class="fas fa-info-circle"></i></span>
+            Record Information
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Leave ID</div>
+            <div class="info-value">#{{ leave.id }}</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Created At</div>
+            <div class="info-value">{{ leave.created_at|date:"d M Y, h:i A" }}</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Updated At</div>
+            <div class="info-value">{{ leave.updated_at|date:"d M Y, h:i A" }}</div>
+          </div>
+        </div>
+
+        <div class="info-card full">
+          <div class="info-title">
+            <span class="info-icon"><i class="fas fa-calendar-alt"></i></span>
+            Leave Dates
+          </div>
+
+          <div class="date-grid">
+            {% for date_item in leave.leave_dates.all %}
+              <div class="date-card">
+                <div class="date-icon">
+                  <i class="fas fa-calendar-check"></i>
+                </div>
+
+                <div>
+                  <div class="date-value">{{ date_item.leave_date|date:"d M Y" }}</div>
+                  <div class="date-day">{{ date_item.leave_date|date:"l" }}</div>
+                </div>
+              </div>
+            {% empty %}
+              <div class="reason-box empty-reason">No leave date found.</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="info-card full">
+          <div class="info-title">
+            <span class="info-icon"><i class="fas fa-comment-alt"></i></span>
+            Reason / Note
+          </div>
+
+          <div class="reason-box">
+            {% if leave.reason %}
+              {{ leave.reason|linebreaksbr }}
+            {% else %}
+              <span class="empty-reason">No reason or note added.</span>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

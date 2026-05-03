@@ -1,324 +1,2092 @@
 {% extends 'components/backend/layouts/master.html' %}
 {% load static %}
 
-{% block title %}Attendance List{% endblock %}
+{% block title %}Attendance Management{% endblock %}
 
 {% block content %}
 <style>
-  .page-hero{animation:fadeInUp .6s ease}
-  .stats-card,.main-card{border:0;border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.08)}
-  .stats-card{transition:.25s ease}
-  .stats-card:hover{transform:translateY(-4px)}
-  .icon-box{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px}
-  .main-card{overflow:hidden}
-  .main-card .card-body{padding:1.5rem}
-  .toolbar-btn{border-radius:10px;font-weight:600}
-  .filter-card{background:#f8faff;border:1px solid #eef2fb;border-radius:16px;padding:1rem}
-  .filter-label{font-size:13px;font-weight:700;color:#566}
-  .form-control,.custom-select{border-radius:10px;height:44px}
-  .table thead th{background:#eef2f9;border:0;font-weight:700;color:#4f5d73;white-space:nowrap}
-  .table tbody tr{transition:.2s ease}
-  .table tbody tr:hover{background:#f9fbff}
-  .pill{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:600;font-size:12px}
-  .pill-blue{background:#eef4ff;color:#4e67d1}
-  .pill-green{background:#dff7e8;color:#1f9254}
-  .pill-yellow{background:#fff3d8;color:#af7d00}
-  .pill-red{background:#ffe3e3;color:#d63333}
-  .pill-gray{background:#f1f3f7;color:#667085}
-  .page-link{border:0!important;margin:0 3px;border-radius:8px!important;min-width:40px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.06)}
-  .page-item.active .page-link{background:#6675ef}
-  .empty-box{padding:55px 20px;text-align:center;color:#9098aa}
-  .shift-window-text{font-size:12px;line-height:1.35;color:#667085;display:block;min-width:180px}
-  @keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  html,
+  body {
+    overflow-x: hidden;
+    background: #f7f9fc !important;
+  }
+
+  .attendance-page,
+  .attendance-page * {
+    box-sizing: border-box;
+  }
+
+  .attendance-page {
+    max-width: 100%;
+    animation: pageFadeUp .45s ease both;
+  }
+
+  .attendance-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 30px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #5168f4 0%, #4e73df 50%, #19b7c9 100%);
+    color: #fff;
+    box-shadow: 0 24px 50px rgba(78, 115, 223, .28);
+    transform: translateZ(0);
+  }
+
+  .attendance-hero::before,
+  .attendance-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.14);
+    animation: floatingOrb 7s ease-in-out infinite;
+  }
+
+  .attendance-hero::before {
+    width: 240px;
+    height: 240px;
+    right: -70px;
+    top: -90px;
+  }
+
+  .attendance-hero::after {
+    width: 130px;
+    height: 130px;
+    right: 170px;
+    bottom: -70px;
+    animation-direction: reverse;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .hero-title {
+    margin: 0 0 7px;
+    color: #fff;
+    font-weight: 900;
+    letter-spacing: -.4px;
+  }
+
+  .hero-subtitle {
+    margin: 0;
+    color: rgba(255,255,255,.9);
+    font-weight: 700;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hero-btn {
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: #344054;
+    padding: 12px 18px;
+    font-weight: 900;
+    box-shadow: 0 14px 28px rgba(0,0,0,.16);
+    transition: .25s ease;
+    white-space: nowrap;
+  }
+
+  .hero-btn:hover {
+    color: #4e73df;
+    transform: translateY(-4px) scale(1.02);
+  }
+
+  .hero-btn-alt {
+    background: #fff3d8;
+    color: #9c7000;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .075);
+    transition: transform .25s ease, box-shadow .25s ease;
+    animation: cardPop .35s ease both;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 46px rgba(15, 23, 42, .12);
+  }
+
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -30px;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #f4f7ff;
+  }
+
+  .stat-icon {
+    position: relative;
+    z-index: 2;
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 14px;
+    animation: iconFloat 3.5s ease-in-out infinite;
+  }
+
+  .stat-blue {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .stat-green {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .stat-yellow {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .stat-purple {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .stat-label {
+    position: relative;
+    z-index: 2;
+    color: #667085;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    position: relative;
+    z-index: 2;
+    color: #344054;
+    font-size: 28px;
+    font-weight: 900;
+    margin: 0;
+  }
+
+  .filter-card {
+    position: relative;
+    z-index: 80;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .075);
+    margin-bottom: 24px;
+    overflow: visible;
+    animation: slideInSoft .45s ease both;
+  }
+
+  .filter-body {
+    padding: 20px;
+    overflow: visible;
+  }
+
+  .quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .quick-btn {
+    border: 1px solid #dbe3f0;
+    background: #fff;
+    color: #4f5d73;
+    min-height: 42px;
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .quick-btn:hover,
+  .quick-btn.active {
+    background: #4e73df;
+    border-color: #4e73df;
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 22px rgba(78, 115, 223, .23);
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.4fr) 160px 160px 130px 150px 150px 120px;
+    gap: 12px;
+    align-items: end;
+    overflow: visible;
+  }
+
+  .filter-label {
+    display: block;
+    color: #4f5d73;
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 7px;
+  }
+
+  .employee-search-wrap {
+    position: relative;
+    z-index: 100;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 15px;
+    top: 44px;
+    color: #98a2b3;
+    z-index: 2;
+  }
+
+  .filter-input,
+  .filter-select {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid #dbe3f0;
+    border-radius: 15px;
+    background: #fff;
+    color: #344054;
+    transition: .22s ease;
+  }
+
+  .employee-input {
+    padding-left: 42px;
+  }
+
+  .filter-input:focus,
+  .filter-select:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
+    outline: none;
+  }
+
+  .employee-dropdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 999999;
+    background: #fff;
+    border: 1px solid #e5eaf3;
+    border-radius: 18px;
+    box-shadow: 0 22px 46px rgba(15, 23, 42, .18);
+    max-height: 310px;
+    overflow-y: auto;
+    display: none;
+    animation: dropdownFade .18s ease both;
+  }
+
+  .employee-option {
+    padding: 13px 15px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f3f7;
+    transition: .18s ease;
+    background: #fff;
+  }
+
+  .employee-option:hover {
+    background: #f4f7ff;
+    padding-left: 20px;
+  }
+
+  .employee-option-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    background: #eef3ff;
+    color: #4e73df;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .employee-option-name {
+    font-weight: 900;
+    color: #344054;
+    line-height: 1.2;
+  }
+
+  .employee-option-meta {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+
+  .no-employee {
+    display: none;
+    padding: 14px 16px;
+    color: #98a2b3;
+    font-weight: 800;
+  }
+
+  .reset-btn {
+    min-height: 48px;
+    border-radius: 15px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .reset-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .table-shell {
+    position: relative;
+    z-index: 1;
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, .085);
+    overflow: hidden;
+    margin-bottom: 32px;
+    animation: slideInSoft .5s ease both;
+  }
+
+  .table-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #eef2f7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .table-title {
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 4px;
+  }
+
+  .table-subtitle {
+    color: #667085;
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .result-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #eef3ff;
+    color: #4e73df;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .table-body {
+    padding: 20px 24px 24px;
+  }
+
+  .table-loader {
+    display: none;
+    text-align: center;
+    padding: 26px;
+    color: #4e73df;
+    font-weight: 900;
+  }
+
+  .table-loader.show {
+    display: block;
+  }
+
+  .attendance-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    table-layout: fixed;
+    margin-bottom: 0;
+  }
+
+  .attendance-table thead th {
+    border: 0;
+    background: #f4f7fb;
+    color: #4f5d73;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 14px 8px;
+    white-space: nowrap;
+  }
+
+  .attendance-table thead th:first-child {
+    border-radius: 14px 0 0 14px;
+  }
+
+  .attendance-table thead th:last-child {
+    border-radius: 0 14px 14px 0;
+  }
+
+  .attendance-table tbody tr {
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .055);
+    transition: .22s ease;
+    animation: rowReveal .25s ease both;
+  }
+
+  .attendance-table tbody tr:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, .1);
+  }
+
+  .attendance-table tbody td {
+    border-top: 1px solid #eef2f7;
+    border-bottom: 1px solid #eef2f7;
+    padding: 14px 8px;
+    vertical-align: middle;
+    color: #344054;
+    min-width: 0;
+  }
+
+  .attendance-table tbody td:first-child {
+    border-left: 1px solid #eef2f7;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .attendance-table tbody td:last-child {
+    border-right: 1px solid #eef2f7;
+    border-radius: 0 14px 14px 0;
+  }
+
+  .col-employee {
+    width: 16%;
+  }
+
+  .col-enroll {
+    width: 78px;
+  }
+
+  .col-date {
+    width: 105px;
+  }
+
+  .col-shift {
+    width: 13%;
+  }
+
+  .col-factory {
+    width: 13%;
+  }
+
+  .col-no {
+    width: 82px;
+  }
+
+  .col-time {
+    width: 92px;
+  }
+
+  .col-duration {
+    width: 100px;
+  }
+
+  .col-late {
+    width: 90px;
+  }
+
+  .col-early {
+    width: 105px;
+  }
+
+  .col-action {
+    width: 78px;
+    text-align: right;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .pill-employee {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .pill-id {
+    background: #f1f3f7;
+    color: #4f5d73;
+  }
+
+  .pill-date {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .pill-shift {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .pill-factory {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .pill-time {
+    background: #f1f3f7;
+    color: #344054;
+  }
+
+  .pill-duration {
+    background: #e7f8fb;
+    color: #128091;
+  }
+
+  .pill-late {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .pill-early {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .pill-ok {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .truncate-text {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sub-text {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 4px;
+    padding-left: 4px;
+  }
+
+  .view-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: .22s ease;
+  }
+
+  .view-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+  }
+
+  .mobile-list {
+    display: none;
+  }
+
+  .mobile-card {
+    background: #fff;
+    border: 1px solid #eef2f7;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, .06);
+    margin-bottom: 14px;
+    animation: rowReveal .25s ease both;
+  }
+
+  .mobile-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-title {
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 5px;
+    word-break: break-word;
+  }
+
+  .mobile-subtitle {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .mobile-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mobile-info {
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 14px;
+    padding: 11px;
+  }
+
+  .mobile-label {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .mobile-value {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .mobile-actions {
+    margin-top: 14px;
+  }
+
+  .mobile-actions .btn {
+    width: 100%;
+    border-radius: 13px;
+    font-weight: 900;
+  }
+
+  .empty-box {
+    padding: 55px 20px;
+    text-align: center;
+    color: #98a2b3;
+  }
+
+  .empty-box i {
+    font-size: 42px;
+    margin-bottom: 12px;
+  }
+
+  .pagination-wrap {
+    padding: 0 24px 24px;
+  }
+
+  .pagination .page-link {
+    border: 0 !important;
+    margin: 0 3px;
+    border-radius: 10px !important;
+    min-width: 40px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
+    color: #5b6de8;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .pagination .page-item.active .page-link {
+    background: #6675ef;
+    color: #fff;
+  }
+
+  .custom-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .55);
+    backdrop-filter: blur(7px);
+    z-index: 99998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    animation: modalFadeIn .22s ease both;
+  }
+
+  .custom-modal-backdrop.show {
+    display: flex;
+  }
+
+  .custom-modal {
+    width: 100%;
+    max-width: 560px;
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: 0 30px 90px rgba(15, 23, 42, .3);
+    overflow: hidden;
+    animation: modalPop .28s ease both;
+    position: relative;
+  }
+
+  .modal-close-x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f3f7;
+    color: #667085;
+    cursor: pointer;
+    transition: .2s ease;
+    z-index: 3;
+  }
+
+  .modal-close-x:hover {
+    background: #ffe3e3;
+    color: #d63333;
+    transform: rotate(90deg);
+  }
+
+  .modal-top {
+    padding: 28px 26px 18px;
+    text-align: center;
+    background:
+      radial-gradient(circle at top right, rgba(78, 115, 223, .14), transparent 35%),
+      radial-gradient(circle at bottom left, rgba(54, 185, 204, .12), transparent 35%),
+      #fff;
+  }
+
+  .modal-icon {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: #eef3ff;
+    color: #4e73df;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    margin-bottom: 16px;
+    animation: iconPulse 2s ease-in-out infinite;
+  }
+
+  .modal-title-custom {
+    font-weight: 900;
+    color: #1f2937;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+
+  .modal-text-custom {
+    color: #667085;
+    margin-bottom: 0;
+    line-height: 1.5;
+  }
+
+  .modal-body-custom {
+    padding: 22px 26px 0;
+  }
+
+  .export-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .export-group label {
+    color: #4f5d73;
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 7px;
+    display: block;
+  }
+
+  .export-group input {
+    min-height: 48px;
+    border-radius: 14px;
+    border: 1px solid #dbe3f0;
+  }
+
+  .export-warning {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fff3d8;
+    color: #af7d00;
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .modal-actions {
+    padding: 22px 26px 26px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .modal-cancel,
+  .modal-download {
+    border: 0;
+    border-radius: 14px;
+    padding: 11px 18px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .modal-cancel {
+    background: #eef2f7;
+    color: #4f5d73;
+  }
+
+  .modal-download {
+    background: linear-gradient(135deg, #4e73df, #6675ef);
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(78, 115, 223, .28);
+  }
+
+  .modal-cancel:hover,
+  .modal-download:hover {
+    transform: translateY(-2px);
+  }
+
+  @keyframes pageFadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatingOrb {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(18px) rotate(8deg); }
+  }
+
+  @keyframes cardPop {
+    from { opacity: 0; transform: scale(.96) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes iconPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(78,115,223,.18); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 12px rgba(78,115,223,0); }
+  }
+
+  @keyframes slideInSoft {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes rowReveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes dropdownFade {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes modalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(20px) scale(.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (max-width: 1600px) {
+    .filter-grid {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .col-duration {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1350px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(160px, 1fr));
+    }
+
+    .col-no,
+    .col-factory {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1150px) {
+    .col-late,
+    .col-early {
+      display: none;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .hero-inner {
+      display: block;
+    }
+
+    .hero-actions {
+      margin-top: 18px;
+    }
+
+    .hero-btn {
+      width: 100%;
+      text-align: center;
+    }
+
+    .attendance-table {
+      display: none;
+    }
+
+    .mobile-list {
+      display: block;
+    }
+
+    .table-header {
+      display: block;
+    }
+
+    .result-pill {
+      margin-top: 12px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .attendance-hero {
+      padding: 23px;
+      border-radius: 22px;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-body {
+      padding: 16px;
+    }
+
+    .table-header {
+      padding: 18px;
+    }
+
+    .table-body {
+      padding: 16px;
+    }
+
+    .mobile-info-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .export-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-actions {
+      flex-direction: column-reverse;
+    }
+
+    .modal-cancel,
+    .modal-download {
+      width: 100%;
+    }
+  }
 </style>
 
-<div class="container-fluid page-hero">
-  <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <div>
-      <h1 class="h3 mb-1 text-gray-800">Attendance Report</h1>
-      <p class="mb-0 text-muted">Smart grouped report with login, logout, duration, export, employee details, and shift-based timing.</p>
-    </div>
-    <div>
-      <a href="{% url 'attendance_export_csv' %}?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&quick={{ quick }}" class="btn btn-success toolbar-btn mr-2">
-        <i class="fas fa-file-csv mr-1"></i> CSV
-      </a>
-      <a href="{% url 'attendance_export_excel' %}?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&quick={{ quick }}" class="btn btn-primary toolbar-btn">
-        <i class="fas fa-file-excel mr-1"></i> Excel
-      </a>
-    </div>
-  </div>
+<div
+  class="container-fluid attendance-page"
+  data-list-url="{% url 'attendance_list' %}"
+  data-csv-url="{% url 'attendance_export_csv' %}"
+  data-excel-url="{% url 'attendance_export_excel' %}"
+>
+  <div class="attendance-hero">
+    <div class="hero-inner">
+      <div>
+        <h1 class="h3 hero-title">Attendance Management</h1>
+        <p class="hero-subtitle">View authenticated employee attendance with smart filters and clean reports.</p>
+      </div>
 
-  <div class="row mb-4">
-    <div class="col-xl-2 col-md-4 col-6 mb-3">
-      <div class="card stats-card">
-        <div class="card-body d-flex justify-content-between align-items-center">
-          <div><div class="small text-uppercase text-muted">Total Records</div><h4 class="mb-0">{{ total_records }}</h4></div>
-          <div class="icon-box bg-primary text-white"><i class="fas fa-database"></i></div>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6 mb-3">
-      <div class="card stats-card">
-        <div class="card-body d-flex justify-content-between align-items-center">
-          <div><div class="small text-uppercase text-muted">Today Records</div><h4 class="mb-0">{{ today_total }}</h4></div>
-          <div class="icon-box bg-success text-white"><i class="fas fa-calendar-check"></i></div>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6 mb-3">
-      <div class="card stats-card">
-        <div class="card-body d-flex justify-content-between align-items-center">
-          <div><div class="small text-uppercase text-muted">Employees</div><h4 class="mb-0">{{ today_unique_employees }}</h4></div>
-          <div class="icon-box bg-info text-white"><i class="fas fa-users"></i></div>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6 mb-3">
-      <div class="card stats-card">
-        <div class="card-body d-flex justify-content-between align-items-center">
-          <div><div class="small text-uppercase text-muted">Single Punch</div><h4 class="mb-0">{{ single_punch_count }}</h4></div>
-          <div class="icon-box bg-warning text-white"><i class="fas fa-fingerprint"></i></div>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6 mb-3">
-      <div class="card stats-card">
-        <div class="card-body d-flex justify-content-between align-items-center">
-          <div><div class="small text-uppercase text-muted">Late</div><h4 class="mb-0">{{ late_count }}</h4></div>
-          <div class="icon-box bg-danger text-white"><i class="fas fa-clock"></i></div>
-        </div>
-      </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6 mb-3">
-      <div class="card stats-card">
-        <div class="card-body d-flex justify-content-between align-items-center">
-          <div><div class="small text-uppercase text-muted">Early Out</div><h4 class="mb-0">{{ early_count }}</h4></div>
-          <div class="icon-box bg-secondary text-white"><i class="fas fa-sign-out-alt"></i></div>
-        </div>
+      <div class="hero-actions">
+        {% if request.user.is_superuser or perms.attendance.view_attendance %}
+          <button type="button" class="btn hero-btn" id="exportCsvBtn" data-type="csv">
+            <i class="fas fa-file-csv mr-1"></i> CSV
+          </button>
+
+          <button type="button" class="btn hero-btn hero-btn-alt" id="exportExcelBtn" data-type="excel">
+            <i class="fas fa-file-excel mr-1"></i> Excel
+          </button>
+        {% endif %}
       </div>
     </div>
   </div>
 
-  <div class="card main-card mb-4">
-    <div class="card-body">
-      <div class="filter-card mb-4">
-        <form method="get" id="filterForm">
-          <div class="row">
-            <div class="col-lg-3 col-md-6 mb-3">
-              <label class="filter-label">Name / Enroll ID</label>
-              <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search name or id">
-            </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon stat-blue">
+        <i class="fas fa-list"></i>
+      </div>
+      <div class="stat-label">Filtered Records</div>
+      <p class="stat-value" id="statTotalRecords">{{ total_records }}</p>
+    </div>
 
-            <div class="col-lg-2 col-md-6 mb-3">
-              <label class="filter-label">Single Date</label>
-              <input type="date" name="date" id="single_date" class="form-control" value="{{ single_date }}">
-            </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-green">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="stat-label">Filtered Employees</div>
+      <p class="stat-value" id="statTotalEmployees">{{ total_employees }}</p>
+    </div>
 
-            <div class="col-lg-2 col-md-6 mb-3">
-              <label class="filter-label">Start Date</label>
-              <input type="date" name="start_date" id="start_date" class="form-control" value="{{ start_date }}">
-            </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-yellow">
+        <i class="fas fa-calendar-day"></i>
+      </div>
+      <div class="stat-label">Today Records</div>
+      <p class="stat-value" id="statTodayTotal">{{ today_total }}</p>
+    </div>
 
-            <div class="col-lg-2 col-md-6 mb-3">
-              <label class="filter-label">End Date</label>
-              <input type="date" name="end_date" id="end_date" class="form-control" value="{{ end_date }}">
-            </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-purple">
+        <i class="fas fa-calendar-alt"></i>
+      </div>
+      <div class="stat-label">This Month</div>
+      <p class="stat-value" id="statMonthTotal">{{ month_total }}</p>
+    </div>
+  </div>
 
-            <div class="col-lg-1 col-md-6 mb-3">
-              <label class="filter-label">Rows</label>
-              <select name="per_page" class="custom-select">
-                <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
-                <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
-                <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
-                <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
-              </select>
-            </div>
+  <div class="filter-card">
+    <div class="filter-body">
+      <div class="quick-row">
+        <button type="button" class="quick-btn {% if quick == 'today' %}active{% endif %}" data-quick="today">
+          <i class="fas fa-calendar-day mr-1"></i> Today
+        </button>
 
-            <div class="col-lg-2 col-md-12 mb-3 d-flex align-items-end">
-              <button type="submit" class="btn btn-primary toolbar-btn mr-2">Search</button>
-              <a href="{% url 'attendance_list' %}" class="btn btn-secondary toolbar-btn">Reset</a>
+        <button type="button" class="quick-btn {% if quick == 'this_month' %}active{% endif %}" data-quick="this_month">
+          <i class="fas fa-calendar-alt mr-1"></i> This Month
+        </button>
+
+        <button type="button" class="quick-btn {% if quick == 'this_year' %}active{% endif %}" data-quick="this_year">
+          <i class="fas fa-calendar mr-1"></i> This Year
+        </button>
+      </div>
+
+      <form method="get" action="{% url 'attendance_list' %}" id="attendanceFilterForm">
+        <input type="hidden" name="employee" id="employeeFilterValue" value="{{ employee }}">
+        <input type="hidden" name="quick" id="quickFilterValue" value="{{ quick }}">
+
+        <div class="filter-grid">
+          <div class="employee-search-wrap">
+            <label class="filter-label">Employee Name</label>
+            <i class="fas fa-search search-icon"></i>
+
+            <input
+              type="text"
+              name="search"
+              id="employeeSearchInput"
+              value="{{ search }}"
+              class="form-control filter-input employee-input"
+              placeholder="Click or type employee name..."
+              autocomplete="off"
+            >
+
+            <div class="employee-dropdown" id="employeeDropdown">
+              {% for employee_item in employee_options %}
+                <div
+                  class="employee-option"
+                  data-enrollid="{{ employee_item.enrollid }}"
+                  data-search="{{ employee_item.name }} {{ employee_item.username }} {{ employee_item.machine_name }} {{ employee_item.enrollid }}"
+                  data-name="{{ employee_item.name }}"
+                >
+                  <div class="employee-option-icon">
+                    <i class="fas fa-user"></i>
+                  </div>
+
+                  <div>
+                    <div class="employee-option-name">{{ employee_item.name }}</div>
+                    <div class="employee-option-meta">
+                      #{{ employee_item.enrollid }} · {{ employee_item.username }}
+                      {% if employee_item.factory_name %} · {{ employee_item.factory_name }}{% endif %}
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+
+              <div class="no-employee" id="noEmployeeFound">No employee found</div>
             </div>
           </div>
 
-          <div class="mt-2">
-            <a href="?quick=today" class="btn btn-sm btn-outline-primary mr-2">Today</a>
-            <a href="?quick=this_month" class="btn btn-sm btn-outline-info mr-2">This Month</a>
+          <div>
+            <label class="filter-label">Shift Category</label>
+            <select name="shift_category" id="shiftCategoryFilter" class="form-control filter-select">
+              <option value="">All Shift</option>
+              {% for value, label in shift_category_choices %}
+                <option value="{{ value }}" {% if shift_category == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
           </div>
-        </form>
+
+          <div>
+            <label class="filter-label">Factory Name</label>
+            <select name="factory_category" id="factoryCategoryFilter" class="form-control filter-select">
+              <option value="">All Factory</option>
+              {% for value, label in factory_category_choices %}
+                <option value="{{ value }}" {% if factory_category == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label">Factory No</label>
+            <select
+              name="factory_no"
+              id="factoryNoFilter"
+              class="form-control filter-select"
+              data-selected="{{ factory_no }}"
+              data-factory-nos="{% for value, label in factory_no_choices %}{{ value }}:{{ label }}{% if not forloop.last %}|{% endif %}{% endfor %}"
+            >
+              <option value="">All No</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label">Start Date</label>
+            <input type="date" name="start_date" id="startDateFilter" value="{{ start_date }}" class="form-control filter-input">
+          </div>
+
+          <div>
+            <label class="filter-label">End Date</label>
+            <input type="date" name="end_date" id="endDateFilter" value="{{ end_date }}" class="form-control filter-input">
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-xl-block">&nbsp;</label>
+            <button type="button" class="btn btn-secondary reset-btn d-flex align-items-center justify-content-center" id="resetFilterBtn">
+              <i class="fas fa-redo mr-1"></i> Reset
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-shell">
+    <div class="table-header">
+      <div>
+        <h6 class="table-title">Attendance Records</h6>
+        <p class="table-subtitle">Clean attendance table with factory, late, and early out tracking.</p>
       </div>
 
-      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
-        <div><strong>{{ page_obj.paginator.count }}</strong> result{{ page_obj.paginator.count|pluralize }}</div>
-        <div class="text-muted small">Late and early-out are calculated based on assigned shift rules</div>
+      <div class="result-pill">
+        <i class="fas fa-list"></i>
+        <span id="resultCount">{{ total_records }}</span> result<span id="resultPlural">{{ total_records|pluralize }}</span>
+      </div>
+    </div>
+
+    <div class="table-body">
+      <div class="table-loader" id="tableLoader">
+        <i class="fas fa-spinner fa-spin mr-1"></i> Loading attendance...
       </div>
 
-      <div class="table-responsive">
-        <table class="table table-hover table-bordered mb-0">
-          <thead>
-            <tr>
-              <th>Enroll ID</th>
-              <th>Name</th>
-              <th>Date</th>
-              <th>Shift</th>
-              <th>Shift Window</th>
-              <th>Login</th>
-              <th>Logout</th>
-              <th>Duration</th>
-              <th>Punches</th>
-              <th>Late</th>
-              <th>Early Out</th>
-              <th>Status</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for item in page_obj %}
-            <tr>
-              <td><strong>#{{ item.enrollid }}</strong></td>
-              <td>{{ item.name }}</td>
-              <td>{{ item.date|date:"M d, Y" }}</td>
+      <table class="attendance-table">
+        <thead>
+          <tr>
+            <th class="col-employee">Employee</th>
+            <th class="col-enroll">Enroll</th>
+            <th class="col-date">Date</th>
+            <th class="col-shift">Shift</th>
+            <th class="col-factory">Factory Name</th>
+            <th class="col-no">Factory No</th>
+            <th class="col-time">Login</th>
+            <th class="col-time">Logout</th>
+            <th class="col-duration">Duration</th>
+            <th class="col-late">Late</th>
+            <th class="col-early">Early Out</th>
+            <th class="col-action">Action</th>
+          </tr>
+        </thead>
 
-              <td>
-                {% if item.shift_name == "Not Assigned" %}
-                  <span class="pill pill-gray">No Shift</span>
-                {% else %}
-                  <span class="pill pill-blue">{{ item.shift_name }}</span>
-                {% endif %}
+        <tbody id="attendanceTableBody">
+          {% for row in page_obj %}
+            <tr>
+              <td class="col-employee">
+                <span class="pill pill-employee">
+                  <i class="fas fa-user"></i>
+                  <span class="truncate-text">{{ row.display_name }}</span>
+                </span>
+                <div class="sub-text">{{ row.username }}</div>
               </td>
 
-              <td>
-                <span class="shift-window-text" title="{{ item.shift_window }}">
-                  {{ item.shift_window }}
+              <td class="col-enroll">
+                <span class="pill pill-id">#{{ row.enrollid }}</span>
+              </td>
+
+              <td class="col-date">
+                <span class="pill pill-date">
+                  <i class="fas fa-calendar-alt"></i>
+                  {{ row.date|date:"d M Y" }}
                 </span>
               </td>
 
-              <td>
-                <span class="pill pill-blue">{{ item.login_time|time:"h:i A" }}</span>
+              <td class="col-shift">
+                <span class="pill pill-shift">
+                  <i class="fas fa-business-time"></i>
+                  <span class="truncate-text">{{ row.shift_name|default:"Not Assigned" }}</span>
+                </span>
+                <div class="sub-text">{{ row.shift_category_display|default:"-" }}</div>
               </td>
 
-              <td>
-                {% if item.logout_time %}
-                  <span class="pill pill-gray">{{ item.logout_time|time:"h:i A" }}</span>
-                  {% if item.logout_date and item.logout_date != item.date %}
-                    <div class="small text-muted mt-1">{{ item.logout_date|date:"M d, Y" }}</div>
-                  {% endif %}
-                {% else %}
-                  <span class="text-muted">-</span>
+              <td class="col-factory">
+                <span class="pill pill-factory">
+                  <i class="fas fa-industry"></i>
+                  <span class="truncate-text">{{ row.factory_category_display|default:"-" }}</span>
+                </span>
+              </td>
+
+              <td class="col-no">
+                <span class="pill pill-id">{{ row.factory_no|default:"-" }}</span>
+              </td>
+
+              <td class="col-time">
+                <span class="pill pill-time">
+                  <i class="fas fa-sign-in-alt"></i>
+                  {{ row.login_time|time:"h:i A"|default:"-" }}
+                </span>
+              </td>
+
+              <td class="col-time">
+                <span class="pill pill-time">
+                  <i class="fas fa-sign-out-alt"></i>
+                  {{ row.logout_time|time:"h:i A"|default:"-" }}
+                </span>
+                {% if row.logout_date and row.logout_date != row.date %}
+                  <div class="sub-text">{{ row.logout_date|date:"d M Y" }}</div>
                 {% endif %}
               </td>
 
-              <td><span class="pill pill-green">{{ item.duration }}</span></td>
+              <td class="col-duration">
+                <span class="pill pill-duration">
+                  <i class="fas fa-clock"></i>
+                  {{ row.duration|default:"-" }}
+                </span>
+              </td>
 
-              <td>{{ item.total_punches }}</td>
-
-              <td>
-                {% if item.is_late %}
-                  <span class="pill pill-red">Late</span>
+              <td class="col-late">
+                {% if row.late and row.late != "-" %}
+                  <span class="pill pill-late">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ row.late }}
+                  </span>
                 {% else %}
-                  <span class="pill pill-green">On Time</span>
+                  <span class="pill pill-ok">
+                    <i class="fas fa-check"></i>
+                    -
+                  </span>
                 {% endif %}
               </td>
 
-              <td>
-                {% if item.is_early %}
-                  <span class="pill pill-yellow">Early</span>
+              <td class="col-early">
+                {% if row.early_out and row.early_out != "-" %}
+                  <span class="pill pill-early">
+                    <i class="fas fa-sign-out-alt"></i>
+                    {{ row.early_out }}
+                  </span>
                 {% else %}
-                  <span class="pill pill-green">OK</span>
+                  <span class="pill pill-ok">
+                    <i class="fas fa-check"></i>
+                    -
+                  </span>
                 {% endif %}
               </td>
 
-              <td>
-                {% if item.status == "Complete" %}
-                  <span class="pill pill-green">{{ item.status }}</span>
-                {% elif item.status == "Missing Logout" or item.status == "Missing / Wrong Logout" %}
-                  <span class="pill pill-red">{{ item.status }}</span>
-                {% else %}
-                  <span class="pill pill-yellow">{{ item.status }}</span>
-                {% endif %}
-              </td>
-
-              <td>
-                <a href="{% url 'employee_attendance_detail' item.enrollid %}" class="btn btn-sm btn-outline-primary">
-                  View
+              <td class="col-action">
+                <a href="{% url 'employee_attendance_detail' row.enrollid %}" class="btn btn-info btn-sm view-btn" title="View Details">
+                  <i class="fas fa-eye"></i>
                 </a>
               </td>
             </tr>
-            {% empty %}
+          {% empty %}
             <tr>
-              <td colspan="13">
+              <td colspan="12">
                 <div class="empty-box">
-                  <i class="fas fa-inbox fa-2x mb-3"></i>
+                  <i class="fas fa-inbox"></i>
                   <div>No attendance records found.</div>
                 </div>
               </td>
             </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="mobile-list" id="mobileAttendanceList">
+        {% for row in page_obj %}
+          <div class="mobile-card">
+            <div class="mobile-card-top">
+              <div>
+                <div class="mobile-title">
+                  <i class="fas fa-user text-primary mr-1"></i>
+                  {{ row.display_name }}
+                </div>
+                <div class="mobile-subtitle">
+                  #{{ row.enrollid }} · {{ row.date|date:"d M Y" }}
+                </div>
+              </div>
+              <span class="pill pill-duration">{{ row.duration|default:"-" }}</span>
+            </div>
+
+            <div class="mobile-info-grid">
+              <div class="mobile-info">
+                <div class="mobile-label">Shift</div>
+                <div class="mobile-value">{{ row.shift_name|default:"Not Assigned" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Shift Category</div>
+                <div class="mobile-value">{{ row.shift_category_display|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Factory Name</div>
+                <div class="mobile-value">{{ row.factory_category_display|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Factory No</div>
+                <div class="mobile-value">{{ row.factory_no|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Login</div>
+                <div class="mobile-value">{{ row.login_time|time:"h:i A"|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Logout</div>
+                <div class="mobile-value">{{ row.logout_time|time:"h:i A"|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Late</div>
+                <div class="mobile-value">{{ row.late|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Early Out</div>
+                <div class="mobile-value">{{ row.early_out|default:"-" }}</div>
+              </div>
+            </div>
+
+            <div class="mobile-actions">
+              <a href="{% url 'employee_attendance_detail' row.enrollid %}" class="btn btn-info btn-sm">
+                <i class="fas fa-eye mr-1"></i> View Details
+              </a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty-box">
+            <i class="fas fa-inbox"></i>
+            <div>No attendance records found.</div>
+          </div>
+        {% endfor %}
       </div>
+    </div>
 
+    <div class="pagination-wrap" id="paginationWrap">
       {% if page_obj.has_other_pages %}
-      <nav class="mt-4">
-        <ul class="pagination justify-content-center flex-wrap">
-          {% if page_obj.has_previous %}
-            <li class="page-item">
-              <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page=1&quick={{ quick }}">First</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page={{ page_obj.previous_page_number }}&quick={{ quick }}">Prev</a>
-            </li>
-          {% endif %}
-
-          {% for num in page_obj.paginator.page_range %}
-            {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
-              <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page={{ num }}&quick={{ quick }}">{{ num }}</a>
+        <nav>
+          <ul class="pagination justify-content-center flex-wrap mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link ajax-page-link" data-page="1">First</a>
+              </li>
+              <li class="page-item">
+                <a class="page-link ajax-page-link" data-page="{{ page_obj.previous_page_number }}">Prev</a>
               </li>
             {% endif %}
-          {% endfor %}
 
-          {% if page_obj.has_next %}
-            <li class="page-item">
-              <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page={{ page_obj.next_page_number }}&quick={{ quick }}">Next</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="?search={{ search }}&date={{ single_date }}&start_date={{ start_date }}&end_date={{ end_date }}&per_page={{ per_page }}&page={{ page_obj.paginator.num_pages }}&quick={{ quick }}">Last</a>
-            </li>
-          {% endif %}
-        </ul>
-      </nav>
+            {% for num in page_obj.paginator.page_range %}
+              {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                  <a class="page-link ajax-page-link" data-page="{{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link ajax-page-link" data-page="{{ page_obj.next_page_number }}">Next</a>
+              </li>
+              <li class="page-item">
+                <a class="page-link ajax-page-link" data-page="{{ page_obj.paginator.num_pages }}">Last</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
       {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="custom-modal-backdrop" id="exportModalBackdrop">
+  <div class="custom-modal">
+    <button type="button" class="modal-close-x" id="exportModalClose">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="modal-top">
+      <div class="modal-icon">
+        <i class="fas fa-download"></i>
+      </div>
+      <div class="modal-title-custom" id="exportModalTitle">Download Report</div>
+      <p class="modal-text-custom">Select a date range before downloading the attendance report.</p>
+    </div>
+
+    <div class="modal-body-custom">
+      <div class="export-grid">
+        <div class="export-group">
+          <label>Start Date</label>
+          <input type="date" id="exportStartDate" class="form-control" value="{{ start_date }}">
+        </div>
+
+        <div class="export-group">
+          <label>End Date</label>
+          <input type="date" id="exportEndDate" class="form-control" value="{{ end_date }}">
+        </div>
+      </div>
+
+      <div class="export-warning">
+        <i class="fas fa-info-circle mr-1"></i>
+        The downloaded file will also include the currently selected employee, shift, factory, and factory no filters.
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="modal-cancel" id="exportCancelBtn">Cancel</button>
+      <button type="button" class="modal-download" id="exportDownloadBtn">
+        <i class="fas fa-download mr-1"></i> Download
+      </button>
     </div>
   </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const singleDate = document.getElementById('single_date');
-    const startDate = document.getElementById('start_date');
-    const endDate = document.getElementById('end_date');
+  const page = document.querySelector('.attendance-page');
 
-    function toggleDateFields() {
-        if (singleDate.value) {
-            startDate.disabled = true;
-            endDate.disabled = true;
-        } else {
-            startDate.disabled = false;
-            endDate.disabled = false;
-        }
+  const listUrl = page.dataset.listUrl;
+  const csvUrl = page.dataset.csvUrl;
+  const excelUrl = page.dataset.excelUrl;
 
-        if (startDate.value || endDate.value) {
-            singleDate.disabled = true;
-        } else {
-            singleDate.disabled = false;
-        }
+  const employeeInput = document.getElementById('employeeSearchInput');
+  const employeeHidden = document.getElementById('employeeFilterValue');
+  const employeeDropdown = document.getElementById('employeeDropdown');
+  const employeeOptions = document.querySelectorAll('.employee-option');
+  const noEmployeeFound = document.getElementById('noEmployeeFound');
+
+  const quickHidden = document.getElementById('quickFilterValue');
+  const quickButtons = document.querySelectorAll('.quick-btn');
+
+  const shiftFilter = document.getElementById('shiftCategoryFilter');
+  const factoryFilter = document.getElementById('factoryCategoryFilter');
+  const factoryNoFilter = document.getElementById('factoryNoFilter');
+  const startDateFilter = document.getElementById('startDateFilter');
+  const endDateFilter = document.getElementById('endDateFilter');
+  const resetFilterBtn = document.getElementById('resetFilterBtn');
+
+  const tableLoader = document.getElementById('tableLoader');
+  const tableBody = document.getElementById('attendanceTableBody');
+  const mobileList = document.getElementById('mobileAttendanceList');
+  const paginationWrap = document.getElementById('paginationWrap');
+
+  const resultCount = document.getElementById('resultCount');
+  const resultPlural = document.getElementById('resultPlural');
+
+  const statTotalRecords = document.getElementById('statTotalRecords');
+  const statTotalEmployees = document.getElementById('statTotalEmployees');
+  const statTodayTotal = document.getElementById('statTodayTotal');
+  const statMonthTotal = document.getElementById('statMonthTotal');
+
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const exportExcelBtn = document.getElementById('exportExcelBtn');
+  const exportModalBackdrop = document.getElementById('exportModalBackdrop');
+  const exportModalClose = document.getElementById('exportModalClose');
+  const exportCancelBtn = document.getElementById('exportCancelBtn');
+  const exportDownloadBtn = document.getElementById('exportDownloadBtn');
+  const exportStartDate = document.getElementById('exportStartDate');
+  const exportEndDate = document.getElementById('exportEndDate');
+  const exportModalTitle = document.getElementById('exportModalTitle');
+
+  let debounceTimer = null;
+  let currentPage = 1;
+  let exportType = 'csv';
+
+  const factoryNoOptions = [];
+
+  function collectFactoryNoOptions() {
+    const raw = factoryNoFilter.getAttribute('data-factory-nos') || '';
+
+    raw.split('|').forEach(function (item) {
+      const parts = item.split(':');
+
+      if (parts.length === 2) {
+        factoryNoOptions.push({
+          value: parts[0],
+          label: parts[1]
+        });
+      }
+    });
+  }
+
+  collectFactoryNoOptions();
+
+  function escapeHtml(value) {
+    if (value === null || value === undefined) {
+      return '';
     }
 
-    singleDate.addEventListener('change', toggleDateFields);
-    startDate.addEventListener('change', toggleDateFields);
-    endDate.addEventListener('change', toggleDateFields);
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
 
-    toggleDateFields();
+  function updateFactoryNoOptions() {
+    const selectedFactory = factoryFilter.value;
+    const selectedValue = factoryNoFilter.getAttribute('data-selected') || factoryNoFilter.value;
+
+    factoryNoFilter.innerHTML = '<option value="">All No</option>';
+
+    let allowedOptions = factoryNoOptions;
+
+    if (selectedFactory === 'oil_factory') {
+      allowedOptions = factoryNoOptions.filter(function (item) {
+        return item.value === '1';
+      });
+    }
+
+    allowedOptions.forEach(function (item) {
+      const option = document.createElement('option');
+      option.value = item.value;
+      option.textContent = item.label;
+
+      if (selectedValue === item.value) {
+        option.selected = true;
+      }
+
+      factoryNoFilter.appendChild(option);
+    });
+  }
+
+  updateFactoryNoOptions();
+
+  function showEmployeeDropdown() {
+    employeeDropdown.style.display = 'block';
+  }
+
+  function hideEmployeeDropdown() {
+    employeeDropdown.style.display = 'none';
+  }
+
+  function filterEmployeeDropdown(value) {
+    const keyword = value.toLowerCase().trim();
+    let visibleCount = 0;
+
+    employeeOptions.forEach(function (item) {
+      const searchText = item.dataset.search.toLowerCase();
+
+      if (searchText.includes(keyword)) {
+        item.style.display = 'flex';
+        visibleCount++;
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    noEmployeeFound.style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+
+  function buildUrl(pageNumber) {
+    const params = new URLSearchParams();
+
+    if (employeeInput.value.trim()) {
+      params.set('search', employeeInput.value.trim());
+    }
+
+    if (employeeHidden.value) {
+      params.set('employee', employeeHidden.value);
+    }
+
+    if (quickHidden.value) {
+      params.set('quick', quickHidden.value);
+    }
+
+    if (shiftFilter.value) {
+      params.set('shift_category', shiftFilter.value);
+    }
+
+    if (factoryFilter.value) {
+      params.set('factory_category', factoryFilter.value);
+    }
+
+    if (factoryNoFilter.value) {
+      params.set('factory_no', factoryNoFilter.value);
+    }
+
+    if (startDateFilter.value) {
+      params.set('start_date', startDateFilter.value);
+    }
+
+    if (endDateFilter.value) {
+      params.set('end_date', endDateFilter.value);
+    }
+
+    params.set('page', pageNumber || 1);
+
+    return listUrl + '?' + params.toString();
+  }
+
+  function renderLatePill(value) {
+    if (value && value !== '-') {
+      return '<span class="pill pill-late"><i class="fas fa-exclamation-circle"></i> ' + escapeHtml(value) + '</span>';
+    }
+
+    return '<span class="pill pill-ok"><i class="fas fa-check"></i> -</span>';
+  }
+
+  function renderEarlyPill(value) {
+    if (value && value !== '-') {
+      return '<span class="pill pill-early"><i class="fas fa-sign-out-alt"></i> ' + escapeHtml(value) + '</span>';
+    }
+
+    return '<span class="pill pill-ok"><i class="fas fa-check"></i> -</span>';
+  }
+
+  function renderTable(rows) {
+    if (!rows || rows.length === 0) {
+      tableBody.innerHTML =
+        '<tr>' +
+          '<td colspan="12">' +
+            '<div class="empty-box">' +
+              '<i class="fas fa-inbox"></i>' +
+              '<div>No attendance records found.</div>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      return;
+    }
+
+    tableBody.innerHTML = rows.map(function (row) {
+      const logoutSub = row.logout_date ? '<div class="sub-text">' + escapeHtml(row.logout_date) + '</div>' : '';
+
+      return (
+        '<tr>' +
+          '<td class="col-employee">' +
+            '<span class="pill pill-employee"><i class="fas fa-user"></i><span class="truncate-text">' + escapeHtml(row.name) + '</span></span>' +
+            '<div class="sub-text">' + escapeHtml(row.username || '-') + '</div>' +
+          '</td>' +
+
+          '<td class="col-enroll"><span class="pill pill-id">#' + escapeHtml(row.enrollid) + '</span></td>' +
+
+          '<td class="col-date"><span class="pill pill-date"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(row.date_display) + '</span></td>' +
+
+          '<td class="col-shift">' +
+            '<span class="pill pill-shift"><i class="fas fa-business-time"></i><span class="truncate-text">' + escapeHtml(row.shift_name || 'Not Assigned') + '</span></span>' +
+            '<div class="sub-text">' + escapeHtml(row.shift_category || '-') + '</div>' +
+          '</td>' +
+
+          '<td class="col-factory"><span class="pill pill-factory"><i class="fas fa-industry"></i><span class="truncate-text">' + escapeHtml(row.factory_name || '-') + '</span></span></td>' +
+
+          '<td class="col-no"><span class="pill pill-id">' + escapeHtml(row.factory_no || '-') + '</span></td>' +
+
+          '<td class="col-time"><span class="pill pill-time"><i class="fas fa-sign-in-alt"></i> ' + escapeHtml(row.login_time || '-') + '</span></td>' +
+
+          '<td class="col-time">' +
+            '<span class="pill pill-time"><i class="fas fa-sign-out-alt"></i> ' + escapeHtml(row.logout_time || '-') + '</span>' +
+            logoutSub +
+          '</td>' +
+
+          '<td class="col-duration"><span class="pill pill-duration"><i class="fas fa-clock"></i> ' + escapeHtml(row.duration || '-') + '</span></td>' +
+
+          '<td class="col-late">' + renderLatePill(row.late || '-') + '</td>' +
+
+          '<td class="col-early">' + renderEarlyPill(row.early_out || '-') + '</td>' +
+
+          '<td class="col-action">' +
+            '<a href="/attendance/employee/' + encodeURIComponent(row.enrollid) + '/" class="btn btn-info btn-sm view-btn" title="View Details">' +
+              '<i class="fas fa-eye"></i>' +
+            '</a>' +
+          '</td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+
+  function renderMobile(rows) {
+    if (!rows || rows.length === 0) {
+      mobileList.innerHTML =
+        '<div class="empty-box">' +
+          '<i class="fas fa-inbox"></i>' +
+          '<div>No attendance records found.</div>' +
+        '</div>';
+      return;
+    }
+
+    mobileList.innerHTML = rows.map(function (row) {
+      return (
+        '<div class="mobile-card">' +
+          '<div class="mobile-card-top">' +
+            '<div>' +
+              '<div class="mobile-title"><i class="fas fa-user text-primary mr-1"></i>' + escapeHtml(row.name) + '</div>' +
+              '<div class="mobile-subtitle">#' + escapeHtml(row.enrollid) + ' · ' + escapeHtml(row.date_display) + '</div>' +
+            '</div>' +
+            '<span class="pill pill-duration">' + escapeHtml(row.duration || '-') + '</span>' +
+          '</div>' +
+
+          '<div class="mobile-info-grid">' +
+            '<div class="mobile-info"><div class="mobile-label">Shift</div><div class="mobile-value">' + escapeHtml(row.shift_name || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Shift Category</div><div class="mobile-value">' + escapeHtml(row.shift_category || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Factory Name</div><div class="mobile-value">' + escapeHtml(row.factory_name || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Factory No</div><div class="mobile-value">' + escapeHtml(row.factory_no || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Login</div><div class="mobile-value">' + escapeHtml(row.login_time || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Logout</div><div class="mobile-value">' + escapeHtml(row.logout_time || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Late</div><div class="mobile-value">' + escapeHtml(row.late || '-') + '</div></div>' +
+            '<div class="mobile-info"><div class="mobile-label">Early Out</div><div class="mobile-value">' + escapeHtml(row.early_out || '-') + '</div></div>' +
+          '</div>' +
+
+          '<div class="mobile-actions">' +
+            '<a href="/attendance/employee/' + encodeURIComponent(row.enrollid) + '/" class="btn btn-info btn-sm">' +
+              '<i class="fas fa-eye mr-1"></i> View Details' +
+            '</a>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderPagination(data) {
+    if (data.total_pages <= 1) {
+      paginationWrap.innerHTML = '';
+      return;
+    }
+
+    let html = '<nav><ul class="pagination justify-content-center flex-wrap mb-0">';
+
+    if (data.has_previous) {
+      html +=
+        '<li class="page-item"><a class="page-link ajax-page-link" data-page="1">First</a></li>' +
+        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.previous_page_number + '">Prev</a></li>';
+    }
+
+    const start = Math.max(1, data.current_page - 3);
+    const end = Math.min(data.total_pages, data.current_page + 3);
+
+    for (let i = start; i <= end; i++) {
+      html +=
+        '<li class="page-item ' + (data.current_page === i ? 'active' : '') + '">' +
+          '<a class="page-link ajax-page-link" data-page="' + i + '">' + i + '</a>' +
+        '</li>';
+    }
+
+    if (data.has_next) {
+      html +=
+        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.next_page_number + '">Next</a></li>' +
+        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.total_pages + '">Last</a></li>';
+    }
+
+    html += '</ul></nav>';
+    paginationWrap.innerHTML = html;
+    bindPagination();
+  }
+
+  function updateStats(data) {
+    statTotalRecords.textContent = data.total_records;
+    statTotalEmployees.textContent = data.total_employees;
+    statTodayTotal.textContent = data.today_total;
+    statMonthTotal.textContent = data.month_total;
+
+    resultCount.textContent = data.total_records;
+    resultPlural.textContent = data.total_records === 1 ? '' : 's';
+  }
+
+  function loadAttendance(pageNumber) {
+    currentPage = pageNumber || 1;
+    tableLoader.classList.add('show');
+
+    fetch(buildUrl(currentPage), {
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      tableLoader.classList.remove('show');
+
+      if (!data.success) {
+        return;
+      }
+
+      renderTable(data.rows);
+      renderMobile(data.rows);
+      renderPagination(data);
+      updateStats(data);
+
+      window.history.replaceState({}, '', buildUrl(currentPage));
+    })
+    .catch(function () {
+      tableLoader.classList.remove('show');
+      alert('Server error while loading attendance.');
+    });
+  }
+
+  function bindPagination() {
+    document.querySelectorAll('.ajax-page-link').forEach(function (link) {
+      link.addEventListener('click', function () {
+        loadAttendance(this.getAttribute('data-page'));
+      });
+    });
+  }
+
+  function triggerAutoLoad() {
+    clearTimeout(debounceTimer);
+
+    debounceTimer = setTimeout(function () {
+      employeeHidden.value = '';
+      loadAttendance(1);
+    }, 350);
+  }
+
+  employeeInput.addEventListener('focus', function () {
+    showEmployeeDropdown();
+    filterEmployeeDropdown(employeeInput.value);
+  });
+
+  employeeInput.addEventListener('click', function () {
+    showEmployeeDropdown();
+    filterEmployeeDropdown(employeeInput.value);
+  });
+
+  employeeInput.addEventListener('input', function () {
+    showEmployeeDropdown();
+    filterEmployeeDropdown(employeeInput.value);
+    triggerAutoLoad();
+  });
+
+  employeeOptions.forEach(function (item) {
+    item.addEventListener('click', function () {
+      employeeHidden.value = item.dataset.enrollid;
+      employeeInput.value = item.dataset.name;
+      hideEmployeeDropdown();
+      loadAttendance(1);
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.employee-search-wrap')) {
+      hideEmployeeDropdown();
+    }
+  });
+
+  quickButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      const value = button.dataset.quick;
+
+      if (quickHidden.value === value) {
+        quickHidden.value = '';
+        button.classList.remove('active');
+      } else {
+        quickHidden.value = value;
+
+        quickButtons.forEach(function (btn) {
+          btn.classList.remove('active');
+        });
+
+        button.classList.add('active');
+      }
+
+      startDateFilter.value = '';
+      endDateFilter.value = '';
+      loadAttendance(1);
+    });
+  });
+
+  shiftFilter.addEventListener('change', function () {
+    loadAttendance(1);
+  });
+
+  factoryFilter.addEventListener('change', function () {
+    factoryNoFilter.setAttribute('data-selected', '');
+    updateFactoryNoOptions();
+    loadAttendance(1);
+  });
+
+  factoryNoFilter.addEventListener('change', function () {
+    factoryNoFilter.setAttribute('data-selected', factoryNoFilter.value);
+    loadAttendance(1);
+  });
+
+  startDateFilter.addEventListener('change', function () {
+    quickHidden.value = '';
+    quickButtons.forEach(function (btn) {
+      btn.classList.remove('active');
+    });
+    loadAttendance(1);
+  });
+
+  endDateFilter.addEventListener('change', function () {
+    quickHidden.value = '';
+    quickButtons.forEach(function (btn) {
+      btn.classList.remove('active');
+    });
+    loadAttendance(1);
+  });
+
+  resetFilterBtn.addEventListener('click', function () {
+    employeeInput.value = '';
+    employeeHidden.value = '';
+    quickHidden.value = '';
+    shiftFilter.value = '';
+    factoryFilter.value = '';
+    factoryNoFilter.setAttribute('data-selected', '');
+    startDateFilter.value = '';
+    endDateFilter.value = '';
+
+    quickButtons.forEach(function (btn) {
+      btn.classList.remove('active');
+    });
+
+    updateFactoryNoOptions();
+    loadAttendance(1);
+  });
+
+  function openExportModal(type) {
+    exportType = type;
+    exportModalTitle.textContent = type === 'csv' ? 'Download CSV Report' : 'Download Excel Report';
+
+    exportStartDate.value = startDateFilter.value;
+    exportEndDate.value = endDateFilter.value;
+
+    exportModalBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeExportModal() {
+    exportModalBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  function buildExportUrl() {
+    const baseUrl = exportType === 'csv' ? csvUrl : excelUrl;
+    const params = new URLSearchParams();
+
+    if (employeeInput.value.trim()) {
+      params.set('search', employeeInput.value.trim());
+    }
+
+    if (employeeHidden.value) {
+      params.set('employee', employeeHidden.value);
+    }
+
+    if (shiftFilter.value) {
+      params.set('shift_category', shiftFilter.value);
+    }
+
+    if (factoryFilter.value) {
+      params.set('factory_category', factoryFilter.value);
+    }
+
+    if (factoryNoFilter.value) {
+      params.set('factory_no', factoryNoFilter.value);
+    }
+
+    if (exportStartDate.value) {
+      params.set('start_date', exportStartDate.value);
+    }
+
+    if (exportEndDate.value) {
+      params.set('end_date', exportEndDate.value);
+    }
+
+    return baseUrl + '?' + params.toString();
+  }
+
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', function () {
+      openExportModal('csv');
+    });
+  }
+
+  if (exportExcelBtn) {
+    exportExcelBtn.addEventListener('click', function () {
+      openExportModal('excel');
+    });
+  }
+
+  exportModalClose.addEventListener('click', closeExportModal);
+  exportCancelBtn.addEventListener('click', closeExportModal);
+
+  exportModalBackdrop.addEventListener('click', function (e) {
+    if (e.target === exportModalBackdrop) {
+      closeExportModal();
+    }
+  });
+
+  exportDownloadBtn.addEventListener('click', function () {
+    if (!exportStartDate.value || !exportEndDate.value) {
+      alert('Please select start date and end date.');
+      return;
+    }
+
+    window.location.href = buildExportUrl();
+    closeExportModal();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && exportModalBackdrop.classList.contains('show')) {
+      closeExportModal();
+    }
+  });
+
+  bindPagination();
 });
 </script>
 {% endblock %}

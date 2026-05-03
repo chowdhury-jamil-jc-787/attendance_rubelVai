@@ -1,0 +1,1344 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Leave Management{% endblock %}
+
+{% block content %}
+<style>
+  html,
+  body {
+    overflow-x: hidden;
+    background: #ffffff !important;
+  }
+
+  .leave-page,
+  .leave-page * {
+    box-sizing: border-box;
+  }
+
+  .leave-page {
+    max-width: 100%;
+    animation: fadeUp .45s ease;
+  }
+
+  .leave-hero {
+    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
+    border-radius: 24px;
+    padding: 30px;
+    color: #fff;
+    box-shadow: 0 22px 46px rgba(78, 115, 223, .25);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .leave-hero::before,
+  .leave-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.13);
+    animation: floatShape 6s ease-in-out infinite;
+  }
+
+  .leave-hero::before {
+    width: 230px;
+    height: 230px;
+    top: -90px;
+    right: -65px;
+  }
+
+  .leave-hero::after {
+    width: 130px;
+    height: 130px;
+    right: 155px;
+    bottom: -70px;
+    animation-direction: reverse;
+  }
+
+  .leave-hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .leave-hero h1 {
+    font-weight: 900;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+
+  .leave-hero p {
+    color: rgba(255,255,255,.9);
+    margin-bottom: 0;
+    font-weight: 600;
+  }
+
+  .hero-btn {
+    border: 0;
+    border-radius: 15px;
+    background: #fff;
+    color: #344054;
+    padding: 12px 18px;
+    font-weight: 900;
+    box-shadow: 0 14px 26px rgba(0,0,0,.16);
+    transition: .22s ease;
+    white-space: nowrap;
+  }
+
+  .hero-btn:hover {
+    color: #4e73df;
+    transform: translateY(-3px);
+  }
+
+  .toast-container-custom {
+    position: fixed;
+    top: 88px;
+    right: 24px;
+    z-index: 99999;
+    width: 360px;
+    max-width: calc(100% - 32px);
+  }
+
+  .custom-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    color: #fff;
+    box-shadow: 0 14px 34px rgba(0,0,0,.18);
+    animation: toastSlideIn .35s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .custom-toast::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 100%;
+    background: rgba(255,255,255,.55);
+    animation: toastProgress 4s linear forwards;
+  }
+
+  .custom-toast.success {
+    background: linear-gradient(135deg, #1f9254, #31c978);
+  }
+
+  .custom-toast.error,
+  .custom-toast.danger {
+    background: linear-gradient(135deg, #d63333, #ff5c5c);
+  }
+
+  .custom-toast.warning {
+    background: linear-gradient(135deg, #af7d00, #ffc94d);
+  }
+
+  .custom-toast.info {
+    background: linear-gradient(135deg, #4e73df, #36b9cc);
+  }
+
+  .toast-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .toast-content {
+    flex: 1;
+  }
+
+  .toast-title {
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+
+  .toast-message {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .toast-close {
+    background: transparent;
+    border: 0;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    opacity: .85;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: #fff;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.075);
+    position: relative;
+    overflow: hidden;
+    transition: .22s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 42px rgba(0,0,0,.11);
+  }
+
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    right: -28px;
+    bottom: -28px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: #f4f7ff;
+  }
+
+  .stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .stat-blue {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .stat-green {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .stat-yellow {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .stat-label {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+  }
+
+  .stat-value {
+    color: #344054;
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .filter-panel {
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.075);
+    margin-bottom: 24px;
+    overflow: visible;
+  }
+
+  .filter-body {
+    padding: 20px;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 120px 120px;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .filter-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 900;
+    color: #4f5d73;
+    margin-bottom: 7px;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 15px;
+    top: 44px;
+    color: #98a2b3;
+    z-index: 2;
+  }
+
+  .search-input {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid #dbe3f0;
+    border-radius: 14px;
+    background: #fff;
+    color: #344054;
+    transition: .22s ease;
+    padding-left: 42px;
+  }
+
+  .search-input:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
+    outline: none;
+  }
+
+  .filter-btn,
+  .reset-btn {
+    min-height: 48px;
+    border-radius: 14px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .filter-btn:hover,
+  .reset-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .list-shell {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 18px 45px rgba(0,0,0,.08);
+    overflow: hidden;
+    margin-bottom: 30px;
+  }
+
+  .list-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #eef2f7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .list-title {
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 4px;
+  }
+
+  .list-subtitle {
+    color: #667085;
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+
+  .result-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #eef3ff;
+    color: #4e73df;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .list-body {
+    padding: 20px 24px 24px;
+  }
+
+  .leave-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    table-layout: fixed;
+    margin-bottom: 0;
+  }
+
+  .leave-table thead th {
+    background: #f4f7fb;
+    border: 0;
+    color: #4f5d73;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 14px 12px;
+    white-space: nowrap;
+  }
+
+  .leave-table thead th:first-child {
+    border-radius: 14px 0 0 14px;
+  }
+
+  .leave-table thead th:last-child {
+    border-radius: 0 14px 14px 0;
+  }
+
+  .leave-table tbody tr {
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(0,0,0,.055);
+    transition: .22s ease;
+    animation: fadeRow .25s ease;
+  }
+
+  .leave-table tbody tr:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(0,0,0,.09);
+  }
+
+  .leave-table tbody td {
+    border-top: 1px solid #eef2f7;
+    border-bottom: 1px solid #eef2f7;
+    padding: 14px 12px;
+    vertical-align: middle;
+    color: #344054;
+    min-width: 0;
+  }
+
+  .leave-table tbody td:first-child {
+    border-left: 1px solid #eef2f7;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .leave-table tbody td:last-child {
+    border-right: 1px solid #eef2f7;
+    border-radius: 0 14px 14px 0;
+  }
+
+  .col-employee {
+    width: 24%;
+  }
+
+  .col-dates {
+    width: 30%;
+  }
+
+  .col-days {
+    width: 110px;
+  }
+
+  .col-created {
+    width: 150px;
+  }
+
+  .col-action {
+    width: 210px;
+    text-align: right;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .pill-user {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .pill-date {
+    background: #f1f3f7;
+    color: #4f5d73;
+  }
+
+  .pill-days {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .pill-created {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .truncate-text {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .action-stack {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+
+  .action-btn {
+    min-width: 42px;
+    height: 38px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: .22s ease;
+    flex-shrink: 0;
+    font-weight: 900;
+    padding: 0 12px;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-3px) scale(1.03);
+  }
+
+  .mobile-list {
+    display: none;
+  }
+
+  .mobile-card {
+    border: 1px solid #eef2f7;
+    border-radius: 18px;
+    padding: 16px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(0,0,0,.06);
+    margin-bottom: 14px;
+    animation: fadeRow .25s ease;
+  }
+
+  .mobile-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-card-title {
+    font-weight: 900;
+    color: #344054;
+    margin-bottom: 5px;
+    word-break: break-word;
+  }
+
+  .mobile-card-subtitle {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .mobile-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mobile-info-item {
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 14px;
+    padding: 11px;
+  }
+
+  .mobile-label {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .mobile-value {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .mobile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .mobile-actions .btn {
+    border-radius: 13px;
+    font-weight: 900;
+  }
+
+  .empty-box {
+    padding: 55px 20px;
+    text-align: center;
+    color: #98a2b3;
+  }
+
+  .empty-box i {
+    font-size: 42px;
+    margin-bottom: 12px;
+  }
+
+  .pagination .page-link {
+    border: 0 !important;
+    margin: 0 3px;
+    border-radius: 9px !important;
+    min-width: 40px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,.06);
+    color: #5b6de8;
+    font-weight: 800;
+  }
+
+  .pagination .page-item.active .page-link {
+    background: #6675ef;
+    color: #fff;
+  }
+
+  .custom-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .55);
+    backdrop-filter: blur(6px);
+    z-index: 99998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    animation: modalFadeIn .22s ease;
+  }
+
+  .custom-modal-backdrop.show {
+    display: flex;
+  }
+
+  .custom-modal {
+    width: 100%;
+    max-width: 520px;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 28px 80px rgba(0,0,0,.28);
+    overflow: hidden;
+    animation: modalPopIn .28s ease;
+    position: relative;
+  }
+
+  .modal-top {
+    padding: 28px 26px 18px;
+    text-align: center;
+    background:
+      radial-gradient(circle at top right, rgba(214, 51, 51, .14), transparent 35%),
+      radial-gradient(circle at bottom left, rgba(255, 92, 92, .12), transparent 35%),
+      #fff;
+  }
+
+  .modal-icon-wrap {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: #ffe3e3;
+    color: #d63333;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    margin-bottom: 16px;
+  }
+
+  .modal-title-custom {
+    font-weight: 900;
+    color: #1f2937;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+
+  .modal-text-custom {
+    color: #667085;
+    margin-bottom: 0;
+    line-height: 1.5;
+  }
+
+  .modal-close-x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f3f7;
+    color: #667085;
+    cursor: pointer;
+    transition: .2s ease;
+    z-index: 3;
+  }
+
+  .modal-close-x:hover {
+    background: #ffe3e3;
+    color: #d63333;
+    transform: rotate(90deg);
+  }
+
+  .modal-body-custom {
+    padding: 20px 26px 0;
+  }
+
+  .delete-info-box {
+    background: #f8faff;
+    border: 1px solid #eef2f7;
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+
+  .delete-info-label {
+    color: #667085;
+    font-weight: 900;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .delete-info-value {
+    color: #344054;
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .modal-warning {
+    margin: 14px 26px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fff3d8;
+    color: #af7d00;
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .modal-actions {
+    padding: 22px 26px 26px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+
+  .modal-cancel-btn,
+  .modal-danger-btn {
+    border: 0;
+    border-radius: 13px;
+    padding: 11px 18px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .modal-cancel-btn {
+    background: #eef2f7;
+    color: #4f5d73;
+  }
+
+  .modal-danger-btn {
+    background: linear-gradient(135deg, #d63333, #ff5c5c);
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(214,51,51,.28);
+  }
+
+  .modal-cancel-btn:hover,
+  .modal-danger-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatShape {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(18px) rotate(8deg); }
+  }
+
+  @keyframes fadeRow {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes toastSlideIn {
+    from { opacity: 0; transform: translateX(35px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes toastSlideOut {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(35px); }
+  }
+
+  @keyframes toastProgress {
+    from { width: 100%; }
+    to { width: 0%; }
+  }
+
+  @keyframes modalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes modalPopIn {
+    from { opacity: 0; transform: translateY(20px) scale(.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (max-width: 1200px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+    }
+
+    .col-created {
+      display: none;
+    }
+
+    .col-action {
+      width: 180px;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .leave-hero-content {
+      display: block;
+    }
+
+    .hero-btn {
+      width: 100%;
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    .leave-table {
+      display: none;
+    }
+
+    .mobile-list {
+      display: block;
+    }
+
+    .list-header {
+      display: block;
+    }
+
+    .result-pill {
+      margin-top: 12px;
+    }
+
+    .filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-btn,
+    .reset-btn {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .toast-container-custom {
+      top: 78px;
+      right: 16px;
+      left: 16px;
+      width: auto;
+      max-width: none;
+    }
+
+    .leave-hero {
+      padding: 23px;
+      border-radius: 22px;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-body {
+      padding: 16px;
+    }
+
+    .list-header {
+      padding: 18px;
+    }
+
+    .list-body {
+      padding: 16px;
+    }
+
+    .mobile-info-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .mobile-actions {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-actions {
+      flex-direction: column-reverse;
+    }
+
+    .modal-cancel-btn,
+    .modal-danger-btn {
+      width: 100%;
+    }
+  }
+</style>
+
+{% if messages %}
+  <div class="toast-container-custom" id="toastContainer">
+    {% for message in messages %}
+      <div class="custom-toast {{ message.tags|default:'info' }}">
+        <div class="toast-icon">
+          {% if message.tags == 'success' %}
+            <i class="fas fa-check"></i>
+          {% elif message.tags == 'error' or message.tags == 'danger' %}
+            <i class="fas fa-times"></i>
+          {% elif message.tags == 'warning' %}
+            <i class="fas fa-exclamation"></i>
+          {% else %}
+            <i class="fas fa-info"></i>
+          {% endif %}
+        </div>
+
+        <div class="toast-content">
+          <div class="toast-title">
+            {% if message.tags == 'success' %}Success
+            {% elif message.tags == 'error' or message.tags == 'danger' %}Error
+            {% elif message.tags == 'warning' %}Warning
+            {% else %}Notice{% endif %}
+          </div>
+          <div class="toast-message">{{ message }}</div>
+        </div>
+
+        <button type="button" class="toast-close">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="container-fluid leave-page">
+
+  <div class="leave-hero">
+    <div class="leave-hero-content">
+      <div>
+        <h1 class="h3">Leave Management</h1>
+        <p>Create and manage employee leave records directly. No approval flow required.</p>
+      </div>
+
+      {% if request.user.is_superuser or perms.leave_management.create_leave %}
+        <a href="{% url 'leave_create' %}" class="btn hero-btn">
+          <i class="fas fa-plus mr-1"></i> Create Leave
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon stat-blue">
+        <i class="fas fa-calendar-check"></i>
+      </div>
+      <div class="stat-label">Total Leaves</div>
+      <p class="stat-value">{{ total_leaves }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-green">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-label">Status</div>
+      <p class="stat-value">Applied</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-yellow">
+        <i class="fas fa-calendar-alt"></i>
+      </div>
+      <div class="stat-label">Calendar Mode</div>
+      <p class="stat-value">Multi</p>
+    </div>
+  </div>
+
+  <div class="filter-panel">
+    <div class="filter-body">
+      <form method="get" action="{% url 'leave_list' %}">
+        <div class="filter-grid">
+          <div class="search-wrap">
+            <label class="filter-label">Search Leave</label>
+            <i class="fas fa-search search-icon"></i>
+            <input
+              type="text"
+              name="search"
+              value="{{ search }}"
+              class="form-control search-input"
+              placeholder="Search by employee, username, email, or reason..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-lg-block">&nbsp;</label>
+            <button type="submit" class="btn btn-primary filter-btn">
+              <i class="fas fa-filter mr-1"></i> Filter
+            </button>
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-lg-block">&nbsp;</label>
+            <a href="{% url 'leave_list' %}" class="btn btn-secondary reset-btn d-flex align-items-center justify-content-center">
+              <i class="fas fa-redo mr-1"></i> Reset
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="list-shell">
+    <div class="list-header">
+      <div>
+        <h6 class="list-title">All Leave Records</h6>
+        <p class="list-subtitle">Desktop shows table. Mobile changes into responsive cards.</p>
+      </div>
+
+      <div class="result-pill">
+        <i class="fas fa-list"></i>
+        {{ total_leaves }} result{{ total_leaves|pluralize }}
+      </div>
+    </div>
+
+    <div class="list-body">
+      {% if page_obj %}
+        <table class="leave-table">
+          <thead>
+            <tr>
+              <th class="col-employee">Employee</th>
+              <th class="col-dates">Leave Dates</th>
+              <th class="col-days">Total Days</th>
+              <th class="col-created">Created</th>
+              <th class="col-action">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for leave in page_obj %}
+              <tr>
+                <td class="col-employee">
+                  <span class="pill pill-user">
+                    <i class="fas fa-user"></i>
+                    <span class="truncate-text">
+                      {{ leave.employee.get_full_name|default:leave.employee.username }}
+                    </span>
+                  </span>
+                </td>
+
+                <td class="col-dates">
+                  <span class="pill pill-date">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span class="truncate-text">{{ leave.date_list }}</span>
+                  </span>
+                </td>
+
+                <td class="col-days">
+                  <span class="pill pill-days">
+                    <i class="fas fa-sun"></i>
+                    {{ leave.total_days }}
+                  </span>
+                </td>
+
+                <td class="col-created">
+                  <span class="pill pill-created">
+                    <i class="fas fa-clock"></i>
+                    {{ leave.created_at|date:"d M Y" }}
+                  </span>
+                </td>
+
+                <td class="col-action">
+                  <div class="action-stack">
+                    <a href="{% url 'leave_detail' leave.id %}" class="btn btn-primary btn-sm action-btn" title="View">
+                      <i class="fas fa-eye"></i>
+                    </a>
+
+                    {% if request.user.is_superuser or perms.leave_management.edit_leave %}
+                      <a href="{% url 'leave_update' leave.id %}" class="btn btn-info btn-sm action-btn" title="Edit">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                    {% endif %}
+
+                    {% if request.user.is_superuser or perms.leave_management.delete_leave %}
+                      <button
+                        type="button"
+                        class="btn btn-danger btn-sm action-btn delete-leave-btn"
+                        data-action="{% url 'leave_delete' leave.id %}"
+                        data-employee="{{ leave.employee.get_full_name|default:leave.employee.username }}"
+                        data-dates="{{ leave.date_list }}"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="mobile-list">
+          {% for leave in page_obj %}
+            <div class="mobile-card">
+              <div class="mobile-card-top">
+                <div>
+                  <div class="mobile-card-title">
+                    <i class="fas fa-user text-primary mr-1"></i>
+                    {{ leave.employee.get_full_name|default:leave.employee.username }}
+                  </div>
+                  <div class="mobile-card-subtitle">
+                    Username: {{ leave.employee.username }}
+                  </div>
+                </div>
+
+                <span class="pill pill-days">
+                  {{ leave.total_days }} day{{ leave.total_days|pluralize }}
+                </span>
+              </div>
+
+              <div class="mobile-info-grid">
+                <div class="mobile-info-item">
+                  <div class="mobile-label">Leave Dates</div>
+                  <div class="mobile-value">{{ leave.date_list }}</div>
+                </div>
+
+                <div class="mobile-info-item">
+                  <div class="mobile-label">Created</div>
+                  <div class="mobile-value">{{ leave.created_at|date:"d M Y" }}</div>
+                </div>
+              </div>
+
+              <div class="mobile-actions">
+                <a href="{% url 'leave_detail' leave.id %}" class="btn btn-primary btn-sm">
+                  <i class="fas fa-eye mr-1"></i> View
+                </a>
+
+                {% if request.user.is_superuser or perms.leave_management.edit_leave %}
+                  <a href="{% url 'leave_update' leave.id %}" class="btn btn-info btn-sm">
+                    <i class="fas fa-edit mr-1"></i> Edit
+                  </a>
+                {% endif %}
+
+                {% if request.user.is_superuser or perms.leave_management.delete_leave %}
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm delete-leave-btn"
+                    data-action="{% url 'leave_delete' leave.id %}"
+                    data-employee="{{ leave.employee.get_full_name|default:leave.employee.username }}"
+                    data-dates="{{ leave.date_list }}"
+                  >
+                    <i class="fas fa-trash mr-1"></i> Delete
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-box">
+          <i class="fas fa-inbox"></i>
+          <div>No leave records found.</div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="px-4 pb-4">
+        <nav>
+          <ul class="pagination justify-content-center flex-wrap mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page=1">First</a>
+              </li>
+
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page={{ page_obj.previous_page_number }}">Prev</a>
+              </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                  <a class="page-link" href="?search={{ search }}&page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page={{ page_obj.next_page_number }}">Next</a>
+              </li>
+
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="custom-modal-backdrop" id="deleteModalBackdrop">
+  <div class="custom-modal">
+    <button type="button" class="modal-close-x" id="deleteModalClose">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="modal-top">
+      <div class="modal-icon-wrap">
+        <i class="fas fa-trash-alt"></i>
+      </div>
+
+      <div class="modal-title-custom">Delete Leave?</div>
+      <p class="modal-text-custom">
+        This leave record will be permanently deleted.
+      </p>
+    </div>
+
+    <div class="modal-body-custom">
+      <div class="delete-info-box">
+        <div class="delete-info-label">Employee</div>
+        <div class="delete-info-value" id="deleteEmployeeName">---</div>
+
+        <hr>
+
+        <div class="delete-info-label">Leave Dates</div>
+        <div class="delete-info-value" id="deleteLeaveDates">---</div>
+      </div>
+    </div>
+
+    <form method="post" id="deleteLeaveForm">
+      {% csrf_token %}
+
+      <div class="modal-warning">
+        <i class="fas fa-exclamation-triangle mr-1"></i>
+        This action cannot be undone.
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-cancel-btn" id="deleteCancelBtn">
+          Cancel
+        </button>
+
+        <button type="submit" class="modal-danger-btn">
+          <i class="fas fa-trash mr-1"></i>
+          Yes, Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const toasts = document.querySelectorAll('.custom-toast');
+  const deleteBackdrop = document.getElementById('deleteModalBackdrop');
+  const deleteForm = document.getElementById('deleteLeaveForm');
+  const deleteClose = document.getElementById('deleteModalClose');
+  const deleteCancel = document.getElementById('deleteCancelBtn');
+  const deleteEmployeeName = document.getElementById('deleteEmployeeName');
+  const deleteLeaveDates = document.getElementById('deleteLeaveDates');
+
+  function closeToast(toast) {
+    toast.style.animation = 'toastSlideOut .25s ease forwards';
+
+    setTimeout(function () {
+      toast.remove();
+    }, 250);
+  }
+
+  toasts.forEach(function (toast) {
+    const closeBtn = toast.querySelector('.toast-close');
+
+    closeBtn.addEventListener('click', function () {
+      closeToast(toast);
+    });
+
+    setTimeout(function () {
+      closeToast(toast);
+    }, 4000);
+  });
+
+  function openDeleteModal(actionUrl, employeeName, leaveDates) {
+    deleteForm.action = actionUrl;
+    deleteEmployeeName.textContent = employeeName || '---';
+    deleteLeaveDates.textContent = leaveDates || '---';
+    deleteBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDeleteModal() {
+    deleteBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+    deleteForm.action = '';
+    deleteEmployeeName.textContent = '---';
+    deleteLeaveDates.textContent = '---';
+  }
+
+  document.querySelectorAll('.delete-leave-btn').forEach(function (button) {
+    button.addEventListener('click', function () {
+      openDeleteModal(
+        this.getAttribute('data-action'),
+        this.getAttribute('data-employee'),
+        this.getAttribute('data-dates')
+      );
+    });
+  });
+
+  if (deleteClose) {
+    deleteClose.addEventListener('click', closeDeleteModal);
+  }
+
+  if (deleteCancel) {
+    deleteCancel.addEventListener('click', closeDeleteModal);
+  }
+
+  if (deleteBackdrop) {
+    deleteBackdrop.addEventListener('click', function (e) {
+      if (e.target === deleteBackdrop) {
+        closeDeleteModal();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && deleteBackdrop.classList.contains('show')) {
+      closeDeleteModal();
+    }
+  });
+});
+</script>
+{% endblock %}

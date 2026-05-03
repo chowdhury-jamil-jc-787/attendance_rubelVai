@@ -18,8 +18,7 @@
 
   .suggestion-page {
     max-width: 100%;
-    animation: fadeUp .45s ease;
-    background: #ffffff !important;
+    animation: fadeUp .35s ease;
   }
 
   .page-hero {
@@ -269,12 +268,11 @@
 
   .stat-value {
     color: #344054;
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 900;
     margin-bottom: 0;
     position: relative;
     z-index: 2;
-    word-break: break-word;
   }
 
   .filter-panel {
@@ -291,7 +289,7 @@
 
   .filter-grid {
     display: grid;
-    grid-template-columns: minmax(260px, 1fr) 220px 120px 120px;
+    grid-template-columns: minmax(280px, 1.5fr) 160px 170px 140px 120px 110px;
     gap: 12px;
     align-items: end;
   }
@@ -317,7 +315,7 @@
   }
 
   .search-input,
-  .status-select {
+  .filter-select {
     width: 100%;
     min-height: 48px;
     border: 1px solid #dbe3f0;
@@ -332,13 +330,12 @@
   }
 
   .search-input:focus,
-  .status-select:focus {
+  .filter-select:focus {
     border-color: #4e73df;
     box-shadow: 0 0 0 4px rgba(78,115,223,.12);
     outline: none;
   }
 
-  .filter-btn,
   .reset-btn {
     min-height: 48px;
     border-radius: 14px;
@@ -346,7 +343,6 @@
     transition: .22s ease;
   }
 
-  .filter-btn:hover,
   .reset-btn:hover {
     transform: translateY(-2px);
   }
@@ -397,6 +393,18 @@
     padding: 20px 24px 24px;
   }
 
+  .table-loader {
+    display: none;
+    text-align: center;
+    padding: 24px;
+    color: #4e73df;
+    font-weight: 900;
+  }
+
+  .table-loader.show {
+    display: block;
+  }
+
   .suggestion-table {
     width: 100%;
     border-collapse: separate;
@@ -412,7 +420,7 @@
     font-weight: 900;
     font-size: 12px;
     text-transform: uppercase;
-    padding: 14px 12px;
+    padding: 14px 10px;
     white-space: nowrap;
   }
 
@@ -439,7 +447,7 @@
   .suggestion-table tbody td {
     border-top: 1px solid #eef2f7;
     border-bottom: 1px solid #eef2f7;
-    padding: 14px 12px;
+    padding: 14px 10px;
     vertical-align: middle;
     color: #344054;
     min-width: 0;
@@ -456,27 +464,35 @@
   }
 
   .col-enroll {
-    width: 105px;
+    width: 95px;
   }
 
   .col-machine {
-    width: 23%;
+    width: 18%;
   }
 
   .col-username {
-    width: 23%;
+    width: 17%;
   }
 
-  .col-status {
-    width: 120px;
+  .col-shift {
+    width: 12%;
+  }
+
+  .col-factory {
+    width: 15%;
   }
 
   .col-created {
-    width: 135px;
+    width: 115px;
+  }
+
+  .col-status {
+    width: 115px;
   }
 
   .col-action {
-    width: 185px;
+    width: 180px;
     text-align: right;
   }
 
@@ -505,6 +521,16 @@
   .pill-username {
     background: #f0e9ff;
     color: #7b61ff;
+  }
+
+  .pill-shift {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .pill-factory {
+    background: #e9f8ee;
+    color: #1f9254;
   }
 
   .pill-date {
@@ -645,6 +671,10 @@
     margin-bottom: 12px;
   }
 
+  .pagination-wrap {
+    padding: 0 24px 24px;
+  }
+
   .pagination .page-link {
     border: 0 !important;
     margin: 0 3px;
@@ -654,6 +684,7 @@
     box-shadow: 0 3px 10px rgba(0,0,0,.06);
     color: #5b6de8;
     font-weight: 800;
+    cursor: pointer;
   }
 
   .pagination .page-item.active .page-link {
@@ -680,7 +711,7 @@
 
   .custom-modal {
     width: 100%;
-    max-width: 560px;
+    max-width: 650px;
     background: #fff;
     border-radius: 24px;
     box-shadow: 0 28px 80px rgba(0,0,0,.28);
@@ -689,8 +720,8 @@
     position: relative;
   }
 
-  .custom-modal-wide {
-    max-width: 650px;
+  .custom-modal-small {
+    max-width: 520px;
   }
 
   .modal-top {
@@ -897,6 +928,38 @@
     transform: translateY(-2px);
   }
 
+  .sync-progress-wrap {
+    height: 10px;
+    border-radius: 999px;
+    background: #eef2f7;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+
+  .sync-progress-bar {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #4e73df, #36b9cc);
+    transition: width .4s ease;
+  }
+
+  .sync-status-text {
+    margin-top: 12px;
+    font-weight: 900;
+    color: #4f5d73;
+  }
+
+  .sync-success-box {
+    margin-top: 14px;
+    display: none;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #e9f8ee;
+    color: #1f9254;
+    font-weight: 900;
+  }
+
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(18px); }
     to { opacity: 1; transform: translateY(0); }
@@ -937,17 +1000,13 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  @media (max-width: 1400px) {
+  @media (max-width: 1450px) {
+    .filter-grid {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
     .col-created {
       display: none;
-    }
-
-    .col-machine {
-      width: 27%;
-    }
-
-    .col-username {
-      width: 27%;
     }
   }
 
@@ -956,21 +1015,9 @@
       grid-template-columns: repeat(2, minmax(160px, 1fr));
     }
 
-    .filter-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .filter-btn,
-    .reset-btn {
-      width: 100%;
-    }
-
-    .col-enroll {
+    .col-enroll,
+    .col-factory {
       display: none;
-    }
-
-    .col-action {
-      width: 170px;
     }
   }
 
@@ -1006,14 +1053,6 @@
   }
 
   @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 78px;
-      right: 16px;
-      left: 16px;
-      width: auto;
-      max-width: none;
-    }
-
     .page-hero {
       padding: 23px;
       border-radius: 22px;
@@ -1051,15 +1090,6 @@
       grid-template-columns: 1fr;
     }
 
-    .suggestion-info-row {
-      display: block;
-    }
-
-    .suggestion-info-value {
-      text-align: left;
-      margin-top: 4px;
-    }
-
     .modal-actions {
       flex-direction: column-reverse;
     }
@@ -1068,6 +1098,15 @@
     .modal-submit-btn,
     .modal-danger-btn {
       width: 100%;
+    }
+
+    .suggestion-info-row {
+      display: block;
+    }
+
+    .suggestion-info-value {
+      text-align: left;
+      margin-top: 4px;
     }
   }
 </style>
@@ -1104,8 +1143,14 @@
   </div>
 {% endif %}
 
-<div class="container-fluid suggestion-page">
-
+<div
+  class="container-fluid suggestion-page"
+  data-list-url="{% url 'user_suggestion_list' %}"
+  data-sync-url="{% url 'sync_user_suggestions_ajax' %}"
+  data-check-username-url="{% url 'check_username_ajax' %}"
+  data-can-approve="{% if request.user.is_superuser or perms.accounts.approve_user_suggestion %}true{% else %}false{% endif %}"
+  data-can-remove="{% if request.user.is_superuser or perms.accounts.remove_user_suggestion %}true{% else %}false{% endif %}"
+>
   <div class="page-hero">
     <div class="page-hero-content">
       <div>
@@ -1115,7 +1160,7 @@
 
       <div class="hero-actions">
         {% if request.user.is_superuser or perms.accounts.sync_user_suggestions %}
-          <button type="button" class="btn hero-btn hero-btn-sync" id="syncSuggestionsBtn" data-url="{% url 'sync_user_suggestions_ajax' %}">
+          <button type="button" class="btn hero-btn hero-btn-sync" id="syncSuggestionsBtn">
             <i class="fas fa-sync-alt mr-1"></i> Sync Suggestions
           </button>
         {% endif %}
@@ -1133,37 +1178,37 @@
         <i class="fas fa-lightbulb"></i>
       </div>
       <div class="stat-label">Total Suggestions</div>
-      <p class="stat-value">{{ total_suggestions }}</p>
+      <p class="stat-value" id="statTotalSuggestions">{{ total_suggestions }}</p>
     </div>
 
     <div class="stat-card">
       <div class="stat-icon stat-yellow">
         <i class="fas fa-hourglass-half"></i>
       </div>
-      <div class="stat-label">Current Status</div>
-      <p class="stat-value">{{ status|default:"All"|title }}</p>
+      <div class="stat-label">Status Filter</div>
+      <p class="stat-value" id="statCurrentStatus">{{ status|default:"All"|title }}</p>
     </div>
 
     <div class="stat-card">
       <div class="stat-icon stat-green">
-        <i class="fas fa-check-circle"></i>
+        <i class="fas fa-industry"></i>
       </div>
-      <div class="stat-label">Approval Flow</div>
-      <p class="stat-value">Safe</p>
+      <div class="stat-label">Factory Filter</div>
+      <p class="stat-value" id="statFactoryFilter">{{ factory_category|default:"All"|title }}</p>
     </div>
 
     <div class="stat-card">
       <div class="stat-icon stat-purple">
-        <i class="fas fa-user-shield"></i>
+        <i class="fas fa-business-time"></i>
       </div>
-      <div class="stat-label">Permission</div>
-      <p class="stat-value">Secure</p>
+      <div class="stat-label">Shift Filter</div>
+      <p class="stat-value" id="statShiftFilter">{{ shift_category|default:"All"|title }}</p>
     </div>
   </div>
 
   <div class="filter-panel">
     <div class="filter-body">
-      <form method="get" action="{% url 'user_suggestion_list' %}">
+      <form method="get" action="{% url 'user_suggestion_list' %}" id="suggestionFilterForm">
         <div class="filter-grid">
           <div class="search-wrap">
             <label class="filter-label">Search Suggestion</label>
@@ -1172,6 +1217,7 @@
             <input
               type="text"
               name="search"
+              id="suggestionSearchInput"
               value="{{ search }}"
               class="form-control search-input"
               placeholder="Search by name, username, or enroll ID..."
@@ -1181,28 +1227,52 @@
 
           <div>
             <label class="filter-label">Status</label>
-            <select name="status" class="form-control status-select">
+            <select name="status" id="statusFilter" class="form-control filter-select">
               <option value="">All Status</option>
               {% for value, label in status_choices %}
-                <option value="{{ value }}" {% if status == value %}selected{% endif %}>
-                  {{ label }}
-                </option>
+                <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
               {% endfor %}
             </select>
           </div>
 
           <div>
-            <label class="filter-label d-none d-xl-block">&nbsp;</label>
-            <button type="submit" class="btn btn-primary filter-btn">
-              <i class="fas fa-filter mr-1"></i> Filter
-            </button>
+            <label class="filter-label">Shift Category</label>
+            <select name="shift_category" id="shiftCategoryFilter" class="form-control filter-select">
+              <option value="">All Shift</option>
+              {% for value, label in shift_categories %}
+                <option value="{{ value }}" {% if shift_category == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label">Factory</label>
+            <select name="factory_category" id="factoryCategoryFilter" class="form-control filter-select">
+              <option value="">All Factory</option>
+              {% for value, label in factory_category_choices %}
+                <option value="{{ value }}" {% if factory_category == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label">Factory No</label>
+            <select
+              name="factory_no"
+              id="factoryNoFilter"
+              class="form-control filter-select"
+              data-selected="{{ factory_no }}"
+              data-factory-nos="{% for value, label in factory_no_choices %}{{ value }}:{{ label }}{% if not forloop.last %}|{% endif %}{% endfor %}"
+            >
+              <option value="">All No</option>
+            </select>
           </div>
 
           <div>
             <label class="filter-label d-none d-xl-block">&nbsp;</label>
-            <a href="{% url 'user_suggestion_list' %}" class="btn btn-secondary reset-btn d-flex align-items-center justify-content-center">
+            <button type="button" class="btn btn-secondary reset-btn d-flex align-items-center justify-content-center" id="resetFilterBtn">
               <i class="fas fa-redo mr-1"></i> Reset
-            </a>
+            </button>
           </div>
         </div>
       </form>
@@ -1213,136 +1283,80 @@
     <div class="list-header">
       <div>
         <h6 class="list-title">Machine User Suggestions</h6>
-        <p class="list-subtitle">Desktop shows table. Mobile changes into clean cards.</p>
+        <p class="list-subtitle">Typing in the search box updates this table automatically.</p>
       </div>
 
-      <div class="result-pill">
+      <div class="result-pill" id="resultPill">
         <i class="fas fa-list"></i>
-        {{ total_suggestions }} result{{ total_suggestions|pluralize }}
+        <span id="resultCount">{{ total_suggestions }}</span> result<span id="resultPlural">{{ total_suggestions|pluralize }}</span>
       </div>
     </div>
 
     <div class="list-body">
-      {% if page_obj %}
-        <table class="suggestion-table">
-          <thead>
-            <tr>
-              <th class="col-enroll">Enroll ID</th>
-              <th class="col-machine">Machine Name</th>
-              <th class="col-username">Username</th>
-              <th class="col-status">Status</th>
-              <th class="col-created">Created</th>
-              <th class="col-action">Action</th>
-            </tr>
-          </thead>
+      <div class="table-loader" id="tableLoader">
+        <i class="fas fa-spinner fa-spin mr-1"></i> Loading suggestions...
+      </div>
 
-          <tbody>
-            {% for suggestion in page_obj %}
-              <tr>
-                <td class="col-enroll">
-                  <span class="pill pill-id">
-                    <i class="fas fa-fingerprint"></i>
-                    #{{ suggestion.enrollid }}
-                  </span>
-                </td>
+      <table class="suggestion-table">
+        <thead>
+          <tr>
+            <th class="col-enroll">Enroll</th>
+            <th class="col-machine">Machine Name</th>
+            <th class="col-username">Username</th>
+            <th class="col-shift">Shift</th>
+            <th class="col-factory">Factory</th>
+            <th class="col-created">Created</th>
+            <th class="col-status">Status</th>
+            <th class="col-action">Action</th>
+          </tr>
+        </thead>
 
-                <td class="col-machine">
-                  <span class="pill pill-name">
-                    <i class="fas fa-user"></i>
-                    <span class="truncate-text">{{ suggestion.machine_name }}</span>
-                  </span>
-                </td>
-
-                <td class="col-username">
-                  <span class="pill pill-username">
-                    <i class="fas fa-at"></i>
-                    <span class="truncate-text">{{ suggestion.suggested_username }}</span>
-                  </span>
-                </td>
-
-                <td class="col-status">
-                  {% if suggestion.status == 'pending' %}
-                    <span class="pill pill-pending">
-                      <i class="fas fa-hourglass-half"></i>
-                      Pending
-                    </span>
-                  {% elif suggestion.status == 'approved' %}
-                    <span class="pill pill-approved">
-                      <i class="fas fa-check"></i>
-                      Approved
-                    </span>
-                  {% else %}
-                    <span class="pill pill-removed">
-                      <i class="fas fa-times"></i>
-                      Removed
-                    </span>
-                  {% endif %}
-                </td>
-
-                <td class="col-created">
-                  <span class="pill pill-date">
-                    <i class="fas fa-calendar-alt"></i>
-                    {{ suggestion.created_at|date:"d M Y" }}
-                  </span>
-                </td>
-
-                <td class="col-action">
-                  <div class="action-stack">
-                    {% if suggestion.status == 'pending' %}
-                      {% if request.user.is_superuser or perms.accounts.approve_user_suggestion %}
-                        <button
-                          type="button"
-                          class="btn btn-success btn-sm action-btn approve-suggestion-btn"
-                          data-action="{% url 'user_suggestion_approve' suggestion.id %}"
-                          data-enrollid="{{ suggestion.enrollid }}"
-                          data-machine-name="{{ suggestion.machine_name }}"
-                          data-username="{{ suggestion.suggested_username }}"
-                          title="Accept"
-                        >
-                          <i class="fas fa-check mr-1"></i>
-                          Accept
-                        </button>
-                      {% endif %}
-
-                      {% if request.user.is_superuser or perms.accounts.remove_user_suggestion %}
-                        <button
-                          type="button"
-                          class="btn btn-danger btn-sm action-btn remove-suggestion-btn"
-                          data-action="{% url 'user_suggestion_remove' suggestion.id %}"
-                          data-machine-name="{{ suggestion.machine_name }}"
-                          title="Remove"
-                        >
-                          <i class="fas fa-trash mr-1"></i>
-                          Remove
-                        </button>
-                      {% endif %}
-                    {% else %}
-                      <span class="pill pill-date">
-                        <i class="fas fa-lock"></i>
-                        Reviewed
-                      </span>
-                    {% endif %}
-                  </div>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-
-        <div class="mobile-list">
+        <tbody id="suggestionTableBody">
           {% for suggestion in page_obj %}
-            <div class="mobile-card">
-              <div class="mobile-card-top">
-                <div>
-                  <div class="mobile-card-title">
-                    <i class="fas fa-user text-primary mr-1"></i>
-                    {{ suggestion.machine_name }}
-                  </div>
-                  <div class="mobile-card-subtitle">
-                    Enroll ID: #{{ suggestion.enrollid }}
-                  </div>
-                </div>
+            <tr>
+              <td class="col-enroll">
+                <span class="pill pill-id">
+                  <i class="fas fa-fingerprint"></i>
+                  #{{ suggestion.enrollid }}
+                </span>
+              </td>
 
+              <td class="col-machine">
+                <span class="pill pill-name">
+                  <i class="fas fa-user"></i>
+                  <span class="truncate-text">{{ suggestion.machine_name }}</span>
+                </span>
+              </td>
+
+              <td class="col-username">
+                <span class="pill pill-username">
+                  <i class="fas fa-at"></i>
+                  <span class="truncate-text">{{ suggestion.suggested_username }}</span>
+                </span>
+              </td>
+
+              <td class="col-shift">
+                <span class="pill pill-shift">
+                  <i class="fas fa-business-time"></i>
+                  <span class="truncate-text">{{ suggestion.shift_category|default:"-"|title }}</span>
+                </span>
+              </td>
+
+              <td class="col-factory">
+                <span class="pill pill-factory">
+                  <i class="fas fa-industry"></i>
+                  <span class="truncate-text">{{ suggestion.factory_display_name|default:"-" }}</span>
+                </span>
+              </td>
+
+              <td class="col-created">
+                <span class="pill pill-date">
+                  <i class="fas fa-calendar-alt"></i>
+                  {{ suggestion.created_at|date:"d M Y" }}
+                </span>
+              </td>
+
+              <td class="col-status">
                 {% if suggestion.status == 'pending' %}
                   <span class="pill pill-pending">
                     <i class="fas fa-hourglass-half"></i>
@@ -1359,108 +1373,176 @@
                     Removed
                   </span>
                 {% endif %}
-              </div>
+              </td>
 
-              <div class="mobile-info-grid">
-                <div class="mobile-info-item">
-                  <div class="mobile-label">Suggested Username</div>
-                  <div class="mobile-value">{{ suggestion.suggested_username }}</div>
+              <td class="col-action">
+                <div class="action-stack">
+                  {% if suggestion.status == 'pending' %}
+                    {% if request.user.is_superuser or perms.accounts.approve_user_suggestion %}
+                      <button
+                        type="button"
+                        class="btn btn-success btn-sm action-btn approve-suggestion-btn"
+                        data-action="{% url 'user_suggestion_approve' suggestion.id %}"
+                        data-enrollid="{{ suggestion.enrollid }}"
+                        data-machine-name="{{ suggestion.machine_name }}"
+                        data-username="{{ suggestion.suggested_username }}"
+                      >
+                        <i class="fas fa-check mr-1"></i> Accept
+                      </button>
+                    {% endif %}
+
+                    {% if request.user.is_superuser or perms.accounts.remove_user_suggestion %}
+                      <button
+                        type="button"
+                        class="btn btn-danger btn-sm action-btn remove-suggestion-btn"
+                        data-action="{% url 'user_suggestion_remove' suggestion.id %}"
+                        data-machine-name="{{ suggestion.machine_name }}"
+                      >
+                        <i class="fas fa-trash mr-1"></i> Remove
+                      </button>
+                    {% endif %}
+                  {% else %}
+                    <span class="pill pill-id">
+                      <i class="fas fa-lock"></i>
+                      Reviewed
+                    </span>
+                  {% endif %}
                 </div>
-
-                <div class="mobile-info-item">
-                  <div class="mobile-label">Created</div>
-                  <div class="mobile-value">{{ suggestion.created_at|date:"d M Y" }}</div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8">
+                <div class="empty-box">
+                  <i class="fas fa-inbox"></i>
+                  <div>No suggestions found.</div>
                 </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
 
-                <div class="mobile-info-item">
-                  <div class="mobile-label">Enroll ID</div>
-                  <div class="mobile-value">#{{ suggestion.enrollid }}</div>
+      <div class="mobile-list" id="mobileSuggestionList">
+        {% for suggestion in page_obj %}
+          <div class="mobile-card">
+            <div class="mobile-card-top">
+              <div>
+                <div class="mobile-card-title">
+                  <i class="fas fa-user text-primary mr-1"></i>
+                  {{ suggestion.machine_name }}
                 </div>
-
-                <div class="mobile-info-item">
-                  <div class="mobile-label">Status</div>
-                  <div class="mobile-value">{{ suggestion.get_status_display }}</div>
+                <div class="mobile-card-subtitle">
+                  Enroll ID: #{{ suggestion.enrollid }}
                 </div>
               </div>
 
               {% if suggestion.status == 'pending' %}
-                <div class="mobile-actions">
-                  {% if request.user.is_superuser or perms.accounts.approve_user_suggestion %}
-                    <button
-                      type="button"
-                      class="btn btn-success btn-sm approve-suggestion-btn"
-                      data-action="{% url 'user_suggestion_approve' suggestion.id %}"
-                      data-enrollid="{{ suggestion.enrollid }}"
-                      data-machine-name="{{ suggestion.machine_name }}"
-                      data-username="{{ suggestion.suggested_username }}"
-                    >
-                      <i class="fas fa-check mr-1"></i> Accept
-                    </button>
-                  {% endif %}
-
-                  {% if request.user.is_superuser or perms.accounts.remove_user_suggestion %}
-                    <button
-                      type="button"
-                      class="btn btn-danger btn-sm remove-suggestion-btn"
-                      data-action="{% url 'user_suggestion_remove' suggestion.id %}"
-                      data-machine-name="{{ suggestion.machine_name }}"
-                    >
-                      <i class="fas fa-trash mr-1"></i> Remove
-                    </button>
-                  {% endif %}
-                </div>
+                <span class="pill pill-pending">Pending</span>
+              {% elif suggestion.status == 'approved' %}
+                <span class="pill pill-approved">Approved</span>
+              {% else %}
+                <span class="pill pill-removed">Removed</span>
               {% endif %}
             </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="empty-box">
-          <i class="fas fa-inbox"></i>
-          <div>No suggestions found.</div>
-        </div>
-      {% endif %}
+
+            <div class="mobile-info-grid">
+              <div class="mobile-info-item">
+                <div class="mobile-label">Username</div>
+                <div class="mobile-value">{{ suggestion.suggested_username }}</div>
+              </div>
+
+              <div class="mobile-info-item">
+                <div class="mobile-label">Shift</div>
+                <div class="mobile-value">{{ suggestion.shift_category|default:"-"|title }}</div>
+              </div>
+
+              <div class="mobile-info-item">
+                <div class="mobile-label">Factory</div>
+                <div class="mobile-value">{{ suggestion.factory_display_name|default:"-" }}</div>
+              </div>
+
+              <div class="mobile-info-item">
+                <div class="mobile-label">Created</div>
+                <div class="mobile-value">{{ suggestion.created_at|date:"d M Y" }}</div>
+              </div>
+            </div>
+
+            {% if suggestion.status == 'pending' %}
+              <div class="mobile-actions">
+                {% if request.user.is_superuser or perms.accounts.approve_user_suggestion %}
+                  <button
+                    type="button"
+                    class="btn btn-success btn-sm approve-suggestion-btn"
+                    data-action="{% url 'user_suggestion_approve' suggestion.id %}"
+                    data-enrollid="{{ suggestion.enrollid }}"
+                    data-machine-name="{{ suggestion.machine_name }}"
+                    data-username="{{ suggestion.suggested_username }}"
+                  >
+                    <i class="fas fa-check mr-1"></i> Accept
+                  </button>
+                {% endif %}
+
+                {% if request.user.is_superuser or perms.accounts.remove_user_suggestion %}
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm remove-suggestion-btn"
+                    data-action="{% url 'user_suggestion_remove' suggestion.id %}"
+                    data-machine-name="{{ suggestion.machine_name }}"
+                  >
+                    <i class="fas fa-trash mr-1"></i> Remove
+                  </button>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="empty-box">
+            <i class="fas fa-inbox"></i>
+            <div>No suggestions found.</div>
+          </div>
+        {% endfor %}
+      </div>
     </div>
 
-    {% if page_obj.has_other_pages %}
-      <div class="px-4 pb-4">
+    <div class="pagination-wrap" id="paginationWrap">
+      {% if page_obj.has_other_pages %}
         <nav>
           <ul class="pagination justify-content-center flex-wrap mb-0">
             {% if page_obj.has_previous %}
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&status={{ status }}&page=1">First</a>
+                <a class="page-link ajax-page-link" data-page="1">First</a>
               </li>
-
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&status={{ status }}&page={{ page_obj.previous_page_number }}">Prev</a>
+                <a class="page-link ajax-page-link" data-page="{{ page_obj.previous_page_number }}">Prev</a>
               </li>
             {% endif %}
 
             {% for num in page_obj.paginator.page_range %}
               {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
                 <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                  <a class="page-link" href="?search={{ search }}&status={{ status }}&page={{ num }}">{{ num }}</a>
+                  <a class="page-link ajax-page-link" data-page="{{ num }}">{{ num }}</a>
                 </li>
               {% endif %}
             {% endfor %}
 
             {% if page_obj.has_next %}
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&status={{ status }}&page={{ page_obj.next_page_number }}">Next</a>
+                <a class="page-link ajax-page-link" data-page="{{ page_obj.next_page_number }}">Next</a>
               </li>
-
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&status={{ status }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+                <a class="page-link ajax-page-link" data-page="{{ page_obj.paginator.num_pages }}">Last</a>
               </li>
             {% endif %}
           </ul>
         </nav>
-      </div>
-    {% endif %}
+      {% endif %}
+    </div>
   </div>
 </div>
 
 <div class="custom-modal-backdrop" id="approveModalBackdrop">
-  <div class="custom-modal custom-modal-wide">
+  <div class="custom-modal">
     <button type="button" class="modal-close-x" id="approveModalClose">
       <i class="fas fa-times"></i>
     </button>
@@ -1554,7 +1636,7 @@
 </div>
 
 <div class="custom-modal-backdrop" id="removeModalBackdrop">
-  <div class="custom-modal">
+  <div class="custom-modal custom-modal-small">
     <button type="button" class="modal-close-x" id="removeModalClose">
       <i class="fas fa-times"></i>
     </button>
@@ -1601,10 +1683,73 @@
   </div>
 </div>
 
+<div class="custom-modal-backdrop" id="syncModalBackdrop">
+  <div class="custom-modal custom-modal-small">
+    <button type="button" class="modal-close-x" id="syncModalClose" style="display:none;">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="modal-top">
+      <div class="modal-icon-wrap">
+        <i class="fas fa-sync-alt"></i>
+      </div>
+
+      <div class="modal-title-custom">Sync Suggestions</div>
+      <p class="modal-text-custom">
+        Syncing machine users into suggestion list.
+      </p>
+    </div>
+
+    <div class="modal-body-custom">
+      <div class="sync-progress-wrap">
+        <div class="sync-progress-bar" id="syncProgressBar"></div>
+      </div>
+
+      <div class="sync-status-text" id="syncStatusText">Preparing sync...</div>
+      <div class="sync-success-box" id="syncSuccessBox"></div>
+    </div>
+
+    <div class="modal-actions" id="syncModalActions" style="display:none;">
+      <button type="button" class="modal-cancel-btn" id="syncDoneBtn">
+        Done
+      </button>
+    </div>
+  </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+  const page = document.querySelector('.suggestion-page');
+
+  const listUrl = page.dataset.listUrl;
+  const syncUrl = page.dataset.syncUrl;
+  const checkUsernameUrl = page.dataset.checkUsernameUrl;
+
+  const basePermissions = {
+    can_approve: page.dataset.canApprove === 'true',
+    can_remove: page.dataset.canRemove === 'true'
+  };
+
   const toasts = document.querySelectorAll('.custom-toast');
-  const syncBtn = document.getElementById('syncSuggestionsBtn');
+
+  const searchInput = document.getElementById('suggestionSearchInput');
+  const statusFilter = document.getElementById('statusFilter');
+  const shiftCategoryFilter = document.getElementById('shiftCategoryFilter');
+  const factoryCategoryFilter = document.getElementById('factoryCategoryFilter');
+  const factoryNoFilter = document.getElementById('factoryNoFilter');
+  const resetFilterBtn = document.getElementById('resetFilterBtn');
+
+  const tableLoader = document.getElementById('tableLoader');
+  const tableBody = document.getElementById('suggestionTableBody');
+  const mobileList = document.getElementById('mobileSuggestionList');
+  const paginationWrap = document.getElementById('paginationWrap');
+
+  const resultCount = document.getElementById('resultCount');
+  const resultPlural = document.getElementById('resultPlural');
+  const statTotalSuggestions = document.getElementById('statTotalSuggestions');
+  const statCurrentStatus = document.getElementById('statCurrentStatus');
+  const statFactoryFilter = document.getElementById('statFactoryFilter');
+  const statShiftFilter = document.getElementById('statShiftFilter');
 
   const approveBackdrop = document.getElementById('approveModalBackdrop');
   const approveForm = document.getElementById('approveSuggestionForm');
@@ -1615,7 +1760,6 @@ document.addEventListener('DOMContentLoaded', function () {
   const approveUsername = document.getElementById('approveUsername');
   const approveSubmitBtn = document.getElementById('approveSubmitBtn');
   const usernameFeedback = document.getElementById('usernameFeedback');
-
   const approveShiftCategory = document.getElementById('approveShiftCategory');
   const approveFactoryCategory = document.getElementById('approveFactoryCategory');
   const approveFactoryNo = document.getElementById('approveFactoryNo');
@@ -1626,16 +1770,32 @@ document.addEventListener('DOMContentLoaded', function () {
   const removeCancel = document.getElementById('removeCancelBtn');
   const removeMachineName = document.getElementById('removeMachineName');
 
+  const syncBtn = document.getElementById('syncSuggestionsBtn');
+  const syncBackdrop = document.getElementById('syncModalBackdrop');
+  const syncClose = document.getElementById('syncModalClose');
+  const syncDoneBtn = document.getElementById('syncDoneBtn');
+  const syncActions = document.getElementById('syncModalActions');
+  const syncProgressBar = document.getElementById('syncProgressBar');
+  const syncStatusText = document.getElementById('syncStatusText');
+  const syncSuccessBox = document.getElementById('syncSuccessBox');
+
+  let debounceTimer = null;
+  let usernameCheckTimer = null;
+  let usernameAvailable = false;
+  let currentPage = 1;
+  let lastPermissions = basePermissions;
+
   const factoryNoOptions = [];
+  const approveFactoryNoOptions = [];
 
-  if (approveFactoryNo) {
-    const rawFactoryNos = approveFactoryNo.getAttribute('data-factory-nos') || '';
+  function collectFactoryOptions(selectElement, targetList) {
+    const raw = selectElement ? selectElement.getAttribute('data-factory-nos') || '' : '';
 
-    rawFactoryNos.split('|').forEach(function (item) {
+    raw.split('|').forEach(function (item) {
       const parts = item.split(':');
 
       if (parts.length === 2) {
-        factoryNoOptions.push({
+        targetList.push({
           value: parts[0],
           label: parts[1]
         });
@@ -1643,8 +1803,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  let usernameCheckTimer = null;
-  let usernameAvailable = false;
+  collectFactoryOptions(factoryNoFilter, factoryNoOptions);
+  collectFactoryOptions(approveFactoryNo, approveFactoryNoOptions);
 
   function getCookie(name) {
     let cookieValue = null;
@@ -1663,6 +1823,29 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     return cookieValue;
+  }
+
+  function escapeHtml(value) {
+    if (value === null || value === undefined) {
+      return '';
+    }
+
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function titleText(value) {
+    if (!value || value === '-') {
+      return '-';
+    }
+
+    return String(value).replace(/_/g, ' ').replace(/\b\w/g, function (char) {
+      return char.toUpperCase();
+    });
   }
 
   function closeToast(toast) {
@@ -1684,18 +1867,25 @@ document.addEventListener('DOMContentLoaded', function () {
   function createToast(type, title, message) {
     const container = document.getElementById('toastContainer') || createToastContainer();
 
+    const iconClass = type === 'success'
+      ? 'fa-check'
+      : type === 'warning'
+        ? 'fa-exclamation'
+        : type === 'danger' || type === 'error'
+          ? 'fa-times'
+          : 'fa-info';
+
     const toast = document.createElement('div');
     toast.className = 'custom-toast ' + type;
-    toast.innerHTML = `
-      <div class="toast-icon">
-        <i class="fas ${type === 'success' ? 'fa-check' : type === 'warning' ? 'fa-exclamation' : type === 'danger' || type === 'error' ? 'fa-times' : 'fa-info'}"></i>
-      </div>
-      <div class="toast-content">
-        <div class="toast-title">${title}</div>
-        <div class="toast-message">${message}</div>
-      </div>
-      <button type="button" class="toast-close">&times;</button>
-    `;
+    toast.innerHTML =
+      '<div class="toast-icon">' +
+        '<i class="fas ' + iconClass + '"></i>' +
+      '</div>' +
+      '<div class="toast-content">' +
+        '<div class="toast-title">' + escapeHtml(title) + '</div>' +
+        '<div class="toast-message">' + escapeHtml(message) + '</div>' +
+      '</div>' +
+      '<button type="button" class="toast-close">&times;</button>';
 
     container.appendChild(toast);
 
@@ -1721,22 +1911,45 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   function updateFactoryNoOptions() {
-    if (!approveFactoryCategory || !approveFactoryNo) {
-      return;
-    }
+    const selectedFactory = factoryCategoryFilter.value;
+    const selectedValue = factoryNoFilter.getAttribute('data-selected') || factoryNoFilter.value;
 
-    const factoryCategory = approveFactoryCategory.value;
-
-    approveFactoryNo.innerHTML = '<option value="">Select Factory No</option>';
-
-    if (!factoryCategory) {
-      return;
-    }
+    factoryNoFilter.innerHTML = '<option value="">All No</option>';
 
     let allowedOptions = factoryNoOptions;
 
-    if (factoryCategory === 'oil_factory') {
+    if (selectedFactory === 'oil_factory') {
       allowedOptions = factoryNoOptions.filter(function (item) {
+        return item.value === '1';
+      });
+    }
+
+    allowedOptions.forEach(function (item) {
+      const option = document.createElement('option');
+      option.value = item.value;
+      option.textContent = item.label;
+
+      if (selectedValue === item.value) {
+        option.selected = true;
+      }
+
+      factoryNoFilter.appendChild(option);
+    });
+  }
+
+  function updateApproveFactoryNoOptions() {
+    const selectedFactory = approveFactoryCategory.value;
+
+    approveFactoryNo.innerHTML = '<option value="">Select Factory No</option>';
+
+    if (!selectedFactory) {
+      return;
+    }
+
+    let allowedOptions = approveFactoryNoOptions;
+
+    if (selectedFactory === 'oil_factory') {
+      allowedOptions = approveFactoryNoOptions.filter(function (item) {
         return item.value === '1';
       });
     }
@@ -1749,72 +1962,353 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function openApproveModal(actionUrl, enrollid, machineName, username) {
-    approveForm.action = actionUrl;
-    approveEnrollId.textContent = enrollid;
-    approveMachineName.textContent = machineName;
-    approveUsername.value = username;
+  updateFactoryNoOptions();
 
-    if (approveShiftCategory) {
-      approveShiftCategory.value = '';
+  function buildUrl(pageNumber) {
+    const params = new URLSearchParams();
+
+    if (searchInput.value.trim()) {
+      params.set('search', searchInput.value.trim());
     }
 
-    if (approveFactoryCategory) {
-      approveFactoryCategory.value = '';
+    if (statusFilter.value) {
+      params.set('status', statusFilter.value);
     }
 
-    if (approveFactoryNo) {
-      approveFactoryNo.innerHTML = '<option value="">Select Factory No</option>';
+    if (shiftCategoryFilter.value) {
+      params.set('shift_category', shiftCategoryFilter.value);
     }
 
-    usernameFeedback.className = 'username-feedback';
-    usernameFeedback.textContent = '';
-    usernameAvailable = false;
+    if (factoryCategoryFilter.value) {
+      params.set('factory_category', factoryCategoryFilter.value);
+    }
 
-    approveBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    if (factoryNoFilter.value) {
+      params.set('factory_no', factoryNoFilter.value);
+    }
 
-    checkUsername(username);
+    params.set('page', pageNumber || 1);
+
+    return listUrl + '?' + params.toString();
   }
 
-  function closeApproveModal() {
-    approveBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-    approveForm.action = '';
-    approveEnrollId.textContent = '---';
-    approveMachineName.textContent = '---';
-    approveUsername.value = '';
-
-    if (approveShiftCategory) {
-      approveShiftCategory.value = '';
+  function statusPill(status, label) {
+    if (status === 'pending') {
+      return '<span class="pill pill-pending"><i class="fas fa-hourglass-half"></i> Pending</span>';
     }
 
-    if (approveFactoryCategory) {
-      approveFactoryCategory.value = '';
+    if (status === 'approved') {
+      return '<span class="pill pill-approved"><i class="fas fa-check"></i> Approved</span>';
     }
 
-    if (approveFactoryNo) {
-      approveFactoryNo.innerHTML = '<option value="">Select Factory No</option>';
+    return '<span class="pill pill-removed"><i class="fas fa-times"></i> ' + escapeHtml(label || 'Removed') + '</span>';
+  }
+
+  function renderActions(item, permissions) {
+    if (item.status !== 'pending') {
+      return '<span class="pill pill-id"><i class="fas fa-lock"></i> Reviewed</span>';
     }
 
-    usernameFeedback.className = 'username-feedback';
-    usernameFeedback.textContent = '';
-    usernameAvailable = false;
+    let html = '<div class="action-stack">';
+
+    if (permissions.can_approve) {
+      html +=
+        '<button type="button" class="btn btn-success btn-sm action-btn approve-suggestion-btn" ' +
+          'data-action="' + escapeHtml(item.approve_url) + '" ' +
+          'data-enrollid="' + escapeHtml(item.enrollid) + '" ' +
+          'data-machine-name="' + escapeHtml(item.machine_name) + '" ' +
+          'data-username="' + escapeHtml(item.suggested_username) + '">' +
+          '<i class="fas fa-check mr-1"></i> Accept' +
+        '</button>';
+    }
+
+    if (permissions.can_remove) {
+      html +=
+        '<button type="button" class="btn btn-danger btn-sm action-btn remove-suggestion-btn" ' +
+          'data-action="' + escapeHtml(item.remove_url) + '" ' +
+          'data-machine-name="' + escapeHtml(item.machine_name) + '">' +
+          '<i class="fas fa-trash mr-1"></i> Remove' +
+        '</button>';
+    }
+
+    html += '</div>';
+
+    return html;
   }
 
-  function openRemoveModal(actionUrl, machineName) {
-    removeForm.action = actionUrl;
-    removeMachineName.textContent = machineName;
-    removeBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
+  function renderTable(items, permissions) {
+    if (!items || items.length === 0) {
+      tableBody.innerHTML =
+        '<tr>' +
+          '<td colspan="8">' +
+            '<div class="empty-box">' +
+              '<i class="fas fa-inbox"></i>' +
+              '<div>No suggestions found.</div>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      return;
+    }
+
+    tableBody.innerHTML = items.map(function (item) {
+      return (
+        '<tr>' +
+          '<td class="col-enroll">' +
+            '<span class="pill pill-id"><i class="fas fa-fingerprint"></i> #' + escapeHtml(item.enrollid) + '</span>' +
+          '</td>' +
+
+          '<td class="col-machine">' +
+            '<span class="pill pill-name"><i class="fas fa-user"></i><span class="truncate-text">' + escapeHtml(item.machine_name) + '</span></span>' +
+          '</td>' +
+
+          '<td class="col-username">' +
+            '<span class="pill pill-username"><i class="fas fa-at"></i><span class="truncate-text">' + escapeHtml(item.suggested_username) + '</span></span>' +
+          '</td>' +
+
+          '<td class="col-shift">' +
+            '<span class="pill pill-shift"><i class="fas fa-business-time"></i><span class="truncate-text">' + escapeHtml(titleText(item.shift_category || '-')) + '</span></span>' +
+          '</td>' +
+
+          '<td class="col-factory">' +
+            '<span class="pill pill-factory"><i class="fas fa-industry"></i><span class="truncate-text">' + escapeHtml(item.factory_display || '-') + '</span></span>' +
+          '</td>' +
+
+          '<td class="col-created">' +
+            '<span class="pill pill-date"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(item.created_at || '-') + '</span>' +
+          '</td>' +
+
+          '<td class="col-status">' +
+            statusPill(item.status, item.status_display) +
+          '</td>' +
+
+          '<td class="col-action">' +
+            renderActions(item, permissions) +
+          '</td>' +
+        '</tr>'
+      );
+    }).join('');
   }
 
-  function closeRemoveModal() {
-    removeBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-    removeForm.action = '';
-    removeMachineName.textContent = '---';
+  function renderMobile(items, permissions) {
+    if (!items || items.length === 0) {
+      mobileList.innerHTML =
+        '<div class="empty-box">' +
+          '<i class="fas fa-inbox"></i>' +
+          '<div>No suggestions found.</div>' +
+        '</div>';
+      return;
+    }
+
+    mobileList.innerHTML = items.map(function (item) {
+      let actions = '';
+
+      if (item.status === 'pending') {
+        if (permissions.can_approve) {
+          actions +=
+            '<button type="button" class="btn btn-success btn-sm approve-suggestion-btn" ' +
+              'data-action="' + escapeHtml(item.approve_url) + '" ' +
+              'data-enrollid="' + escapeHtml(item.enrollid) + '" ' +
+              'data-machine-name="' + escapeHtml(item.machine_name) + '" ' +
+              'data-username="' + escapeHtml(item.suggested_username) + '">' +
+              '<i class="fas fa-check mr-1"></i> Accept' +
+            '</button>';
+        }
+
+        if (permissions.can_remove) {
+          actions +=
+            '<button type="button" class="btn btn-danger btn-sm remove-suggestion-btn" ' +
+              'data-action="' + escapeHtml(item.remove_url) + '" ' +
+              'data-machine-name="' + escapeHtml(item.machine_name) + '">' +
+              '<i class="fas fa-trash mr-1"></i> Remove' +
+            '</button>';
+        }
+      }
+
+      return (
+        '<div class="mobile-card">' +
+          '<div class="mobile-card-top">' +
+            '<div>' +
+              '<div class="mobile-card-title"><i class="fas fa-user text-primary mr-1"></i>' + escapeHtml(item.machine_name) + '</div>' +
+              '<div class="mobile-card-subtitle">Enroll ID: #' + escapeHtml(item.enrollid) + '</div>' +
+            '</div>' +
+            statusPill(item.status, item.status_display) +
+          '</div>' +
+
+          '<div class="mobile-info-grid">' +
+            '<div class="mobile-info-item">' +
+              '<div class="mobile-label">Username</div>' +
+              '<div class="mobile-value">' + escapeHtml(item.suggested_username) + '</div>' +
+            '</div>' +
+
+            '<div class="mobile-info-item">' +
+              '<div class="mobile-label">Shift</div>' +
+              '<div class="mobile-value">' + escapeHtml(titleText(item.shift_category || '-')) + '</div>' +
+            '</div>' +
+
+            '<div class="mobile-info-item">' +
+              '<div class="mobile-label">Factory</div>' +
+              '<div class="mobile-value">' + escapeHtml(item.factory_display || '-') + '</div>' +
+            '</div>' +
+
+            '<div class="mobile-info-item">' +
+              '<div class="mobile-label">Created</div>' +
+              '<div class="mobile-value">' + escapeHtml(item.created_at || '-') + '</div>' +
+            '</div>' +
+          '</div>' +
+
+          (actions ? '<div class="mobile-actions">' + actions + '</div>' : '') +
+        '</div>'
+      );
+    }).join('');
   }
+
+  function renderPagination(data) {
+    if (data.total_pages <= 1) {
+      paginationWrap.innerHTML = '';
+      return;
+    }
+
+    let html = '<nav><ul class="pagination justify-content-center flex-wrap mb-0">';
+
+    if (data.has_previous) {
+      html +=
+        '<li class="page-item"><a class="page-link ajax-page-link" data-page="1">First</a></li>' +
+        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.previous_page_number + '">Prev</a></li>';
+    }
+
+    const start = Math.max(1, data.current_page - 3);
+    const end = Math.min(data.total_pages, data.current_page + 3);
+
+    for (let i = start; i <= end; i++) {
+      html +=
+        '<li class="page-item ' + (data.current_page === i ? 'active' : '') + '">' +
+          '<a class="page-link ajax-page-link" data-page="' + i + '">' + i + '</a>' +
+        '</li>';
+    }
+
+    if (data.has_next) {
+      html +=
+        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.next_page_number + '">Next</a></li>' +
+        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.total_pages + '">Last</a></li>';
+    }
+
+    html += '</ul></nav>';
+
+    paginationWrap.innerHTML = html;
+    bindPagination();
+  }
+
+  function bindPagination() {
+    document.querySelectorAll('.ajax-page-link').forEach(function (link) {
+      link.addEventListener('click', function () {
+        loadSuggestions(this.getAttribute('data-page'));
+      });
+    });
+  }
+
+  function bindActionButtons() {
+    document.querySelectorAll('.approve-suggestion-btn').forEach(function (button) {
+      button.addEventListener('click', function () {
+        openApproveModal(
+          this.getAttribute('data-action'),
+          this.getAttribute('data-enrollid'),
+          this.getAttribute('data-machine-name'),
+          this.getAttribute('data-username')
+        );
+      });
+    });
+
+    document.querySelectorAll('.remove-suggestion-btn').forEach(function (button) {
+      button.addEventListener('click', function () {
+        openRemoveModal(
+          this.getAttribute('data-action'),
+          this.getAttribute('data-machine-name')
+        );
+      });
+    });
+  }
+
+  function updateStats(data) {
+    resultCount.textContent = data.total_suggestions;
+    resultPlural.textContent = data.total_suggestions === 1 ? '' : 's';
+    statTotalSuggestions.textContent = data.total_suggestions;
+    statCurrentStatus.textContent = titleText(statusFilter.value || 'all');
+    statFactoryFilter.textContent = titleText(factoryCategoryFilter.value || 'all');
+    statShiftFilter.textContent = titleText(shiftCategoryFilter.value || 'all');
+  }
+
+  function loadSuggestions(pageNumber) {
+    currentPage = pageNumber || 1;
+    tableLoader.classList.add('show');
+
+    fetch(buildUrl(currentPage), {
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      tableLoader.classList.remove('show');
+
+      if (!data.success) {
+        createToast('danger', 'Load Failed', 'Could not load suggestions.');
+        return;
+      }
+
+      lastPermissions = data.permissions || basePermissions;
+
+      renderTable(data.suggestions, lastPermissions);
+      renderMobile(data.suggestions, lastPermissions);
+      renderPagination(data);
+      updateStats(data);
+      bindActionButtons();
+
+      window.history.replaceState({}, '', buildUrl(currentPage));
+    })
+    .catch(function () {
+      tableLoader.classList.remove('show');
+      createToast('danger', 'Load Failed', 'Server error while loading suggestions.');
+    });
+  }
+
+  searchInput.addEventListener('input', function () {
+    clearTimeout(debounceTimer);
+
+    debounceTimer = setTimeout(function () {
+      loadSuggestions(1);
+    }, 350);
+  });
+
+  statusFilter.addEventListener('change', function () {
+    loadSuggestions(1);
+  });
+
+  shiftCategoryFilter.addEventListener('change', function () {
+    loadSuggestions(1);
+  });
+
+  factoryCategoryFilter.addEventListener('change', function () {
+    factoryNoFilter.setAttribute('data-selected', '');
+    updateFactoryNoOptions();
+    loadSuggestions(1);
+  });
+
+  factoryNoFilter.addEventListener('change', function () {
+    factoryNoFilter.setAttribute('data-selected', factoryNoFilter.value);
+    loadSuggestions(1);
+  });
+
+  resetFilterBtn.addEventListener('click', function () {
+    searchInput.value = '';
+    statusFilter.value = '';
+    shiftCategoryFilter.value = '';
+    factoryCategoryFilter.value = '';
+    factoryNoFilter.setAttribute('data-selected', '');
+    updateFactoryNoOptions();
+    loadSuggestions(1);
+  });
 
   function checkUsername(username) {
     username = username.trim();
@@ -1830,7 +2324,7 @@ document.addEventListener('DOMContentLoaded', function () {
     usernameFeedback.style.display = 'block';
     usernameFeedback.textContent = 'Checking username...';
 
-    fetch("{% url 'check_username_ajax' %}?username=" + encodeURIComponent(username), {
+    fetch(checkUsernameUrl + '?username=' + encodeURIComponent(username), {
       headers: {
         'X-Requested-With': 'XMLHttpRequest'
       }
@@ -1856,140 +2350,151 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function bindApproveButtons() {
-    document.querySelectorAll('.approve-suggestion-btn').forEach(function (button) {
-      button.addEventListener('click', function () {
-        openApproveModal(
-          this.getAttribute('data-action'),
-          this.getAttribute('data-enrollid'),
-          this.getAttribute('data-machine-name'),
-          this.getAttribute('data-username')
-        );
-      });
-    });
+  function openApproveModal(actionUrl, enrollid, machineName, username) {
+    approveForm.action = actionUrl;
+    approveEnrollId.textContent = enrollid;
+    approveMachineName.textContent = machineName;
+    approveUsername.value = username;
+
+    approveShiftCategory.value = '';
+    approveFactoryCategory.value = '';
+    approveFactoryNo.innerHTML = '<option value="">Select Factory No</option>';
+
+    usernameFeedback.className = 'username-feedback';
+    usernameFeedback.textContent = '';
+    usernameFeedback.style.display = 'none';
+    usernameAvailable = false;
+
+    approveBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+
+    checkUsername(username);
   }
 
-  function bindRemoveButtons() {
-    document.querySelectorAll('.remove-suggestion-btn').forEach(function (button) {
-      button.addEventListener('click', function () {
-        openRemoveModal(
-          this.getAttribute('data-action'),
-          this.getAttribute('data-machine-name')
-        );
-      });
-    });
+  function closeApproveModal() {
+    approveBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+    approveForm.action = '';
+    approveUsername.value = '';
+    approveShiftCategory.value = '';
+    approveFactoryCategory.value = '';
+    approveFactoryNo.innerHTML = '<option value="">Select Factory No</option>';
+    approveSubmitBtn.disabled = false;
+    approveSubmitBtn.innerHTML = '<i class="fas fa-check mr-1"></i> Create User';
   }
 
-  bindApproveButtons();
-  bindRemoveButtons();
-
-  if (approveUsername) {
-    approveUsername.addEventListener('input', function () {
-      clearTimeout(usernameCheckTimer);
-
-      usernameCheckTimer = setTimeout(function () {
-        checkUsername(approveUsername.value);
-      }, 400);
-    });
+  function openRemoveModal(actionUrl, machineName) {
+    removeForm.action = actionUrl;
+    removeMachineName.textContent = machineName;
+    removeBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
   }
 
-  if (approveFactoryCategory) {
-    approveFactoryCategory.addEventListener('change', function () {
-      updateFactoryNoOptions();
-    });
+  function closeRemoveModal() {
+    removeBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+    removeForm.action = '';
+    removeMachineName.textContent = '---';
   }
 
-  if (approveForm) {
-    approveForm.addEventListener('submit', function (e) {
-      if (!usernameAvailable) {
-        e.preventDefault();
-        checkUsername(approveUsername.value);
-        createToast('danger', 'Username Error', 'Please use an available username before creating user.');
-        return;
-      }
+  approveUsername.addEventListener('input', function () {
+    clearTimeout(usernameCheckTimer);
 
-      if (!approveShiftCategory.value) {
-        e.preventDefault();
-        createToast('warning', 'Shift Required', 'Please select a shift category.');
-        return;
-      }
+    usernameCheckTimer = setTimeout(function () {
+      checkUsername(approveUsername.value);
+    }, 400);
+  });
 
-      if (!approveFactoryCategory.value) {
-        e.preventDefault();
-        createToast('warning', 'Factory Required', 'Please select a factory.');
-        return;
-      }
+  approveFactoryCategory.addEventListener('change', function () {
+    updateApproveFactoryNoOptions();
+  });
 
-      if (!approveFactoryNo.value) {
-        e.preventDefault();
-        createToast('warning', 'Factory No Required', 'Please select a factory number.');
-        return;
-      }
+  approveForm.addEventListener('submit', function (e) {
+    if (!usernameAvailable) {
+      e.preventDefault();
+      checkUsername(approveUsername.value);
+      createToast('danger', 'Username Error', 'Please use an available username before creating user.');
+      return;
+    }
 
-      if (approveFactoryCategory.value === 'oil_factory' && approveFactoryNo.value !== '1') {
-        e.preventDefault();
-        createToast('warning', 'Invalid Factory No', 'Oil Factory only supports Factory No 1.');
-        return;
-      }
+    if (!approveShiftCategory.value) {
+      e.preventDefault();
+      createToast('danger', 'Shift Required', 'Please select shift category.');
+      return;
+    }
 
-      approveSubmitBtn.disabled = true;
-      approveSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Creating...';
-    });
-  }
+    if (!approveFactoryCategory.value) {
+      e.preventDefault();
+      createToast('danger', 'Factory Required', 'Please select factory.');
+      return;
+    }
 
-  if (approveClose) {
-    approveClose.addEventListener('click', closeApproveModal);
-  }
+    if (!approveFactoryNo.value) {
+      e.preventDefault();
+      createToast('danger', 'Factory No Required', 'Please select factory number.');
+      return;
+    }
 
-  if (approveCancel) {
-    approveCancel.addEventListener('click', closeApproveModal);
-  }
+    if (approveFactoryCategory.value === 'oil_factory' && approveFactoryNo.value !== '1') {
+      e.preventDefault();
+      createToast('danger', 'Invalid Factory No', 'Oil Factory only supports Factory No 1.');
+      return;
+    }
 
-  if (removeClose) {
-    removeClose.addEventListener('click', closeRemoveModal);
-  }
+    approveSubmitBtn.disabled = true;
+    approveSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Creating...';
+  });
 
-  if (removeCancel) {
-    removeCancel.addEventListener('click', closeRemoveModal);
-  }
+  approveClose.addEventListener('click', closeApproveModal);
+  approveCancel.addEventListener('click', closeApproveModal);
+  removeClose.addEventListener('click', closeRemoveModal);
+  removeCancel.addEventListener('click', closeRemoveModal);
 
-  if (approveBackdrop) {
-    approveBackdrop.addEventListener('click', function (e) {
-      if (e.target === approveBackdrop) {
-        closeApproveModal();
-      }
-    });
-  }
-
-  if (removeBackdrop) {
-    removeBackdrop.addEventListener('click', function (e) {
-      if (e.target === removeBackdrop) {
-        closeRemoveModal();
-      }
-    });
-  }
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      if (approveBackdrop.classList.contains('show')) {
-        closeApproveModal();
-      }
-
-      if (removeBackdrop.classList.contains('show')) {
-        closeRemoveModal();
-      }
+  approveBackdrop.addEventListener('click', function (e) {
+    if (e.target === approveBackdrop) {
+      closeApproveModal();
     }
   });
 
+  removeBackdrop.addEventListener('click', function (e) {
+    if (e.target === removeBackdrop) {
+      closeRemoveModal();
+    }
+  });
+
+  function openSyncModal() {
+    syncBackdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    syncClose.style.display = 'none';
+    syncActions.style.display = 'none';
+    syncProgressBar.style.width = '15%';
+    syncStatusText.textContent = 'Preparing sync...';
+    syncSuccessBox.style.display = 'none';
+    syncSuccessBox.textContent = '';
+    syncSuccessBox.style.background = '#e9f8ee';
+    syncSuccessBox.style.color = '#1f9254';
+  }
+
+  function closeSyncModal() {
+    syncBackdrop.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
   if (syncBtn) {
     syncBtn.addEventListener('click', function () {
-      const url = syncBtn.getAttribute('data-url');
       const originalText = syncBtn.innerHTML;
+
+      openSyncModal();
 
       syncBtn.disabled = true;
       syncBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Syncing...';
 
-      fetch(url, {
+      setTimeout(function () {
+        syncProgressBar.style.width = '45%';
+        syncStatusText.textContent = 'Checking attendance machine users...';
+      }, 350);
+
+      fetch(syncUrl, {
         method: 'POST',
         headers: {
           'X-CSRFToken': getCookie('csrftoken'),
@@ -2003,23 +2508,76 @@ document.addEventListener('DOMContentLoaded', function () {
         syncBtn.disabled = false;
         syncBtn.innerHTML = originalText;
 
-        if (data.success) {
-          createToast('success', 'Sync Complete', data.message || 'Suggestions synced successfully.');
+        syncProgressBar.style.width = '100%';
+        syncClose.style.display = 'block';
+        syncActions.style.display = 'flex';
+        syncSuccessBox.style.display = 'block';
 
-          setTimeout(function () {
-            window.location.reload();
-          }, 900);
+        if (data.success) {
+          syncStatusText.textContent = 'Sync completed.';
+          syncSuccessBox.style.background = '#e9f8ee';
+          syncSuccessBox.style.color = '#1f9254';
+          syncSuccessBox.textContent = data.message || 'Suggestions synced successfully.';
+          createToast('success', 'Sync Complete', data.message || 'Suggestions synced successfully.');
+          loadSuggestions(currentPage);
         } else {
+          syncStatusText.textContent = 'Sync failed.';
+          syncSuccessBox.style.background = '#ffe3e3';
+          syncSuccessBox.style.color = '#d63333';
+          syncSuccessBox.textContent = data.message || 'Something went wrong.';
           createToast('danger', 'Sync Failed', data.message || 'Something went wrong.');
         }
       })
       .catch(function () {
         syncBtn.disabled = false;
         syncBtn.innerHTML = originalText;
+
+        syncProgressBar.style.width = '100%';
+        syncStatusText.textContent = 'Sync failed.';
+        syncSuccessBox.style.display = 'block';
+        syncSuccessBox.style.background = '#ffe3e3';
+        syncSuccessBox.style.color = '#d63333';
+        syncSuccessBox.textContent = 'Server error while syncing suggestions.';
+        syncClose.style.display = 'block';
+        syncActions.style.display = 'flex';
+
         createToast('danger', 'Sync Failed', 'Server error while syncing suggestions.');
       });
     });
   }
+
+  if (syncClose) {
+    syncClose.addEventListener('click', closeSyncModal);
+  }
+
+  if (syncDoneBtn) {
+    syncDoneBtn.addEventListener('click', closeSyncModal);
+  }
+
+  syncBackdrop.addEventListener('click', function (e) {
+    if (e.target === syncBackdrop && syncClose.style.display !== 'none') {
+      closeSyncModal();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (approveBackdrop.classList.contains('show')) {
+        closeApproveModal();
+      }
+
+      if (removeBackdrop.classList.contains('show')) {
+        closeRemoveModal();
+      }
+
+      if (syncBackdrop.classList.contains('show') && syncClose.style.display !== 'none') {
+        closeSyncModal();
+      }
+    }
+  });
+
+  bindPagination();
+  bindActionButtons();
 });
 </script>
 {% endblock %}

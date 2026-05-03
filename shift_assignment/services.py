@@ -1,9 +1,12 @@
 from datetime import datetime, timedelta
 
+from django.db.models import Min, Max
+
 from attendance.models import Attendance
 from accounts.models import AttendanceUserMap
 from shifts.models import Shift
-from .models import ShiftAssignmentSuggestion, ShiftAssignment
+
+from .models import ShiftAssignment, ShiftAssignmentSuggestion
 
 
 def combine_dt(date_value, time_value):
@@ -27,30 +30,77 @@ def get_shift_windows(shift, shift_date):
     }
 
 
-def get_shift_day_bonus(shift_name, shift_date):
-    name = (shift_name or '').strip().lower()
-    weekday = shift_date.weekday()
-
-    if name == 'thursday night shift':
-        return 20 if weekday == 3 else -100
-
-    if name == 'friday day shift':
-        return 20 if weekday == 4 else -100
-
-    return 0
-
-
 def get_confidence_from_score(score):
     if score >= 90:
         return 'high'
-    elif score >= 60:
+
+    if score >= 60:
         return 'medium'
-    elif score >= 40:
+
+    if score >= 40:
         return 'low'
+
     return None
 
 
-def evaluate_shift_match(shift, shift_date, enrollid, first_punch_time, last_punch_time):
+def get_regular_active_shifts():
+    """
+    Only active regular shifts.
+
+    Supports either:
+    - Shift.category
+    - Shift.shift_category
+
+    If your Shift model field name is different, update this function.
+    """
+    shift_fields = {field.name for field in Shift._meta.get_fields()}
+
+    shifts = Shift.objects.filter(is_active=True)
+
+    if 'category' in shift_fields:
+        shifts = shifts.filter(category='regular')
+    elif 'shift_category' in shift_fields:
+        shifts = shifts.filter(shift_category='regular')
+
+    return list(shifts.order_by('login_start', 'name'))
+
+
+def get_regular_employees_without_any_shift():
+    """
+    Only employees who:
+    1. have auth_user account
+    2. have profile.shift_category = regular
+    3. do not have any final shift assignment
+    """
+    assigned_employee_ids = (
+        ShiftAssignment.objects
+        .values_list('employee_id', flat=True)
+        .distinct()
+    )
+
+    employees = (
+        AttendanceUserMap.objects
+        .select_related('user', 'user__profile')
+        .filter(user__isnull=False)
+        .filter(user__profile__shift_category='regular')
+        .exclude(id__in=assigned_employee_ids)
+        .order_by('enrollid')
+    )
+
+    return list(employees)
+
+
+def evaluate_shift_match(
+    shift,
+    shift_date,
+    first_punch_time,
+    last_punch_time,
+    attendance_day_map
+):
+    """
+    Match one attendance day with one shift.
+    No database query here, so it is fast.
+    """
     windows = get_shift_windows(shift, shift_date)
 
     first_punch_dt = combine_dt(shift_date, first_punch_time)
@@ -58,15 +108,8 @@ def evaluate_shift_match(shift, shift_date, enrollid, first_punch_time, last_pun
     score = 0
     notes = []
 
-    day_bonus = get_shift_day_bonus(shift.name, shift_date)
-    score += day_bonus
-
-    if day_bonus == 20:
-        notes.append('Matched special weekday rule.')
-    elif day_bonus < 0:
-        notes.append('Invalid weekday for special shift.')
-
     login_match = windows['login_start'] <= first_punch_dt <= windows['login_end']
+
     if login_match:
         score += 50
         notes.append('Login matched.')
@@ -78,6 +121,7 @@ def evaluate_shift_match(shift, shift_date, enrollid, first_punch_time, last_pun
 
     if not shift.crosses_midnight:
         last_punch_dt = combine_dt(shift_date, last_punch_time)
+
         if windows['logout_start'] <= last_punch_dt <= windows['logout_end']:
             score += 50
             notes.append('Logout matched.')
@@ -90,26 +134,22 @@ def evaluate_shift_match(shift, shift_date, enrollid, first_punch_time, last_pun
 
     else:
         next_day = shift_date + timedelta(days=1)
-        next_day_punch = (
-            Attendance.objects
-            .filter(enrollid=enrollid, date=next_day)
-            .order_by('-time')
-            .first()
-        )
+        next_day_summary = attendance_day_map.get(next_day)
 
-        if next_day_punch:
-            next_day_last_dt = combine_dt(next_day, next_day_punch.time)
+        if next_day_summary:
+            next_day_last_time = next_day_summary['last_time']
+            next_day_last_dt = combine_dt(next_day, next_day_last_time)
+
             if windows['logout_start'] <= next_day_last_dt <= windows['logout_end']:
                 detected_last_punch_date = next_day
-                detected_last_punch_time = next_day_punch.time
-                score += 50
-                score += 20
+                detected_last_punch_time = next_day_last_time
+                score += 70
                 notes.append('Cross-midnight logout matched.')
             else:
-                notes.append('Next-day logout found but outside window.')
+                notes.append('Next-day logout found but outside logout window.')
         else:
-            notes.append('No next-day logout punch found.')
             score -= 10
+            notes.append('No next-day logout punch found.')
 
     confidence = get_confidence_from_score(score)
 
@@ -122,152 +162,204 @@ def evaluate_shift_match(shift, shift_date, enrollid, first_punch_time, last_pun
     }
 
 
-def build_conflict_reason(employee, shift_date, confidence, shift):
-    reasons = []
+def get_best_shift_match(
+    regular_shifts,
+    shift_date,
+    first_punch_time,
+    last_punch_time,
+    attendance_day_map
+):
+    best_shift = None
+    best_result = None
 
-    existing_final = ShiftAssignment.objects.filter(
-        employee=employee,
-        shift_date=shift_date
-    ).exists()
+    for shift in regular_shifts:
+        result = evaluate_shift_match(
+            shift=shift,
+            shift_date=shift_date,
+            first_punch_time=first_punch_time,
+            last_punch_time=last_punch_time,
+            attendance_day_map=attendance_day_map
+        )
 
-    if existing_final:
-        reasons.append('Final assignment already exists.')
+        if result['confidence'] is None:
+            continue
 
-    pending_count = ShiftAssignmentSuggestion.objects.filter(
-        employee=employee,
-        shift_date=shift_date,
-        status='pending'
-    ).count()
+        if best_result is None or result['score'] > best_result['score']:
+            best_shift = shift
+            best_result = result
 
-    if pending_count > 0:
-        reasons.append('Another pending suggestion already exists.')
-
-    if confidence == 'low':
-        reasons.append('Low confidence match.')
-
-    name = (shift.name or '').strip().lower()
-    weekday = shift_date.weekday()
-
-    if name == 'thursday night shift' and weekday != 3:
-        reasons.append('Thursday Night Shift on wrong weekday.')
-
-    if name == 'friday day shift' and weekday != 4:
-        reasons.append('Friday Day Shift on wrong weekday.')
-
-    if reasons:
-        return True, ' | '.join(reasons)
-
-    return False, ''
+    return best_shift, best_result
 
 
 def sync_shift_assignment_suggestions():
-    created_count = 0
-    skipped_count = 0
+    """
+    Optimized sync rules:
 
-    active_shifts = Shift.objects.filter(is_active=True).order_by('name')
+    1. Only employees whose Profile.shift_category = regular.
+    2. Only employees who have user account.
+    3. Only employees who do not have any final ShiftAssignment.
+    4. Only regular active shifts are used.
+    5. Attendance data is loaded in one grouped query.
+    6. Suggestions are created using bulk_create.
+    """
 
-    if not active_shifts.exists():
+    regular_shifts = get_regular_active_shifts()
+
+    if not regular_shifts:
         return {
             'created': 0,
             'skipped': 0,
-            'message': 'No active shifts found.'
+            'eligible_employees': 0,
+            'message': 'No active regular shifts found.'
         }
 
-    grouped = (
+    employees = get_regular_employees_without_any_shift()
+
+    if not employees:
+        return {
+            'created': 0,
+            'skipped': 0,
+            'eligible_employees': 0,
+            'message': 'No regular employees found without shift assignment.'
+        }
+
+    employee_by_enrollid = {
+        employee.enrollid: employee
+        for employee in employees
+    }
+
+    enrollids = list(employee_by_enrollid.keys())
+    employee_ids = [employee.id for employee in employees]
+
+    attendance_summary = list(
         Attendance.objects
+        .filter(enrollid__in=enrollids)
         .values('enrollid', 'date')
-        .order_by('date', 'enrollid')
+        .annotate(
+            first_time=Min('time'),
+            last_time=Max('time'),
+        )
+        .order_by('enrollid', 'date')
     )
 
-    for row in grouped:
+    if not attendance_summary:
+        return {
+            'created': 0,
+            'skipped': 0,
+            'eligible_employees': len(employees),
+            'message': 'No attendance punch found for eligible regular employees.'
+        }
+
+    attendance_by_enrollid = {}
+
+    for row in attendance_summary:
         enrollid = row['enrollid']
-        shift_date = row['date']
+        punch_date = row['date']
 
-        day_punches = Attendance.objects.filter(
-            enrollid=enrollid,
-            date=shift_date
-        ).order_by('time')
+        attendance_by_enrollid.setdefault(enrollid, {})
+        attendance_by_enrollid[enrollid][punch_date] = {
+            'first_time': row['first_time'],
+            'last_time': row['last_time'],
+        }
 
-        if not day_punches.exists():
+    existing_suggestion_keys = set(
+        ShiftAssignmentSuggestion.objects
+        .filter(employee_id__in=employee_ids)
+        .values_list('employee_id', 'shift_date', 'shift_id')
+    )
+
+    existing_assignment_keys = set(
+        ShiftAssignment.objects
+        .filter(employee_id__in=employee_ids)
+        .values_list('employee_id', 'shift_date')
+    )
+
+    suggestions_to_create = []
+    skipped_count = 0
+
+    for enrollid, attendance_day_map in attendance_by_enrollid.items():
+        employee = employee_by_enrollid.get(enrollid)
+
+        if not employee:
             skipped_count += 1
             continue
 
-        first_punch = day_punches.first()
-        last_punch = day_punches.last()
+        for shift_date, punch_data in attendance_day_map.items():
+            first_punch_time = punch_data.get('first_time')
+            last_punch_time = punch_data.get('last_time')
 
-        first_punch_time = first_punch.time
-        last_punch_time = last_punch.time
-
-        try:
-            employee = AttendanceUserMap.objects.get(enrollid=enrollid)
-        except AttendanceUserMap.DoesNotExist:
-            skipped_count += 1
-            continue
-
-        best_match = None
-
-        for shift in active_shifts:
-            result = evaluate_shift_match(
-                shift=shift,
-                shift_date=shift_date,
-                enrollid=enrollid,
-                first_punch_time=first_punch_time,
-                last_punch_time=last_punch_time
-            )
-
-            if result['confidence'] is None:
+            if not first_punch_time or not last_punch_time:
+                skipped_count += 1
                 continue
 
-            if best_match is None or result['score'] > best_match['score']:
-                best_match = {
-                    'shift': shift,
-                    'score': result['score'],
-                    'confidence': result['confidence'],
-                    'note': result['note'],
-                    'last_punch_date': result['last_punch_date'],
-                    'last_punch_time': result['last_punch_time'],
-                }
+            if (employee.id, shift_date) in existing_assignment_keys:
+                skipped_count += 1
+                continue
 
-        if best_match is None:
-            skipped_count += 1
-            continue
+            matched_shift, match_result = get_best_shift_match(
+                regular_shifts=regular_shifts,
+                shift_date=shift_date,
+                first_punch_time=first_punch_time,
+                last_punch_time=last_punch_time,
+                attendance_day_map=attendance_day_map
+            )
 
-        suggestion_exists = ShiftAssignmentSuggestion.objects.filter(
-            employee=employee,
-            shift=best_match['shift'],
-            shift_date=shift_date
-        ).exists()
+            if not matched_shift or not match_result:
+                skipped_count += 1
+                continue
 
-        if suggestion_exists:
-            skipped_count += 1
-            continue
+            suggestion_key = (
+                employee.id,
+                shift_date,
+                matched_shift.id,
+            )
 
-        has_conflict, conflict_reason = build_conflict_reason(
-            employee=employee,
-            shift_date=shift_date,
-            confidence=best_match['confidence'],
-            shift=best_match['shift']
+            if suggestion_key in existing_suggestion_keys:
+                skipped_count += 1
+                continue
+
+            has_conflict = False
+            conflict_reason = None
+
+            if match_result['confidence'] == 'low':
+                has_conflict = True
+                conflict_reason = 'Low confidence match.'
+
+            suggestions_to_create.append(
+                ShiftAssignmentSuggestion(
+                    employee=employee,
+                    shift=matched_shift,
+                    shift_date=shift_date,
+                    first_punch_date=shift_date,
+                    first_punch_time=first_punch_time,
+                    last_punch_date=match_result['last_punch_date'],
+                    last_punch_time=match_result['last_punch_time'],
+                    confidence=match_result['confidence'],
+                    status='pending',
+                    detection_note=match_result['note'],
+                    has_conflict=has_conflict,
+                    conflict_reason=conflict_reason,
+                )
+            )
+
+            existing_suggestion_keys.add(suggestion_key)
+
+    if suggestions_to_create:
+        ShiftAssignmentSuggestion.objects.bulk_create(
+            suggestions_to_create,
+            ignore_conflicts=True,
+            batch_size=500
         )
 
-        ShiftAssignmentSuggestion.objects.create(
-            employee=employee,
-            shift=best_match['shift'],
-            shift_date=shift_date,
-            first_punch_date=shift_date,
-            first_punch_time=first_punch_time,
-            last_punch_date=best_match['last_punch_date'],
-            last_punch_time=best_match['last_punch_time'],
-            confidence=best_match['confidence'],
-            status='pending',
-            detection_note=f"Score: {best_match['score']} | {best_match['note']}",
-            has_conflict=has_conflict,
-            conflict_reason=conflict_reason
-        )
-
-        created_count += 1
+    created_count = len(suggestions_to_create)
 
     return {
         'created': created_count,
         'skipped': skipped_count,
-        'message': f'Suggestion sync complete. Created {created_count}, skipped {skipped_count}.'
+        'eligible_employees': len(employees),
+        'message': (
+            f'Sync complete. Created {created_count} regular shift suggestion(s). '
+            f'Skipped {skipped_count}. '
+            f'Eligible regular employees without shift: {len(employees)}.'
+        )
     }

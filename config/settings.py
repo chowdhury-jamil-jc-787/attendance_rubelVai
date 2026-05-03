@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'shifts',
     'shift_assignment',
     'profiles',
+    'leave_management',
 ]
 
 MIDDLEWARE = [

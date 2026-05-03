@@ -67,6 +67,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('shifts/', include('shifts.urls')),
     path('shift-assignments/', include('shift_assignment.urls')),
+    path('leaves/', include('leave_management.urls')),
 ]
 
 

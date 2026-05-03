@@ -3,14 +3,16 @@
 
 <style>
   /* Main active menu */
-  .sidebar .nav-item.active > .nav-link {
+  .sidebar .nav-item.active > .nav-link,
+  .sidebar .nav-item > .nav-link.active {
     background-color: #e9efff !important;
     color: #4e73df !important;
     font-weight: 600;
     border-left: 4px solid #4e73df;
   }
 
-  .sidebar .nav-item.active > .nav-link i {
+  .sidebar .nav-item.active > .nav-link i,
+  .sidebar .nav-item > .nav-link.active i {
     color: #4e73df !important;
   }
 
@@ -19,6 +21,7 @@
     background-color: #eef3ff !important;
     color: #4e73df !important;
     font-weight: 600;
+    border-left: 4px solid #4e73df;
   }
 
   .sidebar .nav-item .nav-link[aria-expanded="true"] i {
@@ -49,9 +52,18 @@
     color: #4e73df !important;
     border-radius: 6px;
   }
+
+  .sidebar .nav-link {
+    transition: .2s ease;
+  }
+
+  .sidebar .nav-link i {
+    transition: .2s ease;
+  }
 </style>
 
 <ul class="navbar-nav sidebar sidebar-light accordion" id="accordionSidebar">
+
   <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{% url 'dashboard' %}">
     <div class="sidebar-brand-icon">
       <img src="{% static 'theme/img/logo/login.webp' %}">
@@ -61,6 +73,7 @@
 
   <hr class="sidebar-divider my-0">
 
+  <!-- DASHBOARD -->
   <li class="nav-item {% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'employee_dashboard' %}active{% endif %}">
     <a class="nav-link" href="{% url 'dashboard' %}">
       <i class="fas fa-fw fa-tachometer-alt"></i>
@@ -74,82 +87,70 @@
     Features
   </div>
 
-  <li class="nav-item">
-    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseBootstrap"
-      aria-expanded="false" aria-controls="collapseBootstrap">
-      <i class="far fa-fw fa-window-maximize"></i>
-      <span>Bootstrap UI</span>
-    </a>
-    <div id="collapseBootstrap" class="collapse" aria-labelledby="headingBootstrap" data-parent="#accordionSidebar">
-      <div class="bg-white py-2 collapse-inner rounded">
-        <h6 class="collapse-header">Bootstrap UI</h6>
-        <a class="collapse-item" href="#">Alerts</a>
-        <a class="collapse-item" href="#">Buttons</a>
-        <a class="collapse-item" href="#">Dropdowns</a>
-        <a class="collapse-item" href="#">Modals</a>
-        <a class="collapse-item" href="#">Popovers</a>
-        <a class="collapse-item" href="#">Progress Bars</a>
-      </div>
-    </div>
-  </li>
-
-  <li class="nav-item">
-    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseForm"
-      aria-expanded="false" aria-controls="collapseForm">
-      <i class="fab fa-fw fa-wpforms"></i>
-      <span>Forms</span>
-    </a>
-    <div id="collapseForm" class="collapse" aria-labelledby="headingForm" data-parent="#accordionSidebar">
-      <div class="bg-white py-2 collapse-inner rounded">
-        <h6 class="collapse-header">Forms</h6>
-        <a class="collapse-item" href="#">Form Basics</a>
-        <a class="collapse-item" href="#">Form Advanceds</a>
-      </div>
-    </div>
-  </li>
-
   <!-- SHIFTS -->
-  <li class="nav-item {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}active{% endif %}">
-    <a class="nav-link {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}{% else %}collapsed{% endif %}"
-       href="#"
-       data-toggle="collapse"
-       data-target="#collapseShift"
-       aria-expanded="{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}true{% else %}false{% endif %}"
-       aria-controls="collapseShift">
-      <i class="fas fa-fw fa-business-time"></i>
-      <span>Shifts</span>
-    </a>
+  {% if request.user.is_superuser or perms.shifts.view_shift or perms.shifts.add_shift or perms.shifts.change_shift or perms.shift_assignment.view_shiftassignment or perms.shift_assignment.add_shiftassignment or perms.shift_assignment.change_shiftassignment or perms.shift_assignment.view_shiftassignmentsuggestion or perms.shift_assignment.change_shiftassignmentsuggestion %}
+    <li class="nav-item {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}active{% endif %}">
+      <a class="nav-link {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}{% else %}collapsed{% endif %}"
+         href="#"
+         data-toggle="collapse"
+         data-target="#collapseShift"
+         aria-expanded="{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}true{% else %}false{% endif %}"
+         aria-controls="collapseShift">
+        <i class="fas fa-fw fa-business-time"></i>
+        <span>Shifts</span>
+      </a>
 
-    <div id="collapseShift"
-         class="collapse {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}show{% endif %}"
-         data-parent="#accordionSidebar">
-      <div class="bg-white py-2 collapse-inner rounded">
-        <h6 class="collapse-header">Shifts</h6>
+      <div id="collapseShift"
+           class="collapse {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}show{% endif %}"
+           data-parent="#accordionSidebar">
+        <div class="bg-white py-2 collapse-inner rounded">
+          <h6 class="collapse-header">Shifts</h6>
 
-        <a class="collapse-item {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' %}active{% endif %}"
-           href="{% url 'shift_list' %}">
-          Shift List
-        </a>
+          {% if request.user.is_superuser or perms.shifts.view_shift %}
+            <a class="collapse-item {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' %}active{% endif %}"
+               href="{% url 'shift_list' %}">
+              Shift List
+            </a>
+          {% endif %}
 
-        <a class="collapse-item {% if current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}active{% endif %}"
-           href="{% url 'shift_assignment_list' %}">
-          Shift Assignment
-        </a>
+          {% if request.user.is_superuser or perms.shift_assignment.view_shiftassignment %}
+            <a class="collapse-item {% if current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}active{% endif %}"
+               href="{% url 'shift_assignment_list' %}">
+              Shift Assignment
+            </a>
+          {% endif %}
 
-        <a class="collapse-item {% if current_url == 'shift_suggestion_list' %}active{% endif %}"
-          href="{% url 'shift_suggestion_list' %}">
-          Shift Suggestions
-        </a>
+          {% if request.user.is_superuser or perms.shift_assignment.view_shiftassignmentsuggestion %}
+            <a class="collapse-item {% if current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}active{% endif %}"
+               href="{% url 'shift_suggestion_list' %}">
+              Shift Suggestions
+            </a>
+          {% endif %}
+        </div>
       </div>
-    </div>
-  </li>
+    </li>
+  {% endif %}
 
-  <li class="nav-item {% if current_url == 'attendance_list' %}active{% endif %}">
-    <a class="nav-link" href="{% url 'attendance_list' %}">
-      <i class="fas fa-fw fa-user-check"></i>
-      <span>Attendance</span>
-    </a>
-  </li>
+  <!-- LEAVE MANAGEMENT -->
+  {% if request.user.is_superuser or perms.leave_management.view_leave_management %}
+    <li class="nav-item {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'leave_update' or current_url == 'leave_detail' %}active{% endif %}">
+      <a class="nav-link {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'leave_update' or current_url == 'leave_detail' %}active{% endif %}"
+         href="{% url 'leave_list' %}">
+        <i class="fas fa-fw fa-calendar-check"></i>
+        <span>Leave Management</span>
+      </a>
+    </li>
+  {% endif %}
+
+  <!-- ATTENDANCE -->
+  {% if request.user.is_superuser or perms.attendance.view_attendance %}
+    <li class="nav-item {% if current_url == 'attendance_list' or current_url == 'employee_attendance_detail' %}active{% endif %}">
+      <a class="nav-link" href="{% url 'attendance_list' %}">
+        <i class="fas fa-fw fa-user-check"></i>
+        <span>Attendance</span>
+      </a>
+    </li>
+  {% endif %}
 
   <hr class="sidebar-divider">
 
@@ -157,22 +158,35 @@
     Authentication
   </div>
 
-  <li class="nav-item {% if current_url == 'user_list' or current_url == 'user_create' or current_url == 'user_update' %}active{% endif %}">
-    <a class="nav-link" href="{% url 'user_list' %}">
-      <i class="fas fa-fw fa-users-cog"></i>
-      <span>User Management</span>
-    </a>
-  </li>
-
-  {% if request.user.is_superuser or perms.accounts.view_role_management %}
-  <li class="nav-item {% if current_url == 'role_list' or current_url == 'role_create' or current_url == 'role_update' %}active{% endif %}">
-    <a class="nav-link" href="{% url 'role_list' %}">
-      <i class="fas fa-fw fa-user-shield"></i>
-      <span>Role Management</span>
-    </a>
-  </li>
+  <!-- USER MANAGEMENT -->
+  {% if request.user.is_superuser or perms.auth.view_user %}
+    <li class="nav-item {% if current_url == 'user_list' or current_url == 'user_create' or current_url == 'user_update' or current_url == 'user_change_password' or current_url == 'user_suggestion_list' %}active{% endif %}">
+      <a class="nav-link" href="{% url 'user_list' %}">
+        <i class="fas fa-fw fa-users-cog"></i>
+        <span>User Management</span>
+      </a>
+    </li>
   {% endif %}
 
+  <!-- USER SUGGESTIONS -->
+  {% if request.user.is_superuser or perms.accounts.view_user_suggestions %}
+    <li class="nav-item {% if current_url == 'user_suggestion_list' %}active{% endif %}">
+      <a class="nav-link" href="{% url 'user_suggestion_list' %}">
+        <i class="fas fa-fw fa-user-plus"></i>
+        <span>User Suggestions</span>
+      </a>
+    </li>
+  {% endif %}
+
+  <!-- ROLE MANAGEMENT -->
+  {% if request.user.is_superuser or perms.accounts.view_role_management %}
+    <li class="nav-item {% if current_url == 'role_list' or current_url == 'role_create' or current_url == 'role_update' %}active{% endif %}">
+      <a class="nav-link" href="{% url 'role_list' %}">
+        <i class="fas fa-fw fa-user-shield"></i>
+        <span>Role Management</span>
+      </a>
+    </li>
+  {% endif %}
 
   <hr class="sidebar-divider">
 
