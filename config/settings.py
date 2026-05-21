@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'shift_assignment',
     'profiles',
     'leave_management',
+    'salary_management',
 ]
 
 MIDDLEWARE = [
@@ -85,7 +86,7 @@ DATABASES = {
         'USER': 'root',
         'PASSWORD': 'bdc0m987#',
         'HOST': '127.0.0.1',
-        'PORT': '3306',
+        'PORT': '3307',
     }
 }
 

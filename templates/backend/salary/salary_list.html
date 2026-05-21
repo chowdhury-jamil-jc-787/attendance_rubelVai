@@ -1,0 +1,1069 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Salary Management{% endblock %}
+
+{% block content %}
+<style>
+  html,
+  body {
+    overflow-x: hidden;
+    background: #f7f9fc !important;
+  }
+
+  .salary-page,
+  .salary-page * {
+    box-sizing: border-box;
+  }
+
+  .salary-page {
+    animation: salaryFadeUp .35s ease both;
+  }
+
+  .salary-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 30px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #5168f4 0%, #4e73df 50%, #19b7c9 100%);
+    color: #fff;
+    box-shadow: 0 24px 50px rgba(78, 115, 223, .28);
+  }
+
+  .salary-hero::before,
+  .salary-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.14);
+    animation: salaryFloat 7s ease-in-out infinite;
+  }
+
+  .salary-hero::before {
+    width: 240px;
+    height: 240px;
+    right: -75px;
+    top: -95px;
+  }
+
+  .salary-hero::after {
+    width: 140px;
+    height: 140px;
+    right: 170px;
+    bottom: -75px;
+    animation-direction: reverse;
+  }
+
+  .salary-hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .salary-hero h1 {
+    color: #fff;
+    font-weight: 900;
+    margin-bottom: 7px;
+  }
+
+  .salary-hero p {
+    margin-bottom: 0;
+    color: rgba(255,255,255,.9);
+    font-weight: 700;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hero-btn {
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: #344054;
+    padding: 12px 18px;
+    font-weight: 900;
+    box-shadow: 0 14px 28px rgba(0,0,0,.16);
+    transition: .25s ease;
+    white-space: nowrap;
+  }
+
+  .hero-btn:hover {
+    color: #4e73df;
+    transform: translateY(-4px) scale(1.02);
+  }
+
+  .hero-btn-alt {
+    background: #fff3d8;
+    color: #9c7000;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(145px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .075);
+    transition: .25s ease;
+    animation: cardPop .35s ease both;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 46px rgba(15, 23, 42, .12);
+  }
+
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -30px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: #f4f7ff;
+  }
+
+  .stat-icon {
+    position: relative;
+    z-index: 2;
+    width: 50px;
+    height: 50px;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    margin-bottom: 13px;
+    animation: iconFloat 3.5s ease-in-out infinite;
+  }
+
+  .stat-blue {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .stat-green {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .stat-yellow {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .stat-red {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .stat-purple {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .stat-cyan {
+    background: #e7f8fb;
+    color: #128091;
+  }
+
+  .stat-label {
+    position: relative;
+    z-index: 2;
+    color: #667085;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    position: relative;
+    z-index: 2;
+    color: #344054;
+    font-size: 23px;
+    font-weight: 900;
+    margin: 0;
+    word-break: break-word;
+  }
+
+  .filter-card {
+    position: relative;
+    z-index: 20;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .075);
+    margin-bottom: 24px;
+    overflow: visible;
+    animation: slideInSoft .45s ease both;
+  }
+
+  .filter-body {
+    padding: 20px;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.4fr) 140px 170px 150px 120px;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .filter-label {
+    display: block;
+    color: #4f5d73;
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 7px;
+  }
+
+  .filter-input,
+  .filter-select {
+    min-height: 48px;
+    border: 1px solid #dbe3f0;
+    border-radius: 15px;
+    color: #344054;
+    transition: .22s ease;
+  }
+
+  .filter-input:focus,
+  .filter-select:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
+    outline: none;
+  }
+
+  .reset-btn,
+  .filter-btn {
+    min-height: 48px;
+    border-radius: 15px;
+    font-weight: 900;
+    transition: .22s ease;
+  }
+
+  .reset-btn:hover,
+  .filter-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .salary-shell {
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, .085);
+    overflow: hidden;
+    margin-bottom: 30px;
+    animation: slideInSoft .5s ease both;
+  }
+
+  .salary-table-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #eef2f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .salary-table-title {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .salary-table-subtitle {
+    color: #667085;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 0;
+  }
+
+  .result-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #eef3ff;
+    color: #4e73df;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .salary-table-body {
+    padding: 20px 24px 24px;
+  }
+
+  .salary-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    table-layout: fixed;
+    margin-bottom: 0;
+  }
+
+  .salary-table thead th {
+    border: 0;
+    background: #f4f7fb;
+    color: #4f5d73;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 14px 9px;
+    white-space: nowrap;
+  }
+
+  .salary-table thead th:first-child {
+    border-radius: 14px 0 0 14px;
+  }
+
+  .salary-table thead th:last-child {
+    border-radius: 0 14px 14px 0;
+  }
+
+  .salary-table tbody tr {
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .055);
+    transition: .22s ease;
+    animation: rowReveal .25s ease both;
+  }
+
+  .salary-table tbody tr:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, .1);
+  }
+
+  .salary-table tbody td {
+    border-top: 1px solid #eef2f7;
+    border-bottom: 1px solid #eef2f7;
+    padding: 14px 9px;
+    vertical-align: middle;
+    color: #344054;
+    min-width: 0;
+  }
+
+  .salary-table tbody td:first-child {
+    border-left: 1px solid #eef2f7;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .salary-table tbody td:last-child {
+    border-right: 1px solid #eef2f7;
+    border-radius: 0 14px 14px 0;
+  }
+
+  .col-employee {
+    width: 18%;
+  }
+
+  .col-month {
+    width: 110px;
+  }
+
+  .col-base,
+  .col-deduction,
+  .col-bonus,
+  .col-final {
+    width: 120px;
+  }
+
+  .col-summary {
+    width: 18%;
+  }
+
+  .col-status {
+    width: 105px;
+  }
+
+  .col-action {
+    width: 90px;
+    text-align: right;
+  }
+
+  .salary-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    max-width: 100%;
+  }
+
+  .pill-employee {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .pill-money {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .pill-deduction {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .pill-bonus {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .pill-month {
+    background: #f0e9ff;
+    color: #7b61ff;
+  }
+
+  .pill-approved {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .pill-draft {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .truncate-text {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sub-text {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 4px;
+    padding-left: 4px;
+  }
+
+  .mini-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .mini-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 999px;
+    padding: 6px 9px;
+    background: #f1f3f7;
+    color: #4f5d73;
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  .action-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: .22s ease;
+  }
+
+  .action-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+  }
+
+  .mobile-list {
+    display: none;
+  }
+
+  .mobile-card {
+    background: #fff;
+    border: 1px solid #eef2f7;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, .06);
+    margin-bottom: 14px;
+    animation: rowReveal .25s ease both;
+  }
+
+  .mobile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-title {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 5px;
+  }
+
+  .mobile-subtitle {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .mobile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mobile-info {
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 14px;
+    padding: 11px;
+  }
+
+  .mobile-label {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .mobile-value {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 900;
+    word-break: break-word;
+  }
+
+  .mobile-actions {
+    margin-top: 14px;
+  }
+
+  .mobile-actions .btn {
+    width: 100%;
+    border-radius: 13px;
+    font-weight: 900;
+  }
+
+  .empty-box {
+    padding: 55px 20px;
+    text-align: center;
+    color: #98a2b3;
+  }
+
+  .empty-box i {
+    font-size: 42px;
+    margin-bottom: 12px;
+  }
+
+  .pagination-wrap {
+    padding: 0 24px 24px;
+  }
+
+  .pagination .page-link {
+    border: 0 !important;
+    margin: 0 3px;
+    border-radius: 10px !important;
+    min-width: 40px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
+    color: #5b6de8;
+    font-weight: 900;
+  }
+
+  .pagination .page-item.active .page-link {
+    background: #6675ef;
+    color: #fff;
+  }
+
+  @keyframes salaryFadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes salaryFloat {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(18px) rotate(8deg); }
+  }
+
+  @keyframes cardPop {
+    from { opacity: 0; transform: scale(.96) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes slideInSoft {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes rowReveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 1500px) {
+    .stats-grid {
+      grid-template-columns: repeat(3, minmax(145px, 1fr));
+    }
+
+    .filter-grid {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .col-summary {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .salary-table {
+      display: none;
+    }
+
+    .mobile-list {
+      display: block;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .salary-hero {
+      padding: 23px;
+      border-radius: 22px;
+    }
+
+    .salary-hero-inner {
+      display: block;
+    }
+
+    .hero-actions {
+      margin-top: 18px;
+    }
+
+    .hero-btn {
+      width: 100%;
+      text-align: center;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .salary-table-header {
+      display: block;
+      padding: 18px;
+    }
+
+    .result-pill {
+      margin-top: 12px;
+    }
+
+    .salary-table-body {
+      padding: 16px;
+    }
+
+    .mobile-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="container-fluid salary-page">
+  <div class="salary-hero">
+    <div class="salary-hero-inner">
+      <div>
+        <h1 class="h3">Salary Management</h1>
+        <p>{{ month_name }} {{ selected_year }} salary sheets with attendance, leave, deductions, bonus, and approval.</p>
+      </div>
+
+      <div class="hero-actions">
+        {% if request.user.is_superuser or perms.salary_management.create_salary %}
+          <a href="{% url 'salary_generate' %}" class="btn hero-btn">
+            <i class="fas fa-calculator mr-1"></i> Generate Salary
+          </a>
+        {% endif %}
+
+        {% if request.user.is_superuser or perms.salary_management.view_salary_management %}
+          <a href="{% url 'employee_salary_list' %}" class="btn hero-btn hero-btn-alt">
+            <i class="fas fa-money-check-alt mr-1"></i> Employee Salary Setup
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon stat-blue">
+        <i class="fas fa-file-invoice-dollar"></i>
+      </div>
+      <div class="stat-label">Total Sheets</div>
+      <p class="stat-value">{{ total_sheets }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-green">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-label">Approved</div>
+      <p class="stat-value">{{ approved_count }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-yellow">
+        <i class="fas fa-hourglass-half"></i>
+      </div>
+      <div class="stat-label">Draft</div>
+      <p class="stat-value">{{ draft_count }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-cyan">
+        <i class="fas fa-wallet"></i>
+      </div>
+      <div class="stat-label">Base Salary</div>
+      <p class="stat-value">{{ total_base_salary|floatformat:2 }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-red">
+        <i class="fas fa-minus-circle"></i>
+      </div>
+      <div class="stat-label">Deduction</div>
+      <p class="stat-value">{{ total_deduction|floatformat:2 }}</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-purple">
+        <i class="fas fa-hand-holding-usd"></i>
+      </div>
+      <div class="stat-label">Final Salary</div>
+      <p class="stat-value">{{ total_final_salary|floatformat:2 }}</p>
+    </div>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-body">
+      <form method="get" action="{% url 'salary_list' %}">
+        <div class="filter-grid">
+          <div>
+            <label class="filter-label">Search Employee</label>
+            <input
+              type="text"
+              name="search"
+              value="{{ search }}"
+              class="form-control filter-input"
+              placeholder="Search name, username, enroll ID..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div>
+            <label class="filter-label">Year</label>
+            <select name="year" class="form-control filter-select">
+              {% for year_item in year_options %}
+                <option value="{{ year_item }}" {% if selected_year == year_item %}selected{% endif %}>
+                  {{ year_item }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label">Month</label>
+            <select name="month" class="form-control filter-select">
+              {% for item in month_options %}
+                <option value="{{ item.value }}" {% if selected_month == item.value %}selected{% endif %}>
+                  {{ item.label }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label">Status</label>
+            <select name="status" class="form-control filter-select">
+              <option value="">All Status</option>
+              {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                  {{ label }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="filter-label d-none d-md-block">&nbsp;</label>
+            <button type="submit" class="btn btn-primary filter-btn w-100">
+              <i class="fas fa-filter mr-1"></i> Filter
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="salary-shell">
+    <div class="salary-table-header">
+      <div>
+        <h6 class="salary-table-title">Monthly Salary Sheets</h6>
+        <p class="salary-table-subtitle">Fixed salary with attendance-based suggested deductions, manual deduction, bonus, and approval.</p>
+      </div>
+
+      <div class="result-pill">
+        <i class="fas fa-list"></i>
+        {{ page_obj.paginator.count }} sheet{{ page_obj.paginator.count|pluralize }}
+      </div>
+    </div>
+
+    <div class="salary-table-body">
+      <table class="salary-table">
+        <thead>
+          <tr>
+            <th class="col-employee">Employee</th>
+            <th class="col-month">Month</th>
+            <th class="col-base">Base</th>
+            <th class="col-summary">Attendance Summary</th>
+            <th class="col-deduction">Deduction</th>
+            <th class="col-bonus">Bonus</th>
+            <th class="col-final">Final</th>
+            <th class="col-status">Status</th>
+            <th class="col-action">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for sheet in page_obj %}
+            <tr>
+              <td class="col-employee">
+                <span class="salary-pill pill-employee">
+                  <i class="fas fa-user"></i>
+                  <span class="truncate-text">
+                    {{ sheet.employee.get_full_name|default:sheet.employee.username }}
+                  </span>
+                </span>
+                <div class="sub-text">
+                  {{ sheet.employee.username }}
+                  {% if sheet.employee.attendance_map %}
+                    · #{{ sheet.employee.attendance_map.enrollid }}
+                  {% endif %}
+                </div>
+              </td>
+
+              <td class="col-month">
+                <span class="salary-pill pill-month">
+                  <i class="fas fa-calendar-alt"></i>
+                  {{ sheet.month }}/{{ sheet.year }}
+                </span>
+                <div class="sub-text">{{ sheet.month_days }} days</div>
+              </td>
+
+              <td class="col-base">
+                <span class="salary-pill pill-money">
+                  {{ sheet.base_salary|floatformat:2 }}
+                </span>
+                <div class="sub-text">
+                  Day: {{ sheet.per_day_salary|floatformat:2 }}
+                </div>
+              </td>
+
+              <td class="col-summary">
+                <div class="mini-summary">
+                  <span class="mini-badge">P: {{ sheet.present_days }}</span>
+                  <span class="mini-badge">L: {{ sheet.leave_days }}</span>
+                  <span class="mini-badge">A: {{ sheet.absent_days }}</span>
+                  <span class="mini-badge">Late: {{ sheet.late_days }}</span>
+                  <span class="mini-badge">Early: {{ sheet.early_out_days }}</span>
+                </div>
+              </td>
+
+              <td class="col-deduction">
+                <span class="salary-pill pill-deduction">
+                  {{ sheet.total_deduction|floatformat:2 }}
+                </span>
+                <div class="sub-text">
+                  Manual: {{ sheet.manual_deduction|floatformat:2 }}
+                </div>
+              </td>
+
+              <td class="col-bonus">
+                <span class="salary-pill pill-bonus">
+                  {{ sheet.bonus_amount|floatformat:2 }}
+                </span>
+              </td>
+
+              <td class="col-final">
+                <span class="salary-pill pill-money">
+                  {{ sheet.final_salary|floatformat:2 }}
+                </span>
+              </td>
+
+              <td class="col-status">
+                {% if sheet.status == 'approved' %}
+                  <span class="salary-pill pill-approved">
+                    <i class="fas fa-check"></i>
+                    Approved
+                  </span>
+                {% else %}
+                  <span class="salary-pill pill-draft">
+                    <i class="fas fa-edit"></i>
+                    Draft
+                  </span>
+                {% endif %}
+              </td>
+
+              <td class="col-action">
+                <a href="{% url 'salary_detail' sheet.id %}" class="btn btn-info btn-sm action-btn" title="View">
+                  <i class="fas fa-eye"></i>
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9">
+                <div class="empty-box">
+                  <i class="fas fa-inbox"></i>
+                  <div>No salary sheet found.</div>
+                  {% if request.user.is_superuser or perms.salary_management.create_salary %}
+                    <div class="mt-3">
+                      <a href="{% url 'salary_generate' %}" class="btn btn-primary">
+                        <i class="fas fa-calculator mr-1"></i> Generate Salary
+                      </a>
+                    </div>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="mobile-list">
+        {% for sheet in page_obj %}
+          <div class="mobile-card">
+            <div class="mobile-top">
+              <div>
+                <div class="mobile-title">
+                  <i class="fas fa-user text-primary mr-1"></i>
+                  {{ sheet.employee.get_full_name|default:sheet.employee.username }}
+                </div>
+                <div class="mobile-subtitle">
+                  {{ sheet.employee.username }} · {{ sheet.month }}/{{ sheet.year }}
+                </div>
+              </div>
+
+              {% if sheet.status == 'approved' %}
+                <span class="salary-pill pill-approved">Approved</span>
+              {% else %}
+                <span class="salary-pill pill-draft">Draft</span>
+              {% endif %}
+            </div>
+
+            <div class="mobile-grid">
+              <div class="mobile-info">
+                <div class="mobile-label">Base Salary</div>
+                <div class="mobile-value">{{ sheet.base_salary|floatformat:2 }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Final Salary</div>
+                <div class="mobile-value">{{ sheet.final_salary|floatformat:2 }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Deduction</div>
+                <div class="mobile-value">{{ sheet.total_deduction|floatformat:2 }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Bonus</div>
+                <div class="mobile-value">{{ sheet.bonus_amount|floatformat:2 }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Present / Leave</div>
+                <div class="mobile-value">{{ sheet.present_days }} / {{ sheet.leave_days }}</div>
+              </div>
+
+              <div class="mobile-info">
+                <div class="mobile-label">Absent / Late</div>
+                <div class="mobile-value">{{ sheet.absent_days }} / {{ sheet.late_days }}</div>
+              </div>
+            </div>
+
+            <div class="mobile-actions">
+              <a href="{% url 'salary_detail' sheet.id %}" class="btn btn-info btn-sm">
+                <i class="fas fa-eye mr-1"></i> View Salary
+              </a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty-box">
+            <i class="fas fa-inbox"></i>
+            <div>No salary sheet found.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="pagination-wrap">
+      {% if page_obj.has_other_pages %}
+        <nav>
+          <ul class="pagination justify-content-center flex-wrap mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&page=1">First</a>
+              </li>
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&page={{ page_obj.previous_page_number }}">Prev</a>
+              </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                  <a class="page-link" href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&page={{ page_obj.next_page_number }}">Next</a>
+              </li>
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,476 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Generate Salary{% endblock %}
+
+{% block content %}
+<style>
+  html,
+  body {
+    overflow-x: hidden;
+    background: #f7f9fc !important;
+  }
+
+  .salary-generate-page,
+  .salary-generate-page * {
+    box-sizing: border-box;
+  }
+
+  .salary-generate-page {
+    animation: pageFadeUp .35s ease both;
+  }
+
+  .generate-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 30px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #5168f4 0%, #4e73df 50%, #19b7c9 100%);
+    color: #fff;
+    box-shadow: 0 24px 50px rgba(78, 115, 223, .28);
+  }
+
+  .generate-hero::before,
+  .generate-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.14);
+    animation: floatingOrb 7s ease-in-out infinite;
+  }
+
+  .generate-hero::before {
+    width: 240px;
+    height: 240px;
+    right: -75px;
+    top: -95px;
+  }
+
+  .generate-hero::after {
+    width: 140px;
+    height: 140px;
+    right: 170px;
+    bottom: -75px;
+    animation-direction: reverse;
+  }
+
+  .generate-hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .generate-hero h1 {
+    color: #fff;
+    font-weight: 900;
+    margin-bottom: 7px;
+  }
+
+  .generate-hero p {
+    margin-bottom: 0;
+    color: rgba(255,255,255,.9);
+    font-weight: 700;
+  }
+
+  .hero-btn {
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: #344054;
+    padding: 12px 18px;
+    font-weight: 900;
+    box-shadow: 0 14px 28px rgba(0,0,0,.16);
+    transition: .25s ease;
+    white-space: nowrap;
+  }
+
+  .hero-btn:hover {
+    color: #4e73df;
+    transform: translateY(-4px) scale(1.02);
+  }
+
+  .generate-grid {
+    display: grid;
+    grid-template-columns: 1fr .75fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  .generate-card,
+  .info-card {
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, .085);
+    overflow: hidden;
+    animation: slideInSoft .45s ease both;
+  }
+
+  .generate-card-header,
+  .info-card-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #eef2f7;
+  }
+
+  .generate-card-title,
+  .info-card-title {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .generate-card-subtitle,
+  .info-card-subtitle {
+    color: #667085;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 0;
+  }
+
+  .generate-card-body,
+  .info-card-body {
+    padding: 24px;
+  }
+
+  .salary-form-group {
+    margin-bottom: 18px;
+  }
+
+  .salary-form-group label {
+    color: #4f5d73;
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .salary-control {
+    min-height: 50px;
+    border: 1px solid #dbe3f0;
+    border-radius: 15px;
+    color: #344054;
+    transition: .22s ease;
+  }
+
+  .salary-control:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
+    outline: none;
+  }
+
+  .field-error {
+    margin-top: 8px;
+    color: #d63333;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .submit-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+
+  .submit-btn,
+  .cancel-btn {
+    border: 0;
+    border-radius: 15px;
+    padding: 12px 18px;
+    font-weight: 900;
+    min-height: 48px;
+    transition: .22s ease;
+  }
+
+  .submit-btn {
+    background: linear-gradient(135deg, #4e73df, #6675ef);
+    color: #fff;
+    box-shadow: 0 12px 24px rgba(78, 115, 223, .25);
+  }
+
+  .cancel-btn {
+    background: #eef2f7;
+    color: #4f5d73;
+  }
+
+  .submit-btn:hover,
+  .cancel-btn:hover {
+    transform: translateY(-3px);
+  }
+
+  .info-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 18px;
+    padding: 14px;
+    transition: .22s ease;
+  }
+
+  .info-item:hover {
+    transform: translateY(-3px);
+    background: #f4f7ff;
+  }
+
+  .info-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    background: #eef3ff;
+    color: #4e73df;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .info-title {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 3px;
+  }
+
+  .info-text {
+    color: #667085;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .warning-box {
+    background: #fff3d8;
+    color: #9c7000;
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 16px;
+  }
+
+  @keyframes pageFadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatingOrb {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(18px) rotate(8deg); }
+  }
+
+  @keyframes slideInSoft {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 991px) {
+    .generate-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .generate-hero-inner {
+      display: block;
+    }
+
+    .hero-btn {
+      width: 100%;
+      margin-top: 18px;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .generate-hero {
+      padding: 23px;
+      border-radius: 22px;
+    }
+
+    .generate-card-body,
+    .info-card-body {
+      padding: 18px;
+    }
+
+    .submit-row {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="container-fluid salary-generate-page">
+  <div class="generate-hero">
+    <div class="generate-hero-inner">
+      <div>
+        <h1 class="h3">Generate Salary</h1>
+        <p>Create or update monthly salary sheets from attendance, leave, late, less work, bonus, and deduction rules.</p>
+      </div>
+
+      <a href="{% url 'salary_list' %}" class="btn hero-btn">
+        <i class="fas fa-arrow-left mr-1"></i> Back to Salary
+      </a>
+    </div>
+  </div>
+
+  <div class="generate-grid">
+    <div class="generate-card">
+      <div class="generate-card-header">
+        <h6 class="generate-card-title">Generate Monthly Salary</h6>
+        <p class="generate-card-subtitle">Select year and month. You can generate for all employees or one employee.</p>
+      </div>
+
+      <div class="generate-card-body">
+        <form method="post" action="{% url 'salary_generate' %}">
+          {% csrf_token %}
+
+          <div class="salary-form-group">
+            <label for="{{ form.year.id_for_label }}">Year</label>
+            {{ form.year }}
+            {% if form.year.errors %}
+              {% for error in form.year.errors %}
+                <div class="field-error">{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="salary-form-group">
+            <label for="{{ form.month.id_for_label }}">Month</label>
+            {{ form.month }}
+            {% if form.month.errors %}
+              {% for error in form.month.errors %}
+                <div class="field-error">{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="salary-form-group">
+            <label for="{{ form.employee.id_for_label }}">Employee</label>
+            {{ form.employee }}
+            {% if form.employee.errors %}
+              {% for error in form.employee.errors %}
+                <div class="field-error">{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+            <small class="text-muted font-weight-bold">
+              Keep empty to generate salary for all employees who have salary setup.
+            </small>
+          </div>
+
+          {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}
+              <div class="field-error">{{ error }}</div>
+            {% endfor %}
+          {% endif %}
+
+          <div class="warning-box">
+            <i class="fas fa-info-circle mr-1"></i>
+            Approved salary sheets will not be changed. Draft salary sheets can be recalculated.
+          </div>
+
+          <div class="submit-row">
+            <button type="submit" class="btn submit-btn">
+              <i class="fas fa-calculator mr-1"></i> Generate Salary
+            </button>
+
+            <a href="{% url 'salary_list' %}" class="btn cancel-btn">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-header">
+        <h6 class="info-card-title">Calculation Rules</h6>
+        <p class="info-card-subtitle">This is how the salary sheet is calculated.</p>
+      </div>
+
+      <div class="info-card-body">
+        <div class="info-list">
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-wallet"></i>
+            </div>
+            <div>
+              <div class="info-title">Fixed Monthly Salary</div>
+              <div class="info-text">
+                Salary always starts from the employee’s fixed monthly salary.
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div>
+              <div class="info-title">Month Days</div>
+              <div class="info-text">
+                Month can be 28, 29, 30, or 31 days. This is used only for per-day deduction.
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div>
+              <div class="info-title">12 Hours Per Day</div>
+              <div class="info-text">
+                Every employee is expected to work 12 hours per day. Less work is calculated from this rule.
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-plane-departure"></i>
+            </div>
+            <div>
+              <div class="info-title">Leave Days</div>
+              <div class="info-text">
+                Leave days are shown separately and are not counted as absent days.
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-plus-minus"></i>
+            </div>
+            <div>
+              <div class="info-title">Manual Deduction / Bonus</div>
+              <div class="info-text">
+                Admin can add deduction or bonus with a required reason before approval.
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+              <div class="info-title">Approval Lock</div>
+              <div class="info-text">
+                After approval, salary is locked from normal editing.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

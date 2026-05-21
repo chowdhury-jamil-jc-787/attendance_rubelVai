@@ -1,0 +1,650 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<style>
+  html,
+  body {
+    overflow-x: hidden;
+    background: #f7f9fc !important;
+  }
+
+  .employee-salary-form-page,
+  .employee-salary-form-page * {
+    box-sizing: border-box;
+  }
+
+  .employee-salary-form-page {
+    animation: pageFadeUp .35s ease both;
+  }
+
+  .salary-form-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 30px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #5168f4 0%, #4e73df 50%, #19b7c9 100%);
+    color: #fff;
+    box-shadow: 0 24px 50px rgba(78, 115, 223, .28);
+  }
+
+  .salary-form-hero::before,
+  .salary-form-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,.14);
+    animation: floatingOrb 7s ease-in-out infinite;
+  }
+
+  .salary-form-hero::before {
+    width: 240px;
+    height: 240px;
+    right: -75px;
+    top: -95px;
+  }
+
+  .salary-form-hero::after {
+    width: 140px;
+    height: 140px;
+    right: 170px;
+    bottom: -75px;
+    animation-direction: reverse;
+  }
+
+  .salary-form-hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .salary-form-hero h1 {
+    color: #fff;
+    font-weight: 900;
+    margin-bottom: 7px;
+  }
+
+  .salary-form-hero p {
+    margin-bottom: 0;
+    color: rgba(255,255,255,.9);
+    font-weight: 700;
+  }
+
+  .hero-btn {
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: #344054;
+    padding: 12px 18px;
+    font-weight: 900;
+    box-shadow: 0 14px 28px rgba(0,0,0,.16);
+    transition: .25s ease;
+    white-space: nowrap;
+  }
+
+  .hero-btn:hover {
+    color: #4e73df;
+    transform: translateY(-4px) scale(1.02);
+  }
+
+  .form-layout {
+    display: grid;
+    grid-template-columns: 1fr .75fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  .salary-card,
+  .info-card {
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, .085);
+    overflow: hidden;
+    animation: slideInSoft .45s ease both;
+  }
+
+  .salary-card-header,
+  .info-card-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #eef2f7;
+  }
+
+  .salary-card-title,
+  .info-card-title {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .salary-card-subtitle,
+  .info-card-subtitle {
+    color: #667085;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 0;
+  }
+
+  .salary-card-body,
+  .info-card-body {
+    padding: 24px;
+  }
+
+  .salary-form-group {
+    margin-bottom: 20px;
+  }
+
+  .salary-form-group label {
+    color: #4f5d73;
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .salary-control {
+    width: 100%;
+    min-height: 50px;
+    border: 1px solid #dbe3f0;
+    border-radius: 15px;
+    color: #344054;
+    transition: .22s ease;
+    background: #fff;
+  }
+
+  .salary-control:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
+    outline: none;
+  }
+
+  .field-help {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 7px;
+  }
+
+  .field-error {
+    margin-top: 8px;
+    color: #d63333;
+    background: #fff1f1;
+    border: 1px solid #ffdada;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .salary-switch-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 18px;
+    padding: 16px;
+  }
+
+  .switch-text-title {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .switch-text-sub {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .salary-switch-input {
+    width: 24px;
+    height: 24px;
+    accent-color: #4e73df;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .preview-box {
+    background: #eef3ff;
+    border: 1px solid #dbe5ff;
+    color: #344054;
+    border-radius: 20px;
+    padding: 18px;
+    margin-top: 14px;
+  }
+
+  .preview-title {
+    color: #4e73df;
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .preview-item {
+    background: #fff;
+    border-radius: 15px;
+    padding: 13px;
+    box-shadow: 0 8px 18px rgba(78, 115, 223, .08);
+  }
+
+  .preview-label {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .preview-value {
+    color: #344054;
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .submit-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .submit-btn,
+  .cancel-btn {
+    border: 0;
+    border-radius: 15px;
+    padding: 12px 18px;
+    font-weight: 900;
+    min-height: 48px;
+    transition: .22s ease;
+  }
+
+  .submit-btn {
+    background: linear-gradient(135deg, #4e73df, #6675ef);
+    color: #fff;
+    box-shadow: 0 12px 24px rgba(78, 115, 223, .25);
+  }
+
+  .cancel-btn {
+    background: #eef2f7;
+    color: #4f5d73;
+  }
+
+  .submit-btn:hover,
+  .cancel-btn:hover {
+    transform: translateY(-3px);
+  }
+
+  .info-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #fafcff;
+    border: 1px solid #eef2f7;
+    border-radius: 18px;
+    padding: 14px;
+    transition: .22s ease;
+  }
+
+  .info-item:hover {
+    transform: translateY(-3px);
+    background: #f4f7ff;
+  }
+
+  .info-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    background: #eef3ff;
+    color: #4e73df;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .info-title {
+    color: #344054;
+    font-weight: 900;
+    margin-bottom: 3px;
+  }
+
+  .info-text {
+    color: #667085;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .warning-box {
+    background: #fff3d8;
+    color: #9c7000;
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 16px;
+  }
+
+  @keyframes pageFadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatingOrb {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(18px) rotate(8deg); }
+  }
+
+  @keyframes slideInSoft {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 991px) {
+    .form-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .salary-form-hero-inner {
+      display: block;
+    }
+
+    .hero-btn {
+      width: 100%;
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .preview-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .salary-form-hero {
+      padding: 23px;
+      border-radius: 22px;
+    }
+
+    .salary-card-body,
+    .info-card-body {
+      padding: 18px;
+    }
+
+    .submit-row {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .salary-switch-box {
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<div class="container-fluid employee-salary-form-page">
+  <div class="salary-form-hero">
+    <div class="salary-form-hero-inner">
+      <div>
+        <h1 class="h3">{{ page_title }}</h1>
+        <p>Set fixed monthly salary for an employee. Salary amount stays fixed every month.</p>
+      </div>
+
+      <a href="{% url 'employee_salary_list' %}" class="btn hero-btn">
+        <i class="fas fa-arrow-left mr-1"></i> Back to Salary Setup
+      </a>
+    </div>
+  </div>
+
+  <div class="form-layout">
+    <div class="salary-card">
+      <div class="salary-card-header">
+        <h6 class="salary-card-title">Employee Salary Information</h6>
+        <p class="salary-card-subtitle">
+          Select employee and enter fixed monthly salary.
+        </p>
+      </div>
+
+      <div class="salary-card-body">
+        <form method="post" action="">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}
+              <div class="field-error mb-3">
+                {{ error }}
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <div class="salary-form-group">
+            <label for="{{ form.employee.id_for_label }}">
+              Employee
+            </label>
+            {{ form.employee }}
+
+            <div class="field-help">
+              Only users connected with Attendance User Map will show here.
+            </div>
+
+            {% if form.employee.errors %}
+              {% for error in form.employee.errors %}
+                <div class="field-error">{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="salary-form-group">
+            <label for="{{ form.monthly_salary.id_for_label }}">
+              Fixed Monthly Salary
+            </label>
+            {{ form.monthly_salary }}
+
+            <div class="field-help">
+              Example: if salary is 25000, employee salary starts from 25000 every month.
+            </div>
+
+            {% if form.monthly_salary.errors %}
+              {% for error in form.monthly_salary.errors %}
+                <div class="field-error">{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="salary-form-group">
+            <div class="salary-switch-box">
+              <div>
+                <div class="switch-text-title">Active Salary Setup</div>
+                <div class="switch-text-sub">
+                  If disabled, salary will not generate for this employee.
+                </div>
+              </div>
+
+              {{ form.is_active }}
+            </div>
+
+            {% if form.is_active.errors %}
+              {% for error in form.is_active.errors %}
+                <div class="field-error">{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-title">
+              <i class="fas fa-calculator mr-1"></i>
+              Salary Deduction Preview
+            </div>
+
+            <div class="preview-grid">
+              <div class="preview-item">
+                <div class="preview-label">Monthly Salary</div>
+                <div class="preview-value" id="previewMonthly">0.00</div>
+              </div>
+
+              <div class="preview-item">
+                <div class="preview-label">Per Day Example / 30</div>
+                <div class="preview-value" id="previewDay">0.00</div>
+              </div>
+
+              <div class="preview-item">
+                <div class="preview-label">Per Hour / 12</div>
+                <div class="preview-value" id="previewHour">0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="submit-row">
+            <button type="submit" class="btn submit-btn">
+              <i class="fas fa-save mr-1"></i> {{ submit_text }}
+            </button>
+
+            <a href="{% url 'employee_salary_list' %}" class="btn cancel-btn">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-header">
+        <h6 class="info-card-title">Salary Rules</h6>
+        <p class="info-card-subtitle">Important rules for salary calculation.</p>
+      </div>
+
+      <div class="info-card-body">
+        <div class="info-list">
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-wallet"></i>
+            </div>
+            <div>
+              <div class="info-title">Fixed Monthly Salary</div>
+              <div class="info-text">
+                Salary is fixed every month. Month days only affect per-day deduction.
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div>
+              <div class="info-title">Month Days</div>
+              <div class="info-text">
+                February, April, May etc. use their actual days for deduction calculation.
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div>
+              <div class="info-title">12 Hours Per Day</div>
+              <div class="info-text">
+                System checks less work based on 12 hours expected work per day.
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-plane-departure"></i>
+            </div>
+            <div>
+              <div class="info-title">Leave Days</div>
+              <div class="info-text">
+                Leave days are not counted as absent. They are shown separately.
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-plus-minus"></i>
+            </div>
+            <div>
+              <div class="info-title">Bonus / Deduction</div>
+              <div class="info-text">
+                Admin can add bonus or deduction with reason from salary detail page.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="warning-box">
+          <i class="fas fa-info-circle mr-1"></i>
+          If this employee already has salary setup, create page may show duplicate error because salary setup is one per employee.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const salaryInput = document.getElementById('{{ form.monthly_salary.id_for_label }}');
+  const previewMonthly = document.getElementById('previewMonthly');
+  const previewDay = document.getElementById('previewDay');
+  const previewHour = document.getElementById('previewHour');
+
+  function toMoney(value) {
+    const numberValue = Number(value || 0);
+
+    if (Number.isNaN(numberValue)) {
+      return '0.00';
+    }
+
+    return numberValue.toFixed(2);
+  }
+
+  function updatePreview() {
+    const monthlySalary = Number(salaryInput.value || 0);
+
+    if (Number.isNaN(monthlySalary) || monthlySalary <= 0) {
+      previewMonthly.textContent = '0.00';
+      previewDay.textContent = '0.00';
+      previewHour.textContent = '0.00';
+      return;
+    }
+
+    const perDay = monthlySalary / 30;
+    const perHour = perDay / 12;
+
+    previewMonthly.textContent = toMoney(monthlySalary);
+    previewDay.textContent = toMoney(perDay);
+    previewHour.textContent = toMoney(perHour);
+  }
+
+  if (salaryInput) {
+    salaryInput.addEventListener('input', updatePreview);
+    updatePreview();
+  }
+});
+</script>
+{% endblock %}
