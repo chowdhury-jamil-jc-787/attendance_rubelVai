@@ -5,645 +5,1357 @@
 
 {% block content %}
 <style>
+  :root {
+    --sf-bg: #f5f7fb;
+    --sf-card: #ffffff;
+    --sf-text: #1f2937;
+    --sf-muted: #667085;
+    --sf-line: #e8edf5;
+    --sf-primary: #4f63f2;
+    --sf-primary-soft: #eef1ff;
+    --sf-green: #16a34a;
+    --sf-green-soft: #eaf8ef;
+    --sf-yellow: #b7791f;
+    --sf-yellow-soft: #fff7df;
+    --sf-red: #dc2626;
+    --sf-red-soft: #fff0f0;
+    --sf-purple: #7c3aed;
+    --sf-purple-soft: #f2edff;
+    --sf-shadow: 0 12px 28px rgba(15, 23, 42, .07);
+    --sf-shadow-hover: 0 18px 38px rgba(15, 23, 42, .11);
+  }
+
   html,
   body {
     overflow-x: hidden;
-    background: #f7f9fc !important;
+    background: var(--sf-bg) !important;
   }
 
-  .employee-salary-form-page,
-  .employee-salary-form-page * {
+  .salary-form-page,
+  .salary-form-page * {
     box-sizing: border-box;
   }
 
-  .employee-salary-form-page {
-    animation: pageFadeUp .35s ease both;
+  .salary-form-page {
+    font-size: 11px;
+    color: var(--sf-text);
+    animation: sfPageIn .24s ease both;
   }
 
-  .salary-form-hero {
+  .sf-hero {
     position: relative;
     overflow: hidden;
-    border-radius: 28px;
-    padding: 30px;
-    margin-bottom: 24px;
-    background: linear-gradient(135deg, #5168f4 0%, #4e73df 50%, #19b7c9 100%);
+    border-radius: 20px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    background:
+      radial-gradient(circle at 92% 5%, rgba(255,255,255,.22), transparent 28%),
+      linear-gradient(135deg, #4f63f2 0%, #477fe5 50%, #15a9be 100%);
     color: #fff;
-    box-shadow: 0 24px 50px rgba(78, 115, 223, .28);
+    box-shadow: 0 16px 34px rgba(79, 99, 242, .22);
   }
 
-  .salary-form-hero::before,
-  .salary-form-hero::after {
+  .sf-hero::before {
     content: "";
     position: absolute;
+    width: 170px;
+    height: 170px;
+    right: -52px;
+    top: -72px;
     border-radius: 50%;
-    background: rgba(255,255,255,.14);
-    animation: floatingOrb 7s ease-in-out infinite;
+    background: rgba(255,255,255,.15);
+    animation: sfFloat 6s ease-in-out infinite;
   }
 
-  .salary-form-hero::before {
-    width: 240px;
-    height: 240px;
-    right: -75px;
-    top: -95px;
-  }
-
-  .salary-form-hero::after {
-    width: 140px;
-    height: 140px;
-    right: 170px;
-    bottom: -75px;
-    animation-direction: reverse;
-  }
-
-  .salary-form-hero-inner {
+  .sf-hero-inner {
     position: relative;
     z-index: 2;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 18px;
+    gap: 12px;
     flex-wrap: wrap;
   }
 
-  .salary-form-hero h1 {
+  .sf-title {
+    margin: 0 0 4px;
     color: #fff;
+    font-size: 19px;
     font-weight: 900;
-    margin-bottom: 7px;
+    letter-spacing: -.02em;
   }
 
-  .salary-form-hero p {
-    margin-bottom: 0;
-    color: rgba(255,255,255,.9);
+  .sf-subtitle {
+    margin: 0;
+    color: rgba(255,255,255,.88);
+    font-size: 10.5px;
     font-weight: 700;
   }
 
-  .hero-btn {
+  .sf-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .sf-btn {
     border: 0;
-    border-radius: 16px;
+    border-radius: 10px;
+    padding: 7px 10px;
+    min-height: 32px;
+    font-size: 10.5px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: .18s ease;
+    white-space: nowrap;
+    text-decoration: none !important;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .sf-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .sf-btn-white {
     background: #fff;
     color: #344054;
-    padding: 12px 18px;
-    font-weight: 900;
-    box-shadow: 0 14px 28px rgba(0,0,0,.16);
-    transition: .25s ease;
-    white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(0,0,0,.12);
   }
 
-  .hero-btn:hover {
-    color: #4e73df;
-    transform: translateY(-4px) scale(1.02);
+  .sf-btn-primary {
+    background: linear-gradient(135deg, #4f63f2, #6876f6);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(79, 99, 242, .22);
   }
 
-  .form-layout {
+  .sf-btn-green {
+    background: var(--sf-green-soft);
+    color: var(--sf-green);
+  }
+
+  .sf-btn-blue {
+    background: var(--sf-primary-soft);
+    color: var(--sf-primary);
+  }
+
+  .sf-layout {
     display: grid;
-    grid-template-columns: 1fr .75fr;
-    gap: 22px;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 12px;
     align-items: start;
   }
 
-  .salary-card,
-  .info-card {
-    background: #fff;
-    border-radius: 26px;
-    box-shadow: 0 18px 45px rgba(15, 23, 42, .085);
-    overflow: hidden;
-    animation: slideInSoft .45s ease both;
+  .sf-card {
+    background: var(--sf-card);
+    border: 1px solid var(--sf-line);
+    border-radius: 18px;
+    box-shadow: var(--sf-shadow);
+    overflow: visible;
+    animation: sfSoftUp .22s ease both;
   }
 
-  .salary-card-header,
-  .info-card-header {
-    padding: 22px 24px;
-    border-bottom: 1px solid #eef2f7;
+  .sf-card:hover {
+    box-shadow: var(--sf-shadow-hover);
   }
 
-  .salary-card-title,
-  .info-card-title {
-    color: #344054;
+  .sf-card-header {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--sf-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sf-card-title {
+    margin: 0 0 2px;
+    color: var(--sf-text);
+    font-size: 12.5px;
     font-weight: 900;
-    margin-bottom: 4px;
   }
 
-  .salary-card-subtitle,
-  .info-card-subtitle {
-    color: #667085;
-    font-size: 13px;
+  .sf-card-subtitle {
+    margin: 0;
+    color: var(--sf-muted);
+    font-size: 9.5px;
     font-weight: 700;
-    margin-bottom: 0;
   }
 
-  .salary-card-body,
-  .info-card-body {
-    padding: 24px;
+  .sf-card-body {
+    padding: 12px;
   }
 
-  .salary-form-group {
-    margin-bottom: 20px;
+  .sf-form-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    gap: 10px;
+    align-items: start;
   }
 
-  .salary-form-group label {
-    color: #4f5d73;
-    font-size: 13px;
+  .sf-form-group {
+    margin-bottom: 11px;
+  }
+
+  .sf-form-group label {
+    display: block;
+    margin-bottom: 4px;
+    color: #475467;
+    font-size: 8.5px;
     font-weight: 900;
-    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: .025em;
+  }
+
+  .salary-control,
+  .sf-form-group input,
+  .sf-form-group select,
+  .sf-form-group textarea {
+    min-height: 32px !important;
+    border: 1px solid #dbe4f0 !important;
+    border-radius: 10px !important;
+    color: var(--sf-text) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    transition: .16s ease !important;
+    padding: 5px 8px !important;
+    background: #fff !important;
+  }
+
+  .salary-control:focus,
+  .sf-form-group input:focus,
+  .sf-form-group select:focus,
+  .sf-form-group textarea:focus {
+    border-color: var(--sf-primary) !important;
+    box-shadow: 0 0 0 4px rgba(79,99,242,.1) !important;
+    outline: none !important;
+  }
+
+  .sf-native-select-holder {
+    display: none;
+  }
+
+  .sf-custom-select {
+    position: relative;
+  }
+
+  .sf-select-trigger {
+    min-height: 38px;
+    border: 1px solid #dbe4f0;
+    background: #fff;
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: .16s ease;
+  }
+
+  .sf-select-trigger:hover,
+  .sf-select-trigger.active {
+    border-color: var(--sf-primary);
+    box-shadow: 0 0 0 4px rgba(79,99,242,.08);
+  }
+
+  .sf-select-value {
+    color: var(--sf-text);
+    font-size: 11px;
+    font-weight: 900;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sf-select-placeholder {
+    color: #98a2b3;
+  }
+
+  .sf-select-arrow {
+    color: var(--sf-muted);
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .sf-select-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 999999;
+    background: #fff;
+    border: 1px solid var(--sf-line);
+    border-radius: 15px;
+    box-shadow: 0 22px 52px rgba(15, 23, 42, .18);
+    padding: 7px;
+    display: none;
+    animation: sfDropdownIn .15s ease both;
+  }
+
+  .sf-select-menu.show {
     display: block;
   }
 
-  .salary-control {
+  .sf-select-search {
     width: 100%;
-    min-height: 50px;
-    border: 1px solid #dbe3f0;
-    border-radius: 15px;
-    color: #344054;
-    transition: .22s ease;
-    background: #fff;
-  }
-
-  .salary-control:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
+    min-height: 31px;
+    border: 1px solid #dbe4f0;
+    border-radius: 10px;
+    padding: 6px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
     outline: none;
+    margin-bottom: 6px;
   }
 
-  .field-help {
-    color: #667085;
-    font-size: 12px;
-    font-weight: 700;
-    margin-top: 7px;
+  .sf-select-search:focus {
+    border-color: var(--sf-primary);
+    box-shadow: 0 0 0 3px rgba(79,99,242,.08);
   }
 
-  .field-error {
-    margin-top: 8px;
-    color: #d63333;
-    background: #fff1f1;
-    border: 1px solid #ffdada;
-    border-radius: 12px;
-    padding: 9px 11px;
-    font-size: 13px;
-    font-weight: 800;
+  .sf-select-scroll {
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 2px;
   }
 
-  .salary-switch-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    background: #fafcff;
-    border: 1px solid #eef2f7;
-    border-radius: 18px;
-    padding: 16px;
+  .sf-select-scroll::-webkit-scrollbar {
+    width: 6px;
   }
 
-  .switch-text-title {
-    color: #344054;
-    font-weight: 900;
-    margin-bottom: 4px;
+  .sf-select-scroll::-webkit-scrollbar-track {
+    background: #f1f4f9;
+    border-radius: 999px;
   }
 
-  .switch-text-sub {
-    color: #667085;
-    font-size: 12px;
-    font-weight: 700;
+  .sf-select-scroll::-webkit-scrollbar-thumb {
+    background: #c7d2fe;
+    border-radius: 999px;
   }
 
-  .salary-switch-input {
-    width: 24px;
-    height: 24px;
-    accent-color: #4e73df;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .preview-box {
-    background: #eef3ff;
-    border: 1px solid #dbe5ff;
-    color: #344054;
-    border-radius: 20px;
-    padding: 18px;
-    margin-top: 14px;
-  }
-
-  .preview-title {
-    color: #4e73df;
-    font-size: 13px;
-    font-weight: 900;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-  }
-
-  .preview-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-
-  .preview-item {
-    background: #fff;
-    border-radius: 15px;
-    padding: 13px;
-    box-shadow: 0 8px 18px rgba(78, 115, 223, .08);
-  }
-
-  .preview-label {
-    color: #667085;
-    font-size: 11px;
-    font-weight: 900;
-    text-transform: uppercase;
-    margin-bottom: 5px;
-  }
-
-  .preview-value {
-    color: #344054;
-    font-size: 15px;
-    font-weight: 900;
-  }
-
-  .submit-row {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 24px;
-  }
-
-  .submit-btn,
-  .cancel-btn {
+  .sf-option {
+    width: 100%;
     border: 0;
-    border-radius: 15px;
-    padding: 12px 18px;
-    font-weight: 900;
-    min-height: 48px;
-    transition: .22s ease;
-  }
-
-  .submit-btn {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-    color: #fff;
-    box-shadow: 0 12px 24px rgba(78, 115, 223, .25);
-  }
-
-  .cancel-btn {
-    background: #eef2f7;
-    color: #4f5d73;
-  }
-
-  .submit-btn:hover,
-  .cancel-btn:hover {
-    transform: translateY(-3px);
-  }
-
-  .info-list {
-    display: grid;
-    gap: 12px;
-  }
-
-  .info-item {
+    background: #fff;
+    padding: 8px;
+    border-radius: 11px;
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    background: #fafcff;
-    border: 1px solid #eef2f7;
-    border-radius: 18px;
-    padding: 14px;
-    transition: .22s ease;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: .15s ease;
   }
 
-  .info-item:hover {
-    transform: translateY(-3px);
-    background: #f4f7ff;
+  .sf-option:hover,
+  .sf-option.active {
+    background: var(--sf-primary-soft);
   }
 
-  .info-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 13px;
-    background: #eef3ff;
-    color: #4e73df;
+  .sf-option-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: var(--sf-primary-soft);
+    color: var(--sf-primary);
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 10px;
+    font-weight: 900;
     flex-shrink: 0;
   }
 
-  .info-title {
-    color: #344054;
+  .sf-option-name {
+    color: var(--sf-text);
+    font-size: 10.5px;
     font-weight: 900;
+    line-height: 1.25;
+  }
+
+  .sf-option-meta {
+    color: var(--sf-muted);
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    margin-top: 1px;
+  }
+
+  .sf-option-empty {
+    padding: 14px 8px;
+    color: var(--sf-muted);
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .salary-switch-input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--sf-primary);
+  }
+
+  .sf-check-box {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fbfcff;
+    border: 1px solid var(--sf-line);
+    border-radius: 12px;
+    padding: 8px 9px;
+  }
+
+  .sf-check-title {
+    color: var(--sf-text);
+    font-size: 10.5px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .sf-check-text {
+    color: var(--sf-muted);
+    font-size: 8.8px;
+    font-weight: 700;
+    margin-top: 1px;
+    line-height: 1.3;
+  }
+
+  .sf-error {
+    color: var(--sf-red);
+    font-size: 9.5px;
+    font-weight: 900;
+    margin-top: 5px;
+  }
+
+  .sf-mini-note {
+    background: var(--sf-primary-soft);
+    color: #3444ba;
+    border: 1px solid #dfe4ff;
+    border-radius: 12px;
+    padding: 8px 9px;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .sf-locked-employee {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: linear-gradient(135deg, #fbfcff, #f6f8ff);
+    border: 1px solid #dfe4ff;
+    border-radius: 15px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .sf-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    background: var(--sf-primary-soft);
+    color: var(--sf-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .sf-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sf-emp-name {
+    color: var(--sf-text);
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.25;
+  }
+
+  .sf-emp-meta {
+    color: var(--sf-muted);
+    font-size: 9px;
+    font-weight: 800;
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+
+  .sf-hidden-field {
+    display: none;
+  }
+
+  .sf-side-grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  .sf-side-item {
+    display: flex;
+    gap: 8px;
+    background: #fbfcff;
+    border: 1px solid var(--sf-line);
+    border-radius: 13px;
+    padding: 9px;
+    transition: .16s ease;
+  }
+
+  .sf-side-item:hover {
+    background: #f6f8ff;
+    transform: translateY(-2px);
+  }
+
+  .sf-side-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: var(--sf-primary-soft);
+    color: var(--sf-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .sf-side-title {
+    color: var(--sf-text);
+    font-size: 10.5px;
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+
+  .sf-side-text {
+    color: var(--sf-muted);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .sf-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sf-summary {
+    background: #fbfcff;
+    border: 1px solid var(--sf-line);
+    border-radius: 13px;
+    padding: 9px;
+  }
+
+  .sf-summary-label {
+    color: var(--sf-muted);
+    font-size: 8px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .035em;
     margin-bottom: 3px;
   }
 
-  .info-text {
-    color: #667085;
-    font-size: 13px;
+  .sf-summary-value {
+    color: var(--sf-text);
+    font-size: 10.5px;
+    font-weight: 900;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .sf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 999px;
+    padding: 3px 6px;
+    font-size: 8.5px;
+    font-weight: 900;
+    white-space: nowrap;
+    line-height: 1.25;
+  }
+
+  .sf-badge.green { background: var(--sf-green-soft); color: var(--sf-green); }
+  .sf-badge.yellow { background: var(--sf-yellow-soft); color: var(--sf-yellow); }
+  .sf-badge.blue { background: var(--sf-primary-soft); color: var(--sf-primary); }
+  .sf-badge.red { background: var(--sf-red-soft); color: var(--sf-red); }
+  .sf-badge.purple { background: var(--sf-purple-soft); color: var(--sf-purple); }
+
+  .toast-stack {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 2000000;
+    display: grid;
+    gap: 8px;
+    width: min(330px, calc(100vw - 28px));
+  }
+
+  .app-toast {
+    background: #fff;
+    border-radius: 15px;
+    padding: 11px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .16);
+    border-left: 4px solid var(--sf-primary);
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    animation: sfToastIn .22s ease both;
+  }
+
+  .app-toast.success { border-left-color: var(--sf-green); }
+  .app-toast.error { border-left-color: var(--sf-red); }
+  .app-toast.warning { border-left-color: var(--sf-yellow); }
+
+  .toast-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sf-primary-soft);
+    color: var(--sf-primary);
+    flex-shrink: 0;
+  }
+
+  .app-toast.success .toast-icon { background: var(--sf-green-soft); color: var(--sf-green); }
+  .app-toast.error .toast-icon { background: var(--sf-red-soft); color: var(--sf-red); }
+  .app-toast.warning .toast-icon { background: var(--sf-yellow-soft); color: var(--sf-yellow); }
+
+  .toast-title {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: var(--sf-text);
+  }
+
+  .toast-message {
+    color: var(--sf-muted);
+    font-size: 10.5px;
     font-weight: 700;
-    line-height: 1.45;
   }
 
-  .warning-box {
-    background: #fff3d8;
-    color: #9c7000;
-    border-radius: 18px;
-    padding: 14px 16px;
-    font-size: 13px;
-    font-weight: 800;
-    margin-top: 16px;
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1900000;
+    background: rgba(15, 23, 42, .48);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
   }
 
-  @keyframes pageFadeUp {
-    from { opacity: 0; transform: translateY(18px); }
+  .confirm-overlay.show {
+    display: flex;
+  }
+
+  .confirm-box {
+    width: min(420px, 100%);
+    background: #fff;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 26px 60px rgba(15, 23, 42, .22);
+    animation: sfModalPop .22s ease both;
+  }
+
+  .confirm-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--sf-primary-soft);
+    color: var(--sf-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    margin-bottom: 11px;
+  }
+
+  .confirm-title {
+    color: var(--sf-text);
+    font-size: 15.5px;
+    font-weight: 900;
+    margin-bottom: 5px;
+  }
+
+  .confirm-message {
+    color: var(--sf-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+  }
+
+  .confirm-cancel,
+  .confirm-submit {
+    border: 0;
+    border-radius: 11px;
+    min-height: 33px;
+    padding: 7px 12px;
+    font-size: 10.5px;
+    font-weight: 900;
+  }
+
+  .confirm-cancel {
+    background: #eef2f7;
+    color: #475467;
+  }
+
+  .confirm-submit {
+    background: var(--sf-primary);
+    color: #fff;
+  }
+
+  @keyframes sfPageIn {
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  @keyframes floatingOrb {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(18px) rotate(8deg); }
-  }
-
-  @keyframes slideInSoft {
-    from { opacity: 0; transform: translateY(14px); }
+  @keyframes sfSoftUp {
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  @media (max-width: 991px) {
-    .form-layout {
-      grid-template-columns: 1fr;
-    }
+  @keyframes sfFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(12px); }
+  }
 
-    .salary-form-hero-inner {
-      display: block;
-    }
+  @keyframes sfDropdownIn {
+    from { opacity: 0; transform: translateY(-4px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
 
-    .hero-btn {
-      width: 100%;
-      margin-top: 18px;
-      text-align: center;
-    }
+  @keyframes sfToastIn {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
 
-    .preview-grid {
+  @keyframes sfModalPop {
+    from { opacity: 0; transform: scale(.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @media (max-width: 1200px) {
+    .sf-layout {
       grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 768px) {
-    .salary-form-hero {
-      padding: 23px;
-      border-radius: 22px;
+    .sf-hero {
+      padding: 15px;
+      border-radius: 17px;
     }
 
-    .salary-card-body,
-    .info-card-body {
-      padding: 18px;
+    .sf-title {
+      font-size: 17px;
     }
 
-    .submit-row {
-      display: grid;
+    .sf-actions,
+    .sf-actions .sf-btn {
+      width: 100%;
+    }
+
+    .sf-form-row,
+    .sf-summary-grid {
       grid-template-columns: 1fr;
     }
 
-    .salary-switch-box {
-      align-items: flex-start;
+    .sf-card-body {
+      padding: 10px;
     }
   }
 </style>
 
-<div class="container-fluid employee-salary-form-page">
-  <div class="salary-form-hero">
-    <div class="salary-form-hero-inner">
-      <div>
-        <h1 class="h3">{{ page_title }}</h1>
-        <p>Set fixed monthly salary for an employee. Salary amount stays fixed every month.</p>
+<div class="toast-stack" id="toastStack">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="app-toast {{ message.tags }}">
+        <div class="toast-icon">
+          {% if message.tags == 'success' %}
+            <i class="fas fa-check"></i>
+          {% elif message.tags == 'error' %}
+            <i class="fas fa-times"></i>
+          {% elif message.tags == 'warning' %}
+            <i class="fas fa-exclamation"></i>
+          {% else %}
+            <i class="fas fa-info"></i>
+          {% endif %}
+        </div>
+        <div>
+          <div class="toast-title">{{ message.tags|title }}</div>
+          <div class="toast-message">{{ message }}</div>
+        </div>
       </div>
+    {% endfor %}
+  {% endif %}
+</div>
 
-      <a href="{% url 'employee_salary_list' %}" class="btn hero-btn">
-        <i class="fas fa-arrow-left mr-1"></i> Back to Salary Setup
-      </a>
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">
+      <i class="fas fa-save"></i>
+    </div>
+
+    <div class="confirm-title">
+      {% if is_update %}Update salary setup?{% else %}Create salary setup?{% endif %}
+    </div>
+
+    <div class="confirm-message">
+      {% if is_update %}
+        This will update fixed monthly salary and active status only.
+      {% else %}
+        This salary setup will be used when generating monthly salary.
+      {% endif %}
+    </div>
+
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="confirmCancel">Cancel</button>
+      <button type="button" class="confirm-submit" id="confirmSubmit">Save</button>
     </div>
   </div>
+</div>
 
-  <div class="form-layout">
-    <div class="salary-card">
-      <div class="salary-card-header">
-        <h6 class="salary-card-title">Employee Salary Information</h6>
-        <p class="salary-card-subtitle">
-          Select employee and enter fixed monthly salary.
+<div class="container-fluid salary-form-page">
+  <div class="sf-hero">
+    <div class="sf-hero-inner">
+      <div>
+        <h1 class="sf-title">{{ page_title }}</h1>
+        <p class="sf-subtitle">
+          {% if is_update %}
+            Update fixed salary safely. Employee remains locked.
+          {% else %}
+            Add a fixed monthly salary for one employee.
+          {% endif %}
         </p>
       </div>
 
-      <div class="salary-card-body">
-        <form method="post" action="">
-          {% csrf_token %}
+      <div class="sf-actions">
+        <a href="{% url 'employee_salary_list' %}" class="sf-btn sf-btn-white">
+          <i class="fas fa-arrow-left"></i>
+          Salary Setup
+        </a>
 
-          {% if form.non_field_errors %}
-            {% for error in form.non_field_errors %}
-              <div class="field-error mb-3">
-                {{ error }}
-              </div>
-            {% endfor %}
-          {% endif %}
+        <a href="{% url 'salary_list' %}" class="sf-btn sf-btn-white">
+          <i class="fas fa-file-invoice-dollar"></i>
+          Salary
+        </a>
 
-          <div class="salary-form-group">
-            <label for="{{ form.employee.id_for_label }}">
-              Employee
-            </label>
-            {{ form.employee }}
-
-            <div class="field-help">
-              Only users connected with Attendance User Map will show here.
-            </div>
-
-            {% if form.employee.errors %}
-              {% for error in form.employee.errors %}
-                <div class="field-error">{{ error }}</div>
-              {% endfor %}
-            {% endif %}
-          </div>
-
-          <div class="salary-form-group">
-            <label for="{{ form.monthly_salary.id_for_label }}">
-              Fixed Monthly Salary
-            </label>
-            {{ form.monthly_salary }}
-
-            <div class="field-help">
-              Example: if salary is 25000, employee salary starts from 25000 every month.
-            </div>
-
-            {% if form.monthly_salary.errors %}
-              {% for error in form.monthly_salary.errors %}
-                <div class="field-error">{{ error }}</div>
-              {% endfor %}
-            {% endif %}
-          </div>
-
-          <div class="salary-form-group">
-            <div class="salary-switch-box">
-              <div>
-                <div class="switch-text-title">Active Salary Setup</div>
-                <div class="switch-text-sub">
-                  If disabled, salary will not generate for this employee.
-                </div>
-              </div>
-
-              {{ form.is_active }}
-            </div>
-
-            {% if form.is_active.errors %}
-              {% for error in form.is_active.errors %}
-                <div class="field-error">{{ error }}</div>
-              {% endfor %}
-            {% endif %}
-          </div>
-
-          <div class="preview-box">
-            <div class="preview-title">
-              <i class="fas fa-calculator mr-1"></i>
-              Salary Deduction Preview
-            </div>
-
-            <div class="preview-grid">
-              <div class="preview-item">
-                <div class="preview-label">Monthly Salary</div>
-                <div class="preview-value" id="previewMonthly">0.00</div>
-              </div>
-
-              <div class="preview-item">
-                <div class="preview-label">Per Day Example / 30</div>
-                <div class="preview-value" id="previewDay">0.00</div>
-              </div>
-
-              <div class="preview-item">
-                <div class="preview-label">Per Hour / 12</div>
-                <div class="preview-value" id="previewHour">0.00</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="submit-row">
-            <button type="submit" class="btn submit-btn">
-              <i class="fas fa-save mr-1"></i> {{ submit_text }}
-            </button>
-
-            <a href="{% url 'employee_salary_list' %}" class="btn cancel-btn">
-              Cancel
+        {% if is_update and salary %}
+          {% if request.user.is_superuser or perms.salary_management.view_employee_wallet %}
+            <a href="{% url 'employee_wallet_detail' salary.employee.id %}" class="sf-btn sf-btn-white">
+              <i class="fas fa-wallet"></i>
+              Wallet
             </a>
-          </div>
-        </form>
+          {% endif %}
+        {% endif %}
       </div>
     </div>
+  </div>
 
-    <div class="info-card">
-      <div class="info-card-header">
-        <h6 class="info-card-title">Salary Rules</h6>
-        <p class="info-card-subtitle">Important rules for salary calculation.</p>
+  <div class="sf-layout">
+    <div class="sf-main">
+      <div class="sf-card">
+        <div class="sf-card-header">
+          <div>
+            <h6 class="sf-card-title">
+              {% if is_update %}Edit Salary Setup{% else %}New Salary Setup{% endif %}
+            </h6>
+            <p class="sf-card-subtitle">
+              {% if is_update %}
+                Employee is fixed. Change salary amount or active status.
+              {% else %}
+                Search employee, select, then enter exact monthly salary.
+              {% endif %}
+            </p>
+          </div>
+
+          {% if salary %}
+            {% if salary.is_active %}
+              <span class="sf-badge green">
+                <i class="fas fa-check"></i>
+                Active
+              </span>
+            {% else %}
+              <span class="sf-badge red">
+                <i class="fas fa-times"></i>
+                Inactive
+              </span>
+            {% endif %}
+          {% else %}
+            <span class="sf-badge blue">
+              <i class="fas fa-plus"></i>
+              New
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="sf-card-body">
+          {% if is_update and salary %}
+            <div class="sf-locked-employee">
+              <div class="sf-avatar">
+                {% if salary.employee.profile and salary.employee.profile.profile_pic %}
+                  <img src="{{ salary.employee.profile.profile_pic.url }}" alt="">
+                {% else %}
+                  {{ salary.employee.username|slice:":1"|upper }}
+                {% endif %}
+              </div>
+
+              <div>
+                <div class="sf-emp-name">
+                  {{ employee_name|default:salary.employee.username }}
+                </div>
+                <div class="sf-emp-meta">
+                  {{ salary.employee.username }}
+                  {% if employee_enrollid %} · #{{ employee_enrollid }}{% endif %}
+                  {% if employee_factory %} · {{ employee_factory }}{% endif %}
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <div class="sf-mini-note">
+              <i class="fas fa-info-circle mr-1"></i>
+              The employee list only shows mapped employees who do not already have salary setup.
+            </div>
+          {% endif %}
+
+          <form method="post" class="js-save-form" id="salarySetupForm">
+            {% csrf_token %}
+
+            {% if is_update %}
+              <div class="sf-hidden-field">
+                {{ form.employee }}
+              </div>
+            {% else %}
+              <div class="sf-form-group">
+                <label>Employee</label>
+
+                <div class="sf-native-select-holder">
+                  {{ form.employee }}
+                </div>
+
+                <div class="sf-custom-select" id="employeeCustomSelect">
+                  <div class="sf-select-trigger" id="employeeSelectTrigger">
+                    <div class="sf-select-value sf-select-placeholder" id="employeeSelectValue">
+                      Select employee
+                    </div>
+                    <div class="sf-select-arrow">
+                      <i class="fas fa-chevron-down"></i>
+                    </div>
+                  </div>
+
+                  <div class="sf-select-menu" id="employeeSelectMenu">
+                    <input
+                      type="text"
+                      class="sf-select-search"
+                      id="employeeSelectSearch"
+                      placeholder="Search employee, enroll ID, factory..."
+                      autocomplete="off"
+                    >
+
+                    <div class="sf-select-scroll" id="employeeSelectOptions"></div>
+                  </div>
+                </div>
+
+                {% if form.employee.errors %}
+                  <div class="sf-error">{{ form.employee.errors.0 }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="sf-form-row">
+              <div class="sf-form-group">
+                <label>Fixed Monthly Salary</label>
+                {{ form.monthly_salary }}
+                {% if form.monthly_salary.errors %}
+                  <div class="sf-error">{{ form.monthly_salary.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="sf-form-group">
+                <label>Status</label>
+                <div class="sf-check-box">
+                  {{ form.is_active }}
+                  <div>
+                    <div class="sf-check-title">Active</div>
+                    <div class="sf-check-text">Include in salary generation.</div>
+                  </div>
+                </div>
+                {% if form.is_active.errors %}
+                  <div class="sf-error">{{ form.is_active.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger small font-weight-bold">
+                {{ form.non_field_errors.0 }}
+              </div>
+            {% endif %}
+
+            <button type="submit" class="sf-btn sf-btn-primary">
+              <i class="fas fa-save"></i>
+              {{ submit_text }}
+            </button>
+          </form>
+        </div>
       </div>
 
-      <div class="info-card-body">
-        <div class="info-list">
-          <div class="info-item">
-            <div class="info-icon">
-              <i class="fas fa-wallet"></i>
-            </div>
+      {% if salary %}
+        <div class="sf-card mt-3">
+          <div class="sf-card-header">
             <div>
-              <div class="info-title">Fixed Monthly Salary</div>
-              <div class="info-text">
-                Salary is fixed every month. Month days only affect per-day deduction.
-              </div>
+              <h6 class="sf-card-title">Record Info</h6>
+              <p class="sf-card-subtitle">Audit information for this salary setup.</p>
             </div>
           </div>
 
-          <div class="info-item">
-            <div class="info-icon">
-              <i class="fas fa-calendar-alt"></i>
-            </div>
-            <div>
-              <div class="info-title">Month Days</div>
-              <div class="info-text">
-                February, April, May etc. use their actual days for deduction calculation.
+          <div class="sf-card-body">
+            <div class="sf-summary-grid">
+              <div class="sf-summary">
+                <div class="sf-summary-label">Created By</div>
+                <div class="sf-summary-value">{{ salary.created_by|default:"-" }}</div>
               </div>
-            </div>
-          </div>
 
-          <div class="info-item">
-            <div class="info-icon">
-              <i class="fas fa-clock"></i>
-            </div>
-            <div>
-              <div class="info-title">12 Hours Per Day</div>
-              <div class="info-text">
-                System checks less work based on 12 hours expected work per day.
+              <div class="sf-summary">
+                <div class="sf-summary-label">Created At</div>
+                <div class="sf-summary-value">{{ salary.created_at|date:"d M Y h:i A" }}</div>
               </div>
-            </div>
-          </div>
 
-          <div class="info-item">
-            <div class="info-icon">
-              <i class="fas fa-plane-departure"></i>
-            </div>
-            <div>
-              <div class="info-title">Leave Days</div>
-              <div class="info-text">
-                Leave days are not counted as absent. They are shown separately.
+              <div class="sf-summary">
+                <div class="sf-summary-label">Updated By</div>
+                <div class="sf-summary-value">{{ salary.updated_by|default:"-" }}</div>
               </div>
-            </div>
-          </div>
 
-          <div class="info-item">
-            <div class="info-icon">
-              <i class="fas fa-plus-minus"></i>
-            </div>
-            <div>
-              <div class="info-title">Bonus / Deduction</div>
-              <div class="info-text">
-                Admin can add bonus or deduction with reason from salary detail page.
+              <div class="sf-summary">
+                <div class="sf-summary-label">Updated At</div>
+                <div class="sf-summary-value">{{ salary.updated_at|date:"d M Y h:i A" }}</div>
               </div>
             </div>
           </div>
         </div>
+      {% endif %}
+    </div>
 
-        <div class="warning-box">
-          <i class="fas fa-info-circle mr-1"></i>
-          If this employee already has salary setup, create page may show duplicate error because salary setup is one per employee.
+    <div class="sf-side">
+      {% if salary %}
+        <div class="sf-card mb-3">
+          <div class="sf-card-header">
+            <div>
+              <h6 class="sf-card-title">Current Setup</h6>
+              <p class="sf-card-subtitle">Quick salary overview.</p>
+            </div>
+          </div>
+
+          <div class="sf-card-body">
+            <div class="sf-summary-grid">
+              <div class="sf-summary">
+                <div class="sf-summary-label">Employee</div>
+                <div class="sf-summary-value">{{ employee_name|default:salary.employee.username }}</div>
+              </div>
+
+              <div class="sf-summary">
+                <div class="sf-summary-label">Enroll</div>
+                <div class="sf-summary-value">#{{ employee_enrollid|default:"-" }}</div>
+              </div>
+
+              <div class="sf-summary">
+                <div class="sf-summary-label">Factory</div>
+                <div class="sf-summary-value">{{ employee_factory|default:"-" }}</div>
+              </div>
+
+              <div class="sf-summary">
+                <div class="sf-summary-label">Salary</div>
+                <div class="sf-summary-value">{{ salary.monthly_salary|floatformat:2 }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="sf-card">
+        <div class="sf-card-header">
+          <div>
+            <h6 class="sf-card-title">Salary Flow</h6>
+            <p class="sf-card-subtitle">Simple monthly salary process.</p>
+          </div>
+        </div>
+
+        <div class="sf-card-body">
+          <div class="sf-side-grid">
+            <div class="sf-side-item">
+              <div class="sf-side-icon">1</div>
+              <div>
+                <div class="sf-side-title">Fixed salary</div>
+                <div class="sf-side-text">Employee gets exact monthly salary like 15,000 or 25,000.</div>
+              </div>
+            </div>
+
+            <div class="sf-side-item">
+              <div class="sf-side-icon">2</div>
+              <div>
+                <div class="sf-side-title">Generate month</div>
+                <div class="sf-side-text">System creates a monthly draft salary sheet from this setup.</div>
+              </div>
+            </div>
+
+            <div class="sf-side-item">
+              <div class="sf-side-icon">3</div>
+              <div>
+                <div class="sf-side-title">Admin review</div>
+                <div class="sf-side-text">Attendance, leave, late and early out are suggestions only.</div>
+              </div>
+            </div>
+
+            <div class="sf-side-item">
+              <div class="sf-side-icon">4</div>
+              <div>
+                <div class="sf-side-title">Approve salary</div>
+                <div class="sf-side-text">Final approved amount goes to employee wallet balance.</div>
+              </div>
+            </div>
+
+            <div class="sf-side-item">
+              <div class="sf-side-icon">
+                <i class="fas fa-wallet"></i>
+              </div>
+              <div>
+                <div class="sf-side-title">Wallet ready</div>
+                <div class="sf-side-text">Employee wallet is created automatically after saving setup.</div>
+              </div>
+            </div>
+          </div>
+
+          {% if is_update and salary %}
+            {% if request.user.is_superuser or perms.salary_management.view_employee_wallet %}
+              <div class="mt-3">
+                <a href="{% url 'employee_wallet_detail' salary.employee.id %}" class="sf-btn sf-btn-green w-100">
+                  <i class="fas fa-wallet"></i>
+                  Open Employee Wallet
+                </a>
+              </div>
+            {% endif %}
+          {% endif %}
         </div>
       </div>
     </div>
   </div>
 </div>
-
+</br>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  const salaryInput = document.getElementById('{{ form.monthly_salary.id_for_label }}');
-  const previewMonthly = document.getElementById('previewMonthly');
-  const previewDay = document.getElementById('previewDay');
-  const previewHour = document.getElementById('previewHour');
+  const toastItems = document.querySelectorAll('.app-toast');
 
-  function toMoney(value) {
-    const numberValue = Number(value || 0);
+  toastItems.forEach(function (toast, index) {
+    setTimeout(function () {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(22px)';
+      toast.style.transition = '.22s ease';
 
-    if (Number.isNaN(numberValue)) {
-      return '0.00';
-    }
+      setTimeout(function () {
+        toast.remove();
+      }, 230);
+    }, 3200 + index * 300);
+  });
 
-    return numberValue.toFixed(2);
+  const nativeSelect = document.querySelector('.sf-native-select-holder select');
+  const trigger = document.getElementById('employeeSelectTrigger');
+  const valueBox = document.getElementById('employeeSelectValue');
+  const menu = document.getElementById('employeeSelectMenu');
+  const searchInput = document.getElementById('employeeSelectSearch');
+  const optionsWrap = document.getElementById('employeeSelectOptions');
+
+  function getInitialLetter(text) {
+    const cleanText = (text || '').trim();
+    return cleanText ? cleanText.charAt(0).toUpperCase() : '?';
   }
 
-  function updatePreview() {
-    const monthlySalary = Number(salaryInput.value || 0);
+  function formatOptionText(text) {
+    const parts = (text || '').split('|').map(function (item) {
+      return item.trim();
+    }).filter(Boolean);
 
-    if (Number.isNaN(monthlySalary) || monthlySalary <= 0) {
-      previewMonthly.textContent = '0.00';
-      previewDay.textContent = '0.00';
-      previewHour.textContent = '0.00';
-      return;
-    }
-
-    const perDay = monthlySalary / 30;
-    const perHour = perDay / 12;
-
-    previewMonthly.textContent = toMoney(monthlySalary);
-    previewDay.textContent = toMoney(perDay);
-    previewHour.textContent = toMoney(perHour);
+    return {
+      name: parts[0] || text || 'Unknown employee',
+      meta: parts.slice(1).join(' · ')
+    };
   }
 
-  if (salaryInput) {
-    salaryInput.addEventListener('input', updatePreview);
-    updatePreview();
+  function closeEmployeeMenu() {
+    if (menu && trigger) {
+      menu.classList.remove('show');
+      trigger.classList.remove('active');
+    }
+  }
+
+  function openEmployeeMenu() {
+    if (menu && trigger) {
+      menu.classList.add('show');
+      trigger.classList.add('active');
+
+      setTimeout(function () {
+        if (searchInput) {
+          searchInput.focus();
+        }
+      }, 50);
+    }
+  }
+
+  function updateTriggerText() {
+    if (!nativeSelect || !valueBox) return;
+
+    const selectedOption = nativeSelect.options[nativeSelect.selectedIndex];
+
+    if (selectedOption && selectedOption.value) {
+      const formatted = formatOptionText(selectedOption.text);
+      valueBox.textContent = formatted.name;
+      valueBox.classList.remove('sf-select-placeholder');
+    } else {
+      valueBox.textContent = 'Select employee';
+      valueBox.classList.add('sf-select-placeholder');
+    }
+  }
+
+  function renderOptions() {
+    if (!nativeSelect || !optionsWrap) return;
+
+    const searchValue = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    optionsWrap.innerHTML = '';
+
+    let count = 0;
+
+    Array.from(nativeSelect.options).forEach(function (option) {
+      if (!option.value) return;
+
+      const optionText = option.text || '';
+      const lowerText = optionText.toLowerCase();
+
+      if (searchValue && !lowerText.includes(searchValue)) {
+        return;
+      }
+
+      const formatted = formatOptionText(optionText);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'sf-option';
+
+      if (option.value === nativeSelect.value) {
+        button.classList.add('active');
+      }
+
+      button.innerHTML =
+        '<div class="sf-option-icon">' + getInitialLetter(formatted.name) + '</div>' +
+        '<div>' +
+          '<div class="sf-option-name">' + formatted.name + '</div>' +
+          '<div class="sf-option-meta">' + (formatted.meta || 'Employee') + '</div>' +
+        '</div>';
+
+      button.addEventListener('click', function () {
+        nativeSelect.value = option.value;
+        nativeSelect.dispatchEvent(new Event('change'));
+        updateTriggerText();
+        closeEmployeeMenu();
+      });
+
+      optionsWrap.appendChild(button);
+      count += 1;
+    });
+
+    if (count === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'sf-option-empty';
+      empty.textContent = searchValue ? 'No matching employee found' : 'No available employee found';
+      optionsWrap.appendChild(empty);
+    }
+  }
+
+  if (nativeSelect && trigger && menu) {
+    updateTriggerText();
+    renderOptions();
+
+    trigger.addEventListener('click', function () {
+      if (menu.classList.contains('show')) {
+        closeEmployeeMenu();
+      } else {
+        renderOptions();
+        openEmployeeMenu();
+      }
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', renderOptions);
+    }
+
+    document.addEventListener('click', function (event) {
+      const customSelect = document.getElementById('employeeCustomSelect');
+
+      if (customSelect && !customSelect.contains(event.target)) {
+        closeEmployeeMenu();
+      }
+    });
+  }
+
+  let activeForm = null;
+  const overlay = document.getElementById('confirmOverlay');
+  const cancelButton = document.getElementById('confirmCancel');
+  const submitButton = document.getElementById('confirmSubmit');
+
+  document.querySelectorAll('.js-save-form').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      activeForm = form;
+
+      if (overlay) {
+        overlay.classList.add('show');
+      }
+    });
+  });
+
+  if (cancelButton) {
+    cancelButton.addEventListener('click', function () {
+      activeForm = null;
+
+      if (overlay) {
+        overlay.classList.remove('show');
+      }
+    });
+  }
+
+  if (overlay) {
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) {
+        activeForm = null;
+        overlay.classList.remove('show');
+      }
+    });
+  }
+
+  if (submitButton) {
+    submitButton.addEventListener('click', function () {
+      if (activeForm) {
+        activeForm.submit();
+      }
+    });
   }
 });
 </script>

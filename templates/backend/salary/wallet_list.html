@@ -1,0 +1,794 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Employee Wallets{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --wl-bg: #f5f7fb;
+    --wl-card: #ffffff;
+    --wl-text: #1f2937;
+    --wl-muted: #667085;
+    --wl-line: #e8edf5;
+    --wl-primary: #4f63f2;
+    --wl-primary-soft: #eef1ff;
+    --wl-green: #16a34a;
+    --wl-green-soft: #eaf8ef;
+    --wl-red: #dc2626;
+    --wl-red-soft: #fff0f0;
+    --wl-yellow: #b7791f;
+    --wl-yellow-soft: #fff7df;
+    --wl-purple: #7c3aed;
+    --wl-purple-soft: #f2edff;
+    --wl-cyan: #0891b2;
+    --wl-cyan-soft: #e8f8fb;
+    --wl-shadow: 0 14px 34px rgba(15, 23, 42, .075);
+    --wl-shadow-hover: 0 20px 44px rgba(15, 23, 42, .12);
+  }
+
+  html,
+  body {
+    overflow-x: hidden;
+    background: var(--wl-bg) !important;
+  }
+
+  .wallet-list-page,
+  .wallet-list-page * {
+    box-sizing: border-box;
+  }
+
+  .wallet-list-page {
+    font-size: 12px;
+    color: var(--wl-text);
+    animation: pageIn .28s ease both;
+  }
+
+  .wl-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 22px;
+    margin-bottom: 16px;
+    background:
+      radial-gradient(circle at 90% 0%, rgba(255,255,255,.22), transparent 28%),
+      linear-gradient(135deg, #4f63f2 0%, #4e73df 48%, #10a6be 100%);
+    color: #fff;
+    box-shadow: 0 18px 44px rgba(79, 99, 242, .25);
+  }
+
+  .wl-hero::before {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    right: -54px;
+    top: -70px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.13);
+    animation: floatOrb 6s ease-in-out infinite;
+  }
+
+  .wl-hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .wl-title {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -.02em;
+  }
+
+  .wl-subtitle {
+    margin: 0;
+    color: rgba(255,255,255,.86);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .wl-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .wl-btn {
+    border: 0;
+    border-radius: 13px;
+    padding: 9px 13px;
+    min-height: 38px;
+    font-size: 12px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: .22s ease;
+    white-space: nowrap;
+    text-decoration: none !important;
+  }
+
+  .wl-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .wl-btn-white {
+    background: #fff;
+    color: #344054;
+    box-shadow: 0 10px 22px rgba(0,0,0,.13);
+  }
+
+  .wl-btn-primary {
+    background: linear-gradient(135deg, #4f63f2, #6b77f5);
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(79, 99, 242, .22);
+  }
+
+  .wl-btn-blue {
+    background: var(--wl-primary-soft);
+    color: var(--wl-primary);
+  }
+
+  .wl-btn-green {
+    background: var(--wl-green-soft);
+    color: var(--wl-green);
+  }
+
+  .wl-btn-yellow {
+    background: var(--wl-yellow-soft);
+    color: var(--wl-yellow);
+  }
+
+  .wl-btn-sm {
+    min-height: 32px;
+    width: 32px;
+    padding: 0;
+    border-radius: 10px;
+  }
+
+  .wl-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(145px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .wl-stat {
+    position: relative;
+    overflow: hidden;
+    background: var(--wl-card);
+    border: 1px solid var(--wl-line);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: var(--wl-shadow);
+    transition: .22s ease;
+  }
+
+  .wl-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--wl-shadow-hover);
+  }
+
+  .wl-stat::after {
+    content: "";
+    position: absolute;
+    right: -26px;
+    bottom: -28px;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: #f5f7ff;
+  }
+
+  .wl-stat-icon {
+    position: relative;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 9px;
+    font-size: 16px;
+  }
+
+  .tone-blue { background: var(--wl-primary-soft); color: var(--wl-primary); }
+  .tone-green { background: var(--wl-green-soft); color: var(--wl-green); }
+  .tone-red { background: var(--wl-red-soft); color: var(--wl-red); }
+  .tone-yellow { background: var(--wl-yellow-soft); color: var(--wl-yellow); }
+  .tone-purple { background: var(--wl-purple-soft); color: var(--wl-purple); }
+
+  .wl-stat-label {
+    position: relative;
+    z-index: 2;
+    color: var(--wl-muted);
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-bottom: 3px;
+  }
+
+  .wl-stat-value {
+    position: relative;
+    z-index: 2;
+    color: var(--wl-text);
+    font-size: 18px;
+    line-height: 1.1;
+    font-weight: 900;
+    margin: 0;
+    word-break: break-word;
+  }
+
+  .wl-card {
+    background: var(--wl-card);
+    border: 1px solid var(--wl-line);
+    border-radius: 22px;
+    box-shadow: var(--wl-shadow);
+    overflow: visible;
+    margin-bottom: 16px;
+    animation: softUp .25s ease both;
+  }
+
+  .wl-card-header {
+    padding: 15px 17px;
+    border-bottom: 1px solid var(--wl-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .wl-card-title {
+    margin: 0 0 3px;
+    color: var(--wl-text);
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  .wl-card-subtitle {
+    margin: 0;
+    color: var(--wl-muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .wl-card-body {
+    padding: 16px;
+  }
+
+  .wl-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 110px;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .wl-form-group label {
+    display: block;
+    margin-bottom: 6px;
+    color: #475467;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .025em;
+  }
+
+  .wl-control {
+    min-height: 39px !important;
+    border: 1px solid #dbe4f0 !important;
+    border-radius: 12px !important;
+    color: var(--wl-text) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    transition: .18s ease !important;
+  }
+
+  .wl-control:focus {
+    border-color: var(--wl-primary) !important;
+    box-shadow: 0 0 0 4px rgba(79,99,242,.1) !important;
+    outline: none !important;
+  }
+
+  .wl-table-wrap {
+    overflow-x: auto;
+  }
+
+  .wl-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 7px;
+    min-width: 1080px;
+  }
+
+  .wl-table th {
+    background: #f6f8fb;
+    color: #667085;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 9px;
+    white-space: nowrap;
+  }
+
+  .wl-table th:first-child {
+    border-radius: 12px 0 0 12px;
+  }
+
+  .wl-table th:last-child {
+    border-radius: 0 12px 12px 0;
+  }
+
+  .wl-table td {
+    background: #fff;
+    border-top: 1px solid var(--wl-line);
+    border-bottom: 1px solid var(--wl-line);
+    padding: 9px;
+    color: var(--wl-text);
+    font-size: 11px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+
+  .wl-table td:first-child {
+    border-left: 1px solid var(--wl-line);
+    border-radius: 12px 0 0 12px;
+  }
+
+  .wl-table td:last-child {
+    border-right: 1px solid var(--wl-line);
+    border-radius: 0 12px 12px 0;
+  }
+
+  .wl-employee {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 220px;
+  }
+
+  .wl-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    background: var(--wl-primary-soft);
+    color: var(--wl-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .wl-emp-name {
+    color: var(--wl-text);
+    font-size: 12px;
+    font-weight: 900;
+    max-width: 185px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wl-emp-meta {
+    color: var(--wl-muted);
+    font-size: 10px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  .wl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 999px;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .wl-badge.green { background: var(--wl-green-soft); color: var(--wl-green); }
+  .wl-badge.red { background: var(--wl-red-soft); color: var(--wl-red); }
+  .wl-badge.blue { background: var(--wl-primary-soft); color: var(--wl-primary); }
+  .wl-badge.yellow { background: var(--wl-yellow-soft); color: var(--wl-yellow); }
+  .wl-badge.purple { background: var(--wl-purple-soft); color: var(--wl-purple); }
+
+  .wl-money {
+    color: var(--wl-text);
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .wl-money.balance {
+    color: var(--wl-primary);
+  }
+
+  .wl-money.credit {
+    color: var(--wl-green);
+  }
+
+  .wl-money.debit {
+    color: var(--wl-red);
+  }
+
+  .wl-sub {
+    color: var(--wl-muted);
+    font-size: 10px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  .wl-action-group {
+    display: flex;
+    gap: 5px;
+    justify-content: flex-end;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .wl-empty {
+    text-align: center;
+    color: #98a2b3;
+    padding: 34px 10px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .wl-empty i {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 8px;
+  }
+
+  .wl-pagination {
+    padding: 0 16px 16px;
+  }
+
+  .pagination .page-link {
+    border: 0 !important;
+    margin: 0 3px;
+    border-radius: 10px !important;
+    min-width: 36px;
+    text-align: center;
+    color: var(--wl-primary);
+    font-size: 11px;
+    font-weight: 900;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
+  }
+
+  .pagination .page-item.active .page-link {
+    background: var(--wl-primary);
+    color: #fff;
+  }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes softUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatOrb {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(14px); }
+  }
+
+  @media (max-width: 1400px) {
+    .wl-stat-grid {
+      grid-template-columns: repeat(3, minmax(145px, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .wl-hero {
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .wl-title {
+      font-size: 18px;
+    }
+
+    .wl-actions,
+    .wl-actions .wl-btn {
+      width: 100%;
+    }
+
+    .wl-stat-grid,
+    .wl-filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .wl-card-body {
+      padding: 13px;
+    }
+  }
+</style>
+
+<div class="container-fluid wallet-list-page">
+  <div class="wl-hero">
+    <div class="wl-hero-inner">
+      <div>
+        <h1 class="wl-title">Employee Wallets</h1>
+        <p class="wl-subtitle">
+          Track employee balance, salary credit, external deposit, cash payment, and advance money.
+        </p>
+      </div>
+
+      <div class="wl-actions">
+        {% if request.user.is_superuser or perms.salary_management.add_wallet_transaction %}
+          <a href="{% url 'employee_wallet_transaction_create' %}" class="wl-btn wl-btn-white">
+            <i class="fas fa-plus"></i>
+            Add Transaction
+          </a>
+        {% endif %}
+
+        <a href="{% url 'salary_list' %}" class="wl-btn wl-btn-white">
+          <i class="fas fa-file-invoice-dollar"></i>
+          Salary
+        </a>
+
+        {% if request.user.is_superuser or perms.salary_management.view_company_wallet %}
+          <a href="{% url 'company_wallet_dashboard' %}" class="wl-btn wl-btn-white">
+            <i class="fas fa-building"></i>
+            Company Wallet
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="wl-stat-grid">
+    <div class="wl-stat">
+      <div class="wl-stat-icon tone-blue">
+        <i class="fas fa-wallet"></i>
+      </div>
+      <div class="wl-stat-label">Total Balance</div>
+      <p class="wl-stat-value">{{ total_balance|floatformat:2 }}</p>
+    </div>
+
+    <div class="wl-stat">
+      <div class="wl-stat-icon tone-green">
+        <i class="fas fa-money-check-alt"></i>
+      </div>
+      <div class="wl-stat-label">Salary Credit</div>
+      <p class="wl-stat-value">{{ total_salary_credit|floatformat:2 }}</p>
+    </div>
+
+    <div class="wl-stat">
+      <div class="wl-stat-icon tone-purple">
+        <i class="fas fa-hand-holding-usd"></i>
+      </div>
+      <div class="wl-stat-label">External Deposit</div>
+      <p class="wl-stat-value">{{ total_external_deposit|floatformat:2 }}</p>
+    </div>
+
+    <div class="wl-stat">
+      <div class="wl-stat-icon tone-red">
+        <i class="fas fa-cash-register"></i>
+      </div>
+      <div class="wl-stat-label">Cash Paid</div>
+      <p class="wl-stat-value">{{ total_paid|floatformat:2 }}</p>
+    </div>
+
+    <div class="wl-stat">
+      <div class="wl-stat-icon tone-yellow">
+        <i class="fas fa-forward"></i>
+      </div>
+      <div class="wl-stat-label">Advance</div>
+      <p class="wl-stat-value">{{ total_advance|floatformat:2 }}</p>
+    </div>
+  </div>
+
+  <div class="wl-card">
+    <div class="wl-card-header">
+      <div>
+        <h6 class="wl-card-title">Search Wallet</h6>
+        <p class="wl-card-subtitle">Search employee wallet by name, username, machine name, or enroll ID.</p>
+      </div>
+    </div>
+
+    <div class="wl-card-body">
+      <form method="get" action="{% url 'employee_wallet_list' %}">
+        <div class="wl-filter-grid">
+          <div class="wl-form-group">
+            <label>Search Employee</label>
+            <input
+              type="text"
+              name="search"
+              value="{{ search }}"
+              class="form-control wl-control"
+              placeholder="Employee name, username, enroll ID..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="wl-form-group">
+            <label>&nbsp;</label>
+            <button type="submit" class="wl-btn wl-btn-primary w-100">
+              <i class="fas fa-filter"></i>
+              Filter
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="wl-card">
+    <div class="wl-card-header">
+      <div>
+        <h6 class="wl-card-title">Wallet Records</h6>
+        <p class="wl-card-subtitle">Employee balance and transaction summary.</p>
+      </div>
+
+      <span class="wl-badge blue">
+        <i class="fas fa-list"></i>
+        {{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}
+      </span>
+    </div>
+
+    <div class="wl-card-body">
+      <div class="wl-table-wrap">
+        <table class="wl-table">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Current Balance</th>
+              <th>Salary Credit</th>
+              <th>External Deposit</th>
+              <th>Cash Paid</th>
+              <th>Advance</th>
+              <th>Manual +/-</th>
+              <th>Last Transaction</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for wallet in page_obj %}
+              <tr>
+                <td>
+                  <div class="wl-employee">
+                    <div class="wl-avatar">
+                      {{ wallet.employee.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                      <div class="wl-emp-name">
+                        {{ wallet.employee.get_full_name|default:wallet.employee.username }}
+                      </div>
+                      <div class="wl-emp-meta">
+                        {{ wallet.employee.username }}
+                        {% if wallet.employee.attendance_map %}
+                          · #{{ wallet.employee.attendance_map.enrollid }}
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="wl-money balance">{{ wallet.current_balance|floatformat:2 }}</div>
+                  <div class="wl-sub">Running balance</div>
+                </td>
+
+                <td>
+                  <div class="wl-money credit">{{ wallet.total_salary_credit|floatformat:2 }}</div>
+                  <div class="wl-sub">Approved salary</div>
+                </td>
+
+                <td>
+                  <div class="wl-money credit">{{ wallet.total_external_deposit|floatformat:2 }}</div>
+                  <div class="wl-sub">Outside money</div>
+                </td>
+
+                <td>
+                  <div class="wl-money debit">{{ wallet.total_paid|floatformat:2 }}</div>
+                  <div class="wl-sub">Cash given</div>
+                </td>
+
+                <td>
+                  <div class="wl-money debit">{{ wallet.total_advance|floatformat:2 }}</div>
+                  <div class="wl-sub">Advance given</div>
+                </td>
+
+                <td>
+                  <div class="wl-money credit">+{{ wallet.total_manual_credit|floatformat:2 }}</div>
+                  <div class="wl-sub">-{{ wallet.total_manual_debit|floatformat:2 }}</div>
+                </td>
+
+                <td>
+                  {% if wallet.last_transaction_at %}
+                    <span class="wl-badge yellow">
+                      <i class="fas fa-clock"></i>
+                      {{ wallet.last_transaction_at|date:"d M Y" }}
+                    </span>
+                    <div class="wl-sub">{{ wallet.last_transaction_at|date:"h:i A" }}</div>
+                  {% else %}
+                    <span class="wl-badge red">
+                      <i class="fas fa-minus"></i>
+                      No transaction
+                    </span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  <div class="wl-action-group">
+                    <a href="{% url 'employee_wallet_detail' wallet.employee.id %}" class="wl-btn wl-btn-blue wl-btn-sm" title="View Wallet">
+                      <i class="fas fa-eye"></i>
+                    </a>
+
+                    {% if request.user.is_superuser or perms.salary_management.add_wallet_transaction %}
+                      <a href="{% url 'employee_wallet_transaction_create_for_employee' wallet.employee.id %}" class="wl-btn wl-btn-green wl-btn-sm" title="Add Transaction">
+                        <i class="fas fa-plus"></i>
+                      </a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="9">
+                  <div class="wl-empty">
+                    <i class="fas fa-wallet"></i>
+                    No employee wallet found.
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="wl-pagination">
+      {% if page_obj.has_other_pages %}
+        <nav>
+          <ul class="pagination justify-content-center flex-wrap mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page=1">First</a>
+              </li>
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page={{ page_obj.previous_page_number }}">Prev</a>
+              </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                  <a class="page-link" href="?search={{ search }}&page={{ num }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page={{ page_obj.next_page_number }}">Next</a>
+              </li>
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

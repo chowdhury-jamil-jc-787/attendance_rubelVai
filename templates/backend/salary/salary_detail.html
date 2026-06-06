@@ -1,14 +1,36 @@
 {% extends 'components/backend/layouts/master.html' %}
 {% load static %}
 
-{% block title %}Salary Detail{% endblock %}
+{% block title %}Salary Detail - {{ employee_name }}{% endblock %}
 
 {% block content %}
 <style>
+  :root {
+    --sd-bg: #f5f7fb;
+    --sd-card: #ffffff;
+    --sd-text: #1f2937;
+    --sd-muted: #667085;
+    --sd-line: #e6ebf3;
+    --sd-primary: #4f63f2;
+    --sd-primary-soft: #eef1ff;
+    --sd-green: #16a34a;
+    --sd-green-soft: #eaf8ef;
+    --sd-red: #dc2626;
+    --sd-red-soft: #fff0f0;
+    --sd-yellow: #b7791f;
+    --sd-yellow-soft: #fff7df;
+    --sd-purple: #7c3aed;
+    --sd-purple-soft: #f2edff;
+    --sd-cyan: #0891b2;
+    --sd-cyan-soft: #e8f8fb;
+    --sd-shadow: 0 14px 34px rgba(15, 23, 42, .07);
+    --sd-shadow-hover: 0 20px 48px rgba(15, 23, 42, .11);
+  }
+
   html,
   body {
+    background: var(--sd-bg) !important;
     overflow-x: hidden;
-    background: #f7f9fc !important;
   }
 
   .salary-detail-page,
@@ -17,604 +39,726 @@
   }
 
   .salary-detail-page {
-    animation: pageFadeUp .35s ease both;
+    color: var(--sd-text);
+    font-size: 12px;
+    animation: sdPageIn .25s ease both;
   }
 
-  .salary-detail-hero {
+  .sd-hero {
     position: relative;
     overflow: hidden;
-    border-radius: 28px;
-    padding: 30px;
-    margin-bottom: 24px;
-    background: linear-gradient(135deg, #5168f4 0%, #4e73df 50%, #19b7c9 100%);
+    border-radius: 22px;
+    padding: 18px;
+    margin-bottom: 12px;
+    background:
+      radial-gradient(circle at 88% 10%, rgba(255,255,255,.26), transparent 28%),
+      linear-gradient(135deg, #4f63f2 0%, #477fe5 48%, #15a9be 100%);
     color: #fff;
-    box-shadow: 0 24px 50px rgba(78, 115, 223, .28);
+    box-shadow: 0 18px 40px rgba(79, 99, 242, .24);
   }
 
-  .salary-detail-hero::before,
-  .salary-detail-hero::after {
+  .sd-hero::before {
     content: "";
     position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -52px;
+    top: -88px;
     border-radius: 50%;
-    background: rgba(255,255,255,.14);
-    animation: floatingOrb 7s ease-in-out infinite;
+    background: rgba(255,255,255,.16);
+    animation: sdFloat 6s ease-in-out infinite;
   }
 
-  .salary-detail-hero::before {
-    width: 240px;
-    height: 240px;
-    right: -75px;
-    top: -95px;
+  .sd-hero::after {
+    content: "";
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    right: 150px;
+    bottom: -72px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.13);
   }
 
-  .salary-detail-hero::after {
-    width: 140px;
-    height: 140px;
-    right: 170px;
-    bottom: -75px;
-    animation-direction: reverse;
-  }
-
-  .salary-detail-hero-inner {
+  .sd-hero-inner {
     position: relative;
     z-index: 2;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 18px;
+    align-items: flex-start;
+    gap: 14px;
     flex-wrap: wrap;
   }
 
-  .salary-detail-hero h1 {
+  .sd-title {
+    margin: 0 0 5px;
     color: #fff;
+    font-size: 22px;
     font-weight: 900;
-    margin-bottom: 7px;
+    letter-spacing: -.02em;
   }
 
-  .salary-detail-hero p {
+  .sd-subtitle {
+    margin: 0;
     color: rgba(255,255,255,.9);
+    font-size: 12px;
     font-weight: 700;
-    margin-bottom: 0;
   }
 
-  .hero-actions {
+  .sd-hero-tags {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 11px;
+  }
+
+  .sd-top-actions {
+    display: flex;
+    gap: 7px;
     flex-wrap: wrap;
   }
 
-  .hero-btn {
+  .sd-btn {
     border: 0;
-    border-radius: 16px;
+    border-radius: 11px;
+    padding: 8px 12px;
+    min-height: 35px;
+    font-size: 12px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: .18s ease;
+    white-space: nowrap;
+    text-decoration: none !important;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .sd-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .sd-btn-white {
     background: #fff;
     color: #344054;
-    padding: 12px 18px;
+    box-shadow: 0 9px 20px rgba(0,0,0,.12);
+  }
+
+  .sd-btn-primary {
+    background: linear-gradient(135deg, #4f63f2, #6876f6);
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(79, 99, 242, .24);
+  }
+
+  .sd-btn-green {
+    background: var(--sd-green);
+    color: #fff;
+    box-shadow: 0 10px 20px rgba(22, 163, 74, .18);
+  }
+
+  .sd-btn-red {
+    background: var(--sd-red);
+    color: #fff;
+    box-shadow: 0 10px 20px rgba(220, 38, 38, .16);
+  }
+
+  .sd-btn-yellow {
+    background: var(--sd-yellow-soft);
+    color: var(--sd-yellow);
+  }
+
+  .sd-btn-soft {
+    background: var(--sd-primary-soft);
+    color: var(--sd-primary);
+  }
+
+  .sd-btn-disabled,
+  .sd-btn:disabled {
+    background: #eef2f7 !important;
+    color: #98a2b3 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+    transform: none !important;
+    pointer-events: none;
+  }
+
+  .sd-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 10px;
     font-weight: 900;
-    box-shadow: 0 14px 28px rgba(0,0,0,.16);
-    transition: .25s ease;
+    line-height: 1.2;
     white-space: nowrap;
   }
 
-  .hero-btn:hover {
-    color: #4e73df;
-    transform: translateY(-4px) scale(1.02);
-  }
-
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border-radius: 999px;
-    padding: 9px 13px;
-    font-size: 13px;
-    font-weight: 900;
-    background: rgba(255,255,255,.16);
-    border: 1px solid rgba(255,255,255,.24);
+  .sd-badge.white {
+    background: rgba(255,255,255,.18);
     color: #fff;
-    margin-top: 14px;
+    border: 1px solid rgba(255,255,255,.25);
   }
 
-  .approve-form,
-  .unlock-form {
-    display: inline-block;
-  }
+  .sd-badge.green { background: var(--sd-green-soft); color: var(--sd-green); }
+  .sd-badge.red { background: var(--sd-red-soft); color: var(--sd-red); }
+  .sd-badge.yellow { background: var(--sd-yellow-soft); color: var(--sd-yellow); }
+  .sd-badge.blue { background: var(--sd-primary-soft); color: var(--sd-primary); }
+  .sd-badge.purple { background: var(--sd-purple-soft); color: var(--sd-purple); }
+  .sd-badge.cyan { background: var(--sd-cyan-soft); color: var(--sd-cyan); }
 
-  .approve-btn,
-  .unlock-btn {
-    border: 0;
-    border-radius: 16px;
-    padding: 12px 18px;
-    font-weight: 900;
-    box-shadow: 0 14px 28px rgba(0,0,0,.12);
-    transition: .25s ease;
-  }
-
-  .approve-btn {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .unlock-btn {
-    background: #fff3d8;
-    color: #9c7000;
-  }
-
-  .approve-btn:hover,
-  .unlock-btn:hover {
-    transform: translateY(-4px) scale(1.02);
-  }
-
-  .stats-grid {
+  .sd-dashboard {
     display: grid;
-    grid-template-columns: repeat(6, minmax(145px, 1fr));
-    gap: 14px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(5, minmax(130px, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
   }
 
-  .stat-card {
+  .sd-kpi {
     position: relative;
     overflow: hidden;
-    background: #fff;
-    border-radius: 24px;
-    padding: 18px;
-    box-shadow: 0 16px 36px rgba(15, 23, 42, .075);
-    transition: .25s ease;
-    animation: cardPop .35s ease both;
+    background: var(--sd-card);
+    border: 1px solid var(--sd-line);
+    border-radius: 17px;
+    padding: 12px;
+    box-shadow: var(--sd-shadow);
+    transition: .18s ease;
   }
 
-  .stat-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 22px 46px rgba(15, 23, 42, .12);
+  .sd-kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sd-shadow-hover);
   }
 
-  .stat-card::after {
+  .sd-kpi::after {
     content: "";
     position: absolute;
     right: -30px;
-    bottom: -30px;
-    width: 92px;
-    height: 92px;
+    bottom: -32px;
+    width: 80px;
+    height: 80px;
     border-radius: 50%;
-    background: #f4f7ff;
+    background: #f3f6ff;
   }
 
-  .stat-icon {
+  .sd-kpi-icon {
     position: relative;
     z-index: 2;
-    width: 50px;
-    height: 50px;
-    border-radius: 17px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-    margin-bottom: 13px;
-    animation: iconFloat 3.5s ease-in-out infinite;
-  }
-
-  .stat-blue {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .stat-green {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .stat-yellow {
-    background: #fff3d8;
-    color: #af7d00;
-  }
-
-  .stat-red {
-    background: #ffe3e3;
-    color: #d63333;
-  }
-
-  .stat-purple {
-    background: #f0e9ff;
-    color: #7b61ff;
-  }
-
-  .stat-cyan {
-    background: #e7f8fb;
-    color: #128091;
-  }
-
-  .stat-label {
-    position: relative;
-    z-index: 2;
-    color: #667085;
-    font-size: 11px;
-    font-weight: 900;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-
-  .stat-value {
-    position: relative;
-    z-index: 2;
-    color: #344054;
-    font-size: 23px;
-    font-weight: 900;
-    margin: 0;
-    word-break: break-word;
-  }
-
-  .detail-grid {
-    display: grid;
-    grid-template-columns: 1fr .85fr;
-    gap: 22px;
-    align-items: start;
-  }
-
-  .detail-card {
-    background: #fff;
-    border-radius: 26px;
-    box-shadow: 0 18px 45px rgba(15, 23, 42, .085);
-    overflow: hidden;
-    margin-bottom: 24px;
-    animation: slideInSoft .45s ease both;
-  }
-
-  .detail-card-header {
-    padding: 22px 24px;
-    border-bottom: 1px solid #eef2f7;
-  }
-
-  .detail-card-title {
-    color: #344054;
-    font-weight: 900;
-    margin-bottom: 4px;
-  }
-
-  .detail-card-subtitle {
-    color: #667085;
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 0;
-  }
-
-  .detail-card-body {
-    padding: 24px;
-  }
-
-  .info-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .info-item {
-    background: #fafcff;
-    border: 1px solid #eef2f7;
-    border-radius: 18px;
-    padding: 14px;
-    transition: .22s ease;
-  }
-
-  .info-item:hover {
-    transform: translateY(-3px);
-    background: #f4f7ff;
-  }
-
-  .info-label {
-    color: #667085;
-    font-size: 11px;
-    font-weight: 900;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-
-  .info-value {
-    color: #344054;
-    font-size: 14px;
-    font-weight: 900;
-    word-break: break-word;
-  }
-
-  .salary-breakdown {
-    display: grid;
-    gap: 12px;
-  }
-
-  .breakdown-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px;
-    background: #fafcff;
-    border: 1px solid #eef2f7;
-    border-radius: 16px;
-    padding: 13px 15px;
-  }
-
-  .breakdown-label {
-    color: #4f5d73;
-    font-size: 13px;
-    font-weight: 900;
-  }
-
-  .breakdown-value {
-    color: #344054;
-    font-size: 14px;
-    font-weight: 900;
-    text-align: right;
-  }
-
-  .breakdown-row.warning {
-    background: #fffaf0;
-  }
-
-  .breakdown-row.danger {
-    background: #fff8f8;
-  }
-
-  .breakdown-row.success {
-    background: #f4fff8;
-  }
-
-  .breakdown-row.final {
-    background: #eef3ff;
-    border-color: #dbe5ff;
-  }
-
-  .breakdown-row.final .breakdown-value {
-    color: #4e73df;
-    font-size: 20px;
-  }
-
-  .suggestion-note {
-    background: #fff3d8;
-    color: #9c7000;
-    border-radius: 16px;
-    padding: 13px 15px;
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1.5;
-  }
-
-  .salary-control {
-    min-height: 48px;
-    border: 1px solid #dbe3f0;
-    border-radius: 15px;
-    color: #344054;
-    transition: .22s ease;
-  }
-
-  textarea.salary-control {
-    min-height: 80px;
-  }
-
-  .salary-control:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
-    outline: none;
-  }
-
-  .salary-form-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .salary-form-grid.two {
-    grid-template-columns: 170px 1fr;
-  }
-
-  .salary-form-group {
-    margin-bottom: 14px;
-  }
-
-  .salary-form-group label {
-    color: #4f5d73;
-    font-size: 13px;
-    font-weight: 900;
-    margin-bottom: 8px;
-    display: block;
-  }
-
-  .save-btn {
-    border: 0;
-    border-radius: 15px;
-    padding: 12px 18px;
-    font-weight: 900;
-    min-height: 48px;
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-    color: #fff;
-    box-shadow: 0 12px 24px rgba(78, 115, 223, .25);
-    transition: .22s ease;
-  }
-
-  .save-btn:hover {
-    transform: translateY(-3px);
-  }
-
-  .apply-btn {
-    border: 0;
-    border-radius: 13px;
-    padding: 9px 13px;
-    font-weight: 900;
-    background: #eef3ff;
-    color: #4e73df;
-    transition: .22s ease;
-    margin-top: 8px;
-  }
-
-  .apply-btn:hover {
-    transform: translateY(-2px);
-  }
-
-  .locked-box {
-    background: #fff3d8;
-    color: #9c7000;
-    border-radius: 18px;
-    padding: 14px 16px;
-    font-size: 13px;
-    font-weight: 900;
-  }
-
-  .adjustment-list {
-    display: grid;
-    gap: 10px;
-  }
-
-  .adjustment-item {
-    background: #fafcff;
-    border: 1px solid #eef2f7;
-    border-radius: 18px;
-    padding: 14px;
-    transition: .22s ease;
-  }
-
-  .adjustment-item:hover {
-    transform: translateY(-3px);
-    background: #f4f7ff;
-  }
-
-  .adjustment-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    align-items: flex-start;
-    margin-bottom: 7px;
-  }
-
-  .adjustment-title {
-    color: #344054;
-    font-weight: 900;
-  }
-
-  .adjustment-amount {
-    font-weight: 900;
-    white-space: nowrap;
-  }
-
-  .adjustment-amount.deduction {
-    color: #d63333;
-  }
-
-  .adjustment-amount.bonus {
-    color: #1f9254;
-  }
-
-  .adjustment-reason {
-    color: #667085;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.45;
-  }
-
-  .adjustment-meta {
-    color: #98a2b3;
-    font-size: 11px;
-    font-weight: 800;
-    margin-top: 8px;
-  }
-
-  .remove-adjustment-form {
-    margin-top: 12px;
-  }
-
-  .remove-adjustment-btn {
-    border: 0;
-    border-radius: 12px;
-    background: #ffe3e3;
-    color: #d63333;
-    padding: 8px 12px;
-    font-size: 12px;
-    font-weight: 900;
-    transition: .22s ease;
-  }
-
-  .remove-adjustment-btn:hover {
-    background: #d63333;
-    color: #fff;
-    transform: translateY(-2px);
-  }
-
-  .empty-box {
-    padding: 35px 20px;
-    text-align: center;
-    color: #98a2b3;
-  }
-
-  .empty-box i {
-    font-size: 38px;
-    margin-bottom: 10px;
-  }
-
-  .toast-stack {
-    position: fixed;
-    top: 22px;
-    right: 22px;
-    z-index: 2000000;
-    display: grid;
-    gap: 12px;
-    width: min(360px, calc(100vw - 30px));
-  }
-
-  .app-toast {
-    background: #fff;
-    border-radius: 18px;
-    padding: 14px 16px;
-    box-shadow: 0 18px 42px rgba(15, 23, 42, .16);
-    border-left: 5px solid #4e73df;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    animation: toastIn .25s ease both;
-  }
-
-  .app-toast.success {
-    border-left-color: #1f9254;
-  }
-
-  .app-toast.error {
-    border-left-color: #d63333;
-  }
-
-  .app-toast.warning {
-    border-left-color: #af7d00;
-  }
-
-  .toast-icon {
     width: 34px;
     height: 34px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #eef3ff;
-    color: #4e73df;
+    margin-bottom: 7px;
+    font-size: 14px;
+  }
+
+  .tone-blue { background: var(--sd-primary-soft); color: var(--sd-primary); }
+  .tone-green { background: var(--sd-green-soft); color: var(--sd-green); }
+  .tone-red { background: var(--sd-red-soft); color: var(--sd-red); }
+  .tone-yellow { background: var(--sd-yellow-soft); color: var(--sd-yellow); }
+  .tone-cyan { background: var(--sd-cyan-soft); color: var(--sd-cyan); }
+
+  .sd-kpi-label {
+    position: relative;
+    z-index: 2;
+    color: var(--sd-muted);
+    font-size: 9.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-bottom: 3px;
+  }
+
+  .sd-kpi-value {
+    position: relative;
+    z-index: 2;
+    color: var(--sd-text);
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  .sd-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .sd-card {
+    background: var(--sd-card);
+    border: 1px solid var(--sd-line);
+    border-radius: 18px;
+    box-shadow: var(--sd-shadow);
+    margin-bottom: 12px;
+    overflow: hidden;
+    animation: sdSoftUp .24s ease both;
+  }
+
+  .sd-card-header {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--sd-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sd-card-title {
+    margin: 0 0 3px;
+    color: var(--sd-text);
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  .sd-card-subtitle {
+    margin: 0;
+    color: var(--sd-muted);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .sd-card-body {
+    padding: 14px;
+  }
+
+  .sd-step-card {
+    border-left: 4px solid var(--sd-primary);
+  }
+
+  .sd-step-card.locked {
+    border-left-color: #cbd5e1;
+  }
+
+  .sd-step-head {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .sd-step-number {
+    width: 32px;
+    height: 32px;
+    border-radius: 12px;
+    background: var(--sd-primary-soft);
+    color: var(--sd-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
     flex-shrink: 0;
   }
 
-  .app-toast.success .toast-icon {
-    background: #e9f8ee;
-    color: #1f9254;
+  .sd-step-card.locked .sd-step-number {
+    background: #eef2f7;
+    color: #98a2b3;
   }
 
-  .app-toast.error .toast-icon {
-    background: #ffe3e3;
-    color: #d63333;
+  .sd-simple-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
   }
 
-  .app-toast.warning .toast-icon {
-    background: #fff3d8;
-    color: #af7d00;
+  .sd-info-box {
+    background: #fbfcff;
+    border: 1px solid var(--sd-line);
+    border-radius: 14px;
+    padding: 10px;
   }
+
+  .sd-info-label {
+    color: var(--sd-muted);
+    font-size: 9px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .035em;
+    margin-bottom: 4px;
+  }
+
+  .sd-info-value {
+    color: var(--sd-text);
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  .sd-info-help {
+    color: var(--sd-muted);
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .sd-calc-list {
+    display: grid;
+    gap: 7px;
+  }
+
+  .sd-calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--sd-line);
+    background: #fbfcff;
+    border-radius: 14px;
+    padding: 10px;
+  }
+
+  .sd-calc-row.suggest {
+    background: var(--sd-yellow-soft);
+    border-color: #ffe8a3;
+  }
+
+  .sd-calc-row.minus {
+    background: var(--sd-red-soft);
+    border-color: #ffd5d5;
+  }
+
+  .sd-calc-row.plus {
+    background: var(--sd-green-soft);
+    border-color: #cdeed8;
+  }
+
+  .sd-calc-row.final {
+    background: var(--sd-primary-soft);
+    border-color: #dfe4ff;
+  }
+
+  .sd-calc-title {
+    color: var(--sd-text);
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .sd-calc-help {
+    color: var(--sd-muted);
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .sd-calc-value {
+    color: var(--sd-text);
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .sd-calc-value.minus { color: var(--sd-red); }
+  .sd-calc-value.plus { color: var(--sd-green); }
+  .sd-calc-value.final {
+    color: var(--sd-primary);
+    font-size: 18px;
+  }
+
+  .sd-note {
+    border-radius: 14px;
+    padding: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+
+  .sd-note.info {
+    background: var(--sd-primary-soft);
+    color: #3444ba;
+    border: 1px solid #dfe4ff;
+  }
+
+  .sd-note.warn {
+    background: var(--sd-yellow-soft);
+    color: var(--sd-yellow);
+    border: 1px solid #ffe8a3;
+  }
+
+  .sd-note.lock {
+    background: var(--sd-red-soft);
+    color: var(--sd-red);
+    border: 1px solid #ffd5d5;
+  }
+
+  .sd-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .sd-form-group {
+    margin-bottom: 10px;
+  }
+
+  .sd-form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  .sd-form-group label {
+    display: block;
+    margin-bottom: 4px;
+    color: #475467;
+    font-size: 9.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .025em;
+  }
+
+  .sd-form-group input,
+  .sd-form-group select,
+  .sd-form-group textarea {
+    width: 100%;
+    min-height: 35px !important;
+    border: 1px solid #dbe4f0 !important;
+    border-radius: 11px !important;
+    color: var(--sd-text) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    transition: .16s ease !important;
+    padding: 7px 9px !important;
+    background: #fff !important;
+  }
+
+  .sd-form-group textarea {
+    min-height: 74px !important;
+    resize: vertical;
+  }
+
+  .sd-form-group input:focus,
+  .sd-form-group select:focus,
+  .sd-form-group textarea:focus {
+    border-color: var(--sd-primary) !important;
+    box-shadow: 0 0 0 4px rgba(79,99,242,.10) !important;
+    outline: none !important;
+  }
+
+  .sd-approved-lock input,
+  .sd-approved-lock select,
+  .sd-approved-lock textarea {
+    background: #f1f5f9 !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+  }
+
+  .sd-approved-lock {
+    opacity: .72;
+  }
+
+  .sd-actions-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .sd-details {
+    border: 1px solid var(--sd-line);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-top: 10px;
+    background: #fbfcff;
+  }
+
+  .sd-details summary {
+    cursor: pointer;
+    padding: 11px 12px;
+    color: var(--sd-text);
+    font-size: 12px;
+    font-weight: 900;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sd-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .sd-details summary::after {
+    content: "\f078";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    color: var(--sd-muted);
+    transition: .16s ease;
+  }
+
+  .sd-details[open] summary::after {
+    transform: rotate(180deg);
+  }
+
+  .sd-details.disabled {
+    opacity: .64;
+  }
+
+  .sd-details.disabled summary {
+    cursor: not-allowed;
+    color: #94a3b8;
+  }
+
+  .sd-details.disabled summary::after {
+    content: "\f023";
+  }
+
+  .sd-details-body {
+    border-top: 1px solid var(--sd-line);
+    padding: 12px;
+    background: #fff;
+  }
+
+  .sd-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .sd-list-item {
+    border: 1px solid var(--sd-line);
+    border-radius: 14px;
+    padding: 10px;
+    background: #fbfcff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sd-list-title {
+    color: var(--sd-text);
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .sd-list-meta {
+    color: var(--sd-muted);
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .sd-icon-btn {
+    border: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--sd-red-soft);
+    color: var(--sd-red);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sd-icon-btn:disabled {
+    cursor: not-allowed;
+    background: #eef2f7;
+    color: #98a2b3;
+  }
+
+  .sd-empty {
+    color: #98a2b3;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    padding: 18px 8px;
+  }
+
+  .sd-status-panel {
+    position: sticky;
+    top: 12px;
+  }
+
+  .sd-final-card {
+    border: 1px solid #dfe4ff;
+    background: linear-gradient(180deg, #ffffff, #f8faff);
+  }
+
+  .sd-final-amount {
+    color: var(--sd-primary);
+    font-size: 31px;
+    font-weight: 950;
+    letter-spacing: -.04em;
+    line-height: 1;
+    margin: 6px 0;
+  }
+
+  .sd-final-label {
+    color: var(--sd-muted);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .sd-final-note {
+    color: var(--sd-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .toast-stack {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 2000000;
+    display: grid;
+    gap: 8px;
+    width: min(340px, calc(100vw - 28px));
+  }
+
+  .app-toast {
+    background: #fff;
+    border-radius: 15px;
+    padding: 11px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .16);
+    border-left: 4px solid var(--sd-primary);
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    animation: sdToastIn .22s ease both;
+  }
+
+  .app-toast.success { border-left-color: var(--sd-green); }
+  .app-toast.error { border-left-color: var(--sd-red); }
+  .app-toast.warning { border-left-color: var(--sd-yellow); }
+
+  .toast-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sd-primary-soft);
+    color: var(--sd-primary);
+    flex-shrink: 0;
+  }
+
+  .app-toast.success .toast-icon { background: var(--sd-green-soft); color: var(--sd-green); }
+  .app-toast.error .toast-icon { background: var(--sd-red-soft); color: var(--sd-red); }
+  .app-toast.warning .toast-icon { background: var(--sd-yellow-soft); color: var(--sd-yellow); }
 
   .toast-title {
+    font-size: 12px;
     font-weight: 900;
-    color: #344054;
-    margin-bottom: 2px;
+    color: var(--sd-text);
   }
 
   .toast-message {
-    color: #667085;
-    font-size: 13px;
+    color: var(--sd-muted);
+    font-size: 11px;
     font-weight: 700;
   }
 
@@ -622,11 +766,11 @@
     position: fixed;
     inset: 0;
     z-index: 1900000;
-    background: rgba(15, 23, 42, .45);
+    background: rgba(15, 23, 42, .48);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 18px;
   }
 
   .confirm-overlay.show {
@@ -634,167 +778,146 @@
   }
 
   .confirm-box {
-    width: min(460px, 100%);
+    width: min(430px, 100%);
     background: #fff;
-    border-radius: 24px;
-    padding: 24px;
-    box-shadow: 0 28px 60px rgba(15, 23, 42, .22);
-    animation: modalPop .22s ease both;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 26px 60px rgba(15, 23, 42, .22);
+    animation: sdModalPop .22s ease both;
   }
 
   .confirm-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 18px;
-    background: #fff3d8;
-    color: #af7d00;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--sd-primary-soft);
+    color: var(--sd-primary);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
-    margin-bottom: 14px;
+    font-size: 17px;
+    margin-bottom: 11px;
   }
 
   .confirm-title {
-    color: #344054;
+    color: var(--sd-text);
+    font-size: 16px;
     font-weight: 900;
-    font-size: 20px;
-    margin-bottom: 7px;
+    margin-bottom: 5px;
   }
 
   .confirm-message {
-    color: #667085;
+    color: var(--sd-muted);
+    font-size: 12px;
     font-weight: 700;
     line-height: 1.5;
-    margin-bottom: 18px;
-  }
-
-  .confirm-reason {
-    display: none;
-    margin-bottom: 16px;
-  }
-
-  .confirm-reason.show {
-    display: block;
+    margin-bottom: 14px;
   }
 
   .confirm-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
+    gap: 7px;
   }
 
   .confirm-cancel,
   .confirm-submit {
     border: 0;
-    border-radius: 14px;
-    padding: 11px 16px;
+    border-radius: 11px;
+    min-height: 34px;
+    padding: 7px 12px;
+    font-size: 12px;
     font-weight: 900;
   }
 
   .confirm-cancel {
     background: #eef2f7;
-    color: #4f5d73;
+    color: #475467;
   }
 
   .confirm-submit {
-    background: #4e73df;
+    background: var(--sd-primary);
     color: #fff;
   }
 
-  @keyframes pageFadeUp {
-    from { opacity: 0; transform: translateY(18px); }
+  .confirm-submit.danger {
+    background: var(--sd-red);
+  }
+
+  @keyframes sdPageIn {
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  @keyframes floatingOrb {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(18px) rotate(8deg); }
+  @keyframes sdSoftUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  @keyframes cardPop {
-    from { opacity: 0; transform: scale(.96) translateY(10px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  @keyframes iconFloat {
+  @keyframes sdFloat {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
+    50% { transform: translateY(12px); }
   }
 
-  @keyframes slideInSoft {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes toastIn {
-    from { opacity: 0; transform: translateX(20px); }
+  @keyframes sdToastIn {
+    from { opacity: 0; transform: translateX(18px); }
     to { opacity: 1; transform: translateX(0); }
   }
 
-  @keyframes modalPop {
-    from { opacity: 0; transform: scale(.95) translateY(10px); }
+  @keyframes sdModalPop {
+    from { opacity: 0; transform: scale(.96) translateY(8px); }
     to { opacity: 1; transform: scale(1) translateY(0); }
   }
 
-  @media (max-width: 1400px) {
-    .stats-grid {
-      grid-template-columns: repeat(3, minmax(145px, 1fr));
+  @media (max-width: 1450px) {
+    .sd-dashboard {
+      grid-template-columns: repeat(3, minmax(125px, 1fr));
     }
 
-    .detail-grid {
+    .sd-main-grid {
       grid-template-columns: 1fr;
+    }
+
+    .sd-status-panel {
+      position: static;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .sd-simple-grid,
+    .sd-form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 768px) {
-    .salary-detail-hero {
-      padding: 23px;
-      border-radius: 22px;
+    .sd-hero {
+      padding: 15px;
+      border-radius: 18px;
     }
 
-    .salary-detail-hero-inner {
-      display: block;
+    .sd-title {
+      font-size: 18px;
     }
 
-    .hero-actions {
-      margin-top: 18px;
-    }
-
-    .hero-btn,
-    .approve-btn,
-    .unlock-btn {
-      width: 100%;
-      text-align: center;
-    }
-
-    .approve-form,
-    .unlock-form {
-      width: 100%;
-    }
-
-    .stats-grid,
-    .info-grid,
-    .salary-form-grid,
-    .salary-form-grid.two {
+    .sd-dashboard,
+    .sd-simple-grid,
+    .sd-form-grid {
       grid-template-columns: 1fr;
     }
 
-    .detail-card-body {
-      padding: 18px;
-    }
-
-    .breakdown-row {
-      display: block;
-    }
-
-    .breakdown-value {
-      text-align: left;
-      margin-top: 5px;
-    }
-
-    .save-btn {
+    .sd-top-actions,
+    .sd-top-actions .sd-btn,
+    .sd-actions-row .sd-btn {
       width: 100%;
+    }
+
+    .sd-card-body {
+      padding: 11px;
+    }
+
+    .sd-final-amount {
+      font-size: 25px;
     }
   }
 </style>
@@ -825,18 +948,11 @@
 
 <div class="confirm-overlay" id="confirmOverlay">
   <div class="confirm-box">
-    <div class="confirm-icon">
-      <i class="fas fa-question"></i>
+    <div class="confirm-icon" id="confirmIcon">
+      <i class="fas fa-check"></i>
     </div>
-    <div class="confirm-title" id="confirmTitle">Are you sure?</div>
+    <div class="confirm-title" id="confirmTitle">Confirm action?</div>
     <div class="confirm-message" id="confirmMessage">Please confirm this action.</div>
-
-    <div class="confirm-reason" id="confirmReasonBox">
-      <label class="font-weight-bold text-dark">Reason</label>
-      <textarea class="form-control salary-control" id="confirmReasonInput" rows="3" placeholder="Write unlock reason"></textarea>
-      <small class="text-muted font-weight-bold">Reason is required for unlocking salary.</small>
-    </div>
-
     <div class="confirm-actions">
       <button type="button" class="confirm-cancel" id="confirmCancel">Cancel</button>
       <button type="button" class="confirm-submit" id="confirmSubmit">Confirm</button>
@@ -845,438 +961,857 @@
 </div>
 
 <div class="container-fluid salary-detail-page">
-  <div class="salary-detail-hero">
-    <div class="salary-detail-hero-inner">
+  <div class="sd-hero">
+    <div class="sd-hero-inner">
       <div>
-        <h1 class="h3">Salary Detail - {{ employee_name }}</h1>
-        <p>{{ month_name }} {{ sheet.year }} salary calculation, suggestion, override, bonus, deduction, and approval.</p>
+        <h1 class="sd-title">{{ employee_name }} Salary</h1>
+        <p class="sd-subtitle">
+          {{ month_name }} {{ sheet.year }} salary review. Review attendance, set admin decision, then approve.
+        </p>
 
-        <div class="status-pill">
+        <div class="sd-hero-tags">
+          <span class="sd-badge white">
+            <i class="fas fa-id-card"></i>
+            Enroll #{{ employee_enrollid }}
+          </span>
+          <span class="sd-badge white">
+            <i class="fas fa-industry"></i>
+            {{ employee_factory }}
+          </span>
           {% if sheet.status == 'approved' %}
-            <i class="fas fa-check-circle"></i>
-            Approved by {{ sheet.approved_by|default:"-" }}
+            <span class="sd-badge white">
+              <i class="fas fa-lock"></i>
+              Approved & Locked
+            </span>
           {% else %}
-            <i class="fas fa-edit"></i>
-            Draft salary sheet
+            <span class="sd-badge white">
+              <i class="fas fa-edit"></i>
+              Draft / Editable
+            </span>
           {% endif %}
         </div>
       </div>
 
-      <div class="hero-actions">
-        <a href="{% url 'salary_list' %}?year={{ sheet.year }}&month={{ sheet.month }}" class="btn hero-btn">
-          <i class="fas fa-arrow-left mr-1"></i> Back
+      <div class="sd-top-actions">
+        <a href="{% url 'salary_list' %}?year={{ sheet.year }}&month={{ sheet.month }}" class="sd-btn sd-btn-white">
+          <i class="fas fa-arrow-left"></i>
+          Salary List
         </a>
 
-        {% if sheet.status != 'approved' %}
-          {% if request.user.is_superuser or perms.salary_management.approve_salary %}
-            <form method="post" action="{% url 'salary_approve' sheet.id %}" class="approve-form js-confirm-form" data-title="Approve salary?" data-message="After approval, this salary will be locked. Super Admin can unlock later.">
-              {% csrf_token %}
-              <button type="submit" class="btn approve-btn">
-                <i class="fas fa-check mr-1"></i> Approve Salary
-              </button>
-            </form>
-          {% endif %}
-        {% else %}
-          {% if is_super_admin %}
-            <form method="post" action="{% url 'salary_unlock' sheet.id %}" class="unlock-form js-confirm-form" data-title="Unlock salary?" data-message="This approved salary will return to Draft mode." data-reason="true">
-              {% csrf_token %}
-              <button type="submit" class="btn unlock-btn">
-                <i class="fas fa-unlock mr-1"></i> Unlock Salary
-              </button>
-            </form>
-          {% endif %}
-        {% endif %}
+        <a href="{% url 'employee_wallet_detail' sheet.employee.id %}" class="sd-btn sd-btn-white">
+          <i class="fas fa-wallet"></i>
+          Wallet
+        </a>
       </div>
     </div>
   </div>
 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon stat-blue"><i class="fas fa-wallet"></i></div>
-      <div class="stat-label">Base Salary</div>
-      <p class="stat-value">{{ sheet.base_salary|floatformat:2 }}</p>
+  <div class="sd-dashboard">
+    <div class="sd-kpi">
+      <div class="sd-kpi-icon tone-blue">
+        <i class="fas fa-money-check-alt"></i>
+      </div>
+      <div class="sd-kpi-label">Base Salary</div>
+      <p class="sd-kpi-value">{{ sheet.base_salary|floatformat:2 }}</p>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-icon stat-red"><i class="fas fa-minus-circle"></i></div>
-      <div class="stat-label">Total Deduction</div>
-      <p class="stat-value">{{ sheet.total_deduction|floatformat:2 }}</p>
+    <div class="sd-kpi">
+      <div class="sd-kpi-icon tone-red">
+        <i class="fas fa-minus-circle"></i>
+      </div>
+      <div class="sd-kpi-label">Deduction</div>
+      <p class="sd-kpi-value">{{ sheet.total_deduction|floatformat:2 }}</p>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-icon stat-green"><i class="fas fa-plus-circle"></i></div>
-      <div class="stat-label">Bonus</div>
-      <p class="stat-value">{{ sheet.bonus_amount|floatformat:2 }}</p>
+    <div class="sd-kpi">
+      <div class="sd-kpi-icon tone-green">
+        <i class="fas fa-plus-circle"></i>
+      </div>
+      <div class="sd-kpi-label">Bonus</div>
+      <p class="sd-kpi-value">{{ sheet.bonus_amount|floatformat:2 }}</p>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-icon stat-purple"><i class="fas fa-hand-holding-usd"></i></div>
-      <div class="stat-label">Final Salary</div>
-      <p class="stat-value">{{ sheet.final_salary|floatformat:2 }}</p>
+    <div class="sd-kpi">
+      <div class="sd-kpi-icon tone-cyan">
+        <i class="fas fa-wallet"></i>
+      </div>
+      <div class="sd-kpi-label">Wallet Balance</div>
+      <p class="sd-kpi-value">{{ employee_wallet.current_balance|floatformat:2 }}</p>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-icon stat-yellow"><i class="fas fa-calendar-times"></i></div>
-      <div class="stat-label">Absent / Leave</div>
-      <p class="stat-value">{{ sheet.absent_days }} / {{ sheet.leave_days }}</p>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon stat-cyan"><i class="fas fa-clock"></i></div>
-      <div class="stat-label">Less Work</div>
-      <p class="stat-value">{{ less_work_time }}</p>
+    <div class="sd-kpi">
+      <div class="sd-kpi-icon tone-yellow">
+        <i class="fas fa-clock"></i>
+      </div>
+      <div class="sd-kpi-label">Less Work</div>
+      <p class="sd-kpi-value">{{ less_work_time }}</p>
     </div>
   </div>
 
-  <div class="detail-grid">
+  {% if sheet.status == 'approved' %}
+    <div class="sd-note lock">
+      <i class="fas fa-lock mr-1"></i>
+      This salary is already approved. All editing, adjustment, delete, and approve buttons are disabled. Only Super Admin can unlock it from Advanced Admin Actions.
+    </div>
+  {% endif %}
+
+  <div class="sd-main-grid">
     <div>
-      <div class="detail-card">
-        <div class="detail-card-header">
-          <h6 class="detail-card-title">Employee & Attendance Summary</h6>
-          <p class="detail-card-subtitle">This is the system-counted attendance information.</p>
+      <div class="sd-card sd-step-card">
+        <div class="sd-card-header">
+          <div class="sd-step-head">
+            <div class="sd-step-number">1</div>
+            <div>
+              <h6 class="sd-card-title">Review Attendance</h6>
+              <p class="sd-card-subtitle">Read-only monthly attendance summary.</p>
+            </div>
+          </div>
         </div>
 
-        <div class="detail-card-body">
-          <div class="info-grid">
-            <div class="info-item"><div class="info-label">Employee</div><div class="info-value">{{ employee_name }}</div></div>
-            <div class="info-item"><div class="info-label">Username</div><div class="info-value">{{ sheet.employee.username }}</div></div>
-            <div class="info-item"><div class="info-label">Enroll ID</div><div class="info-value">#{{ employee_enrollid }}</div></div>
-            <div class="info-item"><div class="info-label">Factory</div><div class="info-value">{{ employee_factory }}</div></div>
-            <div class="info-item"><div class="info-label">Month Days</div><div class="info-value">{{ sheet.month_days }} days</div></div>
-            <div class="info-item"><div class="info-label">Per Day Salary</div><div class="info-value">{{ sheet.per_day_salary|floatformat:2 }}</div></div>
-            <div class="info-item"><div class="info-label">Present Days</div><div class="info-value">{{ sheet.present_days }}</div></div>
-            <div class="info-item"><div class="info-label">Leave Days</div><div class="info-value">{{ sheet.leave_days }}</div></div>
-            <div class="info-item"><div class="info-label">Absent Days</div><div class="info-value">{{ sheet.absent_days }}</div></div>
-            <div class="info-item"><div class="info-label">Late Days</div><div class="info-value">{{ sheet.late_days }}</div></div>
-            <div class="info-item"><div class="info-label">Early Out Days</div><div class="info-value">{{ sheet.early_out_days }}</div></div>
-            <div class="info-item"><div class="info-label">Worked / Expected</div><div class="info-value">{{ worked_time }} / {{ expected_time }}</div></div>
+        <div class="sd-card-body">
+          <div class="sd-simple-grid">
+            <div class="sd-info-box">
+              <div class="sd-info-label">Present</div>
+              <div class="sd-info-value">{{ sheet.present_days|default:0 }} days</div>
+            </div>
+
+            <div class="sd-info-box">
+              <div class="sd-info-label">Absent</div>
+              <div class="sd-info-value">{{ sheet.absent_days|default:0 }} days</div>
+            </div>
+
+            <div class="sd-info-box">
+              <div class="sd-info-label">Leave</div>
+              <div class="sd-info-value">{{ sheet.leave_days|default:0 }} days</div>
+            </div>
+
+            <div class="sd-info-box">
+              <div class="sd-info-label">Late Come</div>
+              <div class="sd-info-value">{{ sheet.late_days|default:0 }} days</div>
+            </div>
+
+            <div class="sd-info-box">
+              <div class="sd-info-label">Early Leave</div>
+              <div class="sd-info-value">{{ sheet.early_out_days|default:0 }} days</div>
+            </div>
+
+            <div class="sd-info-box">
+              <div class="sd-info-label">Worked / Expected</div>
+              <div class="sd-info-value">{{ worked_time }} / {{ expected_time }}</div>
+            </div>
+
+            <div class="sd-info-box">
+              <div class="sd-info-label">Month Days</div>
+              <div class="sd-info-value">{{ sheet.month_days }} days</div>
+            </div>
+
+            <div class="sd-info-box">
+              <div class="sd-info-label">Daily Hours</div>
+              <div class="sd-info-value">{{ sheet.expected_daily_hours|floatformat:2 }} hours</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="detail-card">
-        <div class="detail-card-header">
-          <h6 class="detail-card-title">System Suggestion & Admin Override</h6>
-          <p class="detail-card-subtitle">
-            System shows how it counts. Admin decides final deduction days/amount.
-          </p>
+      <div class="sd-card sd-step-card">
+        <div class="sd-card-header">
+          <div class="sd-step-head">
+            <div class="sd-step-number">2</div>
+            <div>
+              <h6 class="sd-card-title">System Calculation Preview</h6>
+              <p class="sd-card-subtitle">Suggestions only. Salary changes only after admin decision.</p>
+            </div>
+          </div>
         </div>
 
-        <div class="detail-card-body">
-          <div class="salary-breakdown mb-4">
-            <div class="suggestion-note">
-              <i class="fas fa-info-circle mr-1"></i>
-              Suggestions do not cut salary automatically. Fill admin override below to apply salary cut.
+        <div class="sd-card-body">
+          <div class="sd-note info">
+            <i class="fas fa-info-circle mr-1"></i>
+            Example: if system suggests 13 absent days, admin can deduct only 11 days in the next step.
+          </div>
+
+          <div class="sd-calc-list">
+            <div class="sd-calc-row">
+              <div>
+                <div class="sd-calc-title">Fixed Monthly Salary</div>
+                <div class="sd-calc-help">Copied from employee salary setup</div>
+              </div>
+              <div class="sd-calc-value">{{ sheet.base_salary|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row warning">
-              <div class="breakdown-label">Suggested Absent</div>
-              <div class="breakdown-value">
-                {{ sheet.suggested_absent_days }} × {{ sheet.per_day_salary|floatformat:2 }} =
-                {{ sheet.suggested_absent_deduction|floatformat:2 }}
+            <div class="sd-calc-row">
+              <div>
+                <div class="sd-calc-title">Per Day Salary</div>
+                <div class="sd-calc-help">{{ sheet.base_salary|floatformat:2 }} ÷ {{ sheet.month_days }} days</div>
               </div>
+              <div class="sd-calc-value">{{ sheet.per_day_salary|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row warning">
-              <div class="breakdown-label">Suggested Leave</div>
-              <div class="breakdown-value">
-                {{ sheet.suggested_leave_days }} × {{ sheet.per_day_salary|floatformat:2 }} =
-                {{ sheet.suggested_leave_deduction|floatformat:2 }}
+            <div class="sd-calc-row">
+              <div>
+                <div class="sd-calc-title">Per Hour Salary</div>
+                <div class="sd-calc-help">Per day salary ÷ {{ sheet.expected_daily_hours|floatformat:2 }} hours</div>
               </div>
+              <div class="sd-calc-value">{{ sheet.per_hour_salary|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row warning">
-              <div class="breakdown-label">Suggested Less Work</div>
-              <div class="breakdown-value">
-                {{ suggested_less_work_time }} × {{ sheet.per_hour_salary|floatformat:2 }} =
-                {{ sheet.suggested_less_work_deduction|floatformat:2 }}
+            <div class="sd-calc-row suggest">
+              <div>
+                <div class="sd-calc-title">Suggested Absent Deduction</div>
+                <div class="sd-calc-help">{{ sheet.suggested_absent_days|default:0 }} days × {{ sheet.per_day_salary|floatformat:2 }}</div>
               </div>
+              <div class="sd-calc-value">{{ sheet.suggested_absent_deduction|floatformat:2 }}</div>
+            </div>
+
+            <div class="sd-calc-row suggest">
+              <div>
+                <div class="sd-calc-title">Suggested Leave Deduction</div>
+                <div class="sd-calc-help">{{ sheet.suggested_leave_days|default:0 }} days × {{ sheet.per_day_salary|floatformat:2 }}</div>
+              </div>
+              <div class="sd-calc-value">{{ sheet.suggested_leave_deduction|floatformat:2 }}</div>
+            </div>
+
+            <div class="sd-calc-row suggest">
+              <div>
+                <div class="sd-calc-title">Suggested Less Work Deduction</div>
+                <div class="sd-calc-help">{{ suggested_less_work_time }} × {{ sheet.per_hour_salary|floatformat:2 }}</div>
+              </div>
+              <div class="sd-calc-value">{{ sheet.suggested_less_work_deduction|floatformat:2 }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sd-card sd-step-card {% if sheet.status == 'approved' %}locked{% endif %}">
+        <div class="sd-card-header">
+          <div class="sd-step-head">
+            <div class="sd-step-number">3</div>
+            <div>
+              <h6 class="sd-card-title">Admin Decision</h6>
+              <p class="sd-card-subtitle">Enter actual deduction. Put 0 if no deduction.</p>
             </div>
           </div>
 
-          {% if can_edit_sheet %}
-            <form method="post" action="{% url 'salary_update_suggestion_override' sheet.id %}" id="overrideForm">
+          {% if sheet.status == 'approved' %}
+            <span class="sd-badge red">
+              <i class="fas fa-lock"></i>
+              Disabled
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="sd-card-body">
+          {% if sheet.status == 'approved' %}
+            <div class="sd-note lock">
+              <i class="fas fa-lock mr-1"></i>
+              Admin decision is disabled because this salary has been approved.
+            </div>
+
+            <div class="sd-approved-lock">
+              <div class="sd-form-grid">
+                <div class="sd-form-group">
+                  <label>Absent Deduct Days</label>
+                  <input type="text" value="{{ sheet.admin_absent_deduct_days|default:0 }}" readonly disabled>
+                </div>
+
+                <div class="sd-form-group">
+                  <label>Leave Deduct Days</label>
+                  <input type="text" value="{{ sheet.admin_leave_deduct_days|default:0 }}" readonly disabled>
+                </div>
+
+                <div class="sd-form-group">
+                  <label>Less Work Deduction</label>
+                  <input type="text" value="{{ sheet.admin_less_work_deduction|floatformat:2 }}" readonly disabled>
+                </div>
+
+                <div class="sd-form-group">
+                  <label>Late Deduction</label>
+                  <input type="text" value="{{ sheet.admin_late_deduction|default:0 }}" readonly disabled>
+                </div>
+
+                <div class="sd-form-group">
+                  <label>Early Leave Deduction</label>
+                  <input type="text" value="{{ sheet.admin_early_out_deduction|default:0 }}" readonly disabled>
+                </div>
+
+                <div class="sd-form-group">
+                  <label>Total Deduction</label>
+                  <input type="text" value="{{ sheet.total_deduction|floatformat:2 }}" readonly disabled>
+                </div>
+
+                <div class="sd-form-group full">
+                  <label>Reason</label>
+                  <textarea readonly disabled>{{ sheet.admin_override_reason|default:"-" }}</textarea>
+                </div>
+              </div>
+
+              <div class="sd-actions-row">
+                <button type="button" class="sd-btn sd-btn-disabled" disabled>
+                  <i class="fas fa-lock"></i>
+                  Approved - Cannot Edit
+                </button>
+              </div>
+            </div>
+          {% else %}
+            <form method="post" action="{% url 'salary_update_suggestion_override' sheet.id %}" class="js-confirm-form" data-title="Save admin decision?" data-message="The final salary will be recalculated using these deduction values." data-type="success">
               {% csrf_token %}
 
-              <div class="salary-form-grid">
-                <div class="salary-form-group">
-                  <label>Absent Days to Deduct</label>
+              <div class="sd-form-grid">
+                <div class="sd-form-group">
+                  <label>Absent Deduct Days</label>
                   {{ suggestion_override_form.admin_absent_deduct_days }}
-                  <button type="button" class="apply-btn" data-target="id_admin_absent_deduct_days" data-value="{{ sheet.suggested_absent_days }}">
-                    Apply Suggested
-                  </button>
                 </div>
 
-                <div class="salary-form-group">
-                  <label>Leave Days to Deduct</label>
+                <div class="sd-form-group">
+                  <label>Leave Deduct Days</label>
                   {{ suggestion_override_form.admin_leave_deduct_days }}
-                  <button type="button" class="apply-btn" data-target="id_admin_leave_deduct_days" data-value="{{ sheet.suggested_leave_days }}">
-                    Apply Suggested
-                  </button>
                 </div>
 
-                <div class="salary-form-group">
+                <div class="sd-form-group">
                   <label>Less Work Deduction</label>
                   {{ suggestion_override_form.admin_less_work_deduction }}
-                  <button type="button" class="apply-btn" data-target="id_admin_less_work_deduction" data-value="{{ sheet.suggested_less_work_deduction }}">
-                    Apply Suggested
-                  </button>
+                </div>
+
+                <div class="sd-form-group">
+                  <label>Late Deduction</label>
+                  {{ suggestion_override_form.admin_late_deduction }}
+                </div>
+
+                <div class="sd-form-group">
+                  <label>Early Leave Deduction</label>
+                  {{ suggestion_override_form.admin_early_out_deduction }}
+                </div>
+
+                <div class="sd-form-group">
+                  <label>Current Total Deduction</label>
+                  <input type="text" value="{{ sheet.total_deduction|floatformat:2 }}" readonly>
+                </div>
+
+                <div class="sd-form-group full">
+                  <label>Reason</label>
+                  {{ suggestion_override_form.admin_override_reason }}
+                  <div class="sd-info-help">Reason is required only when any deduction value is more than 0.</div>
                 </div>
               </div>
 
-              <div class="salary-form-group">
-                <label>Override Reason</label>
-                {{ suggestion_override_form.admin_override_reason }}
+              <div class="sd-actions-row">
+                <button type="submit" class="sd-btn sd-btn-primary">
+                  <i class="fas fa-save"></i>
+                  Save Admin Decision
+                </button>
               </div>
-
-              <button type="submit" class="btn save-btn">
-                <i class="fas fa-save mr-1"></i> Save Override
-              </button>
             </form>
-          {% else %}
-            <div class="locked-box">
-              <i class="fas fa-lock mr-1"></i>
-              Salary is approved and locked. Super Admin can unlock first.
-            </div>
           {% endif %}
         </div>
       </div>
 
-      <div class="detail-card">
-        <div class="detail-card-header">
-          <h6 class="detail-card-title">Exact Final Salary Override</h6>
-          <p class="detail-card-subtitle">
-            Use this only when admin wants to directly set final salary amount.
-          </p>
-        </div>
-
-        <div class="detail-card-body">
-          {% if can_edit_sheet %}
-            <form method="post" action="{% url 'salary_update_final_salary' sheet.id %}">
-              {% csrf_token %}
-
-              <div class="salary-form-grid two">
-                <div class="salary-form-group">
-                  <label>Manual Final Salary</label>
-                  {{ final_salary_form.manual_final_salary }}
-                </div>
-
-                <div class="salary-form-group">
-                  <label>Reason</label>
-                  {{ final_salary_form.manual_final_salary_reason }}
-                </div>
-              </div>
-
-              <button type="submit" class="btn save-btn">
-                <i class="fas fa-save mr-1"></i> Save Final Salary
-              </button>
-            </form>
-          {% else %}
-            <div class="locked-box">
-              <i class="fas fa-lock mr-1"></i>
-              Salary is approved and locked. Super Admin can unlock first.
+      <div class="sd-card sd-step-card {% if sheet.status == 'approved' %}locked{% endif %}">
+        <div class="sd-card-header">
+          <div class="sd-step-head">
+            <div class="sd-step-number">4</div>
+            <div>
+              <h6 class="sd-card-title">Optional Changes</h6>
+              <p class="sd-card-subtitle">Bonus, manual deduction, or exact final salary.</p>
             </div>
+          </div>
+
+          {% if sheet.status == 'approved' %}
+            <span class="sd-badge red">
+              <i class="fas fa-lock"></i>
+              Disabled
+            </span>
           {% endif %}
         </div>
-      </div>
 
-      <div class="detail-card">
-        <div class="detail-card-header">
-          <h6 class="detail-card-title">Extra Deduction / Bonus</h6>
-          <p class="detail-card-subtitle">Every extra deduction or bonus must save a reason.</p>
-        </div>
-
-        <div class="detail-card-body">
-          {% if can_edit_sheet %}
-            <form method="post" action="{% url 'salary_update_adjustment' sheet.id %}">
-              {% csrf_token %}
-
-              <div class="salary-form-grid">
-                <div class="salary-form-group">
-                  <label>Type</label>
-                  {{ adjustment_form.adjustment_type }}
-                </div>
-
-                <div class="salary-form-group">
-                  <label>Amount</label>
-                  {{ adjustment_form.amount }}
-                </div>
-
-                <div class="salary-form-group">
-                  <label>Reason</label>
-                  {{ adjustment_form.reason }}
-                </div>
-              </div>
-
-              <button type="submit" class="btn save-btn">
-                <i class="fas fa-save mr-1"></i> Save Adjustment
-              </button>
-            </form>
-          {% else %}
-            <div class="locked-box">
+        <div class="sd-card-body">
+          {% if sheet.status == 'approved' %}
+            <div class="sd-note lock">
               <i class="fas fa-lock mr-1"></i>
-              Salary is approved and locked. Super Admin can unlock first.
+              Optional changes are disabled after approval.
             </div>
+
+            <div class="sd-actions-row">
+              <button type="button" class="sd-btn sd-btn-disabled" disabled>
+                <i class="fas fa-lock"></i>
+                Add Adjustment Disabled
+              </button>
+              <button type="button" class="sd-btn sd-btn-disabled" disabled>
+                <i class="fas fa-lock"></i>
+                Manual Final Disabled
+              </button>
+            </div>
+          {% else %}
+            <details class="sd-details">
+              <summary>
+                <span>
+                  <i class="fas fa-plus-circle mr-1"></i>
+                  Add bonus or manual deduction
+                </span>
+              </summary>
+              <div class="sd-details-body">
+                <form method="post" action="{% url 'salary_update_adjustment' sheet.id %}" class="js-confirm-form" data-title="Save adjustment?" data-message="Salary will be recalculated after this adjustment." data-type="success">
+                  {% csrf_token %}
+
+                  <div class="sd-form-grid">
+                    <div class="sd-form-group">
+                      <label>Type</label>
+                      {{ adjustment_form.adjustment_type }}
+                    </div>
+
+                    <div class="sd-form-group">
+                      <label>Amount</label>
+                      {{ adjustment_form.amount }}
+                    </div>
+
+                    <div class="sd-form-group full">
+                      <label>Reason</label>
+                      {{ adjustment_form.reason }}
+                    </div>
+                  </div>
+
+                  <div class="sd-actions-row">
+                    <button type="submit" class="sd-btn sd-btn-primary">
+                      <i class="fas fa-save"></i>
+                      Save Adjustment
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </details>
+
+            <details class="sd-details">
+              <summary>
+                <span>
+                  <i class="fas fa-edit mr-1"></i>
+                  Set exact final salary manually
+                </span>
+              </summary>
+              <div class="sd-details-body">
+                <div class="sd-note warn">
+                  Use this only when admin wants to ignore calculated salary and set exact payable salary.
+                </div>
+
+                <form method="post" action="{% url 'salary_update_final_salary' sheet.id %}" class="js-confirm-form" data-title="Update manual final salary?" data-message="If manual final salary is filled, it will override calculated final salary." data-type="success">
+                  {% csrf_token %}
+
+                  <div class="sd-form-grid">
+                    <div class="sd-form-group">
+                      <label>Manual Final Salary</label>
+                      {{ final_salary_form.manual_final_salary }}
+                    </div>
+
+                    <div class="sd-form-group full">
+                      <label>Reason</label>
+                      {{ final_salary_form.manual_final_salary_reason }}
+                    </div>
+                  </div>
+
+                  <div class="sd-actions-row">
+                    <button type="submit" class="sd-btn sd-btn-primary">
+                      <i class="fas fa-save"></i>
+                      Save Manual Final
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </details>
           {% endif %}
+
+          <details class="sd-details">
+            <summary>
+              <span>
+                <i class="fas fa-history mr-1"></i>
+                View adjustment history
+              </span>
+            </summary>
+            <div class="sd-details-body">
+              <div class="sd-list">
+                {% for adjustment in sheet.adjustments.all %}
+                  <div class="sd-list-item">
+                    <div>
+                      <div class="sd-list-title">
+                        {% if adjustment.adjustment_type == 'bonus' %}
+                          <span class="sd-badge green">
+                            <i class="fas fa-plus"></i>
+                            Bonus
+                          </span>
+                          <span class="sd-calc-value plus">+ {{ adjustment.amount|floatformat:2 }}</span>
+                        {% else %}
+                          <span class="sd-badge red">
+                            <i class="fas fa-minus"></i>
+                            Deduction
+                          </span>
+                          <span class="sd-calc-value minus">- {{ adjustment.amount|floatformat:2 }}</span>
+                        {% endif %}
+                      </div>
+                      <div class="sd-list-meta">{{ adjustment.reason }}</div>
+                      <div class="sd-list-meta">By {{ adjustment.created_by|default:"-" }} · {{ adjustment.created_at|date:"d M Y h:i A" }}</div>
+                    </div>
+
+                    {% if sheet.status == 'approved' %}
+                      <button type="button" class="sd-icon-btn" disabled title="Approved salary adjustment cannot be removed">
+                        <i class="fas fa-lock"></i>
+                      </button>
+                    {% else %}
+                      <form method="post" action="{% url 'salary_delete_adjustment' sheet.id adjustment.id %}" class="js-confirm-form" data-title="Remove adjustment?" data-message="This adjustment will be removed and salary will be recalculated." data-type="danger">
+                        {% csrf_token %}
+                        <button type="submit" class="sd-icon-btn">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+                {% empty %}
+                  <div class="sd-empty">
+                    <i class="fas fa-inbox"></i>
+                    No adjustment added yet.
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </div>
 
-    <div>
-      <div class="detail-card">
-        <div class="detail-card-header">
-          <h6 class="detail-card-title">Salary Breakdown</h6>
-          <p class="detail-card-subtitle">Final salary formula after admin decision.</p>
+    <div class="sd-status-panel">
+      <div class="sd-card sd-final-card">
+        <div class="sd-card-header">
+          <div>
+            <h6 class="sd-card-title">Step 5: Final Salary</h6>
+            <p class="sd-card-subtitle">Review this amount before approval.</p>
+          </div>
+
+          {% if sheet.status == 'approved' %}
+            <span class="sd-badge green">
+              <i class="fas fa-lock"></i>
+              Approved
+            </span>
+          {% else %}
+            <span class="sd-badge yellow">
+              <i class="fas fa-edit"></i>
+              Draft
+            </span>
+          {% endif %}
         </div>
 
-        <div class="detail-card-body">
-          <div class="salary-breakdown">
-            <div class="breakdown-row">
-              <div class="breakdown-label">Fixed Monthly Salary</div>
-              <div class="breakdown-value">{{ sheet.base_salary|floatformat:2 }}</div>
-            </div>
+        <div class="sd-card-body">
+          <div class="sd-final-label">Final payable salary</div>
+          <div class="sd-final-amount">{{ sheet.final_salary|floatformat:2 }}</div>
+          <div class="sd-final-note">
+            Formula: Base salary - admin deductions - manual deductions + bonus.
+          </div>
 
-            <div class="breakdown-row danger">
-              <div class="breakdown-label">Admin Absent Deduction</div>
-              <div class="breakdown-value">
-                {{ sheet.admin_absent_deduct_days }} × {{ sheet.per_day_salary|floatformat:2 }} =
-                - {{ sheet.admin_absent_deduction|floatformat:2 }}
+          <div class="sd-calc-list mt-3">
+            <div class="sd-calc-row">
+              <div>
+                <div class="sd-calc-title">Base Salary</div>
               </div>
+              <div class="sd-calc-value">{{ sheet.base_salary|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row danger">
-              <div class="breakdown-label">Admin Leave Deduction</div>
-              <div class="breakdown-value">
-                {{ sheet.admin_leave_deduct_days }} × {{ sheet.per_day_salary|floatformat:2 }} =
-                - {{ sheet.admin_leave_deduction|floatformat:2 }}
+            <div class="sd-calc-row minus">
+              <div>
+                <div class="sd-calc-title">Admin Absent Deduction</div>
+                <div class="sd-calc-help">{{ sheet.admin_absent_deduct_days|default:0 }} days</div>
               </div>
+              <div class="sd-calc-value minus">- {{ sheet.admin_absent_deduction|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row danger">
-              <div class="breakdown-label">Admin Less Work Deduction</div>
-              <div class="breakdown-value">- {{ sheet.admin_less_work_deduction|floatformat:2 }}</div>
+            <div class="sd-calc-row minus">
+              <div>
+                <div class="sd-calc-title">Admin Leave Deduction</div>
+                <div class="sd-calc-help">{{ sheet.admin_leave_deduct_days|default:0 }} days</div>
+              </div>
+              <div class="sd-calc-value minus">- {{ sheet.admin_leave_deduction|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row danger">
-              <div class="breakdown-label">Extra Manual Deduction</div>
-              <div class="breakdown-value">- {{ sheet.manual_deduction|floatformat:2 }}</div>
+            <div class="sd-calc-row minus">
+              <div>
+                <div class="sd-calc-title">Less Work / Late / Early Deduction</div>
+                <div class="sd-calc-help">Admin entered deduction amount</div>
+              </div>
+              <div class="sd-calc-value minus">- {{ sheet.admin_less_work_deduction|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row success">
-              <div class="breakdown-label">Bonus / Add Money</div>
-              <div class="breakdown-value">+ {{ sheet.bonus_amount|floatformat:2 }}</div>
+            <div class="sd-calc-row minus">
+              <div>
+                <div class="sd-calc-title">Manual Deduction</div>
+              </div>
+              <div class="sd-calc-value minus">- {{ sheet.manual_deduction|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row">
-              <div class="breakdown-label">Total Deduction</div>
-              <div class="breakdown-value">{{ sheet.total_deduction|floatformat:2 }}</div>
+            <div class="sd-calc-row plus">
+              <div>
+                <div class="sd-calc-title">Bonus</div>
+              </div>
+              <div class="sd-calc-value plus">+ {{ sheet.bonus_amount|floatformat:2 }}</div>
             </div>
 
             {% if sheet.manual_final_salary %}
-              <div class="breakdown-row warning">
-                <div class="breakdown-label">Manual Final Salary Applied</div>
-                <div class="breakdown-value">{{ sheet.manual_final_salary|floatformat:2 }}</div>
+              <div class="sd-calc-row suggest">
+                <div>
+                  <div class="sd-calc-title">Manual Final Override</div>
+                  <div class="sd-calc-help">{{ sheet.manual_final_salary_reason|default:"No reason" }}</div>
+                </div>
+                <div class="sd-calc-value">{{ sheet.manual_final_salary|floatformat:2 }}</div>
               </div>
             {% endif %}
 
-            <div class="breakdown-row final">
-              <div class="breakdown-label">Final Salary</div>
-              <div class="breakdown-value">{{ sheet.final_salary|floatformat:2 }}</div>
+            <div class="sd-calc-row final">
+              <div>
+                <div class="sd-calc-title">Final Salary</div>
+              </div>
+              <div class="sd-calc-value final">{{ sheet.final_salary|floatformat:2 }}</div>
             </div>
+          </div>
+
+          <div class="mt-3">
+            {% if sheet.status == 'draft' %}
+              {% if request.user.is_superuser or perms.salary_management.approve_salary %}
+                <form method="post" action="{% url 'salary_approve' sheet.id %}" class="js-confirm-form" data-title="Approve salary?" data-message="Final salary will be credited to employee wallet and this sheet will be locked." data-type="success">
+                  {% csrf_token %}
+                  <button type="submit" class="sd-btn sd-btn-green w-100">
+                    <i class="fas fa-check-circle"></i>
+                    Approve & Credit Wallet
+                  </button>
+                </form>
+              {% endif %}
+            {% else %}
+              <button type="button" class="sd-btn sd-btn-disabled w-100" disabled>
+                <i class="fas fa-lock"></i>
+                Already Approved - Button Disabled
+              </button>
+              <div class="sd-note info mt-3 mb-0">
+                <i class="fas fa-check-circle mr-1"></i>
+                Salary is approved and credited to wallet. Editing is locked.
+              </div>
+            {% endif %}
           </div>
         </div>
       </div>
 
-      <div class="detail-card">
-        <div class="detail-card-header">
-          <h6 class="detail-card-title">Override History</h6>
-          <p class="detail-card-subtitle">Reason and updater for override/final salary.</p>
+      <div class="sd-card">
+        <div class="sd-card-header">
+          <div>
+            <h6 class="sd-card-title">Employee Wallet</h6>
+            <p class="sd-card-subtitle">Cash payment and advance are handled from wallet.</p>
+          </div>
         </div>
 
-        <div class="detail-card-body">
-          <div class="salary-breakdown">
-            <div class="breakdown-row">
-              <div class="breakdown-label">Override Reason</div>
-              <div class="breakdown-value">{{ sheet.admin_override_reason|default:"-" }}</div>
+        <div class="sd-card-body">
+          <div class="sd-simple-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+            <div class="sd-info-box">
+              <div class="sd-info-label">Current Balance</div>
+              <div class="sd-info-value">{{ employee_wallet.current_balance|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row">
-              <div class="breakdown-label">Override Updated By</div>
-              <div class="breakdown-value">
-                {{ sheet.admin_override_updated_by|default:"-" }}
-                {% if sheet.admin_override_updated_at %}
-                  <br>{{ sheet.admin_override_updated_at|date:"d M Y h:i A" }}
-                {% endif %}
-              </div>
+            <div class="sd-info-box">
+              <div class="sd-info-label">Salary Credit</div>
+              <div class="sd-info-value">{{ employee_wallet.total_salary_credit|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row">
-              <div class="breakdown-label">Manual Final Salary Reason</div>
-              <div class="breakdown-value">{{ sheet.manual_final_salary_reason|default:"-" }}</div>
+            <div class="sd-info-box">
+              <div class="sd-info-label">Total Paid</div>
+              <div class="sd-info-value">{{ employee_wallet.total_paid|floatformat:2 }}</div>
             </div>
 
-            <div class="breakdown-row">
-              <div class="breakdown-label">Unlocked Reason</div>
-              <div class="breakdown-value">
-                {{ sheet.unlock_reason|default:"-" }}
-                {% if sheet.unlocked_by %}
-                  <br>By {{ sheet.unlocked_by }} · {{ sheet.unlocked_at|date:"d M Y h:i A" }}
-                {% endif %}
-              </div>
+            <div class="sd-info-box">
+              <div class="sd-info-label">Advance</div>
+              <div class="sd-info-value">{{ employee_wallet.total_advance|floatformat:2 }}</div>
             </div>
           </div>
+
+          <a href="{% url 'employee_wallet_detail' sheet.employee.id %}" class="sd-btn sd-btn-soft w-100 mt-3">
+            <i class="fas fa-wallet"></i>
+            Open Wallet Details
+          </a>
         </div>
       </div>
 
-      <div class="detail-card">
-        <div class="detail-card-header">
-          <h6 class="detail-card-title">Adjustment History</h6>
-          <p class="detail-card-subtitle">Extra deduction and bonus reasons are saved here.</p>
+      <div class="sd-card">
+        <div class="sd-card-header">
+          <div>
+            <h6 class="sd-card-title">Advanced Admin Actions</h6>
+            <p class="sd-card-subtitle">Correction tools are hidden inside dropdowns.</p>
+          </div>
         </div>
 
-        <div class="detail-card-body">
-          <div class="adjustment-list">
-            {% for item in sheet.adjustments.all %}
-              <div class="adjustment-item">
-                <div class="adjustment-top">
-                  <div class="adjustment-title">
-                    {% if item.adjustment_type == 'deduction' %}
-                      <i class="fas fa-minus-circle text-danger mr-1"></i>
-                      Deduction
-                    {% else %}
-                      <i class="fas fa-plus-circle text-success mr-1"></i>
-                      Bonus
-                    {% endif %}
+        <div class="sd-card-body">
+          {% if sheet.status == 'approved' %}
+            {% if is_super_admin %}
+              <details class="sd-details">
+                <summary>
+                  <span>
+                    <i class="fas fa-unlock mr-1"></i>
+                    Super Admin Unlock
+                  </span>
+                </summary>
+                <div class="sd-details-body">
+                  <div class="sd-note warn">
+                    Unlock is the only active correction button after approval. It reverses previous wallet credit.
                   </div>
 
-                  <div class="adjustment-amount {% if item.adjustment_type == 'deduction' %}deduction{% else %}bonus{% endif %}">
-                    {% if item.adjustment_type == 'deduction' %}-{% else %}+{% endif %}
-                    {{ item.amount|floatformat:2 }}
-                  </div>
-                </div>
-
-                <div class="adjustment-reason">{{ item.reason }}</div>
-
-                <div class="adjustment-meta">
-                  Added by {{ item.created_by|default:"-" }} · {{ item.created_at|date:"d M Y h:i A" }}
-                </div>
-
-                {% if can_edit_sheet %}
-                  <form method="post" action="{% url 'salary_delete_adjustment' sheet.id item.id %}" class="remove-adjustment-form js-confirm-form" data-title="Remove adjustment?" data-message="This adjustment will be removed and salary will be recalculated.">
+                  <form method="post" action="{% url 'salary_unlock' sheet.id %}" class="js-confirm-form" data-title="Unlock salary?" data-message="Previous salary credit will be reversed from employee wallet." data-type="danger">
                     {% csrf_token %}
-                    <button type="submit" class="remove-adjustment-btn">
-                      <i class="fas fa-trash mr-1"></i> Remove
+                    <div class="sd-form-group">
+                      <label>Unlock Reason</label>
+                      <textarea name="unlock_reason" required placeholder="Write why this salary needs to be unlocked..."></textarea>
+                    </div>
+                    <button type="submit" class="sd-btn sd-btn-yellow w-100">
+                      <i class="fas fa-unlock"></i>
+                      Unlock Salary
                     </button>
                   </form>
-                {% endif %}
+                </div>
+              </details>
+            {% else %}
+              <div class="sd-note lock">
+                <i class="fas fa-lock mr-1"></i>
+                Approved salary is locked. Only Super Admin can unlock.
               </div>
-            {% empty %}
-              <div class="empty-box">
-                <i class="fas fa-inbox"></i>
-                <div>No manual deduction or bonus added yet.</div>
+            {% endif %}
+
+            <details class="sd-details disabled">
+              <summary>
+                <span>
+                  <i class="fas fa-trash mr-1"></i>
+                  Delete salary sheet disabled
+                </span>
+              </summary>
+              <div class="sd-details-body">
+                <button type="button" class="sd-btn sd-btn-disabled w-100" disabled>
+                  <i class="fas fa-lock"></i>
+                  Cannot Delete Approved Salary
+                </button>
               </div>
-            {% endfor %}
-          </div>
+            </details>
+          {% else %}
+            {% if request.user.is_superuser or perms.salary_management.delete_salary %}
+              <details class="sd-details">
+                <summary>
+                  <span>
+                    <i class="fas fa-trash mr-1"></i>
+                    Delete draft salary sheet
+                  </span>
+                </summary>
+                <div class="sd-details-body">
+                  <form method="post" action="{% url 'salary_delete' sheet.id %}" class="js-confirm-form" data-title="Delete salary sheet?" data-message="This draft salary sheet will be permanently deleted." data-type="danger">
+                    {% csrf_token %}
+                    <div class="sd-form-group">
+                      <label>Delete Reason</label>
+                      {{ delete_form.deleted_note }}
+                    </div>
+                    <button type="submit" class="sd-btn sd-btn-red w-100">
+                      <i class="fas fa-trash"></i>
+                      Delete Salary Sheet
+                    </button>
+                  </form>
+                </div>
+              </details>
+            {% endif %}
+          {% endif %}
+
+          <details class="sd-details">
+            <summary>
+              <span>
+                <i class="fas fa-clipboard-list mr-1"></i>
+                Audit information
+              </span>
+            </summary>
+            <div class="sd-details-body">
+              <div class="sd-simple-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                <div class="sd-info-box">
+                  <div class="sd-info-label">Generated By</div>
+                  <div class="sd-info-value">{{ sheet.generated_by|default:"-" }}</div>
+                </div>
+
+                <div class="sd-info-box">
+                  <div class="sd-info-label">Created At</div>
+                  <div class="sd-info-value">{{ sheet.created_at|date:"d M Y h:i A" }}</div>
+                </div>
+
+                <div class="sd-info-box">
+                  <div class="sd-info-label">Approved By</div>
+                  <div class="sd-info-value">{{ sheet.approved_by|default:"-" }}</div>
+                </div>
+
+                <div class="sd-info-box">
+                  <div class="sd-info-label">Approved At</div>
+                  <div class="sd-info-value">
+                    {% if sheet.approved_at %}
+                      {{ sheet.approved_at|date:"d M Y h:i A" }}
+                    {% else %}
+                      -
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="sd-info-box">
+                  <div class="sd-info-label">Unlocked By</div>
+                  <div class="sd-info-value">{{ sheet.unlocked_by|default:"-" }}</div>
+                </div>
+
+                <div class="sd-info-box">
+                  <div class="sd-info-label">Unlocked At</div>
+                  <div class="sd-info-value">
+                    {% if sheet.unlocked_at %}
+                      {{ sheet.unlocked_at|date:"d M Y h:i A" }}
+                    {% else %}
+                      -
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              {% if sheet.unlock_reason %}
+                <div class="sd-note warn mt-3">
+                  <strong>Unlock Reason:</strong> {{ sheet.unlock_reason }}
+                </div>
+              {% endif %}
+            </div>
+          </details>
+
+          <details class="sd-details">
+            <summary>
+              <span>
+                <i class="fas fa-exchange-alt mr-1"></i>
+                Salary wallet transactions
+              </span>
+            </summary>
+            <div class="sd-details-body">
+              <div class="sd-list">
+                {% for transaction in salary_wallet_transactions %}
+                  <div class="sd-list-item">
+                    <div>
+                      <div class="sd-list-title">
+                        {% if transaction.direction == 'credit' %}
+                          <span class="sd-badge green">
+                            <i class="fas fa-arrow-down"></i>
+                            Credit
+                          </span>
+                          <span class="sd-calc-value plus">+ {{ transaction.amount|floatformat:2 }}</span>
+                        {% else %}
+                          <span class="sd-badge red">
+                            <i class="fas fa-arrow-up"></i>
+                            Debit
+                          </span>
+                          <span class="sd-calc-value minus">- {{ transaction.amount|floatformat:2 }}</span>
+                        {% endif %}
+                      </div>
+                      <div class="sd-list-meta">{{ transaction.comment|default:"-" }}</div>
+                      <div class="sd-list-meta">{{ transaction.created_at|date:"d M Y h:i A" }} · by {{ transaction.created_by|default:"-" }}</div>
+                    </div>
+                  </div>
+                {% empty %}
+                  <div class="sd-empty">
+                    <i class="fas fa-wallet"></i>
+                    No wallet transaction for this salary yet.
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </div>
@@ -1285,107 +1820,115 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+  const isApproved = "{{ sheet.status }}" === "approved";
+
   const toastItems = document.querySelectorAll('.app-toast');
 
   toastItems.forEach(function (toast, index) {
     setTimeout(function () {
       toast.style.opacity = '0';
-      toast.style.transform = 'translateX(24px)';
-      toast.style.transition = '.25s ease';
+      toast.style.transform = 'translateX(22px)';
+      toast.style.transition = '.22s ease';
 
       setTimeout(function () {
         toast.remove();
-      }, 260);
-    }, 3500 + index * 400);
+      }, 230);
+    }, 3400 + index * 300);
   });
 
-  document.querySelectorAll('.apply-btn').forEach(function (button) {
-    button.addEventListener('click', function () {
-      const targetId = button.getAttribute('data-target');
-      const value = button.getAttribute('data-value') || '0';
-      const input = document.getElementById(targetId);
+  document.querySelectorAll('.sd-form-group input, .sd-form-group select, .sd-form-group textarea').forEach(function (field) {
+    if (!field.classList.contains('form-control')) {
+      field.classList.add('form-control');
+    }
+  });
 
-      if (input) {
-        input.value = value;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
+  if (isApproved) {
+    document.querySelectorAll(
+      'form[action*="suggestion-override"], ' +
+      'form[action*="final-salary"], ' +
+      'form[action*="adjustment"], ' +
+      'form[action*="delete"]'
+    ).forEach(function (form) {
+      if (!form.action.includes('/unlock/')) {
+        form.querySelectorAll('input, select, textarea, button').forEach(function (field) {
+          field.disabled = true;
+        });
       }
     });
-  });
+  }
 
   let activeForm = null;
+
   const overlay = document.getElementById('confirmOverlay');
-  const title = document.getElementById('confirmTitle');
-  const message = document.getElementById('confirmMessage');
-  const reasonBox = document.getElementById('confirmReasonBox');
-  const reasonInput = document.getElementById('confirmReasonInput');
-  const cancelButton = document.getElementById('confirmCancel');
-  const submitButton = document.getElementById('confirmSubmit');
+  const confirmTitle = document.getElementById('confirmTitle');
+  const confirmMessage = document.getElementById('confirmMessage');
+  const confirmSubmit = document.getElementById('confirmSubmit');
+  const confirmCancel = document.getElementById('confirmCancel');
+  const confirmIcon = document.getElementById('confirmIcon');
+
+  function openConfirm(form, title, message, type) {
+    activeForm = form;
+
+    confirmTitle.textContent = title || 'Confirm action?';
+    confirmMessage.textContent = message || 'Please confirm this action.';
+
+    confirmSubmit.classList.remove('danger');
+    confirmIcon.style.background = 'var(--sd-primary-soft)';
+    confirmIcon.style.color = 'var(--sd-primary)';
+    confirmIcon.innerHTML = '<i class="fas fa-check"></i>';
+
+    if (type === 'danger') {
+      confirmSubmit.classList.add('danger');
+      confirmIcon.style.background = 'var(--sd-red-soft)';
+      confirmIcon.style.color = 'var(--sd-red)';
+      confirmIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+    }
+
+    overlay.classList.add('show');
+  }
 
   function closeConfirm() {
     activeForm = null;
     overlay.classList.remove('show');
-    reasonInput.value = '';
   }
 
   document.querySelectorAll('.js-confirm-form').forEach(function (form) {
     form.addEventListener('submit', function (event) {
-      event.preventDefault();
-
-      activeForm = form;
-      title.textContent = form.getAttribute('data-title') || 'Are you sure?';
-      message.textContent = form.getAttribute('data-message') || 'Please confirm this action.';
-
-      const needsReason = form.getAttribute('data-reason') === 'true';
-
-      if (needsReason) {
-        reasonBox.classList.add('show');
-      } else {
-        reasonBox.classList.remove('show');
+      if (isApproved && !form.action.includes('/unlock/')) {
+        event.preventDefault();
+        return false;
       }
 
-      overlay.classList.add('show');
+      event.preventDefault();
+
+      openConfirm(
+        form,
+        form.getAttribute('data-title'),
+        form.getAttribute('data-message'),
+        form.getAttribute('data-type')
+      );
     });
   });
 
-  cancelButton.addEventListener('click', closeConfirm);
+  if (confirmCancel) {
+    confirmCancel.addEventListener('click', closeConfirm);
+  }
 
-  overlay.addEventListener('click', function (event) {
-    if (event.target === overlay) {
-      closeConfirm();
-    }
-  });
-
-  submitButton.addEventListener('click', function () {
-    if (!activeForm) {
-      closeConfirm();
-      return;
-    }
-
-    const needsReason = activeForm.getAttribute('data-reason') === 'true';
-
-    if (needsReason) {
-      const reason = reasonInput.value.trim();
-
-      if (!reason) {
-        reasonInput.focus();
-        reasonInput.style.borderColor = '#d63333';
-        return;
+  if (overlay) {
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) {
+        closeConfirm();
       }
+    });
+  }
 
-      let input = activeForm.querySelector('input[name="unlock_reason"]');
-
-      if (!input) {
-        input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'unlock_reason';
-        activeForm.appendChild(input);
+  if (confirmSubmit) {
+    confirmSubmit.addEventListener('click', function () {
+      if (activeForm) {
+        activeForm.submit();
       }
-
-      input.value = reason;
-    }
-
-    activeForm.submit();
-  });
+    });
+  }
 });
 </script>
 {% endblock %}
