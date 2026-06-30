@@ -1,0 +1,94 @@
+{% extends 'components/backend/layouts/master.html' %}
+
+{% block title %}Review Leave{% endblock %}
+
+{% block content %}
+<div class="container-fluid" id="container-wrapper">
+
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Review Leave</h1>
+
+    <a href="{% url 'leave_detail' leave.id %}" class="btn btn-secondary btn-sm">
+      <i class="fas fa-arrow-left mr-1"></i> Back
+    </a>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">
+      <h6 class="m-0 font-weight-bold text-primary">Leave Information</h6>
+    </div>
+
+    <div class="card-body">
+      <p><strong>Employee:</strong> {{ leave.employee.get_full_name|default:leave.employee.username }}</p>
+      <p><strong>Total Days:</strong> {{ leave.total_days }}</p>
+      <p><strong>Current Status:</strong> {{ leave.get_status_display }}</p>
+      <p><strong>Reason:</strong> {{ leave.reason|default:"-" }}</p>
+    </div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="card mb-4">
+      <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">Select Leave Dates to Approve</h6>
+      </div>
+
+      <div class="card-body">
+        {% for date_item in leave.leave_dates.all %}
+          <div class="custom-control custom-checkbox mb-2">
+            <input
+              type="checkbox"
+              name="approved_dates"
+              value="{{ date_item.id }}"
+              id="date_{{ date_item.id }}"
+              class="custom-control-input"
+              {% if date_item.status == 'approved' %}checked{% endif %}
+            >
+
+            <label class="custom-control-label" for="date_{{ date_item.id }}">
+              {{ date_item.leave_date|date:"Y-m-d" }}
+              -
+              {{ date_item.get_status_display }}
+            </label>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">No leave dates found.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">Admin Note</h6>
+      </div>
+
+      <div class="card-body">
+        <textarea
+          name="admin_note"
+          class="form-control"
+          rows="4"
+          placeholder="Write admin note..."
+        >{{ leave.admin_note|default:'' }}</textarea>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-body d-flex flex-wrap gap-2">
+        <button type="submit" name="action" value="approve_selected" class="btn btn-primary mr-2">
+          <i class="fas fa-check mr-1"></i> Approve Selected Dates
+        </button>
+
+        <button type="submit" name="action" value="approve_all" class="btn btn-success mr-2">
+          <i class="fas fa-check-double mr-1"></i> Approve All
+        </button>
+
+        <button type="submit" name="action" value="reject_all" class="btn btn-danger">
+          <i class="fas fa-times mr-1"></i> Reject All
+        </button>
+      </div>
+    </div>
+  </form>
+
+</div>
+{% endblock %}

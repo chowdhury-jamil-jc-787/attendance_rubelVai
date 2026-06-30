@@ -22,27 +22,58 @@ from django.shortcuts import render, redirect
 from django.conf import settings
 from django.conf.urls.static import static
 
-from attendance.utils import is_admin
-from attendance.decorators import admin_required, employee_required
+from attendance.decorators import permission_required_custom
 
 
 @login_required
 def dashboard_redirect(request):
-    if is_admin(request.user):
+    user = request.user
+
+    if user.is_superuser:
         return redirect('admin_dashboard')
-    return redirect('employee_dashboard')
+
+    if user.has_perm('accounts.view_admin_dashboard'):
+        return redirect('admin_dashboard')
+
+    if user.has_perm('accounts.view_hr_dashboard'):
+        return redirect('hr_dashboard')
+
+    if user.has_perm('accounts.view_manager_dashboard'):
+        return redirect('manager_dashboard')
+
+    if user.has_perm('accounts.view_employee_dashboard'):
+        return redirect('employee_dashboard')
+
+    return redirect('no_dashboard_permission')
 
 
 @login_required
-@admin_required
+@permission_required_custom('accounts.view_admin_dashboard')
 def admin_dashboard(request):
     return render(request, 'backend/dashboard.html')
 
 
 @login_required
-@employee_required
+@permission_required_custom('accounts.view_hr_dashboard')
+def hr_dashboard(request):
+    return render(request, 'backend/hr_dashboard.html')
+
+
+@login_required
+@permission_required_custom('accounts.view_manager_dashboard')
+def manager_dashboard(request):
+    return render(request, 'backend/manager_dashboard.html')
+
+
+@login_required
+@permission_required_custom('accounts.view_employee_dashboard')
 def employee_dashboard(request):
     return render(request, 'backend/employee_dashboard.html')
+
+
+@login_required
+def no_dashboard_permission(request):
+    return render(request, 'backend/no_dashboard_permission.html')
 
 
 urlpatterns = [
@@ -61,7 +92,10 @@ urlpatterns = [
 
     path('dashboard/', dashboard_redirect, name='dashboard'),
     path('admin-dashboard/', admin_dashboard, name='admin_dashboard'),
+    path('hr-dashboard/', hr_dashboard, name='hr_dashboard'),
+    path('manager-dashboard/', manager_dashboard, name='manager_dashboard'),
     path('employee-dashboard/', employee_dashboard, name='employee_dashboard'),
+    path('no-dashboard-permission/', no_dashboard_permission, name='no_dashboard_permission'),
 
     path('attendance/', include('attendance.urls')),
     path('accounts/', include('accounts.urls')),

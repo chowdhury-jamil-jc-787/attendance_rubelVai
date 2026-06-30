@@ -433,23 +433,27 @@
   }
 
   .col-employee {
-    width: 24%;
+    width: 20%;
+  }
+
+  .col-status {
+    width: 145px;
   }
 
   .col-dates {
-    width: 30%;
+    width: 25%;
   }
 
   .col-days {
-    width: 110px;
+    width: 190px;
   }
 
   .col-created {
-    width: 150px;
+    width: 140px;
   }
 
   .col-action {
-    width: 210px;
+    width: 240px;
     text-align: right;
   }
 
@@ -481,6 +485,74 @@
   }
 
   .pill-created {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    max-width: 100%;
+  }
+
+  .status-pending {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .status-approved {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .status-rejected {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .status-partially_approved {
+    background: #eef3ff;
+    color: #4e73df;
+  }
+
+  .days-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .day-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  .day-total {
+    background: #f1f3f7;
+    color: #4f5d73;
+  }
+
+  .day-approved {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .day-rejected {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .day-pending {
     background: #fff3d8;
     color: #af7d00;
   }
@@ -582,7 +654,7 @@
 
   .mobile-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
     gap: 10px;
     margin-top: 14px;
   }
@@ -819,7 +891,7 @@
     }
 
     .col-action {
-      width: 180px;
+      width: 210px;
     }
   }
 
@@ -894,10 +966,6 @@
       grid-template-columns: 1fr;
     }
 
-    .mobile-actions {
-      grid-template-columns: 1fr;
-    }
-
     .modal-actions {
       flex-direction: column-reverse;
     }
@@ -947,13 +1015,19 @@
     <div class="leave-hero-content">
       <div>
         <h1 class="h3">Leave Management</h1>
-        <p>Create and manage employee leave records directly. No approval flow required.</p>
+        <p>Employees can apply for leave, and admin can approve, reject, or partially approve leave dates.</p>
       </div>
 
       {% if request.user.is_superuser or perms.leave_management.create_leave %}
-        <a href="{% url 'leave_create' %}" class="btn hero-btn">
-          <i class="fas fa-plus mr-1"></i> Create Leave
-        </a>
+        {% if request.user.is_superuser or perms.leave_management.approve_leave %}
+          <a href="{% url 'leave_create' %}" class="btn hero-btn">
+            <i class="fas fa-plus mr-1"></i> Create Leave
+          </a>
+        {% else %}
+          <a href="{% url 'employee_leave_apply' %}" class="btn hero-btn">
+            <i class="fas fa-paper-plane mr-1"></i> Apply Leave
+          </a>
+        {% endif %}
       {% endif %}
     </div>
   </div>
@@ -969,10 +1043,10 @@
 
     <div class="stat-card">
       <div class="stat-icon stat-green">
-        <i class="fas fa-check-circle"></i>
+        <i class="fas fa-user-check"></i>
       </div>
-      <div class="stat-label">Status</div>
-      <p class="stat-value">Applied</p>
+      <div class="stat-label">Approval Flow</div>
+      <p class="stat-value">Enabled</p>
     </div>
 
     <div class="stat-card">
@@ -996,7 +1070,7 @@
               name="search"
               value="{{ search }}"
               class="form-control search-input"
-              placeholder="Search by employee, username, email, or reason..."
+              placeholder="Search by employee, status, username, email, reason, or admin note..."
               autocomplete="off"
             >
           </div>
@@ -1023,7 +1097,7 @@
     <div class="list-header">
       <div>
         <h6 class="list-title">All Leave Records</h6>
-        <p class="list-subtitle">Desktop shows table. Mobile changes into responsive cards.</p>
+        <p class="list-subtitle">Admin can review leave and approve selected dates only.</p>
       </div>
 
       <div class="result-pill">
@@ -1038,8 +1112,9 @@
           <thead>
             <tr>
               <th class="col-employee">Employee</th>
+              <th class="col-status">Status</th>
               <th class="col-dates">Leave Dates</th>
-              <th class="col-days">Total Days</th>
+              <th class="col-days">Days</th>
               <th class="col-created">Created</th>
               <th class="col-action">Action</th>
             </tr>
@@ -1057,6 +1132,21 @@
                   </span>
                 </td>
 
+                <td class="col-status">
+                  <span class="status-pill status-{{ leave.status }}">
+                    {% if leave.status == 'approved' %}
+                      <i class="fas fa-check-circle"></i>
+                    {% elif leave.status == 'rejected' %}
+                      <i class="fas fa-times-circle"></i>
+                    {% elif leave.status == 'partially_approved' %}
+                      <i class="fas fa-adjust"></i>
+                    {% else %}
+                      <i class="fas fa-clock"></i>
+                    {% endif %}
+                    {{ leave.get_status_display }}
+                  </span>
+                </td>
+
                 <td class="col-dates">
                   <span class="pill pill-date">
                     <i class="fas fa-calendar-alt"></i>
@@ -1065,10 +1155,12 @@
                 </td>
 
                 <td class="col-days">
-                  <span class="pill pill-days">
-                    <i class="fas fa-sun"></i>
-                    {{ leave.total_days }}
-                  </span>
+                  <div class="days-summary">
+                    <span class="day-mini day-total">T: {{ leave.total_days }}</span>
+                    <span class="day-mini day-approved">A: {{ leave.approved_days }}</span>
+                    <span class="day-mini day-rejected">R: {{ leave.rejected_days }}</span>
+                    <span class="day-mini day-pending">P: {{ leave.pending_days }}</span>
+                  </div>
                 </td>
 
                 <td class="col-created">
@@ -1083,6 +1175,12 @@
                     <a href="{% url 'leave_detail' leave.id %}" class="btn btn-primary btn-sm action-btn" title="View">
                       <i class="fas fa-eye"></i>
                     </a>
+
+                    {% if request.user.is_superuser or perms.leave_management.approve_leave %}
+                      <a href="{% url 'leave_review' leave.id %}" class="btn btn-success btn-sm action-btn" title="Review">
+                        <i class="fas fa-user-check"></i>
+                      </a>
+                    {% endif %}
 
                     {% if request.user.is_superuser or perms.leave_management.edit_leave %}
                       <a href="{% url 'leave_update' leave.id %}" class="btn btn-info btn-sm action-btn" title="Edit">
@@ -1122,8 +1220,8 @@
                   </div>
                 </div>
 
-                <span class="pill pill-days">
-                  {{ leave.total_days }} day{{ leave.total_days|pluralize }}
+                <span class="status-pill status-{{ leave.status }}">
+                  {{ leave.get_status_display }}
                 </span>
               </div>
 
@@ -1134,8 +1232,29 @@
                 </div>
 
                 <div class="mobile-info-item">
+                  <div class="mobile-label">Days</div>
+                  <div class="mobile-value">
+                    Total: {{ leave.total_days }},
+                    Approved: {{ leave.approved_days }},
+                    Rejected: {{ leave.rejected_days }},
+                    Pending: {{ leave.pending_days }}
+                  </div>
+                </div>
+
+                <div class="mobile-info-item">
                   <div class="mobile-label">Created</div>
                   <div class="mobile-value">{{ leave.created_at|date:"d M Y" }}</div>
+                </div>
+
+                <div class="mobile-info-item">
+                  <div class="mobile-label">Reviewed By</div>
+                  <div class="mobile-value">
+                    {% if leave.reviewed_by %}
+                      {{ leave.reviewed_by.username }}
+                    {% else %}
+                      Not reviewed
+                    {% endif %}
+                  </div>
                 </div>
               </div>
 
@@ -1143,6 +1262,12 @@
                 <a href="{% url 'leave_detail' leave.id %}" class="btn btn-primary btn-sm">
                   <i class="fas fa-eye mr-1"></i> View
                 </a>
+
+                {% if request.user.is_superuser or perms.leave_management.approve_leave %}
+                  <a href="{% url 'leave_review' leave.id %}" class="btn btn-success btn-sm">
+                    <i class="fas fa-user-check mr-1"></i> Review
+                  </a>
+                {% endif %}
 
                 {% if request.user.is_superuser or perms.leave_management.edit_leave %}
                   <a href="{% url 'leave_update' leave.id %}" class="btn btn-info btn-sm">

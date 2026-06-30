@@ -74,7 +74,7 @@
   <hr class="sidebar-divider my-0">
 
   <!-- DASHBOARD -->
-  <li class="nav-item {% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'employee_dashboard' %}active{% endif %}">
+  <li class="nav-item {% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %}active{% endif %}">
     <a class="nav-link" href="{% url 'dashboard' %}">
       <i class="fas fa-fw fa-tachometer-alt"></i>
       <span>Dashboard</span>
@@ -132,12 +132,17 @@
   {% endif %}
 
   <!-- LEAVE MANAGEMENT -->
-  {% if request.user.is_superuser or perms.leave_management.view_leave_management %}
-    <li class="nav-item {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'leave_update' or current_url == 'leave_detail' %}active{% endif %}">
-      <a class="nav-link {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'leave_update' or current_url == 'leave_detail' %}active{% endif %}"
+  {% if request.user.is_superuser or perms.leave_management.view_leave_management or perms.leave_management.create_leave %}
+    <li class="nav-item {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'employee_leave_apply' or current_url == 'leave_update' or current_url == 'leave_detail' or current_url == 'leave_review' %}active{% endif %}">
+      <a class="nav-link {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'employee_leave_apply' or current_url == 'leave_update' or current_url == 'leave_detail' or current_url == 'leave_review' %}active{% endif %}"
          href="{% url 'leave_list' %}">
         <i class="fas fa-fw fa-calendar-check"></i>
-        <span>Leave Management</span>
+
+        {% if request.user.is_superuser or perms.leave_management.approve_leave or perms.leave_management.edit_leave or perms.leave_management.delete_leave %}
+          <span>Leave Management</span>
+        {% else %}
+          <span>My Leaves</span>
+        {% endif %}
       </a>
     </li>
   {% endif %}

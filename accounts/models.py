@@ -20,6 +20,11 @@ class AttendanceUserMap(models.Model):
             ('create_role', 'Can create role'),
             ('edit_role', 'Can edit role'),
             ('delete_role', 'Can delete role'),
+
+            ('view_admin_dashboard', 'Can view admin dashboard'),
+            ('view_hr_dashboard', 'Can view HR dashboard'),
+            ('view_manager_dashboard', 'Can view manager dashboard'),
+            ('view_employee_dashboard', 'Can view employee dashboard'),
         ]
 
     def __str__(self):

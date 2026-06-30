@@ -101,6 +101,16 @@
     transform: translateY(-3px);
   }
 
+  .review-btn {
+    background: #1f9254;
+    color: #fff;
+  }
+
+  .review-btn:hover {
+    color: #fff;
+    background: #157347;
+  }
+
   .summary-row {
     display: grid;
     grid-template-columns: repeat(4, minmax(170px, 1fr));
@@ -167,6 +177,11 @@
     color: #7b61ff;
   }
 
+  .summary-red {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
   .summary-label {
     color: #667085;
     font-size: 12px;
@@ -184,6 +199,37 @@
     position: relative;
     z-index: 2;
     word-break: break-word;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .status-pending {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .status-approved {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .status-rejected {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
+  .status-partially_approved {
+    background: #eef3ff;
+    color: #4e73df;
   }
 
   .detail-shell {
@@ -284,7 +330,7 @@
 
   .date-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     gap: 12px;
   }
 
@@ -317,6 +363,21 @@
     flex-shrink: 0;
   }
 
+  .date-icon.pending {
+    background: #fff3d8;
+    color: #af7d00;
+  }
+
+  .date-icon.approved {
+    background: #e9f8ee;
+    color: #1f9254;
+  }
+
+  .date-icon.rejected {
+    background: #ffe3e3;
+    color: #d63333;
+  }
+
   .date-value {
     color: #344054;
     font-weight: 900;
@@ -327,6 +388,10 @@
     color: #667085;
     font-size: 12px;
     font-weight: 800;
+  }
+
+  .date-status {
+    margin-top: 6px;
   }
 
   .reason-box {
@@ -429,10 +494,16 @@
     <div class="page-hero-content">
       <div>
         <h1 class="h3">Leave Detail</h1>
-        <p>View employee leave dates and leave note.</p>
+        <p>View employee leave dates, status, approval information and leave note.</p>
       </div>
 
       <div class="hero-actions">
+        {% if request.user.is_superuser or perms.leave_management.approve_leave %}
+          <a href="{% url 'leave_review' leave.id %}" class="btn hero-btn review-btn">
+            <i class="fas fa-user-check mr-1"></i> Review Leave
+          </a>
+        {% endif %}
+
         {% if request.user.is_superuser or perms.leave_management.edit_leave %}
           <a href="{% url 'leave_update' leave.id %}" class="btn hero-btn">
             <i class="fas fa-edit mr-1"></i> Edit Leave
@@ -456,6 +527,18 @@
     </div>
 
     <div class="summary-card">
+      <div class="summary-icon summary-yellow">
+        <i class="fas fa-info-circle"></i>
+      </div>
+      <div class="summary-label">Status</div>
+      <p class="summary-value">
+        <span class="status-badge status-{{ leave.status }}">
+          {{ leave.get_status_display }}
+        </span>
+      </p>
+    </div>
+
+    <div class="summary-card">
       <div class="summary-icon summary-green">
         <i class="fas fa-calendar-check"></i>
       </div>
@@ -464,8 +547,34 @@
     </div>
 
     <div class="summary-card">
+      <div class="summary-icon summary-purple">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="summary-label">Approved Days</div>
+      <p class="summary-value">{{ leave.approved_days }}</p>
+    </div>
+  </div>
+
+  <div class="summary-row">
+    <div class="summary-card">
+      <div class="summary-icon summary-red">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="summary-label">Rejected Days</div>
+      <p class="summary-value">{{ leave.rejected_days }}</p>
+    </div>
+
+    <div class="summary-card">
       <div class="summary-icon summary-yellow">
         <i class="fas fa-clock"></i>
+      </div>
+      <div class="summary-label">Pending Days</div>
+      <p class="summary-value">{{ leave.pending_days }}</p>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon summary-blue">
+        <i class="fas fa-calendar-alt"></i>
       </div>
       <div class="summary-label">Created</div>
       <p class="summary-value">{{ leave.created_at|date:"d M Y" }}</p>
@@ -531,6 +640,15 @@
           </div>
 
           <div class="info-row">
+            <div class="info-label">Status</div>
+            <div class="info-value">
+              <span class="status-badge status-{{ leave.status }}">
+                {{ leave.get_status_display }}
+              </span>
+            </div>
+          </div>
+
+          <div class="info-row">
             <div class="info-label">Created At</div>
             <div class="info-value">{{ leave.created_at|date:"d M Y, h:i A" }}</div>
           </div>
@@ -538,6 +656,62 @@
           <div class="info-row">
             <div class="info-label">Updated At</div>
             <div class="info-value">{{ leave.updated_at|date:"d M Y, h:i A" }}</div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-title">
+            <span class="info-icon"><i class="fas fa-user-check"></i></span>
+            Review Information
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Reviewed By</div>
+            <div class="info-value">
+              {% if leave.reviewed_by %}
+                {{ leave.reviewed_by.username }}
+              {% else %}
+                Not reviewed yet
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Reviewed At</div>
+            <div class="info-value">
+              {% if leave.reviewed_at %}
+                {{ leave.reviewed_at|date:"d M Y, h:i A" }}
+              {% else %}
+                N/A
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-title">
+            <span class="info-icon"><i class="fas fa-list-check"></i></span>
+            Days Summary
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Total Days</div>
+            <div class="info-value">{{ leave.total_days }}</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Approved Days</div>
+            <div class="info-value">{{ leave.approved_days }}</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Rejected Days</div>
+            <div class="info-value">{{ leave.rejected_days }}</div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Pending Days</div>
+            <div class="info-value">{{ leave.pending_days }}</div>
           </div>
         </div>
 
@@ -550,13 +724,24 @@
           <div class="date-grid">
             {% for date_item in leave.leave_dates.all %}
               <div class="date-card">
-                <div class="date-icon">
-                  <i class="fas fa-calendar-check"></i>
+                <div class="date-icon {{ date_item.status }}">
+                  {% if date_item.status == 'approved' %}
+                    <i class="fas fa-check"></i>
+                  {% elif date_item.status == 'rejected' %}
+                    <i class="fas fa-times"></i>
+                  {% else %}
+                    <i class="fas fa-clock"></i>
+                  {% endif %}
                 </div>
 
                 <div>
                   <div class="date-value">{{ date_item.leave_date|date:"d M Y" }}</div>
                   <div class="date-day">{{ date_item.leave_date|date:"l" }}</div>
+                  <div class="date-status">
+                    <span class="status-badge status-{{ date_item.status }}">
+                      {{ date_item.get_status_display }}
+                    </span>
+                  </div>
                 </div>
               </div>
             {% empty %}
@@ -568,7 +753,7 @@
         <div class="info-card full">
           <div class="info-title">
             <span class="info-icon"><i class="fas fa-comment-alt"></i></span>
-            Reason / Note
+            Employee Reason / Note
           </div>
 
           <div class="reason-box">
@@ -576,6 +761,21 @@
               {{ leave.reason|linebreaksbr }}
             {% else %}
               <span class="empty-reason">No reason or note added.</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="info-card full">
+          <div class="info-title">
+            <span class="info-icon"><i class="fas fa-user-shield"></i></span>
+            Admin Note
+          </div>
+
+          <div class="reason-box">
+            {% if leave.admin_note %}
+              {{ leave.admin_note|linebreaksbr }}
+            {% else %}
+              <span class="empty-reason">No admin note added.</span>
             {% endif %}
           </div>
         </div>

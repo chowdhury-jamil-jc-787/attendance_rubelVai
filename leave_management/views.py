@@ -8,11 +8,36 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
 
-from attendance.decorators import admin_required, permission_required_custom
+from attendance.decorators import permission_required_custom
 
 from .forms import LeaveApplicationForm
 from .models import LeaveApplication, LeaveApplicationDate
+
+
+def can_view_all_leave_records(user):
+    return (
+        user.is_authenticated and (
+            user.is_superuser
+            or user.has_perm('leave_management.approve_leave')
+            or user.has_perm('leave_management.reject_leave')
+            or user.has_perm('leave_management.edit_leave')
+            or user.has_perm('leave_management.delete_leave')
+        )
+    )
+
+
+def can_manage_leave_records(user):
+    return (
+        user.is_authenticated and (
+            user.is_superuser
+            or user.has_perm('leave_management.approve_leave')
+            or user.has_perm('leave_management.reject_leave')
+            or user.has_perm('leave_management.edit_leave')
+            or user.has_perm('leave_management.delete_leave')
+        )
+    )
 
 
 @login_required
@@ -21,13 +46,18 @@ def leave_list(request):
     search = request.GET.get('search', '').strip()
     page_number = request.GET.get('page', 1)
 
+    can_view_all_leaves = can_view_all_leave_records(request.user)
+
     leaves = (
         LeaveApplication.objects
-        .select_related('employee', 'created_by')
+        .select_related('employee', 'created_by', 'reviewed_by')
         .prefetch_related('leave_dates')
         .all()
         .order_by('-created_at')
     )
+
+    if not can_view_all_leaves:
+        leaves = leaves.filter(employee=request.user)
 
     if search:
         leaves = leaves.filter(
@@ -35,7 +65,9 @@ def leave_list(request):
             Q(employee__first_name__icontains=search) |
             Q(employee__last_name__icontains=search) |
             Q(employee__email__icontains=search) |
-            Q(reason__icontains=search)
+            Q(reason__icontains=search) |
+            Q(status__icontains=search) |
+            Q(admin_note__icontains=search)
         )
 
     paginator = Paginator(leaves, 10)
@@ -45,6 +77,7 @@ def leave_list(request):
         'page_obj': page_obj,
         'search': search,
         'total_leaves': leaves.count(),
+        'can_view_all_leaves': can_view_all_leaves,
     }
 
     return render(request, 'backend/leaves/leave_list.html', context)
@@ -53,6 +86,9 @@ def leave_list(request):
 @login_required
 @permission_required_custom('leave_management.create_leave')
 def leave_create(request):
+    if not can_manage_leave_records(request.user):
+        return redirect('employee_leave_apply')
+
     if request.method == 'POST':
         form = LeaveApplicationForm(request.POST)
 
@@ -63,6 +99,10 @@ def leave_create(request):
                 with transaction.atomic():
                     leave = form.save(commit=False)
                     leave.created_by = request.user
+                    leave.status = LeaveApplication.STATUS_PENDING
+                    leave.admin_note = None
+                    leave.reviewed_by = None
+                    leave.reviewed_at = None
                     leave.save()
 
                     for date_string in leave_dates:
@@ -70,10 +110,11 @@ def leave_create(request):
 
                         LeaveApplicationDate.objects.create(
                             leave_application=leave,
-                            leave_date=leave_date
+                            leave_date=leave_date,
+                            status=LeaveApplicationDate.STATUS_PENDING
                         )
 
-                messages.success(request, 'Leave created successfully.')
+                messages.success(request, 'Leave application submitted successfully.')
                 return redirect('leave_list')
 
             except ValueError:
@@ -92,8 +133,67 @@ def leave_create(request):
 
 
 @login_required
+@permission_required_custom('leave_management.create_leave')
+def employee_leave_apply(request):
+    if request.method == 'POST':
+        post_data = request.POST.copy()
+        post_data['employee'] = request.user.id
+
+        form = LeaveApplicationForm(post_data)
+
+        if form.is_valid():
+            leave_dates = form.cleaned_data['leave_dates']
+
+            try:
+                with transaction.atomic():
+                    leave = form.save(commit=False)
+                    leave.employee = request.user
+                    leave.created_by = request.user
+                    leave.status = LeaveApplication.STATUS_PENDING
+                    leave.admin_note = None
+                    leave.reviewed_by = None
+                    leave.reviewed_at = None
+                    leave.save()
+
+                    for date_string in leave_dates:
+                        leave_date = datetime.strptime(date_string, '%Y-%m-%d').date()
+
+                        LeaveApplicationDate.objects.create(
+                            leave_application=leave,
+                            leave_date=leave_date,
+                            status=LeaveApplicationDate.STATUS_PENDING
+                        )
+
+                messages.success(
+                    request,
+                    'Leave application submitted successfully. Please wait for admin approval.'
+                )
+                return redirect('leave_detail', leave_id=leave.id)
+
+            except ValueError:
+                messages.error(request, 'Invalid date format. Please select date from calendar.')
+            except Exception as e:
+                messages.error(request, f'Failed to submit leave application: {str(e)}')
+
+        else:
+            messages.error(request, 'Please fix the errors below.')
+    else:
+        form = LeaveApplicationForm(initial={
+            'employee': request.user,
+        })
+
+    return render(request, 'backend/leaves/employee_leave_apply.html', {
+        'form': form,
+    })
+
+
+@login_required
 @permission_required_custom('leave_management.edit_leave')
 def leave_update(request, leave_id):
+    if not can_manage_leave_records(request.user):
+        messages.error(request, 'You are not allowed to edit leave records.')
+        return redirect('leave_list')
+
     leave = get_object_or_404(
         LeaveApplication.objects.prefetch_related('leave_dates'),
         id=leave_id
@@ -108,6 +208,10 @@ def leave_update(request, leave_id):
             try:
                 with transaction.atomic():
                     leave = form.save(commit=False)
+                    leave.status = LeaveApplication.STATUS_PENDING
+                    leave.admin_note = None
+                    leave.reviewed_by = None
+                    leave.reviewed_at = None
                     leave.save()
 
                     leave.leave_dates.all().delete()
@@ -117,7 +221,8 @@ def leave_update(request, leave_id):
 
                         LeaveApplicationDate.objects.create(
                             leave_application=leave,
-                            leave_date=leave_date
+                            leave_date=leave_date,
+                            status=LeaveApplicationDate.STATUS_PENDING
                         )
 
                 messages.success(request, 'Leave updated successfully.')
@@ -156,12 +261,96 @@ def leave_update(request, leave_id):
 def leave_detail(request, leave_id):
     leave = get_object_or_404(
         LeaveApplication.objects
-        .select_related('employee', 'created_by')
+        .select_related('employee', 'created_by', 'reviewed_by')
         .prefetch_related('leave_dates'),
         id=leave_id
     )
 
+    can_view_all_leaves = can_view_all_leave_records(request.user)
+
+    if not can_view_all_leaves and leave.employee != request.user:
+        messages.error(request, 'You are not allowed to view this leave record.')
+        return redirect('leave_list')
+
     return render(request, 'backend/leaves/leave_detail.html', {
+        'leave': leave,
+        'can_view_all_leaves': can_view_all_leaves,
+    })
+
+
+@login_required
+@permission_required_custom('leave_management.approve_leave')
+def leave_review(request, leave_id):
+    if not can_manage_leave_records(request.user):
+        messages.error(request, 'You are not allowed to review leave records.')
+        return redirect('leave_list')
+
+    leave = get_object_or_404(
+        LeaveApplication.objects
+        .select_related('employee', 'created_by', 'reviewed_by')
+        .prefetch_related('leave_dates'),
+        id=leave_id
+    )
+
+    if request.method == 'POST':
+        action = request.POST.get('action', '').strip()
+        admin_note = request.POST.get('admin_note', '').strip()
+        approved_date_ids = request.POST.getlist('approved_dates')
+
+        try:
+            with transaction.atomic():
+                leave.admin_note = admin_note
+                leave.reviewed_by = request.user
+                leave.reviewed_at = timezone.now()
+                leave.save(update_fields=[
+                    'admin_note',
+                    'reviewed_by',
+                    'reviewed_at',
+                    'updated_at',
+                ])
+
+                leave_dates = leave.leave_dates.all()
+
+                if action == 'approve_all':
+                    leave_dates.update(
+                        status=LeaveApplicationDate.STATUS_APPROVED,
+                        admin_note=admin_note
+                    )
+
+                elif action == 'reject_all':
+                    leave_dates.update(
+                        status=LeaveApplicationDate.STATUS_REJECTED,
+                        admin_note=admin_note
+                    )
+
+                elif action == 'approve_selected':
+                    if not approved_date_ids:
+                        messages.error(request, 'Please select at least one leave date to approve.')
+                        return redirect('leave_review', leave_id=leave.id)
+
+                    leave_dates.update(
+                        status=LeaveApplicationDate.STATUS_REJECTED,
+                        admin_note=admin_note
+                    )
+
+                    leave_dates.filter(id__in=approved_date_ids).update(
+                        status=LeaveApplicationDate.STATUS_APPROVED,
+                        admin_note=admin_note
+                    )
+
+                else:
+                    messages.error(request, 'Invalid review action.')
+                    return redirect('leave_review', leave_id=leave.id)
+
+                leave.update_status_from_dates()
+
+            messages.success(request, 'Leave application reviewed successfully.')
+            return redirect('leave_detail', leave_id=leave.id)
+
+        except Exception as e:
+            messages.error(request, f'Failed to review leave: {str(e)}')
+
+    return render(request, 'backend/leaves/leave_review.html', {
         'leave': leave,
     })
 
@@ -169,6 +358,10 @@ def leave_detail(request, leave_id):
 @login_required
 @permission_required_custom('leave_management.delete_leave')
 def leave_delete(request, leave_id):
+    if not can_manage_leave_records(request.user):
+        messages.error(request, 'You are not allowed to delete leave records.')
+        return redirect('leave_list')
+
     leave = get_object_or_404(LeaveApplication, id=leave_id)
 
     if request.method == 'POST':
@@ -182,6 +375,13 @@ def leave_delete(request, leave_id):
 @login_required
 @permission_required_custom('leave_management.view_leave_management')
 def leave_user_search_ajax(request):
+    if not can_manage_leave_records(request.user):
+        return JsonResponse({
+            'success': False,
+            'users': [],
+            'message': 'You are not allowed to search users.'
+        })
+
     search = request.GET.get('q', '').strip()
 
     users = User.objects.filter(is_active=True).order_by('username')
