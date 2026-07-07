@@ -2,6 +2,56 @@ from django.db import models
 from django.contrib.auth.models import User
 
 
+class Factory(models.Model):
+    STATUS_CHOICES = [
+        ('active', 'Active'),
+        ('inactive', 'Inactive'),
+    ]
+
+    factory_name = models.CharField(max_length=100)
+    factory_no = models.CharField(max_length=20)
+    factory_status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='active'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'factory'
+        ordering = ['factory_name', 'factory_no']
+        unique_together = ('factory_name', 'factory_no')
+
+    def __str__(self):
+        return f"{self.factory_name} - {self.factory_no}"
+
+
+class Department(models.Model):
+    STATUS_CHOICES = [
+        ('active', 'Active'),
+        ('inactive', 'Inactive'),
+    ]
+
+    department_name = models.CharField(max_length=150, unique=True)
+    department_status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='active'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'department'
+        ordering = ['department_name']
+
+    def __str__(self):
+        return self.department_name
+
+
 class Profile(models.Model):
     BLOOD_GROUP_CHOICES = [
         ('A+', 'A+'),
@@ -25,19 +75,6 @@ class Profile(models.Model):
         ('special', 'Special'),
     ]
 
-    FACTORY_CATEGORY_CHOICES = [
-        ('rice_factory', 'Rice Factory'),
-        ('oil_factory', 'Oil Factory'),
-    ]
-
-    FACTORY_NO_CHOICES = [
-        ('1', '1'),
-        ('2', '2'),
-        ('3', '3'),
-        ('4', '4'),
-        ('5', '5'),
-    ]
-
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
@@ -48,6 +85,9 @@ class Profile(models.Model):
     machine_name = models.CharField(max_length=255, blank=True, null=True)
 
     father_name = models.CharField(max_length=255, blank=True, null=True)
+    father_mobile_no = models.CharField(max_length=20, blank=True, null=True)
+    father_nid = models.CharField(max_length=50, blank=True, null=True)
+
     address = models.TextField(blank=True, null=True)
     mobile_no = models.CharField(max_length=20, blank=True, null=True)
 
@@ -55,20 +95,20 @@ class Profile(models.Model):
     nid_pic = models.ImageField(upload_to='profiles/nid/', blank=True, null=True)
     profile_pic = models.ImageField(upload_to='profiles/profile/', blank=True, null=True)
 
-    # Example value: rice_factory / oil_factory
-    factory_category = models.CharField(
-        max_length=100,
-        choices=FACTORY_CATEGORY_CHOICES,
+    factory = models.ForeignKey(
+        Factory,
+        on_delete=models.SET_NULL,
         blank=True,
-        null=True
+        null=True,
+        related_name='profiles'
     )
 
-    # Example value: 1 / 2 / 3 / 4 / 5
-    factory_no = models.CharField(
-        max_length=10,
-        choices=FACTORY_NO_CHOICES,
+    department = models.ForeignKey(
+        Department,
+        on_delete=models.SET_NULL,
         blank=True,
-        null=True
+        null=True,
+        related_name='profiles'
     )
 
     shift_category = models.CharField(
@@ -87,8 +127,11 @@ class Profile(models.Model):
 
     designation = models.CharField(max_length=150, blank=True, null=True)
     birthday = models.DateField(blank=True, null=True)
-    department = models.CharField(max_length=150, blank=True, null=True)
     joining_date = models.DateField(blank=True, null=True)
+
+    bank_account_no = models.CharField(max_length=100, blank=True, null=True)
+    nominee_name = models.CharField(max_length=255, blank=True, null=True)
+    nominee_phone_no = models.CharField(max_length=20, blank=True, null=True)
 
     emergency_contact_name = models.CharField(max_length=255, blank=True, null=True)
     emergency_contact_no = models.CharField(max_length=20, blank=True, null=True)
@@ -113,13 +156,14 @@ class Profile(models.Model):
 
     @property
     def factory_display_name(self):
-        if not self.factory_category:
-            return ''
+        if self.factory:
+            return str(self.factory)
 
-        factory_map = dict(self.FACTORY_CATEGORY_CHOICES)
-        factory_name = factory_map.get(self.factory_category, self.factory_category)
+        return ''
 
-        if self.factory_no:
-            return f"{factory_name} {self.factory_no}"
+    @property
+    def department_display_name(self):
+        if self.department:
+            return self.department.department_name
 
-        return factory_name
+        return ''

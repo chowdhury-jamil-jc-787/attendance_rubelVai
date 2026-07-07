@@ -2,8 +2,7 @@ from django import forms
 from django.contrib.auth.models import User, Group, Permission
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from profiles.models import Profile
-from django.contrib.contenttypes.models import ContentType
+from profiles.models import Profile, Factory, Department
 
 
 class UserCreateForm(forms.ModelForm):
@@ -11,10 +10,12 @@ class UserCreateForm(forms.ModelForm):
         widget=forms.PasswordInput(attrs={'class': 'form-control'}),
         label='Password'
     )
+
     confirm_password = forms.CharField(
         widget=forms.PasswordInput(attrs={'class': 'form-control'}),
         label='Confirm Password'
     )
+
     is_active = forms.BooleanField(
         required=False,
         widget=forms.CheckboxInput(attrs={'class': 'custom-control-input'})
@@ -26,6 +27,7 @@ class UserCreateForm(forms.ModelForm):
         required=False,
         label='Roles'
     )
+
     user_permissions = forms.ModelMultipleChoiceField(
         queryset=Permission.objects.all().order_by('content_type__app_label', 'name'),
         widget=forms.CheckboxSelectMultiple,
@@ -36,9 +38,15 @@ class UserCreateForm(forms.ModelForm):
     class Meta:
         model = User
         fields = [
-            'username', 'first_name', 'last_name', 'email',
-            'is_active', 'groups', 'user_permissions'
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'is_active',
+            'groups',
+            'user_permissions',
         ]
+
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control'}),
             'first_name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -48,6 +56,7 @@ class UserCreateForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+
         password = cleaned_data.get('password')
         confirm_password = cleaned_data.get('confirm_password')
 
@@ -86,6 +95,7 @@ class UserUpdateForm(forms.ModelForm):
         required=False,
         label='Roles'
     )
+
     user_permissions = forms.ModelMultipleChoiceField(
         queryset=Permission.objects.all().order_by('content_type__app_label', 'name'),
         widget=forms.CheckboxSelectMultiple,
@@ -96,9 +106,15 @@ class UserUpdateForm(forms.ModelForm):
     class Meta:
         model = User
         fields = [
-            'username', 'first_name', 'last_name', 'email',
-            'is_active', 'groups', 'user_permissions'
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'is_active',
+            'groups',
+            'user_permissions',
         ]
+
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control'}),
             'first_name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -110,44 +126,185 @@ class UserUpdateForm(forms.ModelForm):
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = Profile
+
         fields = [
             'enrollid',
             'machine_name',
+
             'father_name',
+            'father_mobile_no',
+            'father_nid',
+
             'address',
             'mobile_no',
+
             'nid_number',
             'nid_pic',
             'profile_pic',
-            'factory_category',
-            'factory_no',
+
+            'factory',
+            'department',
+            'shift_category',
+
             'blood_group',
             'designation',
             'birthday',
-            'department',
             'joining_date',
+
+            'bank_account_no',
+            'nominee_name',
+            'nominee_phone_no',
+
             'emergency_contact_name',
             'emergency_contact_no',
+
             'is_active',
             'gender',
         ]
 
         widgets = {
-            'birthday': forms.DateInput(attrs={'type': 'date'}),
-            'joining_date': forms.DateInput(attrs={'type': 'date'}),
-            'address': forms.Textarea(attrs={'rows': 3}),
+            'enrollid': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter enroll ID'
+            }),
+
+            'machine_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter machine name'
+            }),
+
+            'father_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter father name'
+            }),
+
+            'father_mobile_no': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter father mobile no'
+            }),
+
+            'father_nid': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter father NID'
+            }),
+
+            'address': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Enter address'
+            }),
+
+            'mobile_no': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter mobile no'
+            }),
+
+            'nid_number': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter NID number'
+            }),
+
+            'nid_pic': forms.ClearableFileInput(attrs={
+                'class': 'form-control-file'
+            }),
+
+            'profile_pic': forms.ClearableFileInput(attrs={
+                'class': 'form-control-file'
+            }),
+
+            'factory': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+
+            'department': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+
+            'shift_category': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+
+            'blood_group': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+
+            'designation': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter designation'
+            }),
+
+            'birthday': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date'
+            }),
+
+            'joining_date': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date'
+            }),
+
+            'bank_account_no': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter bank account no'
+            }),
+
+            'nominee_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter nominee name'
+            }),
+
+            'nominee_phone_no': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter nominee phone no'
+            }),
+
+            'emergency_contact_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter emergency contact name'
+            }),
+
+            'emergency_contact_no': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter emergency contact no'
+            }),
+
+            'is_active': forms.CheckboxInput(attrs={
+                'class': 'custom-control-input'
+            }),
+
+            'gender': forms.Select(attrs={
+                'class': 'form-control'
+            }),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        self.fields['factory'].queryset = Factory.objects.filter(
+            factory_status='active'
+        ).order_by('factory_name', 'factory_no')
+
+        self.fields['department'].queryset = Department.objects.filter(
+            department_status='active'
+        ).order_by('department_name')
+
+        self.fields['factory'].required = False
+        self.fields['department'].required = False
+
+        self.fields['factory'].empty_label = 'Select Factory'
+        self.fields['department'].empty_label = 'Select Department'
+
         for field_name, field in self.fields.items():
+            field.required = False
+
             if field_name in ['nid_pic', 'profile_pic']:
                 field.widget.attrs.update({'class': 'form-control-file'})
             elif field_name == 'is_active':
                 field.widget.attrs.update({'class': 'custom-control-input'})
             else:
-                field.widget.attrs.update({'class': 'form-control'})
+                existing_class = field.widget.attrs.get('class', '')
+                if 'form-control' not in existing_class:
+                    field.widget.attrs.update({'class': f'{existing_class} form-control'.strip()})
 
 
 class PasswordChangeByAdminForm(forms.Form):
@@ -155,6 +312,7 @@ class PasswordChangeByAdminForm(forms.Form):
         widget=forms.PasswordInput(attrs={'class': 'form-control'}),
         label='New Password'
     )
+
     confirm_password = forms.CharField(
         widget=forms.PasswordInput(attrs={'class': 'form-control'}),
         label='Confirm Password'
@@ -166,6 +324,7 @@ class PasswordChangeByAdminForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
+
         password = cleaned_data.get('new_password')
         confirm_password = cleaned_data.get('confirm_password')
 
@@ -196,6 +355,7 @@ class RoleForm(forms.ModelForm):
     class Meta:
         model = Group
         fields = ['name', 'permissions']
+
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
         }

@@ -2,19 +2,52 @@ from django.db import models
 from django.contrib.auth.models import User
 
 
+UNKNOWN_DEVICE_ID = "UNKNOWN_DEVICE"
+
+
 class AttendanceUserMap(models.Model):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
         related_name='attendance_map'
     )
-    enrollid = models.IntegerField(unique=True)
-    machine_name = models.CharField(max_length=255, blank=True, null=True)
-    default_password = models.CharField(max_length=128, blank=True, null=True)
+
+    device_id = models.CharField(
+        max_length=100,
+        default=UNKNOWN_DEVICE_ID,
+        db_index=True,
+        help_text='Attendance machine device ID. If missing, UNKNOWN_DEVICE will be used.'
+    )
+
+    enrollid = models.IntegerField(
+        db_index=True,
+        help_text='Enroll ID from attendance machine. Not unique alone because same enrollid can exist in different devices.'
+    )
+
+    machine_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    default_password = models.CharField(
+        max_length=128,
+        blank=True,
+        null=True
+    )
+
     is_synced = models.BooleanField(default=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['device_id', 'enrollid'],
+                name='unique_attendance_map_device_enrollid'
+            ),
+        ]
+
         permissions = [
             ('view_role_management', 'Can view role management'),
             ('create_role', 'Can create role'),
@@ -27,8 +60,14 @@ class AttendanceUserMap(models.Model):
             ('view_employee_dashboard', 'Can view employee dashboard'),
         ]
 
+    def save(self, *args, **kwargs):
+        if not self.device_id:
+            self.device_id = UNKNOWN_DEVICE_ID
+
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.enrollid} -> {self.user.username}"
+        return f"{self.device_id} / {self.enrollid} -> {self.user.username}"
 
 
 class AttendanceUserSuggestion(models.Model):
@@ -51,8 +90,20 @@ class AttendanceUserSuggestion(models.Model):
         ('5', '5'),
     ]
 
-    enrollid = models.IntegerField(unique=True)
+    device_id = models.CharField(
+        max_length=100,
+        default=UNKNOWN_DEVICE_ID,
+        db_index=True,
+        help_text='Attendance machine device ID. If missing, UNKNOWN_DEVICE will be used.'
+    )
+
+    enrollid = models.IntegerField(
+        db_index=True,
+        help_text='Enroll ID from attendance machine. Not unique alone because same enrollid can exist in different devices.'
+    )
+
     machine_name = models.CharField(max_length=255)
+
     suggested_username = models.CharField(max_length=150)
 
     status = models.CharField(
@@ -110,6 +161,14 @@ class AttendanceUserSuggestion(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['device_id', 'enrollid'],
+                name='unique_attendance_suggestion_device_enrollid'
+            ),
+        ]
+
         permissions = [
             ('view_user_suggestions', 'Can view user suggestions'),
             ('sync_user_suggestions', 'Can sync user suggestions'),
@@ -117,8 +176,22 @@ class AttendanceUserSuggestion(models.Model):
             ('remove_user_suggestion', 'Can remove user suggestion'),
         ]
 
+    def save(self, *args, **kwargs):
+        if not self.device_id:
+            self.device_id = UNKNOWN_DEVICE_ID
+
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.enrollid} - {self.machine_name} ({self.status})"
+        return f"{self.device_id} / {self.enrollid} - {self.machine_name} ({self.status})"
+
+    @property
+    def device_display_name(self):
+        return self.device_id or UNKNOWN_DEVICE_ID
+
+    @property
+    def enroll_device_display(self):
+        return f"{self.device_display_name} / {self.enrollid}"
 
     @property
     def factory_display_name(self):
