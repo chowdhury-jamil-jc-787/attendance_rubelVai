@@ -1,18 +1,21 @@
 from datetime import datetime, timedelta, date
 import calendar
-import csv
+from io import BytesIO
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q, Min, Max, Count
+from django.db import connection
+from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
 
 from openpyxl import Workbook
+from openpyxl.styles import Font, Alignment, PatternFill
+from openpyxl.utils import get_column_letter
 
 from accounts.models import AttendanceUserMap
-from profiles.models import Profile
+from profiles.models import Profile, Factory
 from shift_assignment.models import ShiftAssignment
 from leave_management.models import LeaveApplicationDate
 
@@ -20,9 +23,51 @@ from .decorators import employee_required, admin_required
 from .models import Attendance
 
 
+UNKNOWN_DEVICE_ID = "UNKNOWN_DEVICE"
+EMPLOYEE_KEY_SEPARATOR = "|||"
+
+
 # =========================
 # Common Helper Functions
 # =========================
+
+def normalize_device_id(device_id):
+    if device_id is None:
+        return UNKNOWN_DEVICE_ID
+
+    device_id = str(device_id).strip()
+
+    if not device_id:
+        return UNKNOWN_DEVICE_ID
+
+    return device_id
+
+
+def make_employee_key(device_id, enrollid):
+    return f"{normalize_device_id(device_id)}{EMPLOYEE_KEY_SEPARATOR}{enrollid}"
+
+
+def split_employee_key(value):
+    if not value:
+        return "", None
+
+    value = str(value).strip()
+
+    if EMPLOYEE_KEY_SEPARATOR in value:
+        device_id, enrollid = value.split(EMPLOYEE_KEY_SEPARATOR, 1)
+
+        try:
+            enrollid = int(enrollid)
+        except (TypeError, ValueError):
+            enrollid = None
+
+        return normalize_device_id(device_id), enrollid
+
+    try:
+        return "", int(value)
+    except (TypeError, ValueError):
+        return "", None
+
 
 def combine_dt(date_value, time_value):
     if not date_value or not time_value:
@@ -70,44 +115,76 @@ def format_minutes(total_minutes):
     return f"{minutes}m"
 
 
-def calculate_late_early(row_date, login_time, logout_date, logout_time, shift):
-    late = "-"
-    early_out = "-"
+def parse_date_value(value):
+    if not value:
+        return None
 
-    if not shift:
-        return late, early_out
+    try:
+        return date.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return None
 
-    # Late:
-    # If login time is after shift.login_end, employee is late.
-    if login_time and getattr(shift, "login_end", None):
-        login_dt = combine_dt(row_date, login_time)
-        allowed_login_dt = combine_dt(row_date, shift.login_end)
 
-        if login_dt and allowed_login_dt and login_dt > allowed_login_dt:
-            diff_minutes = int((login_dt - allowed_login_dt).total_seconds() // 60)
-            late = format_minutes(diff_minutes)
+def parse_int_value(value, default=None):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
 
-    # Early Out:
-    # If logout time is before shift.logout_start, employee left early.
-    if logout_time and logout_date and getattr(shift, "logout_start", None):
-        logout_dt = combine_dt(logout_date, logout_time)
 
-        expected_logout_date = row_date
-        if getattr(shift, "crosses_midnight", False):
-            expected_logout_date = row_date + timedelta(days=1)
+def get_date_list(start_date, end_date):
+    if not start_date or not end_date:
+        return []
 
-        allowed_logout_dt = combine_dt(expected_logout_date, shift.logout_start)
+    dates = []
+    current_date = start_date
 
-        if logout_dt and allowed_logout_dt and logout_dt < allowed_logout_dt:
-            diff_minutes = int((allowed_logout_dt - logout_dt).total_seconds() // 60)
-            early_out = format_minutes(diff_minutes)
+    while current_date <= end_date:
+        dates.append(current_date)
+        current_date += timedelta(days=1)
 
-    return late, early_out
+    return dates
+
+
+def get_month_date_range(year, month):
+    first_day = date(year, month, 1)
+    last_day_number = calendar.monthrange(year, month)[1]
+    last_day = date(year, month, last_day_number)
+
+    return first_day, last_day
+
+
+def get_attendance_table_name():
+    return Attendance._meta.db_table
+
+
+def get_date_range_label(start_date, end_date):
+    today = timezone.localdate()
+
+    if start_date == end_date:
+        if start_date == today:
+            return f"Today · {start_date.strftime('%d %b %Y')}"
+
+        return start_date.strftime("%d %b %Y")
+
+    if start_date.year == end_date.year and start_date.month == end_date.month:
+        return start_date.strftime("%B %Y")
+
+    return f"{start_date.strftime('%d %b %Y')} - {end_date.strftime('%d %b %Y')}"
+
+
+def get_factory_obj(profile):
+    if not profile:
+        return None
+
+    return getattr(profile, "factory", None)
 
 
 def get_factory_display(profile):
-    if not profile:
-        return "-"
+    factory = get_factory_obj(profile)
+
+    if factory:
+        return str(factory)
 
     factory_category = getattr(profile, "factory_category", None)
     factory_no = getattr(profile, "factory_no", None)
@@ -126,9 +203,11 @@ def get_factory_display(profile):
     return factory_name
 
 
-def get_factory_category_display(profile):
-    if not profile:
-        return "-"
+def get_factory_name_display(profile):
+    factory = get_factory_obj(profile)
+
+    if factory:
+        return factory.factory_name or "-"
 
     factory_category = getattr(profile, "factory_category", None)
 
@@ -139,6 +218,17 @@ def get_factory_category_display(profile):
         return profile.get_factory_category_display()
     except Exception:
         return str(factory_category).replace("_", " ").title()
+
+
+def get_factory_no_display(profile):
+    factory = get_factory_obj(profile)
+
+    if factory:
+        return factory.factory_no or "-"
+
+    factory_no = getattr(profile, "factory_no", None)
+
+    return factory_no or "-"
 
 
 def get_shift_category_display(profile):
@@ -156,25 +246,36 @@ def get_shift_category_display(profile):
         return str(shift_category).replace("_", " ").title()
 
 
-def get_profile_factory_no_choices():
-    if hasattr(Profile, "FACTORY_NO_CHOICES"):
-        return Profile.FACTORY_NO_CHOICES
+def calculate_late_early(row_date, login_time, logout_date, logout_time, shift):
+    late = "-"
+    early_out = "-"
 
-    return [
-        ("1", "1"),
-        ("2", "2"),
-        ("3", "3"),
-        ("4", "4"),
-        ("5", "5"),
-    ]
+    if not shift:
+        return late, early_out
 
+    if login_time and getattr(shift, "login_end", None):
+        login_dt = combine_dt(row_date, login_time)
+        allowed_login_dt = combine_dt(row_date, shift.login_end)
 
-def get_month_date_range(year, month):
-    first_day = date(year, month, 1)
-    last_day_number = calendar.monthrange(year, month)[1]
-    last_day = date(year, month, last_day_number)
+        if login_dt and allowed_login_dt and login_dt > allowed_login_dt:
+            diff_minutes = int((login_dt - allowed_login_dt).total_seconds() // 60)
+            late = format_minutes(diff_minutes)
 
-    return first_day, last_day
+    if logout_time and logout_date and getattr(shift, "logout_start", None):
+        logout_dt = combine_dt(logout_date, logout_time)
+
+        expected_logout_date = row_date
+
+        if getattr(shift, "crosses_midnight", False):
+            expected_logout_date = row_date + timedelta(days=1)
+
+        allowed_logout_dt = combine_dt(expected_logout_date, shift.logout_start)
+
+        if logout_dt and allowed_logout_dt and logout_dt < allowed_logout_dt:
+            diff_minutes = int((allowed_logout_dt - logout_dt).total_seconds() // 60)
+            early_out = format_minutes(diff_minutes)
+
+    return late, early_out
 
 
 # =========================
@@ -184,25 +285,18 @@ def get_month_date_range(year, month):
 def get_auth_employee_maps():
     """
     Only employees who have auth user account.
-    Attendance without auth user will not show.
+    Attendance without auth user mapping will not show.
     """
     return (
         AttendanceUserMap.objects
-        .select_related("user", "user__profile")
+        .select_related(
+            "user",
+            "user__profile",
+            "user__profile__factory",
+        )
         .filter(user__isnull=False)
-        .order_by("machine_name", "enrollid")
+        .order_by("device_id", "enrollid", "machine_name")
     )
-
-
-def get_auth_employee_enrollids():
-    return list(
-        get_auth_employee_maps().values_list("enrollid", flat=True)
-    )
-
-
-def get_base_attendance_queryset():
-    auth_enrollids = get_auth_employee_enrollids()
-    return Attendance.objects.filter(enrollid__in=auth_enrollids)
 
 
 def get_employee_options():
@@ -213,372 +307,580 @@ def get_employee_options():
         profile = getattr(user, "profile", None)
 
         display_name = (
-            user.get_full_name()
+            employee_map.machine_name
+            or user.get_full_name()
             or user.first_name
-            or employee_map.machine_name
             or user.username
         )
 
+        device_id = normalize_device_id(getattr(employee_map, "device_id", UNKNOWN_DEVICE_ID))
+        employee_key = make_employee_key(device_id, employee_map.enrollid)
+
         options.append({
+            "value": employee_key,
             "enrollid": employee_map.enrollid,
+            "device_id": device_id,
             "name": display_name,
-            "username": user.username,
             "machine_name": employee_map.machine_name or "",
             "factory_name": get_factory_display(profile),
             "shift_category": get_shift_category_display(profile),
+            "enroll_device_text": f"{employee_map.enrollid} / {device_id}",
         })
 
     return options
 
 
 # =========================
-# Attendance List Filter Logic
+# Filter Logic
 # =========================
 
-def apply_filters(queryset, request):
+def get_request_filters(request):
+    today = timezone.localdate()
+
     search = request.GET.get("search", "").strip()
     employee = request.GET.get("employee", "").strip()
-    single_date = request.GET.get("date", "").strip()
-    start_date = request.GET.get("start_date", "").strip()
-    end_date = request.GET.get("end_date", "").strip()
     quick = request.GET.get("quick", "").strip()
 
+    single_date_text = request.GET.get("date", "").strip()
+    start_date_text = request.GET.get("start_date", "").strip()
+    end_date_text = request.GET.get("end_date", "").strip()
+
+    month_text = request.GET.get("month", "").strip()
+    year_text = request.GET.get("year", "").strip()
+
     shift_category = request.GET.get("shift_category", "").strip()
+    factory_id = request.GET.get("factory", "").strip()
+
     factory_category = request.GET.get("factory_category", "").strip()
     factory_no = request.GET.get("factory_no", "").strip()
 
-    today = timezone.localdate()
+    selected_month = parse_int_value(month_text, None)
+    selected_year = parse_int_value(year_text, None)
 
-    # Only attendance users who have auth user account.
-    auth_enrollids = get_auth_employee_enrollids()
-    queryset = queryset.filter(enrollid__in=auth_enrollids)
+    single_date = parse_date_value(single_date_text)
+    start_date = parse_date_value(start_date_text)
+    end_date = parse_date_value(end_date_text)
 
     if quick == "today":
-        queryset = queryset.filter(date=today)
+        start_date = today
+        end_date = today
+        single_date = today
+        selected_year = today.year
+        selected_month = today.month
 
     elif quick == "this_month":
-        queryset = queryset.filter(
-            date__year=today.year,
-            date__month=today.month
-        )
+        start_date, end_date = get_month_date_range(today.year, today.month)
+        single_date = None
+        selected_year = today.year
+        selected_month = today.month
 
     elif quick == "this_year":
-        queryset = queryset.filter(date__year=today.year)
+        start_date = date(today.year, 1, 1)
+        end_date = date(today.year, 12, 31)
+        single_date = None
+        selected_year = today.year
+        selected_month = None
 
-    if employee:
-        queryset = queryset.filter(enrollid=employee)
+    elif selected_year and selected_month:
+        if selected_month < 1 or selected_month > 12:
+            selected_month = today.month
 
-    if search:
-        search_query = Q(name__icontains=search)
+        start_date, end_date = get_month_date_range(selected_year, selected_month)
+        single_date = None
+        quick = ""
 
-        if search.isdigit():
-            search_query |= Q(enrollid=int(search))
+    elif selected_year and not selected_month:
+        start_date = date(selected_year, 1, 1)
+        end_date = date(selected_year, 12, 31)
+        single_date = None
+        quick = ""
 
-        matched_enrollids = (
-            get_auth_employee_maps()
-            .filter(
-                Q(user__username__icontains=search) |
-                Q(user__first_name__icontains=search) |
-                Q(user__last_name__icontains=search) |
-                Q(user__email__icontains=search) |
-                Q(machine_name__icontains=search) |
-                Q(enrollid__icontains=search) |
-                Q(user__profile__mobile_no__icontains=search)
-            )
-            .values_list("enrollid", flat=True)
-        )
+    elif single_date:
+        start_date = single_date
+        end_date = single_date
+        selected_year = single_date.year
+        selected_month = single_date.month
 
-        search_query |= Q(enrollid__in=matched_enrollids)
-        queryset = queryset.filter(search_query)
+    elif start_date and end_date:
+        quick = ""
+        selected_year = start_date.year
+        selected_month = start_date.month if start_date.year == end_date.year and start_date.month == end_date.month else None
 
-    if shift_category:
-        matched_enrollids = (
-            get_auth_employee_maps()
-            .filter(user__profile__shift_category=shift_category)
-            .values_list("enrollid", flat=True)
-        )
-        queryset = queryset.filter(enrollid__in=matched_enrollids)
+    elif start_date and not end_date:
+        end_date = start_date
+        selected_year = start_date.year
+        selected_month = start_date.month
 
-    if factory_category:
-        matched_enrollids = (
-            get_auth_employee_maps()
-            .filter(user__profile__factory_category=factory_category)
-            .values_list("enrollid", flat=True)
-        )
-        queryset = queryset.filter(enrollid__in=matched_enrollids)
+    elif end_date and not start_date:
+        start_date = end_date
+        selected_year = end_date.year
+        selected_month = end_date.month
 
-    if factory_no:
-        matched_enrollids = (
-            get_auth_employee_maps()
-            .filter(user__profile__factory_no=factory_no)
-            .values_list("enrollid", flat=True)
-        )
-        queryset = queryset.filter(enrollid__in=matched_enrollids)
-
-    if single_date:
-        queryset = queryset.filter(date=single_date)
     else:
-        if start_date:
-            queryset = queryset.filter(date__gte=start_date)
+        start_date = today
+        end_date = today
+        single_date = today
+        quick = "today"
+        selected_year = today.year
+        selected_month = today.month
 
-        if end_date:
-            queryset = queryset.filter(date__lte=end_date)
+    if start_date > end_date:
+        start_date, end_date = end_date, start_date
 
-    filters = {
+    return {
         "search": search,
         "employee": employee,
         "single_date": single_date,
         "start_date": start_date,
         "end_date": end_date,
         "quick": quick,
+        "month": selected_month,
+        "year": selected_year,
         "shift_category": shift_category,
+        "factory": factory_id,
         "factory_category": factory_category,
         "factory_no": factory_no,
+        "date_range_label": get_date_range_label(start_date, end_date),
     }
 
-    return queryset, filters
+
+def filter_employee_maps(filters):
+    employee_maps = get_auth_employee_maps()
+
+    search = filters.get("search", "")
+    employee = filters.get("employee", "")
+    shift_category = filters.get("shift_category", "")
+    factory_id = filters.get("factory", "")
+    factory_category = filters.get("factory_category", "")
+    factory_no = filters.get("factory_no", "")
+
+    if employee:
+        selected_device_id, selected_enrollid = split_employee_key(employee)
+
+        if selected_enrollid:
+            employee_maps = employee_maps.filter(enrollid=selected_enrollid)
+
+            if selected_device_id:
+                employee_maps = employee_maps.filter(device_id=selected_device_id)
+
+    if search:
+        employee_maps = employee_maps.filter(
+            Q(user__username__icontains=search) |
+            Q(user__first_name__icontains=search) |
+            Q(user__last_name__icontains=search) |
+            Q(user__email__icontains=search) |
+            Q(user__profile__mobile_no__icontains=search) |
+            Q(machine_name__icontains=search) |
+            Q(device_id__icontains=search) |
+            Q(enrollid__icontains=search)
+        )
+
+    if shift_category:
+        employee_maps = employee_maps.filter(user__profile__shift_category=shift_category)
+
+    if factory_id:
+        if str(factory_id).isdigit():
+            employee_maps = employee_maps.filter(user__profile__factory_id=int(factory_id))
+        else:
+            employee_maps = employee_maps.filter(user__profile__factory__factory_name__icontains=factory_id)
+
+    if factory_category:
+        employee_maps = employee_maps.filter(
+            Q(user__profile__factory__factory_name__icontains=factory_category) |
+            Q(user__profile__factory_category=factory_category)
+        )
+
+    if factory_no:
+        employee_maps = employee_maps.filter(
+            Q(user__profile__factory__factory_no=factory_no) |
+            Q(user__profile__factory_no=factory_no)
+        )
+
+    return employee_maps.distinct()
+
+
+# =========================
+# Raw Attendance Grouping
+# =========================
+
+def fetch_raw_attendance_groups(start_date, end_date):
+    """
+    Attendance model has no deviceid field.
+    So deviceid must be read by raw SQL.
+
+    Daily attendance key:
+        device_id + enrollid + date
+    """
+    table_name = get_attendance_table_name()
+    raw_end_date = end_date + timedelta(days=1)
+
+    with connection.cursor() as cursor:
+        cursor.execute(f"""
+            SELECT
+                COALESCE(NULLIF(TRIM(CAST(deviceid AS CHAR)), ''), %s) AS normalized_device_id,
+                enrollid,
+                `date`,
+                MIN(`time`) AS login_time,
+                MAX(`time`) AS logout_time,
+                COUNT(id) AS total_punches,
+                MIN(name) AS machine_name
+            FROM `{table_name}`
+            WHERE enrollid IS NOT NULL
+              AND `date` >= %s
+              AND `date` <= %s
+            GROUP BY
+                COALESCE(NULLIF(TRIM(CAST(deviceid AS CHAR)), ''), %s),
+                enrollid,
+                `date`
+            ORDER BY `date`, normalized_device_id, enrollid
+        """, [
+            UNKNOWN_DEVICE_ID,
+            start_date,
+            raw_end_date,
+            UNKNOWN_DEVICE_ID,
+        ])
+
+        rows = cursor.fetchall()
+
+    grouped = {}
+
+    for item in rows:
+        device_id = normalize_device_id(item[0])
+
+        try:
+            enrollid = int(item[1])
+        except (TypeError, ValueError):
+            continue
+
+        row_date = item[2]
+
+        grouped[(device_id, enrollid, row_date)] = {
+            "device_id": device_id,
+            "enrollid": enrollid,
+            "date": row_date,
+            "login_time": item[3],
+            "raw_logout_time": item[4],
+            "total_punches": item[5] or 0,
+            "raw_machine_name": item[6] or "",
+        }
+
+    return grouped
 
 
 # =========================
 # Attendance Row Builder
 # =========================
 
-def build_grouped_rows(queryset):
-    raw_grouped = list(
-        queryset
-        .values("enrollid", "name", "date")
-        .annotate(
-            login_time=Min("time"),
-            logout_time=Max("time"),
-            total_punches=Count("id")
-        )
-        .order_by("date", "name", "enrollid")
-    )
+def get_assignment_map(employee_maps, date_list):
+    """
+    Special shift assignment should match AttendanceUserMap object first.
 
-    if not raw_grouped:
-        return []
-
-    grouped = []
-
-    for row in raw_grouped:
-        try:
-            row["enrollid"] = int(row["enrollid"])
-        except (TypeError, ValueError):
-            continue
-
-        grouped.append(row)
-
-    if not grouped:
-        return []
-
-    enrollids = {row["enrollid"] for row in grouped}
-    work_dates = {row["date"] for row in grouped}
-
-    attendance_maps = (
-        AttendanceUserMap.objects
-        .filter(
-            enrollid__in=enrollids,
-            user__isnull=False,
-        )
-        .select_related("user", "user__profile")
-    )
-
-    enrollid_to_map = {
-        obj.enrollid: obj
-        for obj in attendance_maps
-    }
+    This fixes issue:
+        shift already assigned special but table shows Not Assigned.
+    """
+    if not employee_maps or not date_list:
+        return {}
 
     assignments = (
         ShiftAssignment.objects
         .select_related("employee", "shift")
         .filter(
-            employee__enrollid__in=enrollids,
-            shift_date__in=work_dates,
+            employee__in=employee_maps,
+            shift_date__in=date_list,
             is_active=True
         )
     )
 
-    assignment_by_key = {
-        (obj.employee.enrollid, obj.shift_date): obj
-        for obj in assignments
-    }
+    assignment_by_key = {}
 
-    grouped_by_key = {
-        (row["enrollid"], row["date"]): row
-        for row in grouped
-    }
+    for assignment in assignments:
+        employee_map = assignment.employee
+        device_id = normalize_device_id(getattr(employee_map, "device_id", UNKNOWN_DEVICE_ID))
 
+        exact_key = (device_id, employee_map.enrollid, assignment.shift_date)
+        fallback_key = (employee_map.enrollid, assignment.shift_date)
+
+        assignment_by_key[exact_key] = assignment
+        assignment_by_key[fallback_key] = assignment
+
+    return assignment_by_key
+
+
+def get_leave_date_map(employee_maps, start_date, end_date):
+    if not employee_maps:
+        return {}
+
+    user_ids = [
+        employee_map.user_id
+        for employee_map in employee_maps
+        if employee_map.user_id
+    ]
+
+    leave_rows = (
+        LeaveApplicationDate.objects
+        .filter(
+            leave_application__employee_id__in=user_ids,
+            leave_date__gte=start_date,
+            leave_date__lte=end_date,
+        )
+        .values_list("leave_application__employee_id", "leave_date")
+    )
+
+    leave_map = {}
+
+    for user_id, leave_date in leave_rows:
+        leave_map[(user_id, leave_date)] = True
+
+    return leave_map
+
+
+def build_status(login_time, logout_time, late, early_out, is_leave=False, is_future=False):
+    if is_leave:
+        return "Leave"
+
+    if is_future:
+        return "Upcoming"
+
+    if not login_time:
+        return "Absent"
+
+    if login_time and not logout_time:
+        return "Pending"
+
+    if late != "-" and early_out != "-":
+        return "Late / Early"
+
+    if late != "-":
+        return "Late"
+
+    if early_out != "-":
+        return "Early"
+
+    return "Present"
+
+
+def build_grouped_rows(filters):
+    start_date = filters["start_date"]
+    end_date = filters["end_date"]
+
+    date_list = get_date_list(start_date, end_date)
+
+    if not date_list:
+        return []
+
+    employee_maps_queryset = filter_employee_maps(filters)
+    employee_maps = list(employee_maps_queryset)
+
+    if not employee_maps:
+        return []
+
+    employee_map_by_key = {}
+
+    for employee_map in employee_maps:
+        device_id = normalize_device_id(getattr(employee_map, "device_id", UNKNOWN_DEVICE_ID))
+        employee_map_by_key[(device_id, employee_map.enrollid)] = employee_map
+
+    raw_attendance_by_key = fetch_raw_attendance_groups(start_date, end_date)
+    assignment_by_key = get_assignment_map(employee_maps, date_list)
+    leave_map = get_leave_date_map(employee_maps, start_date, end_date)
+
+    today = timezone.localdate()
     rows = []
     skip_keys = set()
 
-    for row in grouped:
-        enrollid = row["enrollid"]
-        row_date = row["date"]
-        row_key = (enrollid, row_date)
+    for row_date in date_list:
+        for employee_key, employee_map in employee_map_by_key.items():
+            device_id, enrollid = employee_key
+            row_key = (device_id, enrollid, row_date)
 
-        if row_key in skip_keys:
-            continue
+            if row_key in skip_keys:
+                continue
 
-        employee_map = enrollid_to_map.get(enrollid)
+            user = employee_map.user
+            profile = getattr(user, "profile", None)
 
-        # Do not show attendance if auth user does not exist.
-        if not employee_map:
-            continue
+            attendance_row = raw_attendance_by_key.get(row_key)
 
-        user = employee_map.user
-        profile = getattr(user, "profile", None)
+            assignment = (
+                assignment_by_key.get(row_key) or
+                assignment_by_key.get((enrollid, row_date))
+            )
 
-        login_time = row["login_time"]
-        same_day_last_punch = row["logout_time"]
-        total_punches = row["total_punches"]
+            shift = assignment.shift if assignment else None
+            shift_name = shift.name if shift else "Not Assigned"
 
-        assignment = assignment_by_key.get((enrollid, row_date))
-        shift = assignment.shift if assignment else None
+            login_time = None
+            actual_logout_time = None
+            actual_logout_date = None
+            duration = "-"
+            total_punches = 0
+            raw_machine_name = ""
 
-        shift_name = shift.name if shift else "Not Assigned"
+            if attendance_row:
+                login_time = attendance_row["login_time"]
+                same_day_last_punch = attendance_row["raw_logout_time"]
+                total_punches = attendance_row["total_punches"]
+                raw_machine_name = attendance_row["raw_machine_name"]
 
-        actual_logout_time = None
-        actual_logout_date = None
-        duration = "-"
+                if shift and getattr(shift, "crosses_midnight", False):
+                    next_day = row_date + timedelta(days=1)
+                    next_day_key = (device_id, enrollid, next_day)
+                    next_day_row = raw_attendance_by_key.get(next_day_key)
 
-        if not shift:
-            if total_punches > 1 and same_day_last_punch:
-                actual_logout_time = same_day_last_punch
-                actual_logout_date = row_date
-                duration = format_duration(login_time, same_day_last_punch)
+                    login_dt = combine_dt(row_date, login_time)
 
-        else:
-            login_dt = combine_dt(row_date, login_time)
+                    if next_day_row:
+                        candidate_logout_time = next_day_row["raw_logout_time"]
+                        candidate_logout_dt = combine_dt(next_day, candidate_logout_time)
 
-            if shift.crosses_midnight:
-                next_day = row_date + timedelta(days=1)
-                next_day_row = grouped_by_key.get((enrollid, next_day))
+                        shift_logout_start_dt = combine_dt(next_day, shift.logout_start)
+                        shift_logout_end_dt = combine_dt(next_day, shift.logout_end)
 
-                if next_day_row:
-                    candidate_logout_time = next_day_row["logout_time"]
-                    candidate_logout_dt = combine_dt(next_day, candidate_logout_time)
+                        if (
+                            candidate_logout_dt
+                            and shift_logout_start_dt
+                            and shift_logout_end_dt
+                            and shift_logout_start_dt <= candidate_logout_dt <= shift_logout_end_dt
+                        ):
+                            actual_logout_time = candidate_logout_time
+                            actual_logout_date = next_day
+                            duration = format_duration_by_datetime(login_dt, candidate_logout_dt)
+                            skip_keys.add(next_day_key)
 
-                    shift_logout_start_dt = combine_dt(next_day, shift.logout_start)
-                    shift_logout_end_dt = combine_dt(next_day, shift.logout_end)
+                else:
+                    if total_punches > 1 and same_day_last_punch and same_day_last_punch != login_time:
+                        actual_logout_time = same_day_last_punch
+                        actual_logout_date = row_date
+                        duration = format_duration(login_time, same_day_last_punch)
 
-                    if (
-                        candidate_logout_dt
-                        and shift_logout_start_dt
-                        and shift_logout_end_dt
-                        and shift_logout_start_dt <= candidate_logout_dt <= shift_logout_end_dt
-                    ):
-                        actual_logout_time = candidate_logout_time
-                        actual_logout_date = next_day
-                        duration = format_duration_by_datetime(login_dt, candidate_logout_dt)
-                        skip_keys.add((enrollid, next_day))
+            late, early_out = calculate_late_early(
+                row_date=row_date,
+                login_time=login_time,
+                logout_date=actual_logout_date,
+                logout_time=actual_logout_time,
+                shift=shift
+            )
 
-            else:
-                if total_punches > 1 and same_day_last_punch:
-                    actual_logout_time = same_day_last_punch
-                    actual_logout_date = row_date
-                    duration = format_duration(login_time, same_day_last_punch)
+            is_leave = bool(leave_map.get((user.id, row_date)))
+            is_future = row_date > today
 
-        late, early_out = calculate_late_early(
-            row_date=row_date,
-            login_time=login_time,
-            logout_date=actual_logout_date,
-            logout_time=actual_logout_time,
-            shift=shift
-        )
+            status = build_status(
+                login_time=login_time,
+                logout_time=actual_logout_time,
+                late=late,
+                early_out=early_out,
+                is_leave=is_leave,
+                is_future=is_future,
+            )
 
-        row["employee_map"] = employee_map
-        row["user"] = user
-        row["profile"] = profile
+            machine_name = (
+                employee_map.machine_name
+                or raw_machine_name
+                or user.get_full_name()
+                or user.first_name
+                or user.username
+            )
 
-        row["display_name"] = (
-            user.get_full_name()
-            or user.first_name
-            or employee_map.machine_name
-            or row["name"]
-        )
+            row = {
+                "device_id": device_id,
+                "enrollid": enrollid,
+                "enroll_device_text": f"{enrollid} / {device_id}",
+                "date": row_date,
 
-        row["username"] = user.username
-        row["machine_name"] = employee_map.machine_name or row["name"]
+                "employee_map": employee_map,
+                "user": user,
+                "profile": profile,
 
-        row["shift_name"] = shift_name
+                "machine_name": machine_name,
+                "factory_name": get_factory_name_display(profile),
+                "factory_no": get_factory_no_display(profile),
+                "factory_display": get_factory_display(profile),
+                "shift_category_display": get_shift_category_display(profile),
+                "shift_name": shift_name,
 
-        row["shift_category"] = ""
-        row["shift_category_display"] = "-"
-        row["factory_category"] = ""
-        row["factory_category_display"] = "-"
-        row["factory_no"] = "-"
-        row["factory_display"] = "-"
+                "login_time": login_time,
+                "logout_time": actual_logout_time,
+                "duration": duration,
+                "late": late,
+                "early_out": early_out,
+                "status": status,
 
-        if profile:
-            row["shift_category"] = profile.shift_category or ""
-            row["shift_category_display"] = get_shift_category_display(profile)
+                "is_present_day": status in ["Present", "Late", "Early", "Late / Early"],
+                "is_pending_day": status == "Pending",
+                "is_leave_day": status == "Leave",
+                "is_absent_day": status == "Absent",
+                "is_future_day": status == "Upcoming",
+            }
 
-            row["factory_category"] = profile.factory_category or ""
-            row["factory_category_display"] = get_factory_category_display(profile)
+            rows.append(row)
 
-            row["factory_no"] = profile.factory_no or "-"
-            row["factory_display"] = get_factory_display(profile)
-
-        row["duration"] = duration
-        row["logout_time"] = actual_logout_time
-        row["logout_date"] = actual_logout_date
-        row["late"] = late
-        row["early_out"] = early_out
-
-        rows.append(row)
-
-    rows.sort(key=lambda x: (x["date"], x["display_name"]), reverse=True)
+    rows.sort(
+        key=lambda item: (
+            item["date"],
+            item["machine_name"] or "",
+            item["device_id"],
+            item["enrollid"],
+        ),
+        reverse=True
+    )
 
     return rows
 
 
 def serialize_attendance_row(row):
     return {
-        "enrollid": row["enrollid"],
-        "name": row.get("display_name", row.get("name", "")),
-        "username": row.get("username", ""),
-        "machine_name": row.get("machine_name", ""),
         "date": row["date"].strftime("%Y-%m-%d"),
         "date_display": row["date"].strftime("%d %b %Y"),
-        "shift_name": row.get("shift_name", "-"),
-        "shift_category": row.get("shift_category_display", "-"),
-        "factory_name": row.get("factory_category_display", "-"),
+
+        "enrollid": row["enrollid"],
+        "device_id": row["device_id"],
+        "enroll_device_text": row["enroll_device_text"],
+
+        "machine_name": row.get("machine_name", ""),
+        "factory_name": row.get("factory_name", "-"),
         "factory_no": row.get("factory_no", "-"),
         "factory_display": row.get("factory_display", "-"),
+        "shift_name": row.get("shift_name", "-"),
+
         "login_time": row["login_time"].strftime("%I:%M %p") if row.get("login_time") else "-",
         "logout_time": row["logout_time"].strftime("%I:%M %p") if row.get("logout_time") else "-",
-        "logout_date": row["logout_date"].strftime("%d %b %Y") if row.get("logout_date") else "",
         "duration": row.get("duration", "-"),
         "late": row.get("late", "-"),
         "early_out": row.get("early_out", "-"),
+        "status": row.get("status", "-"),
     }
 
 
-def calculate_summary_cards(filtered_rows):
-    today = timezone.localdate()
+def calculate_summary_cards(filtered_rows, filters):
+    employee_maps = list(filter_employee_maps(filters))
+    date_list = get_date_list(filters["start_date"], filters["end_date"])
 
-    today_queryset = get_base_attendance_queryset().filter(date=today)
+    total_employee = len(employee_maps)
 
-    this_month_queryset = get_base_attendance_queryset().filter(
-        date__year=today.year,
-        date__month=today.month
-    )
+    total_present = len([
+        row for row in filtered_rows
+        if row.get("is_present_day")
+    ])
 
-    this_year_queryset = get_base_attendance_queryset().filter(
-        date__year=today.year
-    )
+    total_pending = len([
+        row for row in filtered_rows
+        if row.get("is_pending_day")
+    ])
 
-    today_rows = build_grouped_rows(today_queryset)
-    month_rows = build_grouped_rows(this_month_queryset)
-    year_rows = build_grouped_rows(this_year_queryset)
+    total_absent = len([
+        row for row in filtered_rows
+        if row.get("is_absent_day")
+    ])
 
     return {
         "total_records": len(filtered_rows),
-        "total_employees": len({row["enrollid"] for row in filtered_rows}),
-        "today_total": len(today_rows),
-        "month_total": len(month_rows),
-        "year_total": len(year_rows),
-        "auth_employee_total": get_auth_employee_maps().count(),
+        "total_employee": total_employee,
+        "total_employees": total_employee,
+        "total_present": total_present,
+        "total_absent": total_absent,
+        "total_pending": total_pending,
+        "pending_logout": total_pending,
+        "selected_days": len(date_list),
     }
 
 
@@ -591,9 +893,8 @@ def calculate_summary_cards(filtered_rows):
 def attendance_list(request):
     per_page = request.GET.get("per_page", "20")
 
-    queryset = Attendance.objects.all()
-    queryset, filters = apply_filters(queryset, request)
-    rows = build_grouped_rows(queryset)
+    filters = get_request_filters(request)
+    rows = build_grouped_rows(filters)
 
     try:
         per_page = int(per_page)
@@ -607,7 +908,20 @@ def attendance_list(request):
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
-    summary = calculate_summary_cards(rows)
+    summary = calculate_summary_cards(rows, filters)
+
+    today = timezone.localdate()
+    year_options = list(range(today.year - 5, today.year + 2))
+
+    month_options = [
+        {
+            "value": index,
+            "label": calendar.month_name[index],
+        }
+        for index in range(1, 13)
+    ]
+
+    factory_choices = Factory.objects.filter(factory_status="active").order_by("factory_name", "factory_no")
 
     context = {
         "page_obj": page_obj,
@@ -615,18 +929,31 @@ def attendance_list(request):
 
         "search": filters["search"],
         "employee": filters["employee"],
-        "single_date": filters["single_date"],
-        "start_date": filters["start_date"],
-        "end_date": filters["end_date"],
+
+        "single_date": filters["single_date"].isoformat() if filters["single_date"] else "",
+        "start_date": filters["start_date"].isoformat() if filters["start_date"] else "",
+        "end_date": filters["end_date"].isoformat() if filters["end_date"] else "",
+
         "quick": filters["quick"],
+        "month": filters["month"],
+        "year": filters["year"],
+        "date_range_label": filters["date_range_label"],
+
         "shift_category": filters["shift_category"],
+        "factory": filters["factory"],
+
         "factory_category": filters["factory_category"],
         "factory_no": filters["factory_no"],
 
         "employee_options": get_employee_options(),
         "shift_category_choices": Profile.SHIFT_CATEGORY_CHOICES,
-        "factory_category_choices": Profile.FACTORY_CATEGORY_CHOICES,
-        "factory_no_choices": get_profile_factory_no_choices(),
+
+        "factory_choices": factory_choices,
+        "factory_category_choices": [(factory.id, str(factory)) for factory in factory_choices],
+        "factory_no_choices": [(factory.factory_no, factory.factory_no) for factory in factory_choices],
+
+        "year_options": year_options,
+        "month_options": month_options,
 
         **summary,
     }
@@ -641,12 +968,16 @@ def attendance_list(request):
             "success": True,
             "rows": serialized_rows,
 
+            "date_range_label": filters["date_range_label"],
+
             "total_records": summary["total_records"],
+            "total_employee": summary["total_employee"],
             "total_employees": summary["total_employees"],
-            "today_total": summary["today_total"],
-            "month_total": summary["month_total"],
-            "year_total": summary["year_total"],
-            "auth_employee_total": summary["auth_employee_total"],
+            "total_present": summary["total_present"],
+            "total_absent": summary["total_absent"],
+            "total_pending": summary["total_pending"],
+            "pending_logout": summary["pending_logout"],
+            "selected_days": summary["selected_days"],
 
             "current_page": page_obj.number,
             "total_pages": paginator.num_pages,
@@ -664,126 +995,201 @@ def attendance_list(request):
 # Export
 # =========================
 
-def get_export_rows(request):
-    queryset = Attendance.objects.all()
-    queryset, _ = apply_filters(queryset, request)
-    return build_grouped_rows(queryset)
+def get_export_filename(filters, extension):
+    start_date = filters["start_date"].strftime("%Y-%m-%d")
+    end_date = filters["end_date"].strftime("%Y-%m-%d")
 
+    if start_date == end_date:
+        return f"attendance_report_{start_date}.{extension}"
 
-@login_required
-@admin_required
-def attendance_export_csv(request):
-    rows = get_export_rows(request)
-
-    response = HttpResponse(content_type="text/csv")
-    response["Content-Disposition"] = 'attachment; filename="attendance_report.csv"'
-
-    writer = csv.writer(response)
-
-    writer.writerow([
-        "Enroll ID",
-        "Name",
-        "Username",
-        "Machine Name",
-        "Date",
-        "Shift",
-        "Shift Category",
-        "Factory Name",
-        "Factory No",
-        "Login Time",
-        "Logout Date",
-        "Logout Time",
-        "Duration",
-        "Late",
-        "Early Out",
-    ])
-
-    for row in rows:
-        writer.writerow([
-            row["enrollid"],
-            row.get("display_name", ""),
-            row.get("username", ""),
-            row.get("machine_name", ""),
-            row["date"],
-            row.get("shift_name", ""),
-            row.get("shift_category_display", ""),
-            row.get("factory_category_display", ""),
-            row.get("factory_no", ""),
-            row["login_time"],
-            row.get("logout_date", "") if row.get("logout_time") else "",
-            row.get("logout_time", "") if row.get("logout_time") else "",
-            row.get("duration", "-"),
-            row.get("late", "-"),
-            row.get("early_out", "-"),
-        ])
-
-    return response
+    return f"attendance_report_{start_date}_to_{end_date}.{extension}"
 
 
 @login_required
 @admin_required
 def attendance_export_excel(request):
-    rows = get_export_rows(request)
+    filters = get_request_filters(request)
+    rows = build_grouped_rows(filters)
 
     wb = Workbook()
     ws = wb.active
     ws.title = "Attendance"
 
     headers = [
-        "Enroll ID",
-        "Name",
-        "Username",
-        "Machine Name",
         "Date",
+        "Enroll ID / Device ID",
+        "Machine Name",
+        "Factory",
         "Shift",
-        "Shift Category",
-        "Factory Name",
-        "Factory No",
         "Login Time",
-        "Logout Date",
         "Logout Time",
         "Duration",
         "Late",
         "Early Out",
+        "Status",
     ]
 
     ws.append(headers)
 
+    header_fill = PatternFill("solid", fgColor="1F2937")
+    header_font = Font(color="FFFFFF", bold=True)
+
+    for cell in ws[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+
     for row in rows:
         ws.append([
-            row["enrollid"],
-            row.get("display_name", ""),
-            row.get("username", ""),
+            row["date"].strftime("%Y-%m-%d"),
+            row.get("enroll_device_text", ""),
             row.get("machine_name", ""),
-            str(row["date"]),
-            row.get("shift_name", ""),
-            row.get("shift_category_display", ""),
-            row.get("factory_category_display", ""),
-            row.get("factory_no", ""),
-            str(row["login_time"]) if row.get("login_time") else "",
-            str(row.get("logout_date")) if row.get("logout_date") else "",
-            str(row.get("logout_time")) if row.get("logout_time") else "",
+            row.get("factory_display", "-"),
+            row.get("shift_name", "-"),
+            row["login_time"].strftime("%I:%M %p") if row.get("login_time") else "-",
+            row["logout_time"].strftime("%I:%M %p") if row.get("logout_time") else "-",
             row.get("duration", "-"),
             row.get("late", "-"),
             row.get("early_out", "-"),
+            row.get("status", "-"),
         ])
+
+    for row_cells in ws.iter_rows():
+        for cell in row_cells:
+            cell.alignment = Alignment(vertical="center", wrap_text=True)
 
     for column_cells in ws.columns:
         max_length = 0
-        column_letter = column_cells[0].column_letter
+        column_letter = get_column_letter(column_cells[0].column)
 
         for cell in column_cells:
             value = str(cell.value) if cell.value is not None else ""
             max_length = max(max_length, len(value))
 
-        ws.column_dimensions[column_letter].width = min(max_length + 3, 35)
+        ws.column_dimensions[column_letter].width = min(max_length + 3, 30)
+
+    filename = get_export_filename(filters, "xlsx")
 
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    response["Content-Disposition"] = 'attachment; filename="attendance_report.xlsx"'
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
 
     wb.save(response)
+
+    return response
+
+
+@login_required
+@admin_required
+def attendance_export_pdf(request):
+    filters = get_request_filters(request)
+    rows = build_grouped_rows(filters)
+
+    try:
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4, landscape
+        from reportlab.lib.styles import getSampleStyleSheet
+        from reportlab.lib.units import inch
+        from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    except Exception:
+        return HttpResponse(
+            "PDF export requires reportlab. Install it using: pip install reportlab",
+            status=500
+        )
+
+    filename = get_export_filename(filters, "pdf")
+    buffer = BytesIO()
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=landscape(A4),
+        rightMargin=0.25 * inch,
+        leftMargin=0.25 * inch,
+        topMargin=0.35 * inch,
+        bottomMargin=0.35 * inch,
+    )
+
+    styles = getSampleStyleSheet()
+
+    title = Paragraph("Attendance Report", styles["Title"])
+    subtitle = Paragraph(filters["date_range_label"], styles["Normal"])
+
+    table_data = [[
+        "Date",
+        "Enroll / Device",
+        "Machine",
+        "Factory",
+        "Shift",
+        "Login",
+        "Logout",
+        "Duration",
+        "Late",
+        "Early",
+        "Status",
+    ]]
+
+    for row in rows:
+        table_data.append([
+            row["date"].strftime("%Y-%m-%d"),
+            row.get("enroll_device_text", ""),
+            row.get("machine_name", ""),
+            row.get("factory_display", "-"),
+            row.get("shift_name", "-"),
+            row["login_time"].strftime("%I:%M %p") if row.get("login_time") else "-",
+            row["logout_time"].strftime("%I:%M %p") if row.get("logout_time") else "-",
+            row.get("duration", "-"),
+            row.get("late", "-"),
+            row.get("early_out", "-"),
+            row.get("status", "-"),
+        ])
+
+    table = Table(
+        table_data,
+        repeatRows=1,
+        colWidths=[
+            0.75 * inch,
+            1.15 * inch,
+            1.35 * inch,
+            1.2 * inch,
+            1.1 * inch,
+            0.75 * inch,
+            0.75 * inch,
+            0.75 * inch,
+            0.65 * inch,
+            0.65 * inch,
+            0.75 * inch,
+        ]
+    )
+
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1F2937")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, 0), 7),
+        ("FONTSIZE", (0, 1), (-1, -1), 6),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#D1D5DB")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F9FAFB")]),
+    ]))
+
+    elements = [
+        title,
+        Spacer(1, 0.1 * inch),
+        subtitle,
+        Spacer(1, 0.18 * inch),
+        table,
+    ]
+
+    document.build(elements)
+
+    pdf = buffer.getvalue()
+    buffer.close()
+
+    response = HttpResponse(content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    response.write(pdf)
 
     return response
 
@@ -794,11 +1200,15 @@ def attendance_export_excel(request):
 
 def build_employee_calendar_rows(employee_map, start_date, end_date, attendance_rows):
     user = employee_map.user
+    profile = getattr(user, "profile", None)
     today = timezone.localdate()
+
+    device_id = normalize_device_id(getattr(employee_map, "device_id", UNKNOWN_DEVICE_ID))
 
     attendance_by_date = {
         row["date"]: row
         for row in attendance_rows
+        if row["enrollid"] == employee_map.enrollid and row["device_id"] == device_id
     }
 
     leave_dates = set(
@@ -835,58 +1245,51 @@ def build_employee_calendar_rows(employee_map, start_date, end_date, attendance_
         assignment = assignment_by_date.get(current_day)
         shift = assignment.shift if assignment else None
 
-        is_present = attendance_row is not None
         is_leave = current_day in leave_dates
         is_future = current_day > today
-
-        if is_present:
-            row_status = "Present"
-        elif is_leave:
-            row_status = "Leave"
-        elif is_future:
-            row_status = "Upcoming"
-        else:
-            row_status = "Absent"
 
         if attendance_row:
             row = attendance_row.copy()
 
-            if shift and not row.get("shift_name"):
+            if shift and row.get("shift_name") == "Not Assigned":
                 row["shift_name"] = shift.name
 
         else:
-            profile = getattr(user, "profile", None)
+            status = build_status(
+                login_time=None,
+                logout_time=None,
+                late="-",
+                early_out="-",
+                is_leave=is_leave,
+                is_future=is_future,
+            )
 
             row = {
+                "device_id": device_id,
                 "enrollid": employee_map.enrollid,
+                "enroll_device_text": f"{employee_map.enrollid} / {device_id}",
                 "date": current_day,
-                "display_name": (
-                    user.get_full_name()
-                    or user.first_name
-                    or employee_map.machine_name
-                    or user.username
-                ),
-                "username": user.username,
-                "machine_name": employee_map.machine_name or "",
+                "machine_name": employee_map.machine_name or user.get_full_name() or user.first_name or user.username,
                 "login_time": None,
                 "logout_time": None,
-                "logout_date": None,
                 "duration": "-",
                 "late": "-",
                 "early_out": "-",
                 "shift_name": shift.name if shift else "Not Assigned",
-                "shift_category_display": get_shift_category_display(profile),
-                "factory_category_display": get_factory_category_display(profile),
-                "factory_no": profile.factory_no if profile and profile.factory_no else "-",
+                "factory_name": get_factory_name_display(profile),
+                "factory_no": get_factory_no_display(profile),
                 "factory_display": get_factory_display(profile),
+                "shift_category_display": get_shift_category_display(profile),
+                "status": status,
+                "is_present_day": False,
+                "is_pending_day": False,
+                "is_leave_day": status == "Leave",
+                "is_absent_day": status == "Absent",
+                "is_future_day": status == "Upcoming",
             }
 
         row["day_name"] = current_day.strftime("%A")
-        row["dashboard_status"] = row_status
-        row["is_present_day"] = is_present
-        row["is_leave_day"] = is_leave
-        row["is_absent_day"] = row_status == "Absent"
-        row["is_future_day"] = is_future
+        row["dashboard_status"] = row.get("status", "-")
 
         rows.append(row)
 
@@ -896,35 +1299,13 @@ def build_employee_calendar_rows(employee_map, start_date, end_date, attendance_
 
 
 def calculate_employee_detail_summary(calendar_rows):
-    present_rows = [
-        row for row in calendar_rows
-        if row.get("is_present_day")
-    ]
-
-    late_rows = [
-        row for row in calendar_rows
-        if row.get("late") and row.get("late") != "-"
-    ]
-
-    early_rows = [
-        row for row in calendar_rows
-        if row.get("early_out") and row.get("early_out") != "-"
-    ]
-
-    leave_rows = [
-        row for row in calendar_rows
-        if row.get("is_leave_day")
-    ]
-
-    absent_rows = [
-        row for row in calendar_rows
-        if row.get("is_absent_day")
-    ]
-
-    working_rows = [
-        row for row in calendar_rows
-        if not row.get("is_future_day")
-    ]
+    present_rows = [row for row in calendar_rows if row.get("is_present_day")]
+    pending_rows = [row for row in calendar_rows if row.get("is_pending_day")]
+    late_rows = [row for row in calendar_rows if row.get("late") and row.get("late") != "-"]
+    early_rows = [row for row in calendar_rows if row.get("early_out") and row.get("early_out") != "-"]
+    leave_rows = [row for row in calendar_rows if row.get("is_leave_day")]
+    absent_rows = [row for row in calendar_rows if row.get("is_absent_day")]
+    working_rows = [row for row in calendar_rows if not row.get("is_future_day")]
 
     total_duration_minutes = 0
 
@@ -949,8 +1330,9 @@ def calculate_employee_detail_summary(calendar_rows):
 
     return {
         "total_days": len(working_rows),
-        "come_days": len(present_rows),
+        "come_days": len(present_rows) + len(pending_rows),
         "present_days": len(present_rows),
+        "pending_days": len(pending_rows),
         "late_days": len(late_rows),
         "early_out_days": len(early_rows),
         "leave_days": len(leave_rows),
@@ -961,22 +1343,25 @@ def calculate_employee_detail_summary(calendar_rows):
 
 def serialize_employee_detail_row(row):
     return {
+        "device_id": row["device_id"],
         "enrollid": row["enrollid"],
+        "enroll_device_text": row.get("enroll_device_text", f"{row['enrollid']} / {row['device_id']}"),
         "date": row["date"].strftime("%Y-%m-%d"),
         "date_display": row["date"].strftime("%d %b %Y"),
         "day_name": row.get("day_name", ""),
         "shift_name": row.get("shift_name", "-"),
-        "shift_category": row.get("shift_category_display", "-"),
-        "factory_name": row.get("factory_category_display", "-"),
+        "factory_name": row.get("factory_name", "-"),
         "factory_no": row.get("factory_no", "-"),
+        "factory_display": row.get("factory_display", "-"),
         "login_time": row["login_time"].strftime("%I:%M %p") if row.get("login_time") else "-",
         "logout_time": row["logout_time"].strftime("%I:%M %p") if row.get("logout_time") else "-",
-        "logout_date": row["logout_date"].strftime("%d %b %Y") if row.get("logout_date") else "",
         "duration": row.get("duration", "-"),
         "late": row.get("late", "-"),
         "early_out": row.get("early_out", "-"),
         "dashboard_status": row.get("dashboard_status", "-"),
+        "status": row.get("status", "-"),
         "is_present_day": row.get("is_present_day", False),
+        "is_pending_day": row.get("is_pending_day", False),
         "is_leave_day": row.get("is_leave_day", False),
         "is_absent_day": row.get("is_absent_day", False),
         "is_future_day": row.get("is_future_day", False),
@@ -990,11 +1375,25 @@ def serialize_employee_detail_row(row):
 @login_required
 @employee_required
 def employee_attendance_detail(request, enrollid):
-    employee_map = get_object_or_404(
-        AttendanceUserMap.objects.select_related("user", "user__profile"),
-        enrollid=enrollid,
-        user__isnull=False
+    device_id = request.GET.get("device_id", "").strip()
+
+    employee_maps = (
+        AttendanceUserMap.objects
+        .select_related(
+            "user",
+            "user__profile",
+            "user__profile__factory",
+        )
+        .filter(
+            enrollid=enrollid,
+            user__isnull=False
+        )
     )
+
+    if device_id:
+        employee_maps = employee_maps.filter(device_id=normalize_device_id(device_id))
+
+    employee_map = get_object_or_404(employee_maps)
 
     user = employee_map.user
     profile = getattr(user, "profile", None)
@@ -1034,13 +1433,26 @@ def employee_attendance_detail(request, enrollid):
     else:
         range_start, range_end = get_month_date_range(selected_year, selected_month)
 
-    attendance_queryset = Attendance.objects.filter(
-        enrollid=employee_map.enrollid,
-        date__gte=range_start,
-        date__lte=range_end
-    )
+    filters = {
+        "search": "",
+        "employee": make_employee_key(
+            normalize_device_id(getattr(employee_map, "device_id", UNKNOWN_DEVICE_ID)),
+            employee_map.enrollid
+        ),
+        "single_date": None,
+        "start_date": range_start,
+        "end_date": range_end,
+        "quick": "",
+        "month": selected_month,
+        "year": selected_year,
+        "shift_category": "",
+        "factory": "",
+        "factory_category": "",
+        "factory_no": "",
+        "date_range_label": get_date_range_label(range_start, range_end),
+    }
 
-    attendance_rows = build_grouped_rows(attendance_queryset)
+    attendance_rows = build_grouped_rows(filters)
 
     calendar_rows = build_employee_calendar_rows(
         employee_map=employee_map,
@@ -1056,9 +1468,9 @@ def employee_attendance_detail(request, enrollid):
     page_obj = paginator.get_page(page_number)
 
     employee_name = (
-        user.get_full_name()
+        employee_map.machine_name
+        or user.get_full_name()
         or user.first_name
-        or employee_map.machine_name
         or user.username
     )
 
@@ -1085,6 +1497,7 @@ def employee_attendance_detail(request, enrollid):
         "employee": employee_map,
         "employee_name": employee_name,
         "enrollid": enrollid,
+        "device_id": normalize_device_id(getattr(employee_map, "device_id", UNKNOWN_DEVICE_ID)),
         "user_obj": user,
         "profile": profile,
 
@@ -1097,8 +1510,8 @@ def employee_attendance_detail(request, enrollid):
         "range_start": range_start,
         "range_end": range_end,
 
-        "factory_name": get_factory_category_display(profile),
-        "factory_no": profile.factory_no if profile and profile.factory_no else "-",
+        "factory_name": get_factory_name_display(profile),
+        "factory_no": get_factory_no_display(profile),
         "factory_display": get_factory_display(profile),
         "shift_category": get_shift_category_display(profile),
 
@@ -1119,6 +1532,7 @@ def employee_attendance_detail(request, enrollid):
             "total_days": summary["total_days"],
             "come_days": summary["come_days"],
             "present_days": summary["present_days"],
+            "pending_days": summary["pending_days"],
             "late_days": summary["late_days"],
             "early_out_days": summary["early_out_days"],
             "leave_days": summary["leave_days"],

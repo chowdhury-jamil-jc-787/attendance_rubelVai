@@ -86,8 +86,12 @@ def get_enrollids_by_device(device_id):
 
 def get_latest_device_id(enrollid):
     """
-    Get latest device ID for a user's enrollid.
+    Get latest device ID for a machine enrollid.
     Uses raw SQL because Attendance model has no deviceid field.
+
+    IMPORTANT:
+    enrollid comes from attendance machine / AttendanceUserSuggestion /
+    AttendanceUserMap. Never use auth_user.id as enrollid.
     """
     if not enrollid:
         return ''
@@ -152,7 +156,47 @@ def get_valid_attendance_map(user):
     return attendance_map
 
 
-def get_factory_from_old_values(factory_category, factory_no):
+def get_active_factory_choices():
+    """
+    Factory dropdown comes from database, not hardcoded choices.
+    """
+    return Factory.objects.filter(factory_status='active').order_by('factory_name', 'factory_no')
+
+
+def get_factory_by_submitted_value(factory_value):
+    """
+    Accept factory from frontend.
+
+    Preferred value:
+    - Factory.id from database
+
+    Backward-compatible fallback:
+    - factory_name text
+    """
+    factory_value = str(factory_value or '').strip()
+
+    if not factory_value:
+        return None
+
+    factories = get_active_factory_choices()
+
+    if factory_value.isdigit():
+        factory = factories.filter(id=int(factory_value)).first()
+        if factory:
+            return factory
+
+    factory = factories.filter(factory_name__iexact=factory_value).first()
+    if factory:
+        return factory
+
+    factory = factories.filter(factory_name__icontains=factory_value).first()
+    if factory:
+        return factory
+
+    return None
+
+
+def get_factory_from_old_values(factory_category, factory_no=None):
     """
     Backward compatible helper.
 
@@ -172,18 +216,20 @@ def get_factory_from_old_values(factory_category, factory_no):
 
     factory_name = category_map.get(factory_category, factory_category)
 
-    factory = Factory.objects.filter(
-        factory_name__iexact=factory_name,
-        factory_no=str(factory_no),
-    ).first()
+    qs = Factory.objects.filter(factory_name__iexact=factory_name)
+
+    if factory_no:
+        qs = qs.filter(factory_no=str(factory_no))
+
+    factory = qs.filter(factory_status='active').first() or qs.first()
 
     if factory:
         return factory
 
-    if factory_name and factory_no:
+    if factory_name:
         factory = Factory.objects.create(
             factory_name=factory_name,
-            factory_no=str(factory_no),
+            factory_no=str(factory_no or ''),
             factory_status='active',
         )
         return factory
@@ -248,7 +294,7 @@ def serialize_user(user):
         'groups': groups,
         'groups_text': ', '.join(groups) if groups else 'No Role',
 
-        # Table column: Enroll ID / Device
+        # Machine data
         'enrollid': enrollid_display,
         'machine_name': machine_name or '',
         'device_id': latest_device_id,
@@ -258,7 +304,7 @@ def serialize_user(user):
         'mobile_no': mobile_no,
         'shift_category': shift_category,
 
-        # New DB factory / department
+        # DB factory / department
         'factory_id': factory_id,
         'factory_display': factory_display,
         'department_id': department_id,
@@ -275,32 +321,67 @@ def serialize_user(user):
 
 
 def suggestion_factory_display(suggestion):
-    if hasattr(suggestion, 'factory_display_name'):
-        return suggestion.factory_display_name
+    """
+    Display factory for older records and newer database-driven records.
 
-    if not getattr(suggestion, 'factory_category', None):
+    Newer flow may save suggestion.factory_category as:
+    - Factory.id string
+    - Factory.factory_name
+    - old choice value such as rice_factory
+    """
+    raw_factory = str(getattr(suggestion, 'factory_category', '') or '').strip()
+    raw_factory_no = str(getattr(suggestion, 'factory_no', '') or '').strip()
+
+    if not raw_factory:
         return ''
 
-    factory_name = suggestion.factory_category.replace('_', ' ').title()
+    factory_obj = None
 
-    if getattr(suggestion, 'factory_no', None):
-        return f'{factory_name} {suggestion.factory_no}'
+    if raw_factory.isdigit():
+        factory_obj = Factory.objects.filter(id=int(raw_factory)).first()
+
+    if not factory_obj:
+        factory_obj = Factory.objects.filter(factory_name__iexact=raw_factory).first()
+
+    if factory_obj:
+        return str(factory_obj)
+
+    factory_name = raw_factory.replace('_', ' ').title()
+
+    if raw_factory_no:
+        return f'{factory_name} {raw_factory_no}'
 
     return factory_name
 
 
 def serialize_suggestion(suggestion):
+    """
+    Suggestion JSON used by AJAX table and search suggestion dropdown.
+
+    IMPORTANT:
+    enrollid comes from AttendanceUserSuggestion, which is created from
+    attendance machine sync. Device ID is looked up from attendance table
+    by that enrollid.
+    """
+    device_id = get_latest_device_id(suggestion.enrollid)
+
     return {
         'id': suggestion.id,
         'enrollid': suggestion.enrollid,
-        'machine_name': suggestion.machine_name,
-        'suggested_username': suggestion.suggested_username,
+        'device_id': device_id or '',
+        'device': device_id or '',
+        'machine_id': device_id or '',
+        'machine_name': suggestion.machine_name or '',
+        'suggested_username': suggestion.suggested_username or '',
         'status': suggestion.status,
         'status_display': suggestion.get_status_display(),
         'shift_category': suggestion.shift_category or '',
+
+        # Kept for compatibility, but the redesigned suggestion table does not show factory column.
         'factory_category': suggestion.factory_category or '',
         'factory_no': suggestion.factory_no or '',
         'factory_display': suggestion_factory_display(suggestion),
+
         'created_at': suggestion.created_at.strftime('%d %b %Y'),
         'approve_url': reverse('user_suggestion_approve', args=[suggestion.id]),
         'remove_url': reverse('user_suggestion_remove', args=[suggestion.id]),
@@ -332,6 +413,26 @@ def get_safe_page_size(value, default=20, maximum=100):
         return maximum
 
     return page_size
+
+
+def get_fresh_suggestions_for_ajax(limit=10, status='pending'):
+    """
+    Used after sync so frontend can instantly show search suggestions/table
+    without refreshing the page.
+    """
+    suggestions = (
+        AttendanceUserSuggestion.objects
+        .select_related('created_user', 'reviewed_by')
+        .all()
+        .order_by('-created_at')
+    )
+
+    if status:
+        suggestions = suggestions.filter(status=status)
+
+    suggestions = suggestions[:limit]
+
+    return [serialize_suggestion(suggestion) for suggestion in suggestions]
 
 
 # =========================
@@ -490,7 +591,7 @@ def user_list(request):
     can_sync = request.user.is_superuser or request.user.has_perm('accounts.sync_user_suggestions')
     can_view_suggestions = request.user.is_superuser or request.user.has_perm('accounts.view_user_suggestions')
 
-    factory_choices = Factory.objects.filter(factory_status='active').order_by('factory_name', 'factory_no')
+    factory_choices = get_active_factory_choices()
     department_choices = Department.objects.filter(department_status='active').order_by('department_name')
 
     context = {
@@ -519,13 +620,14 @@ def user_list(request):
         'all_usernames': all_usernames,
         'shift_category_choices': Profile.SHIFT_CATEGORY_CHOICES,
 
-        # New DB driven dropdown data
+        # DB driven dropdown data
         'factory_choices': factory_choices,
         'department_choices': department_choices,
 
-        # Backward compatible keys so old template does not crash
+        # Backward compatible keys so old template does not crash.
+        # Values are Factory.id because frontend should submit DB factory id.
         'factory_category_choices': [(factory.id, str(factory)) for factory in factory_choices],
-        'factory_no_choices': [(factory.factory_no, factory.factory_no) for factory in factory_choices],
+        'factory_no_choices': [],
 
         'device_choices': get_device_choices(),
 
@@ -598,6 +700,8 @@ def sync_users_ajax(request):
 
     try:
         result = sync_attendance_users_from_db()
+        pending_count = AttendanceUserSuggestion.objects.filter(status='pending').count()
+        fresh_suggestions = get_fresh_suggestions_for_ajax(limit=20, status='pending')
 
         return JsonResponse({
             'success': True,
@@ -606,6 +710,8 @@ def sync_users_ajax(request):
             'repaired': result.get('repaired', 0),
             'existing_users': result.get('existing_users', 0),
             'existing_suggestions': result.get('existing_suggestions', 0),
+            'pending_suggestions_count': pending_count,
+            'suggestions': fresh_suggestions,
             'message': (
                 f"Suggestion sync complete. "
                 f"Created {result.get('created', 0)} new suggestion(s), "
@@ -887,8 +993,10 @@ def user_suggestion_list(request):
     search = request.GET.get('search', '').strip()
     status = request.GET.get('status', 'pending').strip()
     shift_category = request.GET.get('shift_category', '').strip()
+
+    # Redesigned frontend sends factory_category as DB Factory.id.
+    # Factory No filter has been removed.
     factory_category = request.GET.get('factory_category', '').strip()
-    factory_no = request.GET.get('factory_no', '').strip()
     page_number = request.GET.get('page', 1)
 
     suggestions = (
@@ -905,10 +1013,19 @@ def user_suggestion_list(request):
         suggestions = suggestions.filter(shift_category=shift_category)
 
     if factory_category:
-        suggestions = suggestions.filter(factory_category=factory_category)
+        # Supports newer DB factory id and older stored text values.
+        if str(factory_category).isdigit():
+            factory_obj = Factory.objects.filter(id=int(factory_category)).first()
 
-    if factory_no:
-        suggestions = suggestions.filter(factory_no=factory_no)
+            if factory_obj:
+                suggestions = suggestions.filter(
+                    Q(factory_category=str(factory_obj.id)) |
+                    Q(factory_category__iexact=factory_obj.factory_name)
+                )
+            else:
+                suggestions = suggestions.none()
+        else:
+            suggestions = suggestions.filter(factory_category__icontains=factory_category)
 
     if search:
         search_filter = (
@@ -919,6 +1036,12 @@ def user_suggestion_list(request):
         if search.isdigit():
             search_filter = search_filter | Q(enrollid=int(search))
 
+        # Device ID is in raw attendance table, not the suggestion model.
+        # If searching device id, find matching enrollids first.
+        device_enrollids = get_enrollids_by_device(search)
+        if device_enrollids:
+            search_filter = search_filter | Q(enrollid__in=device_enrollids)
+
         suggestions = suggestions.filter(search_filter)
 
     total_suggestions = suggestions.count()
@@ -926,17 +1049,27 @@ def user_suggestion_list(request):
     paginator = Paginator(suggestions, 10)
     page_obj = paginator.get_page(page_number)
 
+    factory_choices = get_active_factory_choices()
+
     context = {
         'page_obj': page_obj,
         'search': search,
         'status': status,
         'shift_category': shift_category,
         'factory_category': factory_category,
-        'factory_no': factory_no,
+        'factory_no': '',
+
         'total_suggestions': total_suggestions,
         'shift_categories': Shift.SHIFT_CATEGORY_CHOICES,
-        'factory_category_choices': AttendanceUserSuggestion.FACTORY_CATEGORY_CHOICES,
-        'factory_no_choices': AttendanceUserSuggestion.FACTORY_NO_CHOICES,
+
+        # Factory comes from database.
+        # The template can keep using factory_category_choices.
+        'factory_choices': factory_choices,
+        'factory_category_choices': [(factory.id, str(factory)) for factory in factory_choices],
+
+        # Factory No removed from UI; kept empty so old template code does not crash.
+        'factory_no_choices': [],
+
         'status_choices': AttendanceUserSuggestion.STATUS_CHOICES,
     }
 
@@ -974,6 +1107,8 @@ def sync_user_suggestions_ajax(request):
 
     try:
         result = sync_attendance_user_suggestions_from_db()
+        pending_count = AttendanceUserSuggestion.objects.filter(status='pending').count()
+        fresh_suggestions = get_fresh_suggestions_for_ajax(limit=20, status='pending')
 
         return JsonResponse({
             'success': True,
@@ -982,6 +1117,12 @@ def sync_user_suggestions_ajax(request):
             'repaired': result.get('repaired', 0),
             'existing_users': result.get('existing_users', 0),
             'existing_suggestions': result.get('existing_suggestions', 0),
+
+            # Frontend uses these to show suggestions immediately after sync.
+            'pending_suggestions_count': pending_count,
+            'total_suggestions': pending_count,
+            'suggestions': fresh_suggestions,
+
             'message': (
                 f"Suggestion sync complete. "
                 f"Created {result.get('created', 0)} new suggestion(s), "
@@ -1011,16 +1152,13 @@ def user_suggestion_approve(request, suggestion_id):
 
     username = request.POST.get('username', '').strip()
     shift_category = request.POST.get('shift_category', '').strip()
-    factory_category = request.POST.get('factory_category', '').strip()
-    factory_no = request.POST.get('factory_no', '').strip()
+
+    # Redesigned frontend posts DB Factory.id in factory_category.
+    # Factory No is removed.
+    factory_value = request.POST.get('factory_category', '').strip()
 
     valid_shift_categories = [value for value, label in Shift.SHIFT_CATEGORY_CHOICES]
-    valid_factory_categories = [
-        value for value, label in AttendanceUserSuggestion.FACTORY_CATEGORY_CHOICES
-    ]
-    valid_factory_numbers = [
-        value for value, label in AttendanceUserSuggestion.FACTORY_NO_CHOICES
-    ]
+    factory_obj = get_factory_by_submitted_value(factory_value)
 
     if not username:
         messages.error(request, 'Username is required.')
@@ -1031,19 +1169,18 @@ def user_suggestion_approve(request, suggestion_id):
         return redirect('user_suggestion_list')
 
     if shift_category not in valid_shift_categories:
-        messages.error(request, 'Please select a valid shift category.')
+        messages.error(request, 'Please select a valid shift.')
         return redirect('user_suggestion_list')
 
-    if factory_category not in valid_factory_categories:
-        messages.error(request, 'Please select a valid factory.')
+    if not factory_obj:
+        messages.error(request, 'Please select a valid factory from database.')
         return redirect('user_suggestion_list')
 
-    if factory_no not in valid_factory_numbers:
-        messages.error(request, 'Please select a valid factory number.')
-        return redirect('user_suggestion_list')
-
-    if factory_category == 'oil_factory' and factory_no != '1':
-        messages.error(request, 'Oil Factory only supports Factory No 1.')
+    # IMPORTANT:
+    # Suggestion enrollid comes from attendance machine sync.
+    # Make sure it exists in real attendance table before creating user.
+    if not attendance_enrollid_exists(suggestion.enrollid):
+        messages.error(request, 'This enroll ID no longer exists in attendance machine data.')
         return redirect('user_suggestion_list')
 
     if AttendanceUserMap.objects.filter(enrollid=suggestion.enrollid).exists():
@@ -1063,8 +1200,6 @@ def user_suggestion_approve(request, suggestion_id):
 
     try:
         with transaction.atomic():
-            factory_obj = get_factory_from_old_values(factory_category, factory_no)
-
             user = User.objects.create_user(
                 username=username,
                 password=default_password,
@@ -1093,8 +1228,12 @@ def user_suggestion_approve(request, suggestion_id):
 
             suggestion.suggested_username = username
             suggestion.shift_category = shift_category
-            suggestion.factory_category = factory_category
-            suggestion.factory_no = factory_no
+
+            # Store DB factory reference in old text fields for backward compatibility.
+            # The actual user profile uses Profile.factory FK above.
+            suggestion.factory_category = str(factory_obj.id)
+            suggestion.factory_no = factory_obj.factory_no or ''
+
             suggestion.created_user = user
             suggestion.status = 'approved'
             suggestion.reviewed_by = request.user
@@ -1256,4 +1395,4 @@ def role_delete(request, role_id):
         role.delete()
         messages.success(request, f'Role "{role_name}" deleted successfully.')
 
-    return redirect('role_list') 
+    return redirect('role_list')

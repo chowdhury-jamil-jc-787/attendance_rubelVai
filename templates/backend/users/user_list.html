@@ -330,7 +330,7 @@
 
   .filter-grid {
     display: grid;
-    grid-template-columns: minmax(220px, 1.55fr) 125px 125px 110px 145px 90px;
+    grid-template-columns: minmax(220px, 1.55fr) 125px 125px 145px 90px;
     gap: 6px;
     align-items: end;
     overflow: visible !important;
@@ -1121,7 +1121,7 @@
 
   @media (max-width: 1400px) {
     .filter-grid {
-      grid-template-columns: minmax(205px, 1.45fr) 120px 120px 105px 135px 85px;
+      grid-template-columns: minmax(205px, 1.45fr) 120px 120px 135px 85px;
     }
 
     .smart-user-table {
@@ -1385,14 +1385,17 @@
           </button>
         {% endif %}
 
-        {% if pending_suggestions_count > 0 %}
-          {% if request.user.is_superuser or perms.accounts.view_user_suggestions %}
-            <a href="{% url 'user_suggestion_list' %}" class="btn hero-btn hero-btn-suggestion">
-              <i class="fas fa-lightbulb mr-1"></i>
-              View Suggestions
-              <span class="badge badge-danger ml-1" id="pendingSuggestionBadge">{{ pending_suggestions_count }}</span>
-            </a>
-          {% endif %}
+        {% if request.user.is_superuser or perms.accounts.view_user_suggestions %}
+          <a
+            href="{% url 'user_suggestion_list' %}"
+            class="btn hero-btn hero-btn-suggestion"
+            id="viewSuggestionsBtn"
+            {% if pending_suggestions_count <= 0 %}style="display:none;"{% endif %}
+          >
+            <i class="fas fa-lightbulb mr-1"></i>
+            View Suggestions
+            <span class="badge badge-danger ml-1" id="pendingSuggestionBadge">{{ pending_suggestions_count|default:0 }}</span>
+          </a>
         {% endif %}
 
         {% if request.user.is_superuser or perms.auth.add_user %}
@@ -1501,27 +1504,6 @@
                 {% for value, label in factory_category_choices %}
                   <button type="button" class="custom-select-option" data-value="{{ value }}" data-label="{{ label }}">{{ label }}</button>
                 {% endfor %}
-              </div>
-            </div>
-          </div>
-
-          <div class="filter-item">
-            <label class="filter-label">Factory No</label>
-            <input
-              type="hidden"
-              name="factory_no"
-              id="factoryNoFilter"
-              value="{{ factory_no }}"
-              data-selected="{{ factory_no }}"
-              data-factory-nos="{% for value, label in factory_no_choices %}{{ value }}:{{ label }}{% if not forloop.last %}|{% endif %}{% endfor %}"
-            >
-            <div class="custom-select-box" data-input="factoryNoFilter" id="factoryNoCustomSelect">
-              <button type="button" class="custom-select-toggle">
-                <span class="custom-select-text">All No</span>
-                <i class="fas fa-chevron-down"></i>
-              </button>
-              <div class="custom-select-menu" id="factoryNoMenu">
-                <button type="button" class="custom-select-option" data-value="" data-label="All No">All No</button>
               </div>
             </div>
           </div>
@@ -1890,7 +1872,6 @@ document.addEventListener('DOMContentLoaded', function () {
   const input = document.getElementById('userSearchInput');
   const shiftFilter = document.getElementById('shiftCategoryFilter');
   const factoryFilter = document.getElementById('factoryCategoryFilter');
-  const factoryNoFilter = document.getElementById('factoryNoFilter');
   const deviceFilter = document.getElementById('deviceFilter');
   const clearBtn = document.getElementById('clearUserFilterBtn');
 
@@ -1924,23 +1905,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const syncProgressBar = document.getElementById('syncProgressBar');
   const syncStatusText = document.getElementById('syncStatusText');
   const syncSuccessBox = document.getElementById('syncSuccessBox');
-
-  const factoryNoOptions = [];
-
-  if (factoryNoFilter) {
-    const rawFactoryNos = factoryNoFilter.getAttribute('data-factory-nos') || '';
-
-    rawFactoryNos.split('|').forEach(function (item) {
-      const parts = item.split(':');
-
-      if (parts.length === 2) {
-        factoryNoOptions.push({
-          value: parts[0],
-          label: parts[1]
-        });
-      }
-    });
-  }
+  const viewSuggestionsBtn = document.getElementById('viewSuggestionsBtn');
+  const pendingSuggestionBadge = document.getElementById('pendingSuggestionBadge');
 
   let debounceTimer = null;
   let currentPage = 1;
@@ -2160,47 +2126,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return cookieValue;
   }
 
-  function updateFactoryNoOptions() {
-    const selectedFactory = factoryFilter.value;
-    const selectedValue = factoryNoFilter.getAttribute('data-selected') || factoryNoFilter.value;
-    const factoryNoMenu = document.getElementById('factoryNoMenu');
 
-    factoryNoMenu.innerHTML = '<button type="button" class="custom-select-option" data-value="" data-label="All No">All No</button>';
-
-    let allowedOptions = factoryNoOptions;
-
-    if (selectedFactory === 'oil_factory') {
-      allowedOptions = factoryNoOptions.filter(function (item) {
-        return item.value === '1';
-      });
-    }
-
-    allowedOptions.forEach(function (item) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'custom-select-option';
-      button.setAttribute('data-value', item.value);
-      button.setAttribute('data-label', item.label);
-      button.textContent = item.label;
-
-      factoryNoMenu.appendChild(button);
-    });
-
-    const hasSelected = allowedOptions.some(function (item) {
-      return item.value === selectedValue;
-    });
-
-    if (selectedValue && hasSelected) {
-      factoryNoFilter.value = selectedValue;
-    } else {
-      factoryNoFilter.value = '';
-      factoryNoFilter.setAttribute('data-selected', '');
-    }
-
-    refreshCustomSelect('factoryNoFilter');
-  }
-
-  updateFactoryNoOptions();
 
   function showSuggestions() {
     closeAllCustomSelects(null);
@@ -2273,15 +2199,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   factoryFilter.addEventListener('change', function () {
     closeAllMenus();
-    factoryNoFilter.setAttribute('data-selected', '');
-    updateFactoryNoOptions();
-    loadUsers(1, false);
-  });
-
-  factoryNoFilter.addEventListener('change', function () {
-    closeAllMenus();
-    factoryNoFilter.setAttribute('data-selected', factoryNoFilter.value);
-    refreshCustomSelect('factoryNoFilter');
     loadUsers(1, false);
   });
 
@@ -2311,17 +2228,13 @@ document.addEventListener('DOMContentLoaded', function () {
     input.value = '';
     shiftFilter.value = '';
     factoryFilter.value = '';
-    factoryNoFilter.value = '';
-    factoryNoFilter.setAttribute('data-selected', '');
     deviceFilter.value = '';
     activeStatus = '';
     currentPage = 1;
     hasNextPage = false;
 
-    updateFactoryNoOptions();
     refreshCustomSelect('shiftCategoryFilter');
     refreshCustomSelect('factoryCategoryFilter');
-    refreshCustomSelect('factoryNoFilter');
     refreshCustomSelect('deviceFilter');
 
     statCards.forEach(function (item) {
@@ -2350,9 +2263,6 @@ document.addEventListener('DOMContentLoaded', function () {
       params.set('factory_category', factoryFilter.value);
     }
 
-    if (factoryNoFilter.value) {
-      params.set('factory_no', factoryNoFilter.value);
-    }
 
     if (deviceFilter.value) {
       params.set('device', deviceFilter.value);
@@ -2703,6 +2613,45 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
+  function getSuggestionCountFromResponse(data) {
+    const keys = [
+      'pending_suggestions_count',
+      'pending_count',
+      'suggestions_count',
+      'created_count',
+      'new_suggestions_count',
+      'total_suggestions'
+    ];
+
+    for (let i = 0; i < keys.length; i++) {
+      if (data[keys[i]] !== undefined && data[keys[i]] !== null && data[keys[i]] !== '') {
+        const parsed = parseInt(data[keys[i]], 10);
+
+        if (!Number.isNaN(parsed)) {
+          return parsed;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function updateSuggestionButton(count) {
+    if (!viewSuggestionsBtn || !pendingSuggestionBadge) {
+      return;
+    }
+
+    if (count === null) {
+      const currentCount = parseInt(pendingSuggestionBadge.textContent || '0', 10);
+      pendingSuggestionBadge.textContent = Number.isNaN(currentCount) || currentCount < 1 ? '1' : String(currentCount);
+      viewSuggestionsBtn.style.display = '';
+      return;
+    }
+
+    pendingSuggestionBadge.textContent = String(count);
+    viewSuggestionsBtn.style.display = count > 0 ? '' : 'none';
+  }
+
   function openSyncModal() {
     closeAllMenus();
 
@@ -2763,6 +2712,7 @@ document.addEventListener('DOMContentLoaded', function () {
           syncSuccessBox.style.color = '#1f9254';
           syncSuccessBox.textContent = data.message || 'User suggestions synced successfully.';
           createToast('success', 'Sync Complete', data.message || 'User suggestions synced successfully.');
+          updateSuggestionButton(getSuggestionCountFromResponse(data));
           loadUsers(1, false);
         } else {
           syncStatusText.textContent = 'Sync failed.';
