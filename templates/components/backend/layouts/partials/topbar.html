@@ -1,4 +1,5 @@
 {% load static %}
+{% with current_url=request.resolver_match.url_name|default:'' %}
 
 {% static 'theme/img/boy.png' as default_profile_img %}
 {% static 'theme/img/man.png' as default_man_img %}
@@ -6,10 +7,7 @@
 
 <style>
   /* =========================================================
-     FIXED TOPBAR LAYOUT
-
-     The topbar area is fixed to the viewport. Its left edge
-     automatically follows the expanded or collapsed sidebar.
+     FIXED TOPBAR
   ========================================================= */
 
   .master .master-topbar-area {
@@ -27,11 +25,8 @@
       24px
       12px !important;
 
-    background:
-      rgba(244, 247, 252, 0.94);
-
-    border-bottom:
-      1px solid rgba(226, 232, 240, 0.82);
+    background: rgba(244, 247, 252, 0.94);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.82);
 
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
@@ -43,14 +38,8 @@
   }
 
   .master.sidebar-collapsed .master-topbar-area {
-    left:
-      var(--sidebar-collapsed-width) !important;
+    left: var(--sidebar-collapsed-width) !important;
   }
-
-  /*
-    Make room for the fixed topbar so page content cannot
-    slide underneath it.
-  */
 
   .master .master-content-area {
     padding-top:
@@ -59,10 +48,6 @@
         + 18px
       ) !important;
   }
-
-  /*
-    Django messages should also begin below the fixed topbar.
-  */
 
   .master .master-messages {
     top:
@@ -74,7 +59,7 @@
 
 
   /* =========================================================
-     TOPBAR WRAPPER
+     TOPBAR ROOT
   ========================================================= */
 
   .modern-topbar {
@@ -92,25 +77,19 @@
     padding: 8px 10px 8px 14px;
 
     color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.97);
 
-    background:
-      rgba(255, 255, 255, 0.97);
-
-    border:
-      1px solid var(--border-color);
-
+    border: 1px solid var(--border-color);
     border-radius: 18px;
 
-    box-shadow:
-      var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
 
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
 
     transition:
       border-color var(--transition-normal),
-      box-shadow var(--transition-normal),
-      transform var(--transition-normal);
+      box-shadow var(--transition-normal);
   }
 
   .modern-topbar,
@@ -118,20 +97,35 @@
   .modern-topbar *::before,
   .modern-topbar *::after {
     box-sizing: border-box;
+    font-weight: 400 !important;
   }
 
   .modern-topbar:hover {
-    border-color:
-      var(--border-blue);
+    border-color: var(--border-blue);
 
     box-shadow:
-      0 14px 34px
-      rgba(37, 99, 235, 0.10);
+      0 14px 34px rgba(37, 99, 235, 0.1);
+  }
+
+  .modern-topbar button,
+  .modern-topbar input {
+    font: inherit;
+    font-weight: 400 !important;
+  }
+
+  .modern-topbar a {
+    color: inherit;
+    font-weight: 400 !important;
+    text-decoration: none;
+  }
+
+  .modern-topbar svg {
+    display: block;
   }
 
 
   /* =========================================================
-     LEFT AREA
+     LEFT SECTION
   ========================================================= */
 
   .modern-topbar .topbar-left {
@@ -143,20 +137,8 @@
     gap: 14px;
   }
 
-
-  /* =========================================================
-     SIDEBAR TOGGLE
-  ========================================================= */
-
   .modern-topbar .topbar-sidebar-toggle {
     position: relative !important;
-
-    top: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    left: auto !important;
-
-    z-index: 1 !important;
 
     width: 44px !important;
     height: 44px !important;
@@ -169,26 +151,16 @@
     padding: 0 !important;
     margin: 0 !important;
 
-    color:
-      var(--primary) !important;
+    color: var(--primary) !important;
+    background: #ffffff !important;
 
-    background:
-      #ffffff !important;
-
-    border:
-      1px solid
-      var(--border-blue) !important;
-
-    border-radius:
-      14px !important;
+    border: 1px solid var(--border-blue) !important;
+    border-radius: 14px !important;
 
     box-shadow:
-      0 8px 20px
-      rgba(37, 99, 235, 0.12) !important;
+      0 8px 20px rgba(37, 99, 235, 0.12) !important;
 
     cursor: pointer;
-
-    transform: none !important;
 
     transition:
       color var(--transition-fast),
@@ -199,46 +171,34 @@
   }
 
   .modern-topbar .topbar-sidebar-toggle:hover {
-    color:
-      #ffffff !important;
-
-    background:
-      var(--primary) !important;
-
-    border-color:
-      var(--primary) !important;
+    color: #ffffff !important;
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
 
     box-shadow:
-      0 12px 26px
-      rgba(37, 99, 235, 0.25) !important;
+      0 12px 26px rgba(37, 99, 235, 0.25) !important;
 
-    transform:
-      translateY(-2px) !important;
+    transform: translateY(-2px) !important;
   }
 
   .modern-topbar .topbar-sidebar-toggle:active {
-    transform:
-      scale(0.95) !important;
+    transform: scale(0.95) !important;
   }
 
   .modern-topbar .topbar-sidebar-toggle svg {
     width: 22px;
     height: 22px;
 
-    display: block;
-
-    transition:
-      transform var(--transition-normal);
+    transition: transform var(--transition-normal);
   }
 
   .modern-topbar .topbar-sidebar-toggle:hover svg {
-    transform:
-      scale(1.08);
+    transform: scale(1.08);
   }
 
 
   /* =========================================================
-     PAGE HEADING
+     DYNAMIC PAGE HEADING
   ========================================================= */
 
   .modern-topbar .topbar-page-heading {
@@ -250,28 +210,24 @@
   }
 
   .modern-topbar .topbar-page-title {
-    max-width: 460px;
+    max-width: 480px;
 
     margin: 0 !important;
     padding: 0 !important;
 
     overflow: hidden;
 
-    color:
-      var(--text-primary) !important;
-
+    color: var(--text-primary) !important;
     background: transparent !important;
 
     border: 0 !important;
     box-shadow: none !important;
 
     font-family: inherit !important;
-    font-size:
-      clamp(1rem, 2vw, 1.2rem) !important;
-
-    font-weight: 850 !important;
+    font-size: clamp(1rem, 2vw, 1.2rem) !important;
+    font-weight: 400 !important;
     line-height: 1.2 !important;
-    letter-spacing: -0.025em !important;
+    letter-spacing: -0.02em !important;
     text-align: left !important;
 
     white-space: nowrap;
@@ -279,7 +235,7 @@
   }
 
   .modern-topbar .topbar-page-description {
-    max-width: 520px;
+    max-width: 560px;
 
     display: block;
 
@@ -287,11 +243,10 @@
 
     overflow: hidden;
 
-    color:
-      var(--text-muted);
+    color: var(--text-muted);
 
     font-size: 0.75rem;
-    font-weight: 650;
+    font-weight: 400 !important;
     line-height: 1.35;
 
     white-space: nowrap;
@@ -300,7 +255,7 @@
 
 
   /* =========================================================
-     RIGHT AREA
+     RIGHT SECTION
   ========================================================= */
 
   .modern-topbar .topbar-right {
@@ -313,8 +268,6 @@
 
   .modern-topbar .topbar-action {
     position: relative;
-    isolation: isolate;
-    overflow: visible;
 
     width: 43px;
     height: 43px;
@@ -327,21 +280,13 @@
     padding: 0;
     margin: 0;
 
-    color:
-      var(--text-secondary);
+    color: var(--text-secondary);
+    background: #ffffff;
 
-    background:
-      #ffffff;
-
-    border:
-      1px solid transparent;
-
-    border-radius:
-      13px;
+    border: 1px solid transparent;
+    border-radius: 13px;
 
     cursor: pointer;
-
-    font: inherit;
 
     transition:
       color var(--transition-fast),
@@ -352,39 +297,26 @@
   }
 
   .modern-topbar .topbar-action:hover {
-    color:
-      var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+    border-color: var(--border-blue);
 
-    background:
-      var(--primary-light);
-
-    border-color:
-      var(--border-blue);
-
-    transform:
-      translateY(-2px);
+    transform: translateY(-2px);
 
     box-shadow:
-      0 9px 20px
-      rgba(37, 99, 235, 0.12);
+      0 9px 20px rgba(37, 99, 235, 0.12);
   }
 
   .modern-topbar .topbar-action:active {
-    transform:
-      translateY(0)
-      scale(0.95);
+    transform: scale(0.95);
   }
 
   .modern-topbar .topbar-action svg {
-    display: block;
-
-    transition:
-      transform var(--transition-normal);
+    transition: transform var(--transition-normal);
   }
 
   .modern-topbar .topbar-action:hover svg {
-    transform:
-      scale(1.09);
+    transform: scale(1.09);
   }
 
   .modern-topbar .topbar-badge {
@@ -401,34 +333,25 @@
 
     padding: 0 5px;
 
-    color:
-      #ffffff;
+    color: #ffffff;
+    background: var(--danger);
 
-    background:
-      var(--danger);
-
-    border:
-      2px solid #ffffff;
-
-    border-radius:
-      999px;
+    border: 2px solid #ffffff;
+    border-radius: 999px;
 
     font-size: 0.61rem;
-    font-weight: 850;
+    font-weight: 400 !important;
     line-height: 1;
 
     box-shadow:
-      0 5px 12px
-      rgba(220, 38, 38, 0.25);
+      0 5px 12px rgba(220, 38, 38, 0.25);
   }
 
   .modern-topbar .topbar-badge.warning {
-    background:
-      var(--primary);
+    background: var(--primary);
 
     box-shadow:
-      0 5px 12px
-      rgba(37, 99, 235, 0.25);
+      0 5px 12px rgba(37, 99, 235, 0.25);
   }
 
   .modern-topbar .topbar-divider {
@@ -438,13 +361,12 @@
 
     margin-inline: 5px;
 
-    background:
-      var(--border-color);
+    background: var(--border-color);
   }
 
 
   /* =========================================================
-     DROPDOWN ROOT
+     DROPDOWNS
   ========================================================= */
 
   .modern-topbar .dropdown {
@@ -457,22 +379,14 @@
     right: 0;
     z-index: 5000;
 
-    color:
-      var(--text-primary);
+    color: var(--text-primary);
+    background: #ffffff;
 
-    background:
-      #ffffff;
-
-    border:
-      1px solid
-      var(--border-color);
-
-    border-radius:
-      16px;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
 
     box-shadow:
-      0 24px 60px
-      rgba(15, 23, 42, 0.18);
+      0 24px 60px rgba(15, 23, 42, 0.18);
 
     opacity: 0;
     visibility: hidden;
@@ -482,8 +396,7 @@
       translateY(-8px)
       scale(0.97);
 
-    transform-origin:
-      top right;
+    transform-origin: top right;
 
     transition:
       opacity var(--transition-fast),
@@ -505,13 +418,11 @@
 
 
   /* =========================================================
-     SEARCH DROPDOWN
+     SEARCH
   ========================================================= */
 
   .modern-topbar .topbar-search-menu {
-    width:
-      min(420px, calc(100vw - 30px));
-
+    width: min(420px, calc(100vw - 30px));
     padding: 13px;
   }
 
@@ -525,36 +436,26 @@
   }
 
   .modern-topbar .topbar-search-title {
-    color:
-      var(--text-primary);
-
+    color: var(--text-primary);
     font-size: 0.84rem;
-    font-weight: 850;
+    font-weight: 400 !important;
   }
 
   .modern-topbar .topbar-search-shortcut {
     padding: 3px 7px;
 
-    color:
-      var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
 
-    background:
-      var(--primary-light);
-
-    border:
-      1px solid
-      var(--border-blue);
-
-    border-radius:
-      7px;
+    border: 1px solid var(--border-blue);
+    border-radius: 7px;
 
     font-size: 0.66rem;
-    font-weight: 750;
+    font-weight: 400 !important;
   }
 
   .modern-topbar .topbar-search-form {
     position: relative;
-
     margin: 0;
   }
 
@@ -568,22 +469,15 @@
       11px
       43px !important;
 
-    color:
-      var(--text-primary);
+    color: var(--text-primary);
+    background: #ffffff;
 
-    background:
-      #ffffff;
-
-    border:
-      1px solid
-      var(--border-color) !important;
-
-    border-radius:
-      14px !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 14px !important;
 
     outline: none;
 
-    font: inherit;
+    font-weight: 400 !important;
 
     transition:
       border-color var(--transition-fast),
@@ -591,12 +485,10 @@
   }
 
   .modern-topbar .topbar-search-input:focus {
-    border-color:
-      var(--primary) !important;
+    border-color: var(--primary) !important;
 
     box-shadow:
-      0 0 0 4px
-      rgba(37, 99, 235, 0.11) !important;
+      0 0 0 4px rgba(37, 99, 235, 0.11) !important;
   }
 
   .modern-topbar .topbar-search-icon {
@@ -610,11 +502,9 @@
     display: grid;
     place-items: center;
 
-    color:
-      var(--primary);
+    color: var(--primary);
 
-    transform:
-      translateY(-50%);
+    transform: translateY(-50%);
 
     pointer-events: none;
   }
@@ -632,8 +522,7 @@
 
     padding: 0;
 
-    color:
-      #ffffff;
+    color: #ffffff;
 
     background:
       linear-gradient(
@@ -647,12 +536,10 @@
 
     cursor: pointer;
 
-    transform:
-      translateY(-50%);
+    transform: translateY(-50%);
 
     box-shadow:
-      0 7px 16px
-      rgba(37, 99, 235, 0.24);
+      0 7px 16px rgba(37, 99, 235, 0.24);
 
     transition:
       transform var(--transition-fast),
@@ -665,8 +552,7 @@
       scale(1.05);
 
     box-shadow:
-      0 10px 22px
-      rgba(37, 99, 235, 0.34);
+      0 10px 22px rgba(37, 99, 235, 0.34);
   }
 
   .modern-topbar .topbar-search-suggestions {
@@ -683,20 +569,14 @@
 
     padding: 9px 10px;
 
-    color:
-      var(--text-secondary);
+    color: var(--text-secondary);
+    background: transparent;
 
-    background:
-      transparent;
-
-    border:
-      1px solid transparent;
-
-    border-radius:
-      10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
 
     font-size: 0.8rem;
-    font-weight: 680;
+    font-weight: 400 !important;
 
     transition:
       color var(--transition-fast),
@@ -706,27 +586,20 @@
   }
 
   .modern-topbar .topbar-search-suggestion:hover {
-    color:
-      var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+    border-color: var(--border-blue);
 
-    background:
-      var(--primary-light);
-
-    border-color:
-      var(--border-blue);
-
-    transform:
-      translateX(3px);
+    transform: translateX(3px);
   }
 
 
   /* =========================================================
-     NOTIFICATION AND MESSAGE MENUS
+     NOTIFICATIONS AND MESSAGES
   ========================================================= */
 
   .modern-topbar .topbar-list-menu {
-    width:
-      min(380px, calc(100vw - 30px));
+    width: min(380px, calc(100vw - 30px));
 
     max-height:
       min(
@@ -739,7 +612,6 @@
       );
 
     padding: 0;
-
     overflow: hidden;
   }
 
@@ -749,10 +621,7 @@
     justify-content: space-between;
     gap: 12px;
 
-    padding:
-      16px
-      17px
-      13px;
+    padding: 16px 17px 13px;
 
     background:
       linear-gradient(
@@ -761,48 +630,35 @@
         #ffffff
       );
 
-    border-bottom:
-      1px solid
-      var(--border-color);
+    border-bottom: 1px solid var(--border-color);
   }
 
   .modern-topbar .topbar-dropdown-heading {
     margin: 0 !important;
     padding: 0 !important;
 
-    color:
-      var(--text-primary) !important;
-
-    background:
-      transparent !important;
+    color: var(--text-primary) !important;
+    background: transparent !important;
 
     border: 0 !important;
 
     font-family: inherit !important;
     font-size: 0.91rem !important;
-    font-weight: 850 !important;
+    font-weight: 400 !important;
     line-height: 1.3 !important;
-    letter-spacing: -0.015em !important;
   }
 
   .modern-topbar .topbar-dropdown-count {
     padding: 4px 8px;
 
-    color:
-      var(--primary-dark);
+    color: var(--primary-dark);
+    background: var(--primary-soft);
 
-    background:
-      var(--primary-soft);
-
-    border:
-      1px solid
-      var(--border-blue);
-
-    border-radius:
-      999px;
+    border: 1px solid var(--border-blue);
+    border-radius: 999px;
 
     font-size: 0.66rem;
-    font-weight: 800;
+    font-weight: 400 !important;
   }
 
   .modern-topbar .topbar-list {
@@ -812,9 +668,7 @@
     padding: 7px;
 
     scrollbar-width: thin;
-    scrollbar-color:
-      var(--primary-soft)
-      transparent;
+    scrollbar-color: var(--primary-soft) transparent;
   }
 
   .modern-topbar .topbar-list::-webkit-scrollbar {
@@ -822,16 +676,12 @@
   }
 
   .modern-topbar .topbar-list::-webkit-scrollbar-track {
-    background:
-      transparent;
+    background: transparent;
   }
 
   .modern-topbar .topbar-list::-webkit-scrollbar-thumb {
-    background:
-      var(--primary-soft);
-
-    border-radius:
-      999px;
+    background: var(--primary-soft);
+    border-radius: 999px;
   }
 
   .modern-topbar .topbar-list-item {
@@ -841,14 +691,10 @@
 
     padding: 11px;
 
-    color:
-      var(--text-primary);
+    color: var(--text-primary);
 
-    border:
-      1px solid transparent;
-
-    border-radius:
-      12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
 
     transition:
       background-color var(--transition-fast),
@@ -857,14 +703,10 @@
   }
 
   .modern-topbar .topbar-list-item:hover {
-    background:
-      var(--primary-light);
+    background: var(--primary-light);
+    border-color: var(--border-blue);
 
-    border-color:
-      var(--border-blue);
-
-    transform:
-      translateX(3px);
+    transform: translateX(3px);
   }
 
   .modern-topbar .topbar-list-icon {
@@ -875,11 +717,9 @@
     display: grid;
     place-items: center;
 
-    color:
-      #ffffff;
+    color: #ffffff;
 
-    border-radius:
-      13px;
+    border-radius: 13px;
 
     background:
       linear-gradient(
@@ -889,24 +729,17 @@
       );
 
     box-shadow:
-      0 8px 18px
-      rgba(37, 99, 235, 0.20);
+      0 8px 18px rgba(37, 99, 235, 0.2);
   }
 
   .modern-topbar .topbar-list-icon.light {
-    color:
-      var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
 
-    background:
-      var(--primary-light);
-
-    border:
-      1px solid
-      var(--border-blue);
+    border: 1px solid var(--border-blue);
 
     box-shadow:
-      0 8px 18px
-      rgba(37, 99, 235, 0.08);
+      0 8px 18px rgba(37, 99, 235, 0.08);
   }
 
   .modern-topbar .topbar-list-content {
@@ -919,11 +752,10 @@
 
     overflow: hidden;
 
-    color:
-      var(--text-primary);
+    color: var(--text-primary);
 
     font-size: 0.81rem;
-    font-weight: 750;
+    font-weight: 400 !important;
     line-height: 1.45;
 
     display: -webkit-box;
@@ -936,11 +768,10 @@
 
     margin-top: 4px;
 
-    color:
-      var(--text-muted);
+    color: var(--text-muted);
 
     font-size: 0.68rem;
-    font-weight: 650;
+    font-weight: 400 !important;
   }
 
   .modern-topbar .topbar-dropdown-footer {
@@ -949,15 +780,12 @@
 
     padding: 11px 14px;
 
-    color:
-      var(--primary);
+    color: var(--primary);
 
-    border-top:
-      1px solid
-      var(--border-color);
+    border-top: 1px solid var(--border-color);
 
     font-size: 0.78rem;
-    font-weight: 800;
+    font-weight: 400 !important;
 
     transition:
       color var(--transition-fast),
@@ -965,17 +793,9 @@
   }
 
   .modern-topbar .topbar-dropdown-footer:hover {
-    color:
-      var(--primary-dark);
-
-    background:
-      var(--primary-light);
+    color: var(--primary-dark);
+    background: var(--primary-light);
   }
-
-
-  /* =========================================================
-     MESSAGE AVATARS
-  ========================================================= */
 
   .modern-topbar .topbar-message-avatar {
     position: relative;
@@ -993,15 +813,10 @@
 
     object-fit: cover;
 
-    border:
-      2px solid
-      var(--border-blue);
+    border: 2px solid var(--border-blue);
+    border-radius: 14px;
 
-    border-radius:
-      14px;
-
-    box-shadow:
-      var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
   }
 
   .modern-topbar .topbar-message-status {
@@ -1012,24 +827,19 @@
     width: 12px;
     height: 12px;
 
-    background:
-      var(--success);
+    background: var(--success);
 
-    border:
-      2px solid #ffffff;
-
-    border-radius:
-      50%;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
   }
 
   .modern-topbar .topbar-message-status.offline {
-    background:
-      var(--text-muted);
+    background: var(--text-muted);
   }
 
 
   /* =========================================================
-     PROFILE BUTTON
+     PROFILE
   ========================================================= */
 
   .modern-topbar .topbar-profile-button {
@@ -1039,30 +849,16 @@
     align-items: center;
     gap: 10px;
 
-    padding:
-      5px
-      8px
-      5px
-      6px;
-
+    padding: 5px 8px 5px 6px;
     margin: 0;
 
-    color:
-      var(--text-primary);
+    color: var(--text-primary);
+    background: #ffffff;
 
-    background:
-      #ffffff;
-
-    border:
-      1px solid
-      var(--border-color);
-
-    border-radius:
-      15px;
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
 
     cursor: pointer;
-
-    font: inherit;
 
     transition:
       color var(--transition-fast),
@@ -1073,21 +869,14 @@
   }
 
   .modern-topbar .topbar-profile-button:hover {
-    color:
-      var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+    border-color: var(--border-blue);
 
-    background:
-      var(--primary-light);
-
-    border-color:
-      var(--border-blue);
-
-    transform:
-      translateY(-2px);
+    transform: translateY(-2px);
 
     box-shadow:
-      0 10px 22px
-      rgba(37, 99, 235, 0.12);
+      0 10px 22px rgba(37, 99, 235, 0.12);
   }
 
   .modern-topbar .topbar-profile-avatar {
@@ -1099,19 +888,13 @@
 
     object-fit: cover;
 
-    background:
-      var(--primary-light);
+    background: var(--primary-light);
 
-    border:
-      2px solid
-      var(--border-blue);
-
-    border-radius:
-      12px;
+    border: 2px solid var(--border-blue);
+    border-radius: 12px;
 
     box-shadow:
-      0 6px 15px
-      rgba(15, 23, 42, 0.10);
+      0 6px 15px rgba(15, 23, 42, 0.1);
   }
 
   .modern-topbar .topbar-profile-info {
@@ -1127,11 +910,10 @@
 
     overflow: hidden;
 
-    color:
-      var(--text-primary);
+    color: var(--text-primary);
 
     font-size: 0.79rem;
-    font-weight: 820;
+    font-weight: 400 !important;
     line-height: 1.2;
 
     white-space: nowrap;
@@ -1145,11 +927,10 @@
 
     overflow: hidden;
 
-    color:
-      var(--primary);
+    color: var(--primary);
 
     font-size: 0.64rem;
-    font-weight: 680;
+    font-weight: 400 !important;
     line-height: 1.2;
 
     white-space: nowrap;
@@ -1161,8 +942,7 @@
     height: 17px;
     min-width: 17px;
 
-    color:
-      var(--text-muted);
+    color: var(--text-muted);
 
     transition:
       color var(--transition-fast),
@@ -1172,22 +952,12 @@
   .modern-topbar
   .dropdown.is-open
   .topbar-profile-chevron {
-    color:
-      var(--primary);
-
-    transform:
-      rotate(180deg);
+    color: var(--primary);
+    transform: rotate(180deg);
   }
 
-
-  /* =========================================================
-     PROFILE DROPDOWN
-  ========================================================= */
-
   .modern-topbar .topbar-profile-menu {
-    width:
-      min(310px, calc(100vw - 30px));
-
+    width: min(310px, calc(100vw - 30px));
     padding: 9px;
   }
 
@@ -1208,12 +978,8 @@
         #ffffff
       );
 
-    border:
-      1px solid
-      var(--border-blue);
-
-    border-radius:
-      14px;
+    border: 1px solid var(--border-blue);
+    border-radius: 14px;
   }
 
   .modern-topbar .topbar-profile-preview::after {
@@ -1248,18 +1014,13 @@
 
     object-fit: cover;
 
-    background:
-      #ffffff;
+    background: #ffffff;
 
-    border:
-      3px solid #ffffff;
-
-    border-radius:
-      16px;
+    border: 3px solid #ffffff;
+    border-radius: 16px;
 
     box-shadow:
-      0 9px 20px
-      rgba(37, 99, 235, 0.14);
+      0 9px 20px rgba(37, 99, 235, 0.14);
   }
 
   .modern-topbar .topbar-profile-preview-info {
@@ -1272,11 +1033,10 @@
   .modern-topbar .topbar-profile-preview-name {
     overflow: hidden;
 
-    color:
-      var(--text-primary);
+    color: var(--text-primary);
 
     font-size: 0.87rem;
-    font-weight: 850;
+    font-weight: 400 !important;
 
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -1287,11 +1047,10 @@
 
     overflow: hidden;
 
-    color:
-      var(--text-muted);
+    color: var(--text-muted);
 
     font-size: 0.7rem;
-    font-weight: 620;
+    font-weight: 400 !important;
 
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -1302,8 +1061,7 @@
 
     margin: 8px 4px;
 
-    background:
-      var(--border-color);
+    background: var(--border-color);
   }
 
   .modern-topbar .dropdown-item {
@@ -1315,18 +1073,14 @@
 
     padding: 11px 12px;
 
-    color:
-      var(--text-primary);
-
-    background:
-      transparent;
+    color: var(--text-primary);
+    background: transparent;
 
     border: 0;
     border-radius: 11px;
 
     cursor: pointer;
 
-    font: inherit;
     text-align: left;
 
     transition:
@@ -1336,14 +1090,10 @@
   }
 
   .modern-topbar .dropdown-item:hover {
-    color:
-      var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
 
-    background:
-      var(--primary-light);
-
-    transform:
-      translateX(3px);
+    transform: translateX(3px);
   }
 
   .modern-topbar .topbar-profile-menu .dropdown-item svg {
@@ -1351,8 +1101,7 @@
     height: 19px;
     min-width: 19px;
 
-    color:
-      var(--primary);
+    color: var(--primary);
 
     transition:
       color var(--transition-fast),
@@ -1362,35 +1111,27 @@
   .modern-topbar
   .topbar-profile-menu
   .dropdown-item:hover svg {
-    color:
-      var(--primary-dark);
-
-    transform:
-      scale(1.08);
+    color: var(--primary-dark);
+    transform: scale(1.08);
   }
 
   .modern-topbar
   .topbar-profile-menu
   .dropdown-item.logout-item {
-    color:
-      var(--danger);
+    color: var(--danger);
   }
 
   .modern-topbar
   .topbar-profile-menu
   .dropdown-item.logout-item:hover {
-    color:
-      #b91c1c;
-
-    background:
-      #fef2f2;
+    color: #b91c1c;
+    background: #fef2f2;
   }
 
   .modern-topbar
   .topbar-profile-menu
   .dropdown-item.logout-item svg {
-    color:
-      var(--danger);
+    color: var(--danger);
   }
 
 
@@ -1405,37 +1146,26 @@
     display: grid;
     place-items: center;
 
-    margin:
-      0
-      auto
-      15px;
+    margin: 0 auto 15px;
 
-    color:
-      var(--danger);
+    color: var(--danger);
+    background: #fef2f2;
 
-    background:
-      #fef2f2;
-
-    border:
-      1px solid #fecaca;
-
-    border-radius:
-      19px;
+    border: 1px solid #fecaca;
+    border-radius: 19px;
 
     box-shadow:
-      0 12px 28px
-      rgba(220, 38, 38, 0.12);
+      0 12px 28px rgba(220, 38, 38, 0.12);
   }
 
   .logout-modal-title {
     margin: 0 !important;
 
-    color:
-      var(--text-primary) !important;
+    color: var(--text-primary) !important;
 
     font-family: inherit !important;
     font-size: 1.12rem !important;
-    font-weight: 850 !important;
+    font-weight: 400 !important;
     line-height: 1.3 !important;
     text-align: center !important;
     letter-spacing: -0.02em !important;
@@ -1444,30 +1174,25 @@
   .logout-modal-text {
     max-width: 330px;
 
-    margin:
-      8px
-      auto
-      0;
+    margin: 8px auto 0;
 
-    color:
-      var(--text-secondary);
+    color: var(--text-secondary);
 
     font-size: 0.84rem;
+    font-weight: 400 !important;
     text-align: center;
   }
 
 
   /* =========================================================
-     RESPONSIVE TABLET
+     RESPONSIVE
   ========================================================= */
 
   @media (max-width: 991.98px) {
     .master .master-topbar-area,
     .master.sidebar-collapsed .master-topbar-area {
       left: 0 !important;
-
-      padding-inline:
-        16px !important;
+      padding-inline: 16px !important;
     }
 
     .modern-topbar .topbar-page-description {
@@ -1479,20 +1204,10 @@
     }
   }
 
-
-  /* =========================================================
-     RESPONSIVE SMALL TABLET
-  ========================================================= */
-
   @media (max-width: 767.98px) {
     .modern-topbar {
       gap: 8px;
-
-      padding:
-        8px
-        8px
-        8px
-        10px;
+      padding: 8px 8px 8px 10px;
     }
 
     .modern-topbar .topbar-left {
@@ -1515,11 +1230,7 @@
       min-height: 43px;
 
       justify-content: center;
-
       padding: 3px;
-
-      background:
-        #ffffff;
     }
 
     .modern-topbar .topbar-profile-avatar {
@@ -1532,11 +1243,6 @@
       margin-inline: 2px;
     }
   }
-
-
-  /* =========================================================
-     RESPONSIVE MOBILE
-  ========================================================= */
 
   @media (max-width: 575.98px) {
     .master .master-topbar-area,
@@ -1557,7 +1263,6 @@
 
     .modern-topbar {
       min-height: 56px;
-
       padding: 7px;
     }
 
@@ -1620,15 +1325,9 @@
 
       width: auto;
 
-      transform-origin:
-        top center;
+      transform-origin: top center;
     }
   }
-
-
-  /* =========================================================
-     VERY SMALL MOBILE
-  ========================================================= */
 
   @media (max-width: 420px) {
     .modern-topbar .topbar-right {
@@ -1647,24 +1346,14 @@
     }
   }
 
-
-  /* =========================================================
-     REDUCED MOTION
-  ========================================================= */
-
   @media (prefers-reduced-motion: reduce) {
     .modern-topbar,
     .modern-topbar *,
     .modern-topbar *::before,
     .modern-topbar *::after {
-      animation-duration:
-        0.01ms !important;
-
-      animation-iteration-count:
-        1 !important;
-
-      transition-duration:
-        0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
   }
 </style>
@@ -1674,10 +1363,7 @@
   class="modern-topbar"
   aria-label="Administration toolbar"
 >
-
-  <!-- Left section -->
   <div class="topbar-left">
-
     <button
       type="button"
       class="topbar-sidebar-toggle"
@@ -1689,8 +1375,6 @@
       title="Toggle sidebar"
     >
       <svg
-        width="22"
-        height="22"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
@@ -1706,27 +1390,244 @@
 
 
     <div class="topbar-page-heading">
-      <h1 class="topbar-page-title">
-        {{ page_heading|default:"Dashboard" }}
+      <h1
+        class="topbar-page-title"
+        id="dynamicTopbarPageTitle"
+      >
+        {% if page_heading %}
+          {{ page_heading }}
+
+        {% elif current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %}
+          Dashboard
+
+        {% elif current_url == 'shift_list' %}
+          Shift List
+
+        {% elif current_url == 'shift_create' %}
+          Create Shift
+
+        {% elif current_url == 'shift_update' %}
+          Update Shift
+
+        {% elif current_url == 'shift_assignment_list' %}
+          Shift Assignments
+
+        {% elif current_url == 'shift_assignment_create' %}
+          Create Shift Assignment
+
+        {% elif current_url == 'shift_assignment_update' %}
+          Update Shift Assignment
+
+        {% elif current_url == 'shift_suggestion_list' %}
+          Shift Suggestions
+
+        {% elif current_url == 'shift_suggestion_update' %}
+          Update Shift Suggestion
+
+        {% elif current_url == 'leave_list' %}
+          Leave Management
+
+        {% elif current_url == 'leave_create' or current_url == 'employee_leave_apply' %}
+          Apply for Leave
+
+        {% elif current_url == 'leave_update' %}
+          Update Leave
+
+        {% elif current_url == 'leave_detail' %}
+          Leave Details
+
+        {% elif current_url == 'leave_review' %}
+          Review Leave
+
+        {% elif current_url == 'attendance_list' %}
+          Attendance
+
+        {% elif current_url == 'employee_attendance_detail' %}
+          Attendance Details
+
+        {% elif current_url == 'salary_list' %}
+          Salary Sheets
+
+        {% elif current_url == 'salary_generate' %}
+          Generate Salary
+
+        {% elif current_url == 'salary_detail' %}
+          Salary Details
+
+        {% elif current_url == 'employee_salary_list' %}
+          Employee Salary Setup
+
+        {% elif current_url == 'employee_salary_create' %}
+          Create Employee Salary
+
+        {% elif current_url == 'employee_salary_update' %}
+          Update Employee Salary
+
+        {% elif current_url == 'employee_wallet_list' %}
+          Employee Wallets
+
+        {% elif current_url == 'employee_wallet_detail' %}
+          Employee Wallet Details
+
+        {% elif current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' %}
+          Create Wallet Transaction
+
+        {% elif current_url == 'company_wallet_dashboard' %}
+          Company Wallet
+
+        {% elif current_url == 'company_wallet_transaction_create' %}
+          Create Company Transaction
+
+        {% elif current_url == 'user_list' %}
+          User Management
+
+        {% elif current_url == 'user_create' %}
+          Create User
+
+        {% elif current_url == 'user_update' %}
+          Update User
+
+        {% elif current_url == 'user_change_password' %}
+          Change User Password
+
+        {% elif current_url == 'user_suggestion_list' %}
+          User Suggestions
+
+        {% elif current_url == 'role_list' %}
+          Role Management
+
+        {% elif current_url == 'role_create' %}
+          Create Role
+
+        {% elif current_url == 'role_update' %}
+          Update Role
+
+        {% else %}
+          Administration
+        {% endif %}
       </h1>
 
-      <span class="topbar-page-description">
+      <span
+        class="topbar-page-description"
+        id="dynamicTopbarPageDescription"
+      >
         {% if page_description %}
           {{ page_description }}
+
+        {% elif current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %}
+          Welcome back, {{ request.user.get_full_name|default:request.user.username }}
+
+        {% elif current_url == 'shift_list' %}
+          View and manage available work shifts.
+
+        {% elif current_url == 'shift_create' %}
+          Create a new work shift.
+
+        {% elif current_url == 'shift_update' %}
+          Update the selected work shift.
+
+        {% elif current_url == 'shift_assignment_list' %}
+          View and manage employee shift assignments.
+
+        {% elif current_url == 'shift_assignment_create' %}
+          Assign a work shift to an employee.
+
+        {% elif current_url == 'shift_assignment_update' %}
+          Update the selected shift assignment.
+
+        {% elif current_url == 'shift_suggestion_list' %}
+          Review employee shift suggestions.
+
+        {% elif current_url == 'shift_suggestion_update' %}
+          Update the selected shift suggestion.
+
+        {% elif current_url == 'leave_list' %}
+          View and manage employee leave requests.
+
+        {% elif current_url == 'leave_create' or current_url == 'employee_leave_apply' %}
+          Submit a new employee leave request.
+
+        {% elif current_url == 'leave_update' %}
+          Update the selected leave request.
+
+        {% elif current_url == 'leave_detail' %}
+          View complete leave request information.
+
+        {% elif current_url == 'leave_review' %}
+          Approve or reject the selected leave request.
+
+        {% elif current_url == 'attendance_list' %}
+          View and manage employee attendance records.
+
+        {% elif current_url == 'employee_attendance_detail' %}
+          View detailed attendance information.
+
+        {% elif current_url == 'salary_list' %}
+          View generated employee salary sheets.
+
+        {% elif current_url == 'salary_generate' %}
+          Generate salary records for employees.
+
+        {% elif current_url == 'salary_detail' %}
+          View complete salary information.
+
+        {% elif current_url == 'employee_salary_list' %}
+          Configure employee salary information.
+
+        {% elif current_url == 'employee_salary_create' %}
+          Add salary information for an employee.
+
+        {% elif current_url == 'employee_salary_update' %}
+          Update employee salary information.
+
+        {% elif current_url == 'employee_wallet_list' %}
+          View and manage employee wallet balances.
+
+        {% elif current_url == 'employee_wallet_detail' %}
+          View wallet balance and transaction history.
+
+        {% elif current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' %}
+          Add a new employee wallet transaction.
+
+        {% elif current_url == 'company_wallet_dashboard' %}
+          View company wallet balance and transactions.
+
+        {% elif current_url == 'company_wallet_transaction_create' %}
+          Add a new company wallet transaction.
+
+        {% elif current_url == 'user_list' %}
+          View and manage system users.
+
+        {% elif current_url == 'user_create' %}
+          Create a new system user account.
+
+        {% elif current_url == 'user_update' %}
+          Update user information and access.
+
+        {% elif current_url == 'user_change_password' %}
+          Set a new password for the selected user.
+
+        {% elif current_url == 'user_suggestion_list' %}
+          Review users synced from attendance machines.
+
+        {% elif current_url == 'role_list' %}
+          View and manage roles and permissions.
+
+        {% elif current_url == 'role_create' %}
+          Create a new role and assign permissions.
+
+        {% elif current_url == 'role_update' %}
+          Update role information and permissions.
+
         {% else %}
-          Welcome back,
-          {{ request.user.get_full_name|default:request.user.username }}
+          Manage administration features and system settings.
         {% endif %}
       </span>
     </div>
-
   </div>
 
 
-  <!-- Right section -->
   <div class="topbar-right">
-
-    <!-- Search -->
     <div class="dropdown">
       <button
         type="button"
@@ -1871,7 +1772,6 @@
     </div>
 
 
-    <!-- Notifications -->
     <div class="dropdown">
       <button
         type="button"
@@ -1891,7 +1791,7 @@
           aria-hidden="true"
         >
           <path
-            d="M18 8C18 6.4087 17.3679 4.88258 16.2426 3.75736C15.1174 2.63214 13.5913 2 12 2C10.4087 2 8.88258 2.63214 7.75736 3.75736C6.63214 4.88258 6 6.4087 6 8C6 15 3 15 3 17H21C21 15 18 15 18 8Z"
+            d="M18 8C18 4.69 15.31 2 12 2C8.69 2 6 4.69 6 8C6 15 3 15 3 17H21C21 15 18 15 18 8Z"
             stroke="currentColor"
             stroke-width="1.9"
             stroke-linecap="round"
@@ -1906,10 +1806,7 @@
           />
         </svg>
 
-        <span
-          class="topbar-badge"
-          aria-label="2 unread notifications"
-        >
+        <span class="topbar-badge">
           2
         </span>
       </button>
@@ -1929,7 +1826,6 @@
         </div>
 
         <div class="topbar-list">
-
           <a
             href="#"
             class="topbar-list-item"
@@ -1941,7 +1837,6 @@
                 height="20"
                 viewBox="0 0 24 24"
                 fill="none"
-                aria-hidden="true"
               >
                 <path
                   d="M6 2H14L19 7V22H6V2Z"
@@ -1951,14 +1846,7 @@
                 />
 
                 <path
-                  d="M14 2V7H19"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linejoin="round"
-                />
-
-                <path
-                  d="M9 12H16M9 16H16"
+                  d="M14 2V7H19M9 12H16M9 16H16"
                   stroke="currentColor"
                   stroke-width="1.8"
                   stroke-linecap="round"
@@ -1988,10 +1876,9 @@
                 height="20"
                 viewBox="0 0 24 24"
                 fill="none"
-                aria-hidden="true"
               >
                 <path
-                  d="M12 2V22M17 6H9.5C8.11929 6 7 7.11929 7 8.5C7 9.88071 8.11929 11 9.5 11H14.5C15.8807 11 17 12.1193 17 13.5C17 14.8807 15.8807 16 14.5 16H7"
+                  d="M12 2V22M17 6H9.5C8.1 6 7 7.1 7 8.5C7 9.9 8.1 11 9.5 11H14.5C15.9 11 17 12.1 17 13.5C17 14.9 15.9 16 14.5 16H7"
                   stroke="currentColor"
                   stroke-width="1.8"
                   stroke-linecap="round"
@@ -2010,7 +1897,6 @@
               </span>
             </span>
           </a>
-
         </div>
 
         <a
@@ -2024,7 +1910,6 @@
     </div>
 
 
-    <!-- Messages -->
     <div class="dropdown">
       <button
         type="button"
@@ -2044,7 +1929,7 @@
           aria-hidden="true"
         >
           <path
-            d="M4 5H20C21.1046 5 22 5.89543 22 7V17C22 18.1046 21.1046 19 20 19H4C2.89543 19 2 18.1046 2 17V7C2 5.89543 2.89543 5 4 5Z"
+            d="M4 5H20C21.1 5 22 5.9 22 7V17C22 18.1 21.1 19 20 19H4C2.9 19 2 18.1 2 17V7C2 5.9 2.9 5 4 5Z"
             stroke="currentColor"
             stroke-width="1.9"
             stroke-linejoin="round"
@@ -2058,10 +1943,7 @@
           />
         </svg>
 
-        <span
-          class="topbar-badge warning"
-          aria-label="2 unread messages"
-        >
+        <span class="topbar-badge warning">
           2
         </span>
       </button>
@@ -2081,7 +1963,6 @@
         </div>
 
         <div class="topbar-list">
-
           <a
             href="#"
             class="topbar-list-item"
@@ -2094,10 +1975,7 @@
                 onerror="this.onerror=null;this.src='{{ default_profile_img }}';"
               >
 
-              <span
-                class="topbar-message-status"
-                aria-label="Online"
-              ></span>
+              <span class="topbar-message-status"></span>
             </span>
 
             <span class="topbar-list-content">
@@ -2123,10 +2001,7 @@
                 onerror="this.onerror=null;this.src='{{ default_profile_img }}';"
               >
 
-              <span
-                class="topbar-message-status offline"
-                aria-label="Offline"
-              ></span>
+              <span class="topbar-message-status offline"></span>
             </span>
 
             <span class="topbar-list-content">
@@ -2139,7 +2014,6 @@
               </span>
             </span>
           </a>
-
         </div>
 
         <a
@@ -2159,7 +2033,6 @@
     ></div>
 
 
-    <!-- Profile -->
     <div class="dropdown">
       <button
         type="button"
@@ -2221,7 +2094,6 @@
         class="dropdown-menu topbar-profile-menu"
         id="topbarProfileMenu"
       >
-
         <div class="topbar-profile-preview">
           {% if request.user.is_authenticated and request.user.profile.profile_pic %}
             <img
@@ -2257,10 +2129,9 @@
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            aria-hidden="true"
           >
             <path
-              d="M20 21V19C20 16.7909 18.2091 15 16 15H8C5.79086 15 4 16.7909 4 19V21"
+              d="M20 21V19C20 16.8 18.2 15 16 15H8C5.8 15 4 16.8 4 19V21"
               stroke="currentColor"
               stroke-width="1.9"
               stroke-linecap="round"
@@ -2286,7 +2157,6 @@
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            aria-hidden="true"
           >
             <circle
               cx="12"
@@ -2297,7 +2167,7 @@
             />
 
             <path
-              d="M19.4 15A1.7 1.7 0 0 0 19.74 16.88L19.8 16.94A2 2 0 1 1 16.97 19.77L16.91 19.71A1.7 1.7 0 0 0 15.03 19.37A1.7 1.7 0 0 0 14 20.93V21A2 2 0 1 1 10 21V20.91A1.7 1.7 0 0 0 8.9 19.36A1.7 1.7 0 0 0 7.02 19.7L6.96 19.76A2 2 0 1 1 4.13 16.93L4.19 16.87A1.7 1.7 0 0 0 4.53 14.99A1.7 1.7 0 0 0 2.97 14H3A2 2 0 1 1 3 10H3.09A1.7 1.7 0 0 0 4.64 8.9A1.7 1.7 0 0 0 4.3 7.02L4.24 6.96A2 2 0 1 1 7.07 4.13L7.13 4.19A1.7 1.7 0 0 0 9.01 4.53A1.7 1.7 0 0 0 10 2.97V3A2 2 0 1 1 14 3V3.09A1.7 1.7 0 0 0 15.1 4.64A1.7 1.7 0 0 0 16.98 4.3L17.04 4.24A2 2 0 1 1 19.87 7.07L19.81 7.13A1.7 1.7 0 0 0 19.47 9.01A1.7 1.7 0 0 0 21.03 10H21A2 2 0 1 1 21 14H20.91A1.7 1.7 0 0 0 19.4 15Z"
+              d="M19.4 15A1.7 1.7 0 0 0 19.7 16.9L19.8 16.9A2 2 0 1 1 17 19.8L16.9 19.7A1.7 1.7 0 0 0 15 19.4A1.7 1.7 0 0 0 14 21V21A2 2 0 1 1 10 21V20.9A1.7 1.7 0 0 0 8.9 19.4A1.7 1.7 0 0 0 7 19.7L7 19.8A2 2 0 1 1 4.1 16.9L4.2 16.9A1.7 1.7 0 0 0 4.5 15A1.7 1.7 0 0 0 3 14H3A2 2 0 1 1 3 10H3.1A1.7 1.7 0 0 0 4.6 8.9A1.7 1.7 0 0 0 4.3 7L4.2 7A2 2 0 1 1 7.1 4.1L7.1 4.2A1.7 1.7 0 0 0 9 4.5A1.7 1.7 0 0 0 10 3V3A2 2 0 1 1 14 3V3.1A1.7 1.7 0 0 0 15.1 4.6A1.7 1.7 0 0 0 17 4.3L17 4.2A2 2 0 1 1 19.9 7.1L19.8 7.1A1.7 1.7 0 0 0 19.5 9A1.7 1.7 0 0 0 21 10H21A2 2 0 1 1 21 14H20.9A1.7 1.7 0 0 0 19.4 15Z"
               stroke="currentColor"
               stroke-width="1.6"
               stroke-linecap="round"
@@ -2318,10 +2188,9 @@
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            aria-hidden="true"
           >
             <path
-              d="M10 17L15 12L10 7"
+              d="M10 17L15 12L10 7M15 12H3"
               stroke="currentColor"
               stroke-width="1.9"
               stroke-linecap="round"
@@ -2329,14 +2198,7 @@
             />
 
             <path
-              d="M15 12H3"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-            />
-
-            <path
-              d="M15 5V4C15 2.89543 15.8954 2 17 2H20C21.1046 2 22 2.89543 22 4V20C22 21.1046 21.1046 22 20 22H17C15.8954 22 15 21.1046 15 20V19"
+              d="M15 5V4C15 2.9 15.9 2 17 2H20C21.1 2 22 2.9 22 4V20C22 21.1 21.1 22 20 22H17C15.9 22 15 21.1 15 20V19"
               stroke="currentColor"
               stroke-width="1.9"
               stroke-linecap="round"
@@ -2345,15 +2207,12 @@
 
           Logout
         </button>
-
       </div>
     </div>
-
   </div>
 </nav>
 
 
-<!-- Logout modal -->
 <div
   class="modal"
   id="logoutModal"
@@ -2379,10 +2238,9 @@
           height="29"
           viewBox="0 0 24 24"
           fill="none"
-          aria-hidden="true"
         >
           <path
-            d="M10 17L15 12L10 7"
+            d="M10 17L15 12L10 7M15 12H3"
             stroke="currentColor"
             stroke-width="2"
             stroke-linecap="round"
@@ -2390,14 +2248,7 @@
           />
 
           <path
-            d="M15 12H3"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-          />
-
-          <path
-            d="M15 5V4C15 2.89543 15.8954 2 17 2H20C21.1046 2 22 2.89543 22 4V20C22 21.1046 21.1046 22 20 22H17C15.8954 22 15 21.1046 15 20V19"
+            d="M15 5V4C15 2.9 15.9 2 17 2H20C21.1 2 22 2.9 22 4V20C22 21.1 21.1 22 20 22H17C15.9 22 15 21.1 15 20V19"
             stroke="currentColor"
             stroke-width="2"
             stroke-linecap="round"
@@ -2493,14 +2344,11 @@
     let resizeFrame = null;
 
 
-    /* =======================================================
-       FIXED TOPBAR HEIGHT
-    ======================================================= */
-
     function updateFixedTopbarHeight() {
       const topbarHeight =
         Math.ceil(
-          topbarArea.getBoundingClientRect()
+          topbarArea
+            .getBoundingClientRect()
             .height
         );
 
@@ -2521,7 +2369,6 @@
         window.requestAnimationFrame(
           function () {
             updateFixedTopbarHeight();
-
             resizeFrame = null;
           }
         );
@@ -2542,9 +2389,7 @@
       }
     );
 
-    if (
-      "ResizeObserver" in window
-    ) {
+    if ("ResizeObserver" in window) {
       const topbarResizeObserver =
         new ResizeObserver(
           requestTopbarMeasurement
@@ -2555,10 +2400,6 @@
       );
     }
 
-
-    /* =======================================================
-       SIDEBAR TOGGLE ACCESSIBILITY
-    ======================================================= */
 
     function updateSidebarToggleState() {
       if (!sidebarToggle) {
@@ -2620,10 +2461,6 @@
     );
 
 
-    /* =======================================================
-       DROPDOWN HELPERS
-    ======================================================= */
-
     function closeTopbarDropdown(
       dropdown
     ) {
@@ -2669,53 +2506,86 @@
     }
 
 
-    /* =======================================================
-       SEARCH BUTTON FOCUS
-    ======================================================= */
+    topbar
+      .querySelectorAll(
+        "[data-dropdown-toggle]"
+      )
+      .forEach(function (trigger) {
+        trigger.addEventListener(
+          "click",
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const dropdown =
+              trigger.closest(
+                ".dropdown"
+              );
+
+            if (!dropdown) {
+              return;
+            }
+
+            const shouldOpen =
+              !dropdown.classList.contains(
+                "is-open"
+              );
+
+            closeAllTopbarDropdowns(
+              dropdown
+            );
+
+            dropdown.classList.toggle(
+              "is-open",
+              shouldOpen
+            );
+
+            trigger.setAttribute(
+              "aria-expanded",
+              String(shouldOpen)
+            );
+
+            if (
+              shouldOpen &&
+              trigger.hasAttribute(
+                "data-topbar-search-toggle"
+              ) &&
+              searchInput
+            ) {
+              window.setTimeout(
+                function () {
+                  searchInput.focus();
+                },
+                100
+              );
+            }
+          }
+        );
+      });
+
 
     document.addEventListener(
       "click",
       function (event) {
-        const searchButton =
-          event.target.closest(
-            "[data-topbar-search-toggle]"
-          );
-
         if (
-          !searchButton ||
-          !searchInput
+          !event.target.closest(
+            ".modern-topbar .dropdown"
+          )
         ) {
-          return;
+          closeAllTopbarDropdowns();
         }
-
-        window.setTimeout(
-          function () {
-            const searchDropdown =
-              searchButton.closest(
-                ".dropdown"
-              );
-
-            if (
-              searchDropdown &&
-              searchDropdown.classList
-                .contains("is-open")
-            ) {
-              searchInput.focus();
-            }
-          },
-          120
-        );
       }
     );
 
 
-    /* =======================================================
-       QUICK SEARCH KEYBOARD SHORTCUT
-    ======================================================= */
-
     document.addEventListener(
       "keydown",
       function (event) {
+        if (event.key === "Escape") {
+          closeAllTopbarDropdowns();
+          return;
+        }
+
         if (!searchInput) {
           return;
         }
@@ -2790,10 +2660,6 @@
     );
 
 
-    /* =======================================================
-       KEEP DROPDOWN OPEN DURING INTERACTION
-    ======================================================= */
-
     topbar
       .querySelectorAll(
         ".dropdown-menu"
@@ -2807,10 +2673,6 @@
         );
       });
 
-
-    /* =======================================================
-       MOBILE LINK SELECTION
-    ======================================================= */
 
     topbar
       .querySelectorAll(
@@ -2834,10 +2696,6 @@
       });
 
 
-    /* =======================================================
-       PLACEHOLDER LINKS
-    ======================================================= */
-
     topbar
       .querySelectorAll(
         "[data-placeholder-link]"
@@ -2852,10 +2710,6 @@
       });
 
 
-    /* =======================================================
-       CLOSE DROPDOWNS WHEN PAGE SCROLLS
-    ======================================================= */
-
     window.addEventListener(
       "scroll",
       function () {
@@ -2866,10 +2720,6 @@
       }
     );
 
-
-    /* =======================================================
-       CLEANUP
-    ======================================================= */
 
     window.addEventListener(
       "pagehide",
@@ -2890,3 +2740,5 @@
     );
   });
 </script>
+
+{% endwith %}

@@ -4,102 +4,1531 @@
 
 {% block content %}
 <style>
-  .form-card {
-    border: 0;
-    border-radius: 18px;
-    box-shadow: 0 12px 30px rgba(0,0,0,.08);
+  html {
+    scroll-behavior: smooth;
   }
 
-  .custom-switch {
-    padding-left: 3rem;
-    min-height: 1.6rem;
+  body {
+    overflow-x: hidden;
+    background: #f4f7fb !important;
+  }
+
+  .shift-assign-edit-p,
+  .shift-assign-edit-p *,
+  .shift-assign-edit-p *::before,
+  .shift-assign-edit-p *::after {
+    box-sizing: border-box;
+    font-weight: 400 !important;
+  }
+
+  .shift-assign-edit-p {
+    --sae-primary: #2563eb;
+    --sae-primary-dark: #1d4ed8;
+    --sae-primary-light: #eff6ff;
+    --sae-primary-border: #bfdbfe;
+
+    --sae-success: #15803d;
+    --sae-success-light: #dcfce7;
+    --sae-success-border: #bbf7d0;
+
+    --sae-danger: #dc2626;
+    --sae-danger-light: #fee2e2;
+    --sae-danger-border: #fecaca;
+
+    --sae-warning: #a16207;
+    --sae-warning-light: #fef3c7;
+    --sae-warning-border: #fde68a;
+
+    --sae-purple: #7c3aed;
+    --sae-purple-light: #ede9fe;
+    --sae-purple-border: #ddd6fe;
+
+    --sae-text: #172033;
+    --sae-text-secondary: #526078;
+    --sae-muted: #94a3b8;
+    --sae-border: #dce4ef;
+    --sae-surface: #ffffff;
+
+    --sae-shadow:
+      0 10px 30px rgba(15, 23, 42, 0.07);
+
+    --sae-shadow-hover:
+      0 18px 42px rgba(37, 99, 235, 0.13);
+
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+
+    color: var(--sae-text);
+
+    animation:
+      shiftAssignEditPageEnter 0.35s ease both;
+  }
+
+  .shift-assign-edit-p a {
+    color: inherit;
+    text-decoration: none !important;
+  }
+
+  .shift-assign-edit-p button,
+  .shift-assign-edit-p input,
+  .shift-assign-edit-p select,
+  .shift-assign-edit-p textarea {
+    font: inherit !important;
+  }
+
+  .shift-assign-edit-p svg {
+    display: block;
+  }
+
+  /* =========================================================
+     HERO
+  ========================================================= */
+
+  .shift-assign-edit-p .shift-assign-edit-p-hero {
+    position: relative;
+
+    min-height: 116px;
+
     display: flex;
     align-items: center;
+
+    margin-bottom: 14px;
+    padding: 20px 22px;
+
+    overflow: hidden;
+
+    color: #ffffff;
+
+    background:
+      radial-gradient(
+        circle at 85% 16%,
+        rgba(255, 255, 255, 0.18),
+        transparent 30%
+      ),
+      linear-gradient(
+        120deg,
+        #4f46e5 0%,
+        #2563eb 48%,
+        #06b6d4 100%
+      );
+
+    border-radius: 20px;
+
+    box-shadow:
+      0 18px 42px rgba(37, 99, 235, 0.22);
   }
 
-  .custom-switch .custom-control-label::before {
-    left: -3rem;
-    top: 0.15rem;
-    width: 2.4rem;
-    height: 1.25rem;
+  .shift-assign-edit-p .shift-assign-edit-p-hero::before,
+  .shift-assign-edit-p .shift-assign-edit-p-hero::after {
+    content: "";
+
+    position: absolute;
+
+    background:
+      rgba(255, 255, 255, 0.09);
+
+    border-radius: 50%;
+
+    pointer-events: none;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-hero::before {
+    top: -118px;
+    right: 120px;
+
+    width: 220px;
+    height: 220px;
+
+    animation:
+      shiftAssignEditFloatOne 8s ease-in-out infinite;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-hero::after {
+    right: -45px;
+    bottom: -75px;
+
+    width: 150px;
+    height: 150px;
+
+    animation:
+      shiftAssignEditFloatTwo 7s ease-in-out infinite;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-hero-inner {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-hero-copy {
+    min-width: 0;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-bottom: 6px;
+
+    color:
+      rgba(255, 255, 255, 0.86);
+
+    font-size: 0.61rem;
+    font-weight: 700 !important;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-eyebrow::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    background: #bbf7d0;
+
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 0 4px rgba(187, 247, 208, 0.15);
+
+    animation:
+      shiftAssignEditPulse 1.8s ease-in-out infinite;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-title {
+    margin: 0 !important;
+
+    color: #ffffff !important;
+
+    font-size:
+      clamp(1.3rem, 2.2vw, 1.8rem) !important;
+
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-description {
+    max-width: 650px;
+
+    margin: 7px 0 0 !important;
+
+    color:
+      rgba(255, 255, 255, 0.85) !important;
+
+    font-size: 0.74rem !important;
+    line-height: 1.45;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-back-button {
+    min-height: 42px;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+
+    padding: 9px 14px !important;
+
+    color: var(--sae-primary-dark) !important;
+    background: #ffffff !important;
+
+    border: 1px solid #ffffff !important;
+    border-radius: 12px !important;
+
+    font-size: 0.68rem !important;
+    line-height: 1 !important;
+
+    white-space: nowrap;
+
+    box-shadow:
+      0 10px 24px rgba(15, 23, 42, 0.17);
+
+    transition:
+      color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-back-button svg {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+
+    transition:
+      transform 160ms ease;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-back-button:hover {
+    color: var(--sae-primary) !important;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 14px 30px rgba(15, 23, 42, 0.23);
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-back-button:hover svg {
+    transform: translateX(-3px);
+  }
+
+  /* =========================================================
+     MESSAGES
+  ========================================================= */
+
+  .shift-assign-edit-p .shift-assign-edit-p-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 12px;
+    padding: 11px 13px;
+
+    color: var(--sae-text);
+    background: #ffffff;
+
+    border: 1px solid var(--sae-border);
+    border-radius: 13px;
+
+    box-shadow: var(--sae-shadow);
+
+    font-size: 0.7rem;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-message-icon {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sae-primary);
+    background: var(--sae-primary-light);
+
+    border-radius: 9px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-message-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* =========================================================
+     FORM CARD
+  ========================================================= */
+
+  .shift-assign-edit-p .shift-assign-edit-p-card {
+    overflow: visible;
+
+    background: var(--sae-surface);
+
+    border: 1px solid var(--sae-border);
+    border-radius: 18px;
+
+    box-shadow: var(--sae-shadow);
+
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-card:hover {
+    border-color: var(--sae-primary-border);
+
+    box-shadow: var(--sae-shadow-hover);
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    padding: 14px 16px;
+
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.07),
+        transparent 35%
+      ),
+      linear-gradient(
+        180deg,
+        #ffffff,
+        #fbfdff
+      );
+
+    border-bottom: 1px solid var(--sae-border);
+    border-radius: 18px 18px 0 0;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-card-heading {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-card-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sae-primary);
+    background: var(--sae-primary-light);
+
+    border: 1px solid var(--sae-primary-border);
+    border-radius: 12px;
+
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-card-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-card:hover
+  .shift-assign-edit-p-card-icon {
+    color: #ffffff;
+    background: var(--sae-primary);
+
+    transform:
+      rotate(-5deg)
+      scale(1.05);
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-card-title {
+    margin: 0 !important;
+
+    color: var(--sae-text) !important;
+
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-card-subtitle {
+    margin: 3px 0 0 !important;
+
+    color: var(--sae-muted);
+
+    font-size: 0.59rem;
+    line-height: 1.4;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-employee-badge {
+    max-width: 300px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 7px 11px;
+
+    overflow: hidden;
+
+    color: var(--sae-primary);
+    background: var(--sae-primary-light);
+
+    border: 1px solid var(--sae-primary-border);
     border-radius: 999px;
+
+    font-size: 0.62rem;
+
+    white-space: nowrap;
   }
 
-  .custom-switch .custom-control-label::after {
-    top: calc(0.15rem + 2px);
-    left: calc(-3rem + 2px);
+  .shift-assign-edit-p .shift-assign-edit-p-employee-badge svg {
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
   }
 
-  .custom-control-input:checked ~ .custom-control-label::before {
-    background-color: #6675ef;
-    border-color: #6675ef;
+  .shift-assign-edit-p .shift-assign-edit-p-employee-badge span {
+    min-width: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-card-body {
+    padding: 14px;
+  }
+
+  /* =========================================================
+     SECTION
+  ========================================================= */
+
+  .shift-assign-edit-p .shift-assign-edit-p-section {
+    margin-bottom: 12px;
+    padding: 13px;
+
+    background: #f8faff;
+
+    border: 1px solid #e7edf5;
+    border-radius: 13px;
+
+    transition:
+      background-color 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-section:hover {
+    background: #ffffff;
+    border-color: var(--sae-primary-border);
+
+    box-shadow:
+      0 9px 21px rgba(37, 99, 235, 0.06);
+
+    transform: translateY(-1px);
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-section:last-child {
+    margin-bottom: 0;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 12px;
+
+    color: var(--sae-text);
+
+    font-size: 0.7rem;
+    font-weight: 700 !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-section-icon {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sae-primary);
+    background: var(--sae-primary-light);
+
+    border: 1px solid var(--sae-primary-border);
+    border-radius: 9px;
+
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-section-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-section:hover
+  .shift-assign-edit-p-section-icon {
+    color: #ffffff;
+    background: var(--sae-primary);
+
+    transform:
+      rotate(-5deg)
+      scale(1.05);
+  }
+
+  /* =========================================================
+     FORM GRID
+  ========================================================= */
+
+  .shift-assign-edit-p .shift-assign-edit-p-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(12, minmax(0, 1fr));
+
+    gap: 11px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-col-12 {
+    grid-column: span 12;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-col-6 {
+    grid-column: span 6;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-field {
+    min-width: 0;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-field label {
+    display: block !important;
+
+    margin: 0 0 5px !important;
+
+    color: var(--sae-text-secondary) !important;
+
+    font-size: 0.59rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-required {
+    color: var(--sae-danger);
+
+    font-weight: 700 !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-field input,
+  .shift-assign-edit-p .shift-assign-edit-p-field select,
+  .shift-assign-edit-p .shift-assign-edit-p-field textarea,
+  .shift-assign-edit-p .shift-assign-edit-p-field .form-control {
+    width: 100% !important;
+    min-height: 43px !important;
+
+    padding: 9px 11px !important;
+    margin: 0 !important;
+
+    color: var(--sae-text) !important;
+    background: #ffffff !important;
+
+    border: 1px solid var(--sae-border) !important;
+    border-radius: 11px !important;
+
+    outline: none !important;
+
+    font-size: 0.69rem !important;
+    line-height: 1.35 !important;
+
+    box-shadow: none !important;
+
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-field textarea {
+    min-height: 104px !important;
+    resize: vertical;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-field input:hover,
+  .shift-assign-edit-p .shift-assign-edit-p-field select:hover,
+  .shift-assign-edit-p .shift-assign-edit-p-field textarea:hover {
+    border-color: var(--sae-primary-border) !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-field input:focus,
+  .shift-assign-edit-p .shift-assign-edit-p-field select:focus,
+  .shift-assign-edit-p .shift-assign-edit-p-field textarea:focus {
+    border-color: var(--sae-primary) !important;
+
+    box-shadow:
+      0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+
+    transform: translateY(-1px);
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-field-error,
+  .shift-assign-edit-p .shift-assign-edit-p-form-error {
+    margin-top: 6px;
+    padding: 7px 9px;
+
+    color: var(--sae-danger);
+    background: var(--sae-danger-light);
+
+    border: 1px solid var(--sae-danger-border);
+    border-radius: 9px;
+
+    font-size: 0.58rem;
+    line-height: 1.4;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-form-error {
+    margin: 0 0 12px;
+  }
+
+  /* =========================================================
+     ACTIVE SWITCH
+  ========================================================= */
+
+  .shift-assign-edit-p .shift-assign-edit-p-status-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    padding: 13px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--sae-border);
+    border-radius: 12px;
+
+    transition:
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-status-card:hover {
+    border-color: var(--sae-primary-border);
+
+    box-shadow:
+      0 8px 19px rgba(37, 99, 235, 0.07);
+
+    transform: translateY(-2px);
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-status-copy {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-status-icon {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sae-success);
+    background: var(--sae-success-light);
+
+    border: 1px solid var(--sae-success-border);
+    border-radius: 11px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-status-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-status-title {
+    color: var(--sae-text);
+
+    font-size: 0.68rem;
+    font-weight: 700 !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-status-description {
+    margin: 3px 0 0 !important;
+
+    color: var(--sae-muted);
+
+    font-size: 0.57rem;
+    line-height: 1.4;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-toggle {
+    position: relative;
+
+    width: 46px;
+    height: 25px;
+    min-width: 46px;
+
+    margin: 0;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-toggle input {
+    position: absolute !important;
+
+    width: 1px !important;
+    height: 1px !important;
+
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-toggle-ui {
+    position: absolute;
+    inset: 0;
+
+    background: #cbd5e1;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+
+    cursor: pointer;
+
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-toggle-ui::before {
+    content: "";
+
+    position: absolute;
+    top: 3px;
+    left: 3px;
+
+    width: 17px;
+    height: 17px;
+
+    background: #ffffff;
+
+    border-radius: 50%;
+
+    box-shadow:
+      0 2px 6px rgba(15, 23, 42, 0.2);
+
+    transition:
+      transform 200ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .shift-assign-edit-p
+  .shift-assign-edit-p-toggle
+  input:checked
+  + .shift-assign-edit-p-toggle-ui {
+    background: var(--sae-primary);
+    border-color: var(--sae-primary);
+
+    box-shadow:
+      0 0 0 4px rgba(37, 99, 235, 0.09);
+  }
+
+  .shift-assign-edit-p
+  .shift-assign-edit-p-toggle
+  input:checked
+  + .shift-assign-edit-p-toggle-ui::before {
+    transform: translateX(21px);
+  }
+
+  /* =========================================================
+     ACTIONS
+  ========================================================= */
+
+  .shift-assign-edit-p .shift-assign-edit-p-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    margin-top: 14px;
+    padding-top: 14px;
+
+    border-top: 1px solid var(--sae-border);
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-cancel-button,
+  .shift-assign-edit-p .shift-assign-edit-p-submit-button {
+    min-height: 42px;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+
+    padding: 9px 15px !important;
+    margin: 0 !important;
+
+    border-radius: 11px !important;
+
+    font-size: 0.68rem !important;
+    line-height: 1 !important;
+
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-cancel-button svg,
+  .shift-assign-edit-p .shift-assign-edit-p-submit-button svg {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-cancel-button {
+    color: var(--sae-text-secondary) !important;
+    background: #eef2f7 !important;
+
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-cancel-button:hover {
+    color: var(--sae-danger) !important;
+    background: var(--sae-danger-light) !important;
+
+    border-color: var(--sae-danger-border) !important;
+
+    transform: translateY(-2px);
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-submit-button {
+    color: #ffffff !important;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--sae-primary),
+        var(--sae-primary-dark)
+      ) !important;
+
+    border: 1px solid var(--sae-primary) !important;
+
+    box-shadow:
+      0 8px 19px rgba(37, 99, 235, 0.22) !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-submit-button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 12px 25px rgba(37, 99, 235, 0.29) !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-submit-button:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .shift-assign-edit-p .shift-assign-edit-p-spinner {
+    width: 15px;
+    height: 15px;
+
+    border:
+      2px solid rgba(255, 255, 255, 0.42);
+
+    border-top-color: #ffffff;
+    border-radius: 50%;
+
+    animation:
+      shiftAssignEditSpin 0.7s linear infinite;
+  }
+
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
+
+  @media (max-width: 991px) {
+    .shift-assign-edit-p .shift-assign-edit-p-hero-inner {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .shift-assign-edit-p .shift-assign-edit-p-back-button {
+      align-self: flex-start;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .shift-assign-edit-p .shift-assign-edit-p-hero {
+      padding: 18px;
+    }
+
+    .shift-assign-edit-p .shift-assign-edit-p-back-button {
+      width: 100%;
+    }
+
+    .shift-assign-edit-p .shift-assign-edit-p-card-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .shift-assign-edit-p .shift-assign-edit-p-employee-badge {
+      width: 100%;
+      max-width: none;
+
+      justify-content: center;
+    }
+
+    .shift-assign-edit-p .shift-assign-edit-p-col-6,
+    .shift-assign-edit-p .shift-assign-edit-p-col-12 {
+      grid-column: span 12;
+    }
+
+    .shift-assign-edit-p .shift-assign-edit-p-actions {
+      align-items: stretch;
+      flex-direction: column-reverse;
+    }
+
+    .shift-assign-edit-p .shift-assign-edit-p-cancel-button,
+    .shift-assign-edit-p .shift-assign-edit-p-submit-button {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .shift-assign-edit-p .shift-assign-edit-p-status-card {
+      align-items: flex-start;
+    }
+
+    .shift-assign-edit-p .shift-assign-edit-p-status-copy {
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shift-assign-edit-p,
+    .shift-assign-edit-p *,
+    .shift-assign-edit-p *::before,
+    .shift-assign-edit-p *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* =========================================================
+     ANIMATIONS
+  ========================================================= */
+
+  @keyframes shiftAssignEditPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shiftAssignEditPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.2);
+    }
+  }
+
+  @keyframes shiftAssignEditFloatOne {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(15px);
+    }
+  }
+
+  @keyframes shiftAssignEditFloatTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-12px) scale(1.05);
+    }
+  }
+
+  @keyframes shiftAssignEditSpin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>
 
-<div class="container-fluid">
-  <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <div>
-      <h1 class="h3 mb-1 text-gray-800">Edit Shift Assignment</h1>
-      <p class="mb-0 text-muted">Update employee shift assignment.</p>
+<div class="container-fluid shift-assign-edit-p">
+  <section class="shift-assign-edit-p-hero">
+    <div class="shift-assign-edit-p-hero-inner">
+      <div class="shift-assign-edit-p-hero-copy">
+        <div class="shift-assign-edit-p-eyebrow">
+          Workforce Scheduling
+        </div>
+
+        <h1 class="shift-assign-edit-p-title">
+          Edit Shift Assignment
+        </h1>
+
+        <p class="shift-assign-edit-p-description">
+          Update the employee, assigned shift, working date,
+          notes and assignment availability.
+        </p>
+      </div>
+
+      <a
+        href="{% url 'shift_assignment_list' %}"
+        class="shift-assign-edit-p-back-button"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M15 18L9 12L15 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>Back to Assignments</span>
+      </a>
     </div>
-    <a href="{% url 'shift_assignment_list' %}" class="btn btn-primary">
-      <i class="fas fa-arrow-left mr-1"></i> Back
-    </a>
-  </div>
+  </section>
 
   {% if messages %}
     {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      <div
+        class="shift-assign-edit-p-message alert-{{ message.tags|default:'info' }}"
+      >
+        <span class="shift-assign-edit-p-message-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+
+            <path
+              d="M12 11V17"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+
+            <circle
+              cx="12"
+              cy="7"
+              r="1"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+
+        <span>{{ message }}</span>
+      </div>
     {% endfor %}
   {% endif %}
 
-  <div class="card form-card mb-4">
-    <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary">
-        Edit Assignment: {{ assignment.employee.machine_name|default:assignment.employee.user.username }}
-      </h6>
-    </div>
-    <div class="card-body">
-      <form method="post">
-        {% csrf_token %}
+  <section class="shift-assign-edit-p-card">
+    <header class="shift-assign-edit-p-card-header">
+      <div class="shift-assign-edit-p-card-heading">
+        <div class="shift-assign-edit-p-card-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
 
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <label>Employee</label>
-            {{ form.employee }}
-          </div>
-
-          <div class="col-md-6 mb-3">
-            <label>Shift</label>
-            {{ form.shift }}
-          </div>
-
-          <div class="col-md-6 mb-3">
-            <label>Shift Date</label>
-            {{ form.shift_date }}
-          </div>
-
-          <div class="col-md-6 mb-3">
-            <label>Notes</label>
-            {{ form.notes }}
-          </div>
-
-          <div class="col-md-12 mb-3">
-            <div class="custom-control custom-switch">
-              {{ form.is_active }}
-              <label class="custom-control-label" for="{{ form.is_active.id_for_label }}">
-                Active
-              </label>
-            </div>
-          </div>
+            <path
+              d="M13.5 6.5L17.5 10.5"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+          </svg>
         </div>
 
-        <button type="submit" class="btn btn-primary">
-          <i class="fas fa-save mr-1"></i> Update Assignment
-        </button>
-        <a href="{% url 'shift_assignment_list' %}" class="btn btn-outline-secondary ml-2">Cancel</a>
+        <div>
+          <h2 class="shift-assign-edit-p-card-title">
+            Assignment Information
+          </h2>
+
+          <p class="shift-assign-edit-p-card-subtitle">
+            Review and update the selected shift assignment.
+          </p>
+        </div>
+      </div>
+
+      <div class="shift-assign-edit-p-employee-badge">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="12"
+            cy="8"
+            r="4"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+
+          <path
+            d="M5 21V19C5 15.6863 7.68629 13 11 13H13C16.3137 13 19 15.6863 19 19V21"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <span>
+          {{ assignment.employee.machine_name|default:assignment.employee.user.username }}
+        </span>
+      </div>
+    </header>
+
+    <div class="shift-assign-edit-p-card-body">
+      <form
+        method="post"
+        id="shiftAssignEditForm"
+        novalidate
+      >
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="shift-assign-edit-p-form-error">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <section class="shift-assign-edit-p-section">
+          <div class="shift-assign-edit-p-section-header">
+            <span class="shift-assign-edit-p-section-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 20V17C4 14.7909 5.79086 13 8 13H12C14.2091 13 16 14.7909 16 17V20"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+
+                <circle
+                  cx="10"
+                  cy="7"
+                  r="4"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <path
+                  d="M18 8V14M15 11H21"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
+            Assignment Details
+          </div>
+
+          <div class="shift-assign-edit-p-grid">
+            <div class="shift-assign-edit-p-field shift-assign-edit-p-col-6">
+              <label for="{{ form.employee.id_for_label }}">
+                Employee
+                <span class="shift-assign-edit-p-required">*</span>
+              </label>
+
+              {{ form.employee }}
+
+              {% if form.employee.errors %}
+                <div class="shift-assign-edit-p-field-error">
+                  {{ form.employee.errors }}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="shift-assign-edit-p-field shift-assign-edit-p-col-6">
+              <label for="{{ form.shift.id_for_label }}">
+                Shift
+                <span class="shift-assign-edit-p-required">*</span>
+              </label>
+
+              {{ form.shift }}
+
+              {% if form.shift.errors %}
+                <div class="shift-assign-edit-p-field-error">
+                  {{ form.shift.errors }}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="shift-assign-edit-p-field shift-assign-edit-p-col-6">
+              <label for="{{ form.shift_date.id_for_label }}">
+                Shift Date
+                <span class="shift-assign-edit-p-required">*</span>
+              </label>
+
+              {{ form.shift_date }}
+
+              {% if form.shift_date.errors %}
+                <div class="shift-assign-edit-p-field-error">
+                  {{ form.shift_date.errors }}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="shift-assign-edit-p-field shift-assign-edit-p-col-6">
+              <label for="{{ form.notes.id_for_label }}">
+                Notes
+              </label>
+
+              {{ form.notes }}
+
+              {% if form.notes.errors %}
+                <div class="shift-assign-edit-p-field-error">
+                  {{ form.notes.errors }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+
+        <section class="shift-assign-edit-p-section">
+          <div class="shift-assign-edit-p-section-header">
+            <span class="shift-assign-edit-p-section-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="3"
+                  y="7"
+                  width="18"
+                  height="10"
+                  rx="5"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <circle
+                  cx="8"
+                  cy="12"
+                  r="3"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+              </svg>
+            </span>
+
+            Assignment Status
+          </div>
+
+          <div class="shift-assign-edit-p-status-card">
+            <div class="shift-assign-edit-p-status-copy">
+              <div class="shift-assign-edit-p-status-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
+
+                  <path
+                    d="M8 12L11 15L16 9"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+
+              <div>
+                <div class="shift-assign-edit-p-status-title">
+                  Active Assignment
+                </div>
+
+                <p class="shift-assign-edit-p-status-description">
+                  Active assignments are available for attendance processing.
+                </p>
+
+                {% if form.is_active.errors %}
+                  <div class="shift-assign-edit-p-field-error">
+                    {{ form.is_active.errors }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <label
+              class="shift-assign-edit-p-toggle"
+              for="{{ form.is_active.id_for_label }}"
+            >
+              {{ form.is_active }}
+
+              <span class="shift-assign-edit-p-toggle-ui"></span>
+            </label>
+          </div>
+        </section>
+
+        <div class="shift-assign-edit-p-actions">
+          <a
+            href="{% url 'shift_assignment_list' %}"
+            class="shift-assign-edit-p-cancel-button"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <span>Cancel</span>
+          </a>
+
+          <button
+            type="submit"
+            class="shift-assign-edit-p-submit-button"
+            id="shiftAssignEditSubmitButton"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 4H16L20 8V20H5V4Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+
+              <path
+                d="M8 4V10H16V4M9 20V14H16V20"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span>Update Assignment</span>
+          </button>
+        </div>
       </form>
     </div>
-  </div>
+  </section>
 </div>
+
+<br>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const form =
+      document.getElementById(
+        "shiftAssignEditForm"
+      );
+
+    const submitButton =
+      document.getElementById(
+        "shiftAssignEditSubmitButton"
+      );
+
+    const employeeField =
+      document.getElementById(
+        "{{ form.employee.id_for_label }}"
+      );
+
+    const shiftField =
+      document.getElementById(
+        "{{ form.shift.id_for_label }}"
+      );
+
+    const shiftDateField =
+      document.getElementById(
+        "{{ form.shift_date.id_for_label }}"
+      );
+
+    const notesField =
+      document.getElementById(
+        "{{ form.notes.id_for_label }}"
+      );
+
+    const activeField =
+      document.getElementById(
+        "{{ form.is_active.id_for_label }}"
+      );
+
+    [
+      employeeField,
+      shiftField,
+      shiftDateField,
+      notesField
+    ].forEach(function (field) {
+      if (!field) {
+        return;
+      }
+
+      field.classList.add(
+        "form-control"
+      );
+    });
+
+    if (activeField) {
+      activeField.classList.remove(
+        "custom-control-input"
+      );
+    }
+
+    if (
+      form &&
+      submitButton
+    ) {
+      form.addEventListener(
+        "submit",
+        function () {
+          submitButton.disabled = true;
+
+          submitButton.innerHTML = `
+            <span class="shift-assign-edit-p-spinner"></span>
+            <span>Updating...</span>
+          `;
+        }
+      );
+    }
+  });
+</script>
 {% endblock %}

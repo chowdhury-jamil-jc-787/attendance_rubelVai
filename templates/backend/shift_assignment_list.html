@@ -1,3 +1,5 @@
+<!-- Source: :contentReference[oaicite:0]{index=0} -->
+
 {% extends 'components/backend/layouts/master.html' %}
 {% load static %}
 
@@ -5,390 +7,2115 @@
 
 {% block content %}
 <style>
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+  }
 
-  .page-enter { animation: fadeUp .5s ease; }
+  body {
+    overflow-x: hidden;
+    background: #f4f7fb !important;
+  }
 
-  .hero-wrap {
+  body.shift-assign-p-modal-open {
+    overflow: hidden !important;
+  }
+
+  /*
+     All styles are scoped with shift-assign-p
+     to prevent conflicts with other pages.
+  */
+
+  .shift-assign-p,
+  .shift-assign-p *,
+  .shift-assign-p *::before,
+  .shift-assign-p *::after,
+  .shift-assign-p-modal,
+  .shift-assign-p-modal *,
+  .shift-assign-p-modal *::before,
+  .shift-assign-p-modal *::after {
+    box-sizing: border-box;
+    font-weight: 400 !important;
+  }
+
+  .shift-assign-p {
+    --sap-primary: #2563eb;
+    --sap-primary-dark: #1d4ed8;
+    --sap-primary-light: #eff6ff;
+    --sap-primary-soft: #dbeafe;
+    --sap-primary-border: #bfdbfe;
+
+    --sap-success: #15803d;
+    --sap-success-light: #dcfce7;
+    --sap-success-border: #bbf7d0;
+
+    --sap-warning: #a16207;
+    --sap-warning-light: #fef3c7;
+    --sap-warning-border: #fde68a;
+
+    --sap-danger: #dc2626;
+    --sap-danger-light: #fee2e2;
+    --sap-danger-border: #fecaca;
+
+    --sap-purple: #7c3aed;
+    --sap-purple-light: #ede9fe;
+    --sap-purple-border: #ddd6fe;
+
+    --sap-cyan: #0e7490;
+    --sap-cyan-light: #cffafe;
+    --sap-cyan-border: #a5f3fc;
+
+    --sap-text: #172033;
+    --sap-text-secondary: #526078;
+    --sap-muted: #94a3b8;
+    --sap-border: #dce4ef;
+    --sap-surface: #ffffff;
+
+    --sap-shadow:
+      0 10px 30px rgba(15, 23, 42, 0.07);
+
+    --sap-shadow-hover:
+      0 18px 42px rgba(37, 99, 235, 0.13);
+
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+
+    color: var(--sap-text);
+
+    animation:
+      shiftAssignPPageEnter 0.35s ease both;
+  }
+
+  .shift-assign-p a {
+    color: inherit;
+    text-decoration: none !important;
+  }
+
+  .shift-assign-p button,
+  .shift-assign-p input {
+    font: inherit !important;
+  }
+
+  .shift-assign-p svg,
+  .shift-assign-p-modal svg {
+    display: block;
+  }
+
+  /* =========================================================
+     HERO
+  ========================================================= */
+
+  .shift-assign-p .shift-assign-p-hero {
+    position: relative;
+
+    min-height: 116px;
+
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+
+    margin-bottom: 14px;
+    padding: 20px 22px;
+
+    overflow: hidden;
+
+    color: #ffffff;
+
+    background:
+      radial-gradient(
+        circle at 84% 18%,
+        rgba(255, 255, 255, 0.18),
+        transparent 30%
+      ),
+      linear-gradient(
+        120deg,
+        #4f46e5 0%,
+        #2563eb 48%,
+        #06b6d4 100%
+      );
+
+    border-radius: 20px;
+
+    box-shadow:
+      0 18px 42px rgba(37, 99, 235, 0.22);
   }
 
-  .hero-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+  .shift-assign-p .shift-assign-p-hero::before,
+  .shift-assign-p .shift-assign-p-hero::after {
+    content: "";
 
-  .main-card {
-    border: 0;
-    border-radius: 18px;
-    box-shadow: 0 12px 30px rgba(0,0,0,.08);
-    animation: fadeUp .7s ease;
-  }
-
-  .search-area {
-    width: 100%;
-    max-width: 430px;
-    position: relative;
-  }
-
-  .search-toolbar {
-    display: flex;
-    align-items: stretch;
-    width: 100%;
-    gap: 0;
-  }
-
-  .search-input-wrap {
-    position: relative;
-    flex: 1;
-  }
-
-  .search-toolbar .form-control {
-    height: 46px;
-    border-radius: 10px 0 0 10px;
-    width: 100%;
-    border-right: 0;
-  }
-
-  .search-toolbar .btn-search {
-    height: 46px;
-    border-radius: 0;
-    min-width: 58px;
-  }
-
-  .search-toolbar .btn-reset {
-    height: 46px;
-    border-radius: 0 10px 10px 0;
-    margin-left: 0 !important;
-  }
-
-  .search-suggestions {
     position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
+
+    background:
+      rgba(255, 255, 255, 0.09);
+
+    border-radius: 50%;
+
+    pointer-events: none;
+  }
+
+  .shift-assign-p .shift-assign-p-hero::before {
+    top: -120px;
+    right: 120px;
+
+    width: 220px;
+    height: 220px;
+
+    animation:
+      shiftAssignPFloatOne 8s ease-in-out infinite;
+  }
+
+  .shift-assign-p .shift-assign-p-hero::after {
+    right: -45px;
+    bottom: -75px;
+
+    width: 150px;
+    height: 150px;
+
+    animation:
+      shiftAssignPFloatTwo 7s ease-in-out infinite;
+  }
+
+  .shift-assign-p .shift-assign-p-hero-inner {
+    position: relative;
+    z-index: 2;
+
     width: 100%;
-    background: #fff;
-    border: 1px solid #e5eaf3;
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(0,0,0,.10);
-    max-height: 240px;
-    overflow-y: auto;
-    z-index: 999;
-    display: none;
-    animation: fadeDropdown .2s ease;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
   }
 
-  .search-suggestion-item {
-    padding: 10px 14px;
+  .shift-assign-p .shift-assign-p-hero-copy {
+    min-width: 0;
+  }
+
+  .shift-assign-p .shift-assign-p-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-bottom: 6px;
+
+    color:
+      rgba(255, 255, 255, 0.86);
+
+    font-size: 0.61rem;
+    font-weight: 700 !important;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .shift-assign-p .shift-assign-p-eyebrow::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    background: #bbf7d0;
+
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 0 4px rgba(187, 247, 208, 0.15);
+
+    animation:
+      shiftAssignPPulse 1.8s ease-in-out infinite;
+  }
+
+  .shift-assign-p .shift-assign-p-title {
+    margin: 0 !important;
+
+    color: #ffffff !important;
+
+    font-size:
+      clamp(1.3rem, 2.2vw, 1.8rem) !important;
+
+    font-weight: 400 !important;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+
+  .shift-assign-p .shift-assign-p-description {
+    max-width: 650px;
+
+    margin: 7px 0 0 !important;
+
+    color:
+      rgba(255, 255, 255, 0.85) !important;
+
+    font-size: 0.74rem !important;
+    line-height: 1.45;
+  }
+
+  .shift-assign-p .shift-assign-p-hero-actions {
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .shift-assign-p .shift-assign-p-hero-button {
+    min-height: 42px;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+
+    padding: 9px 14px !important;
+
+    border-radius: 12px !important;
+
+    font-size: 0.68rem !important;
+    line-height: 1 !important;
+
+    white-space: nowrap;
+
     cursor: pointer;
-    transition: background .18s ease;
+
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
   }
 
-  .search-suggestion-item:hover {
-    background: #f5f8ff;
+  .shift-assign-p .shift-assign-p-hero-button svg {
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+
+    stroke: currentColor;
+
+    transition:
+      transform 180ms ease;
   }
 
-  .table thead th {
-    background: #eef2f8;
-    border: 0;
-    color: #4f5d73;
-    font-weight: 700;
+  .shift-assign-p .shift-assign-p-hero-button:hover {
+    transform: translateY(-2px);
+  }
+
+  .shift-assign-p .shift-assign-p-hero-button:hover svg {
+    transform: scale(1.08);
+  }
+
+  .shift-assign-p .shift-assign-p-hero-button.secondary {
+    color: #ffffff !important;
+
+    background:
+      rgba(255, 255, 255, 0.13) !important;
+
+    border:
+      1px solid rgba(255, 255, 255, 0.44) !important;
+
+    box-shadow:
+      0 8px 18px rgba(15, 23, 42, 0.12);
+  }
+
+  .shift-assign-p .shift-assign-p-hero-button.secondary:hover {
+    background:
+      rgba(255, 255, 255, 0.22) !important;
+
+    border-color:
+      rgba(255, 255, 255, 0.75) !important;
+  }
+
+  .shift-assign-p .shift-assign-p-hero-button.primary {
+    color: var(--sap-primary-dark) !important;
+    background: #ffffff !important;
+
+    border: 1px solid #ffffff !important;
+
+    box-shadow:
+      0 10px 24px rgba(15, 23, 42, 0.17);
+  }
+
+  .shift-assign-p .shift-assign-p-hero-button.primary:hover {
+    box-shadow:
+      0 14px 30px rgba(15, 23, 42, 0.23);
+  }
+
+  /* =========================================================
+     MESSAGES
+  ========================================================= */
+
+  .shift-assign-p .shift-assign-p-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 12px;
+    padding: 11px 13px;
+
+    color: var(--sap-text);
+    background: #ffffff;
+
+    border: 1px solid var(--sap-border);
+    border-radius: 13px;
+
+    box-shadow: var(--sap-shadow);
+
+    font-size: 0.7rem;
+  }
+
+  .shift-assign-p .shift-assign-p-message-icon {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sap-primary);
+    background: var(--sap-primary-light);
+
+    border-radius: 9px;
+  }
+
+  .shift-assign-p .shift-assign-p-message-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* =========================================================
+     MAIN CARD
+  ========================================================= */
+
+  .shift-assign-p .shift-assign-p-card {
+    position: relative;
+
+    overflow: visible;
+
+    background: var(--sap-surface);
+
+    border: 1px solid var(--sap-border);
+    border-radius: 18px;
+
+    box-shadow: var(--sap-shadow);
+
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .shift-assign-p .shift-assign-p-card:hover {
+    border-color: var(--sap-primary-border);
+
+    box-shadow: var(--sap-shadow-hover);
+  }
+
+  .shift-assign-p .shift-assign-p-card-header {
+    position: relative;
+    z-index: 200;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+
+    padding: 14px 15px;
+
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.07),
+        transparent 35%
+      ),
+      linear-gradient(
+        180deg,
+        #ffffff,
+        #fbfdff
+      );
+
+    border-bottom: 1px solid var(--sap-border);
+    border-radius: 18px 18px 0 0;
+  }
+
+  .shift-assign-p .shift-assign-p-card-heading {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .shift-assign-p .shift-assign-p-card-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sap-primary);
+    background: var(--sap-primary-light);
+
+    border: 1px solid var(--sap-primary-border);
+    border-radius: 12px;
+
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift-assign-p .shift-assign-p-card-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .shift-assign-p .shift-assign-p-card:hover
+  .shift-assign-p-card-icon {
+    color: #ffffff;
+    background: var(--sap-primary);
+
+    transform:
+      rotate(-5deg)
+      scale(1.05);
+  }
+
+  .shift-assign-p .shift-assign-p-card-title {
+    margin: 0 !important;
+
+    color: var(--sap-text) !important;
+
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+  }
+
+  .shift-assign-p .shift-assign-p-card-subtitle {
+    margin: 3px 0 0 !important;
+
+    color: var(--sap-muted);
+
+    font-size: 0.59rem;
+    line-height: 1.4;
+  }
+
+  /* =========================================================
+     SEARCH
+  ========================================================= */
+
+  .shift-assign-p .shift-assign-p-search {
+    position: relative;
+
+    width: min(520px, 100%);
+  }
+
+  .shift-assign-p .shift-assign-p-search-label {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: var(--sap-text-secondary);
+
+    font-size: 0.57rem;
+    font-weight: 700 !important;
+  }
+
+  .shift-assign-p .shift-assign-p-search-toolbar {
+    display: grid;
+    grid-template-columns:
+      minmax(220px, 1fr)
+      auto
+      auto;
+
+    gap: 7px;
+  }
+
+  .shift-assign-p .shift-assign-p-search-wrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  .shift-assign-p .shift-assign-p-search-input {
+    width: 100% !important;
+    min-height: 42px !important;
+
+    padding: 9px 12px !important;
+
+    color: var(--sap-text) !important;
+    background: #ffffff !important;
+
+    border: 1px solid var(--sap-border) !important;
+    border-radius: 11px !important;
+
+    outline: none !important;
+
+    font-size: 0.69rem !important;
+
+    box-shadow: none !important;
+
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease !important;
+  }
+
+  .shift-assign-p .shift-assign-p-search-input:focus {
+    border-color: var(--sap-primary) !important;
+
+    box-shadow:
+      0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+  }
+
+  .shift-assign-p .shift-assign-p-search-button,
+  .shift-assign-p .shift-assign-p-reset-button {
+    min-height: 42px;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px;
+
+    padding: 9px 13px !important;
+
+    border-radius: 11px !important;
+
+    font-size: 0.68rem !important;
+    line-height: 1 !important;
+
+    cursor: pointer;
+
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift-assign-p .shift-assign-p-search-button svg,
+  .shift-assign-p .shift-assign-p-reset-button svg {
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
+  }
+
+  .shift-assign-p .shift-assign-p-search-button {
+    color: #ffffff !important;
+    background: var(--sap-primary) !important;
+
+    border: 1px solid var(--sap-primary) !important;
+
+    box-shadow:
+      0 8px 18px rgba(37, 99, 235, 0.2);
+  }
+
+  .shift-assign-p .shift-assign-p-search-button:hover {
+    background: var(--sap-primary-dark) !important;
+    border-color: var(--sap-primary-dark) !important;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 11px 22px rgba(37, 99, 235, 0.26);
+  }
+
+  .shift-assign-p .shift-assign-p-reset-button {
+    color: var(--sap-text-secondary) !important;
+    background: #eef2f7 !important;
+
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .shift-assign-p .shift-assign-p-reset-button:hover {
+    color: var(--sap-danger) !important;
+    background: var(--sap-danger-light) !important;
+
+    border-color: var(--sap-danger-border) !important;
+
+    transform: translateY(-2px);
+  }
+
+  .shift-assign-p .shift-assign-p-suggestions {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    left: 0;
+    z-index: 9999;
+
+    display: none;
+
+    max-height: 260px;
+
+    overflow-y: auto;
+
+    padding: 6px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--sap-border);
+    border-radius: 12px;
+
+    box-shadow:
+      0 22px 52px rgba(15, 23, 42, 0.19);
+
+    animation:
+      shiftAssignPDropdownEnter 160ms ease both;
+  }
+
+  .shift-assign-p .shift-assign-p-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 9px 10px;
+
+    color: var(--sap-text-secondary);
+
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    font-size: 0.68rem;
+
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .shift-assign-p .shift-assign-p-suggestion-icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sap-primary);
+    background: var(--sap-primary-light);
+
+    border-radius: 8px;
+  }
+
+  .shift-assign-p .shift-assign-p-suggestion-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .shift-assign-p .shift-assign-p-suggestion:hover {
+    color: var(--sap-primary-dark);
+    background: var(--sap-primary-light);
+
+    transform: translateX(2px);
+  }
+
+  .shift-assign-p .shift-assign-p-no-suggestion {
+    display: none;
+
+    padding: 14px;
+
+    color: var(--sap-muted);
+
+    font-size: 0.67rem;
+    text-align: center;
+  }
+
+  /* =========================================================
+     LOADER
+  ========================================================= */
+
+  .shift-assign-p .shift-assign-p-loader {
+    display: none;
+
+    padding: 12px;
+
+    color: var(--sap-primary);
+
+    font-size: 0.68rem;
+    text-align: center;
+  }
+
+  .shift-assign-p .shift-assign-p-loader.show {
+    display: block;
+  }
+
+  .shift-assign-p .shift-assign-p-loader-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .shift-assign-p .shift-assign-p-spinner {
+    width: 15px;
+    height: 15px;
+
+    border:
+      2px solid var(--sap-primary-border);
+
+    border-top-color:
+      var(--sap-primary);
+
+    border-radius: 50%;
+
+    animation:
+      shiftAssignPSpin 0.7s linear infinite;
+  }
+
+  /* =========================================================
+     TABLE
+  ========================================================= */
+
+  .shift-assign-p .shift-assign-p-table-container {
+    padding: 12px;
+
+    transition:
+      opacity 180ms ease;
+  }
+
+  .shift-assign-p .table-responsive {
+    width: 100%;
+
+    overflow-x: auto;
+
+    border: 1px solid var(--sap-border);
+    border-radius: 13px;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+      var(--sap-primary-border)
+      transparent;
+  }
+
+  .shift-assign-p .table-responsive::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .shift-assign-p .table-responsive::-webkit-scrollbar-thumb {
+    background: var(--sap-primary-border);
+    border-radius: 999px;
+  }
+
+  .shift-assign-p .table {
+    width: 100%;
+    margin: 0 !important;
+
+    color: var(--sap-text);
+
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+  }
+
+  /*
+     All headings and table cell content are centered.
+  */
+
+  .shift-assign-p .table thead th,
+  .shift-assign-p .table tbody td,
+  .shift-assign-p .table tfoot td,
+  .shift-assign-p .table tfoot th {
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+
+  .shift-assign-p .table thead th {
+    min-height: 42px;
+
+    padding: 10px 9px !important;
+
+    color: var(--sap-text-secondary) !important;
+    background: #f4f7fb !important;
+
+    border: 0 !important;
+    border-bottom:
+      1px solid var(--sap-border) !important;
+
+    font-size: 0.59rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+
     white-space: nowrap;
   }
 
-  .table tbody tr { transition: all .2s ease; }
-  .table tbody tr:hover { background: #f9fbff; }
-  .table-row-animate { animation: fadeRow .25s ease; }
+  .shift-assign-p .table tbody td {
+    min-height: 50px;
 
-  .status-pill {
-    border-radius: 999px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 700;
+    padding: 10px 9px !important;
+
+    color: var(--sap-text) !important;
+    background: #ffffff;
+
+    border-color: #edf1f6 !important;
+
+    font-size: 0.66rem !important;
+    line-height: 1.35;
   }
 
-  .status-active {
-    background: #dff7e8;
-    color: #1f9254;
+  .shift-assign-p .table tbody tr {
+    transition:
+      background-color 150ms ease;
   }
 
-  .status-inactive {
-    background: #ffe3e3;
-    color: #d63333;
+  .shift-assign-p .table tbody tr:hover td {
+    background: #f8fbff;
   }
 
-  .action-stack {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+  /*
+     Center wrappers commonly returned from
+     shift_assignment_table_partial.html.
+  */
+
+  .shift-assign-p .table td > div,
+  .shift-assign-p .table td > span,
+  .shift-assign-p .table td > a,
+  .shift-assign-p .table td > button {
+    margin-right: auto;
+    margin-left: auto;
   }
 
-  .action-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+  .shift-assign-p .table td .d-flex,
+  .shift-assign-p .table td .action-stack,
+  .shift-assign-p .table td .btn-group {
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .shift-assign-p .table td p,
+  .shift-assign-p .table td small {
+    margin-right: auto !important;
+    margin-left: auto !important;
+
+    text-align: center !important;
+  }
+
+  .shift-assign-p .status-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: all .2s ease;
-  }
+    gap: 5px;
 
-  .action-btn:hover {
-    transform: translateY(-2px) scale(1.05);
-  }
+    padding: 5px 9px;
 
-  .delete-assignment-info {
-    border: 1px solid #eef2f7;
-    background: #fafcff;
-    border-radius: 12px;
-    padding: 12px;
-  }
-
-  .pagination .page-link {
-    border: 0 !important;
-    margin: 0 3px;
-    border-radius: 8px !important;
-    min-width: 40px;
-    text-align: center;
-    box-shadow: 0 3px 10px rgba(0,0,0,.06);
-    color: #5b6de8;
-  }
-
-  .pagination .page-item.active .page-link {
-    background: #6675ef;
-    color: #fff;
-  }
-
-  .modal-content {
-    border-radius: 18px;
-    border: 0;
-    box-shadow: 0 20px 50px rgba(0,0,0,.18);
-    animation: popIn .25s ease;
-  }
-
-  .modal-header, .modal-footer { border: 0; }
-
-  .sync-progress-wrap {
-    width: 100%;
-    background: #edf2ff;
     border-radius: 999px;
-    overflow: hidden;
-    height: 14px;
-    margin-top: 16px;
+
+    font-size: 0.58rem;
   }
 
-  .sync-progress-bar {
+  .shift-assign-p .status-pill::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+    min-width: 6px;
+
+    background: currentColor;
+
+    border-radius: 50%;
+  }
+
+  .shift-assign-p .status-active {
+    color: var(--sap-success);
+    background: var(--sap-success-light);
+  }
+
+  .shift-assign-p .status-inactive {
+    color: var(--sap-danger);
+    background: var(--sap-danger-light);
+  }
+
+  /* =========================================================
+     ACTION BUTTONS
+  ========================================================= */
+
+  .shift-assign-p .action-stack {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .shift-assign-p .action-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border-radius: 10px !important;
+
+    line-height: 1 !important;
+
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift-assign-p .action-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+
+    display: block !important;
+
+    pointer-events: none;
+  }
+
+  .shift-assign-p .action-btn i {
+    display: none !important;
+  }
+
+  .shift-assign-p .action-btn:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 8px 18px rgba(37, 99, 235, 0.15);
+  }
+
+  .shift-assign-p .action-btn.btn-primary,
+  .shift-assign-p .action-btn.btn-info,
+  .shift-assign-p .view-assignment-btn {
+    color: var(--sap-primary) !important;
+    background: var(--sap-primary-light) !important;
+
+    border:
+      1px solid var(--sap-primary-border) !important;
+  }
+
+  .shift-assign-p .action-btn.btn-primary:hover,
+  .shift-assign-p .action-btn.btn-info:hover,
+  .shift-assign-p .view-assignment-btn:hover {
+    color: #ffffff !important;
+    background: var(--sap-primary) !important;
+
+    border-color: var(--sap-primary) !important;
+  }
+
+  .shift-assign-p .action-btn.btn-warning,
+  .shift-assign-p .edit-assignment-btn {
+    color: var(--sap-warning) !important;
+    background: var(--sap-warning-light) !important;
+
+    border:
+      1px solid var(--sap-warning-border) !important;
+  }
+
+  .shift-assign-p .action-btn.btn-warning:hover,
+  .shift-assign-p .edit-assignment-btn:hover {
+    color: #ffffff !important;
+    background: var(--sap-warning) !important;
+
+    border-color: var(--sap-warning) !important;
+  }
+
+  .shift-assign-p .action-btn.btn-danger,
+  .shift-assign-p .delete-assignment-btn {
+    color: var(--sap-danger) !important;
+    background: var(--sap-danger-light) !important;
+
+    border:
+      1px solid var(--sap-danger-border) !important;
+  }
+
+  .shift-assign-p .action-btn.btn-danger:hover,
+  .shift-assign-p .delete-assignment-btn:hover {
+    color: #ffffff !important;
+    background: var(--sap-danger) !important;
+
+    border-color: var(--sap-danger) !important;
+  }
+
+  /* =========================================================
+     EMPTY STATE
+  ========================================================= */
+
+  .shift-assign-p .shift-assign-p-empty {
+    padding: 32px 15px;
+
+    color: var(--sap-muted);
+
+    text-align: center;
+  }
+
+  .shift-assign-p .shift-assign-p-empty-icon {
+    width: 48px;
+    height: 48px;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0 auto 10px;
+
+    color: var(--sap-primary);
+    background: var(--sap-primary-light);
+
+    border: 1px solid var(--sap-primary-border);
+    border-radius: 14px;
+  }
+
+  .shift-assign-p .shift-assign-p-empty-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* =========================================================
+     PAGINATION
+  ========================================================= */
+
+  .shift-assign-p .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    margin: 14px 0 2px !important;
+  }
+
+  .shift-assign-p .pagination .page-link {
+    min-width: 33px;
+    min-height: 33px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 !important;
+    padding: 6px 9px !important;
+
+    color: var(--sap-primary) !important;
+    background: #ffffff !important;
+
+    border: 1px solid var(--sap-border) !important;
+    border-radius: 9px !important;
+
+    box-shadow: none !important;
+
+    font-size: 0.63rem;
+    text-align: center !important;
+
+    cursor: pointer;
+  }
+
+  .shift-assign-p .pagination .page-item.active .page-link,
+  .shift-assign-p .pagination .page-link:hover {
+    color: #ffffff !important;
+    background: var(--sap-primary) !important;
+
+    border-color: var(--sap-primary) !important;
+  }
+
+  /* =========================================================
+     MODALS
+  ========================================================= */
+
+  .shift-assign-p-modal {
+    --sap-primary: #2563eb;
+    --sap-primary-dark: #1d4ed8;
+    --sap-primary-light: #eff6ff;
+    --sap-primary-border: #bfdbfe;
+    --sap-success: #15803d;
+    --sap-success-light: #dcfce7;
+    --sap-success-border: #bbf7d0;
+    --sap-danger: #dc2626;
+    --sap-danger-light: #fee2e2;
+    --sap-danger-border: #fecaca;
+    --sap-text: #172033;
+    --sap-text-secondary: #526078;
+    --sap-muted: #94a3b8;
+    --sap-border: #dce4ef;
+  }
+
+  .shift-assign-p-modal .modal-content {
+    overflow: hidden;
+
+    border: 0 !important;
+    border-radius: 19px !important;
+
+    box-shadow:
+      0 30px 85px rgba(15, 23, 42, 0.3) !important;
+
+    animation:
+      shiftAssignPModalEnter 200ms ease both;
+  }
+
+  .shift-assign-p-modal .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 15px 17px !important;
+
+    background: #fbfdff;
+
+    border-bottom:
+      1px solid var(--sap-border) !important;
+  }
+
+  .shift-assign-p-modal .shift-assign-p-modal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .shift-assign-p-modal .shift-assign-p-modal-icon {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sap-primary);
+    background: var(--sap-primary-light);
+
+    border: 1px solid var(--sap-primary-border);
+    border-radius: 10px;
+  }
+
+  .shift-assign-p-modal .shift-assign-p-modal-icon.danger {
+    color: var(--sap-danger);
+    background: var(--sap-danger-light);
+
+    border-color: var(--sap-danger-border);
+  }
+
+  .shift-assign-p-modal .shift-assign-p-modal-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .shift-assign-p-modal .modal-title {
+    margin: 0 !important;
+
+    color: var(--sap-text) !important;
+
+    font-size: 0.86rem !important;
+    font-weight: 700 !important;
+  }
+
+  .shift-assign-p-modal .close {
+    width: 32px;
+    height: 32px;
+
+    display: grid !important;
+    place-items: center !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    color: var(--sap-text-secondary) !important;
+    background: #eef2f7 !important;
+
+    border: 0 !important;
+    border-radius: 50% !important;
+
+    font-size: 1.15rem;
+    line-height: 1;
+
+    opacity: 1 !important;
+
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .shift-assign-p-modal .close:hover {
+    color: var(--sap-danger) !important;
+    background: var(--sap-danger-light) !important;
+
+    transform: rotate(90deg);
+  }
+
+  .shift-assign-p-modal .modal-body {
+    padding: 17px !important;
+
+    color: var(--sap-text);
+
+    font-size: 0.72rem;
+  }
+
+  .shift-assign-p-modal .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+
+    padding: 13px 17px 17px !important;
+
+    border-top:
+      1px solid var(--sap-border) !important;
+  }
+
+  .shift-assign-p-modal .modal-footer form {
+    margin: 0;
+  }
+
+  .shift-assign-p-modal .modal-footer .btn {
+    min-height: 40px;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px;
+
+    padding: 8px 14px !important;
+
+    border-radius: 10px !important;
+
+    font-size: 0.68rem !important;
+  }
+
+  .shift-assign-p-modal .modal-footer .btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .shift-assign-p-modal .shift-assign-p-delete-info {
+    margin-top: 10px;
+    padding: 12px;
+
+    color: var(--sap-text-secondary);
+    background: #f8fafc;
+
+    border: 1px solid var(--sap-border);
+    border-radius: 11px;
+
+    line-height: 1.9;
+  }
+
+  .shift-assign-p-modal .shift-assign-p-delete-info-row {
+    display: grid;
+    grid-template-columns: 85px 1fr;
+    gap: 8px;
+
+    padding: 4px 0;
+  }
+
+  .shift-assign-p-modal .shift-assign-p-delete-info-label {
+    color: var(--sap-text);
+    font-weight: 700 !important;
+  }
+
+  .shift-assign-p-modal .shift-assign-p-sync-progress {
+    width: 100%;
+    height: 12px;
+
+    margin-top: 15px;
+
+    overflow: hidden;
+
+    background: #eaf0ff;
+
+    border-radius: 999px;
+  }
+
+  .shift-assign-p-modal .shift-assign-p-sync-progress-bar {
     width: 0%;
     height: 100%;
-    background: linear-gradient(90deg, #6675ef, #49c5ff);
-    border-radius: 999px;
-    transition: width .35s ease;
+
+    background:
+      linear-gradient(
+        90deg,
+        #4f46e5,
+        #2563eb,
+        #06b6d4
+      );
+
+    border-radius: inherit;
+
+    transition:
+      width 350ms ease;
   }
 
-  .sync-status-text {
-    font-size: 14px;
-    color: #667085;
-    margin-top: 14px;
+  .shift-assign-p-modal .shift-assign-p-sync-status {
+    margin-top: 12px;
+
+    color: var(--sap-text-secondary);
+
+    font-size: 0.7rem;
   }
 
-  .sync-success-box {
+  .shift-assign-p-modal .shift-assign-p-sync-result {
     display: none;
-    margin-top: 14px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: #e9f8ee;
-    color: #1f9254;
-    font-weight: 600;
-    animation: fadeUp .25s ease;
+
+    margin-top: 12px;
+    padding: 11px 12px;
+
+    color: var(--sap-success);
+    background: var(--sap-success-light);
+
+    border: 1px solid var(--sap-success-border);
+    border-radius: 11px;
+
+    font-size: 0.68rem;
+
+    animation:
+      shiftAssignPPageEnter 200ms ease both;
   }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes fadeRow {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes popIn {
-    from { opacity: 0; transform: scale(.96); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  @keyframes fadeDropdown {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
 
   @media (max-width: 991px) {
-    .search-area {
-      max-width: 100%;
+    .shift-assign-p .shift-assign-p-hero-inner,
+    .shift-assign-p .shift-assign-p-card-header {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .shift-assign-p .shift-assign-p-hero-actions {
+      justify-content: flex-start;
+    }
+
+    .shift-assign-p .shift-assign-p-search {
       width: 100%;
-      margin-top: 10px;
+      max-width: none;
     }
   }
 
-  @media (max-width: 768px) {
-    .hero-actions { width: 100%; }
-    .hero-actions a,
-    .hero-actions button { width: 100%; }
-
-    .search-toolbar {
-      flex-direction: column;
-      gap: 8px;
+  @media (max-width: 767px) {
+    .shift-assign-p .shift-assign-p-hero {
+      padding: 18px;
     }
 
-    .search-toolbar .form-control,
-    .search-toolbar .btn-search,
-    .search-toolbar .btn-reset {
+    .shift-assign-p .shift-assign-p-hero-actions {
       width: 100%;
-      border-radius: 10px !important;
-      border-right: 1px solid #ced4da;
+      flex-direction: column;
     }
 
-    .table-responsive {
-      border-radius: 12px;
-      overflow: auto;
-      -webkit-overflow-scrolling: touch;
+    .shift-assign-p .shift-assign-p-hero-button {
+      width: 100%;
+    }
+
+    .shift-assign-p .shift-assign-p-search-toolbar {
+      grid-template-columns: 1fr;
+    }
+
+    .shift-assign-p .shift-assign-p-search-button,
+    .shift-assign-p .shift-assign-p-reset-button {
+      width: 100%;
+    }
+
+    .shift-assign-p .shift-assign-p-table-container {
+      padding: 8px;
+    }
+
+    .shift-assign-p-modal .shift-assign-p-delete-info-row {
+      grid-template-columns: 1fr;
+      gap: 1px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shift-assign-p,
+    .shift-assign-p *,
+    .shift-assign-p-modal,
+    .shift-assign-p-modal * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* =========================================================
+     ANIMATIONS
+  ========================================================= */
+
+  @keyframes shiftAssignPPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shiftAssignPDropdownEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shiftAssignPModalEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shiftAssignPSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes shiftAssignPPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.2);
+    }
+  }
+
+  @keyframes shiftAssignPFloatOne {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(15px);
+    }
+  }
+
+  @keyframes shiftAssignPFloatTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-12px) scale(1.05);
     }
   }
 </style>
 
-<div class="container-fluid page-enter">
+<div class="container-fluid shift-assign-p">
+  <section class="shift-assign-p-hero">
+    <div class="shift-assign-p-hero-inner">
+      <div class="shift-assign-p-hero-copy">
+        <div class="shift-assign-p-eyebrow">
+          Workforce Scheduling
+        </div>
 
-  <div class="hero-wrap mb-4">
-    <div>
-      <h1 class="h3 mb-1 text-gray-800">Shift Assignments</h1>
-      <p class="mb-0 text-muted">Assign employees to shifts by date.</p>
+        <h1 class="shift-assign-p-title">
+          Shift Assignments
+        </h1>
+
+        <p class="shift-assign-p-description">
+          Assign employees to shifts, manage working dates and
+          sync attendance-based shift suggestions.
+        </p>
+      </div>
+
+      <div class="shift-assign-p-hero-actions">
+        <button
+          type="button"
+          class="shift-assign-p-hero-button secondary"
+          id="shiftAssignPSyncButton"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M20 7V12H15"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M4 17V12H9"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M6.1 9A7 7 0 0 1 18.6 6.2L20 7M4 17L5.4 17.8A7 7 0 0 0 17.9 15"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <span>Sync Suggestions</span>
+        </button>
+
+        <a
+          href="{% url 'shift_suggestion_list' %}"
+          class="shift-assign-p-hero-button secondary"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M9 18H15M10 22H14"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M8.5 15.5C6.95 14.45 6 12.67 6 10.75C6 7.57 8.69 5 12 5C15.31 5 18 7.57 18 10.75C18 12.67 17.05 14.45 15.5 15.5C14.85 15.94 14.5 16.58 14.5 17H9.5C9.5 16.58 9.15 15.94 8.5 15.5Z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M12 1V2M3.5 4L4.3 4.8M20.5 4L19.7 4.8M1 11H2M22 11H23"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <span>View Suggestions</span>
+        </a>
+
+        <a
+          href="{% url 'shift_assignment_create' %}"
+          class="shift-assign-p-hero-button primary"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 5V19M5 12H19"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <span>Create Assignment</span>
+        </a>
+      </div>
     </div>
-
-    <div class="hero-actions">
-      <button type="button" class="btn btn-outline-primary" id="syncSuggestionBtn">
-        <i class="fas fa-sync-alt mr-1"></i> Sync Suggestions
-      </button>
-
-      <a href="{% url 'shift_suggestion_list' %}" class="btn btn-outline-success">
-        <i class="fas fa-lightbulb mr-1"></i> View Suggestions
-      </a>
-
-      <a href="{% url 'shift_assignment_create' %}" class="btn btn-primary">
-        <i class="fas fa-plus mr-1"></i> Create Assignment
-      </a>
-    </div>
-  </div>
+  </section>
 
   {% if messages %}
     {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      <div
+        class="shift-assign-p-message alert-{{ message.tags|default:'info' }}"
+      >
+        <span class="shift-assign-p-message-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+
+            <path
+              d="M12 11V17"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+
+            <circle
+              cx="12"
+              cy="7"
+              r="1"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+
+        <span>{{ message }}</span>
+      </div>
     {% endfor %}
   {% endif %}
 
-  <div class="card main-card mb-4">
-    <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap">
-      <h6 class="m-0 font-weight-bold text-primary">All Assignments</h6>
+  <section class="shift-assign-p-card">
+    <header class="shift-assign-p-card-header">
+      <div class="shift-assign-p-card-heading">
+        <div class="shift-assign-p-card-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect
+              x="4"
+              y="5"
+              width="16"
+              height="15"
+              rx="3"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
 
-      <div class="search-area mt-2 mt-md-0">
-        <form id="assignmentSearchForm">
-          <div class="search-toolbar">
-            <div class="search-input-wrap">
+            <path
+              d="M8 3V7M16 3V7M4 10H20"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M9 14L11 16L15 12"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <h2 class="shift-assign-p-card-title">
+            All Assignments
+          </h2>
+
+          <p class="shift-assign-p-card-subtitle">
+            Search, review, edit or remove employee shift assignments.
+          </p>
+        </div>
+      </div>
+
+      <div class="shift-assign-p-search">
+        <form id="shiftAssignPSearchForm">
+          <label
+            for="shiftAssignPSearchInput"
+            class="shift-assign-p-search-label"
+          >
+            Employee / Enroll ID / Shift
+          </label>
+
+          <div class="shift-assign-p-search-toolbar">
+            <div class="shift-assign-p-search-wrap">
               <input
-                type="text"
-                class="form-control"
+                type="search"
                 name="search"
-                id="assignmentSearchInput"
+                id="shiftAssignPSearchInput"
                 value="{{ search }}"
-                placeholder="Search employee / enrollid / shift"
+                class="shift-assign-p-search-input"
+                placeholder="Search employee, enroll ID or shift..."
                 autocomplete="off"
               >
-              <div class="search-suggestions" id="assignmentSuggestions">
+
+              <div
+                class="shift-assign-p-suggestions"
+                id="shiftAssignPSuggestions"
+              >
                 {% for name in employee_names %}
-                  <div class="search-suggestion-item" data-value="{{ name }}">{{ name }}</div>
+                  <div
+                    class="shift-assign-p-suggestion"
+                    data-value="{{ name }}"
+                  >
+                    <span class="shift-assign-p-suggestion-icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="12"
+                          cy="8"
+                          r="4"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+
+                        <path
+                          d="M5 21V19C5 15.6863 7.68629 13 11 13H13C16.3137 13 19 15.6863 19 19V21"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+
+                    <span>{{ name }}</span>
+                  </div>
                 {% endfor %}
+
                 {% for shift_name in shift_names %}
-                  <div class="search-suggestion-item" data-value="{{ shift_name }}">{{ shift_name }}</div>
+                  <div
+                    class="shift-assign-p-suggestion"
+                    data-value="{{ shift_name }}"
+                  >
+                    <span class="shift-assign-p-suggestion-icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+
+                        <path
+                          d="M12 7V12L15 14"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+
+                    <span>{{ shift_name }}</span>
+                  </div>
                 {% endfor %}
+
+                <div
+                  class="shift-assign-p-no-suggestion"
+                  id="shiftAssignPNoSuggestion"
+                >
+                  No matching suggestion found
+                </div>
               </div>
             </div>
 
-            <button class="btn btn-primary btn-search" type="submit">
-              <i class="fas fa-search"></i>
+            <button
+              type="submit"
+              class="shift-assign-p-search-button"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="7"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+
+                <path
+                  d="M20 20L16.5 16.5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+
+              <span>Search</span>
             </button>
 
-            <button type="button" class="btn btn-secondary btn-reset" id="resetAssignmentSearchBtn">
-              Reset
+            <button
+              type="button"
+              class="shift-assign-p-reset-button"
+              id="shiftAssignPResetButton"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 4V9H9M20 20V15H15"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+
+                <path
+                  d="M5.5 14A7 7 0 0 0 18.5 16M18.5 10A7 7 0 0 0 5.5 8"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+
+              <span>Reset</span>
             </button>
           </div>
         </form>
       </div>
+    </header>
+
+    <div
+      class="shift-assign-p-loader"
+      id="shiftAssignPLoader"
+    >
+      <span class="shift-assign-p-loader-content">
+        <span class="shift-assign-p-spinner"></span>
+        Loading assignments...
+      </span>
     </div>
 
-    <div class="card-body" id="assignmentTableContainer">
+    <div
+      class="shift-assign-p-table-container"
+      id="shiftAssignPTableContainer"
+    >
       {% include 'backend/shift_assignment_table_partial.html' %}
     </div>
-  </div>
+  </section>
 </div>
 
-<div class="modal fade" id="syncSuggestionModal" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered" role="document">
+<div
+  class="modal fade shift-assign-p-modal"
+  id="shiftAssignPSyncModal"
+  tabindex="-1"
+  role="dialog"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-dialog-centered"
+    role="document"
+  >
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title text-primary">Sync Shift Suggestions</h5>
-        <button type="button" class="close sync-close-btn" data-dismiss="modal" aria-label="Close" style="display:none;">
-          <span aria-hidden="true">&times;</span>
+        <div class="shift-assign-p-modal-title-wrap">
+          <div class="shift-assign-p-modal-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M20 7V12H15M4 17V12H9"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+
+              <path
+                d="M6.1 9A7 7 0 0 1 18.6 6.2L20 7M4 17L5.4 17.8A7 7 0 0 0 17.9 15"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <h5 class="modal-title">
+            Sync Shift Suggestions
+          </h5>
+        </div>
+
+        <button
+          type="button"
+          class="close shift-assign-p-sync-close"
+          data-dismiss="modal"
+          aria-label="Close"
+          style="display: none;"
+        >
+          <span aria-hidden="true">
+            &times;
+          </span>
         </button>
       </div>
 
       <div class="modal-body">
-        <p class="mb-2">Detecting likely shift suggestions from attendance punches...</p>
+        <p class="mb-2">
+          Detecting likely shift suggestions from attendance punches.
+        </p>
 
-        <div class="sync-progress-wrap">
-          <div class="sync-progress-bar" id="syncProgressBar"></div>
+        <div class="shift-assign-p-sync-progress">
+          <div
+            class="shift-assign-p-sync-progress-bar"
+            id="shiftAssignPSyncProgress"
+          ></div>
         </div>
 
-        <div class="sync-status-text" id="syncStatusText">Preparing suggestion sync...</div>
+        <div
+          class="shift-assign-p-sync-status"
+          id="shiftAssignPSyncStatus"
+        >
+          Preparing suggestion sync...
+        </div>
 
-        <div class="sync-success-box" id="syncSuccessBox"></div>
+        <div
+          class="shift-assign-p-sync-result"
+          id="shiftAssignPSyncResult"
+        ></div>
       </div>
 
-      <div class="modal-footer" id="syncModalFooter" style="display:none;">
-        <button type="button" class="btn btn-primary" data-dismiss="modal">Done</button>
+      <div
+        class="modal-footer"
+        id="shiftAssignPSyncFooter"
+        style="display: none;"
+      >
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-dismiss="modal"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M5 12L10 17L19 7"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <span>Done</span>
+        </button>
       </div>
     </div>
   </div>
 </div>
 
-<div class="modal fade" id="deleteAssignmentModal" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered" role="document">
+<div
+  class="modal fade shift-assign-p-modal"
+  id="deleteAssignmentModal"
+  tabindex="-1"
+  role="dialog"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-dialog-centered"
+    role="document"
+  >
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title text-danger">Delete Shift Assignment</h5>
-        <button type="button" class="close" data-dismiss="modal">
-          <span>&times;</span>
+        <div class="shift-assign-p-modal-title-wrap">
+          <div class="shift-assign-p-modal-icon danger">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 7H20M10 11V17M14 11V17M6 7L7 21H17L18 7M9 7V4H15V7"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <h5 class="modal-title">
+            Delete Shift Assignment
+          </h5>
+        </div>
+
+        <button
+          type="button"
+          class="close"
+          data-dismiss="modal"
+          aria-label="Close"
+        >
+          <span aria-hidden="true">
+            &times;
+          </span>
         </button>
       </div>
 
       <div class="modal-body">
-        <p class="mb-2">Are you sure you want to delete this assignment?</p>
-        <div class="delete-assignment-info">
-          <strong>Employee:</strong> <span id="deleteEmployeeName"></span><br>
-          <strong>Shift:</strong> <span id="deleteShiftName"></span><br>
-          <strong>Date:</strong> <span id="deleteShiftDate"></span>
+        <p class="mb-2">
+          Are you sure you want to delete this assignment?
+        </p>
+
+        <div class="shift-assign-p-delete-info">
+          <div class="shift-assign-p-delete-info-row">
+            <span class="shift-assign-p-delete-info-label">
+              Employee
+            </span>
+
+            <span id="shiftAssignPDeleteEmployee"></span>
+          </div>
+
+          <div class="shift-assign-p-delete-info-row">
+            <span class="shift-assign-p-delete-info-label">
+              Shift
+            </span>
+
+            <span id="shiftAssignPDeleteShift"></span>
+          </div>
+
+          <div class="shift-assign-p-delete-info-row">
+            <span class="shift-assign-p-delete-info-label">
+              Date
+            </span>
+
+            <span id="shiftAssignPDeleteDate"></span>
+          </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          data-dismiss="modal"
+        >
+          Cancel
+        </button>
 
-        <form method="post" id="deleteAssignmentForm">
+        <form
+          method="post"
+          id="shiftAssignPDeleteForm"
+        >
           {% csrf_token %}
-          <button type="submit" class="btn btn-danger">Yes, Delete</button>
+
+          <button
+            type="submit"
+            class="btn btn-danger"
+            id="shiftAssignPDeleteSubmit"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 7H20M10 11V17M14 11V17M6 7L7 21H17L18 7M9 7V4H15V7"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span>Yes, Delete</span>
+          </button>
         </form>
       </div>
     </div>
@@ -396,204 +2123,869 @@
 </div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const input = document.getElementById('assignmentSearchInput');
-    const form = document.getElementById('assignmentSearchForm');
-    const resetBtn = document.getElementById('resetAssignmentSearchBtn');
-    const suggestions = document.getElementById('assignmentSuggestions');
-    const suggestionItems = document.querySelectorAll('.search-suggestion-item');
-    const tableContainer = document.getElementById('assignmentTableContainer');
+  document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-    const syncBtn = document.getElementById('syncSuggestionBtn');
-    const syncProgressBar = document.getElementById('syncProgressBar');
-    const syncStatusText = document.getElementById('syncStatusText');
-    const syncSuccessBox = document.getElementById('syncSuccessBox');
-    const syncModalFooter = document.getElementById('syncModalFooter');
-    const syncCloseBtn = document.querySelector('.sync-close-btn');
+    const input =
+      document.getElementById(
+        "shiftAssignPSearchInput"
+      );
 
-    let debounceTimer;
+    const searchForm =
+      document.getElementById(
+        "shiftAssignPSearchForm"
+      );
+
+    const resetButton =
+      document.getElementById(
+        "shiftAssignPResetButton"
+      );
+
+    const suggestions =
+      document.getElementById(
+        "shiftAssignPSuggestions"
+      );
+
+    const suggestionItems =
+      document.querySelectorAll(
+        ".shift-assign-p-suggestion"
+      );
+
+    const noSuggestion =
+      document.getElementById(
+        "shiftAssignPNoSuggestion"
+      );
+
+    const tableContainer =
+      document.getElementById(
+        "shiftAssignPTableContainer"
+      );
+
+    const tableLoader =
+      document.getElementById(
+        "shiftAssignPLoader"
+      );
+
+    const syncButton =
+      document.getElementById(
+        "shiftAssignPSyncButton"
+      );
+
+    const syncProgress =
+      document.getElementById(
+        "shiftAssignPSyncProgress"
+      );
+
+    const syncStatus =
+      document.getElementById(
+        "shiftAssignPSyncStatus"
+      );
+
+    const syncResult =
+      document.getElementById(
+        "shiftAssignPSyncResult"
+      );
+
+    const syncFooter =
+      document.getElementById(
+        "shiftAssignPSyncFooter"
+      );
+
+    const syncCloseButton =
+      document.querySelector(
+        ".shift-assign-p-sync-close"
+      );
+
+    const deleteForm =
+      document.getElementById(
+        "shiftAssignPDeleteForm"
+      );
+
+    const deleteSubmit =
+      document.getElementById(
+        "shiftAssignPDeleteSubmit"
+      );
+
+    const deleteEmployee =
+      document.getElementById(
+        "shiftAssignPDeleteEmployee"
+      );
+
+    const deleteShift =
+      document.getElementById(
+        "shiftAssignPDeleteShift"
+      );
+
+    const deleteDate =
+      document.getElementById(
+        "shiftAssignPDeleteDate"
+      );
+
+    let debounceTimer = null;
+
+    const icons = {
+      view: `
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+          <circle
+            cx="12"
+            cy="12"
+            r="3"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+        </svg>
+      `,
+
+      edit: `
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M13.5 6.5L17.5 10.5"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+        </svg>
+      `,
+
+      delete: `
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M4 7H20M10 11V17M14 11V17M6 7L7 21H17L18 7M9 7V4H15V7"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      `
+    };
 
     function getCookie(name) {
       let cookieValue = null;
-      if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-          const cookie = cookies[i].trim();
-          if (cookie.substring(0, name.length + 1) === (name + '=')) {
-            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+
+      if (
+        document.cookie &&
+        document.cookie !== ""
+      ) {
+        const cookies =
+          document.cookie.split(";");
+
+        for (
+          let index = 0;
+          index < cookies.length;
+          index += 1
+        ) {
+          const cookie =
+            cookies[index].trim();
+
+          if (
+            cookie.substring(
+              0,
+              name.length + 1
+            ) === name + "="
+          ) {
+            cookieValue =
+              decodeURIComponent(
+                cookie.substring(
+                  name.length + 1
+                )
+              );
+
             break;
           }
         }
       }
+
       return cookieValue;
     }
 
-    function loadAssignments(page = 1, search = '') {
-      const url = `{% url 'shift_assignment_list' %}?page=${page}&search=${encodeURIComponent(search)}`;
+    function addActionIcons() {
+      if (!tableContainer) {
+        return;
+      }
 
-      fetch(url, {
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest'
+      tableContainer
+        .querySelectorAll(
+          ".action-btn"
+        )
+        .forEach(function (button) {
+          const className =
+            button.className.toLowerCase();
+
+          const title =
+            String(
+              button.getAttribute("title") ||
+              button.getAttribute("aria-label") ||
+              ""
+            ).toLowerCase();
+
+          let icon = icons.view;
+
+          if (
+            className.includes("delete") ||
+            className.includes("danger") ||
+            title.includes("delete") ||
+            title.includes("remove")
+          ) {
+            icon = icons.delete;
+          } else if (
+            className.includes("edit") ||
+            className.includes("warning") ||
+            title.includes("edit") ||
+            title.includes("update")
+          ) {
+            icon = icons.edit;
+          }
+
+          button.innerHTML = icon;
+        });
+    }
+
+    function centerTableContent() {
+      if (!tableContainer) {
+        return;
+      }
+
+      tableContainer
+        .querySelectorAll(
+          "th, td"
+        )
+        .forEach(function (cell) {
+          cell.style.textAlign =
+            "center";
+
+          cell.style.verticalAlign =
+            "middle";
+        });
+
+      tableContainer
+        .querySelectorAll(
+          ".action-stack, .d-flex"
+        )
+        .forEach(function (element) {
+          if (
+            element.closest("td")
+          ) {
+            element.style.justifyContent =
+              "center";
+
+            element.style.alignItems =
+              "center";
+          }
+        });
+    }
+
+    function enhanceTable() {
+      centerTableContent();
+      addActionIcons();
+    }
+
+    function showLoader() {
+      if (tableLoader) {
+        tableLoader.classList.add(
+          "show"
+        );
+      }
+
+      if (tableContainer) {
+        tableContainer.style.opacity =
+          "0.35";
+      }
+    }
+
+    function hideLoader() {
+      if (tableLoader) {
+        tableLoader.classList.remove(
+          "show"
+        );
+      }
+
+      if (tableContainer) {
+        tableContainer.style.opacity =
+          "1";
+      }
+    }
+
+    function showSuggestions() {
+      if (!suggestions) {
+        return;
+      }
+
+      suggestions.style.display =
+        "block";
+
+      filterSuggestions();
+    }
+
+    function hideSuggestions() {
+      if (suggestions) {
+        suggestions.style.display =
+          "none";
+      }
+    }
+
+    function filterSuggestions() {
+      if (!input) {
+        return;
+      }
+
+      const keyword =
+        input.value
+          .toLowerCase()
+          .trim();
+
+      let visibleCount = 0;
+
+      suggestionItems.forEach(
+        function (item) {
+          const text =
+            String(
+              item.dataset.value || ""
+            ).toLowerCase();
+
+          const visible =
+            !keyword ||
+            text.includes(keyword);
+
+          item.style.display =
+            visible
+              ? "flex"
+              : "none";
+
+          if (visible) {
+            visibleCount += 1;
+          }
         }
-      })
-      .then(response => response.json())
-      .then(data => {
-        tableContainer.style.opacity = '0.35';
+      );
 
-        setTimeout(() => {
-          tableContainer.innerHTML = data.table_html;
-          tableContainer.style.opacity = '1';
+      if (noSuggestion) {
+        noSuggestion.style.display =
+          visibleCount === 0
+            ? "block"
+            : "none";
+      }
+    }
+
+    function loadAssignments(
+      pageNumber,
+      searchValue
+    ) {
+      const page =
+        Number(pageNumber) || 1;
+
+      const search =
+        String(searchValue || "").trim();
+
+      const params =
+        new URLSearchParams();
+
+      params.set(
+        "page",
+        String(page)
+      );
+
+      if (search) {
+        params.set(
+          "search",
+          search
+        );
+      }
+
+      const url =
+        "{% url 'shift_assignment_list' %}" +
+        "?" +
+        params.toString();
+
+      showLoader();
+
+      fetch(
+        url,
+        {
+          headers: {
+            "X-Requested-With":
+              "XMLHttpRequest"
+          }
+        }
+      )
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error(
+              "Unable to load assignments."
+            );
+          }
+
+          return response.json();
+        })
+        .then(function (data) {
+          if (
+            !data ||
+            typeof data.table_html !==
+              "string"
+          ) {
+            throw new Error(
+              "Invalid server response."
+            );
+          }
+
+          tableContainer.innerHTML =
+            data.table_html;
+
+          hideLoader();
+
           bindPagination();
           bindDeleteButtons();
-        }, 120);
-      });
+          enhanceTable();
+
+          window.history.replaceState(
+            {},
+            "",
+            url
+          );
+        })
+        .catch(function (error) {
+          hideLoader();
+
+          window.alert(
+            error.message ||
+            "Unable to load assignments."
+          );
+        });
     }
 
     function bindPagination() {
-      document.querySelectorAll('.ajax-page-link').forEach(link => {
-        link.addEventListener('click', function (e) {
-          e.preventDefault();
-          loadAssignments(this.dataset.page, input.value.trim());
+      document
+        .querySelectorAll(
+          ".shift-assign-p .ajax-page-link"
+        )
+        .forEach(function (link) {
+          if (
+            link.dataset.shiftAssignPBound ===
+            "true"
+          ) {
+            return;
+          }
+
+          link.dataset.shiftAssignPBound =
+            "true";
+
+          link.addEventListener(
+            "click",
+            function (event) {
+              event.preventDefault();
+
+              loadAssignments(
+                link.dataset.page,
+                input
+                  ? input.value
+                  : ""
+              );
+            }
+          );
         });
-      });
     }
 
     function bindDeleteButtons() {
-      const deleteButtons = document.querySelectorAll('.delete-assignment-btn');
-      const deleteForm = document.getElementById('deleteAssignmentForm');
-      const deleteEmployeeName = document.getElementById('deleteEmployeeName');
-      const deleteShiftName = document.getElementById('deleteShiftName');
-      const deleteShiftDate = document.getElementById('deleteShiftDate');
+      document
+        .querySelectorAll(
+          ".shift-assign-p .delete-assignment-btn"
+        )
+        .forEach(function (button) {
+          if (
+            button.dataset.shiftAssignPBound ===
+            "true"
+          ) {
+            return;
+          }
 
-      deleteButtons.forEach(button => {
-        button.addEventListener('click', function () {
-          deleteEmployeeName.textContent = this.getAttribute('data-employee-name');
-          deleteShiftName.textContent = this.getAttribute('data-shift-name');
-          deleteShiftDate.textContent = this.getAttribute('data-shift-date');
-          deleteForm.action = `/shift-assignments/${this.getAttribute('data-assignment-id')}/delete/`;
+          button.dataset.shiftAssignPBound =
+            "true";
+
+          button.addEventListener(
+            "click",
+            function () {
+              const assignmentId =
+                button.getAttribute(
+                  "data-assignment-id"
+                );
+
+              if (deleteEmployee) {
+                deleteEmployee.textContent =
+                  button.getAttribute(
+                    "data-employee-name"
+                  ) || "-";
+              }
+
+              if (deleteShift) {
+                deleteShift.textContent =
+                  button.getAttribute(
+                    "data-shift-name"
+                  ) || "-";
+              }
+
+              if (deleteDate) {
+                deleteDate.textContent =
+                  button.getAttribute(
+                    "data-shift-date"
+                  ) || "-";
+              }
+
+              if (deleteForm) {
+                deleteForm.action =
+                  "/shift-assignments/" +
+                  encodeURIComponent(
+                    assignmentId
+                  ) +
+                  "/delete/";
+              }
+            }
+          );
         });
-      });
     }
 
-    input.addEventListener('focus', function () {
-      if (suggestionItems.length > 0) {
-        suggestions.style.display = 'block';
-      }
-    });
-
-    input.addEventListener('input', function () {
-      const value = this.value.toLowerCase().trim();
-      suggestions.style.display = 'block';
-
-      suggestionItems.forEach(item => {
-        const text = item.dataset.value.toLowerCase();
-        item.style.display = text.includes(value) ? 'block' : 'none';
-      });
-
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        loadAssignments(1, input.value.trim());
-      }, 350);
-    });
-
-    suggestionItems.forEach(item => {
-      item.addEventListener('click', function () {
-        input.value = this.dataset.value;
-        suggestions.style.display = 'none';
-        loadAssignments(1, input.value.trim());
-      });
-    });
-
-    document.addEventListener('click', function (e) {
-      if (!e.target.closest('.search-input-wrap')) {
-        suggestions.style.display = 'none';
-      }
-    });
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      loadAssignments(1, input.value.trim());
-    });
-
-    resetBtn.addEventListener('click', function () {
-      input.value = '';
-      suggestions.style.display = 'none';
-      loadAssignments(1, '');
-    });
-
-    syncBtn.addEventListener('click', function () {
-      syncProgressBar.style.width = '0%';
-      syncStatusText.textContent = 'Preparing suggestion sync...';
-      syncSuccessBox.style.display = 'none';
-      syncSuccessBox.style.background = '#e9f8ee';
-      syncSuccessBox.style.color = '#1f9254';
-      syncSuccessBox.textContent = '';
-      syncModalFooter.style.display = 'none';
-      syncCloseBtn.style.display = 'none';
-
-      $('#syncSuggestionModal').modal({
-        backdrop: 'static',
-        keyboard: false
-      });
-
-      $('#syncSuggestionModal').modal('show');
-
-      setTimeout(() => {
-        syncProgressBar.style.width = '25%';
-        syncStatusText.textContent = 'Reading attendance punches...';
-      }, 250);
-
-      setTimeout(() => {
-        syncProgressBar.style.width = '55%';
-        syncStatusText.textContent = 'Matching punches with shift rules...';
-      }, 700);
-
-      setTimeout(() => {
-        syncProgressBar.style.width = '80%';
-        syncStatusText.textContent = 'Saving pending suggestions...';
-      }, 1200);
-
-      fetch("{% url 'shift_assignment_sync_ajax' %}", {
-        method: "POST",
-        headers: {
-          "X-Requested-With": "XMLHttpRequest",
-          "X-CSRFToken": getCookie('csrftoken'),
-          "Content-Type": "application/json"
+    if (input) {
+      input.addEventListener(
+        "focus",
+        function () {
+          if (
+            suggestionItems.length > 0
+          ) {
+            showSuggestions();
+          }
         }
-      })
-      .then(response => response.json())
-      .then(data => {
-        if (!data.success) {
-          throw new Error(data.message || 'Suggestion sync failed');
+      );
+
+      input.addEventListener(
+        "click",
+        function (event) {
+          event.stopPropagation();
+
+          if (
+            suggestionItems.length > 0
+          ) {
+            showSuggestions();
+          }
         }
+      );
 
-        syncProgressBar.style.width = '100%';
-        syncStatusText.textContent = 'Suggestion sync complete';
+      input.addEventListener(
+        "input",
+        function () {
+          showSuggestions();
+          filterSuggestions();
 
-        setTimeout(() => {
-          syncSuccessBox.style.display = 'block';
-          syncSuccessBox.textContent = `Success: ${data.created} suggestion(s) created, ${data.skipped} skipped.`;
-          syncModalFooter.style.display = 'flex';
-          syncCloseBtn.style.display = 'block';
+          window.clearTimeout(
+            debounceTimer
+          );
 
-          setTimeout(() => {
-            $('#syncSuggestionModal').modal('hide');
-          }, 1800);
-        }, 350);
-      })
-      .catch((error) => {
-        syncStatusText.textContent = 'Suggestion sync failed. Please try again.';
-        syncSuccessBox.style.display = 'block';
-        syncSuccessBox.style.background = '#ffe3e3';
-        syncSuccessBox.style.color = '#d63333';
-        syncSuccessBox.textContent = error.message || 'Something went wrong during suggestion sync.';
-        syncModalFooter.style.display = 'flex';
-        syncCloseBtn.style.display = 'block';
-      });
-    });
+          debounceTimer =
+            window.setTimeout(
+              function () {
+                loadAssignments(
+                  1,
+                  input.value
+                );
+              },
+              320
+            );
+        }
+      );
+
+      input.addEventListener(
+        "search",
+        function () {
+          if (
+            !input.value.trim()
+          ) {
+            hideSuggestions();
+
+            loadAssignments(
+              1,
+              ""
+            );
+          }
+        }
+      );
+    }
+
+    suggestionItems.forEach(
+      function (item) {
+        item.addEventListener(
+          "click",
+          function () {
+            if (!input) {
+              return;
+            }
+
+            input.value =
+              item.dataset.value || "";
+
+            hideSuggestions();
+
+            loadAssignments(
+              1,
+              input.value
+            );
+          }
+        );
+      }
+    );
+
+    if (searchForm) {
+      searchForm.addEventListener(
+        "submit",
+        function (event) {
+          event.preventDefault();
+
+          hideSuggestions();
+
+          loadAssignments(
+            1,
+            input
+              ? input.value
+              : ""
+          );
+        }
+      );
+    }
+
+    if (resetButton) {
+      resetButton.addEventListener(
+        "click",
+        function () {
+          if (input) {
+            input.value = "";
+          }
+
+          hideSuggestions();
+
+          loadAssignments(
+            1,
+            ""
+          );
+        }
+      );
+    }
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (
+          !event.target.closest(
+            ".shift-assign-p-search-wrap"
+          )
+        ) {
+          hideSuggestions();
+        }
+      }
+    );
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (event.key === "Escape") {
+          hideSuggestions();
+        }
+      }
+    );
+
+    if (syncButton) {
+      syncButton.addEventListener(
+        "click",
+        function () {
+          syncProgress.style.width =
+            "0%";
+
+          syncStatus.textContent =
+            "Preparing suggestion sync...";
+
+          syncResult.style.display =
+            "none";
+
+          syncResult.style.background =
+            "#dcfce7";
+
+          syncResult.style.color =
+            "#15803d";
+
+          syncResult.style.borderColor =
+            "#bbf7d0";
+
+          syncResult.textContent = "";
+
+          syncFooter.style.display =
+            "none";
+
+          syncCloseButton.style.display =
+            "none";
+
+          $("#shiftAssignPSyncModal").modal({
+            backdrop: "static",
+            keyboard: false
+          });
+
+          $("#shiftAssignPSyncModal").modal(
+            "show"
+          );
+
+          window.setTimeout(
+            function () {
+              syncProgress.style.width =
+                "25%";
+
+              syncStatus.textContent =
+                "Reading attendance punches...";
+            },
+            250
+          );
+
+          window.setTimeout(
+            function () {
+              syncProgress.style.width =
+                "55%";
+
+              syncStatus.textContent =
+                "Matching punches with shift rules...";
+            },
+            700
+          );
+
+          window.setTimeout(
+            function () {
+              syncProgress.style.width =
+                "80%";
+
+              syncStatus.textContent =
+                "Saving pending suggestions...";
+            },
+            1200
+          );
+
+          fetch(
+            "{% url 'shift_assignment_sync_ajax' %}",
+            {
+              method: "POST",
+
+              headers: {
+                "X-Requested-With":
+                  "XMLHttpRequest",
+
+                "X-CSRFToken":
+                  getCookie("csrftoken"),
+
+                "Content-Type":
+                  "application/json"
+              }
+            }
+          )
+            .then(function (response) {
+              if (!response.ok) {
+                throw new Error(
+                  "Suggestion sync failed."
+                );
+              }
+
+              return response.json();
+            })
+            .then(function (data) {
+              if (!data.success) {
+                throw new Error(
+                  data.message ||
+                  "Suggestion sync failed."
+                );
+              }
+
+              syncProgress.style.width =
+                "100%";
+
+              syncStatus.textContent =
+                "Suggestion sync complete.";
+
+              window.setTimeout(
+                function () {
+                  syncResult.style.display =
+                    "block";
+
+                  syncResult.textContent =
+                    "Success: " +
+                    data.created +
+                    " suggestion(s) created, " +
+                    data.skipped +
+                    " skipped.";
+
+                  syncFooter.style.display =
+                    "flex";
+
+                  syncCloseButton.style.display =
+                    "grid";
+                },
+                300
+              );
+            })
+            .catch(function (error) {
+              syncProgress.style.width =
+                "100%";
+
+              syncStatus.textContent =
+                "Suggestion sync failed.";
+
+              syncResult.style.display =
+                "block";
+
+              syncResult.style.background =
+                "#fee2e2";
+
+              syncResult.style.color =
+                "#dc2626";
+
+              syncResult.style.borderColor =
+                "#fecaca";
+
+              syncResult.textContent =
+                error.message ||
+                "Something went wrong during suggestion sync.";
+
+              syncFooter.style.display =
+                "flex";
+
+              syncCloseButton.style.display =
+                "grid";
+            });
+        }
+      );
+    }
+
+    if (
+      deleteForm &&
+      deleteSubmit
+    ) {
+      deleteForm.addEventListener(
+        "submit",
+        function () {
+          deleteSubmit.disabled =
+            true;
+
+          deleteSubmit.innerHTML = `
+            <span class="shift-assign-p-spinner"></span>
+            <span>Deleting...</span>
+          `;
+        }
+      );
+    }
 
     bindPagination();
     bindDeleteButtons();
+    enhanceTable();
   });
 </script>
 {% endblock %}

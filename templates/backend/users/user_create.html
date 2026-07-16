@@ -12,11 +12,16 @@
   }
 
   .create_user_page,
-  .create_user_page * {
+  .create_user_page *,
+  .create_user_page *::before,
+  .create_user_page *::after,
+  .create_user_toast_container,
+  .create_user_toast_container * {
     box-sizing: border-box;
   }
 
-  .create_user_page {
+  .create_user_page,
+  .create_user_toast_container {
     --primary: #2563eb;
     --primary-soft: #eff6ff;
     --primary-border: #bfdbfe;
@@ -27,12 +32,27 @@
     --soft-text: #64748b;
     --muted: #94a3b8;
     --border: #dce4ef;
+  }
+
+  .create_user_page {
     width: 100%;
+    color: var(--text);
+    font-weight: 400;
     animation: createUserEnter 0.22s ease;
   }
 
   .create_user_page a {
+    color: inherit;
+    font-weight: 400;
     text-decoration: none;
+  }
+
+  .create_user_page button,
+  .create_user_page input,
+  .create_user_page select,
+  .create_user_page textarea {
+    font: inherit;
+    font-weight: 400;
   }
 
   .create_user_page svg {
@@ -49,21 +69,41 @@
     margin-bottom: 10px;
     padding: 12px 16px;
     overflow: hidden;
-    color: #fff;
-    background: linear-gradient(120deg, #5267ef, #377edb 55%, #24b5c5);
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5267ef,
+        #377edb 55%,
+        #24b5c5
+      );
     border-radius: 15px;
     box-shadow: 0 12px 26px rgba(63, 119, 223, 0.18);
   }
 
-  .create_user_page .create_user_hero::before {
+  .create_user_page .create_user_hero::before,
+  .create_user_page .create_user_hero::after {
     content: "";
     position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+
+  .create_user_page .create_user_hero::before {
     top: -75px;
     right: -35px;
     width: 155px;
     height: 155px;
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 50%;
+    animation: createUserFloat 7s ease-in-out infinite;
+  }
+
+  .create_user_page .create_user_hero::after {
+    right: 150px;
+    bottom: -60px;
+    width: 105px;
+    height: 105px;
+    animation: createUserFloat 8s ease-in-out infinite reverse;
   }
 
   .create_user_page .create_user_hero_content {
@@ -78,7 +118,7 @@
     margin-bottom: 3px;
     color: rgba(255, 255, 255, 0.84);
     font-size: 0.57rem;
-    font-weight: 900;
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -94,17 +134,18 @@
 
   .create_user_page .create_user_hero h1 {
     margin: 0;
-    color: #fff;
+    color: #ffffff;
     font-size: 1.3rem;
-    font-weight: 950;
-    line-height: 1.1;
+    font-weight: 400;
+    line-height: 1.2;
   }
 
   .create_user_page .create_user_hero p {
     margin: 4px 0 0;
     color: rgba(255, 255, 255, 0.84);
     font-size: 0.64rem;
-    font-weight: 700;
+    font-weight: 400;
+    line-height: 1.45;
   }
 
   .create_user_page .create_user_back_btn {
@@ -121,15 +162,18 @@
     border: 0;
     border-radius: 11px;
     font-size: 0.68rem;
-    font-weight: 900;
+    font-weight: 400;
     white-space: nowrap;
     box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13);
-    transition: 0.16s ease;
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease;
   }
 
   .create_user_page .create_user_back_btn:hover {
     color: #0f766e;
     transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
   }
 
   .create_user_page .create_user_back_btn svg {
@@ -139,7 +183,7 @@
 
   .create_user_page .create_user_form_card {
     overflow: hidden;
-    background: #fff;
+    background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 15px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.065);
@@ -159,6 +203,18 @@
     background: #f8faff;
     border: 1px solid #e8edf5;
     border-radius: 12px;
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+
+  .create_user_page .create_user_section:hover {
+    background: #ffffff;
+    border-color: var(--primary-border);
+    transform: translateY(-1px);
+    box-shadow: 0 9px 20px rgba(37, 99, 235, 0.06);
   }
 
   .create_user_page .create_user_section:last-of-type {
@@ -172,17 +228,31 @@
     margin-bottom: 9px;
     color: var(--text);
     font-size: 0.72rem;
-    font-weight: 950;
+    font-weight: 700;
   }
 
   .create_user_page .create_user_section_icon {
     width: 27px;
     height: 27px;
+    min-width: 27px;
     display: grid;
     place-items: center;
     color: var(--primary);
     background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
     border-radius: 9px;
+    transition:
+      color 0.16s ease,
+      background-color 0.16s ease,
+      transform 0.16s ease;
+  }
+
+  .create_user_page
+  .create_user_section:hover
+  .create_user_section_icon {
+    color: #ffffff;
+    background: var(--primary);
+    transform: rotate(-5deg) scale(1.05);
   }
 
   .create_user_page .create_user_section_icon svg {
@@ -209,7 +279,7 @@
     margin-bottom: 4px;
     color: #475569;
     font-size: 0.59rem;
-    font-weight: 950;
+    font-weight: 700;
   }
 
   .create_user_page .create_user_field input,
@@ -220,13 +290,23 @@
     min-height: 39px;
     padding: 7px 9px;
     color: var(--text);
-    background: #fff;
+    background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 10px;
     outline: none;
     font-size: 0.7rem;
-    font-weight: 700;
-    transition: 0.15s ease;
+    font-weight: 400;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .create_user_page .create_user_field input:hover,
+  .create_user_page .create_user_field select:hover,
+  .create_user_page .create_user_field textarea:hover,
+  .create_user_page .create_user_field .form-control:hover {
+    border-color: var(--primary-border);
   }
 
   .create_user_page .create_user_field input:focus,
@@ -235,13 +315,15 @@
   .create_user_page .create_user_field .form-control:focus {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    transform: translateY(-1px);
   }
 
   .create_user_page .create_user_help {
     margin-top: 4px;
     color: var(--muted);
     font-size: 0.55rem;
-    font-weight: 700;
+    font-weight: 400;
+    line-height: 1.4;
   }
 
   .create_user_page .create_user_error,
@@ -253,7 +335,8 @@
     border: 1px solid #fecaca;
     border-radius: 8px;
     font-size: 0.6rem;
-    font-weight: 800;
+    font-weight: 400;
+    line-height: 1.4;
   }
 
   .create_user_page .create_user_non_field_error {
@@ -282,11 +365,16 @@
     border: 0;
     border-radius: 8px;
     cursor: pointer;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      transform 0.15s ease;
   }
 
   .create_user_page .create_user_password_toggle:hover {
     color: var(--primary);
     background: var(--primary-soft);
+    transform: scale(1.05);
   }
 
   .create_user_page .create_user_password_toggle svg {
@@ -300,11 +388,11 @@
     gap: 7px;
     padding: 8px 9px;
     color: var(--soft-text);
-    background: #fff;
+    background: #ffffff;
     border: 1px dashed #cbd5e1;
     border-radius: 9px;
     font-size: 0.6rem;
-    font-weight: 750;
+    font-weight: 400;
     line-height: 1.4;
   }
 
@@ -323,16 +411,26 @@
 
   .create_user_page .create_user_access_card {
     padding: 9px;
-    background: #fff;
+    background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 10px;
+    transition:
+      border-color 0.15s ease,
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .create_user_page .create_user_access_card:hover {
+    border-color: var(--primary-border);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.06);
   }
 
   .create_user_page .create_user_access_title {
     margin-bottom: 8px;
     color: var(--text);
     font-size: 0.65rem;
-    font-weight: 950;
+    font-weight: 700;
   }
 
   .create_user_page .create_user_role_grid {
@@ -364,16 +462,25 @@
     border-radius: 9px;
     cursor: pointer;
     font-size: 0.62rem;
-    font-weight: 900;
-    transition: 0.15s ease;
+    font-weight: 400;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
   }
 
   .create_user_page .create_user_role:hover .create_user_role_box {
     border-color: var(--primary-border);
     transform: translateY(-1px);
+    box-shadow: 0 7px 15px rgba(37, 99, 235, 0.06);
   }
 
-  .create_user_page .create_user_role input:checked + .create_user_role_box {
+  .create_user_page
+  .create_user_role
+  input:checked
+  + .create_user_role_box {
     color: var(--primary);
     background: var(--primary-soft);
     border-color: var(--primary);
@@ -382,6 +489,7 @@
   .create_user_page .create_user_role_mark {
     width: 22px;
     height: 22px;
+    min-width: 22px;
     display: grid;
     place-items: center;
     color: var(--primary);
@@ -404,6 +512,16 @@
     background: #fafcff;
     border: 1px solid var(--border);
     border-radius: 9px;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .create_user_page .create_user_switch_card:hover {
+    background: #ffffff;
+    border-color: var(--primary-border);
+    transform: translateX(2px);
   }
 
   .create_user_page .create_user_switch_card:last-child {
@@ -413,14 +531,15 @@
   .create_user_page .create_user_switch_title {
     color: var(--text);
     font-size: 0.63rem;
-    font-weight: 950;
+    font-weight: 700;
   }
 
   .create_user_page .create_user_switch_text {
     margin-top: 2px;
     color: var(--muted);
     font-size: 0.53rem;
-    font-weight: 700;
+    font-weight: 400;
+    line-height: 1.35;
   }
 
   .create_user_page .create_user_toggle {
@@ -453,18 +572,32 @@
     left: 3px;
     width: 16px;
     height: 16px;
-    background: #fff;
+    background: #ffffff;
     border-radius: 50%;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
     transition: 0.18s ease;
   }
 
-  .create_user_page .create_user_toggle input:checked + .create_user_toggle_ui {
+  .create_user_page
+  .create_user_toggle
+  input:checked
+  + .create_user_toggle_ui {
     background: var(--primary);
   }
 
-  .create_user_page .create_user_toggle input:checked + .create_user_toggle_ui::before {
+  .create_user_page
+  .create_user_toggle
+  input:checked
+  + .create_user_toggle_ui::before {
     transform: translateX(18px);
+  }
+
+  .create_user_page
+  .create_user_toggle
+  input:focus-visible
+  + .create_user_toggle_ui {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 
   .create_user_page .create_user_actions {
@@ -472,7 +605,7 @@
     justify-content: flex-end;
     gap: 8px;
     padding: 10px;
-    background: #fff;
+    background: #ffffff;
     border-top: 1px solid var(--border);
   }
 
@@ -487,8 +620,11 @@
     border: 0;
     border-radius: 10px;
     font-size: 0.68rem;
-    font-weight: 950;
-    transition: 0.16s ease;
+    font-weight: 400;
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease,
+      background-color 0.16s ease;
   }
 
   .create_user_page .create_user_cancel {
@@ -497,14 +633,33 @@
   }
 
   .create_user_page .create_user_save {
-    color: #fff;
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    background:
+      linear-gradient(
+        135deg,
+        #2563eb,
+        #1d4ed8
+      );
     box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
   }
 
   .create_user_page .create_user_cancel:hover,
   .create_user_page .create_user_save:hover {
     transform: translateY(-2px);
+  }
+
+  .create_user_page .create_user_cancel:hover {
+    background: #e2e8f0;
+  }
+
+  .create_user_page .create_user_save:hover {
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.27);
+  }
+
+  .create_user_page .create_user_save:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
   }
 
   .create_user_page .create_user_cancel svg,
@@ -530,27 +685,47 @@
     margin-bottom: 8px;
     padding: 10px 11px;
     overflow: hidden;
-    color: #fff;
+    color: #ffffff;
     border-radius: 12px;
     box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
     animation: createToastEnter 0.2s ease;
   }
 
   .create_user_toast.success {
-    background: linear-gradient(135deg, #15803d, #22c55e);
+    background:
+      linear-gradient(
+        135deg,
+        #15803d,
+        #22c55e
+      );
   }
 
   .create_user_toast.error,
   .create_user_toast.danger {
-    background: linear-gradient(135deg, #dc2626, #ef4444);
+    background:
+      linear-gradient(
+        135deg,
+        #dc2626,
+        #ef4444
+      );
   }
 
   .create_user_toast.warning {
-    background: linear-gradient(135deg, #a16207, #eab308);
+    background:
+      linear-gradient(
+        135deg,
+        #a16207,
+        #eab308
+      );
   }
 
   .create_user_toast.info {
-    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    background:
+      linear-gradient(
+        135deg,
+        #2563eb,
+        #06b6d4
+      );
   }
 
   .create_user_toast_icon {
@@ -575,12 +750,13 @@
 
   .create_user_toast_title {
     font-size: 0.68rem;
-    font-weight: 950;
+    font-weight: 700;
   }
 
   .create_user_toast_message {
     margin-top: 2px;
     font-size: 0.62rem;
+    font-weight: 400;
     line-height: 1.4;
   }
 
@@ -590,10 +766,20 @@
     display: grid;
     place-items: center;
     padding: 0;
-    color: #fff;
+    color: #ffffff;
     background: transparent;
     border: 0;
+    border-radius: 7px;
     cursor: pointer;
+    font-weight: 400;
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .create_user_toast_close:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: rotate(90deg);
   }
 
   @media (max-width: 1050px) {
@@ -647,6 +833,17 @@
     }
   }
 
+  @keyframes createUserFloat {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(12px);
+    }
+  }
+
   @keyframes createToastEnter {
     from {
       opacity: 0;
@@ -668,6 +865,25 @@
     to {
       opacity: 0;
       transform: translateX(20px);
+    }
+  }
+
+  @keyframes createUserSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .create_user_page,
+    .create_user_page *,
+    .create_user_page *::before,
+    .create_user_page *::after,
+    .create_user_toast,
+    .create_user_toast * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
   }
 </style>
@@ -1318,9 +1534,13 @@
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
     const form = document.getElementById("userCreateForm");
     const saveButton = document.getElementById("saveUserBtn");
-    const toastContainer = document.getElementById("createUserToastContainer");
+    const toastContainer = document.getElementById(
+      "createUserToastContainer"
+    );
 
     function escapeHtml(value) {
       return String(value || "")
@@ -1336,9 +1556,10 @@
         return;
       }
 
-      toast.style.animation = "createToastExit 0.2s ease forwards";
+      toast.style.animation =
+        "createToastExit 0.2s ease forwards";
 
-      setTimeout(function () {
+      window.setTimeout(function () {
         toast.remove();
       }, 200);
     }
@@ -1349,7 +1570,9 @@
       }
 
       const toast = document.createElement("div");
-      toast.className = "create_user_toast " + type;
+
+      toast.className =
+        "create_user_toast " + type;
 
       toast.innerHTML =
         '<div class="create_user_toast_icon">' +
@@ -1358,8 +1581,12 @@
           "</svg>" +
         "</div>" +
         '<div class="create_user_toast_content">' +
-          '<div class="create_user_toast_title">' + escapeHtml(title) + "</div>" +
-          '<div class="create_user_toast_message">' + escapeHtml(message) + "</div>" +
+          '<div class="create_user_toast_title">' +
+            escapeHtml(title) +
+          "</div>" +
+          '<div class="create_user_toast_message">' +
+            escapeHtml(message) +
+          "</div>" +
         "</div>" +
         '<button type="button" class="create_user_toast_close">×</button>';
 
@@ -1371,7 +1598,7 @@
           closeToast(toast);
         });
 
-      setTimeout(function () {
+      window.setTimeout(function () {
         closeToast(toast);
       }, 4500);
     }
@@ -1379,7 +1606,9 @@
     document
       .querySelectorAll(".create_user_toast")
       .forEach(function (toast) {
-        const closeButton = toast.querySelector(".create_user_toast_close");
+        const closeButton = toast.querySelector(
+          ".create_user_toast_close"
+        );
 
         if (closeButton) {
           closeButton.addEventListener("click", function () {
@@ -1387,7 +1616,7 @@
           });
         }
 
-        setTimeout(function () {
+        window.setTimeout(function () {
           closeToast(toast);
         }, 4500);
       });
@@ -1400,7 +1629,8 @@
         if (message) {
           createToast(
             "error",
-            errorBox.dataset.toastError || "Validation Error",
+            errorBox.dataset.toastError ||
+              "Validation Error",
             message
           );
         }
@@ -1410,19 +1640,35 @@
       .querySelectorAll(".create_user_password_toggle")
       .forEach(function (button) {
         button.addEventListener("click", function () {
-          const input = document.getElementById(button.dataset.target);
+          const input = document.getElementById(
+            button.dataset.target
+          );
 
           if (!input) {
             return;
           }
 
-          input.type = input.type === "password" ? "text" : "password";
+          const showPassword =
+            input.type === "password";
+
+          input.type =
+            showPassword
+              ? "text"
+              : "password";
+
+          button.setAttribute(
+            "aria-label",
+            showPassword
+              ? "Hide password"
+              : "Show password"
+          );
         });
       });
 
     if (form && saveButton) {
       form.addEventListener("submit", function () {
         saveButton.disabled = true;
+
         saveButton.innerHTML =
           '<span style="width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:createUserSpin .7s linear infinite;"></span>' +
           "<span>Creating...</span>";
@@ -1430,12 +1676,4 @@
     }
   });
 </script>
-
-<style>
-  @keyframes createUserSpin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-</style>
 {% endblock %}

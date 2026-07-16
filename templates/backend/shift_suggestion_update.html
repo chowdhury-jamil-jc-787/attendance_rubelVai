@@ -4,282 +4,1789 @@
 
 {% block content %}
 <style>
-  .form-card {
-    border: 0;
-    border-radius: 18px;
-    box-shadow: 0 12px 30px rgba(0,0,0,.08);
-    overflow: hidden;
+  html {
+    scroll-behavior: smooth;
   }
 
-  .info-box {
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 16px;
+  body {
+    overflow-x: hidden;
+    background: #f4f7fb !important;
   }
 
-  .info-box p {
-    margin-bottom: 0;
+  .shift-suggest-edit-p,
+  .shift-suggest-edit-p *,
+  .shift-suggest-edit-p *::before,
+  .shift-suggest-edit-p *::after {
+    box-sizing: border-box;
+    font-weight: 400 !important;
   }
 
-  .conflict-box {
-    background: #fff4e5;
-    border: 1px solid #ffd8a8;
-    color: #8a4b08;
+  .shift-suggest-edit-p {
+    --sse-primary: #2563eb;
+    --sse-primary-dark: #1d4ed8;
+    --sse-primary-soft: #eff6ff;
+    --sse-primary-border: #bfdbfe;
+
+    --sse-success: #15803d;
+    --sse-success-soft: #dcfce7;
+    --sse-success-border: #bbf7d0;
+
+    --sse-warning: #a16207;
+    --sse-warning-soft: #fef3c7;
+    --sse-warning-border: #fde68a;
+
+    --sse-danger: #dc2626;
+    --sse-danger-soft: #fee2e2;
+    --sse-danger-border: #fecaca;
+
+    --sse-cyan: #0e7490;
+    --sse-cyan-soft: #cffafe;
+    --sse-cyan-border: #a5f3fc;
+
+    --sse-purple: #7c3aed;
+    --sse-purple-soft: #ede9fe;
+    --sse-purple-border: #ddd6fe;
+
+    --sse-text: #172033;
+    --sse-text-soft: #526078;
+    --sse-muted: #94a3b8;
+    --sse-border: #dce4ef;
+    --sse-surface: #ffffff;
+
+    --sse-shadow:
+      0 10px 30px rgba(15, 23, 42, 0.07);
+
+    --sse-shadow-hover:
+      0 18px 42px rgba(37, 99, 235, 0.13);
+
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    color: var(--sse-text);
+
+    animation:
+      shiftSuggestEditPageEnter 0.35s ease both;
   }
 
-  .note-box {
-    background: #eef6ff;
-    border: 1px solid #cfe2ff;
-    color: #0c5460;
+  .shift-suggest-edit-p a {
+    color: inherit;
+    text-decoration: none !important;
   }
 
-  .summary-box {
-    background: #f8f9fc;
-    border: 1px solid #e3e6f0;
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 20px;
+  .shift-suggest-edit-p button,
+  .shift-suggest-edit-p input,
+  .shift-suggest-edit-p select,
+  .shift-suggest-edit-p textarea {
+    font: inherit !important;
   }
 
-  .summary-item {
-    margin-bottom: 8px;
-    font-size: 14px;
-  }
-
-  .summary-item:last-child {
-    margin-bottom: 0;
-  }
-
-  .label-title {
-    font-weight: 600;
-    color: #4e5d78;
-    margin-bottom: 8px;
-  }
-
-  .form-control {
-    min-height: 44px;
-    border-radius: 10px;
-  }
-
-  textarea.form-control {
-    min-height: 90px;
-  }
-
-  .action-buttons {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-  }
-
-  .btn {
-    border-radius: 10px;
-  }
-
-  .btn i {
-    margin-right: 6px;
-  }
-
-  .error-text {
-    color: #dc3545;
-    font-size: 13px;
-    margin-top: 6px;
+  .shift-suggest-edit-p svg {
     display: block;
   }
 
-  @media (max-width: 768px) {
-    .action-buttons .btn {
+  .shift-suggest-edit-p .shift-suggest-edit-p-hero {
+    position: relative;
+
+    min-height: 118px;
+
+    display: flex;
+    align-items: center;
+
+    margin-bottom: 14px;
+    padding: 20px 22px;
+
+    overflow: hidden;
+
+    color: #ffffff;
+
+    background:
+      radial-gradient(
+        circle at 85% 15%,
+        rgba(255, 255, 255, 0.18),
+        transparent 30%
+      ),
+      linear-gradient(
+        120deg,
+        #4f46e5 0%,
+        #2563eb 48%,
+        #06b6d4 100%
+      );
+
+    border-radius: 20px;
+
+    box-shadow:
+      0 18px 42px rgba(37, 99, 235, 0.22);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-hero::before,
+  .shift-suggest-edit-p .shift-suggest-edit-p-hero::after {
+    content: "";
+
+    position: absolute;
+
+    background:
+      rgba(255, 255, 255, 0.09);
+
+    border-radius: 50%;
+
+    pointer-events: none;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-hero::before {
+    top: -118px;
+    right: 120px;
+
+    width: 220px;
+    height: 220px;
+
+    animation:
+      shiftSuggestEditFloatOne 8s ease-in-out infinite;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-hero::after {
+    right: -45px;
+    bottom: -75px;
+
+    width: 150px;
+    height: 150px;
+
+    animation:
+      shiftSuggestEditFloatTwo 7s ease-in-out infinite;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-hero-inner {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-hero-copy {
+    min-width: 0;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-bottom: 6px;
+
+    color:
+      rgba(255, 255, 255, 0.86);
+
+    font-size: 0.61rem;
+    font-weight: 700 !important;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-eyebrow::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    background: #bbf7d0;
+
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 0 4px rgba(187, 247, 208, 0.15);
+
+    animation:
+      shiftSuggestEditPulse 1.8s ease-in-out infinite;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-title {
+    margin: 0 !important;
+
+    color: #ffffff !important;
+
+    font-size:
+      clamp(1.3rem, 2.2vw, 1.8rem) !important;
+
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-description {
+    max-width: 660px;
+
+    margin: 7px 0 0 !important;
+
+    color:
+      rgba(255, 255, 255, 0.85) !important;
+
+    font-size: 0.74rem !important;
+    line-height: 1.45;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-back-button {
+    min-height: 42px;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+
+    padding: 9px 14px !important;
+
+    color: var(--sse-primary-dark) !important;
+    background: #ffffff !important;
+
+    border: 1px solid #ffffff !important;
+    border-radius: 12px !important;
+
+    font-size: 0.68rem !important;
+    line-height: 1 !important;
+
+    white-space: nowrap;
+
+    box-shadow:
+      0 10px 24px rgba(15, 23, 42, 0.17);
+
+    transition:
+      color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-back-button svg {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+
+    transition:
+      transform 160ms ease;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-back-button:hover {
+    color: var(--sse-primary) !important;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 14px 30px rgba(15, 23, 42, 0.23);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-back-button:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 12px;
+    padding: 11px 13px;
+
+    color: var(--sse-text);
+    background: #ffffff;
+
+    border: 1px solid var(--sse-border);
+    border-radius: 13px;
+
+    box-shadow: var(--sse-shadow);
+
+    font-size: 0.7rem;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-message-icon {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sse-primary);
+    background: var(--sse-primary-soft);
+
+    border-radius: 9px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-message-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    margin-bottom: 12px;
+    padding: 12px 13px;
+
+    border-radius: 13px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-alert.conflict {
+    color: var(--sse-warning);
+    background: var(--sse-warning-soft);
+
+    border: 1px solid var(--sse-warning-border);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-alert.note {
+    color: var(--sse-cyan);
+    background: var(--sse-cyan-soft);
+
+    border: 1px solid var(--sse-cyan-border);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-alert-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+
+    display: grid;
+    place-items: center;
+
+    color: currentColor;
+    background: rgba(255, 255, 255, 0.55);
+
+    border-radius: 10px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-alert-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-alert-copy {
+    min-width: 0;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-alert-title {
+    margin-bottom: 3px;
+
+    font-size: 0.66rem;
+    font-weight: 700 !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-alert-text {
+    margin: 0 !important;
+
+    color: inherit;
+
+    font-size: 0.62rem;
+    line-height: 1.45;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card {
+    overflow: visible;
+
+    background: var(--sse-surface);
+
+    border: 1px solid var(--sse-border);
+    border-radius: 18px;
+
+    box-shadow: var(--sse-shadow);
+
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card:hover {
+    border-color: var(--sse-primary-border);
+
+    box-shadow: var(--sse-shadow-hover);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    padding: 14px 16px;
+
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.07),
+        transparent 35%
+      ),
+      linear-gradient(
+        180deg,
+        #ffffff,
+        #fbfdff
+      );
+
+    border-bottom: 1px solid var(--sse-border);
+    border-radius: 18px 18px 0 0;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card-heading {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sse-primary);
+    background: var(--sse-primary-soft);
+
+    border: 1px solid var(--sse-primary-border);
+    border-radius: 12px;
+
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card:hover
+  .shift-suggest-edit-p-card-icon {
+    color: #ffffff;
+    background: var(--sse-primary);
+
+    transform:
+      rotate(-5deg)
+      scale(1.05);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card-title {
+    margin: 0 !important;
+
+    color: var(--sse-text) !important;
+
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card-subtitle {
+    margin: 3px 0 0 !important;
+
+    color: var(--sse-muted);
+
+    font-size: 0.59rem;
+    line-height: 1.4;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 11px;
+
+    color: var(--sse-warning);
+    background: var(--sse-warning-soft);
+
+    border: 1px solid var(--sse-warning-border);
+    border-radius: 999px;
+
+    font-size: 0.61rem;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-status-badge::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    background: currentColor;
+
+    border-radius: 50%;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-card-body {
+    padding: 14px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-summary {
+    margin-bottom: 12px;
+    padding: 13px;
+
+    background:
+      linear-gradient(
+        135deg,
+        #f8faff,
+        #ffffff
+      );
+
+    border: 1px solid var(--sse-border);
+    border-radius: 13px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-summary-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 11px;
+
+    color: var(--sse-text);
+
+    font-size: 0.69rem;
+    font-weight: 700 !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-summary-icon {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sse-purple);
+    background: var(--sse-purple-soft);
+
+    border: 1px solid var(--sse-purple-border);
+    border-radius: 9px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-summary-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-summary-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(5, minmax(0, 1fr));
+
+    gap: 8px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-summary-item {
+    min-width: 0;
+
+    padding: 10px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--sse-border);
+    border-radius: 10px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-summary-label {
+    margin-bottom: 4px;
+
+    color: var(--sse-muted);
+
+    font-size: 0.53rem;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-summary-value {
+    overflow: hidden;
+
+    color: var(--sse-text);
+
+    font-size: 0.63rem;
+    line-height: 1.4;
+
+    text-overflow: ellipsis;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-section {
+    margin-bottom: 12px;
+    padding: 13px;
+
+    background: #f8faff;
+
+    border: 1px solid #e7edf5;
+    border-radius: 13px;
+
+    transition:
+      background-color 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-section:hover {
+    background: #ffffff;
+    border-color: var(--sse-primary-border);
+
+    box-shadow:
+      0 9px 21px rgba(37, 99, 235, 0.06);
+
+    transform: translateY(-1px);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-section:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 12px;
+
+    color: var(--sse-text);
+
+    font-size: 0.7rem;
+    font-weight: 700 !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-section-icon {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--sse-primary);
+    background: var(--sse-primary-soft);
+
+    border: 1px solid var(--sse-primary-border);
+    border-radius: 9px;
+
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-section-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-section:hover
+  .shift-suggest-edit-p-section-icon {
+    color: #ffffff;
+    background: var(--sse-primary);
+
+    transform:
+      rotate(-5deg)
+      scale(1.05);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(12, minmax(0, 1fr));
+
+    gap: 11px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-col-12 {
+    grid-column: span 12;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-col-6 {
+    grid-column: span 6;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-col-4 {
+    grid-column: span 4;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-field {
+    min-width: 0;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-field label {
+    display: block !important;
+
+    margin: 0 0 5px !important;
+
+    color: var(--sse-text-soft) !important;
+
+    font-size: 0.59rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-field input,
+  .shift-suggest-edit-p .shift-suggest-edit-p-field select,
+  .shift-suggest-edit-p .shift-suggest-edit-p-field textarea,
+  .shift-suggest-edit-p .shift-suggest-edit-p-field .form-control {
+    width: 100% !important;
+    min-height: 43px !important;
+
+    padding: 9px 11px !important;
+    margin: 0 !important;
+
+    color: var(--sse-text) !important;
+    background: #ffffff !important;
+
+    border: 1px solid var(--sse-border) !important;
+    border-radius: 11px !important;
+
+    outline: none !important;
+
+    font-size: 0.69rem !important;
+    line-height: 1.35 !important;
+
+    box-shadow: none !important;
+
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-field textarea {
+    min-height: 100px !important;
+    resize: vertical;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-field input:hover,
+  .shift-suggest-edit-p .shift-suggest-edit-p-field select:hover,
+  .shift-suggest-edit-p .shift-suggest-edit-p-field textarea:hover {
+    border-color: var(--sse-primary-border) !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-field input:focus,
+  .shift-suggest-edit-p .shift-suggest-edit-p-field select:focus,
+  .shift-suggest-edit-p .shift-suggest-edit-p-field textarea:focus {
+    border-color: var(--sse-primary) !important;
+
+    box-shadow:
+      0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+
+    transform: translateY(-1px);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-error,
+  .shift-suggest-edit-p .shift-suggest-edit-p-form-error {
+    margin-top: 6px;
+    padding: 7px 9px;
+
+    color: var(--sse-danger);
+    background: var(--sse-danger-soft);
+
+    border: 1px solid var(--sse-danger-border);
+    border-radius: 9px;
+
+    font-size: 0.58rem;
+    line-height: 1.4;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-form-error {
+    margin: 0 0 12px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 14px;
+    padding-top: 14px;
+
+    border-top: 1px solid var(--sse-border);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button {
+    min-height: 42px;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+
+    padding: 9px 15px !important;
+    margin: 0 !important;
+
+    border-radius: 11px !important;
+
+    font-size: 0.68rem !important;
+    line-height: 1 !important;
+
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button svg {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.cancel {
+    color: var(--sse-text-soft) !important;
+    background: #eef2f7 !important;
+
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.cancel:hover {
+    color: var(--sse-danger) !important;
+    background: var(--sse-danger-soft) !important;
+
+    border-color: var(--sse-danger-border) !important;
+
+    transform: translateY(-2px);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.update {
+    color: #ffffff !important;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--sse-primary),
+        var(--sse-primary-dark)
+      ) !important;
+
+    border: 1px solid var(--sse-primary) !important;
+
+    box-shadow:
+      0 8px 19px rgba(37, 99, 235, 0.22) !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.approve {
+    color: #ffffff !important;
+
+    background:
+      linear-gradient(
+        135deg,
+        #16a34a,
+        #15803d
+      ) !important;
+
+    border: 1px solid var(--sse-success) !important;
+
+    box-shadow:
+      0 8px 19px rgba(21, 128, 61, 0.2) !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.update:hover,
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.approve:hover {
+    transform: translateY(-2px);
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.update:hover {
+    box-shadow:
+      0 12px 25px rgba(37, 99, 235, 0.29) !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.approve:hover {
+    box-shadow:
+      0 12px 25px rgba(21, 128, 61, 0.28) !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-action-button:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .shift-suggest-edit-p .shift-suggest-edit-p-spinner {
+    width: 15px;
+    height: 15px;
+
+    border:
+      2px solid rgba(255, 255, 255, 0.42);
+
+    border-top-color: #ffffff;
+    border-radius: 50%;
+
+    animation:
+      shiftSuggestEditSpin 0.7s linear infinite;
+  }
+
+  @media (max-width: 1199px) {
+    .shift-suggest-edit-p .shift-suggest-edit-p-summary-grid {
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 991px) {
+    .shift-suggest-edit-p .shift-suggest-edit-p-hero-inner {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .shift-suggest-edit-p .shift-suggest-edit-p-back-button {
+      align-self: flex-start;
+    }
+
+    .shift-suggest-edit-p .shift-suggest-edit-p-col-4 {
+      grid-column: span 6;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .shift-suggest-edit-p .shift-suggest-edit-p-hero {
+      padding: 18px;
+    }
+
+    .shift-suggest-edit-p .shift-suggest-edit-p-back-button {
       width: 100%;
-      margin-left: 0 !important;
+    }
+
+    .shift-suggest-edit-p .shift-suggest-edit-p-card-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .shift-suggest-edit-p .shift-suggest-edit-p-status-badge {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .shift-suggest-edit-p .shift-suggest-edit-p-summary-grid {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    }
+
+    .shift-suggest-edit-p .shift-suggest-edit-p-col-4,
+    .shift-suggest-edit-p .shift-suggest-edit-p-col-6,
+    .shift-suggest-edit-p .shift-suggest-edit-p-col-12 {
+      grid-column: span 12;
+    }
+
+    .shift-suggest-edit-p .shift-suggest-edit-p-actions {
+      align-items: stretch;
+      flex-direction: column-reverse;
+    }
+
+    .shift-suggest-edit-p .shift-suggest-edit-p-action-button {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .shift-suggest-edit-p .shift-suggest-edit-p-summary-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shift-suggest-edit-p,
+    .shift-suggest-edit-p *,
+    .shift-suggest-edit-p *::before,
+    .shift-suggest-edit-p *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @keyframes shiftSuggestEditPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shiftSuggestEditPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.2);
+    }
+  }
+
+  @keyframes shiftSuggestEditFloatOne {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(15px);
+    }
+  }
+
+  @keyframes shiftSuggestEditFloatTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-12px) scale(1.05);
+    }
+  }
+
+  @keyframes shiftSuggestEditSpin {
+    to {
+      transform: rotate(360deg);
     }
   }
 </style>
 
-<div class="container-fluid">
-  <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <div>
-      <h1 class="h3 mb-1 text-gray-800">Edit Shift Suggestion</h1>
-      <p class="mb-0 text-muted">Review and adjust suggestion before approval.</p>
+<div class="container-fluid shift-suggest-edit-p">
+  <section class="shift-suggest-edit-p-hero">
+    <div class="shift-suggest-edit-p-hero-inner">
+      <div class="shift-suggest-edit-p-hero-copy">
+        <div class="shift-suggest-edit-p-eyebrow">
+          Attendance Intelligence
+        </div>
+
+        <h1 class="shift-suggest-edit-p-title">
+          Edit Shift Suggestion
+        </h1>
+
+        <p class="shift-suggest-edit-p-description">
+          Review attendance detection details, resolve possible conflicts
+          and update the suggestion before approval.
+        </p>
+      </div>
+
+      <a
+        href="{% url 'shift_suggestion_list' %}"
+        class="shift-suggest-edit-p-back-button"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M15 18L9 12L15 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>Back to Suggestions</span>
+      </a>
     </div>
-    <a href="{% url 'shift_suggestion_list' %}" class="btn btn-primary">
-      <i class="fas fa-arrow-left"></i> Back
-    </a>
-  </div>
+  </section>
 
   {% if messages %}
     {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }}">
-        {{ message }}
+      <div
+        class="shift-suggest-edit-p-message alert-{{ message.tags|default:'info' }}"
+      >
+        <span class="shift-suggest-edit-p-message-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+
+            <path
+              d="M12 11V17"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+
+            <circle
+              cx="12"
+              cy="7"
+              r="1"
+              fill="currentColor"
+            />
+          </svg>
+        </span>
+
+        <span>{{ message }}</span>
       </div>
     {% endfor %}
   {% endif %}
 
-  <div class="card form-card mb-4">
-    <div class="card-header py-3">
-      <h6 class="m-0 font-weight-bold text-primary">Edit Suggestion</h6>
-    </div>
+  {% if suggestion.has_conflict %}
+    <div class="shift-suggest-edit-p-alert conflict">
+      <div class="shift-suggest-edit-p-alert-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 3L21 20H3L12 3Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
 
-    <div class="card-body">
+          <path
+            d="M12 9V14"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
 
-      {% if suggestion.has_conflict %}
-        <div class="info-box conflict-box">
-          <p>
-            <strong>Conflict detected:</strong>
-            {{ suggestion.conflict_reason|default:"This suggestion has a potential conflict." }}
-          </p>
-        </div>
-      {% endif %}
-
-      {% if suggestion.detection_note %}
-        <div class="info-box note-box">
-          <p>
-            <strong>Detection Note:</strong>
-            {{ suggestion.detection_note }}
-          </p>
-        </div>
-      {% endif %}
-
-      <div class="summary-box">
-        <div class="summary-item"><strong>Employee:</strong> {{ suggestion.employee.machine_name|default:suggestion.employee.user.username }}</div>
-        <div class="summary-item"><strong>Enroll ID:</strong> {{ suggestion.employee.enrollid }}</div>
-        <div class="summary-item"><strong>Current Suggested Shift:</strong> {{ suggestion.shift.name }}</div>
-        <div class="summary-item"><strong>Current Status:</strong> {{ suggestion.get_status_display }}</div>
-        <div class="summary-item"><strong>Confidence:</strong> {{ suggestion.get_confidence_display }}</div>
+          <circle
+            cx="12"
+            cy="17"
+            r="1"
+            fill="currentColor"
+          />
+        </svg>
       </div>
 
-      <form method="post">
+      <div class="shift-suggest-edit-p-alert-copy">
+        <div class="shift-suggest-edit-p-alert-title">
+          Conflict detected
+        </div>
+
+        <p class="shift-suggest-edit-p-alert-text">
+          {{ suggestion.conflict_reason|default:"This suggestion has a potential conflict." }}
+        </p>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if suggestion.detection_note %}
+    <div class="shift-suggest-edit-p-alert note">
+      <div class="shift-suggest-edit-p-alert-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+
+          <path
+            d="M12 11V17"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+
+          <circle
+            cx="12"
+            cy="7"
+            r="1"
+            fill="currentColor"
+          />
+        </svg>
+      </div>
+
+      <div class="shift-suggest-edit-p-alert-copy">
+        <div class="shift-suggest-edit-p-alert-title">
+          Detection Note
+        </div>
+
+        <p class="shift-suggest-edit-p-alert-text">
+          {{ suggestion.detection_note }}
+        </p>
+      </div>
+    </div>
+  {% endif %}
+
+  <section class="shift-suggest-edit-p-card">
+    <header class="shift-suggest-edit-p-card-header">
+      <div class="shift-suggest-edit-p-card-heading">
+        <div class="shift-suggest-edit-p-card-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M13.5 6.5L17.5 10.5"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <h2 class="shift-suggest-edit-p-card-title">
+            Suggestion Information
+          </h2>
+
+          <p class="shift-suggest-edit-p-card-subtitle">
+            Review the detected information and update required fields.
+          </p>
+        </div>
+      </div>
+
+      <div class="shift-suggest-edit-p-status-badge">
+        {{ suggestion.get_status_display }}
+      </div>
+    </header>
+
+    <div class="shift-suggest-edit-p-card-body">
+      <section class="shift-suggest-edit-p-summary">
+        <div class="shift-suggest-edit-p-summary-header">
+          <span class="shift-suggest-edit-p-summary-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 6H20M4 12H20M4 18H14"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+
+          Current Suggestion Summary
+        </div>
+
+        <div class="shift-suggest-edit-p-summary-grid">
+          <div class="shift-suggest-edit-p-summary-item">
+            <div class="shift-suggest-edit-p-summary-label">
+              Employee
+            </div>
+
+            <div class="shift-suggest-edit-p-summary-value">
+              {{ suggestion.employee.machine_name|default:suggestion.employee.user.username }}
+            </div>
+          </div>
+
+          <div class="shift-suggest-edit-p-summary-item">
+            <div class="shift-suggest-edit-p-summary-label">
+              Enroll ID
+            </div>
+
+            <div class="shift-suggest-edit-p-summary-value">
+              {{ suggestion.employee.enrollid }}
+            </div>
+          </div>
+
+          <div class="shift-suggest-edit-p-summary-item">
+            <div class="shift-suggest-edit-p-summary-label">
+              Suggested Shift
+            </div>
+
+            <div class="shift-suggest-edit-p-summary-value">
+              {{ suggestion.shift.name }}
+            </div>
+          </div>
+
+          <div class="shift-suggest-edit-p-summary-item">
+            <div class="shift-suggest-edit-p-summary-label">
+              Status
+            </div>
+
+            <div class="shift-suggest-edit-p-summary-value">
+              {{ suggestion.get_status_display }}
+            </div>
+          </div>
+
+          <div class="shift-suggest-edit-p-summary-item">
+            <div class="shift-suggest-edit-p-summary-label">
+              Confidence
+            </div>
+
+            <div class="shift-suggest-edit-p-summary-value">
+              {{ suggestion.get_confidence_display }}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <form
+        method="post"
+        id="shiftSuggestEditForm"
+        novalidate
+      >
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-          <div class="alert alert-danger">
+          <div class="shift-suggest-edit-p-form-error">
             {% for error in form.non_field_errors %}
               <div>{{ error }}</div>
             {% endfor %}
           </div>
         {% endif %}
 
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <label class="label-title">Employee</label>
-            {{ form.employee }}
-            {% if form.employee.errors %}
-              {% for error in form.employee.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
+        <section class="shift-suggest-edit-p-section">
+          <div class="shift-suggest-edit-p-section-header">
+            <span class="shift-suggest-edit-p-section-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="9"
+                  cy="8"
+                  r="4"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <path
+                  d="M3 21V19C3 15.6863 5.68629 13 9 13C12.3137 13 15 15.6863 15 19V21"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+
+                <circle
+                  cx="18"
+                  cy="12"
+                  r="4"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <path
+                  d="M18 10V12L19.5 13"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+
+            Suggestion Details
           </div>
 
-          <div class="col-md-6 mb-3">
-            <label class="label-title">Shift</label>
-            {{ form.shift }}
-            {% if form.shift.errors %}
-              {% for error in form.shift.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
+          <div class="shift-suggest-edit-p-grid">
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+              <label for="{{ form.employee.id_for_label }}">
+                Employee
+              </label>
+
+              {{ form.employee }}
+
+              {% if form.employee.errors %}
+                {% for error in form.employee.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+              <label for="{{ form.shift.id_for_label }}">
+                Shift
+              </label>
+
+              {{ form.shift }}
+
+              {% if form.shift.errors %}
+                {% for error in form.shift.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-4">
+              <label for="{{ form.shift_date.id_for_label }}">
+                Shift Date
+              </label>
+
+              {{ form.shift_date }}
+
+              {% if form.shift_date.errors %}
+                {% for error in form.shift_date.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-4">
+              <label for="{{ form.confidence.id_for_label }}">
+                Confidence
+              </label>
+
+              {{ form.confidence }}
+
+              {% if form.confidence.errors %}
+                {% for error in form.confidence.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-4">
+              <label for="{{ form.status.id_for_label }}">
+                Status
+              </label>
+
+              {{ form.status }}
+
+              {% if form.status.errors %}
+                {% for error in form.status.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+        </section>
+
+        <section class="shift-suggest-edit-p-section">
+          <div class="shift-suggest-edit-p-section-header">
+            <span class="shift-suggest-edit-p-section-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <path
+                  d="M12 7V12L15 14"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+
+            Attendance Punch Information
           </div>
 
-          <div class="col-md-6 mb-3">
-            <label class="label-title">Shift Date</label>
-            {{ form.shift_date }}
-            {% if form.shift_date.errors %}
-              {% for error in form.shift_date.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
+          <div class="shift-suggest-edit-p-grid">
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+              <label for="{{ form.first_punch_date.id_for_label }}">
+                First Punch Date
+              </label>
+
+              {{ form.first_punch_date }}
+
+              {% if form.first_punch_date.errors %}
+                {% for error in form.first_punch_date.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+              <label for="{{ form.first_punch_time.id_for_label }}">
+                First Punch Time
+              </label>
+
+              {{ form.first_punch_time }}
+
+              {% if form.first_punch_time.errors %}
+                {% for error in form.first_punch_time.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+              <label for="{{ form.last_punch_date.id_for_label }}">
+                Last Punch Date
+              </label>
+
+              {{ form.last_punch_date }}
+
+              {% if form.last_punch_date.errors %}
+                {% for error in form.last_punch_date.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+              <label for="{{ form.last_punch_time.id_for_label }}">
+                Last Punch Time
+              </label>
+
+              {{ form.last_punch_time }}
+
+              {% if form.last_punch_time.errors %}
+                {% for error in form.last_punch_time.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+        </section>
+
+        <section class="shift-suggest-edit-p-section">
+          <div class="shift-suggest-edit-p-section-header">
+            <span class="shift-suggest-edit-p-section-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 6H19M5 10H19M5 14H14M5 18H11"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
+            Detection Note
           </div>
 
-          <div class="col-md-6 mb-3">
-            <label class="label-title">Confidence</label>
-            {{ form.confidence }}
-            {% if form.confidence.errors %}
-              {% for error in form.confidence.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
-          </div>
+          <div class="shift-suggest-edit-p-grid">
+            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-12">
+              <label for="{{ form.detection_note.id_for_label }}">
+                Detection Note
+              </label>
 
-          <div class="col-md-6 mb-3">
-            <label class="label-title">First Punch Date</label>
-            {{ form.first_punch_date }}
-            {% if form.first_punch_date.errors %}
-              {% for error in form.first_punch_date.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
-          </div>
+              {{ form.detection_note }}
 
-          <div class="col-md-6 mb-3">
-            <label class="label-title">First Punch Time</label>
-            {{ form.first_punch_time }}
-            {% if form.first_punch_time.errors %}
-              {% for error in form.first_punch_time.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
+              {% if form.detection_note.errors %}
+                {% for error in form.detection_note.errors %}
+                  <div class="shift-suggest-edit-p-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
           </div>
+        </section>
 
-          <div class="col-md-6 mb-3">
-            <label class="label-title">Last Punch Date</label>
-            {{ form.last_punch_date }}
-            {% if form.last_punch_date.errors %}
-              {% for error in form.last_punch_date.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
-          </div>
+        <div class="shift-suggest-edit-p-actions">
+          <a
+            href="{% url 'shift_suggestion_list' %}"
+            class="shift-suggest-edit-p-action-button cancel"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
 
-          <div class="col-md-6 mb-3">
-            <label class="label-title">Last Punch Time</label>
-            {{ form.last_punch_time }}
-            {% if form.last_punch_time.errors %}
-              {% for error in form.last_punch_time.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
-          </div>
-
-          <div class="col-md-6 mb-3">
-            <label class="label-title">Status</label>
-            {{ form.status }}
-            {% if form.status.errors %}
-              {% for error in form.status.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
-          </div>
-
-          <div class="col-md-6 mb-3">
-            <label class="label-title">Detection Note</label>
-            {{ form.detection_note }}
-            {% if form.detection_note.errors %}
-              {% for error in form.detection_note.errors %}
-                <span class="error-text">{{ error }}</span>
-              {% endfor %}
-            {% endif %}
-          </div>
-        </div>
-
-        <div class="action-buttons">
-          <button type="submit" class="btn btn-primary">
-            <i class="fas fa-save"></i> Update Suggestion
-          </button>
+            <span>Cancel</span>
+          </a>
 
           {% if suggestion.status == 'pending' %}
-            <button type="submit"
-                    formaction="{% url 'shift_suggestion_approve' suggestion.id %}"
-                    formmethod="post"
-                    class="btn btn-success">
-              <i class="fas fa-check"></i> Approve Now
+            <button
+              type="submit"
+              formaction="{% url 'shift_suggestion_approve' suggestion.id %}"
+              formmethod="post"
+              class="shift-suggest-edit-p-action-button approve"
+              id="shiftSuggestApproveButton"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <path
+                  d="M8 12L11 15L16 9"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+
+              <span>Approve Now</span>
             </button>
           {% endif %}
 
-          <a href="{% url 'shift_suggestion_list' %}" class="btn btn-outline-secondary">
-            <i class="fas fa-times"></i> Cancel
-          </a>
+          <button
+            type="submit"
+            class="shift-suggest-edit-p-action-button update"
+            id="shiftSuggestUpdateButton"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 4H16L20 8V20H5V4Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+
+              <path
+                d="M8 4V10H16V4M9 20V14H16V20"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span>Update Suggestion</span>
+          </button>
         </div>
       </form>
     </div>
-  </div>
+  </section>
 </div>
+
+<br>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const form =
+      document.getElementById(
+        "shiftSuggestEditForm"
+      );
+
+    const updateButton =
+      document.getElementById(
+        "shiftSuggestUpdateButton"
+      );
+
+    const approveButton =
+      document.getElementById(
+        "shiftSuggestApproveButton"
+      );
+
+    const fieldIds = [
+      "{{ form.employee.id_for_label }}",
+      "{{ form.shift.id_for_label }}",
+      "{{ form.shift_date.id_for_label }}",
+      "{{ form.confidence.id_for_label }}",
+      "{{ form.first_punch_date.id_for_label }}",
+      "{{ form.first_punch_time.id_for_label }}",
+      "{{ form.last_punch_date.id_for_label }}",
+      "{{ form.last_punch_time.id_for_label }}",
+      "{{ form.status.id_for_label }}",
+      "{{ form.detection_note.id_for_label }}"
+    ];
+
+    fieldIds.forEach(function (fieldId) {
+      const field =
+        document.getElementById(fieldId);
+
+      if (!field) {
+        return;
+      }
+
+      field.classList.add("form-control");
+    });
+
+    if (form) {
+      form.addEventListener(
+        "submit",
+        function (event) {
+          const clickedButton =
+            event.submitter;
+
+          if (
+            clickedButton ===
+            approveButton
+          ) {
+            approveButton.disabled =
+              true;
+
+            approveButton.innerHTML = `
+              <span class="shift-suggest-edit-p-spinner"></span>
+              <span>Approving...</span>
+            `;
+
+            if (updateButton) {
+              updateButton.disabled =
+                true;
+            }
+
+            return;
+          }
+
+          if (updateButton) {
+            updateButton.disabled =
+              true;
+
+            updateButton.innerHTML = `
+              <span class="shift-suggest-edit-p-spinner"></span>
+              <span>Updating...</span>
+            `;
+          }
+
+          if (approveButton) {
+            approveButton.disabled =
+              true;
+          }
+        }
+      );
+    }
+  });
+</script>
 {% endblock %}
