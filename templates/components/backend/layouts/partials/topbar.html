@@ -1,358 +1,2892 @@
 {% load static %}
+
 {% static 'theme/img/boy.png' as default_profile_img %}
 {% static 'theme/img/man.png' as default_man_img %}
 {% static 'theme/img/girl.png' as default_girl_img %}
 
 <style>
-  .topbar,
-  .navbar,
-  .navbar-nav,
-  .nav-item.dropdown,
-  .dropdown {
-    overflow: visible !important;
+  /* =========================================================
+     FIXED TOPBAR LAYOUT
+
+     The topbar area is fixed to the viewport. Its left edge
+     automatically follows the expanded or collapsed sidebar.
+  ========================================================= */
+
+  .master .master-topbar-area {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: var(--sidebar-width) !important;
+    z-index: 3000 !important;
+
+    width: auto !important;
+    min-height: var(--topbar-height);
+
+    padding:
+      max(12px, env(safe-area-inset-top))
+      24px
+      12px !important;
+
+    background:
+      rgba(244, 247, 252, 0.94);
+
+    border-bottom:
+      1px solid rgba(226, 232, 240, 0.82);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    transition:
+      left var(--transition-slow),
+      padding var(--transition-normal),
+      box-shadow var(--transition-normal);
   }
 
-  .topbar {
+  .master.sidebar-collapsed .master-topbar-area {
+    left:
+      var(--sidebar-collapsed-width) !important;
+  }
+
+  /*
+    Make room for the fixed topbar so page content cannot
+    slide underneath it.
+  */
+
+  .master .master-content-area {
+    padding-top:
+      calc(
+        var(--master-fixed-topbar-height, 102px)
+        + 18px
+      ) !important;
+  }
+
+  /*
+    Django messages should also begin below the fixed topbar.
+  */
+
+  .master .master-messages {
+    top:
+      calc(
+        var(--master-fixed-topbar-height, 102px)
+        + 10px
+      ) !important;
+  }
+
+
+  /* =========================================================
+     TOPBAR WRAPPER
+  ========================================================= */
+
+  .modern-topbar {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    min-height: 62px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    padding: 8px 10px 8px 14px;
+
+    color: var(--text-primary);
+
+    background:
+      rgba(255, 255, 255, 0.97);
+
+    border:
+      1px solid var(--border-color);
+
+    border-radius: 18px;
+
+    box-shadow:
+      var(--shadow-sm);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    transition:
+      border-color var(--transition-normal),
+      box-shadow var(--transition-normal),
+      transform var(--transition-normal);
+  }
+
+  .modern-topbar,
+  .modern-topbar *,
+  .modern-topbar *::before,
+  .modern-topbar *::after {
+    box-sizing: border-box;
+  }
+
+  .modern-topbar:hover {
+    border-color:
+      var(--border-blue);
+
+    box-shadow:
+      0 14px 34px
+      rgba(37, 99, 235, 0.10);
+  }
+
+
+  /* =========================================================
+     LEFT AREA
+  ========================================================= */
+
+  .modern-topbar .topbar-left {
+    min-width: 0;
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+
+  /* =========================================================
+     SIDEBAR TOGGLE
+  ========================================================= */
+
+  .modern-topbar .topbar-sidebar-toggle {
     position: relative !important;
-    z-index: 999999 !important;
-  }
 
-  .navbar .dropdown-menu,
-  .navbar .dropdown-list {
-    position: absolute !important;
-    z-index: 1000000 !important;
-    top: 100% !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+
+    z-index: 1 !important;
+
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    flex: 0 0 44px;
+
+    display: grid !important;
+    place-items: center !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    color:
+      var(--primary) !important;
+
+    background:
+      #ffffff !important;
+
+    border:
+      1px solid
+      var(--border-blue) !important;
+
+    border-radius:
+      14px !important;
+
+    box-shadow:
+      0 8px 20px
+      rgba(37, 99, 235, 0.12) !important;
+
+    cursor: pointer;
+
     transform: none !important;
+
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast),
+      transform var(--transition-fast) !important;
   }
 
-  .force-top-dropdown {
-    z-index: 1000000 !important;
+  .modern-topbar .topbar-sidebar-toggle:hover {
+    color:
+      #ffffff !important;
+
+    background:
+      var(--primary) !important;
+
+    border-color:
+      var(--primary) !important;
+
+    box-shadow:
+      0 12px 26px
+      rgba(37, 99, 235, 0.25) !important;
+
+    transform:
+      translateY(-2px) !important;
+  }
+
+  .modern-topbar .topbar-sidebar-toggle:active {
+    transform:
+      scale(0.95) !important;
+  }
+
+  .modern-topbar .topbar-sidebar-toggle svg {
+    width: 22px;
+    height: 22px;
+
+    display: block;
+
+    transition:
+      transform var(--transition-normal);
+  }
+
+  .modern-topbar .topbar-sidebar-toggle:hover svg {
+    transform:
+      scale(1.08);
+  }
+
+
+  /* =========================================================
+     PAGE HEADING
+  ========================================================= */
+
+  .modern-topbar .topbar-page-heading {
+    min-width: 0;
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modern-topbar .topbar-page-title {
+    max-width: 460px;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: hidden;
+
+    color:
+      var(--text-primary) !important;
+
+    background: transparent !important;
+
     border: 0 !important;
-    border-radius: 16px !important;
-    overflow: hidden !important;
-    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18) !important;
+    box-shadow: none !important;
+
+    font-family: inherit !important;
+    font-size:
+      clamp(1rem, 2vw, 1.2rem) !important;
+
+    font-weight: 850 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.025em !important;
+    text-align: left !important;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  .topbar-profile-img {
-    width: 42px !important;
-    height: 42px !important;
-    max-width: 42px !important;
-    object-fit: cover !important;
-    border: 2px solid rgba(255,255,255,.8);
-    box-shadow: 0 8px 18px rgba(0,0,0,.16);
+  .modern-topbar .topbar-page-description {
+    max-width: 520px;
+
+    display: block;
+
+    margin-top: 3px;
+
+    overflow: hidden;
+
+    color:
+      var(--text-muted);
+
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.35;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  .topbar-user-name {
+
+  /* =========================================================
+     RIGHT AREA
+  ========================================================= */
+
+  .modern-topbar .topbar-right {
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .modern-topbar .topbar-action {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    flex: 0 0 43px;
+
+    display: grid;
+    place-items: center;
+
+    padding: 0;
+    margin: 0;
+
+    color:
+      var(--text-secondary);
+
+    background:
+      #ffffff;
+
+    border:
+      1px solid transparent;
+
+    border-radius:
+      13px;
+
+    cursor: pointer;
+
+    font: inherit;
+
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .modern-topbar .topbar-action:hover {
+    color:
+      var(--primary);
+
+    background:
+      var(--primary-light);
+
+    border-color:
+      var(--border-blue);
+
+    transform:
+      translateY(-2px);
+
+    box-shadow:
+      0 9px 20px
+      rgba(37, 99, 235, 0.12);
+  }
+
+  .modern-topbar .topbar-action:active {
+    transform:
+      translateY(0)
+      scale(0.95);
+  }
+
+  .modern-topbar .topbar-action svg {
+    display: block;
+
+    transition:
+      transform var(--transition-normal);
+  }
+
+  .modern-topbar .topbar-action:hover svg {
+    transform:
+      scale(1.09);
+  }
+
+  .modern-topbar .topbar-badge {
+    position: absolute;
+    top: 2px;
+    right: 1px;
+
+    min-width: 18px;
+    height: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 5px;
+
+    color:
+      #ffffff;
+
+    background:
+      var(--danger);
+
+    border:
+      2px solid #ffffff;
+
+    border-radius:
+      999px;
+
+    font-size: 0.61rem;
+    font-weight: 850;
+    line-height: 1;
+
+    box-shadow:
+      0 5px 12px
+      rgba(220, 38, 38, 0.25);
+  }
+
+  .modern-topbar .topbar-badge.warning {
+    background:
+      var(--primary);
+
+    box-shadow:
+      0 5px 12px
+      rgba(37, 99, 235, 0.25);
+  }
+
+  .modern-topbar .topbar-divider {
+    width: 1px;
+    height: 30px;
+    flex: 0 0 1px;
+
+    margin-inline: 5px;
+
+    background:
+      var(--border-color);
+  }
+
+
+  /* =========================================================
+     DROPDOWN ROOT
+  ========================================================= */
+
+  .modern-topbar .dropdown {
+    position: relative;
+  }
+
+  .modern-topbar .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 5000;
+
+    color:
+      var(--text-primary);
+
+    background:
+      #ffffff;
+
+    border:
+      1px solid
+      var(--border-color);
+
+    border-radius:
+      16px;
+
+    box-shadow:
+      0 24px 60px
+      rgba(15, 23, 42, 0.18);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform:
+      translateY(-8px)
+      scale(0.97);
+
+    transform-origin:
+      top right;
+
+    transition:
+      opacity var(--transition-fast),
+      visibility var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .modern-topbar
+  .dropdown.is-open
+  > .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+
+
+  /* =========================================================
+     SEARCH DROPDOWN
+  ========================================================= */
+
+  .modern-topbar .topbar-search-menu {
+    width:
+      min(420px, calc(100vw - 30px));
+
+    padding: 13px;
+  }
+
+  .modern-topbar .topbar-search-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 7px 8px 12px;
+  }
+
+  .modern-topbar .topbar-search-title {
+    color:
+      var(--text-primary);
+
+    font-size: 0.84rem;
+    font-weight: 850;
+  }
+
+  .modern-topbar .topbar-search-shortcut {
+    padding: 3px 7px;
+
+    color:
+      var(--primary);
+
+    background:
+      var(--primary-light);
+
+    border:
+      1px solid
+      var(--border-blue);
+
+    border-radius:
+      7px;
+
+    font-size: 0.66rem;
+    font-weight: 750;
+  }
+
+  .modern-topbar .topbar-search-form {
+    position: relative;
+
+    margin: 0;
+  }
+
+  .modern-topbar .topbar-search-input {
+    width: 100%;
+    min-height: 48px;
+
+    padding:
+      11px
+      48px
+      11px
+      43px !important;
+
+    color:
+      var(--text-primary);
+
+    background:
+      #ffffff;
+
+    border:
+      1px solid
+      var(--border-color) !important;
+
+    border-radius:
+      14px !important;
+
+    outline: none;
+
+    font: inherit;
+
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .modern-topbar .topbar-search-input:focus {
+    border-color:
+      var(--primary) !important;
+
+    box-shadow:
+      0 0 0 4px
+      rgba(37, 99, 235, 0.11) !important;
+  }
+
+  .modern-topbar .topbar-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+
+    width: 19px;
+    height: 19px;
+
+    display: grid;
+    place-items: center;
+
+    color:
+      var(--primary);
+
+    transform:
+      translateY(-50%);
+
+    pointer-events: none;
+  }
+
+  .modern-topbar .topbar-search-submit {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+
+    width: 36px;
+    height: 36px;
+
+    display: grid;
+    place-items: center;
+
+    padding: 0;
+
+    color:
+      #ffffff;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+      );
+
+    border: 0;
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    transform:
+      translateY(-50%);
+
+    box-shadow:
+      0 7px 16px
+      rgba(37, 99, 235, 0.24);
+
+    transition:
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .modern-topbar .topbar-search-submit:hover {
+    transform:
+      translateY(-50%)
+      scale(1.05);
+
+    box-shadow:
+      0 10px 22px
+      rgba(37, 99, 235, 0.34);
+  }
+
+  .modern-topbar .topbar-search-suggestions {
+    display: grid;
+    gap: 5px;
+
+    margin-top: 10px;
+  }
+
+  .modern-topbar .topbar-search-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 9px 10px;
+
+    color:
+      var(--text-secondary);
+
+    background:
+      transparent;
+
+    border:
+      1px solid transparent;
+
+    border-radius:
+      10px;
+
+    font-size: 0.8rem;
+    font-weight: 680;
+
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .modern-topbar .topbar-search-suggestion:hover {
+    color:
+      var(--primary);
+
+    background:
+      var(--primary-light);
+
+    border-color:
+      var(--border-blue);
+
+    transform:
+      translateX(3px);
+  }
+
+
+  /* =========================================================
+     NOTIFICATION AND MESSAGE MENUS
+  ========================================================= */
+
+  .modern-topbar .topbar-list-menu {
+    width:
+      min(380px, calc(100vw - 30px));
+
+    max-height:
+      min(
+        520px,
+        calc(
+          100vh -
+          var(--master-fixed-topbar-height, 102px) -
+          24px
+        )
+      );
+
+    padding: 0;
+
+    overflow: hidden;
+  }
+
+  .modern-topbar .topbar-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding:
+      16px
+      17px
+      13px;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary-light),
+        #ffffff
+      );
+
+    border-bottom:
+      1px solid
+      var(--border-color);
+  }
+
+  .modern-topbar .topbar-dropdown-heading {
+    margin: 0 !important;
+    padding: 0 !important;
+
+    color:
+      var(--text-primary) !important;
+
+    background:
+      transparent !important;
+
+    border: 0 !important;
+
+    font-family: inherit !important;
+    font-size: 0.91rem !important;
+    font-weight: 850 !important;
+    line-height: 1.3 !important;
+    letter-spacing: -0.015em !important;
+  }
+
+  .modern-topbar .topbar-dropdown-count {
+    padding: 4px 8px;
+
+    color:
+      var(--primary-dark);
+
+    background:
+      var(--primary-soft);
+
+    border:
+      1px solid
+      var(--border-blue);
+
+    border-radius:
+      999px;
+
+    font-size: 0.66rem;
     font-weight: 800;
-    color: #fff !important;
   }
 
-  .dropdown-item {
-    font-weight: 700;
-    padding: 10px 16px;
+  .modern-topbar .topbar-list {
+    max-height: 350px;
+    overflow-y: auto;
+
+    padding: 7px;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+      var(--primary-soft)
+      transparent;
   }
 
-  .dropdown-item:hover {
-    background: #f4f7ff;
-    color: #4e73df;
+  .modern-topbar .topbar-list::-webkit-scrollbar {
+    width: 5px;
   }
 
-  .dropdown-list-image img {
-    width: 48px !important;
-    height: 48px !important;
-    object-fit: cover !important;
+  .modern-topbar .topbar-list::-webkit-scrollbar-track {
+    background:
+      transparent;
   }
 
-  .dropdown-profile-preview {
-    width: 64px;
-    height: 64px;
+  .modern-topbar .topbar-list::-webkit-scrollbar-thumb {
+    background:
+      var(--primary-soft);
+
+    border-radius:
+      999px;
+  }
+
+  .modern-topbar .topbar-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 11px;
+
+    color:
+      var(--text-primary);
+
+    border:
+      1px solid transparent;
+
+    border-radius:
+      12px;
+
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .modern-topbar .topbar-list-item:hover {
+    background:
+      var(--primary-light);
+
+    border-color:
+      var(--border-blue);
+
+    transform:
+      translateX(3px);
+  }
+
+  .modern-topbar .topbar-list-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+
+    display: grid;
+    place-items: center;
+
+    color:
+      #ffffff;
+
+    border-radius:
+      13px;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+      );
+
+    box-shadow:
+      0 8px 18px
+      rgba(37, 99, 235, 0.20);
+  }
+
+  .modern-topbar .topbar-list-icon.light {
+    color:
+      var(--primary);
+
+    background:
+      var(--primary-light);
+
+    border:
+      1px solid
+      var(--border-blue);
+
+    box-shadow:
+      0 8px 18px
+      rgba(37, 99, 235, 0.08);
+  }
+
+  .modern-topbar .topbar-list-content {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .modern-topbar .topbar-list-title {
+    margin: 0;
+
+    overflow: hidden;
+
+    color:
+      var(--text-primary);
+
+    font-size: 0.81rem;
+    font-weight: 750;
+    line-height: 1.45;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .modern-topbar .topbar-list-meta {
+    display: block;
+
+    margin-top: 4px;
+
+    color:
+      var(--text-muted);
+
+    font-size: 0.68rem;
+    font-weight: 650;
+  }
+
+  .modern-topbar .topbar-dropdown-footer {
+    display: flex;
+    justify-content: center;
+
+    padding: 11px 14px;
+
+    color:
+      var(--primary);
+
+    border-top:
+      1px solid
+      var(--border-color);
+
+    font-size: 0.78rem;
+    font-weight: 800;
+
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .modern-topbar .topbar-dropdown-footer:hover {
+    color:
+      var(--primary-dark);
+
+    background:
+      var(--primary-light);
+  }
+
+
+  /* =========================================================
+     MESSAGE AVATARS
+  ========================================================= */
+
+  .modern-topbar .topbar-message-avatar {
+    position: relative;
+
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+  }
+
+  .modern-topbar .topbar-message-avatar img {
+    width: 45px;
+    height: 45px;
+
+    display: block;
+
     object-fit: cover;
-    border: 3px solid #eef3ff;
-    box-shadow: 0 8px 18px rgba(15, 23, 42, .12);
+
+    border:
+      2px solid
+      var(--border-blue);
+
+    border-radius:
+      14px;
+
+    box-shadow:
+      var(--shadow-sm);
+  }
+
+  .modern-topbar .topbar-message-status {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+
+    width: 12px;
+    height: 12px;
+
+    background:
+      var(--success);
+
+    border:
+      2px solid #ffffff;
+
+    border-radius:
+      50%;
+  }
+
+  .modern-topbar .topbar-message-status.offline {
+    background:
+      var(--text-muted);
+  }
+
+
+  /* =========================================================
+     PROFILE BUTTON
+  ========================================================= */
+
+  .modern-topbar .topbar-profile-button {
+    min-height: 48px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding:
+      5px
+      8px
+      5px
+      6px;
+
+    margin: 0;
+
+    color:
+      var(--text-primary);
+
+    background:
+      #ffffff;
+
+    border:
+      1px solid
+      var(--border-color);
+
+    border-radius:
+      15px;
+
+    cursor: pointer;
+
+    font: inherit;
+
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .modern-topbar .topbar-profile-button:hover {
+    color:
+      var(--primary);
+
+    background:
+      var(--primary-light);
+
+    border-color:
+      var(--border-blue);
+
+    transform:
+      translateY(-2px);
+
+    box-shadow:
+      0 10px 22px
+      rgba(37, 99, 235, 0.12);
+  }
+
+  .modern-topbar .topbar-profile-avatar {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+
+    display: block;
+
+    object-fit: cover;
+
+    background:
+      var(--primary-light);
+
+    border:
+      2px solid
+      var(--border-blue);
+
+    border-radius:
+      12px;
+
+    box-shadow:
+      0 6px 15px
+      rgba(15, 23, 42, 0.10);
+  }
+
+  .modern-topbar .topbar-profile-info {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .modern-topbar .topbar-profile-name {
+    max-width: 130px;
+
+    overflow: hidden;
+
+    color:
+      var(--text-primary);
+
+    font-size: 0.79rem;
+    font-weight: 820;
+    line-height: 1.2;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .modern-topbar .topbar-profile-role {
+    max-width: 130px;
+
+    margin-top: 3px;
+
+    overflow: hidden;
+
+    color:
+      var(--primary);
+
+    font-size: 0.64rem;
+    font-weight: 680;
+    line-height: 1.2;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .modern-topbar .topbar-profile-chevron {
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+
+    color:
+      var(--text-muted);
+
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-normal);
+  }
+
+  .modern-topbar
+  .dropdown.is-open
+  .topbar-profile-chevron {
+    color:
+      var(--primary);
+
+    transform:
+      rotate(180deg);
+  }
+
+
+  /* =========================================================
+     PROFILE DROPDOWN
+  ========================================================= */
+
+  .modern-topbar .topbar-profile-menu {
+    width:
+      min(310px, calc(100vw - 30px));
+
+    padding: 9px;
+  }
+
+  .modern-topbar .topbar-profile-preview {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary-light),
+        #ffffff
+      );
+
+    border:
+      1px solid
+      var(--border-blue);
+
+    border-radius:
+      14px;
+  }
+
+  .modern-topbar .topbar-profile-preview::after {
+    content: "";
+
+    position: absolute;
+    top: -35px;
+    right: -35px;
+
+    width: 100px;
+    height: 100px;
+
+    background:
+      radial-gradient(
+        circle,
+        rgba(37, 99, 235, 0.14),
+        transparent 70%
+      );
+
+    pointer-events: none;
+  }
+
+  .modern-topbar .topbar-profile-preview img {
+    position: relative;
+    z-index: 1;
+
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+
+    display: block;
+
+    object-fit: cover;
+
+    background:
+      #ffffff;
+
+    border:
+      3px solid #ffffff;
+
+    border-radius:
+      16px;
+
+    box-shadow:
+      0 9px 20px
+      rgba(37, 99, 235, 0.14);
+  }
+
+  .modern-topbar .topbar-profile-preview-info {
+    position: relative;
+    z-index: 1;
+
+    min-width: 0;
+  }
+
+  .modern-topbar .topbar-profile-preview-name {
+    overflow: hidden;
+
+    color:
+      var(--text-primary);
+
+    font-size: 0.87rem;
+    font-weight: 850;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .modern-topbar .topbar-profile-preview-email {
+    margin-top: 3px;
+
+    overflow: hidden;
+
+    color:
+      var(--text-muted);
+
+    font-size: 0.7rem;
+    font-weight: 620;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .modern-topbar .dropdown-divider {
+    height: 1px;
+
+    margin: 8px 4px;
+
+    background:
+      var(--border-color);
+  }
+
+  .modern-topbar .dropdown-item {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 11px 12px;
+
+    color:
+      var(--text-primary);
+
+    background:
+      transparent;
+
+    border: 0;
+    border-radius: 11px;
+
+    cursor: pointer;
+
+    font: inherit;
+    text-align: left;
+
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .modern-topbar .dropdown-item:hover {
+    color:
+      var(--primary);
+
+    background:
+      var(--primary-light);
+
+    transform:
+      translateX(3px);
+  }
+
+  .modern-topbar .topbar-profile-menu .dropdown-item svg {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+
+    color:
+      var(--primary);
+
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .modern-topbar
+  .topbar-profile-menu
+  .dropdown-item:hover svg {
+    color:
+      var(--primary-dark);
+
+    transform:
+      scale(1.08);
+  }
+
+  .modern-topbar
+  .topbar-profile-menu
+  .dropdown-item.logout-item {
+    color:
+      var(--danger);
+  }
+
+  .modern-topbar
+  .topbar-profile-menu
+  .dropdown-item.logout-item:hover {
+    color:
+      #b91c1c;
+
+    background:
+      #fef2f2;
+  }
+
+  .modern-topbar
+  .topbar-profile-menu
+  .dropdown-item.logout-item svg {
+    color:
+      var(--danger);
+  }
+
+
+  /* =========================================================
+     LOGOUT MODAL
+  ========================================================= */
+
+  .logout-modal-icon {
+    width: 62px;
+    height: 62px;
+
+    display: grid;
+    place-items: center;
+
+    margin:
+      0
+      auto
+      15px;
+
+    color:
+      var(--danger);
+
+    background:
+      #fef2f2;
+
+    border:
+      1px solid #fecaca;
+
+    border-radius:
+      19px;
+
+    box-shadow:
+      0 12px 28px
+      rgba(220, 38, 38, 0.12);
+  }
+
+  .logout-modal-title {
+    margin: 0 !important;
+
+    color:
+      var(--text-primary) !important;
+
+    font-family: inherit !important;
+    font-size: 1.12rem !important;
+    font-weight: 850 !important;
+    line-height: 1.3 !important;
+    text-align: center !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  .logout-modal-text {
+    max-width: 330px;
+
+    margin:
+      8px
+      auto
+      0;
+
+    color:
+      var(--text-secondary);
+
+    font-size: 0.84rem;
+    text-align: center;
+  }
+
+
+  /* =========================================================
+     RESPONSIVE TABLET
+  ========================================================= */
+
+  @media (max-width: 991.98px) {
+    .master .master-topbar-area,
+    .master.sidebar-collapsed .master-topbar-area {
+      left: 0 !important;
+
+      padding-inline:
+        16px !important;
+    }
+
+    .modern-topbar .topbar-page-description {
+      display: none;
+    }
+
+    .modern-topbar .topbar-page-title {
+      max-width: 250px;
+    }
+  }
+
+
+  /* =========================================================
+     RESPONSIVE SMALL TABLET
+  ========================================================= */
+
+  @media (max-width: 767.98px) {
+    .modern-topbar {
+      gap: 8px;
+
+      padding:
+        8px
+        8px
+        8px
+        10px;
+    }
+
+    .modern-topbar .topbar-left {
+      gap: 9px;
+    }
+
+    .modern-topbar .topbar-right {
+      gap: 2px;
+    }
+
+    .modern-topbar .topbar-profile-info,
+    .modern-topbar .topbar-profile-chevron {
+      display: none;
+    }
+
+    .modern-topbar .topbar-profile-button {
+      width: 43px;
+      height: 43px;
+      min-width: 43px;
+      min-height: 43px;
+
+      justify-content: center;
+
+      padding: 3px;
+
+      background:
+        #ffffff;
+    }
+
+    .modern-topbar .topbar-profile-avatar {
+      width: 37px;
+      height: 37px;
+      min-width: 37px;
+    }
+
+    .modern-topbar .topbar-divider {
+      margin-inline: 2px;
+    }
+  }
+
+
+  /* =========================================================
+     RESPONSIVE MOBILE
+  ========================================================= */
+
+  @media (max-width: 575.98px) {
+    .master .master-topbar-area,
+    .master.sidebar-collapsed .master-topbar-area {
+      padding:
+        max(10px, env(safe-area-inset-top))
+        12px
+        10px !important;
+    }
+
+    .master .master-content-area {
+      padding-top:
+        calc(
+          var(--master-fixed-topbar-height, 86px)
+          + 14px
+        ) !important;
+    }
+
+    .modern-topbar {
+      min-height: 56px;
+
+      padding: 7px;
+    }
+
+    .modern-topbar .topbar-page-heading {
+      display: none;
+    }
+
+    .modern-topbar .topbar-left {
+      flex: 0 0 auto;
+    }
+
+    .modern-topbar .topbar-right {
+      margin-left: auto;
+    }
+
+    .modern-topbar .topbar-sidebar-toggle {
+      width: 40px !important;
+      height: 40px !important;
+      min-width: 40px !important;
+      flex-basis: 40px;
+    }
+
+    .modern-topbar .topbar-action {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      flex-basis: 40px;
+    }
+
+    .modern-topbar .topbar-profile-button {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
+    }
+
+    .modern-topbar .topbar-profile-avatar {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+    }
+
+    .modern-topbar .topbar-divider {
+      display: none;
+    }
+
+    .modern-topbar .topbar-search-menu,
+    .modern-topbar .topbar-list-menu,
+    .modern-topbar .topbar-profile-menu {
+      position: fixed;
+
+      top:
+        calc(
+          var(--master-fixed-topbar-height, 86px)
+          - 2px
+        );
+
+      right: 12px;
+      left: 12px;
+
+      width: auto;
+
+      transform-origin:
+        top center;
+    }
+  }
+
+
+  /* =========================================================
+     VERY SMALL MOBILE
+  ========================================================= */
+
+  @media (max-width: 420px) {
+    .modern-topbar .topbar-right {
+      gap: 0;
+    }
+
+    .modern-topbar .topbar-action {
+      width: 38px;
+      min-width: 38px;
+      flex-basis: 38px;
+    }
+
+    .modern-topbar .topbar-profile-button {
+      width: 38px;
+      min-width: 38px;
+    }
+  }
+
+
+  /* =========================================================
+     REDUCED MOTION
+  ========================================================= */
+
+  @media (prefers-reduced-motion: reduce) {
+    .modern-topbar,
+    .modern-topbar *,
+    .modern-topbar *::before,
+    .modern-topbar *::after {
+      animation-duration:
+        0.01ms !important;
+
+      animation-iteration-count:
+        1 !important;
+
+      transition-duration:
+        0.01ms !important;
+    }
   }
 </style>
 
-<nav class="navbar navbar-expand navbar-light bg-navbar topbar mb-4 static-top">
-  <button id="sidebarToggleTop" class="btn btn-link rounded-circle mr-3">
-    <i class="fa fa-bars"></i>
-  </button>
 
-  <ul class="navbar-nav ml-auto">
-    <li class="nav-item dropdown no-arrow">
-      <a
-        class="nav-link dropdown-toggle"
-        href="#"
-        id="searchDropdown"
-        role="button"
-        data-toggle="dropdown"
+<nav
+  class="modern-topbar"
+  aria-label="Administration toolbar"
+>
+
+  <!-- Left section -->
+  <div class="topbar-left">
+
+    <button
+      type="button"
+      class="topbar-sidebar-toggle"
+      id="sidebarToggle"
+      data-sidebar-toggle
+      aria-label="Toggle sidebar"
+      aria-controls="masterAdminSidebar"
+      aria-expanded="true"
+      title="Toggle sidebar"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M4 6H20M4 12H20M4 18H20"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+
+
+    <div class="topbar-page-heading">
+      <h1 class="topbar-page-title">
+        {{ page_heading|default:"Dashboard" }}
+      </h1>
+
+      <span class="topbar-page-description">
+        {% if page_description %}
+          {{ page_description }}
+        {% else %}
+          Welcome back,
+          {{ request.user.get_full_name|default:request.user.username }}
+        {% endif %}
+      </span>
+    </div>
+
+  </div>
+
+
+  <!-- Right section -->
+  <div class="topbar-right">
+
+    <!-- Search -->
+    <div class="dropdown">
+      <button
+        type="button"
+        class="topbar-action"
+        data-dropdown-toggle
+        data-topbar-search-toggle
         aria-haspopup="true"
         aria-expanded="false"
+        aria-controls="topbarSearchMenu"
+        aria-label="Open search"
+        title="Search"
       >
-        <i class="fas fa-search fa-fw"></i>
-      </a>
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="11"
+            cy="11"
+            r="7"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+
+          <path
+            d="M20 20L16.65 16.65"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
 
       <div
-        class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in force-top-dropdown"
-        aria-labelledby="searchDropdown"
+        class="dropdown-menu topbar-search-menu"
+        id="topbarSearchMenu"
       >
-        <form class="navbar-search">
-          <div class="input-group">
-            <input
-              type="text"
-              class="form-control bg-light border-1 small"
-              placeholder="What do you want to look for?"
-              aria-label="Search"
-              aria-describedby="basic-addon2"
-              style="border-color: #3f51b5;"
+        <div class="topbar-search-header">
+          <span class="topbar-search-title">
+            Quick search
+          </span>
+
+          <span class="topbar-search-shortcut">
+            Press /
+          </span>
+        </div>
+
+        <form
+          class="topbar-search-form"
+          method="get"
+          action=""
+          role="search"
+        >
+          <span class="topbar-search-icon">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
             >
-            <div class="input-group-append">
-              <button class="btn btn-primary" type="button">
-                <i class="fas fa-search fa-sm"></i>
-              </button>
-            </div>
-          </div>
+              <circle
+                cx="11"
+                cy="11"
+                r="7"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+
+              <path
+                d="M20 20L16.65 16.65"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+
+          <input
+            type="search"
+            name="q"
+            class="topbar-search-input"
+            value="{{ request.GET.q|default:'' }}"
+            placeholder="Search users, shifts, salaries..."
+            autocomplete="off"
+            aria-label="Search"
+          >
+
+          <button
+            type="submit"
+            class="topbar-search-submit"
+            aria-label="Submit search"
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 12H19M13 6L19 12L13 18"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
         </form>
-      </div>
-    </li>
 
-    <li class="nav-item dropdown no-arrow mx-1">
-      <a
-        class="nav-link dropdown-toggle"
-        href="#"
-        id="alertsDropdown"
-        role="button"
-        data-toggle="dropdown"
+        <div class="topbar-search-suggestions">
+          <a
+            href="{% url 'dashboard' %}"
+            class="topbar-search-suggestion"
+          >
+            Dashboard overview
+          </a>
+
+          {% if request.user.is_superuser or perms.auth.view_user %}
+            <a
+              href="{% url 'user_list' %}"
+              class="topbar-search-suggestion"
+            >
+              User management
+            </a>
+          {% endif %}
+
+          {% if request.user.is_superuser or perms.attendance.view_attendance %}
+            <a
+              href="{% url 'attendance_list' %}"
+              class="topbar-search-suggestion"
+            >
+              Attendance records
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Notifications -->
+    <div class="dropdown">
+      <button
+        type="button"
+        class="topbar-action"
+        data-dropdown-toggle
         aria-haspopup="true"
         aria-expanded="false"
+        aria-controls="topbarNotificationsMenu"
+        aria-label="Open notifications"
+        title="Notifications"
       >
-        <i class="fas fa-bell fa-fw"></i>
-        <span class="badge badge-danger badge-counter">2+</span>
-      </a>
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M18 8C18 6.4087 17.3679 4.88258 16.2426 3.75736C15.1174 2.63214 13.5913 2 12 2C10.4087 2 8.88258 2.63214 7.75736 3.75736C6.63214 4.88258 6 6.4087 6 8C6 15 3 15 3 17H21C21 15 18 15 18 8Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <path
+            d="M14 21H10"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <span
+          class="topbar-badge"
+          aria-label="2 unread notifications"
+        >
+          2
+        </span>
+      </button>
 
       <div
-        class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in force-top-dropdown"
-        aria-labelledby="alertsDropdown"
+        class="dropdown-menu topbar-list-menu"
+        id="topbarNotificationsMenu"
       >
-        <h6 class="dropdown-header">Alerts Center</h6>
+        <div class="topbar-dropdown-header">
+          <h2 class="topbar-dropdown-heading">
+            Notifications
+          </h2>
 
-        <a class="dropdown-item d-flex align-items-center" href="#">
-          <div class="mr-3">
-            <div class="icon-circle bg-primary">
-              <i class="fas fa-file-alt text-white"></i>
-            </div>
-          </div>
+          <span class="topbar-dropdown-count">
+            2 new
+          </span>
+        </div>
 
-          <div>
-            <div class="small text-gray-500">December 12, 2019</div>
-            <span class="font-weight-bold">A new monthly report is ready to download!</span>
-          </div>
-        </a>
+        <div class="topbar-list">
 
-        <a class="dropdown-item d-flex align-items-center" href="#">
-          <div class="mr-3">
-            <div class="icon-circle bg-success">
-              <i class="fas fa-donate text-white"></i>
-            </div>
-          </div>
+          <a
+            href="#"
+            class="topbar-list-item"
+            data-placeholder-link
+          >
+            <span class="topbar-list-icon">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 2H14L19 7V22H6V2Z"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
 
-          <div>
-            <div class="small text-gray-500">December 7, 2019</div>
-            $290.29 has been deposited into your account!
-          </div>
-        </a>
+                <path
+                  d="M14 2V7H19"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
 
-        <a class="dropdown-item text-center small text-gray-500" href="#">
-          Show All Alerts
+                <path
+                  d="M9 12H16M9 16H16"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
+            <span class="topbar-list-content">
+              <span class="topbar-list-title">
+                A new monthly report is ready to review.
+              </span>
+
+              <span class="topbar-list-meta">
+                A few minutes ago
+              </span>
+            </span>
+          </a>
+
+          <a
+            href="#"
+            class="topbar-list-item"
+            data-placeholder-link
+          >
+            <span class="topbar-list-icon light">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 2V22M17 6H9.5C8.11929 6 7 7.11929 7 8.5C7 9.88071 8.11929 11 9.5 11H14.5C15.8807 11 17 12.1193 17 13.5C17 14.8807 15.8807 16 14.5 16H7"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+
+            <span class="topbar-list-content">
+              <span class="topbar-list-title">
+                A wallet transaction was completed successfully.
+              </span>
+
+              <span class="topbar-list-meta">
+                Today
+              </span>
+            </span>
+          </a>
+
+        </div>
+
+        <a
+          href="#"
+          class="topbar-dropdown-footer"
+          data-placeholder-link
+        >
+          View all notifications
         </a>
       </div>
-    </li>
+    </div>
 
-    <li class="nav-item dropdown no-arrow mx-1">
-      <a
-        class="nav-link dropdown-toggle"
-        href="#"
-        id="messagesDropdown"
-        role="button"
-        data-toggle="dropdown"
+
+    <!-- Messages -->
+    <div class="dropdown">
+      <button
+        type="button"
+        class="topbar-action"
+        data-dropdown-toggle
         aria-haspopup="true"
         aria-expanded="false"
+        aria-controls="topbarMessagesMenu"
+        aria-label="Open messages"
+        title="Messages"
       >
-        <i class="fas fa-envelope fa-fw"></i>
-        <span class="badge badge-warning badge-counter">2</span>
-      </a>
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 5H20C21.1046 5 22 5.89543 22 7V17C22 18.1046 21.1046 19 20 19H4C2.89543 19 2 18.1046 2 17V7C2 5.89543 2.89543 5 4 5Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+
+          <path
+            d="M22 7L12 14L2 7"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span
+          class="topbar-badge warning"
+          aria-label="2 unread messages"
+        >
+          2
+        </span>
+      </button>
 
       <div
-        class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in force-top-dropdown"
-        aria-labelledby="messagesDropdown"
+        class="dropdown-menu topbar-list-menu"
+        id="topbarMessagesMenu"
       >
-        <h6 class="dropdown-header">Message Center</h6>
+        <div class="topbar-dropdown-header">
+          <h2 class="topbar-dropdown-heading">
+            Messages
+          </h2>
 
-        <a class="dropdown-item d-flex align-items-center" href="#">
-          <div class="dropdown-list-image mr-3">
-            <img
-              class="rounded-circle"
-              src="{{ default_man_img }}"
-              alt="Message User"
-              onerror="this.onerror=null;this.src='{{ default_profile_img }}';"
-            >
-            <div class="status-indicator bg-success"></div>
-          </div>
+          <span class="topbar-dropdown-count">
+            2 unread
+          </span>
+        </div>
 
-          <div class="font-weight-bold">
-            <div class="text-truncate">
-              Hi there! I am wondering if you can help me with a problem I've been having.
-            </div>
-            <div class="small text-gray-500">Udin Cilok · 58m</div>
-          </div>
-        </a>
+        <div class="topbar-list">
 
-        <a class="dropdown-item d-flex align-items-center" href="#">
-          <div class="dropdown-list-image mr-3">
-            <img
-              class="rounded-circle"
-              src="{{ default_girl_img }}"
-              alt="Message User"
-              onerror="this.onerror=null;this.src='{{ default_profile_img }}';"
-            >
-            <div class="status-indicator bg-default"></div>
-          </div>
+          <a
+            href="#"
+            class="topbar-list-item"
+            data-placeholder-link
+          >
+            <span class="topbar-message-avatar">
+              <img
+                src="{{ default_man_img }}"
+                alt="Udin Cilok"
+                onerror="this.onerror=null;this.src='{{ default_profile_img }}';"
+              >
 
-          <div>
-            <div class="text-truncate">
-              Am I a good boy? The reason I ask is because someone told me that people say this to all dogs.
-            </div>
-            <div class="small text-gray-500">Jaenab · 2w</div>
-          </div>
-        </a>
+              <span
+                class="topbar-message-status"
+                aria-label="Online"
+              ></span>
+            </span>
 
-        <a class="dropdown-item text-center small text-gray-500" href="#">
-          Read More Messages
+            <span class="topbar-list-content">
+              <span class="topbar-list-title">
+                Hi, could you help me check the latest shift assignment?
+              </span>
+
+              <span class="topbar-list-meta">
+                Udin Cilok · 58 minutes ago
+              </span>
+            </span>
+          </a>
+
+          <a
+            href="#"
+            class="topbar-list-item"
+            data-placeholder-link
+          >
+            <span class="topbar-message-avatar">
+              <img
+                src="{{ default_girl_img }}"
+                alt="Jaenab"
+                onerror="this.onerror=null;this.src='{{ default_profile_img }}';"
+              >
+
+              <span
+                class="topbar-message-status offline"
+                aria-label="Offline"
+              ></span>
+            </span>
+
+            <span class="topbar-list-content">
+              <span class="topbar-list-title">
+                The employee salary information has been updated.
+              </span>
+
+              <span class="topbar-list-meta">
+                Jaenab · 2 hours ago
+              </span>
+            </span>
+          </a>
+
+        </div>
+
+        <a
+          href="#"
+          class="topbar-dropdown-footer"
+          data-placeholder-link
+        >
+          View all messages
         </a>
       </div>
-    </li>
+    </div>
 
-    <div class="topbar-divider d-none d-sm-block"></div>
 
-    <li class="nav-item dropdown no-arrow">
-      <a
-        class="nav-link dropdown-toggle"
-        href="#"
-        id="userDropdown"
-        role="button"
-        data-toggle="dropdown"
+    <div
+      class="topbar-divider"
+      aria-hidden="true"
+    ></div>
+
+
+    <!-- Profile -->
+    <div class="dropdown">
+      <button
+        type="button"
+        class="topbar-profile-button"
+        data-dropdown-toggle
         aria-haspopup="true"
         aria-expanded="false"
+        aria-controls="topbarProfileMenu"
+        aria-label="Open profile menu"
       >
         {% if request.user.is_authenticated and request.user.profile.profile_pic %}
           <img
-            class="img-profile rounded-circle topbar-profile-img"
+            class="topbar-profile-avatar"
             src="{{ request.user.profile.profile_pic.url }}"
             alt="{{ request.user.get_full_name|default:request.user.username }}"
             onerror="this.onerror=null;this.src='{{ default_profile_img }}';"
           >
         {% else %}
           <img
-            class="img-profile rounded-circle topbar-profile-img"
+            class="topbar-profile-avatar"
             src="{{ default_profile_img }}"
             alt="{{ request.user.get_full_name|default:request.user.username }}"
           >
         {% endif %}
 
-        <span class="ml-2 d-none d-lg-inline small topbar-user-name">
-          {{ request.user.get_full_name|default:request.user.username }}
+        <span class="topbar-profile-info">
+          <span class="topbar-profile-name">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </span>
+
+          <span class="topbar-profile-role">
+            {% if request.user.is_superuser %}
+              Super Administrator
+            {% elif request.user.is_staff %}
+              Staff Member
+            {% else %}
+              Employee
+            {% endif %}
+          </span>
         </span>
-      </a>
+
+        <svg
+          class="topbar-profile-chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M7 10L12 15L17 10"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
 
       <div
-        class="dropdown-menu dropdown-menu-right shadow animated--grow-in force-top-dropdown"
-        aria-labelledby="userDropdown"
+        class="dropdown-menu topbar-profile-menu"
+        id="topbarProfileMenu"
       >
-        <div class="dropdown-item-text text-center py-3">
+
+        <div class="topbar-profile-preview">
           {% if request.user.is_authenticated and request.user.profile.profile_pic %}
             <img
-              class="rounded-circle mb-2 dropdown-profile-preview"
               src="{{ request.user.profile.profile_pic.url }}"
               alt="{{ request.user.get_full_name|default:request.user.username }}"
               onerror="this.onerror=null;this.src='{{ default_profile_img }}';"
             >
           {% else %}
             <img
-              class="rounded-circle mb-2 dropdown-profile-preview"
               src="{{ default_profile_img }}"
               alt="{{ request.user.get_full_name|default:request.user.username }}"
             >
           {% endif %}
 
-          <div style="font-weight:900;color:#344054;">
-            {{ request.user.get_full_name|default:request.user.username }}
-          </div>
+          <div class="topbar-profile-preview-info">
+            <div class="topbar-profile-preview-name">
+              {{ request.user.get_full_name|default:request.user.username }}
+            </div>
 
-          <div class="small text-gray-500">
-            {{ request.user.email|default:"No email" }}
+            <div class="topbar-profile-preview-email">
+              {{ request.user.email|default:"No email address" }}
+            </div>
           </div>
         </div>
 
         <div class="dropdown-divider"></div>
 
-        <a class="dropdown-item" href="#">
-          <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
-          Profile
+        <a
+          href="#"
+          class="dropdown-item"
+          data-placeholder-link
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M20 21V19C20 16.7909 18.2091 15 16 15H8C5.79086 15 4 16.7909 4 19V21"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+
+            <circle
+              cx="12"
+              cy="7"
+              r="4"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+          </svg>
+
+          My profile
         </a>
 
-        <a class="dropdown-item" href="#">
-          <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+        <a
+          href="#"
+          class="dropdown-item"
+          data-placeholder-link
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="3"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M19.4 15A1.7 1.7 0 0 0 19.74 16.88L19.8 16.94A2 2 0 1 1 16.97 19.77L16.91 19.71A1.7 1.7 0 0 0 15.03 19.37A1.7 1.7 0 0 0 14 20.93V21A2 2 0 1 1 10 21V20.91A1.7 1.7 0 0 0 8.9 19.36A1.7 1.7 0 0 0 7.02 19.7L6.96 19.76A2 2 0 1 1 4.13 16.93L4.19 16.87A1.7 1.7 0 0 0 4.53 14.99A1.7 1.7 0 0 0 2.97 14H3A2 2 0 1 1 3 10H3.09A1.7 1.7 0 0 0 4.64 8.9A1.7 1.7 0 0 0 4.3 7.02L4.24 6.96A2 2 0 1 1 7.07 4.13L7.13 4.19A1.7 1.7 0 0 0 9.01 4.53A1.7 1.7 0 0 0 10 2.97V3A2 2 0 1 1 14 3V3.09A1.7 1.7 0 0 0 15.1 4.64A1.7 1.7 0 0 0 16.98 4.3L17.04 4.24A2 2 0 1 1 19.87 7.07L19.81 7.13A1.7 1.7 0 0 0 19.47 9.01A1.7 1.7 0 0 0 21.03 10H21A2 2 0 1 1 21 14H20.91A1.7 1.7 0 0 0 19.4 15Z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
           Settings
         </a>
 
         <div class="dropdown-divider"></div>
 
-        <a
-          class="dropdown-item"
-          href="javascript:void(0);"
-          data-toggle="modal"
-          data-target="#logoutModal"
+        <button
+          type="button"
+          class="dropdown-item logout-item"
+          data-modal-open="#logoutModal"
         >
-          <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M10 17L15 12L10 7"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M15 12H3"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M15 5V4C15 2.89543 15.8954 2 17 2H20C21.1046 2 22 2.89543 22 4V20C22 21.1046 21.1046 22 20 22H17C15.8954 22 15 21.1046 15 20V19"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+
           Logout
-        </a>
+        </button>
+
       </div>
-    </li>
-  </ul>
+    </div>
+
+  </div>
 </nav>
 
+
+<!-- Logout modal -->
 <div
-  class="modal fade"
+  class="modal"
   id="logoutModal"
-  tabindex="-1"
   role="dialog"
-  aria-labelledby="exampleModalLabelLogout"
+  aria-modal="true"
   aria-hidden="true"
+  aria-labelledby="logoutModalTitle"
 >
-  <div class="modal-dialog" role="document">
-    <div class="modal-content" style="border-radius:18px;border:0;overflow:hidden;">
-      <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabelLogout">Logout?</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
+  <div
+    class="modal-backdrop"
+    data-modal-close
+    aria-hidden="true"
+  ></div>
+
+  <div
+    class="modal-dialog"
+    role="document"
+  >
+    <div class="modal-body">
+      <div class="logout-modal-icon">
+        <svg
+          width="29"
+          height="29"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M10 17L15 12L10 7"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <path
+            d="M15 12H3"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+
+          <path
+            d="M15 5V4C15 2.89543 15.8954 2 17 2H20C21.1046 2 22 2.89543 22 4V20C22 21.1046 21.1046 22 20 22H17C15.8954 22 15 21.1046 15 20V19"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <h2
+        class="logout-modal-title"
+        id="logoutModalTitle"
+      >
+        Log out of your account?
+      </h2>
+
+      <p class="logout-modal-text">
+        Your current session will end. You will need to sign in
+        again to access the administration panel.
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        data-modal-close
+      >
+        Cancel
+      </button>
+
+      <form
+        method="post"
+        action="{% url 'logout' %}"
+        style="margin: 0;"
+      >
+        {% csrf_token %}
+
+        <button
+          type="submit"
+          class="btn btn-danger"
+        >
+          Logout
         </button>
-      </div>
-
-      <div class="modal-body">
-        <p>Are you sure you want to logout?</p>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-primary" data-dismiss="modal">
-          Cancel
-        </button>
-
-        <form method="post" action="{% url 'logout' %}" style="display:inline;">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-primary">
-            Logout
-          </button>
-        </form>
-      </div>
+      </form>
     </div>
   </div>
 </div>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const topbar =
+      document.querySelector(
+        ".modern-topbar"
+      );
+
+    const topbarArea =
+      topbar
+        ? topbar.closest(
+            ".master-topbar-area"
+          )
+        : null;
+
+    const pageBody =
+      document.body;
+
+    if (
+      !topbar ||
+      !topbarArea ||
+      !pageBody
+    ) {
+      return;
+    }
+
+    const searchMenu =
+      topbar.querySelector(
+        ".topbar-search-menu"
+      );
+
+    const searchInput =
+      searchMenu
+        ? searchMenu.querySelector(
+            'input[type="search"]'
+          )
+        : null;
+
+    const sidebarToggle =
+      topbar.querySelector(
+        "[data-sidebar-toggle]"
+      );
+
+    let resizeFrame = null;
+
+
+    /* =======================================================
+       FIXED TOPBAR HEIGHT
+    ======================================================= */
+
+    function updateFixedTopbarHeight() {
+      const topbarHeight =
+        Math.ceil(
+          topbarArea.getBoundingClientRect()
+            .height
+        );
+
+      pageBody.style.setProperty(
+        "--master-fixed-topbar-height",
+        topbarHeight + "px"
+      );
+    }
+
+    function requestTopbarMeasurement() {
+      if (resizeFrame) {
+        window.cancelAnimationFrame(
+          resizeFrame
+        );
+      }
+
+      resizeFrame =
+        window.requestAnimationFrame(
+          function () {
+            updateFixedTopbarHeight();
+
+            resizeFrame = null;
+          }
+        );
+    }
+
+    updateFixedTopbarHeight();
+
+    window.addEventListener(
+      "load",
+      requestTopbarMeasurement
+    );
+
+    window.addEventListener(
+      "resize",
+      requestTopbarMeasurement,
+      {
+        passive: true
+      }
+    );
+
+    if (
+      "ResizeObserver" in window
+    ) {
+      const topbarResizeObserver =
+        new ResizeObserver(
+          requestTopbarMeasurement
+        );
+
+      topbarResizeObserver.observe(
+        topbarArea
+      );
+    }
+
+
+    /* =======================================================
+       SIDEBAR TOGGLE ACCESSIBILITY
+    ======================================================= */
+
+    function updateSidebarToggleState() {
+      if (!sidebarToggle) {
+        return;
+      }
+
+      const isDesktop =
+        window.innerWidth >= 992;
+
+      const isCollapsed =
+        pageBody.classList.contains(
+          "sidebar-collapsed"
+        );
+
+      const isMobileOpen =
+        pageBody.classList.contains(
+          "sidebar-mobile-open"
+        );
+
+      sidebarToggle.setAttribute(
+        "aria-expanded",
+        isDesktop
+          ? String(!isCollapsed)
+          : String(isMobileOpen)
+      );
+
+      sidebarToggle.setAttribute(
+        "title",
+        isDesktop
+          ? (
+              isCollapsed
+                ? "Expand sidebar"
+                : "Collapse sidebar"
+            )
+          : (
+              isMobileOpen
+                ? "Close sidebar"
+                : "Open sidebar"
+            )
+      );
+    }
+
+    updateSidebarToggleState();
+
+    const bodyClassObserver =
+      new MutationObserver(
+        function () {
+          updateSidebarToggleState();
+          requestTopbarMeasurement();
+        }
+      );
+
+    bodyClassObserver.observe(
+      pageBody,
+      {
+        attributes: true,
+        attributeFilter: ["class"]
+      }
+    );
+
+
+    /* =======================================================
+       DROPDOWN HELPERS
+    ======================================================= */
+
+    function closeTopbarDropdown(
+      dropdown
+    ) {
+      if (!dropdown) {
+        return;
+      }
+
+      dropdown.classList.remove(
+        "is-open"
+      );
+
+      const trigger =
+        dropdown.querySelector(
+          "[data-dropdown-toggle]"
+        );
+
+      if (trigger) {
+        trigger.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+      }
+    }
+
+    function closeAllTopbarDropdowns(
+      exception
+    ) {
+      topbar
+        .querySelectorAll(
+          ".dropdown.is-open"
+        )
+        .forEach(
+          function (dropdown) {
+            if (
+              dropdown !== exception
+            ) {
+              closeTopbarDropdown(
+                dropdown
+              );
+            }
+          }
+        );
+    }
+
+
+    /* =======================================================
+       SEARCH BUTTON FOCUS
+    ======================================================= */
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        const searchButton =
+          event.target.closest(
+            "[data-topbar-search-toggle]"
+          );
+
+        if (
+          !searchButton ||
+          !searchInput
+        ) {
+          return;
+        }
+
+        window.setTimeout(
+          function () {
+            const searchDropdown =
+              searchButton.closest(
+                ".dropdown"
+              );
+
+            if (
+              searchDropdown &&
+              searchDropdown.classList
+                .contains("is-open")
+            ) {
+              searchInput.focus();
+            }
+          },
+          120
+        );
+      }
+    );
+
+
+    /* =======================================================
+       QUICK SEARCH KEYBOARD SHORTCUT
+    ======================================================= */
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (!searchInput) {
+          return;
+        }
+
+        const activeElement =
+          document.activeElement;
+
+        const activeTag =
+          activeElement &&
+          activeElement.tagName
+            ? activeElement.tagName
+                .toLowerCase()
+            : "";
+
+        const isTyping =
+          activeTag === "input" ||
+          activeTag === "textarea" ||
+          activeTag === "select" ||
+          Boolean(
+            activeElement &&
+            activeElement.isContentEditable
+          );
+
+        if (
+          event.key !== "/" ||
+          isTyping ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey
+        ) {
+          return;
+        }
+
+        event.preventDefault();
+
+        const searchDropdown =
+          searchInput.closest(
+            ".dropdown"
+          );
+
+        if (!searchDropdown) {
+          return;
+        }
+
+        closeAllTopbarDropdowns(
+          searchDropdown
+        );
+
+        searchDropdown.classList.add(
+          "is-open"
+        );
+
+        const searchTrigger =
+          searchDropdown.querySelector(
+            "[data-dropdown-toggle]"
+          );
+
+        if (searchTrigger) {
+          searchTrigger.setAttribute(
+            "aria-expanded",
+            "true"
+          );
+        }
+
+        window.setTimeout(
+          function () {
+            searchInput.focus();
+          },
+          100
+        );
+      }
+    );
+
+
+    /* =======================================================
+       KEEP DROPDOWN OPEN DURING INTERACTION
+    ======================================================= */
+
+    topbar
+      .querySelectorAll(
+        ".dropdown-menu"
+      )
+      .forEach(function (menu) {
+        menu.addEventListener(
+          "click",
+          function (event) {
+            event.stopPropagation();
+          }
+        );
+      });
+
+
+    /* =======================================================
+       MOBILE LINK SELECTION
+    ======================================================= */
+
+    topbar
+      .querySelectorAll(
+        ".dropdown-menu a"
+      )
+      .forEach(function (link) {
+        link.addEventListener(
+          "click",
+          function () {
+            if (
+              window.innerWidth >= 576
+            ) {
+              return;
+            }
+
+            closeTopbarDropdown(
+              link.closest(".dropdown")
+            );
+          }
+        );
+      });
+
+
+    /* =======================================================
+       PLACEHOLDER LINKS
+    ======================================================= */
+
+    topbar
+      .querySelectorAll(
+        "[data-placeholder-link]"
+      )
+      .forEach(function (link) {
+        link.addEventListener(
+          "click",
+          function (event) {
+            event.preventDefault();
+          }
+        );
+      });
+
+
+    /* =======================================================
+       CLOSE DROPDOWNS WHEN PAGE SCROLLS
+    ======================================================= */
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        closeAllTopbarDropdowns();
+      },
+      {
+        passive: true
+      }
+    );
+
+
+    /* =======================================================
+       CLEANUP
+    ======================================================= */
+
+    window.addEventListener(
+      "pagehide",
+      function () {
+        bodyClassObserver.disconnect();
+
+        if (resizeFrame) {
+          window.cancelAnimationFrame(
+            resizeFrame
+          );
+
+          resizeFrame = null;
+        }
+      },
+      {
+        once: true
+      }
+    );
+  });
+</script>

@@ -7,1542 +7,2341 @@
 <style>
   html,
   body {
-    overflow-x: hidden;
-    background: #f6f8fc !important;
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
   }
 
-  .content-wrapper,
-  .main-content,
-  .page-content,
-  .container-fluid.suggestion-page {
-    padding-left: 4px !important;
-    padding-right: 4px !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    max-width: 100% !important;
-    width: 100% !important;
+  body.suggestion-modal-open {
+    overflow: hidden !important;
   }
 
   .suggestion-page,
-  .suggestion-page * {
+  .suggestion-page *,
+  .suggestion-page *::before,
+  .suggestion-page *::after,
+  .suggestion-modal-backdrop,
+  .suggestion-modal-backdrop *,
+  .suggestion-toast-container,
+  .suggestion-toast-container * {
     box-sizing: border-box;
   }
 
   .suggestion-page {
-    animation: fadeUp .22s ease;
-  }
+    --sg-primary: #2563eb;
+    --sg-primary-dark: #1d4ed8;
+    --sg-primary-soft: #eff6ff;
+    --sg-primary-border: #bfdbfe;
 
-  .page-hero {
-    background: linear-gradient(135deg, #4e73df 0%, #536dfe 55%, #36b9cc 100%);
-    border-radius: 10px;
-    padding: 9px 11px;
-    color: #fff;
-    box-shadow: 0 7px 18px rgba(78, 115, 223, .14);
-    margin-bottom: 6px;
-    position: relative;
-    overflow: hidden;
-  }
+    --sg-success: #15803d;
+    --sg-success-soft: #dcfce7;
+    --sg-success-border: #bbf7d0;
 
-  .page-hero::before,
-  .page-hero::after {
-    content: "";
-    position: absolute;
-    border-radius: 50%;
-    background: rgba(255,255,255,.11);
-    pointer-events: none;
-    animation: floatShape 6s ease-in-out infinite;
-  }
+    --sg-danger: #dc2626;
+    --sg-danger-soft: #fee2e2;
+    --sg-danger-border: #fecaca;
 
-  .page-hero::before {
-    width: 118px;
-    height: 118px;
-    top: -56px;
-    right: -36px;
-  }
+    --sg-warning: #a16207;
+    --sg-warning-soft: #fef3c7;
+    --sg-warning-border: #fde68a;
 
-  .page-hero::after {
-    width: 62px;
-    height: 62px;
-    right: 98px;
-    bottom: -36px;
-    animation-direction: reverse;
-  }
+    --sg-purple: #7c3aed;
+    --sg-purple-soft: #ede9fe;
+    --sg-purple-border: #ddd6fe;
 
-  .page-hero-content {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 7px;
-    flex-wrap: wrap;
-  }
+    --sg-cyan: #0e7490;
+    --sg-cyan-soft: #cffafe;
+    --sg-cyan-border: #a5f3fc;
 
-  .page-hero h1 {
-    font-size: 16px;
-    font-weight: 900;
-    margin: 0;
-    color: #fff;
-    line-height: 1.15;
-  }
+    --sg-slate-soft: #f1f5f9;
+    --sg-text: #172033;
+    --sg-text-soft: #526078;
+    --sg-muted: #94a3b8;
+    --sg-border: #dce4ef;
+    --sg-white: #ffffff;
 
-  .page-hero p {
-    color: rgba(255,255,255,.88);
-    margin: 1px 0 0;
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1.2;
-  }
+    --sg-shadow:
+      0 8px 24px rgba(15, 23, 42, 0.065);
 
-  .hero-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
+    --sg-shadow-hover:
+      0 16px 36px rgba(37, 99, 235, 0.13);
 
-  .hero-btn {
-    border: 0;
-    border-radius: 8px;
-    background: #fff;
-    color: #344054;
-    padding: 6px 10px;
-    font-size: 11px;
-    font-weight: 900;
-    box-shadow: 0 5px 12px rgba(0,0,0,.10);
-    transition: .16s ease;
-    white-space: nowrap;
-    min-height: 31px;
-  }
-
-  .hero-btn:hover {
-    color: #4e73df;
-    transform: translateY(-1px);
-  }
-
-  .hero-btn-sync {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .toast-container-custom {
-    position: fixed;
-    top: 72px;
-    right: 12px;
-    z-index: 99999;
-    width: 300px;
-    max-width: calc(100% - 24px);
-  }
-
-  .custom-toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 7px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    margin-bottom: 7px;
-    color: #fff;
-    box-shadow: 0 8px 20px rgba(0,0,0,.14);
-    animation: toastSlideIn .22s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .custom-toast::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 3px;
     width: 100%;
-    background: rgba(255,255,255,.55);
-    animation: toastProgress 4s linear forwards;
-  }
-
-  .custom-toast.success {
-    background: linear-gradient(135deg, #1f9254, #31c978);
-  }
-
-  .custom-toast.error,
-  .custom-toast.danger {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-  }
-
-  .custom-toast.warning {
-    background: linear-gradient(135deg, #af7d00, #ffc94d);
-  }
-
-  .custom-toast.info {
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-  }
-
-  .toast-icon {
-    width: 25px;
-    height: 25px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 10px;
-  }
-
-  .toast-content {
-    flex: 1;
-  }
-
-  .toast-title {
-    font-weight: 900;
-    font-size: 12px;
-    margin-bottom: 1px;
-  }
-
-  .toast-message {
-    font-size: 11px;
-    line-height: 1.3;
-  }
-
-  .toast-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 15px;
-    cursor: pointer;
-    opacity: .85;
-  }
-
-  .filter-panel {
-    background: #fff;
-    border: 1px solid #cfd8e6;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(15,23,42,.035);
-    margin-bottom: 6px;
-    overflow: visible !important;
-    position: relative;
-    z-index: 5000;
-  }
-
-  .filter-body {
-    padding: 7px;
-    overflow: visible !important;
-    position: relative;
-    z-index: 5000;
-  }
-
-  .filter-grid {
-    display: grid;
-    grid-template-columns: minmax(240px, 1.5fr) 130px 135px 150px 85px;
-    gap: 6px;
-    align-items: end;
-    overflow: visible !important;
-  }
-
-  .filter-item {
-    position: relative;
-    min-width: 0;
-    overflow: visible !important;
-  }
-
-  .filter-label {
-    display: block;
-    font-size: 9px;
-    font-weight: 900;
-    color: #4f5d73;
-    margin-bottom: 3px;
-    text-transform: uppercase;
-    line-height: 1.1;
-  }
-
-  .search-wrap {
-    position: relative;
-    overflow: visible !important;
-    z-index: 9000;
-  }
-
-  .search-field-shell {
-    position: relative;
-    width: 100%;
-    overflow: visible !important;
-    z-index: 9000;
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #98a2b3;
-    z-index: 2;
-    font-size: 11px;
-    pointer-events: none;
-  }
-
-  .search-input {
-    width: 100%;
-    min-height: 32px;
-    height: 32px;
-    border: 1px solid #bfc9d8;
-    border-radius: 8px;
-    background-color: #fff;
-    color: #344054;
-    transition: .16s ease;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 8px 4px 30px;
-    line-height: 1.2;
-  }
-
-  .search-input:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 2px rgba(78,115,223,.10);
-    outline: none;
-  }
-
-  .search-suggestions {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 4px);
-    width: 100%;
-    background: #fff;
-    border: 1px solid #bfc9d8;
-    border-radius: 8px;
-    box-shadow: 0 14px 30px rgba(15,23,42,.18);
-    z-index: 999999;
-    max-height: 220px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    display: none;
-    animation: dropdownFade .14s ease;
-  }
-
-  .search-suggestion-item {
-    padding: 7px 9px;
-    cursor: pointer;
-    border-bottom: 1px solid #eef2f7;
-    transition: .14s ease;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #344054;
-    font-size: 11px;
-    font-weight: 800;
-    min-height: 30px;
-  }
-
-  .search-suggestion-item:last-child {
-    border-bottom: 0;
-  }
-
-  .search-suggestion-item:hover {
-    background: #f3f6ff;
-    color: #4e73df;
-  }
-
-  .search-suggestion-meta {
-    color: #98a2b3;
-    font-size: 9px;
-    margin-left: auto;
-    font-weight: 900;
-    white-space: nowrap;
-  }
-
-  .no-search-suggestion {
-    padding: 8px 9px;
-    color: #98a2b3;
-    display: none;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .custom-select-wrap {
-    position: relative;
-    width: 100%;
-    overflow: visible !important;
-    z-index: 8000;
-  }
-
-  .custom-select-btn {
-    width: 100%;
-    min-height: 32px;
-    height: 32px;
-    border: 1px solid #bfc9d8;
-    border-radius: 8px;
-    background: #fff;
-    color: #344054;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 4px 26px 4px 9px;
-    line-height: 1.2;
-    text-align: left;
-    cursor: pointer;
-    position: relative;
-    transition: .16s ease;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .custom-select-btn:hover,
-  .custom-select-wrap.open .custom-select-btn {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 2px rgba(78,115,223,.10);
-  }
-
-  .custom-select-btn::after {
-    content: "\f107";
-    font-family: "Font Awesome 5 Free";
-    font-weight: 900;
-    position: absolute;
-    right: 9px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 11px;
-    color: #667085;
-    transition: .16s ease;
-  }
-
-  .custom-select-wrap.open .custom-select-btn::after {
-    transform: translateY(-50%) rotate(180deg);
-  }
-
-  .custom-select-menu {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 4px);
-    width: 100%;
-    background: #fff;
-    border: 1px solid #bfc9d8;
-    border-radius: 8px;
-    box-shadow: 0 14px 30px rgba(15,23,42,.18);
-    z-index: 999998;
-    max-height: 230px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    display: none;
-    animation: dropdownFade .14s ease;
-  }
-
-  .custom-select-wrap.open .custom-select-menu {
-    display: block;
-  }
-
-  .custom-select-option {
-    min-height: 30px;
-    padding: 7px 9px;
-    cursor: pointer;
-    border-bottom: 1px solid #eef2f7;
-    color: #344054;
-    font-size: 11px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    transition: .14s ease;
-  }
-
-  .custom-select-option:last-child {
-    border-bottom: 0;
-  }
-
-  .custom-select-option:hover {
-    background: #f3f6ff;
-    color: #4e73df;
-  }
-
-  .custom-select-option.active {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .custom-select-option.active::before {
-    content: "\f00c";
-    font-family: "Font Awesome 5 Free";
-    font-weight: 900;
-    font-size: 10px;
-  }
-
-  .custom-select-option:not(.active)::before {
-    content: "";
-    width: 10px;
-    flex: 0 0 10px;
-  }
-
-  .clear-btn {
-    min-height: 32px;
-    height: 32px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 900;
-    transition: .16s ease;
-    width: 100%;
-    padding: 4px 8px;
-    line-height: 1.2;
-  }
-
-  .clear-btn:hover {
-    transform: translateY(-1px);
-  }
-
-  .list-shell {
-    background: #fff;
-    border: 1px solid #bfc9d8;
-    border-radius: 10px;
-    box-shadow: 0 5px 15px rgba(15,23,42,.04);
-    overflow: hidden;
-    margin-bottom: 10px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .list-header {
-    padding: 7px 8px;
-    border-bottom: 1px solid #cfd8e6;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    background: #fbfdff;
-  }
-
-  .list-title {
-    font-size: 12px;
-    font-weight: 900;
-    color: #344054;
-    margin: 0;
-    line-height: 1.15;
-  }
-
-  .list-subtitle {
-    color: #667085;
-    font-size: 10px;
-    margin: 1px 0 0;
-    font-weight: 700;
-    line-height: 1.15;
-  }
-
-  .result-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: #eef3ff;
-    color: #4e73df;
-    border: 1px solid #d8e2ff;
-    border-radius: 999px;
-    padding: 4px 8px;
-    font-weight: 900;
-    font-size: 10px;
-    white-space: nowrap;
-  }
-
-  .list-body {
-    padding: 5px;
-  }
-
-  .table-loader {
-    display: none;
-    text-align: center;
-    padding: 10px;
-    color: #4e73df;
-    font-size: 11px;
-    font-weight: 900;
-  }
-
-  .table-loader.show {
-    display: block;
-  }
-
-  .table-responsive-wrap {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    border: 1px solid #bfc9d8;
-    border-radius: 8px;
-    background: #fff;
-  }
-
-  .suggestion-table {
-    width: 100%;
-    min-width: 760px;
-    border-collapse: collapse;
-    table-layout: fixed;
-    margin-bottom: 0;
-    background: #fff;
-    border: 1px solid #bfc9d8;
-  }
-
-  .suggestion-table thead th {
-    background: #eef3fb;
-    border: 1px solid #bfc9d8 !important;
-    color: #344054;
-    font-weight: 900;
-    font-size: 9px;
-    text-transform: uppercase;
-    padding: 5px;
-    white-space: nowrap;
-    line-height: 1.1;
-    text-align: center;
-    vertical-align: middle;
-  }
-
-  .suggestion-table tbody tr {
-    background: #fff;
-    transition: .14s ease;
-    animation: fadeRow .16s ease;
-  }
-
-  .suggestion-table tbody tr:nth-child(even) {
-    background: #fbfdff;
-  }
-
-  .suggestion-table tbody tr:hover {
-    background: #f3f6ff;
-    transform: translateY(-1px);
-    box-shadow: 0 5px 12px rgba(78,115,223,.08);
-  }
-
-  .suggestion-table tbody td {
-    border: 1px solid #cfd8e6 !important;
-    padding: 5px;
-    vertical-align: middle !important;
-    text-align: center;
-    color: #344054;
-    min-width: 0;
-    font-size: 11px;
-    line-height: 1.1;
-    height: 38px;
-  }
-
-  .col-enroll {
-    width: 95px;
-  }
-
-  .col-device {
-    width: 110px;
-  }
-
-  .col-machine {
-    width: 24%;
-  }
-
-  .col-username {
-    width: 22%;
-  }
-
-  .col-created {
-    width: 110px;
-  }
-
-  .col-status {
-    width: 100px;
-  }
-
-  .col-action {
-    width: 78px;
-    text-align: center;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 3px 6px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 900;
     max-width: 100%;
-    min-width: 0;
-    line-height: 1.1;
-    border: 1px solid transparent;
-    text-align: center;
-  }
-
-  .pill-id {
-    background: #f8faff;
-    color: #344054;
-    border-color: #bfc9d8;
-    border-radius: 8px;
-  }
-
-  .pill-device {
-    background: #eef3ff;
-    color: #4e73df;
-    border-color: #d8e2ff;
-    border-radius: 8px;
-  }
-
-  .pill-name {
-    background: #eef3ff;
-    color: #4e73df;
-    border-color: #d8e2ff;
-  }
-
-  .pill-username {
-    background: #f0e9ff;
-    color: #7b61ff;
-    border-color: #e2d8ff;
-  }
-
-  .pill-date {
-    background: #f1f3f7;
-    color: #4f5d73;
-    border-color: #e2e8f0;
-  }
-
-  .pill-pending {
-    background: #fff3d8;
-    color: #af7d00;
-    border-color: #ffe3a3;
-  }
-
-  .pill-approved {
-    background: #e9f8ee;
-    color: #1f9254;
-    border-color: #cdeed8;
-  }
-
-  .pill-removed {
-    background: #ffe3e3;
-    color: #d63333;
-    border-color: #ffc7c7;
-  }
-
-  .truncate-text {
-    display: inline-block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    vertical-align: middle;
-  }
-
-  .action-stack {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: nowrap;
-  }
-
-  .action-btn {
-    width: 25px;
-    height: 25px;
-    border-radius: 7px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: .14s ease;
-    flex-shrink: 0;
-    font-size: 10px;
+    margin: 0;
     padding: 0;
+    color: var(--sg-text);
+    animation: suggestionPageEnter 240ms ease both;
   }
 
-  .action-btn:hover {
-    transform: translateY(-1px) scale(1.04);
+  .suggestion-page button,
+  .suggestion-page input,
+  .suggestion-page select {
+    font: inherit;
   }
 
-  .mobile-list {
-    display: none;
+  .suggestion-page button,
+  .suggestion-page a {
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .mobile-card {
-    border: 1px solid #bfc9d8;
-    border-radius: 10px;
-    padding: 9px;
-    background: #fff;
-    box-shadow: 0 4px 12px rgba(15,23,42,.04);
-    margin-bottom: 8px;
-    animation: fadeRow .16s ease;
+  .suggestion-page a {
+    color: inherit;
+    text-decoration: none;
   }
 
-  .mobile-card-top {
+  .suggestion-page svg {
+    display: block;
+  }
+
+  .suggestion-page .sg-hero {
+    position: relative;
+    min-height: 76px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 7px;
-    margin-bottom: 8px;
-    border-bottom: 1px solid #eef2f7;
-    padding-bottom: 8px;
+    margin-bottom: 9px;
+    padding: 12px 16px;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5267ef 0%,
+        #377edb 52%,
+        #24b5c5 100%
+      );
+    border-radius: 15px;
+    box-shadow:
+      0 12px 28px rgba(63, 119, 223, 0.2);
   }
 
-  .mobile-card-title {
-    font-size: 13px;
+  .suggestion-page .sg-hero::before,
+  .suggestion-page .sg-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+
+  .suggestion-page .sg-hero::before {
+    top: -92px;
+    right: -42px;
+    width: 182px;
+    height: 182px;
+    animation: suggestionFloat 7s ease-in-out infinite;
+  }
+
+  .suggestion-page .sg-hero::after {
+    right: 150px;
+    bottom: -64px;
+    width: 108px;
+    height: 108px;
+    animation: suggestionFloat 8s ease-in-out infinite reverse;
+  }
+
+  .suggestion-page .sg-hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .suggestion-page .sg-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.57rem;
     font-weight: 900;
-    color: #344054;
-    margin-bottom: 1px;
-    word-break: break-word;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .mobile-card-subtitle {
-    color: #667085;
-    font-size: 10px;
+  .suggestion-page .sg-hero-eyebrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 3px rgba(187, 247, 208, 0.16);
+  }
+
+  .suggestion-page .sg-hero-title {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+    font-weight: 950;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  .suggestion-page .sg-hero-description {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 0.64rem;
     font-weight: 700;
   }
 
-  .mobile-info-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .suggestion-page .sg-hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 7px;
   }
 
-  .mobile-info-item {
-    background: #fafcff;
-    border: 1px solid #cfd8e6;
-    border-radius: 8px;
-    padding: 7px;
-    text-align: center;
-  }
-
-  .mobile-label {
-    color: #667085;
-    font-size: 9px;
-    font-weight: 900;
-    text-transform: uppercase;
-    margin-bottom: 3px;
-  }
-
-  .mobile-value {
-    color: #344054;
-    font-size: 11px;
-    font-weight: 900;
-    word-break: break-word;
-    line-height: 1.2;
-  }
-
-  .mobile-actions {
-    display: flex;
+  .suggestion-page .sg-hero-button {
+    min-height: 38px;
+    display: inline-flex !important;
+    align-items: center;
     justify-content: center;
     gap: 7px;
-    margin-top: 8px;
-  }
-
-  .empty-box {
-    padding: 24px 12px;
-    text-align: center;
-    color: #98a2b3;
-    font-size: 12px;
-  }
-
-  .empty-box i {
-    font-size: 25px;
-    margin-bottom: 7px;
-  }
-
-  .pagination-wrap {
-    padding: 5px 8px 8px;
-  }
-
-  .pagination .page-link {
-    border: 1px solid #cfd8e6 !important;
-    margin: 0 2px;
-    border-radius: 7px !important;
-    min-width: 30px;
-    text-align: center;
-    color: #4e73df;
-    font-weight: 900;
+    padding: 8px 12px !important;
+    border: 0 !important;
+    border-radius: 11px !important;
     cursor: pointer;
-    font-size: 10px;
-    padding: 4px 7px;
-    box-shadow: 0 2px 6px rgba(15,23,42,.04);
+    font-size: 0.68rem !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow:
+      0 8px 18px rgba(15, 23, 42, 0.13);
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease,
+      filter 150ms ease;
   }
 
-  .pagination .page-link:hover {
-    background: #eef3ff;
-    transform: translateY(-1px);
+  .suggestion-page .sg-hero-button:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 12px 24px rgba(15, 23, 42, 0.19);
+    filter: brightness(1.02);
   }
 
-  .pagination .page-item.active .page-link {
-    background: #4e73df;
-    color: #fff;
-    border-color: #4e73df !important;
+  .suggestion-page .sg-hero-button svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
   }
 
-  .custom-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, .55);
-    backdrop-filter: blur(6px);
-    z-index: 99998;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-    animation: modalFadeIn .18s ease;
+  .suggestion-page .sg-sync-button {
+    color: #1d4ed8 !important;
+    background: #eff6ff !important;
   }
 
-  .custom-modal-backdrop.show {
-    display: flex;
+  .suggestion-page .sg-back-button {
+    color: #0f766e !important;
+    background: #ecfeff !important;
   }
 
-  .custom-modal {
-    width: 100%;
-    max-width: 540px;
-    background: #fff;
-    border-radius: 13px;
-    box-shadow: 0 22px 64px rgba(0,0,0,.24);
-    overflow: hidden;
-    animation: modalPopIn .2s ease;
-    position: relative;
-  }
-
-  .custom-modal-small {
-    max-width: 420px;
-  }
-
-  .modal-top {
-    padding: 18px 18px 12px;
-    text-align: center;
-    background:
-      radial-gradient(circle at top right, rgba(78, 115, 223, .14), transparent 35%),
-      radial-gradient(circle at bottom left, rgba(54, 185, 204, .12), transparent 35%),
-      #fff;
-  }
-
-  .modal-icon-wrap {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background: #eef3ff;
-    color: #4e73df;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
+  .suggestion-page .sg-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
     margin-bottom: 9px;
   }
 
-  .modal-icon-danger {
-    background: #ffe3e3;
-    color: #d63333;
-  }
-
-  .modal-title-custom {
-    font-weight: 900;
-    color: #1f2937;
-    font-size: 16px;
-    margin-bottom: 4px;
-  }
-
-  .modal-text-custom {
-    color: #667085;
-    margin-bottom: 0;
-    line-height: 1.5;
-    font-size: 11px;
-  }
-
-  .modal-close-x {
-    position: absolute;
-    top: 9px;
-    right: 9px;
-    width: 27px;
-    height: 27px;
-    border: 0;
-    border-radius: 50%;
-    background: #f1f3f7;
-    color: #667085;
-    cursor: pointer;
-    transition: .16s ease;
-    z-index: 3;
-  }
-
-  .modal-close-x:hover {
-    background: #ffe3e3;
-    color: #d63333;
-    transform: rotate(90deg);
-  }
-
-  .modal-body-custom {
-    padding: 12px 18px 0;
-  }
-
-  .suggestion-info-box {
-    background: #f8faff;
-    border: 1px solid #d8e0eb;
-    border-radius: 10px;
-    padding: 9px 10px;
-    margin-bottom: 10px;
-  }
-
-  .suggestion-info-row {
+  .suggestion-page .sg-summary-card {
+    position: relative;
+    min-height: 68px;
     display: flex;
-    justify-content: space-between;
+    align-items: center;
     gap: 10px;
-    padding: 5px 0;
-    border-bottom: 1px dashed #e5eaf3;
+    padding: 10px 12px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid rgba(220, 228, 239, 0.9);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: var(--sg-shadow);
+    transition:
+      transform 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
   }
 
-  .suggestion-info-row:last-child {
-    border-bottom: 0;
+  .suggestion-page .sg-summary-card::after {
+    content: "";
+    position: absolute;
+    right: -34px;
+    bottom: -38px;
+    width: 92px;
+    height: 92px;
+    background: #f2f6ff;
+    border-radius: 50%;
   }
 
-  .suggestion-info-label {
-    color: #667085;
-    font-weight: 900;
-    font-size: 10px;
+  .suggestion-page .sg-summary-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: transparent;
+    transition: background-color 160ms ease;
   }
 
-  .suggestion-info-value {
-    color: #344054;
-    font-weight: 900;
-    font-size: 11px;
-    text-align: right;
-    word-break: break-word;
+  .suggestion-page .sg-summary-card:hover,
+  .suggestion-page .sg-summary-card.active {
+    transform: translateY(-3px);
+    border-color: var(--sg-primary-border);
+    box-shadow: var(--sg-shadow-hover);
   }
 
-  .modal-grid {
+  .suggestion-page .sg-summary-card.active::before {
+    background: var(--sg-primary);
+  }
+
+  .suggestion-page .sg-summary-icon {
+    position: relative;
+    z-index: 2;
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    place-items: center;
+    border-radius: 12px;
+    transition: transform 160ms ease;
   }
 
-  .modal-form-group {
-    margin-bottom: 8px;
+  .suggestion-page .sg-summary-card:hover .sg-summary-icon {
+    transform: rotate(-5deg) scale(1.07);
   }
 
-  .modal-form-group.full {
-    grid-column: 1 / -1;
+  .suggestion-page .sg-summary-icon svg {
+    width: 19px;
+    height: 19px;
   }
 
-  .modal-form-group label {
-    color: #4f5d73;
-    font-weight: 900;
-    font-size: 10px;
-    margin-bottom: 4px;
-    display: block;
+  .suggestion-page .sg-summary-icon.blue {
+    color: var(--sg-primary);
+    background: var(--sg-primary-soft);
+  }
+
+  .suggestion-page .sg-summary-icon.yellow {
+    color: var(--sg-warning);
+    background: var(--sg-warning-soft);
+  }
+
+  .suggestion-page .sg-summary-icon.green {
+    color: var(--sg-success);
+    background: var(--sg-success-soft);
+  }
+
+  .suggestion-page .sg-summary-copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .suggestion-page .sg-summary-label {
+    color: var(--sg-text-soft);
+    font-size: 0.55rem;
+    font-weight: 950;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
   }
 
-  .modal-form-group .form-control {
-    min-height: 32px;
-    height: 32px;
-    border-radius: 8px;
-    border: 1px solid #bfc9d8;
-    transition: .16s ease;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 8px;
+  .suggestion-page .sg-summary-value {
+    margin: 4px 0 0;
+    color: var(--sg-text);
+    font-size: 1.23rem;
+    font-weight: 950;
+    line-height: 1;
   }
 
-  .modal-form-group .form-control:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 2px rgba(78,115,223,.10);
+  .suggestion-page .sg-filter-card {
+    position: relative;
+    z-index: 500;
+    margin-bottom: 9px;
+    overflow: visible;
+    background: #ffffff;
+    border: 1px solid rgba(220, 228, 239, 0.9);
+    border-radius: 14px;
+    box-shadow: var(--sg-shadow);
+  }
+
+  .suggestion-page .sg-filter-body {
+    padding: 11px 12px;
+    overflow: visible;
+  }
+
+  .suggestion-page .sg-filter-grid {
+    display: grid;
+    grid-template-columns:
+      minmax(235px, 1.7fr)
+      minmax(110px, 0.7fr)
+      minmax(110px, 0.7fr)
+      minmax(125px, 0.82fr)
+      82px;
+    gap: 7px;
+    align-items: end;
+    overflow: visible;
+  }
+
+  .suggestion-page .sg-filter-group {
+    position: relative;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .suggestion-page .sg-filter-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--sg-text);
+    font-size: 0.56rem;
+    font-weight: 950;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .suggestion-page .sg-search-field {
+    position: relative;
+    z-index: 800;
+  }
+
+  .suggestion-page .sg-search-input {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    padding: 8px 11px;
+    color: var(--sg-text);
+    background: #ffffff;
+    border: 1px solid var(--sg-border);
+    border-radius: 11px;
     outline: none;
+    font-size: 0.7rem;
+    font-weight: 750;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
   }
 
-  .username-feedback {
-    margin-top: 5px;
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-weight: 800;
-    font-size: 10px;
+  .suggestion-page .sg-search-input:focus {
+    border-color: var(--sg-primary);
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.08);
+  }
+
+  .suggestion-page .sg-search-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 12000;
     display: none;
+    max-height: 245px;
+    overflow-y: auto;
+    padding: 6px;
+    color: var(--sg-text);
+    background: #ffffff;
+    border: 1px solid var(--sg-border);
+    border-radius: 12px;
+    box-shadow:
+      0 20px 44px rgba(15, 23, 42, 0.19);
   }
 
-  .username-feedback.success {
+  .suggestion-page .sg-search-dropdown.show {
     display: block;
-    background: #e9f8ee;
-    color: #1f9254;
+    animation: suggestionDropdownEnter 150ms ease both;
   }
 
-  .username-feedback.error {
-    display: block;
-    background: #ffe3e3;
-    color: #d63333;
-  }
-
-  .modal-warning {
-    margin: 9px 18px 0;
-    padding: 8px 10px;
-    border-radius: 9px;
-    background: #fff3d8;
-    color: #af7d00;
-    font-weight: 800;
-    font-size: 10px;
-  }
-
-  .modal-actions {
-    padding: 14px 18px 18px;
+  .suggestion-page .sg-search-option {
     display: flex;
+    align-items: center;
     gap: 8px;
-    justify-content: flex-end;
-  }
-
-  .modal-cancel-btn,
-  .modal-submit-btn,
-  .modal-danger-btn {
-    border: 0;
+    padding: 8px 9px;
     border-radius: 9px;
-    padding: 7px 12px;
-    font-size: 11px;
-    font-weight: 900;
-    transition: .16s ease;
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
   }
 
-  .modal-cancel-btn {
-    background: #eef2f7;
-    color: #4f5d73;
+  .suggestion-page .sg-search-option:hover {
+    color: var(--sg-primary-dark);
+    background: var(--sg-primary-soft);
+    transform: translateX(2px);
   }
 
-  .modal-submit-btn {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-    color: #fff;
-    box-shadow: 0 8px 18px rgba(78,115,223,.22);
+  .suggestion-page .sg-search-option-icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    color: var(--sg-primary);
+    background: var(--sg-primary-soft);
+    border-radius: 8px;
   }
 
-  .modal-danger-btn {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-    color: #fff;
-    box-shadow: 0 8px 18px rgba(214,51,51,.24);
+  .suggestion-page .sg-search-option-icon svg {
+    width: 14px;
+    height: 14px;
   }
 
-  .modal-cancel-btn:hover,
-  .modal-submit-btn:hover,
-  .modal-danger-btn:hover {
+  .suggestion-page .sg-search-option-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .suggestion-page .sg-search-option-name {
+    overflow: hidden;
+    color: var(--sg-text);
+    font-size: 0.68rem;
+    font-weight: 850;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .suggestion-page .sg-search-option-meta {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--sg-muted);
+    font-size: 0.56rem;
+    font-weight: 750;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .suggestion-page .sg-no-search-result {
+    display: none;
+    padding: 13px 9px;
+    color: var(--sg-muted);
+    font-size: 0.67rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .suggestion-page .sg-custom-select {
+    position: relative;
+    z-index: 700;
+  }
+
+  .suggestion-page .sg-custom-select.open {
+    z-index: 12500;
+  }
+
+  .suggestion-page .sg-select-trigger {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    padding: 8px 9px;
+    color: var(--sg-text);
+    background: #ffffff;
+    border: 1px solid var(--sg-border);
+    border-radius: 11px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-align: left;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .suggestion-page .sg-select-trigger:hover,
+  .suggestion-page .sg-custom-select.open .sg-select-trigger {
+    border-color: var(--sg-primary);
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.08);
+  }
+
+  .suggestion-page .sg-select-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .suggestion-page .sg-select-chevron {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    color: var(--sg-text-soft);
+    transition: transform 160ms ease;
+  }
+
+  .suggestion-page .sg-custom-select.open .sg-select-chevron {
+    transform: rotate(180deg);
+  }
+
+  .suggestion-page .sg-select-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 13000;
+    display: none;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 6px;
+    color: var(--sg-text);
+    background: #ffffff;
+    border: 1px solid var(--sg-border);
+    border-radius: 11px;
+    box-shadow:
+      0 20px 44px rgba(15, 23, 42, 0.19);
+  }
+
+  .suggestion-page .sg-custom-select.open .sg-select-menu {
+    display: block;
+    animation: suggestionDropdownEnter 150ms ease both;
+  }
+
+  .suggestion-page .sg-select-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    padding: 8px 9px;
+    color: var(--sg-text-soft);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-align: left;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .suggestion-page .sg-select-option:hover,
+  .suggestion-page .sg-select-option.active {
+    color: var(--sg-primary-dark);
+    background: var(--sg-primary-soft);
+    transform: translateX(2px);
+  }
+
+  .suggestion-page .sg-select-option.active::after {
+    content: "✓";
+    color: var(--sg-primary);
+    font-size: 0.72rem;
+    font-weight: 950;
+  }
+
+  .suggestion-page .sg-clear-button {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px !important;
+    color: var(--sg-text-soft) !important;
+    background: #edf2f8 !important;
+    border: 0 !important;
+    border-radius: 11px !important;
+    cursor: pointer;
+    font-size: 0.68rem !important;
+    font-weight: 950 !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .suggestion-page .sg-clear-button:hover {
+    color: var(--sg-danger) !important;
+    background: var(--sg-danger-soft) !important;
     transform: translateY(-1px);
   }
 
-  .sync-progress-wrap {
-    height: 6px;
-    border-radius: 999px;
-    background: #eef2f7;
+  .suggestion-page .sg-clear-button svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .suggestion-page .sg-list-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
     overflow: hidden;
-    margin-top: 9px;
+    margin-bottom: 14px;
+    background: #ffffff;
+    border: 1px solid rgba(220, 228, 239, 0.9);
+    border-radius: 14px;
+    box-shadow: var(--sg-shadow);
   }
 
-  .sync-progress-bar {
-    width: 0%;
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-    transition: width .35s ease;
+  .suggestion-page .sg-list-body {
+    width: 100%;
+    padding: 8px;
   }
 
-  .sync-status-text {
-    margin-top: 8px;
-    font-size: 11px;
-    font-weight: 900;
-    color: #4f5d73;
-  }
-
-  .sync-success-box {
-    margin-top: 9px;
+  .suggestion-page .sg-table-loader {
     display: none;
-    padding: 8px 10px;
+    padding: 10px;
+    color: var(--sg-primary);
+    font-size: 0.68rem;
+    font-weight: 900;
+    text-align: center;
+  }
+
+  .suggestion-page .sg-table-loader.show {
+    display: block;
+  }
+
+  .suggestion-page .sg-loader-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .suggestion-page .sg-spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid var(--sg-primary-border);
+    border-top-color: var(--sg-primary);
+    border-radius: 50%;
+    animation: suggestionSpin 0.7s linear infinite;
+  }
+
+  .suggestion-page .sg-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    border: 1px solid var(--sg-border);
+    border-radius: 11px;
+  }
+
+  .suggestion-page .sg-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin: 0;
+    background: #ffffff;
+  }
+
+  .suggestion-page .sg-table th,
+  .suggestion-page .sg-table td {
+    min-width: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .suggestion-page .sg-table thead th {
+    height: 34px;
+    padding: 5px 3px;
+    color: var(--sg-text-soft);
+    background:
+      linear-gradient(
+        180deg,
+        #f8faff 0%,
+        #eef3f9 100%
+      );
+    border: 1px solid var(--sg-border);
+    font-size: clamp(0.43rem, 0.5vw, 0.55rem);
+    font-weight: 950;
+    line-height: 1.05;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .suggestion-page .sg-table tbody td {
+    height: 50px;
+    padding: 5px 4px;
+    color: var(--sg-text);
+    background: #ffffff;
+    border: 1px solid #e4eaf2;
+    font-size: clamp(0.49rem, 0.56vw, 0.63rem);
+    line-height: 1.1;
+  }
+
+  .suggestion-page .sg-table tbody tr:nth-child(even) td {
+    background: #fbfcff;
+  }
+
+  .suggestion-page .sg-table tbody tr:hover td {
+    background: var(--sg-primary-soft);
+  }
+
+  .suggestion-page .sg-col-enroll {
+    width: 10%;
+  }
+
+  .suggestion-page .sg-col-device {
+    width: 14%;
+  }
+
+  .suggestion-page .sg-col-machine {
+    width: 20%;
+  }
+
+  .suggestion-page .sg-col-username {
+    width: 19%;
+  }
+
+  .suggestion-page .sg-col-created {
+    width: 14%;
+  }
+
+  .suggestion-page .sg-col-status {
+    width: 12%;
+  }
+
+  .suggestion-page .sg-col-action {
+    width: 11%;
+  }
+
+  .suggestion-page .sg-pill {
+    max-width: calc(100% - 2px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 6px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: clamp(0.44rem, 0.51vw, 0.56rem);
+    font-weight: 950;
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .suggestion-page .sg-pill svg {
+    width: 11px;
+    height: 11px;
+    min-width: 11px;
+  }
+
+  .suggestion-page .sg-pill-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .suggestion-page .sg-enroll-pill {
+    color: var(--sg-text-soft);
+    background: var(--sg-slate-soft);
+    border-color: var(--sg-border);
+    border-radius: 8px;
+  }
+
+  .suggestion-page .sg-device-pill {
+    color: var(--sg-cyan);
+    background: var(--sg-cyan-soft);
+    border-color: var(--sg-cyan-border);
+    border-radius: 8px;
+  }
+
+  .suggestion-page .sg-machine-pill {
+    color: var(--sg-primary);
+    background: var(--sg-primary-soft);
+    border-color: var(--sg-primary-border);
+  }
+
+  .suggestion-page .sg-username-pill {
+    color: var(--sg-purple);
+    background: var(--sg-purple-soft);
+    border-color: var(--sg-purple-border);
+  }
+
+  .suggestion-page .sg-date-pill {
+    color: var(--sg-text-soft);
+    background: var(--sg-slate-soft);
+    border-color: var(--sg-border);
+  }
+
+  .suggestion-page .sg-status-pending {
+    color: var(--sg-warning);
+    background: var(--sg-warning-soft);
+    border-color: var(--sg-warning-border);
+  }
+
+  .suggestion-page .sg-status-approved {
+    color: var(--sg-success);
+    background: var(--sg-success-soft);
+    border-color: var(--sg-success-border);
+  }
+
+  .suggestion-page .sg-status-removed {
+    color: var(--sg-danger);
+    background: var(--sg-danger-soft);
+    border-color: var(--sg-danger-border);
+  }
+
+  .suggestion-page .sg-action-stack {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .suggestion-page .sg-action-button {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    display: inline-grid !important;
+    place-items: center;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .suggestion-page .sg-action-button svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .suggestion-page .sg-approve-button {
+    color: var(--sg-success) !important;
+    background: var(--sg-success-soft) !important;
+    border: 1px solid var(--sg-success-border) !important;
+  }
+
+  .suggestion-page .sg-approve-button:hover {
+    color: #ffffff !important;
+    background: var(--sg-success) !important;
+    border-color: var(--sg-success) !important;
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 16px rgba(21, 128, 61, 0.22);
+  }
+
+  .suggestion-page .sg-remove-button {
+    color: var(--sg-danger) !important;
+    background: var(--sg-danger-soft) !important;
+    border: 1px solid var(--sg-danger-border) !important;
+  }
+
+  .suggestion-page .sg-remove-button:hover {
+    color: #ffffff !important;
+    background: var(--sg-danger) !important;
+    border-color: var(--sg-danger) !important;
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 16px rgba(220, 38, 38, 0.22);
+  }
+
+  .suggestion-page .sg-reviewed-button {
+    color: var(--sg-muted);
+    background: var(--sg-slate-soft);
+    border-color: var(--sg-border);
+    cursor: default;
+  }
+
+  .suggestion-page .sg-empty-state {
+    padding: 30px 14px;
+    color: var(--sg-muted);
+    text-align: center;
+  }
+
+  .suggestion-page .sg-empty-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 8px;
+    color: var(--sg-primary);
+    background: var(--sg-primary-soft);
+    border-radius: 13px;
+  }
+
+  .suggestion-page .sg-empty-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .suggestion-page .sg-empty-title {
+    color: var(--sg-text);
+    font-size: 0.73rem;
+    font-weight: 950;
+  }
+
+  .suggestion-page .sg-empty-text {
+    margin-top: 3px;
+    font-size: 0.61rem;
+    font-weight: 700;
+  }
+
+  .suggestion-page .sg-mobile-list {
+    display: none;
+  }
+
+  .suggestion-page .sg-mobile-card {
+    margin-bottom: 9px;
+    padding: 11px;
+    background: #ffffff;
+    border: 1px solid var(--sg-border);
+    border-radius: 12px;
+    box-shadow:
+      0 6px 15px rgba(15, 23, 42, 0.05);
+  }
+
+  .suggestion-page .sg-mobile-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 9px;
+    margin-bottom: 9px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #e9eef5;
+  }
+
+  .suggestion-page .sg-mobile-title {
+    overflow-wrap: anywhere;
+    color: var(--sg-text);
+    font-size: 0.74rem;
+    font-weight: 950;
+  }
+
+  .suggestion-page .sg-mobile-subtitle {
+    margin-top: 3px;
+    color: var(--sg-muted);
+    font-size: 0.57rem;
+    font-weight: 750;
+  }
+
+  .suggestion-page .sg-mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .suggestion-page .sg-mobile-item {
+    min-width: 0;
+    padding: 8px;
+    background: #f8faff;
+    border: 1px solid #e7edf5;
     border-radius: 9px;
-    background: #e9f8ee;
-    color: #1f9254;
-    font-size: 10px;
+  }
+
+  .suggestion-page .sg-mobile-label {
+    color: var(--sg-muted);
+    font-size: 0.52rem;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .suggestion-page .sg-mobile-value {
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+    color: var(--sg-text);
+    font-size: 0.64rem;
+    font-weight: 850;
+  }
+
+  .suggestion-page .sg-mobile-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  .suggestion-page .sg-mobile-action {
+    min-height: 37px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9px !important;
+    font-size: 0.66rem !important;
+    font-weight: 950 !important;
+  }
+
+  .suggestion-page .sg-mobile-action svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .suggestion-page .sg-pagination-wrap {
+    padding: 0 8px 8px;
+  }
+
+  .suggestion-page .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .suggestion-page .pagination .page-link {
+    min-width: 29px;
+    min-height: 29px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    padding: 5px 7px;
+    color: var(--sg-primary);
+    background: #ffffff;
+    border: 1px solid var(--sg-border) !important;
+    border-radius: 8px !important;
+    cursor: pointer;
+    font-size: 0.61rem;
+    font-weight: 900;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .suggestion-page .pagination .page-link:hover,
+  .suggestion-page .pagination .page-item.active .page-link {
+    color: #ffffff;
+    background: var(--sg-primary);
+    border-color: var(--sg-primary) !important;
+    transform: translateY(-1px);
+  }
+
+  .suggestion-toast-container {
+    position: fixed;
+    top: 76px;
+    right: 16px;
+    z-index: 30000;
+    width: 330px;
+    max-width: calc(100% - 32px);
+  }
+
+  .suggestion-toast {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 9px;
+    padding: 11px 12px;
+    overflow: hidden;
+    color: #ffffff;
+    border-radius: 13px;
+    box-shadow:
+      0 14px 34px rgba(15, 23, 42, 0.2);
+    animation: suggestionToastEnter 220ms ease both;
+  }
+
+  .suggestion-toast::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.65);
+    animation: suggestionToastProgress 4.5s linear forwards;
+  }
+
+  .suggestion-toast.success {
+    background:
+      linear-gradient(135deg, #15803d, #22c55e);
+  }
+
+  .suggestion-toast.error,
+  .suggestion-toast.danger {
+    background:
+      linear-gradient(135deg, #dc2626, #ef4444);
+  }
+
+  .suggestion-toast.warning {
+    background:
+      linear-gradient(135deg, #a16207, #eab308);
+  }
+
+  .suggestion-toast.info {
+    background:
+      linear-gradient(135deg, #2563eb, #06b6d4);
+  }
+
+  .suggestion-toast-icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 9px;
+  }
+
+  .suggestion-toast-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .suggestion-toast-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .suggestion-toast-title {
+    font-size: 0.73rem;
+    font-weight: 950;
+  }
+
+  .suggestion-toast-message {
+    margin-top: 2px;
+    font-size: 0.66rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .suggestion-toast-close {
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: #ffffff;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .suggestion-toast-close svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .suggestion-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 25000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+  }
+
+  .suggestion-modal-backdrop.show {
+    display: flex;
+  }
+
+  .suggestion-modal {
+    position: relative;
+    width: min(520px, 100%);
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    color: var(--sg-text);
+    background: #ffffff;
+    border: 1px solid var(--sg-border);
+    border-radius: 20px;
+    box-shadow:
+      0 30px 85px rgba(15, 23, 42, 0.35);
+    animation: suggestionModalEnter 200ms ease both;
+  }
+
+  .suggestion-modal.small {
+    width: min(430px, 100%);
+  }
+
+  .suggestion-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    width: 33px;
+    height: 33px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: var(--sg-text-soft);
+    background: #eef2f7;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .suggestion-modal-close:hover {
+    color: var(--sg-danger);
+    background: var(--sg-danger-soft);
+    transform: rotate(90deg);
+  }
+
+  .suggestion-modal-close svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .suggestion-modal-header {
+    padding: 27px 21px 15px;
+    text-align: center;
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.11),
+        transparent 38%
+      );
+  }
+
+  .suggestion-modal-icon {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 11px;
+    color: var(--sg-primary);
+    background: var(--sg-primary-soft);
+    border: 1px solid var(--sg-primary-border);
+    border-radius: 17px;
+  }
+
+  .suggestion-modal-icon.danger {
+    color: var(--sg-danger);
+    background: var(--sg-danger-soft);
+    border-color: var(--sg-danger-border);
+  }
+
+  .suggestion-modal-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .suggestion-modal-title {
+    margin: 0;
+    color: var(--sg-text);
+    font-size: 1rem;
+    font-weight: 950;
+  }
+
+  .suggestion-modal-description {
+    margin: 6px 0 0;
+    color: var(--sg-text-soft);
+    font-size: 0.71rem;
+    line-height: 1.45;
+  }
+
+  .suggestion-modal-body {
+    padding: 9px 21px 0;
+  }
+
+  .suggestion-detail-box {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .suggestion-detail-item {
+    min-width: 0;
+    padding: 9px;
+    background: #f8faff;
+    border: 1px solid var(--sg-border);
+    border-radius: 10px;
+  }
+
+  .suggestion-detail-label {
+    color: var(--sg-muted);
+    font-size: 0.55rem;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .suggestion-detail-value {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+    color: var(--sg-text);
+    font-size: 0.67rem;
     font-weight: 900;
   }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+  .suggestion-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
   }
 
-  @keyframes floatShape {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(10px) rotate(8deg); }
+  .suggestion-form-group {
+    min-width: 0;
   }
 
-  @keyframes fadeRow {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+  .suggestion-form-group.full {
+    grid-column: 1 / -1;
   }
 
-  @keyframes dropdownFade {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+  .suggestion-form-label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--sg-text);
+    font-size: 0.59rem;
+    font-weight: 950;
+    text-transform: uppercase;
   }
 
-  @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(24px); }
-    to { opacity: 1; transform: translateX(0); }
+  .suggestion-form-control {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    color: var(--sg-text);
+    background: #ffffff;
+    border: 1px solid var(--sg-border);
+    border-radius: 11px;
+    outline: none;
+    font-size: 0.71rem;
+    font-weight: 750;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
   }
 
-  @keyframes toastSlideOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(24px); }
+  .suggestion-form-control:focus {
+    border-color: var(--sg-primary);
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.08);
   }
 
-  @keyframes toastProgress {
-    from { width: 100%; }
-    to { width: 0%; }
+  .suggestion-username-feedback {
+    display: none;
+    margin-top: 6px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    font-size: 0.62rem;
+    font-weight: 850;
   }
 
-  @keyframes modalFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  .suggestion-username-feedback.success {
+    display: block;
+    color: var(--sg-success);
+    background: var(--sg-success-soft);
+    border: 1px solid var(--sg-success-border);
   }
 
-  @keyframes modalPopIn {
-    from { opacity: 0; transform: translateY(12px) scale(.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+  .suggestion-username-feedback.error {
+    display: block;
+    color: var(--sg-danger);
+    background: var(--sg-danger-soft);
+    border: 1px solid var(--sg-danger-border);
   }
 
-  @media (max-width: 1200px) {
-    .filter-grid {
+  .suggestion-modal-warning {
+    margin: 12px 21px 0;
+    padding: 9px 10px;
+    color: var(--sg-warning);
+    background: var(--sg-warning-soft);
+    border: 1px solid var(--sg-warning-border);
+    border-radius: 10px;
+    font-size: 0.63rem;
+    font-weight: 850;
+    line-height: 1.4;
+  }
+
+  .suggestion-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 17px 21px 21px;
+  }
+
+  .suggestion-modal-button {
+    min-width: 108px;
+    min-height: 43px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px !important;
+    border: 0 !important;
+    border-radius: 11px !important;
+    cursor: pointer;
+    font-size: 0.73rem !important;
+    font-weight: 950 !important;
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .suggestion-modal-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .suggestion-modal-button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .suggestion-modal-cancel {
+    color: var(--sg-text-soft) !important;
+    background: #edf2f8 !important;
+  }
+
+  .suggestion-modal-primary {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        #2563eb,
+        #1d4ed8
+      ) !important;
+    box-shadow:
+      0 9px 20px rgba(37, 99, 235, 0.23);
+  }
+
+  .suggestion-modal-danger {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        #dc2626,
+        #ef4444
+      ) !important;
+    box-shadow:
+      0 9px 20px rgba(220, 38, 38, 0.23);
+  }
+
+  .suggestion-sync-progress {
+    height: 8px;
+    overflow: hidden;
+    background: #e9eef5;
+    border-radius: 999px;
+  }
+
+  .suggestion-sync-bar {
+    width: 0;
+    height: 100%;
+    background:
+      linear-gradient(
+        90deg,
+        #2563eb,
+        #06b6d4
+      );
+    border-radius: inherit;
+    transition: width 350ms ease;
+  }
+
+  .suggestion-sync-status {
+    margin-top: 10px;
+    color: var(--sg-text-soft);
+    font-size: 0.7rem;
+    font-weight: 900;
+  }
+
+  .suggestion-sync-message {
+    display: none;
+    margin-top: 11px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 0.64rem;
+    font-weight: 850;
+    line-height: 1.4;
+  }
+
+  .suggestion-sync-message.success {
+    color: var(--sg-success);
+    background: var(--sg-success-soft);
+    border: 1px solid var(--sg-success-border);
+  }
+
+  .suggestion-sync-message.error {
+    color: var(--sg-danger);
+    background: var(--sg-danger-soft);
+    border: 1px solid var(--sg-danger-border);
+  }
+
+  @media (max-width: 1100px) {
+    .suggestion-page .sg-filter-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .filter-grid .search-wrap {
-      grid-column: 1 / -1;
-    }
-
-    .suggestion-table {
-      min-width: 720px;
+    .suggestion-page .sg-filter-group.search {
+      grid-column: span 2;
     }
   }
 
-  @media (max-width: 991px) {
-    .page-hero-content {
-      display: block;
-    }
-
-    .hero-actions {
-      margin-top: 7px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .hero-btn {
-      width: 100%;
-      text-align: center;
-      padding: 7px 8px;
-      font-size: 11px;
-    }
-
-    .filter-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .filter-grid .search-wrap {
-      grid-column: 1 / -1;
-    }
-
-    .search-input,
-    .custom-select-btn,
-    .clear-btn {
-      height: 34px;
-      min-height: 34px;
-      font-size: 12px;
-    }
-
-    .search-suggestions,
-    .custom-select-menu {
-      max-height: 240px;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 68px;
-      right: 10px;
-      left: 10px;
-      width: auto;
-      max-width: none;
-    }
-
-    .page-hero {
-      padding: 10px;
-      border-radius: 10px;
-    }
-
-    .page-hero h1 {
-      font-size: 17px;
-    }
-
-    .hero-actions {
-      grid-template-columns: 1fr;
-    }
-
-    .filter-grid {
-      grid-template-columns: 1fr;
-      gap: 7px;
-    }
-
-    .filter-body {
-      padding: 8px;
-    }
-
-    .filter-label {
-      font-size: 10px;
-      margin-bottom: 4px;
-    }
-
-    .search-input,
-    .custom-select-btn,
-    .clear-btn {
-      width: 100%;
-      height: 36px;
-      min-height: 36px;
-      font-size: 12px;
-      border-radius: 8px;
-      padding-top: 7px;
-      padding-bottom: 7px;
-    }
-
-    .search-input {
-      padding-left: 32px;
-    }
-
-    .search-icon {
-      left: 11px;
-      font-size: 12px;
-    }
-
-    .search-suggestions,
-    .custom-select-menu {
-      max-height: 260px;
-    }
-
-    .table-responsive-wrap {
+  @media (max-width: 991.98px) {
+    .suggestion-page .sg-table-wrap {
       display: none;
     }
 
-    .mobile-list {
-      display: block;
-    }
-
-    .mobile-info-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .modal-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .modal-actions {
-      flex-direction: column-reverse;
-    }
-
-    .modal-cancel-btn,
-    .modal-submit-btn,
-    .modal-danger-btn {
-      width: 100%;
-    }
-
-    .suggestion-info-row {
-      display: block;
-    }
-
-    .suggestion-info-value {
-      text-align: left;
-      margin-top: 3px;
+    .suggestion-page .sg-mobile-list {
       display: block;
     }
   }
 
-  @media (max-width: 420px) {
-    .page-hero,
-    .filter-panel,
-    .list-shell,
-    .mobile-card {
-      border-radius: 9px;
+  @media (max-width: 767.98px) {
+    .suggestion-page .sg-hero-content {
+      align-items: stretch;
+      flex-direction: column;
     }
 
-    .filter-body,
-    .list-body {
-      padding: 6px;
+    .suggestion-page .sg-hero-actions {
+      justify-content: stretch;
     }
 
-    .hero-btn,
-    .clear-btn,
-    .search-input,
-    .custom-select-btn {
-      font-size: 11px;
+    .suggestion-page .sg-hero-button {
+      flex: 1;
     }
 
-    .mobile-card {
-      padding: 8px;
+    .suggestion-page .sg-summary-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .suggestion-page .sg-filter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .suggestion-page .sg-filter-group.search {
+      grid-column: 1 / -1;
+    }
+
+    .suggestion-detail-box {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .suggestion-page .sg-hero-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .suggestion-page .sg-filter-grid,
+    .suggestion-page .sg-mobile-grid,
+    .suggestion-form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .suggestion-page .sg-mobile-actions {
+      grid-template-columns: 1fr;
+    }
+
+    .suggestion-modal-actions {
+      flex-direction: column-reverse;
+    }
+
+    .suggestion-modal-button {
+      width: 100%;
+    }
+  }
+
+  @keyframes suggestionPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes suggestionFloat {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes suggestionDropdownEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes suggestionSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes suggestionModalEnter {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes suggestionToastEnter {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes suggestionToastExit {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes suggestionToastProgress {
+    from {
+      width: 100%;
+    }
+
+    to {
+      width: 0;
     }
   }
 </style>
 
 {% if messages %}
-  <div class="toast-container-custom" id="toastContainer">
+  <div
+    class="suggestion-toast-container"
+    id="suggestionToastContainer"
+  >
     {% for message in messages %}
-      <div class="custom-toast {{ message.tags|default:'info' }}">
-        <div class="toast-icon">
+      <div class="suggestion-toast {{ message.tags|default:'info' }}">
+        <div class="suggestion-toast-icon">
           {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12L10 17L19 7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <i class="fas fa-times"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
           {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 8V13"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="17"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
           {% else %}
-            <i class="fas fa-info"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 11V17"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="7"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
           {% endif %}
         </div>
 
-        <div class="toast-content">
-          <div class="toast-title">
-            {% if message.tags == 'success' %}Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}Error
-            {% elif message.tags == 'warning' %}Warning
-            {% else %}Notice{% endif %}
+        <div class="suggestion-toast-copy">
+          <div class="suggestion-toast-title">
+            {% if message.tags == 'success' %}
+              Success
+            {% elif message.tags == 'error' or message.tags == 'danger' %}
+              Error
+            {% elif message.tags == 'warning' %}
+              Warning
+            {% else %}
+              Notice
+            {% endif %}
           </div>
-          <div class="toast-message">{{ message }}</div>
+
+          <div class="suggestion-toast-message">
+            {{ message }}
+          </div>
         </div>
 
-        <button type="button" class="toast-close">&times;</button>
+        <button
+          type="button"
+          class="suggestion-toast-close"
+          aria-label="Close notification"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
       </div>
     {% endfor %}
   </div>
 {% endif %}
 
 <div
-  class="container-fluid suggestion-page"
+  class="suggestion-page"
   data-list-url="{% url 'user_suggestion_list' %}"
   data-sync-url="{% url 'sync_user_suggestions_ajax' %}"
   data-check-username-url="{% url 'check_username_ajax' %}"
   data-can-approve="{% if request.user.is_superuser or perms.accounts.approve_user_suggestion %}true{% else %}false{% endif %}"
   data-can-remove="{% if request.user.is_superuser or perms.accounts.remove_user_suggestion %}true{% else %}false{% endif %}"
 >
-  <div class="page-hero">
-    <div class="page-hero-content">
+  <section class="sg-hero">
+    <div class="sg-hero-content">
       <div>
-        <h1>User Suggestions</h1>
-        <p>Review synced attendance machine users before creating accounts.</p>
+        <div class="sg-hero-eyebrow">
+          Attendance Integration
+        </div>
+
+        <h1 class="sg-hero-title">
+          User Suggestions
+        </h1>
+
+        <p class="sg-hero-description">
+          Review synced machine users before creating employee accounts.
+        </p>
       </div>
 
-      <div class="hero-actions">
+      <div class="sg-hero-actions">
         {% if request.user.is_superuser or perms.accounts.sync_user_suggestions %}
-          <button type="button" class="btn hero-btn hero-btn-sync" id="syncSuggestionsBtn" title="Sync latest suggestions">
-            <i class="fas fa-sync-alt mr-1"></i> Sync Suggestions
+          <button
+            type="button"
+            class="sg-hero-button sg-sync-button"
+            id="syncSuggestionsBtn"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M20 7V12H15M4 17V12H9"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M6.1 9A7 7 0 0 1 18.7 7.7L20 12M4 12L5.3 16.3A7 7 0 0 0 17.9 15"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span>Sync Suggestions</span>
           </button>
         {% endif %}
 
-        <a href="{% url 'user_list' %}" class="btn hero-btn" title="Back to user list">
-          <i class="fas fa-arrow-left mr-1"></i> Back
+        <a
+          href="{% url 'user_list' %}"
+          class="sg-hero-button sg-back-button"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M15 18L9 12L15 6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <span>Back to Users</span>
         </a>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="filter-panel">
-    <div class="filter-body">
-      <form method="get" action="{% url 'user_suggestion_list' %}" id="suggestionFilterForm">
-        <div class="filter-grid">
-          <div class="filter-item search-wrap">
-            <label class="filter-label">Search Suggestion</label>
+  <section class="sg-summary-grid">
+    <article
+      class="sg-summary-card active"
+      data-status=""
+    >
+      <div class="sg-summary-icon blue">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M4 7L12 3L20 7V17L12 21L4 17V7Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M4 7L12 11L20 7M12 11V21"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
 
-            <div class="search-field-shell">
-              <i class="fas fa-search search-icon"></i>
+      <div class="sg-summary-copy">
+        <div class="sg-summary-label">
+          Total Suggestions
+        </div>
 
+        <p
+          class="sg-summary-value"
+          id="totalSuggestionsValue"
+        >
+          {{ total_suggestions|default:0 }}
+        </p>
+      </div>
+    </article>
+
+    <article
+      class="sg-summary-card"
+      data-status="pending"
+    >
+      <div class="sg-summary-icon yellow">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M12 7V12L15 14"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div class="sg-summary-copy">
+        <div class="sg-summary-label">
+          Pending Review
+        </div>
+
+        <p
+          class="sg-summary-value"
+          id="pendingSuggestionsValue"
+        >
+          {{ pending_suggestions|default:total_suggestions|default:0 }}
+        </p>
+      </div>
+    </article>
+
+    <article
+      class="sg-summary-card"
+      data-status="approved"
+    >
+      <div class="sg-summary-icon green">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 12L11 15L16 9"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div class="sg-summary-copy">
+        <div class="sg-summary-label">
+          Approved
+        </div>
+
+        <p
+          class="sg-summary-value"
+          id="approvedSuggestionsValue"
+        >
+          {{ approved_suggestions|default:0 }}
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="sg-filter-card">
+    <div class="sg-filter-body">
+      <form
+        method="get"
+        action="{% url 'user_suggestion_list' %}"
+        id="suggestionFilterForm"
+      >
+        <div class="sg-filter-grid">
+          <div class="sg-filter-group search">
+            <label
+              class="sg-filter-label"
+              for="suggestionSearchInput"
+            >
+              Search Suggestion
+            </label>
+
+            <div class="sg-search-field">
               <input
-                type="text"
+                type="search"
                 name="search"
                 id="suggestionSearchInput"
                 value="{{ search }}"
-                class="form-control search-input"
-                placeholder="Search name, username, enroll ID, device ID..."
+                class="sg-search-input"
+                placeholder="Search name, username, enroll or device ID..."
                 autocomplete="off"
               >
 
-              <div class="search-suggestions" id="searchSuggestions">
-                <div class="no-search-suggestion" id="noSearchSuggestion">No suggestion found</div>
+              <div
+                class="sg-search-dropdown"
+                id="searchSuggestions"
+              >
+                <div
+                  class="sg-no-search-result"
+                  id="noSearchSuggestion"
+                >
+                  No suggestion found
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="filter-item">
-            <label class="filter-label">Status</label>
-            <input type="hidden" name="status" id="statusFilter" value="{{ status }}">
-            <div class="custom-select-wrap" data-select-name="status">
-              <button type="button" class="custom-select-btn" id="statusFilterBtn">All Status</button>
-              <div class="custom-select-menu">
-                <div class="custom-select-option" data-value="" data-label="All Status">All Status</div>
+          <div class="sg-filter-group">
+            <label class="sg-filter-label">
+              Status
+            </label>
+
+            <input
+              type="hidden"
+              name="status"
+              id="statusFilter"
+              value="{{ status }}"
+            >
+
+            <div
+              class="sg-custom-select"
+              data-custom-select
+              data-input="statusFilter"
+            >
+              <button
+                type="button"
+                class="sg-select-trigger"
+                aria-expanded="false"
+              >
+                <span class="sg-select-text">
+                  All Status
+                </span>
+
+                <svg
+                  class="sg-select-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div class="sg-select-menu">
+                <button
+                  type="button"
+                  class="sg-select-option"
+                  data-value=""
+                  data-label="All Status"
+                >
+                  All Status
+                </button>
+
                 {% for value, label in status_choices %}
-                  <div class="custom-select-option {% if status == value %}active{% endif %}" data-value="{{ value }}" data-label="{{ label }}">{{ label }}</div>
+                  <button
+                    type="button"
+                    class="sg-select-option"
+                    data-value="{{ value }}"
+                    data-label="{{ label }}"
+                  >
+                    {{ label }}
+                  </button>
                 {% endfor %}
               </div>
             </div>
           </div>
 
-          <div class="filter-item">
-            <label class="filter-label">Shift</label>
-            <input type="hidden" name="shift_category" id="shiftCategoryFilter" value="{{ shift_category }}">
-            <div class="custom-select-wrap" data-select-name="shift">
-              <button type="button" class="custom-select-btn" id="shiftCategoryFilterBtn">All Shift</button>
-              <div class="custom-select-menu">
-                <div class="custom-select-option" data-value="" data-label="All Shift">All Shift</div>
+          <div class="sg-filter-group">
+            <label class="sg-filter-label">
+              Shift
+            </label>
+
+            <input
+              type="hidden"
+              name="shift_category"
+              id="shiftCategoryFilter"
+              value="{{ shift_category }}"
+            >
+
+            <div
+              class="sg-custom-select"
+              data-custom-select
+              data-input="shiftCategoryFilter"
+            >
+              <button
+                type="button"
+                class="sg-select-trigger"
+                aria-expanded="false"
+              >
+                <span class="sg-select-text">
+                  All Shift
+                </span>
+
+                <svg
+                  class="sg-select-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div class="sg-select-menu">
+                <button
+                  type="button"
+                  class="sg-select-option"
+                  data-value=""
+                  data-label="All Shift"
+                >
+                  All Shift
+                </button>
+
                 {% for value, label in shift_categories %}
-                  <div class="custom-select-option {% if shift_category == value %}active{% endif %}" data-value="{{ value }}" data-label="{{ label }}">{{ label }}</div>
+                  <button
+                    type="button"
+                    class="sg-select-option"
+                    data-value="{{ value }}"
+                    data-label="{{ label }}"
+                  >
+                    {{ label }}
+                  </button>
                 {% endfor %}
               </div>
             </div>
           </div>
 
-          <div class="filter-item">
-            <label class="filter-label">Factory</label>
-            <input type="hidden" name="factory_category" id="factoryCategoryFilter" value="{{ factory_category }}">
-            <div class="custom-select-wrap" data-select-name="factory">
-              <button type="button" class="custom-select-btn" id="factoryCategoryFilterBtn">All Factory</button>
-              <div class="custom-select-menu">
-                <div class="custom-select-option" data-value="" data-label="All Factory">All Factory</div>
+          <div class="sg-filter-group">
+            <label class="sg-filter-label">
+              Factory
+            </label>
+
+            <input
+              type="hidden"
+              name="factory_category"
+              id="factoryCategoryFilter"
+              value="{{ factory_category }}"
+            >
+
+            <div
+              class="sg-custom-select"
+              data-custom-select
+              data-input="factoryCategoryFilter"
+            >
+              <button
+                type="button"
+                class="sg-select-trigger"
+                aria-expanded="false"
+              >
+                <span class="sg-select-text">
+                  All Factory
+                </span>
+
+                <svg
+                  class="sg-select-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div class="sg-select-menu">
+                <button
+                  type="button"
+                  class="sg-select-option"
+                  data-value=""
+                  data-label="All Factory"
+                >
+                  All Factory
+                </button>
+
                 {% for value, label in factory_category_choices %}
-                  <div class="custom-select-option {% if factory_category|stringformat:"s" == value|stringformat:"s" %}active{% endif %}" data-value="{{ value }}" data-label="{{ label }}">{{ label }}</div>
+                  <button
+                    type="button"
+                    class="sg-select-option"
+                    data-value="{{ value }}"
+                    data-label="{{ label }}"
+                  >
+                    {{ label }}
+                  </button>
                 {% endfor %}
               </div>
             </div>
           </div>
 
-          <div class="filter-item">
-            <label class="filter-label d-none d-xl-block">&nbsp;</label>
-            <button type="button" class="btn btn-secondary clear-btn d-flex align-items-center justify-content-center" id="clearFilterBtn" title="Clear filters">
-              <i class="fas fa-times mr-1"></i> Clear
+          <div class="sg-filter-group">
+            <label
+              class="sg-filter-label"
+              aria-hidden="true"
+            >
+              &nbsp;
+            </label>
+
+            <button
+              type="button"
+              class="sg-clear-button"
+              id="clearFilterBtn"
+            >
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M6 6L18 18M18 6L6 18"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+
+              <span>Clear</span>
             </button>
           </div>
         </div>
       </form>
     </div>
-  </div>
+  </section>
 
-  <div class="list-shell">
-    <div class="list-header">
-      <div>
-        <h6 class="list-title">Machine User Suggestions</h6>
-        <p class="list-subtitle">Search and filters update this list automatically.</p>
+  <section class="sg-list-card">
+    <div class="sg-list-body">
+      <div
+        class="sg-table-loader"
+        id="tableLoader"
+      >
+        <span class="sg-loader-content">
+          <span class="sg-spinner"></span>
+          Loading suggestions...
+        </span>
       </div>
 
-      <div class="result-pill" id="resultPill">
-        <i class="fas fa-list"></i>
-        <span id="resultCount">{{ total_suggestions }}</span>
-        result<span id="resultPlural">{{ total_suggestions|pluralize }}</span>
-      </div>
-    </div>
-
-    <div class="list-body">
-      <div class="table-loader" id="tableLoader">
-        <i class="fas fa-spinner fa-spin mr-1"></i> Loading suggestions...
-      </div>
-
-      <div class="table-responsive-wrap">
-        <table class="suggestion-table">
+      <div class="sg-table-wrap">
+        <table class="sg-table">
           <thead>
             <tr>
-              <th class="col-enroll">Enroll ID</th>
-              <th class="col-device">Device ID</th>
-              <th class="col-machine">Machine Name</th>
-              <th class="col-username">Username</th>
-              <th class="col-created">Created</th>
-              <th class="col-status">Status</th>
-              <th class="col-action">Action</th>
+              <th class="sg-col-enroll">
+                Enroll ID
+              </th>
+
+              <th class="sg-col-device">
+                Device ID
+              </th>
+
+              <th class="sg-col-machine">
+                Machine Name
+              </th>
+
+              <th class="sg-col-username">
+                Username
+              </th>
+
+              <th class="sg-col-created">
+                Created
+              </th>
+
+              <th class="sg-col-status">
+                Status
+              </th>
+
+              <th class="sg-col-action">
+                Action
+              </th>
             </tr>
           </thead>
+
           <tbody id="suggestionTableBody">
             <tr>
               <td colspan="7">
-                <div class="empty-box">
-                  <i class="fas fa-spinner fa-spin"></i>
-                  <div>Loading suggestions...</div>
+                <div class="sg-empty-state">
+                  <div class="sg-empty-icon">
+                    <span class="sg-spinner"></span>
+                  </div>
+
+                  <div class="sg-empty-title">
+                    Loading suggestions
+                  </div>
+
+                  <div class="sg-empty-text">
+                    Please wait a moment.
+                  </div>
                 </div>
               </td>
             </tr>
@@ -1550,180 +2349,442 @@
         </table>
       </div>
 
-      <div class="mobile-list" id="mobileSuggestionList">
-        <div class="empty-box">
-          <i class="fas fa-spinner fa-spin"></i>
-          <div>Loading suggestions...</div>
+      <div
+        class="sg-mobile-list"
+        id="mobileSuggestionList"
+      >
+        <div class="sg-empty-state">
+          <div class="sg-empty-icon">
+            <span class="sg-spinner"></span>
+          </div>
+
+          <div class="sg-empty-title">
+            Loading suggestions
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="pagination-wrap" id="paginationWrap"></div>
-  </div>
+    <div
+      class="sg-pagination-wrap"
+      id="paginationWrap"
+    ></div>
+  </section>
 </div>
 
-<div class="custom-modal-backdrop" id="approveModalBackdrop">
-  <div class="custom-modal">
-    <button type="button" class="modal-close-x" id="approveModalClose" title="Close">
-      <i class="fas fa-times"></i>
+<div
+  class="suggestion-modal-backdrop"
+  id="approveModalBackdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+>
+  <div class="suggestion-modal">
+    <button
+      type="button"
+      class="suggestion-modal-close"
+      id="approveModalClose"
+      aria-label="Close"
+    >
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M6 6L18 18M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
 
-    <div class="modal-top">
-      <div class="modal-icon-wrap">
-        <i class="fas fa-user-check"></i>
+    <div class="suggestion-modal-header">
+      <div class="suggestion-modal-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="9"
+            cy="7"
+            r="4"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M3 21V19C3 15.7 5.7 13 9 13C10.6 13 12 13.6 13.1 14.6"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M15 17L17 19L21 14"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </div>
 
-      <div class="modal-title-custom">Accept User Suggestion</div>
-      <p class="modal-text-custom">
-        Review username, shift, and factory before creating this account.
+      <h2 class="suggestion-modal-title">
+        Accept User Suggestion
+      </h2>
+
+      <p class="suggestion-modal-description">
+        Review the username, shift and factory before creating the account.
       </p>
     </div>
 
-    <form method="post" id="approveSuggestionForm">
+    <form
+      method="post"
+      id="approveSuggestionForm"
+    >
       {% csrf_token %}
 
-      <div class="modal-body-custom">
-        <div class="suggestion-info-box">
-          <div class="suggestion-info-row">
-            <span class="suggestion-info-label">Enroll ID</span>
-            <span class="suggestion-info-value" id="approveEnrollId">---</span>
+      <div class="suggestion-modal-body">
+        <div class="suggestion-detail-box">
+          <div class="suggestion-detail-item">
+            <div class="suggestion-detail-label">
+              Enroll ID
+            </div>
+
+            <div
+              class="suggestion-detail-value"
+              id="approveEnrollId"
+            >
+              ---
+            </div>
           </div>
 
-          <div class="suggestion-info-row">
-            <span class="suggestion-info-label">Device ID</span>
-            <span class="suggestion-info-value" id="approveDeviceId">---</span>
+          <div class="suggestion-detail-item">
+            <div class="suggestion-detail-label">
+              Device ID
+            </div>
+
+            <div
+              class="suggestion-detail-value"
+              id="approveDeviceId"
+            >
+              ---
+            </div>
           </div>
 
-          <div class="suggestion-info-row">
-            <span class="suggestion-info-label">Machine Name</span>
-            <span class="suggestion-info-value" id="approveMachineName">---</span>
+          <div class="suggestion-detail-item">
+            <div class="suggestion-detail-label">
+              Machine Name
+            </div>
+
+            <div
+              class="suggestion-detail-value"
+              id="approveMachineName"
+            >
+              ---
+            </div>
           </div>
         </div>
 
-        <div class="modal-grid">
-          <div class="modal-form-group full">
-            <label>Username</label>
-            <input type="text" name="username" id="approveUsername" class="form-control" required>
-            <div id="usernameFeedback" class="username-feedback"></div>
+        <div class="suggestion-form-grid">
+          <div class="suggestion-form-group full">
+            <label
+              class="suggestion-form-label"
+              for="approveUsername"
+            >
+              Username
+            </label>
+
+            <input
+              type="text"
+              name="username"
+              id="approveUsername"
+              class="suggestion-form-control"
+              required
+            >
+
+            <div
+              id="usernameFeedback"
+              class="suggestion-username-feedback"
+            ></div>
           </div>
 
-          <div class="modal-form-group">
-            <label>Shift</label>
-            <select name="shift_category" id="approveShiftCategory" class="form-control" required>
-              <option value="">Select Shift</option>
+          <div class="suggestion-form-group">
+            <label
+              class="suggestion-form-label"
+              for="approveShiftCategory"
+            >
+              Shift
+            </label>
+
+            <select
+              name="shift_category"
+              id="approveShiftCategory"
+              class="suggestion-form-control"
+              required
+            >
+              <option value="">
+                Select Shift
+              </option>
+
               {% for value, label in shift_categories %}
-                <option value="{{ value }}">{{ label }}</option>
+                <option value="{{ value }}">
+                  {{ label }}
+                </option>
               {% endfor %}
             </select>
           </div>
 
-          <div class="modal-form-group">
-            <label>Factory</label>
-            <select name="factory_category" id="approveFactoryCategory" class="form-control" required>
-              <option value="">Select Factory</option>
+          <div class="suggestion-form-group">
+            <label
+              class="suggestion-form-label"
+              for="approveFactoryCategory"
+            >
+              Factory
+            </label>
+
+            <select
+              name="factory_category"
+              id="approveFactoryCategory"
+              class="suggestion-form-control"
+              required
+            >
+              <option value="">
+                Select Factory
+              </option>
+
               {% for value, label in factory_category_choices %}
-                <option value="{{ value }}">{{ label }}</option>
+                <option value="{{ value }}">
+                  {{ label }}
+                </option>
               {% endfor %}
             </select>
           </div>
         </div>
       </div>
 
-      <div class="modal-warning">
-        <i class="fas fa-info-circle mr-1"></i>
-        Default password will be 12345678.
+      <div class="suggestion-modal-warning">
+        The default password for the new user will be 12345678.
       </div>
 
-      <div class="modal-actions">
-        <button type="button" class="modal-cancel-btn" id="approveCancelBtn">
+      <div class="suggestion-modal-actions">
+        <button
+          type="button"
+          class="suggestion-modal-button suggestion-modal-cancel"
+          id="approveCancelBtn"
+        >
           Cancel
         </button>
 
-        <button type="submit" class="modal-submit-btn" id="approveSubmitBtn">
-          <i class="fas fa-check mr-1"></i>
-          Create User
+        <button
+          type="submit"
+          class="suggestion-modal-button suggestion-modal-primary"
+          id="approveSubmitBtn"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 12L10 17L19 7"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <span>Create User</span>
         </button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="custom-modal-backdrop" id="removeModalBackdrop">
-  <div class="custom-modal custom-modal-small">
-    <button type="button" class="modal-close-x" id="removeModalClose" title="Close">
-      <i class="fas fa-times"></i>
+<div
+  class="suggestion-modal-backdrop"
+  id="removeModalBackdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+>
+  <div class="suggestion-modal small">
+    <button
+      type="button"
+      class="suggestion-modal-close"
+      id="removeModalClose"
+      aria-label="Close"
+    >
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M6 6L18 18M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
 
-    <div class="modal-top">
-      <div class="modal-icon-wrap modal-icon-danger">
-        <i class="fas fa-trash-alt"></i>
+    <div class="suggestion-modal-header">
+      <div class="suggestion-modal-icon danger">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M10 11V17M14 11V17"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
       </div>
 
-      <div class="modal-title-custom">Remove Suggestion?</div>
-      <p class="modal-text-custom">
-        This suggestion will be marked as removed.
+      <h2 class="suggestion-modal-title">
+        Remove Suggestion?
+      </h2>
+
+      <p class="suggestion-modal-description">
+        This suggestion will be marked as removed and no account will be created.
       </p>
     </div>
 
-    <div class="modal-body-custom">
-      <div class="suggestion-info-box">
-        <div class="suggestion-info-row">
-          <span class="suggestion-info-label">Machine Name</span>
-          <span class="suggestion-info-value" id="removeMachineName">---</span>
+    <div class="suggestion-modal-body">
+      <div class="suggestion-detail-box" style="grid-template-columns: 1fr;">
+        <div class="suggestion-detail-item">
+          <div class="suggestion-detail-label">
+            Machine Name
+          </div>
+
+          <div
+            class="suggestion-detail-value"
+            id="removeMachineName"
+          >
+            ---
+          </div>
         </div>
       </div>
     </div>
 
-    <form method="post" id="removeSuggestionForm">
+    <form
+      method="post"
+      id="removeSuggestionForm"
+    >
       {% csrf_token %}
 
-      <div class="modal-warning">
-        <i class="fas fa-exclamation-triangle mr-1"></i>
-        This will not create any user account.
+      <div class="suggestion-modal-warning">
+        This action will not delete any existing user account.
       </div>
 
-      <div class="modal-actions">
-        <button type="button" class="modal-cancel-btn" id="removeCancelBtn">
+      <div class="suggestion-modal-actions">
+        <button
+          type="button"
+          class="suggestion-modal-button suggestion-modal-cancel"
+          id="removeCancelBtn"
+        >
           Cancel
         </button>
 
-        <button type="submit" class="modal-danger-btn">
-          <i class="fas fa-trash mr-1"></i>
-          Remove
+        <button
+          type="submit"
+          class="suggestion-modal-button suggestion-modal-danger"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <span>Remove</span>
         </button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="custom-modal-backdrop" id="syncModalBackdrop">
-  <div class="custom-modal custom-modal-small">
-    <button type="button" class="modal-close-x" id="syncModalClose" style="display:none;" title="Close">
-      <i class="fas fa-times"></i>
+<div
+  class="suggestion-modal-backdrop"
+  id="syncModalBackdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+>
+  <div class="suggestion-modal small">
+    <button
+      type="button"
+      class="suggestion-modal-close"
+      id="syncModalClose"
+      aria-label="Close"
+      style="display:none;"
+    >
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M6 6L18 18M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
 
-    <div class="modal-top">
-      <div class="modal-icon-wrap">
-        <i class="fas fa-sync-alt"></i>
+    <div class="suggestion-modal-header">
+      <div class="suggestion-modal-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M20 7V12H15M4 17V12H9"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M6.1 9A7 7 0 0 1 18.7 7.7L20 12M4 12L5.3 16.3A7 7 0 0 0 17.9 15"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </div>
 
-      <div class="modal-title-custom">Sync Suggestions</div>
-      <p class="modal-text-custom">
-        Syncing machine users into suggestion list.
+      <h2 class="suggestion-modal-title">
+        Sync Suggestions
+      </h2>
+
+      <p class="suggestion-modal-description">
+        Checking attendance-machine users and updating the suggestion list.
       </p>
     </div>
 
-    <div class="modal-body-custom">
-      <div class="sync-progress-wrap">
-        <div class="sync-progress-bar" id="syncProgressBar"></div>
+    <div class="suggestion-modal-body">
+      <div class="suggestion-sync-progress">
+        <div
+          class="suggestion-sync-bar"
+          id="syncProgressBar"
+        ></div>
       </div>
 
-      <div class="sync-status-text" id="syncStatusText">Preparing sync...</div>
-      <div class="sync-success-box" id="syncSuccessBox"></div>
+      <div
+        class="suggestion-sync-status"
+        id="syncStatusText"
+      >
+        Preparing sync...
+      </div>
+
+      <div
+        class="suggestion-sync-message"
+        id="syncSuccessBox"
+      ></div>
     </div>
 
-    <div class="modal-actions" id="syncModalActions" style="display:none;">
-      <button type="button" class="modal-cancel-btn" id="syncDoneBtn">
+    <div
+      class="suggestion-modal-actions"
+      id="syncModalActions"
+      style="display:none;"
+    >
+      <button
+        type="button"
+        class="suggestion-modal-button suggestion-modal-primary"
+        id="syncDoneBtn"
+      >
         Done
       </button>
     </div>
@@ -1731,972 +2792,2378 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const page = document.querySelector('.suggestion-page');
+  document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-  const listUrl = page.dataset.listUrl;
-  const syncUrl = page.dataset.syncUrl;
-  const checkUsernameUrl = page.dataset.checkUsernameUrl;
+    const page =
+      document.querySelector(
+        ".suggestion-page"
+      );
 
-  const basePermissions = {
-    can_approve: page.dataset.canApprove === 'true',
-    can_remove: page.dataset.canRemove === 'true'
-  };
-
-  const toasts = document.querySelectorAll('.custom-toast');
-
-  const searchInput = document.getElementById('suggestionSearchInput');
-  const searchSuggestions = document.getElementById('searchSuggestions');
-
-  const statusFilter = document.getElementById('statusFilter');
-  const statusFilterBtn = document.getElementById('statusFilterBtn');
-
-  const shiftCategoryFilter = document.getElementById('shiftCategoryFilter');
-  const shiftCategoryFilterBtn = document.getElementById('shiftCategoryFilterBtn');
-
-  const factoryCategoryFilter = document.getElementById('factoryCategoryFilter');
-  const factoryCategoryFilterBtn = document.getElementById('factoryCategoryFilterBtn');
-
-  const clearFilterBtn = document.getElementById('clearFilterBtn');
-
-  const tableLoader = document.getElementById('tableLoader');
-  const tableBody = document.getElementById('suggestionTableBody');
-  const mobileList = document.getElementById('mobileSuggestionList');
-  const paginationWrap = document.getElementById('paginationWrap');
-
-  const resultCount = document.getElementById('resultCount');
-  const resultPlural = document.getElementById('resultPlural');
-
-  const approveBackdrop = document.getElementById('approveModalBackdrop');
-  const approveForm = document.getElementById('approveSuggestionForm');
-  const approveClose = document.getElementById('approveModalClose');
-  const approveCancel = document.getElementById('approveCancelBtn');
-  const approveEnrollId = document.getElementById('approveEnrollId');
-  const approveDeviceId = document.getElementById('approveDeviceId');
-  const approveMachineName = document.getElementById('approveMachineName');
-  const approveUsername = document.getElementById('approveUsername');
-  const approveSubmitBtn = document.getElementById('approveSubmitBtn');
-  const usernameFeedback = document.getElementById('usernameFeedback');
-  const approveShiftCategory = document.getElementById('approveShiftCategory');
-  const approveFactoryCategory = document.getElementById('approveFactoryCategory');
-
-  const removeBackdrop = document.getElementById('removeModalBackdrop');
-  const removeForm = document.getElementById('removeSuggestionForm');
-  const removeClose = document.getElementById('removeModalClose');
-  const removeCancel = document.getElementById('removeCancelBtn');
-  const removeMachineName = document.getElementById('removeMachineName');
-
-  const syncBtn = document.getElementById('syncSuggestionsBtn');
-  const syncBackdrop = document.getElementById('syncModalBackdrop');
-  const syncClose = document.getElementById('syncModalClose');
-  const syncDoneBtn = document.getElementById('syncDoneBtn');
-  const syncActions = document.getElementById('syncModalActions');
-  const syncProgressBar = document.getElementById('syncProgressBar');
-  const syncStatusText = document.getElementById('syncStatusText');
-  const syncSuccessBox = document.getElementById('syncSuccessBox');
-
-  let debounceTimer = null;
-  let usernameCheckTimer = null;
-  let usernameAvailable = false;
-  let currentPage = 1;
-  let lastPermissions = basePermissions;
-
-  function getCookie(name) {
-    let cookieValue = null;
-
-    if (document.cookie && document.cookie !== '') {
-      const cookies = document.cookie.split(';');
-
-      for (let i = 0; i < cookies.length; i++) {
-        const cookie = cookies[i].trim();
-
-        if (cookie.substring(0, name.length + 1) === (name + '=')) {
-          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-          break;
-        }
-      }
-    }
-
-    return cookieValue;
-  }
-
-  function escapeHtml(value) {
-    if (value === null || value === undefined) {
-      return '';
-    }
-
-    return String(value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-
-  function getDeviceId(item) {
-    return item.device_id || item.device || item.machine_id || item.deviceid || '-';
-  }
-
-  function closeToast(toast) {
-    toast.style.animation = 'toastSlideOut .25s ease forwards';
-
-    setTimeout(function () {
-      toast.remove();
-    }, 250);
-  }
-
-  function createToastContainer() {
-    const container = document.createElement('div');
-    container.className = 'toast-container-custom';
-    container.id = 'toastContainer';
-    document.body.appendChild(container);
-    return container;
-  }
-
-  function createToast(type, title, message) {
-    const container = document.getElementById('toastContainer') || createToastContainer();
-
-    const iconClass = type === 'success'
-      ? 'fa-check'
-      : type === 'warning'
-        ? 'fa-exclamation'
-        : type === 'danger' || type === 'error'
-          ? 'fa-times'
-          : 'fa-info';
-
-    const toast = document.createElement('div');
-    toast.className = 'custom-toast ' + type;
-    toast.innerHTML =
-      '<div class="toast-icon">' +
-        '<i class="fas ' + iconClass + '"></i>' +
-      '</div>' +
-      '<div class="toast-content">' +
-        '<div class="toast-title">' + escapeHtml(title) + '</div>' +
-        '<div class="toast-message">' + escapeHtml(message) + '</div>' +
-      '</div>' +
-      '<button type="button" class="toast-close">&times;</button>';
-
-    container.appendChild(toast);
-
-    toast.querySelector('.toast-close').addEventListener('click', function () {
-      closeToast(toast);
-    });
-
-    setTimeout(function () {
-      closeToast(toast);
-    }, 4500);
-  }
-
-  toasts.forEach(function (toast) {
-    const closeBtn = toast.querySelector('.toast-close');
-
-    closeBtn.addEventListener('click', function () {
-      closeToast(toast);
-    });
-
-    setTimeout(function () {
-      closeToast(toast);
-    }, 4000);
-  });
-
-  function closeAllDropdowns() {
-    document.querySelectorAll('.custom-select-wrap.open').forEach(function (wrap) {
-      wrap.classList.remove('open');
-    });
-
-    hideSearchSuggestions();
-  }
-
-  function closeCustomSelects() {
-    document.querySelectorAll('.custom-select-wrap.open').forEach(function (wrap) {
-      wrap.classList.remove('open');
-    });
-  }
-
-  function setupCustomSelect(hiddenInput, buttonElement, fallbackLabel) {
-    if (!hiddenInput || !buttonElement) {
+    if (!page) {
       return;
     }
 
-    const wrap = buttonElement.closest('.custom-select-wrap');
-    const menu = wrap.querySelector('.custom-select-menu');
-    const options = wrap.querySelectorAll('.custom-select-option');
+    const listUrl =
+      page.dataset.listUrl;
 
-    function setButtonLabel() {
-      let matched = null;
+    const syncUrl =
+      page.dataset.syncUrl;
 
-      options.forEach(function (option) {
-        option.classList.remove('active');
+    const checkUsernameUrl =
+      page.dataset.checkUsernameUrl;
 
-        if (String(option.dataset.value || '') === String(hiddenInput.value || '')) {
-          matched = option;
-        }
-      });
+    const basePermissions = {
+      can_approve:
+        page.dataset.canApprove === "true",
 
-      if (!matched) {
-        matched = menu.querySelector('.custom-select-option[data-value=""]');
+      can_remove:
+        page.dataset.canRemove === "true"
+    };
+
+    const searchInput =
+      document.getElementById(
+        "suggestionSearchInput"
+      );
+
+    const searchSuggestions =
+      document.getElementById(
+        "searchSuggestions"
+      );
+
+    const statusFilter =
+      document.getElementById(
+        "statusFilter"
+      );
+
+    const shiftCategoryFilter =
+      document.getElementById(
+        "shiftCategoryFilter"
+      );
+
+    const factoryCategoryFilter =
+      document.getElementById(
+        "factoryCategoryFilter"
+      );
+
+    const clearFilterBtn =
+      document.getElementById(
+        "clearFilterBtn"
+      );
+
+    const summaryCards =
+      document.querySelectorAll(
+        ".sg-summary-card"
+      );
+
+    const totalSuggestionsValue =
+      document.getElementById(
+        "totalSuggestionsValue"
+      );
+
+    const pendingSuggestionsValue =
+      document.getElementById(
+        "pendingSuggestionsValue"
+      );
+
+    const approvedSuggestionsValue =
+      document.getElementById(
+        "approvedSuggestionsValue"
+      );
+
+    const tableLoader =
+      document.getElementById(
+        "tableLoader"
+      );
+
+    const tableBody =
+      document.getElementById(
+        "suggestionTableBody"
+      );
+
+    const mobileList =
+      document.getElementById(
+        "mobileSuggestionList"
+      );
+
+    const paginationWrap =
+      document.getElementById(
+        "paginationWrap"
+      );
+
+    const approveBackdrop =
+      document.getElementById(
+        "approveModalBackdrop"
+      );
+
+    const approveForm =
+      document.getElementById(
+        "approveSuggestionForm"
+      );
+
+    const approveClose =
+      document.getElementById(
+        "approveModalClose"
+      );
+
+    const approveCancel =
+      document.getElementById(
+        "approveCancelBtn"
+      );
+
+    const approveEnrollId =
+      document.getElementById(
+        "approveEnrollId"
+      );
+
+    const approveDeviceId =
+      document.getElementById(
+        "approveDeviceId"
+      );
+
+    const approveMachineName =
+      document.getElementById(
+        "approveMachineName"
+      );
+
+    const approveUsername =
+      document.getElementById(
+        "approveUsername"
+      );
+
+    const approveSubmitBtn =
+      document.getElementById(
+        "approveSubmitBtn"
+      );
+
+    const usernameFeedback =
+      document.getElementById(
+        "usernameFeedback"
+      );
+
+    const approveShiftCategory =
+      document.getElementById(
+        "approveShiftCategory"
+      );
+
+    const approveFactoryCategory =
+      document.getElementById(
+        "approveFactoryCategory"
+      );
+
+    const removeBackdrop =
+      document.getElementById(
+        "removeModalBackdrop"
+      );
+
+    const removeForm =
+      document.getElementById(
+        "removeSuggestionForm"
+      );
+
+    const removeClose =
+      document.getElementById(
+        "removeModalClose"
+      );
+
+    const removeCancel =
+      document.getElementById(
+        "removeCancelBtn"
+      );
+
+    const removeMachineName =
+      document.getElementById(
+        "removeMachineName"
+      );
+
+    const syncButton =
+      document.getElementById(
+        "syncSuggestionsBtn"
+      );
+
+    const syncBackdrop =
+      document.getElementById(
+        "syncModalBackdrop"
+      );
+
+    const syncClose =
+      document.getElementById(
+        "syncModalClose"
+      );
+
+    const syncDoneButton =
+      document.getElementById(
+        "syncDoneBtn"
+      );
+
+    const syncActions =
+      document.getElementById(
+        "syncModalActions"
+      );
+
+    const syncProgressBar =
+      document.getElementById(
+        "syncProgressBar"
+      );
+
+    const syncStatusText =
+      document.getElementById(
+        "syncStatusText"
+      );
+
+    const syncSuccessBox =
+      document.getElementById(
+        "syncSuccessBox"
+      );
+
+    let debounceTimer = null;
+    let usernameCheckTimer = null;
+    let usernameAvailable = false;
+    let currentPage = 1;
+    let lastPermissions = basePermissions;
+    let activeSummaryStatus = "";
+
+    function escapeHtml(value) {
+      if (
+        value === null ||
+        value === undefined
+      ) {
+        return "";
       }
 
-      if (matched) {
-        matched.classList.add('active');
-        buttonElement.textContent = matched.dataset.label || matched.textContent.trim() || fallbackLabel;
-      } else {
-        buttonElement.textContent = fallbackLabel;
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getDeviceId(item) {
+      return (
+        item.device_id ||
+        item.device ||
+        item.machine_id ||
+        item.deviceid ||
+        "-"
+      );
+    }
+
+    function getCookie(name) {
+      let cookieValue = null;
+
+      if (
+        document.cookie &&
+        document.cookie !== ""
+      ) {
+        const cookies =
+          document.cookie.split(";");
+
+        for (
+          let index = 0;
+          index < cookies.length;
+          index += 1
+        ) {
+          const cookie =
+            cookies[index].trim();
+
+          if (
+            cookie.substring(
+              0,
+              name.length + 1
+            ) ===
+            name + "="
+          ) {
+            cookieValue =
+              decodeURIComponent(
+                cookie.substring(
+                  name.length + 1
+                )
+              );
+
+            break;
+          }
+        }
+      }
+
+      return cookieValue;
+    }
+
+    function setBodyModalState() {
+      const hasOpenModal =
+        document.querySelector(
+          ".suggestion-modal-backdrop.show"
+        );
+
+      document.body.classList.toggle(
+        "suggestion-modal-open",
+        Boolean(hasOpenModal)
+      );
+    }
+
+    function closeAllCustomSelects(
+      exception
+    ) {
+      document
+        .querySelectorAll(
+          "[data-custom-select].open"
+        )
+        .forEach(function (box) {
+          if (box === exception) {
+            return;
+          }
+
+          box.classList.remove("open");
+
+          const trigger =
+            box.querySelector(
+              ".sg-select-trigger"
+            );
+
+          if (trigger) {
+            trigger.setAttribute(
+              "aria-expanded",
+              "false"
+            );
+          }
+        });
+    }
+
+    function hideSearchSuggestions() {
+      if (searchSuggestions) {
+        searchSuggestions.classList.remove(
+          "show"
+        );
       }
     }
 
-    buttonElement.addEventListener('click', function (event) {
-      event.preventDefault();
-      event.stopPropagation();
+    function showSearchSuggestions() {
+      closeAllCustomSelects();
 
+      if (searchSuggestions) {
+        searchSuggestions.classList.add(
+          "show"
+        );
+
+        filterSearchSuggestions();
+      }
+    }
+
+    function closeAllDropdowns() {
+      closeAllCustomSelects();
       hideSearchSuggestions();
+    }
 
-      const willOpen = !wrap.classList.contains('open');
-      closeCustomSelects();
+    function refreshCustomSelect(
+      inputId
+    ) {
+      const box =
+        document.querySelector(
+          '[data-custom-select][data-input="' +
+            inputId +
+          '"]'
+        );
 
-      if (willOpen) {
-        wrap.classList.add('open');
+      const hiddenInput =
+        document.getElementById(
+          inputId
+        );
+
+      if (
+        !box ||
+        !hiddenInput
+      ) {
+        return;
       }
-    });
 
-    options.forEach(function (option) {
-      option.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
+      const display =
+        box.querySelector(
+          ".sg-select-text"
+        );
 
-        hiddenInput.value = option.dataset.value || '';
-        setButtonLabel();
-        wrap.classList.remove('open');
-        loadSuggestions(1, false);
+      let selectedOption =
+        Array.from(
+          box.querySelectorAll(
+            ".sg-select-option"
+          )
+        ).find(function (option) {
+          return (
+            String(
+              option.dataset.value || ""
+            ) ===
+            String(
+              hiddenInput.value || ""
+            )
+          );
+        });
+
+      if (!selectedOption) {
+        selectedOption =
+          box.querySelector(
+            '.sg-select-option[data-value=""]'
+          );
+
+        hiddenInput.value = "";
+      }
+
+      box
+        .querySelectorAll(
+          ".sg-select-option"
+        )
+        .forEach(function (option) {
+          option.classList.remove(
+            "active"
+          );
+        });
+
+      if (selectedOption) {
+        selectedOption.classList.add(
+          "active"
+        );
+
+        if (display) {
+          display.textContent =
+            selectedOption.dataset.label ||
+            selectedOption.textContent.trim();
+        }
+      }
+    }
+
+    document
+      .querySelectorAll(
+        "[data-custom-select]"
+      )
+      .forEach(function (box) {
+        const inputId =
+          box.dataset.input;
+
+        const hiddenInput =
+          document.getElementById(
+            inputId
+          );
+
+        const trigger =
+          box.querySelector(
+            ".sg-select-trigger"
+          );
+
+        if (
+          !hiddenInput ||
+          !trigger
+        ) {
+          return;
+        }
+
+        refreshCustomSelect(inputId);
+
+        trigger.addEventListener(
+          "click",
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            hideSearchSuggestions();
+
+            const shouldOpen =
+              !box.classList.contains(
+                "open"
+              );
+
+            closeAllCustomSelects(box);
+
+            box.classList.toggle(
+              "open",
+              shouldOpen
+            );
+
+            trigger.setAttribute(
+              "aria-expanded",
+              String(shouldOpen)
+            );
+          }
+        );
+
+        box
+          .querySelectorAll(
+            ".sg-select-option"
+          )
+          .forEach(function (option) {
+            option.addEventListener(
+              "click",
+              function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                hiddenInput.value =
+                  option.dataset.value || "";
+
+                refreshCustomSelect(
+                  inputId
+                );
+
+                box.classList.remove(
+                  "open"
+                );
+
+                trigger.setAttribute(
+                  "aria-expanded",
+                  "false"
+                );
+
+                if (
+                  hiddenInput ===
+                  statusFilter
+                ) {
+                  activeSummaryStatus =
+                    hiddenInput.value;
+
+                  updateSummaryCardState();
+                }
+
+                loadSuggestions(
+                  1,
+                  false
+                );
+              }
+            );
+          });
       });
-    });
 
-    setButtonLabel();
-
-    return setButtonLabel;
-  }
-
-  const resetStatusLabel = setupCustomSelect(statusFilter, statusFilterBtn, 'All Status');
-  const resetShiftLabel = setupCustomSelect(shiftCategoryFilter, shiftCategoryFilterBtn, 'All Shift');
-  const resetFactoryLabel = setupCustomSelect(factoryCategoryFilter, factoryCategoryFilterBtn, 'All Factory');
-
-  function buildUrl(pageNumber) {
-    const params = new URLSearchParams();
-
-    if (searchInput.value.trim()) {
-      params.set('search', searchInput.value.trim());
-    }
-
-    if (statusFilter.value) {
-      params.set('status', statusFilter.value);
-    }
-
-    if (shiftCategoryFilter.value) {
-      params.set('shift_category', shiftCategoryFilter.value);
-    }
-
-    if (factoryCategoryFilter.value) {
-      params.set('factory_category', factoryCategoryFilter.value);
-    }
-
-    params.set('page', pageNumber || 1);
-
-    return listUrl + '?' + params.toString();
-  }
-
-  function showSearchSuggestions() {
-    if (!searchSuggestions) {
-      return;
-    }
-
-    closeCustomSelects();
-    searchSuggestions.style.display = 'block';
-    filterSearchSuggestions();
-  }
-
-  function hideSearchSuggestions() {
-    if (!searchSuggestions) {
-      return;
-    }
-
-    searchSuggestions.style.display = 'none';
-  }
-
-  function getNoSearchSuggestion() {
-    return document.getElementById('noSearchSuggestion');
-  }
-
-  function filterSearchSuggestions() {
-    if (!searchSuggestions) {
-      return;
-    }
-
-    const noSearchSuggestion = getNoSearchSuggestion();
-    const value = searchInput.value.toLowerCase().trim();
-    const items = searchSuggestions.querySelectorAll('.search-suggestion-item');
-    let visibleCount = 0;
-
-    items.forEach(function (item) {
-      const haystack = (item.getAttribute('data-search') || item.getAttribute('data-value') || '').toLowerCase();
-
-      if (!value || haystack.includes(value)) {
-        item.style.display = 'flex';
-        visibleCount++;
-      } else {
-        item.style.display = 'none';
+    function closeToast(toast) {
+      if (!toast) {
+        return;
       }
-    });
 
-    if (noSearchSuggestion) {
-      noSearchSuggestion.style.display = visibleCount === 0 ? 'block' : 'none';
-    }
-  }
+      toast.style.animation =
+        "suggestionToastExit 220ms ease forwards";
 
-  function updateSearchSuggestionItems(items) {
-    const suggestions = items || [];
-
-    if (!searchSuggestions) {
-      return;
+      window.setTimeout(
+        function () {
+          toast.remove();
+        },
+        220
+      );
     }
 
-    const html = suggestions.map(function (item) {
-      const deviceId = getDeviceId(item);
-      const value = item.machine_name || item.suggested_username || item.enrollid || '';
+    function createToastContainer() {
+      const container =
+        document.createElement("div");
+
+      container.className =
+        "suggestion-toast-container";
+
+      container.id =
+        "suggestionToastContainer";
+
+      document.body.appendChild(
+        container
+      );
+
+      return container;
+    }
+
+    function toastIcon(type) {
+      if (type === "success") {
+        return (
+          '<svg viewBox="0 0 24 24" fill="none">' +
+            '<path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>' +
+          "</svg>"
+        );
+      }
+
+      if (
+        type === "danger" ||
+        type === "error"
+      ) {
+        return (
+          '<svg viewBox="0 0 24 24" fill="none">' +
+            '<path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>' +
+          "</svg>"
+        );
+      }
 
       return (
-        '<div class="search-suggestion-item" ' +
-          'data-value="' + escapeHtml(value) + '" ' +
-          'data-search="' + escapeHtml((item.machine_name || '') + ' ' + (item.suggested_username || '') + ' ' + (item.enrollid || '') + ' ' + deviceId) + '">' +
-          '<i class="fas fa-user"></i>' +
-          '<span class="truncate-text">' + escapeHtml(item.machine_name || item.suggested_username || '-') + '</span>' +
-          '<span class="search-suggestion-meta">#' + escapeHtml(item.enrollid || '-') + '</span>' +
-        '</div>'
+        '<svg viewBox="0 0 24 24" fill="none">' +
+          '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"></circle>' +
+          '<path d="M12 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>' +
+          '<circle cx="12" cy="7" r="1" fill="currentColor"></circle>' +
+        "</svg>"
       );
-    }).join('');
-
-    searchSuggestions.innerHTML = html + '<div class="no-search-suggestion" id="noSearchSuggestion">No suggestion found</div>';
-    filterSearchSuggestions();
-  }
-
-  function statusPill(status, label) {
-    if (status === 'pending') {
-      return '<span class="pill pill-pending" title="Pending"><i class="fas fa-hourglass-half"></i> Pending</span>';
     }
 
-    if (status === 'approved') {
-      return '<span class="pill pill-approved" title="Approved"><i class="fas fa-check"></i> Approved</span>';
+    function createToast(
+      type,
+      title,
+      message
+    ) {
+      const container =
+        document.getElementById(
+          "suggestionToastContainer"
+        ) ||
+        createToastContainer();
+
+      const toast =
+        document.createElement("div");
+
+      toast.className =
+        "suggestion-toast " + type;
+
+      toast.innerHTML =
+        '<div class="suggestion-toast-icon">' +
+          toastIcon(type) +
+        "</div>" +
+
+        '<div class="suggestion-toast-copy">' +
+          '<div class="suggestion-toast-title">' +
+            escapeHtml(title) +
+          "</div>" +
+
+          '<div class="suggestion-toast-message">' +
+            escapeHtml(message) +
+          "</div>" +
+        "</div>" +
+
+        '<button type="button" class="suggestion-toast-close">' +
+          '<svg viewBox="0 0 24 24" fill="none">' +
+            '<path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>' +
+          "</svg>" +
+        "</button>";
+
+      container.appendChild(toast);
+
+      toast
+        .querySelector(
+          ".suggestion-toast-close"
+        )
+        .addEventListener(
+          "click",
+          function () {
+            closeToast(toast);
+          }
+        );
+
+      window.setTimeout(
+        function () {
+          closeToast(toast);
+        },
+        4500
+      );
     }
 
-    return '<span class="pill pill-removed" title="' + escapeHtml(label || 'Removed') + '"><i class="fas fa-times"></i> ' + escapeHtml(label || 'Removed') + '</span>';
-  }
+    document
+      .querySelectorAll(
+        ".suggestion-toast"
+      )
+      .forEach(function (toast) {
+        const closeButton =
+          toast.querySelector(
+            ".suggestion-toast-close"
+          );
 
-  function renderActions(item, permissions) {
-    if (item.status !== 'pending') {
-      return '<span class="pill pill-id" title="Already reviewed"><i class="fas fa-lock"></i></span>';
+        if (closeButton) {
+          closeButton.addEventListener(
+            "click",
+            function () {
+              closeToast(toast);
+            }
+          );
+        }
+
+        window.setTimeout(
+          function () {
+            closeToast(toast);
+          },
+          4500
+        );
+      });
+
+    function buildUrl(pageNumber) {
+      const params =
+        new URLSearchParams();
+
+      if (
+        searchInput.value.trim()
+      ) {
+        params.set(
+          "search",
+          searchInput.value.trim()
+        );
+      }
+
+      if (statusFilter.value) {
+        params.set(
+          "status",
+          statusFilter.value
+        );
+      }
+
+      if (
+        shiftCategoryFilter.value
+      ) {
+        params.set(
+          "shift_category",
+          shiftCategoryFilter.value
+        );
+      }
+
+      if (
+        factoryCategoryFilter.value
+      ) {
+        params.set(
+          "factory_category",
+          factoryCategoryFilter.value
+        );
+      }
+
+      params.set(
+        "page",
+        pageNumber || 1
+      );
+
+      return (
+        listUrl +
+        "?" +
+        params.toString()
+      );
     }
 
-    let html = '<div class="action-stack">';
+    function filterSearchSuggestions() {
+      if (!searchSuggestions) {
+        return;
+      }
 
-    if (permissions.can_approve) {
-      html +=
-        '<button type="button" class="btn btn-success btn-sm action-btn approve-suggestion-btn" ' +
-          'data-action="' + escapeHtml(item.approve_url) + '" ' +
-          'data-enrollid="' + escapeHtml(item.enrollid) + '" ' +
-          'data-device-id="' + escapeHtml(getDeviceId(item)) + '" ' +
-          'data-machine-name="' + escapeHtml(item.machine_name) + '" ' +
-          'data-username="' + escapeHtml(item.suggested_username) + '" ' +
-          'title="Accept suggestion" aria-label="Accept suggestion">' +
-          '<i class="fas fa-check"></i>' +
-        '</button>';
+      const keyword =
+        searchInput.value
+          .toLowerCase()
+          .trim();
+
+      const options =
+        searchSuggestions.querySelectorAll(
+          ".sg-search-option"
+        );
+
+      const emptyMessage =
+        document.getElementById(
+          "noSearchSuggestion"
+        );
+
+      let visibleCount = 0;
+
+      options.forEach(
+        function (option) {
+          const searchText =
+            String(
+              option.dataset.search || ""
+            ).toLowerCase();
+
+          const matches =
+            !keyword ||
+            searchText.includes(keyword);
+
+          option.style.display =
+            matches
+              ? "flex"
+              : "none";
+
+          if (matches) {
+            visibleCount += 1;
+          }
+        }
+      );
+
+      if (emptyMessage) {
+        emptyMessage.style.display =
+          visibleCount === 0
+            ? "block"
+            : "none";
+      }
     }
 
-    if (permissions.can_remove) {
-      html +=
-        '<button type="button" class="btn btn-danger btn-sm action-btn remove-suggestion-btn" ' +
-          'data-action="' + escapeHtml(item.remove_url) + '" ' +
-          'data-machine-name="' + escapeHtml(item.machine_name) + '" ' +
-          'title="Remove suggestion" aria-label="Remove suggestion">' +
-          '<i class="fas fa-trash"></i>' +
-        '</button>';
+    function updateSearchSuggestions(
+      items
+    ) {
+      if (!searchSuggestions) {
+        return;
+      }
+
+      const suggestions =
+        items || [];
+
+      const html =
+        suggestions.map(
+          function (item) {
+            const deviceId =
+              getDeviceId(item);
+
+            const value =
+              item.machine_name ||
+              item.suggested_username ||
+              item.enrollid ||
+              "";
+
+            return (
+              '<div class="sg-search-option" ' +
+                'data-value="' +
+                  escapeHtml(value) +
+                '" ' +
+                'data-search="' +
+                  escapeHtml(
+                    (item.machine_name || "") +
+                    " " +
+                    (item.suggested_username || "") +
+                    " " +
+                    (item.enrollid || "") +
+                    " " +
+                    deviceId
+                  ) +
+                '">' +
+
+                '<div class="sg-search-option-icon">' +
+                  '<svg viewBox="0 0 24 24" fill="none">' +
+                    '<circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"></circle>' +
+                    '<path d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>' +
+                  "</svg>" +
+                "</div>" +
+
+                '<div class="sg-search-option-copy">' +
+                  '<div class="sg-search-option-name">' +
+                    escapeHtml(
+                      item.machine_name ||
+                      item.suggested_username ||
+                      "-"
+                    ) +
+                  "</div>" +
+
+                  '<div class="sg-search-option-meta">' +
+                    "Enroll #" +
+                    escapeHtml(
+                      item.enrollid || "-"
+                    ) +
+                    " · Device " +
+                    escapeHtml(deviceId) +
+                  "</div>" +
+                "</div>" +
+
+              "</div>"
+            );
+          }
+        ).join("");
+
+      searchSuggestions.innerHTML =
+        html +
+        '<div class="sg-no-search-result" id="noSearchSuggestion">No suggestion found</div>';
+
+      filterSearchSuggestions();
     }
 
-    html += '</div>';
+    function statusIcon() {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none">' +
+          '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"></circle>' +
+          '<path d="M12 7V12L15 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>' +
+        "</svg>"
+      );
+    }
 
-    return html;
-  }
+    function approvedIcon() {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none">' +
+          '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"></circle>' +
+          '<path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>' +
+        "</svg>"
+      );
+    }
 
-  function renderTable(items, permissions) {
-    if (!items || items.length === 0) {
-      tableBody.innerHTML =
-        '<tr>' +
+    function removedIcon() {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none">' +
+          '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"></circle>' +
+          '<path d="M9 9L15 15M15 9L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>' +
+        "</svg>"
+      );
+    }
+
+    function renderStatus(
+      status,
+      label
+    ) {
+      if (status === "pending") {
+        return (
+          '<span class="sg-pill sg-status-pending">' +
+            statusIcon() +
+            "<span>Pending</span>" +
+          "</span>"
+        );
+      }
+
+      if (status === "approved") {
+        return (
+          '<span class="sg-pill sg-status-approved">' +
+            approvedIcon() +
+            "<span>Approved</span>" +
+          "</span>"
+        );
+      }
+
+      return (
+        '<span class="sg-pill sg-status-removed">' +
+          removedIcon() +
+          "<span>" +
+            escapeHtml(
+              label || "Removed"
+            ) +
+          "</span>" +
+        "</span>"
+      );
+    }
+
+    function approveIcon() {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none">' +
+          '<path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>' +
+        "</svg>"
+      );
+    }
+
+    function removeIcon() {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none">' +
+          '<path d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path>' +
+        "</svg>"
+      );
+    }
+
+    function renderActions(
+      item,
+      permissions
+    ) {
+      if (item.status !== "pending") {
+        return (
+          '<span class="sg-action-button sg-reviewed-button" title="Already reviewed">' +
+            '<svg viewBox="0 0 24 24" fill="none">' +
+              '<rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"></rect>' +
+              '<path d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10" stroke="currentColor" stroke-width="1.8"></path>' +
+            "</svg>" +
+          "</span>"
+        );
+      }
+
+      let html =
+        '<div class="sg-action-stack">';
+
+      if (permissions.can_approve) {
+        html +=
+          '<button type="button" class="sg-action-button sg-approve-button approve-suggestion-btn" ' +
+            'data-action="' +
+              escapeHtml(
+                item.approve_url
+              ) +
+            '" ' +
+            'data-enrollid="' +
+              escapeHtml(
+                item.enrollid
+              ) +
+            '" ' +
+            'data-device-id="' +
+              escapeHtml(
+                getDeviceId(item)
+              ) +
+            '" ' +
+            'data-machine-name="' +
+              escapeHtml(
+                item.machine_name
+              ) +
+            '" ' +
+            'data-username="' +
+              escapeHtml(
+                item.suggested_username
+              ) +
+            '" ' +
+            'title="Accept suggestion">' +
+            approveIcon() +
+          "</button>";
+      }
+
+      if (permissions.can_remove) {
+        html +=
+          '<button type="button" class="sg-action-button sg-remove-button remove-suggestion-btn" ' +
+            'data-action="' +
+              escapeHtml(
+                item.remove_url
+              ) +
+            '" ' +
+            'data-machine-name="' +
+              escapeHtml(
+                item.machine_name
+              ) +
+            '" ' +
+            'title="Remove suggestion">' +
+            removeIcon() +
+          "</button>";
+      }
+
+      html += "</div>";
+
+      return html;
+    }
+
+    function emptyTableHtml() {
+      return (
+        "<tr>" +
           '<td colspan="7">' +
-            '<div class="empty-box">' +
-              '<i class="fas fa-inbox"></i>' +
-              '<div>No suggestions found.</div>' +
-            '</div>' +
-          '</td>' +
-        '</tr>';
-      return;
+            '<div class="sg-empty-state">' +
+              '<div class="sg-empty-icon">' +
+                '<svg viewBox="0 0 24 24" fill="none">' +
+                  '<path d="M4 7L12 3L20 7V17L12 21L4 17V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>' +
+                  '<path d="M4 7L12 11L20 7M12 11V21" stroke="currentColor" stroke-width="1.8"></path>' +
+                "</svg>" +
+              "</div>" +
+
+              '<div class="sg-empty-title">' +
+                "No suggestions found" +
+              "</div>" +
+
+              '<div class="sg-empty-text">' +
+                "Try changing the search or filters." +
+              "</div>" +
+            "</div>" +
+          "</td>" +
+        "</tr>"
+      );
     }
 
-    tableBody.innerHTML = items.map(function (item) {
-      const deviceId = getDeviceId(item);
+    function renderTable(
+      items,
+      permissions
+    ) {
+      if (
+        !items ||
+        items.length === 0
+      ) {
+        tableBody.innerHTML =
+          emptyTableHtml();
 
-      return (
-        '<tr>' +
-          '<td class="col-enroll">' +
-            '<span class="pill pill-id" title="Enroll ID"><i class="fas fa-fingerprint"></i> #' + escapeHtml(item.enrollid || '-') + '</span>' +
-          '</td>' +
+        return;
+      }
 
-          '<td class="col-device">' +
-            '<span class="pill pill-device" title="Device ID"><i class="fas fa-microchip"></i><span class="truncate-text">' + escapeHtml(deviceId) + '</span></span>' +
-          '</td>' +
+      tableBody.innerHTML =
+        items.map(
+          function (item) {
+            const deviceId =
+              getDeviceId(item);
 
-          '<td class="col-machine">' +
-            '<span class="pill pill-name" title="' + escapeHtml(item.machine_name || '-') + '"><i class="fas fa-user"></i><span class="truncate-text">' + escapeHtml(item.machine_name || '-') + '</span></span>' +
-          '</td>' +
+            return (
+              "<tr>" +
 
-          '<td class="col-username">' +
-            '<span class="pill pill-username" title="' + escapeHtml(item.suggested_username || '-') + '"><i class="fas fa-at"></i><span class="truncate-text">' + escapeHtml(item.suggested_username || '-') + '</span></span>' +
-          '</td>' +
+                '<td class="sg-col-enroll">' +
+                  '<span class="sg-pill sg-enroll-pill">' +
+                    '<span class="sg-pill-text">#' +
+                      escapeHtml(
+                        item.enrollid || "-"
+                      ) +
+                    "</span>" +
+                  "</span>" +
+                "</td>" +
 
-          '<td class="col-created">' +
-            '<span class="pill pill-date" title="Created date"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(item.created_at || '-') + '</span>' +
-          '</td>' +
+                '<td class="sg-col-device">' +
+                  '<span class="sg-pill sg-device-pill">' +
+                    '<span class="sg-pill-text">' +
+                      escapeHtml(deviceId) +
+                    "</span>" +
+                  "</span>" +
+                "</td>" +
 
-          '<td class="col-status">' +
-            statusPill(item.status, item.status_display) +
-          '</td>' +
+                '<td class="sg-col-machine">' +
+                  '<span class="sg-pill sg-machine-pill" title="' +
+                    escapeHtml(
+                      item.machine_name || "-"
+                    ) +
+                  '">' +
+                    '<span class="sg-pill-text">' +
+                      escapeHtml(
+                        item.machine_name || "-"
+                      ) +
+                    "</span>" +
+                  "</span>" +
+                "</td>" +
 
-          '<td class="col-action">' +
-            renderActions(item, permissions) +
-          '</td>' +
-        '</tr>'
-      );
-    }).join('');
-  }
+                '<td class="sg-col-username">' +
+                  '<span class="sg-pill sg-username-pill" title="' +
+                    escapeHtml(
+                      item.suggested_username ||
+                      "-"
+                    ) +
+                  '">' +
+                    '<span class="sg-pill-text">' +
+                      escapeHtml(
+                        item.suggested_username ||
+                        "-"
+                      ) +
+                    "</span>" +
+                  "</span>" +
+                "</td>" +
 
-  function renderMobile(items, permissions) {
-    if (!items || items.length === 0) {
+                '<td class="sg-col-created">' +
+                  '<span class="sg-pill sg-date-pill">' +
+                    '<span class="sg-pill-text">' +
+                      escapeHtml(
+                        item.created_at || "-"
+                      ) +
+                    "</span>" +
+                  "</span>" +
+                "</td>" +
+
+                '<td class="sg-col-status">' +
+                  renderStatus(
+                    item.status,
+                    item.status_display
+                  ) +
+                "</td>" +
+
+                '<td class="sg-col-action">' +
+                  renderActions(
+                    item,
+                    permissions
+                  ) +
+                "</td>" +
+
+              "</tr>"
+            );
+          }
+        ).join("");
+    }
+
+    function renderMobile(
+      items,
+      permissions
+    ) {
+      if (
+        !items ||
+        items.length === 0
+      ) {
+        mobileList.innerHTML =
+          '<div class="sg-empty-state">' +
+            '<div class="sg-empty-icon">' +
+              '<svg viewBox="0 0 24 24" fill="none">' +
+                '<path d="M4 7L12 3L20 7V17L12 21L4 17V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>' +
+              "</svg>" +
+            "</div>" +
+
+            '<div class="sg-empty-title">' +
+              "No suggestions found" +
+            "</div>" +
+          "</div>";
+
+        return;
+      }
+
       mobileList.innerHTML =
-        '<div class="empty-box">' +
-          '<i class="fas fa-inbox"></i>' +
-          '<div>No suggestions found.</div>' +
-        '</div>';
-      return;
+        items.map(
+          function (item) {
+            const deviceId =
+              getDeviceId(item);
+
+            let actions = "";
+
+            if (
+              item.status === "pending" &&
+              permissions.can_approve
+            ) {
+              actions +=
+                '<button type="button" class="sg-mobile-action sg-approve-button approve-suggestion-btn" ' +
+                  'data-action="' +
+                    escapeHtml(
+                      item.approve_url
+                    ) +
+                  '" ' +
+                  'data-enrollid="' +
+                    escapeHtml(
+                      item.enrollid
+                    ) +
+                  '" ' +
+                  'data-device-id="' +
+                    escapeHtml(deviceId) +
+                  '" ' +
+                  'data-machine-name="' +
+                    escapeHtml(
+                      item.machine_name
+                    ) +
+                  '" ' +
+                  'data-username="' +
+                    escapeHtml(
+                      item.suggested_username
+                    ) +
+                  '">' +
+                  approveIcon() +
+                  "<span>Accept</span>" +
+                "</button>";
+            }
+
+            if (
+              item.status === "pending" &&
+              permissions.can_remove
+            ) {
+              actions +=
+                '<button type="button" class="sg-mobile-action sg-remove-button remove-suggestion-btn" ' +
+                  'data-action="' +
+                    escapeHtml(
+                      item.remove_url
+                    ) +
+                  '" ' +
+                  'data-machine-name="' +
+                    escapeHtml(
+                      item.machine_name
+                    ) +
+                  '">' +
+                  removeIcon() +
+                  "<span>Remove</span>" +
+                "</button>";
+            }
+
+            return (
+              '<article class="sg-mobile-card">' +
+
+                '<div class="sg-mobile-header">' +
+                  "<div>" +
+                    '<div class="sg-mobile-title">' +
+                      escapeHtml(
+                        item.machine_name || "-"
+                      ) +
+                    "</div>" +
+
+                    '<div class="sg-mobile-subtitle">' +
+                      "Enroll #" +
+                      escapeHtml(
+                        item.enrollid || "-"
+                      ) +
+                      " · Device " +
+                      escapeHtml(deviceId) +
+                    "</div>" +
+                  "</div>" +
+
+                  renderStatus(
+                    item.status,
+                    item.status_display
+                  ) +
+                "</div>" +
+
+                '<div class="sg-mobile-grid">' +
+
+                  '<div class="sg-mobile-item">' +
+                    '<div class="sg-mobile-label">Username</div>' +
+                    '<div class="sg-mobile-value">' +
+                      escapeHtml(
+                        item.suggested_username ||
+                        "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="sg-mobile-item">' +
+                    '<div class="sg-mobile-label">Created</div>' +
+                    '<div class="sg-mobile-value">' +
+                      escapeHtml(
+                        item.created_at || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="sg-mobile-item">' +
+                    '<div class="sg-mobile-label">Enroll ID</div>' +
+                    '<div class="sg-mobile-value">#' +
+                      escapeHtml(
+                        item.enrollid || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="sg-mobile-item">' +
+                    '<div class="sg-mobile-label">Device ID</div>' +
+                    '<div class="sg-mobile-value">' +
+                      escapeHtml(deviceId) +
+                    "</div>" +
+                  "</div>" +
+
+                "</div>" +
+
+                (
+                  actions
+                    ? (
+                      '<div class="sg-mobile-actions">' +
+                        actions +
+                      "</div>"
+                    )
+                    : ""
+                ) +
+
+              "</article>"
+            );
+          }
+        ).join("");
     }
 
-    mobileList.innerHTML = items.map(function (item) {
-      const deviceId = getDeviceId(item);
-      let actions = '';
-
-      if (item.status === 'pending') {
-        if (permissions.can_approve) {
-          actions +=
-            '<button type="button" class="btn btn-success btn-sm action-btn approve-suggestion-btn" ' +
-              'data-action="' + escapeHtml(item.approve_url) + '" ' +
-              'data-enrollid="' + escapeHtml(item.enrollid) + '" ' +
-              'data-device-id="' + escapeHtml(deviceId) + '" ' +
-              'data-machine-name="' + escapeHtml(item.machine_name) + '" ' +
-              'data-username="' + escapeHtml(item.suggested_username) + '" ' +
-              'title="Accept suggestion" aria-label="Accept suggestion">' +
-              '<i class="fas fa-check"></i>' +
-            '</button>';
-        }
-
-        if (permissions.can_remove) {
-          actions +=
-            '<button type="button" class="btn btn-danger btn-sm action-btn remove-suggestion-btn" ' +
-              'data-action="' + escapeHtml(item.remove_url) + '" ' +
-              'data-machine-name="' + escapeHtml(item.machine_name) + '" ' +
-              'title="Remove suggestion" aria-label="Remove suggestion">' +
-              '<i class="fas fa-trash"></i>' +
-            '</button>';
-        }
+    function renderPagination(data) {
+      if (!paginationWrap) {
+        return;
       }
 
-      return (
-        '<div class="mobile-card">' +
-          '<div class="mobile-card-top">' +
-            '<div>' +
-              '<div class="mobile-card-title"><i class="fas fa-user text-primary mr-1"></i>' + escapeHtml(item.machine_name || '-') + '</div>' +
-              '<div class="mobile-card-subtitle">Enroll ID: #' + escapeHtml(item.enrollid || '-') + ' | Device ID: ' + escapeHtml(deviceId) + '</div>' +
-            '</div>' +
-            statusPill(item.status, item.status_display) +
-          '</div>' +
+      if (
+        !data.total_pages ||
+        data.total_pages <= 1
+      ) {
+        paginationWrap.innerHTML = "";
+        return;
+      }
 
-          '<div class="mobile-info-grid">' +
-            '<div class="mobile-info-item">' +
-              '<div class="mobile-label">Device ID</div>' +
-              '<div class="mobile-value">' + escapeHtml(deviceId) + '</div>' +
-            '</div>' +
+      let html =
+        '<nav aria-label="Suggestion pagination">' +
+          '<ul class="pagination">';
 
-            '<div class="mobile-info-item">' +
-              '<div class="mobile-label">Username</div>' +
-              '<div class="mobile-value">' + escapeHtml(item.suggested_username || '-') + '</div>' +
-            '</div>' +
+      if (data.has_previous) {
+        html +=
+          '<li class="page-item">' +
+            '<a class="page-link ajax-page-link" data-page="1">First</a>' +
+          "</li>" +
 
-            '<div class="mobile-info-item">' +
-              '<div class="mobile-label">Created</div>' +
-              '<div class="mobile-value">' + escapeHtml(item.created_at || '-') + '</div>' +
-            '</div>' +
+          '<li class="page-item">' +
+            '<a class="page-link ajax-page-link" data-page="' +
+              data.previous_page_number +
+            '">Prev</a>' +
+          "</li>";
+      }
 
-            '<div class="mobile-info-item">' +
-              '<div class="mobile-label">Enroll ID</div>' +
-              '<div class="mobile-value">#' + escapeHtml(item.enrollid || '-') + '</div>' +
-            '</div>' +
-          '</div>' +
+      const start =
+        Math.max(
+          1,
+          data.current_page - 3
+        );
 
-          (actions ? '<div class="mobile-actions">' + actions + '</div>' : '') +
-        '</div>'
+      const end =
+        Math.min(
+          data.total_pages,
+          data.current_page + 3
+        );
+
+      for (
+        let pageNumber = start;
+        pageNumber <= end;
+        pageNumber += 1
+      ) {
+        html +=
+          '<li class="page-item' +
+            (
+              data.current_page === pageNumber
+                ? " active"
+                : ""
+            ) +
+          '">' +
+
+            '<a class="page-link ajax-page-link" data-page="' +
+              pageNumber +
+            '">' +
+              pageNumber +
+            "</a>" +
+
+          "</li>";
+      }
+
+      if (data.has_next) {
+        html +=
+          '<li class="page-item">' +
+            '<a class="page-link ajax-page-link" data-page="' +
+              data.next_page_number +
+            '">Next</a>' +
+          "</li>" +
+
+          '<li class="page-item">' +
+            '<a class="page-link ajax-page-link" data-page="' +
+              data.total_pages +
+            '">Last</a>' +
+          "</li>";
+      }
+
+      html +=
+          "</ul>" +
+        "</nav>";
+
+      paginationWrap.innerHTML =
+        html;
+    }
+
+    function updateSummaryCardState() {
+      summaryCards.forEach(
+        function (card) {
+          card.classList.toggle(
+            "active",
+            (
+              card.dataset.status ||
+              ""
+            ) === activeSummaryStatus
+          );
+        }
       );
-    }).join('');
-  }
-
-  function renderPagination(data) {
-    if (!paginationWrap) {
-      return;
     }
 
-    if (!data.total_pages || data.total_pages <= 1) {
-      paginationWrap.innerHTML = '';
-      return;
-    }
-
-    let html = '<nav><ul class="pagination justify-content-center flex-wrap mb-0">';
-
-    if (data.has_previous) {
-      html +=
-        '<li class="page-item"><a class="page-link ajax-page-link" data-page="1">First</a></li>' +
-        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.previous_page_number + '">Prev</a></li>';
-    }
-
-    const start = Math.max(1, data.current_page - 3);
-    const end = Math.min(data.total_pages, data.current_page + 3);
-
-    for (let i = start; i <= end; i++) {
-      html +=
-        '<li class="page-item ' + (data.current_page === i ? 'active' : '') + '">' +
-          '<a class="page-link ajax-page-link" data-page="' + i + '">' + i + '</a>' +
-        '</li>';
-    }
-
-    if (data.has_next) {
-      html +=
-        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.next_page_number + '">Next</a></li>' +
-        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.total_pages + '">Last</a></li>';
-    }
-
-    html += '</ul></nav>';
-
-    paginationWrap.innerHTML = html;
-  }
-
-  function bindActionButtons() {
-    document.querySelectorAll('.approve-suggestion-btn').forEach(function (button) {
-      if (button.dataset.bound === 'true') {
-        return;
+    function updateSummaryValues(data) {
+      if (
+        data.total_suggestions !==
+        undefined
+      ) {
+        totalSuggestionsValue.textContent =
+          data.total_suggestions;
       }
 
-      button.dataset.bound = 'true';
-
-      button.addEventListener('click', function () {
-        openApproveModal(
-          this.getAttribute('data-action'),
-          this.getAttribute('data-enrollid'),
-          this.getAttribute('data-device-id'),
-          this.getAttribute('data-machine-name'),
-          this.getAttribute('data-username')
-        );
-      });
-    });
-
-    document.querySelectorAll('.remove-suggestion-btn').forEach(function (button) {
-      if (button.dataset.bound === 'true') {
-        return;
+      if (
+        data.pending_suggestions !==
+        undefined
+      ) {
+        pendingSuggestionsValue.textContent =
+          data.pending_suggestions;
+      } else if (
+        data.pending_count !==
+        undefined
+      ) {
+        pendingSuggestionsValue.textContent =
+          data.pending_count;
       }
 
-      button.dataset.bound = 'true';
-
-      button.addEventListener('click', function () {
-        openRemoveModal(
-          this.getAttribute('data-action'),
-          this.getAttribute('data-machine-name')
-        );
-      });
-    });
-  }
-
-  function updateResultCount(total) {
-    const count = parseInt(total || 0, 10);
-
-    resultCount.textContent = count;
-    resultPlural.textContent = count === 1 ? '' : 's';
-  }
-
-  function loadSuggestions(pageNumber, showDropdownAfterLoad) {
-    currentPage = parseInt(pageNumber || 1, 10);
-    tableLoader.classList.add('show');
-
-    fetch(buildUrl(currentPage), {
-      headers: {
-        'X-Requested-With': 'XMLHttpRequest'
+      if (
+        data.approved_suggestions !==
+        undefined
+      ) {
+        approvedSuggestionsValue.textContent =
+          data.approved_suggestions;
+      } else if (
+        data.approved_count !==
+        undefined
+      ) {
+        approvedSuggestionsValue.textContent =
+          data.approved_count;
       }
-    })
-    .then(function (response) {
-      return response.json();
-    })
-    .then(function (data) {
-      tableLoader.classList.remove('show');
-
-      if (!data.success) {
-        createToast('danger', 'Load Failed', 'Could not load suggestions.');
-        return;
-      }
-
-      lastPermissions = data.permissions || basePermissions;
-
-      renderTable(data.suggestions, lastPermissions);
-      renderMobile(data.suggestions, lastPermissions);
-      renderPagination(data);
-      updateResultCount(data.total_suggestions);
-      updateSearchSuggestionItems(data.suggestions);
-      bindActionButtons();
-
-      if (showDropdownAfterLoad) {
-        searchInput.focus();
-        showSearchSuggestions();
-      }
-
-      window.history.replaceState({}, '', buildUrl(currentPage));
-    })
-    .catch(function () {
-      tableLoader.classList.remove('show');
-      createToast('danger', 'Load Failed', 'Server error while loading suggestions.');
-    });
-  }
-
-  function checkUsername(username) {
-    username = username.trim();
-
-    if (!username) {
-      usernameFeedback.className = 'username-feedback error';
-      usernameFeedback.textContent = 'Username is required.';
-      usernameAvailable = false;
-      return;
     }
 
-    usernameFeedback.className = 'username-feedback';
-    usernameFeedback.style.display = 'block';
-    usernameFeedback.textContent = 'Checking username...';
+    function bindActionButtons() {
+      document
+        .querySelectorAll(
+          ".approve-suggestion-btn"
+        )
+        .forEach(function (button) {
+          if (
+            button.dataset.bound ===
+            "true"
+          ) {
+            return;
+          }
 
-    fetch(checkUsernameUrl + '?username=' + encodeURIComponent(username), {
-      headers: {
-        'X-Requested-With': 'XMLHttpRequest'
-      }
-    })
-    .then(function (response) {
-      return response.json();
-    })
-    .then(function (data) {
-      usernameAvailable = data.available;
+          button.dataset.bound =
+            "true";
 
-      if (data.available) {
-        usernameFeedback.className = 'username-feedback success';
-        usernameFeedback.textContent = 'Username available.';
-      } else {
-        usernameFeedback.className = 'username-feedback error';
-        usernameFeedback.textContent = 'Username already exists. Please change username.';
-      }
-    })
-    .catch(function () {
-      usernameAvailable = false;
-      usernameFeedback.className = 'username-feedback error';
-      usernameFeedback.textContent = 'Could not check username.';
-    });
-  }
+          button.addEventListener(
+            "click",
+            function () {
+              openApproveModal(
+                button.dataset.action,
+                button.dataset.enrollid,
+                button.dataset.deviceId,
+                button.dataset.machineName,
+                button.dataset.username
+              );
+            }
+          );
+        });
 
-  function openApproveModal(actionUrl, enrollid, deviceId, machineName, username) {
-    approveForm.action = actionUrl;
-    approveEnrollId.textContent = enrollid || '---';
-    approveDeviceId.textContent = deviceId || '---';
-    approveMachineName.textContent = machineName || '---';
-    approveUsername.value = username || '';
+      document
+        .querySelectorAll(
+          ".remove-suggestion-btn"
+        )
+        .forEach(function (button) {
+          if (
+            button.dataset.bound ===
+            "true"
+          ) {
+            return;
+          }
 
-    approveShiftCategory.value = '';
-    approveFactoryCategory.value = '';
+          button.dataset.bound =
+            "true";
 
-    usernameFeedback.className = 'username-feedback';
-    usernameFeedback.textContent = '';
-    usernameFeedback.style.display = 'none';
-    usernameAvailable = false;
-
-    closeAllDropdowns();
-    approveBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
-
-    checkUsername(username || '');
-  }
-
-  function closeApproveModal() {
-    approveBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-    approveForm.action = '';
-    approveUsername.value = '';
-    approveShiftCategory.value = '';
-    approveFactoryCategory.value = '';
-    approveSubmitBtn.disabled = false;
-    approveSubmitBtn.innerHTML = '<i class="fas fa-check mr-1"></i> Create User';
-  }
-
-  function openRemoveModal(actionUrl, machineName) {
-    removeForm.action = actionUrl;
-    removeMachineName.textContent = machineName || '---';
-    closeAllDropdowns();
-    removeBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeRemoveModal() {
-    removeBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-    removeForm.action = '';
-    removeMachineName.textContent = '---';
-  }
-
-  searchInput.addEventListener('focus', function () {
-    showSearchSuggestions();
-  });
-
-  searchInput.addEventListener('click', function (event) {
-    event.stopPropagation();
-    showSearchSuggestions();
-  });
-
-  searchInput.addEventListener('input', function () {
-    filterSearchSuggestions();
-
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(function () {
-      loadSuggestions(1, false);
-    }, 350);
-  });
-
-  searchSuggestions.addEventListener('click', function (event) {
-    const item = event.target.closest('.search-suggestion-item');
-
-    if (!item) {
-      return;
+          button.addEventListener(
+            "click",
+            function () {
+              openRemoveModal(
+                button.dataset.action,
+                button.dataset.machineName
+              );
+            }
+          );
+        });
     }
 
-    searchInput.value = item.getAttribute('data-value') || '';
-    hideSearchSuggestions();
-    loadSuggestions(1, false);
-  });
+    function loadSuggestions(
+      pageNumber,
+      showDropdownAfterLoad
+    ) {
+      currentPage =
+        Number(pageNumber) || 1;
 
-  clearFilterBtn.addEventListener('click', function () {
-    searchInput.value = '';
+      tableLoader.classList.add(
+        "show"
+      );
 
-    statusFilter.value = '';
-    shiftCategoryFilter.value = '';
-    factoryCategoryFilter.value = '';
-
-    if (resetStatusLabel) resetStatusLabel();
-    if (resetShiftLabel) resetShiftLabel();
-    if (resetFactoryLabel) resetFactoryLabel();
-
-    closeAllDropdowns();
-    loadSuggestions(1, false);
-  });
-
-  document.addEventListener('click', function (event) {
-    if (!event.target.closest('.search-field-shell') && !event.target.closest('.custom-select-wrap')) {
-      closeAllDropdowns();
-    }
-
-    const pageLink = event.target.closest('.ajax-page-link');
-
-    if (pageLink) {
-      event.preventDefault();
-      closeAllDropdowns();
-      loadSuggestions(pageLink.getAttribute('data-page'), false);
-    }
-  });
-
-  approveUsername.addEventListener('input', function () {
-    clearTimeout(usernameCheckTimer);
-
-    usernameCheckTimer = setTimeout(function () {
-      checkUsername(approveUsername.value);
-    }, 400);
-  });
-
-  approveForm.addEventListener('submit', function (e) {
-    if (!usernameAvailable) {
-      e.preventDefault();
-      checkUsername(approveUsername.value);
-      createToast('danger', 'Username Error', 'Please use an available username before creating user.');
-      return;
-    }
-
-    if (!approveShiftCategory.value) {
-      e.preventDefault();
-      createToast('danger', 'Shift Required', 'Please select shift.');
-      return;
-    }
-
-    if (!approveFactoryCategory.value) {
-      e.preventDefault();
-      createToast('danger', 'Factory Required', 'Please select factory.');
-      return;
-    }
-
-    approveSubmitBtn.disabled = true;
-    approveSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Creating...';
-  });
-
-  approveClose.addEventListener('click', closeApproveModal);
-  approveCancel.addEventListener('click', closeApproveModal);
-  removeClose.addEventListener('click', closeRemoveModal);
-  removeCancel.addEventListener('click', closeRemoveModal);
-
-  approveBackdrop.addEventListener('click', function (e) {
-    if (e.target === approveBackdrop) {
-      closeApproveModal();
-    }
-  });
-
-  removeBackdrop.addEventListener('click', function (e) {
-    if (e.target === removeBackdrop) {
-      closeRemoveModal();
-    }
-  });
-
-  function openSyncModal() {
-    closeAllDropdowns();
-
-    syncBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
-    syncClose.style.display = 'none';
-    syncActions.style.display = 'none';
-    syncProgressBar.style.width = '15%';
-    syncStatusText.textContent = 'Preparing sync...';
-    syncSuccessBox.style.display = 'none';
-    syncSuccessBox.textContent = '';
-    syncSuccessBox.style.background = '#e9f8ee';
-    syncSuccessBox.style.color = '#1f9254';
-  }
-
-  function closeSyncModal() {
-    syncBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-  }
-
-  if (syncBtn) {
-    syncBtn.addEventListener('click', function () {
-      const originalText = syncBtn.innerHTML;
-
-      openSyncModal();
-
-      syncBtn.disabled = true;
-      syncBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Syncing...';
-
-      setTimeout(function () {
-        syncProgressBar.style.width = '45%';
-        syncStatusText.textContent = 'Checking attendance machine users...';
-      }, 350);
-
-      fetch(syncUrl, {
-        method: 'POST',
-        headers: {
-          'X-CSRFToken': getCookie('csrftoken'),
-          'X-Requested-With': 'XMLHttpRequest'
+      fetch(
+        buildUrl(currentPage),
+        {
+          headers: {
+            "X-Requested-With":
+              "XMLHttpRequest"
+          }
         }
-      })
-      .then(function (response) {
-        return response.json();
-      })
-      .then(function (data) {
-        syncBtn.disabled = false;
-        syncBtn.innerHTML = originalText;
+      )
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error(
+              "Request failed"
+            );
+          }
 
-        syncProgressBar.style.width = '100%';
-        syncClose.style.display = 'block';
-        syncActions.style.display = 'flex';
-        syncSuccessBox.style.display = 'block';
+          return response.json();
+        })
+        .then(function (data) {
+          tableLoader.classList.remove(
+            "show"
+          );
 
-        if (data.success) {
-          syncStatusText.textContent = 'Sync completed.';
-          syncSuccessBox.style.background = '#e9f8ee';
-          syncSuccessBox.style.color = '#1f9254';
-          syncSuccessBox.textContent = data.message || 'Suggestions synced successfully.';
-          createToast('success', 'Sync Complete', data.message || 'Suggestions synced successfully.');
+          if (!data.success) {
+            createToast(
+              "danger",
+              "Load Failed",
+              "Could not load suggestions."
+            );
 
-          searchInput.value = '';
-          statusFilter.value = 'pending';
+            return;
+          }
 
-          if (resetStatusLabel) resetStatusLabel();
+          lastPermissions =
+            data.permissions ||
+            basePermissions;
 
-          loadSuggestions(1, true);
-        } else {
-          syncStatusText.textContent = 'Sync failed.';
-          syncSuccessBox.style.background = '#ffe3e3';
-          syncSuccessBox.style.color = '#d63333';
-          syncSuccessBox.textContent = data.message || 'Something went wrong.';
-          createToast('danger', 'Sync Failed', data.message || 'Something went wrong.');
-        }
-      })
-      .catch(function () {
-        syncBtn.disabled = false;
-        syncBtn.innerHTML = originalText;
+          renderTable(
+            data.suggestions,
+            lastPermissions
+          );
 
-        syncProgressBar.style.width = '100%';
-        syncStatusText.textContent = 'Sync failed.';
-        syncSuccessBox.style.display = 'block';
-        syncSuccessBox.style.background = '#ffe3e3';
-        syncSuccessBox.style.color = '#d63333';
-        syncSuccessBox.textContent = 'Server error while syncing suggestions.';
-        syncClose.style.display = 'block';
-        syncActions.style.display = 'flex';
+          renderMobile(
+            data.suggestions,
+            lastPermissions
+          );
 
-        createToast('danger', 'Sync Failed', 'Server error while syncing suggestions.');
-      });
-    });
-  }
+          renderPagination(data);
 
-  if (syncClose) {
-    syncClose.addEventListener('click', closeSyncModal);
-  }
+          updateSummaryValues(data);
 
-  if (syncDoneBtn) {
-    syncDoneBtn.addEventListener('click', closeSyncModal);
-  }
+          updateSearchSuggestions(
+            data.suggestions
+          );
 
-  syncBackdrop.addEventListener('click', function (e) {
-    if (e.target === syncBackdrop && syncClose.style.display !== 'none') {
-      closeSyncModal();
+          bindActionButtons();
+
+          if (showDropdownAfterLoad) {
+            searchInput.focus();
+            showSearchSuggestions();
+          }
+
+          window.history.replaceState(
+            {},
+            "",
+            buildUrl(currentPage)
+          );
+        })
+        .catch(function () {
+          tableLoader.classList.remove(
+            "show"
+          );
+
+          createToast(
+            "danger",
+            "Load Failed",
+            "Server error while loading suggestions."
+          );
+        });
     }
-  });
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
+    summaryCards.forEach(
+      function (card) {
+        card.addEventListener(
+          "click",
+          function () {
+            activeSummaryStatus =
+              card.dataset.status || "";
+
+            statusFilter.value =
+              activeSummaryStatus;
+
+            refreshCustomSelect(
+              "statusFilter"
+            );
+
+            updateSummaryCardState();
+            closeAllDropdowns();
+            loadSuggestions(1, false);
+          }
+        );
+      }
+    );
+
+    activeSummaryStatus =
+      statusFilter.value || "";
+
+    updateSummaryCardState();
+
+    if (searchInput) {
+      searchInput.addEventListener(
+        "focus",
+        showSearchSuggestions
+      );
+
+      searchInput.addEventListener(
+        "click",
+        function (event) {
+          event.stopPropagation();
+          showSearchSuggestions();
+        }
+      );
+
+      searchInput.addEventListener(
+        "input",
+        function () {
+          filterSearchSuggestions();
+
+          window.clearTimeout(
+            debounceTimer
+          );
+
+          debounceTimer =
+            window.setTimeout(
+              function () {
+                loadSuggestions(
+                  1,
+                  false
+                );
+              },
+              320
+            );
+        }
+      );
+
+      searchInput.addEventListener(
+        "search",
+        function () {
+          if (
+            !searchInput.value.trim()
+          ) {
+            loadSuggestions(
+              1,
+              false
+            );
+          }
+        }
+      );
+    }
+
+    if (searchSuggestions) {
+      searchSuggestions.addEventListener(
+        "click",
+        function (event) {
+          const option =
+            event.target.closest(
+              ".sg-search-option"
+            );
+
+          if (!option) {
+            return;
+          }
+
+          searchInput.value =
+            option.dataset.value || "";
+
+          hideSearchSuggestions();
+
+          loadSuggestions(
+            1,
+            false
+          );
+        }
+      );
+    }
+
+    if (clearFilterBtn) {
+      clearFilterBtn.addEventListener(
+        "click",
+        function () {
+          searchInput.value = "";
+          statusFilter.value = "";
+          shiftCategoryFilter.value = "";
+          factoryCategoryFilter.value = "";
+          activeSummaryStatus = "";
+
+          refreshCustomSelect(
+            "statusFilter"
+          );
+
+          refreshCustomSelect(
+            "shiftCategoryFilter"
+          );
+
+          refreshCustomSelect(
+            "factoryCategoryFilter"
+          );
+
+          updateSummaryCardState();
+          closeAllDropdowns();
+
+          loadSuggestions(
+            1,
+            false
+          );
+        }
+      );
+    }
+
+    function checkUsername(username) {
+      username =
+        String(username || "").trim();
+
+      if (!username) {
+        usernameFeedback.className =
+          "suggestion-username-feedback error";
+
+        usernameFeedback.textContent =
+          "Username is required.";
+
+        usernameAvailable = false;
+
+        return;
+      }
+
+      usernameFeedback.className =
+        "suggestion-username-feedback";
+
+      usernameFeedback.style.display =
+        "block";
+
+      usernameFeedback.textContent =
+        "Checking username...";
+
+      fetch(
+        checkUsernameUrl +
+        "?username=" +
+        encodeURIComponent(username),
+        {
+          headers: {
+            "X-Requested-With":
+              "XMLHttpRequest"
+          }
+        }
+      )
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error(
+              "Request failed"
+            );
+          }
+
+          return response.json();
+        })
+        .then(function (data) {
+          usernameAvailable =
+            Boolean(data.available);
+
+          if (data.available) {
+            usernameFeedback.className =
+              "suggestion-username-feedback success";
+
+            usernameFeedback.textContent =
+              "Username is available.";
+          } else {
+            usernameFeedback.className =
+              "suggestion-username-feedback error";
+
+            usernameFeedback.textContent =
+              "Username already exists. Please choose another username.";
+          }
+        })
+        .catch(function () {
+          usernameAvailable = false;
+
+          usernameFeedback.className =
+            "suggestion-username-feedback error";
+
+          usernameFeedback.textContent =
+            "Could not check username.";
+        });
+    }
+
+    function openApproveModal(
+      actionUrl,
+      enrollid,
+      deviceId,
+      machineName,
+      username
+    ) {
+      approveForm.action =
+        actionUrl;
+
+      approveEnrollId.textContent =
+        enrollid || "---";
+
+      approveDeviceId.textContent =
+        deviceId || "---";
+
+      approveMachineName.textContent =
+        machineName || "---";
+
+      approveUsername.value =
+        username || "";
+
+      approveShiftCategory.value = "";
+      approveFactoryCategory.value = "";
+
+      usernameFeedback.className =
+        "suggestion-username-feedback";
+
+      usernameFeedback.textContent = "";
+      usernameFeedback.style.display =
+        "none";
+
+      usernameAvailable = false;
+
       closeAllDropdowns();
 
-      if (approveBackdrop.classList.contains('show')) {
-        closeApproveModal();
-      }
+      approveBackdrop.classList.add(
+        "show"
+      );
 
-      if (removeBackdrop.classList.contains('show')) {
-        closeRemoveModal();
-      }
+      approveBackdrop.setAttribute(
+        "aria-hidden",
+        "false"
+      );
 
-      if (syncBackdrop.classList.contains('show') && syncClose.style.display !== 'none') {
-        closeSyncModal();
-      }
+      setBodyModalState();
+
+      checkUsername(
+        username || ""
+      );
     }
-  });
 
-  loadSuggestions(1, false);
-});
+    function closeApproveModal() {
+      approveBackdrop.classList.remove(
+        "show"
+      );
+
+      approveBackdrop.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      approveForm.action = "";
+      approveUsername.value = "";
+      approveShiftCategory.value = "";
+      approveFactoryCategory.value = "";
+      usernameAvailable = false;
+
+      approveSubmitBtn.disabled = false;
+
+      approveSubmitBtn.innerHTML =
+        approveIcon() +
+        "<span>Create User</span>";
+
+      setBodyModalState();
+    }
+
+    function openRemoveModal(
+      actionUrl,
+      machineName
+    ) {
+      removeForm.action =
+        actionUrl;
+
+      removeMachineName.textContent =
+        machineName || "---";
+
+      closeAllDropdowns();
+
+      removeBackdrop.classList.add(
+        "show"
+      );
+
+      removeBackdrop.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+      setBodyModalState();
+    }
+
+    function closeRemoveModal() {
+      removeBackdrop.classList.remove(
+        "show"
+      );
+
+      removeBackdrop.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      removeForm.action = "";
+
+      removeMachineName.textContent =
+        "---";
+
+      setBodyModalState();
+    }
+
+    if (approveUsername) {
+      approveUsername.addEventListener(
+        "input",
+        function () {
+          window.clearTimeout(
+            usernameCheckTimer
+          );
+
+          usernameCheckTimer =
+            window.setTimeout(
+              function () {
+                checkUsername(
+                  approveUsername.value
+                );
+              },
+              380
+            );
+        }
+      );
+    }
+
+    if (approveForm) {
+      approveForm.addEventListener(
+        "submit",
+        function (event) {
+          if (!usernameAvailable) {
+            event.preventDefault();
+
+            checkUsername(
+              approveUsername.value
+            );
+
+            createToast(
+              "danger",
+              "Username Error",
+              "Please use an available username."
+            );
+
+            return;
+          }
+
+          if (
+            !approveShiftCategory.value
+          ) {
+            event.preventDefault();
+
+            createToast(
+              "danger",
+              "Shift Required",
+              "Please select a shift."
+            );
+
+            return;
+          }
+
+          if (
+            !approveFactoryCategory.value
+          ) {
+            event.preventDefault();
+
+            createToast(
+              "danger",
+              "Factory Required",
+              "Please select a factory."
+            );
+
+            return;
+          }
+
+          approveSubmitBtn.disabled = true;
+
+          approveSubmitBtn.innerHTML =
+            '<span class="sg-spinner"></span>' +
+            "<span>Creating...</span>";
+        }
+      );
+    }
+
+    if (approveClose) {
+      approveClose.addEventListener(
+        "click",
+        closeApproveModal
+      );
+    }
+
+    if (approveCancel) {
+      approveCancel.addEventListener(
+        "click",
+        closeApproveModal
+      );
+    }
+
+    if (removeClose) {
+      removeClose.addEventListener(
+        "click",
+        closeRemoveModal
+      );
+    }
+
+    if (removeCancel) {
+      removeCancel.addEventListener(
+        "click",
+        closeRemoveModal
+      );
+    }
+
+    if (approveBackdrop) {
+      approveBackdrop.addEventListener(
+        "click",
+        function (event) {
+          if (
+            event.target ===
+            approveBackdrop
+          ) {
+            closeApproveModal();
+          }
+        }
+      );
+    }
+
+    if (removeBackdrop) {
+      removeBackdrop.addEventListener(
+        "click",
+        function (event) {
+          if (
+            event.target ===
+            removeBackdrop
+          ) {
+            closeRemoveModal();
+          }
+        }
+      );
+    }
+
+    function openSyncModal() {
+      closeAllDropdowns();
+
+      syncBackdrop.classList.add(
+        "show"
+      );
+
+      syncBackdrop.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+      syncClose.style.display =
+        "none";
+
+      syncActions.style.display =
+        "none";
+
+      syncProgressBar.style.width =
+        "15%";
+
+      syncStatusText.textContent =
+        "Preparing sync...";
+
+      syncSuccessBox.style.display =
+        "none";
+
+      syncSuccessBox.className =
+        "suggestion-sync-message";
+
+      syncSuccessBox.textContent = "";
+
+      setBodyModalState();
+    }
+
+    function closeSyncModal() {
+      syncBackdrop.classList.remove(
+        "show"
+      );
+
+      syncBackdrop.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      setBodyModalState();
+    }
+
+    if (syncButton) {
+      syncButton.addEventListener(
+        "click",
+        function () {
+          const originalHtml =
+            syncButton.innerHTML;
+
+          openSyncModal();
+
+          syncButton.disabled = true;
+
+          syncButton.innerHTML =
+            '<span class="sg-spinner"></span>' +
+            "<span>Syncing...</span>";
+
+          window.setTimeout(
+            function () {
+              syncProgressBar.style.width =
+                "45%";
+
+              syncStatusText.textContent =
+                "Checking attendance-machine users...";
+            },
+            350
+          );
+
+          fetch(
+            syncUrl,
+            {
+              method: "POST",
+              headers: {
+                "X-CSRFToken":
+                  getCookie("csrftoken"),
+
+                "X-Requested-With":
+                  "XMLHttpRequest"
+              }
+            }
+          )
+            .then(function (response) {
+              if (!response.ok) {
+                throw new Error(
+                  "Request failed"
+                );
+              }
+
+              return response.json();
+            })
+            .then(function (data) {
+              syncButton.disabled = false;
+              syncButton.innerHTML =
+                originalHtml;
+
+              syncProgressBar.style.width =
+                "100%";
+
+              syncClose.style.display =
+                "grid";
+
+              syncActions.style.display =
+                "flex";
+
+              syncSuccessBox.style.display =
+                "block";
+
+              if (data.success) {
+                syncStatusText.textContent =
+                  "Sync completed.";
+
+                syncSuccessBox.className =
+                  "suggestion-sync-message success";
+
+                syncSuccessBox.textContent =
+                  data.message ||
+                  "Suggestions synced successfully.";
+
+                createToast(
+                  "success",
+                  "Sync Complete",
+                  data.message ||
+                  "Suggestions synced successfully."
+                );
+
+                searchInput.value = "";
+                statusFilter.value =
+                  "pending";
+
+                activeSummaryStatus =
+                  "pending";
+
+                refreshCustomSelect(
+                  "statusFilter"
+                );
+
+                updateSummaryCardState();
+
+                loadSuggestions(
+                  1,
+                  true
+                );
+              } else {
+                syncStatusText.textContent =
+                  "Sync failed.";
+
+                syncSuccessBox.className =
+                  "suggestion-sync-message error";
+
+                syncSuccessBox.textContent =
+                  data.message ||
+                  "Something went wrong.";
+
+                createToast(
+                  "danger",
+                  "Sync Failed",
+                  data.message ||
+                  "Something went wrong."
+                );
+              }
+            })
+            .catch(function () {
+              syncButton.disabled = false;
+              syncButton.innerHTML =
+                originalHtml;
+
+              syncProgressBar.style.width =
+                "100%";
+
+              syncStatusText.textContent =
+                "Sync failed.";
+
+              syncSuccessBox.style.display =
+                "block";
+
+              syncSuccessBox.className =
+                "suggestion-sync-message error";
+
+              syncSuccessBox.textContent =
+                "Server error while syncing suggestions.";
+
+              syncClose.style.display =
+                "grid";
+
+              syncActions.style.display =
+                "flex";
+
+              createToast(
+                "danger",
+                "Sync Failed",
+                "Server error while syncing suggestions."
+              );
+            });
+        }
+      );
+    }
+
+    if (syncClose) {
+      syncClose.addEventListener(
+        "click",
+        closeSyncModal
+      );
+    }
+
+    if (syncDoneButton) {
+      syncDoneButton.addEventListener(
+        "click",
+        closeSyncModal
+      );
+    }
+
+    if (syncBackdrop) {
+      syncBackdrop.addEventListener(
+        "click",
+        function (event) {
+          if (
+            event.target ===
+              syncBackdrop &&
+            syncClose.style.display !==
+              "none"
+          ) {
+            closeSyncModal();
+          }
+        }
+      );
+    }
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (
+          !event.target.closest(
+            "[data-custom-select]"
+          )
+        ) {
+          closeAllCustomSelects();
+        }
+
+        if (
+          !event.target.closest(
+            ".sg-search-field"
+          )
+        ) {
+          hideSearchSuggestions();
+        }
+
+        const pageLink =
+          event.target.closest(
+            ".ajax-page-link"
+          );
+
+        if (pageLink) {
+          event.preventDefault();
+
+          closeAllDropdowns();
+
+          loadSuggestions(
+            pageLink.dataset.page,
+            false
+          );
+        }
+      }
+    );
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (event.key !== "Escape") {
+          return;
+        }
+
+        closeAllDropdowns();
+
+        if (
+          approveBackdrop.classList
+            .contains("show")
+        ) {
+          closeApproveModal();
+        }
+
+        if (
+          removeBackdrop.classList
+            .contains("show")
+        ) {
+          closeRemoveModal();
+        }
+
+        if (
+          syncBackdrop.classList
+            .contains("show") &&
+          syncClose.style.display !==
+            "none"
+        ) {
+          closeSyncModal();
+        }
+      }
+    );
+
+    loadSuggestions(
+      1,
+      false
+    );
+  });
 </script>
 {% endblock %}

@@ -1,200 +1,2085 @@
 {% extends 'components/backend/layouts/master.html' %}
+{% load static %}
 
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
+<style>
+  html,
+  body {
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
+  }
 
-        <!-- Container Fluid-->
-        <div class="container-fluid" id="container-wrapper">
-          <div class="d-sm-flex align-items-center justify-content-between mb-4">
-            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
-            <ol class="breadcrumb">
-              <li class="breadcrumb-item"><a href="./">Home</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-            </ol>
+  .simple_dashboard_page,
+  .simple_dashboard_page *,
+  .simple_dashboard_page *::before,
+  .simple_dashboard_page *::after {
+    box-sizing: border-box !important;
+  }
+
+  .simple_dashboard_page {
+    --sd-primary: #2563eb;
+    --sd-primary-dark: #1d4ed8;
+    --sd-primary-soft: #eff6ff;
+    --sd-primary-border: #bfdbfe;
+
+    --sd-success: #15803d;
+    --sd-success-soft: #dcfce7;
+    --sd-success-border: #bbf7d0;
+
+    --sd-warning: #a16207;
+    --sd-warning-soft: #fef3c7;
+    --sd-warning-border: #fde68a;
+
+    --sd-danger: #dc2626;
+    --sd-danger-soft: #fee2e2;
+    --sd-danger-border: #fecaca;
+
+    --sd-purple: #7c3aed;
+    --sd-purple-soft: #ede9fe;
+    --sd-purple-border: #ddd6fe;
+
+    --sd-cyan: #0e7490;
+    --sd-cyan-soft: #cffafe;
+    --sd-cyan-border: #a5f3fc;
+
+    --sd-text: #172033;
+    --sd-soft: #526078;
+    --sd-muted: #94a3b8;
+    --sd-border: #dce4ef;
+    --sd-surface: #ffffff;
+
+    width: 100%;
+    max-width: 100%;
+    padding: 0 !important;
+    color: var(--sd-text);
+    animation: simpleDashboardPageEnter 0.4s ease both;
+  }
+
+  .simple_dashboard_page a {
+    color: inherit;
+    text-decoration: none !important;
+  }
+
+  .simple_dashboard_page button {
+    font: inherit !important;
+  }
+
+  .simple_dashboard_page svg {
+    display: block !important;
+  }
+
+  /* =========================================================
+     HERO
+  ========================================================= */
+
+  .simple_dashboard_hero {
+    position: relative;
+    min-height: 104px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 18px 20px;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5367ee 0%,
+        #3f77df 50%,
+        #23b5c7 100%
+      );
+    border-radius: 18px;
+    box-shadow:
+      0 15px 34px rgba(63, 119, 223, 0.22);
+  }
+
+  .simple_dashboard_hero::before,
+  .simple_dashboard_hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+
+  .simple_dashboard_hero::before {
+    top: -115px;
+    right: -35px;
+    width: 225px;
+    height: 225px;
+    animation: simpleDashboardFloatOne 8s ease-in-out infinite;
+  }
+
+  .simple_dashboard_hero::after {
+    right: 210px;
+    bottom: -75px;
+    width: 130px;
+    height: 130px;
+    animation: simpleDashboardFloatTwo 7s ease-in-out infinite;
+  }
+
+  .simple_dashboard_hero_content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .simple_dashboard_hero_label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.58rem;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .simple_dashboard_hero_label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4px rgba(187, 247, 208, 0.16);
+    animation: simpleDashboardPulse 1.8s ease-in-out infinite;
+  }
+
+  .simple_dashboard_hero h1 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: clamp(1.2rem, 2vw, 1.55rem) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
+  }
+
+  .simple_dashboard_hero p {
+    max-width: 650px;
+    margin: 6px 0 0 !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    line-height: 1.45;
+  }
+
+  .simple_dashboard_live_badge {
+    min-height: 39px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 13px;
+    color: var(--sd-primary-dark);
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.74);
+    border-radius: 11px;
+    font-size: 0.65rem;
+    font-weight: 950;
+    white-space: nowrap;
+    box-shadow:
+      0 9px 20px rgba(15, 23, 42, 0.16);
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .simple_dashboard_live_badge:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 14px 27px rgba(15, 23, 42, 0.2);
+  }
+
+  .simple_dashboard_live_dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4px rgba(34, 197, 94, 0.13);
+  }
+
+  .simple_dashboard_live_dot::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1px solid rgba(34, 197, 94, 0.38);
+    border-radius: 50%;
+    animation: simpleDashboardLiveRing 1.8s ease-out infinite;
+  }
+
+  /* =========================================================
+     KPI CARDS
+  ========================================================= */
+
+  .simple_dashboard_stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .simple_dashboard_stat_card {
+    position: relative;
+    min-height: 106px;
+    padding: 12px;
+    overflow: hidden;
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-border);
+    border-radius: 15px;
+    box-shadow:
+      0 8px 22px rgba(15, 23, 42, 0.06);
+    animation: simpleDashboardCardEnter 0.42s ease both;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .simple_dashboard_stat_card:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .simple_dashboard_stat_card:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .simple_dashboard_stat_card:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+
+  .simple_dashboard_stat_card::before {
+    content: "";
+    position: absolute;
+    right: -40px;
+    bottom: -46px;
+    width: 115px;
+    height: 115px;
+    background: #f2f6ff;
+    border-radius: 50%;
+    transition: transform 220ms ease;
+  }
+
+  .simple_dashboard_stat_card:hover {
+    transform: translateY(-5px);
+    border-color: var(--sd-primary-border);
+    box-shadow:
+      0 17px 35px rgba(37, 99, 235, 0.12);
+  }
+
+  .simple_dashboard_stat_card:hover::before {
+    transform: scale(1.16);
+  }
+
+  .simple_dashboard_stat_top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .simple_dashboard_stat_icon {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .simple_dashboard_stat_card:hover
+  .simple_dashboard_stat_icon {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .simple_dashboard_stat_icon svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+
+  .simple_dashboard_stat_icon.blue {
+    color: var(--sd-primary);
+    background: var(--sd-primary-soft);
+    border-color: var(--sd-primary-border);
+  }
+
+  .simple_dashboard_stat_icon.green {
+    color: var(--sd-success);
+    background: var(--sd-success-soft);
+    border-color: var(--sd-success-border);
+  }
+
+  .simple_dashboard_stat_icon.yellow {
+    color: var(--sd-warning);
+    background: var(--sd-warning-soft);
+    border-color: var(--sd-warning-border);
+  }
+
+  .simple_dashboard_stat_icon.purple {
+    color: var(--sd-purple);
+    background: var(--sd-purple-soft);
+    border-color: var(--sd-purple-border);
+  }
+
+  .simple_dashboard_stat_trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    color: var(--sd-success);
+    background: var(--sd-success-soft);
+    border: 1px solid var(--sd-success-border);
+    border-radius: 999px;
+    font-size: 0.49rem;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .simple_dashboard_stat_trend svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .simple_dashboard_stat_content {
+    position: relative;
+    z-index: 2;
+    margin-top: 10px;
+  }
+
+  .simple_dashboard_stat_label {
+    color: var(--sd-soft);
+    font-size: 0.53rem;
+    font-weight: 950;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .simple_dashboard_stat_value {
+    margin: 4px 0 0 !important;
+    color: var(--sd-text);
+    font-size: 1.25rem;
+    font-weight: 950;
+    line-height: 1;
+  }
+
+  .simple_dashboard_stat_note {
+    margin-top: 5px;
+    color: var(--sd-muted);
+    font-size: 0.51rem;
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     DASHBOARD GRID
+  ========================================================= */
+
+  .simple_dashboard_grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .simple_dashboard_panel {
+    overflow: hidden;
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-border);
+    border-radius: 15px;
+    box-shadow:
+      0 9px 24px rgba(15, 23, 42, 0.06);
+    animation: simpleDashboardCardEnter 0.46s ease both;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .simple_dashboard_panel:hover {
+    border-color: var(--sd-primary-border);
+    box-shadow:
+      0 16px 34px rgba(37, 99, 235, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .simple_dashboard_panel_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 13px;
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.06),
+        transparent 36%
+      ),
+      #ffffff;
+    border-bottom: 1px solid var(--sd-border);
+  }
+
+  .simple_dashboard_panel_title_wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .simple_dashboard_panel_icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    display: grid;
+    place-items: center;
+    color: var(--sd-primary);
+    background: var(--sd-primary-soft);
+    border: 1px solid var(--sd-primary-border);
+    border-radius: 9px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .simple_dashboard_panel:hover
+  .simple_dashboard_panel_icon {
+    color: #ffffff;
+    background: var(--sd-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .simple_dashboard_panel_icon svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .simple_dashboard_panel_title {
+    margin: 0 !important;
+    color: var(--sd-text) !important;
+    font-size: 0.72rem !important;
+    font-weight: 950 !important;
+  }
+
+  .simple_dashboard_panel_subtitle {
+    margin: 3px 0 0 !important;
+    color: var(--sd-muted) !important;
+    font-size: 0.51rem !important;
+    font-weight: 700 !important;
+  }
+
+  .simple_dashboard_panel_badge {
+    padding: 5px 8px;
+    color: var(--sd-primary);
+    background: var(--sd-primary-soft);
+    border: 1px solid var(--sd-primary-border);
+    border-radius: 999px;
+    font-size: 0.5rem;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .simple_dashboard_panel_body {
+    padding: 12px;
+  }
+
+  /* =========================================================
+     ANIMATED CHART
+  ========================================================= */
+
+  .simple_dashboard_chart {
+    position: relative;
+    min-height: 245px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 22px 14px 30px;
+    overflow: hidden;
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(37, 99, 235, 0.04),
+        transparent
+      );
+    border: 1px solid #e7edf5;
+    border-radius: 12px;
+  }
+
+  .simple_dashboard_chart::before {
+    content: "";
+    position: absolute;
+    inset: 18px 14px 28px;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 39px,
+        rgba(148, 163, 184, 0.16) 40px
+      );
+    pointer-events: none;
+  }
+
+  .simple_dashboard_chart_bar_group {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    height: 190px;
+  }
+
+  .simple_dashboard_chart_bar {
+    position: relative;
+    width: min(34px, 75%);
+    min-height: 8px;
+    height: var(--bar-height);
+    overflow: hidden;
+    background:
+      linear-gradient(
+        180deg,
+        #4f75ec,
+        #24b5c5
+      );
+    border-radius: 9px 9px 5px 5px;
+    box-shadow:
+      0 8px 16px rgba(37, 99, 235, 0.17);
+    transform-origin: bottom;
+    animation:
+      simpleDashboardBarGrow 1.1s
+      cubic-bezier(.2, .8, .2, 1)
+      both;
+    transition:
+      transform 180ms ease,
+      filter 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .simple_dashboard_chart_bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.34),
+        transparent 35%
+      );
+  }
+
+  .simple_dashboard_chart_bar:hover {
+    transform: scaleX(1.12);
+    filter: saturate(1.2);
+    box-shadow:
+      0 13px 24px rgba(37, 99, 235, 0.26);
+  }
+
+  .simple_dashboard_chart_value {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    padding: 3px 5px;
+    color: #ffffff;
+    background: var(--sd-text);
+    border-radius: 5px;
+    font-size: 0.45rem;
+    font-weight: 900;
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+    transition:
+      opacity 150ms ease,
+      transform 150ms ease;
+  }
+
+  .simple_dashboard_chart_bar:hover
+  .simple_dashboard_chart_value {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .simple_dashboard_chart_label {
+    color: var(--sd-soft);
+    font-size: 0.49rem;
+    font-weight: 850;
+  }
+
+  /* =========================================================
+     ACTIVITY
+  ========================================================= */
+
+  .simple_dashboard_activity_list {
+    display: grid;
+    gap: 7px;
+  }
+
+  .simple_dashboard_activity_item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px;
+    background: #f8faff;
+    border: 1px solid #e7edf5;
+    border-radius: 10px;
+    animation: simpleDashboardActivityEnter 0.4s ease both;
+    transition:
+      background-color 170ms ease,
+      border-color 170ms ease,
+      transform 170ms ease,
+      box-shadow 170ms ease;
+  }
+
+  .simple_dashboard_activity_item:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .simple_dashboard_activity_item:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .simple_dashboard_activity_item:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  .simple_dashboard_activity_item:hover {
+    background: #ffffff;
+    border-color: var(--sd-primary-border);
+    transform: translateX(4px);
+    box-shadow:
+      0 8px 18px rgba(37, 99, 235, 0.07);
+  }
+
+  .simple_dashboard_activity_icon {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    transition: transform 170ms ease;
+  }
+
+  .simple_dashboard_activity_item:hover
+  .simple_dashboard_activity_icon {
+    transform: rotate(-6deg) scale(1.06);
+  }
+
+  .simple_dashboard_activity_icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .simple_dashboard_activity_icon.blue {
+    color: var(--sd-primary);
+    background: var(--sd-primary-soft);
+    border-color: var(--sd-primary-border);
+  }
+
+  .simple_dashboard_activity_icon.green {
+    color: var(--sd-success);
+    background: var(--sd-success-soft);
+    border-color: var(--sd-success-border);
+  }
+
+  .simple_dashboard_activity_icon.yellow {
+    color: var(--sd-warning);
+    background: var(--sd-warning-soft);
+    border-color: var(--sd-warning-border);
+  }
+
+  .simple_dashboard_activity_icon.purple {
+    color: var(--sd-purple);
+    background: var(--sd-purple-soft);
+    border-color: var(--sd-purple-border);
+  }
+
+  .simple_dashboard_activity_copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .simple_dashboard_activity_title {
+    color: var(--sd-text);
+    font-size: 0.58rem;
+    font-weight: 950;
+  }
+
+  .simple_dashboard_activity_text {
+    margin-top: 2px;
+    color: var(--sd-soft);
+    font-size: 0.5rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .simple_dashboard_activity_time {
+    margin-top: 3px;
+    color: var(--sd-muted);
+    font-size: 0.45rem;
+    font-weight: 800;
+  }
+
+  /* =========================================================
+     QUICK ACTIONS
+  ========================================================= */
+
+  .simple_dashboard_quick_grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .simple_dashboard_quick_action {
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    background: #ffffff;
+    border: 1px solid var(--sd-border);
+    border-radius: 13px;
+    box-shadow:
+      0 7px 18px rgba(15, 23, 42, 0.05);
+    animation: simpleDashboardCardEnter 0.4s ease both;
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
+  }
+
+  .simple_dashboard_quick_action:hover {
+    color: var(--sd-primary);
+    background:
+      linear-gradient(
+        135deg,
+        var(--sd-primary-soft),
+        #ffffff
+      );
+    border-color: var(--sd-primary-border);
+    box-shadow:
+      0 14px 28px rgba(37, 99, 235, 0.11);
+    transform: translateY(-4px);
+  }
+
+  .simple_dashboard_quick_icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    display: grid;
+    place-items: center;
+    color: var(--sd-primary);
+    background: var(--sd-primary-soft);
+    border: 1px solid var(--sd-primary-border);
+    border-radius: 11px;
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .simple_dashboard_quick_action:hover
+  .simple_dashboard_quick_icon {
+    color: #ffffff;
+    background: var(--sd-primary);
+    transform: rotate(-6deg) scale(1.07);
+  }
+
+  .simple_dashboard_quick_icon svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .simple_dashboard_quick_copy {
+    min-width: 0;
+  }
+
+  .simple_dashboard_quick_title {
+    color: var(--sd-text);
+    font-size: 0.61rem;
+    font-weight: 950;
+  }
+
+  .simple_dashboard_quick_text {
+    margin-top: 3px;
+    color: var(--sd-muted);
+    font-size: 0.48rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  /* =========================================================
+     SYSTEM STATUS
+  ========================================================= */
+
+  .simple_dashboard_status_panel {
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid var(--sd-border);
+    border-radius: 15px;
+    box-shadow:
+      0 9px 24px rgba(15, 23, 42, 0.06);
+    animation: simpleDashboardCardEnter 0.5s ease both;
+  }
+
+  .simple_dashboard_status_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .simple_dashboard_status_title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--sd-text);
+    font-size: 0.7rem;
+    font-weight: 950;
+  }
+
+  .simple_dashboard_status_title_icon {
+    width: 31px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    color: var(--sd-success);
+    background: var(--sd-success-soft);
+    border: 1px solid var(--sd-success-border);
+    border-radius: 9px;
+  }
+
+  .simple_dashboard_status_title_icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .simple_dashboard_status_time {
+    color: var(--sd-muted);
+    font-size: 0.5rem;
+    font-weight: 800;
+  }
+
+  .simple_dashboard_status_grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .simple_dashboard_status_item {
+    padding: 9px;
+    background: #f8faff;
+    border: 1px solid #e7edf5;
+    border-radius: 10px;
+    transition:
+      background-color 170ms ease,
+      border-color 170ms ease,
+      transform 170ms ease,
+      box-shadow 170ms ease;
+  }
+
+  .simple_dashboard_status_item:hover {
+    background: #ffffff;
+    border-color: var(--sd-success-border);
+    box-shadow:
+      0 8px 17px rgba(21, 128, 61, 0.07);
+    transform: translateY(-2px);
+  }
+
+  .simple_dashboard_status_item_top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+  }
+
+  .simple_dashboard_status_name {
+    color: var(--sd-soft);
+    font-size: 0.53rem;
+    font-weight: 900;
+  }
+
+  .simple_dashboard_status_dot {
+    width: 7px;
+    height: 7px;
+    background: #22c55e;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 3px rgba(34, 197, 94, 0.12);
+    animation: simpleDashboardPulse 1.8s ease-in-out infinite;
+  }
+
+  .simple_dashboard_status_value {
+    margin-top: 6px;
+    color: var(--sd-success);
+    font-size: 0.61rem;
+    font-weight: 950;
+  }
+
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
+
+  @media (max-width: 1199px) {
+    .simple_dashboard_stats,
+    .simple_dashboard_quick_grid,
+    .simple_dashboard_status_grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .simple_dashboard_grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .simple_dashboard_hero_content {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .simple_dashboard_live_badge {
+      width: 100%;
+    }
+
+    .simple_dashboard_stats,
+    .simple_dashboard_quick_grid,
+    .simple_dashboard_status_grid {
+      grid-template-columns: 1fr;
+    }
+
+    .simple_dashboard_chart {
+      min-height: 220px;
+      gap: 6px;
+      padding-inline: 7px;
+    }
+
+    .simple_dashboard_chart_bar {
+      width: min(25px, 70%);
+    }
+
+    .simple_dashboard_panel_header,
+    .simple_dashboard_status_header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .simple_dashboard_panel_badge {
+      width: 100%;
+      text-align: center;
+    }
+  }
+
+  /* =========================================================
+     ANIMATIONS
+  ========================================================= */
+
+  @keyframes simpleDashboardPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes simpleDashboardCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes simpleDashboardActivityEnter {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes simpleDashboardBarGrow {
+    from {
+      height: 0;
+      opacity: 0.35;
+    }
+
+    to {
+      height: var(--bar-height);
+      opacity: 1;
+    }
+  }
+
+  @keyframes simpleDashboardFloatOne {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+
+    50% {
+      transform: translateY(18px) rotate(8deg);
+    }
+  }
+
+  @keyframes simpleDashboardFloatTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-14px) scale(1.07);
+    }
+  }
+
+  @keyframes simpleDashboardPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.2);
+    }
+  }
+
+  @keyframes simpleDashboardLiveRing {
+    from {
+      opacity: 0.7;
+      transform: scale(0.65);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.55);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .simple_dashboard_page,
+    .simple_dashboard_page *,
+    .simple_dashboard_page *::before,
+    .simple_dashboard_page *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+
+<div class="container-fluid simple_dashboard_page">
+
+  <section class="simple_dashboard_hero">
+    <div class="simple_dashboard_hero_content">
+      <div>
+        <div class="simple_dashboard_hero_label">
+          Administration Overview
+        </div>
+
+        <h1>
+          Welcome back,
+          {{ request.user.get_full_name|default:request.user.username }}
+        </h1>
+
+        <p>
+          This is a simple dashboard preview with static information.
+          Database values can be connected later without changing the design.
+        </p>
+      </div>
+
+      <div class="simple_dashboard_live_badge">
+        <span class="simple_dashboard_live_dot"></span>
+
+        <span id="simpleDashboardLiveTime">
+          System Live
+        </span>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="simple_dashboard_stats">
+
+    <article class="simple_dashboard_stat_card">
+      <div class="simple_dashboard_stat_top">
+        <div class="simple_dashboard_stat_icon blue">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="9"
+              cy="8"
+              r="3"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <circle
+              cx="17"
+              cy="9"
+              r="2.5"
+              stroke="currentColor"
+              stroke-width="1.7"
+            />
+
+            <path
+              d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M15 14C17.8 14 20 16.2 20 19V20"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <span class="simple_dashboard_stat_trend">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 15L10 10L14 14L20 7"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M15 7H20V12"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          12%
+        </span>
+      </div>
+
+      <div class="simple_dashboard_stat_content">
+        <div class="simple_dashboard_stat_label">
+          Total Employees
+        </div>
+
+        <p
+          class="simple_dashboard_stat_value simple_dashboard_counter"
+          data-target="128"
+        >
+          0
+        </p>
+
+        <div class="simple_dashboard_stat_note">
+          Active employees in the system
+        </div>
+      </div>
+    </article>
+
+
+    <article class="simple_dashboard_stat_card">
+      <div class="simple_dashboard_stat_top">
+        <div class="simple_dashboard_stat_icon green">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="12"
+              cy="8"
+              r="4"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M16 10L18 12L22 7"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <span class="simple_dashboard_stat_trend">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 15L10 10L14 14L20 7"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          8%
+        </span>
+      </div>
+
+      <div class="simple_dashboard_stat_content">
+        <div class="simple_dashboard_stat_label">
+          Present Today
+        </div>
+
+        <p
+          class="simple_dashboard_stat_value simple_dashboard_counter"
+          data-target="104"
+        >
+          0
+        </p>
+
+        <div class="simple_dashboard_stat_note">
+          Employees currently present
+        </div>
+      </div>
+    </article>
+
+
+    <article class="simple_dashboard_stat_card">
+      <div class="simple_dashboard_stat_top">
+        <div class="simple_dashboard_stat_icon yellow">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect
+              x="4"
+              y="5"
+              width="16"
+              height="15"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M8 3V7M16 3V7M4 10H20"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M12 13V16L14 17"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <span class="simple_dashboard_stat_trend">
+          Today
+        </span>
+      </div>
+
+      <div class="simple_dashboard_stat_content">
+        <div class="simple_dashboard_stat_label">
+          Pending Leaves
+        </div>
+
+        <p
+          class="simple_dashboard_stat_value simple_dashboard_counter"
+          data-target="14"
+        >
+          0
+        </p>
+
+        <div class="simple_dashboard_stat_note">
+          Requests waiting for review
+        </div>
+      </div>
+    </article>
+
+
+    <article class="simple_dashboard_stat_card">
+      <div class="simple_dashboard_stat_top">
+        <div class="simple_dashboard_stat_icon purple">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 3L20 6V11C20 16 16.5 20.5 12 22C7.5 20.5 4 16 4 11V6L12 3Z"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M9 11L11 13L15 9"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <span class="simple_dashboard_stat_trend">
+          Active
+        </span>
+      </div>
+
+      <div class="simple_dashboard_stat_content">
+        <div class="simple_dashboard_stat_label">
+          System Roles
+        </div>
+
+        <p
+          class="simple_dashboard_stat_value simple_dashboard_counter"
+          data-target="8"
+        >
+          0
+        </p>
+
+        <div class="simple_dashboard_stat_note">
+          Roles configured for access
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+
+  <section class="simple_dashboard_grid">
+
+    <article class="simple_dashboard_panel">
+      <div class="simple_dashboard_panel_header">
+        <div class="simple_dashboard_panel_title_wrap">
+          <div class="simple_dashboard_panel_icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 19V14M10 19V9M16 19V4M22 19H2"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </div>
 
-          <div class="row mb-3">
-            <!-- Earnings (Monthly) Card Example -->
-            <div class="col-xl-3 col-md-6 mb-4">
-              <div class="card h-100">
-                <div class="card-body">
-                  <div class="row align-items-center">
-                    <div class="col mr-2">
-                      <div class="text-xs font-weight-bold text-uppercase mb-1">Earnings (Monthly)</div>
-                      <div class="h5 mb-0 font-weight-bold text-gray-800">$40,000</div>
-                      <div class="mt-2 mb-0 text-muted text-xs">
-                        <span class="text-success mr-2"><i class="fa fa-arrow-up"></i> 3.48%</span>
-                        <span>Since last month</span>
-                      </div>
-                    </div>
-                    <div class="col-auto">
-                      <i class="fas fa-calendar fa-2x text-primary"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- Earnings (Annual) Card Example -->
-            <div class="col-xl-3 col-md-6 mb-4">
-              <div class="card h-100">
-                <div class="card-body">
-                  <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                      <div class="text-xs font-weight-bold text-uppercase mb-1">Sales</div>
-                      <div class="h5 mb-0 font-weight-bold text-gray-800">650</div>
-                      <div class="mt-2 mb-0 text-muted text-xs">
-                        <span class="text-success mr-2"><i class="fas fa-arrow-up"></i> 12%</span>
-                        <span>Since last years</span>
-                      </div>
-                    </div>
-                    <div class="col-auto">
-                      <i class="fas fa-shopping-cart fa-2x text-success"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- New User Card Example -->
-            <div class="col-xl-3 col-md-6 mb-4">
-              <div class="card h-100">
-                <div class="card-body">
-                  <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                      <div class="text-xs font-weight-bold text-uppercase mb-1">New User</div>
-                      <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">366</div>
-                      <div class="mt-2 mb-0 text-muted text-xs">
-                        <span class="text-success mr-2"><i class="fas fa-arrow-up"></i> 20.4%</span>
-                        <span>Since last month</span>
-                      </div>
-                    </div>
-                    <div class="col-auto">
-                      <i class="fas fa-users fa-2x text-info"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- Pending Requests Card Example -->
-            <div class="col-xl-3 col-md-6 mb-4">
-              <div class="card h-100">
-                <div class="card-body">
-                  <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                      <div class="text-xs font-weight-bold text-uppercase mb-1">Pending Requests</div>
-                      <div class="h5 mb-0 font-weight-bold text-gray-800">18</div>
-                      <div class="mt-2 mb-0 text-muted text-xs">
-                        <span class="text-danger mr-2"><i class="fas fa-arrow-down"></i> 1.10%</span>
-                        <span>Since yesterday</span>
-                      </div>
-                    </div>
-                    <div class="col-auto">
-                      <i class="fas fa-comments fa-2x text-warning"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div>
+            <h2 class="simple_dashboard_panel_title">
+              Weekly Attendance
+            </h2>
+
+            <p class="simple_dashboard_panel_subtitle">
+              Demo attendance overview for the current week
+            </p>
+          </div>
+        </div>
+
+        <span class="simple_dashboard_panel_badge">
+          Live Preview
+        </span>
+      </div>
+
+      <div class="simple_dashboard_panel_body">
+        <div class="simple_dashboard_chart">
+
+          <div class="simple_dashboard_chart_bar_group">
+            <div
+              class="simple_dashboard_chart_bar"
+              style="--bar-height: 68%; animation-delay: 0.05s;"
+            >
+              <span class="simple_dashboard_chart_value">
+                86
+              </span>
             </div>
 
-            <!-- Invoice Example -->
-            <div class="col-xl-8 col-lg-7 mb-4">
-              <div class="card">
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                  <h6 class="m-0 font-weight-bold text-primary">Invoice</h6>
-                  <a class="m-0 float-right btn btn-danger btn-sm" href="#">View More <i
-                      class="fas fa-chevron-right"></i></a>
-                </div>
-                <div class="table-responsive">
-                  <table class="table align-items-center table-flush">
-                    <thead class="thead-light">
-                      <tr>
-                        <th>Order ID</th>
-                        <th>Customer</th>
-                        <th>Item</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td><a href="#">RA0449</a></td>
-                        <td>Udin Wayang</td>
-                        <td>Nasi Padang</td>
-                        <td><span class="badge badge-success">Delivered</span></td>
-                        <td><a href="#" class="btn btn-sm btn-primary">Detail</a></td>
-                      </tr>
-                      <tr>
-                        <td><a href="#">RA8568</a></td>
-                        <td>Rivat Mahesa</td>
-                        <td>Oblong T-Shirt</td>
-                        <td><span class="badge badge-danger">Pending</span></td>
-                        <td><a href="#" class="btn btn-sm btn-primary">Detail</a></td>
-                      </tr>
-                      <tr>
-                        <td><a href="#">RA1453</a></td>
-                        <td>Indri Junanda</td>
-                        <td>Hat Rounded</td>
-                        <td><span class="badge badge-info">Processing</span></td>
-                        <td><a href="#" class="btn btn-sm btn-primary">Detail</a></td>
-                      </tr>
-                      <tr>
-                        <td><a href="#">RA1998</a></td>
-                        <td>Udin Cilok</td>
-                        <td>Baby Powder</td>
-                        <td><span class="badge badge-success">Delivered</span></td>
-                        <td><a href="#" class="btn btn-sm btn-primary">Detail</a></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div class="card-footer"></div>
-              </div>
+            <span class="simple_dashboard_chart_label">
+              Mon
+            </span>
+          </div>
+
+          <div class="simple_dashboard_chart_bar_group">
+            <div
+              class="simple_dashboard_chart_bar"
+              style="--bar-height: 82%; animation-delay: 0.12s;"
+            >
+              <span class="simple_dashboard_chart_value">
+                103
+              </span>
             </div>
-            <!-- Message From Customer-->
-            <div class="col-xl-4 col-lg-5 ">
-              <div class="card">
-                <div class="card-header py-4 bg-primary d-flex flex-row align-items-center justify-content-between">
-                  <h6 class="m-0 font-weight-bold text-light">Message From Customer</h6>
-                </div>
-                <div>
-                  <div class="customer-message align-items-center">
-                    <a class="font-weight-bold" href="#">
-                      <div class="text-truncate message-title">Hi there! I am wondering if you can help me with a
-                        problem I've been having.</div>
-                      <div class="small text-gray-500 message-time font-weight-bold">Udin Cilok · 58m</div>
-                    </a>
-                  </div>
-                  <div class="customer-message align-items-center">
-                    <a href="#">
-                      <div class="text-truncate message-title">But I must explain to you how all this mistaken idea
-                      </div>
-                      <div class="small text-gray-500 message-time">Nana Haminah · 58m</div>
-                    </a>
-                  </div>
-                  <div class="customer-message align-items-center">
-                    <a class="font-weight-bold" href="#">
-                      <div class="text-truncate message-title">Lorem ipsum dolor sit amet, consectetur adipiscing elit
-                      </div>
-                      <div class="small text-gray-500 message-time font-weight-bold">Jajang Cincau · 25m</div>
-                    </a>
-                  </div>
-                  <div class="customer-message align-items-center">
-                    <a class="font-weight-bold" href="#">
-                      <div class="text-truncate message-title">At vero eos et accusamus et iusto odio dignissimos
-                        ducimus qui blanditiis
-                      </div>
-                      <div class="small text-gray-500 message-time font-weight-bold">Udin Wayang · 54m</div>
-                    </a>
-                  </div>
-                  <div class="card-footer text-center">
-                    <a class="m-0 small text-primary card-link" href="#">View More <i
-                        class="fas fa-chevron-right"></i></a>
-                  </div>
-                </div>
+
+            <span class="simple_dashboard_chart_label">
+              Tue
+            </span>
+          </div>
+
+          <div class="simple_dashboard_chart_bar_group">
+            <div
+              class="simple_dashboard_chart_bar"
+              style="--bar-height: 75%; animation-delay: 0.19s;"
+            >
+              <span class="simple_dashboard_chart_value">
+                94
+              </span>
+            </div>
+
+            <span class="simple_dashboard_chart_label">
+              Wed
+            </span>
+          </div>
+
+          <div class="simple_dashboard_chart_bar_group">
+            <div
+              class="simple_dashboard_chart_bar"
+              style="--bar-height: 90%; animation-delay: 0.26s;"
+            >
+              <span class="simple_dashboard_chart_value">
+                114
+              </span>
+            </div>
+
+            <span class="simple_dashboard_chart_label">
+              Thu
+            </span>
+          </div>
+
+          <div class="simple_dashboard_chart_bar_group">
+            <div
+              class="simple_dashboard_chart_bar"
+              style="--bar-height: 84%; animation-delay: 0.33s;"
+            >
+              <span class="simple_dashboard_chart_value">
+                106
+              </span>
+            </div>
+
+            <span class="simple_dashboard_chart_label">
+              Fri
+            </span>
+          </div>
+
+          <div class="simple_dashboard_chart_bar_group">
+            <div
+              class="simple_dashboard_chart_bar"
+              style="--bar-height: 48%; animation-delay: 0.4s;"
+            >
+              <span class="simple_dashboard_chart_value">
+                61
+              </span>
+            </div>
+
+            <span class="simple_dashboard_chart_label">
+              Sat
+            </span>
+          </div>
+
+          <div class="simple_dashboard_chart_bar_group">
+            <div
+              class="simple_dashboard_chart_bar"
+              style="--bar-height: 31%; animation-delay: 0.47s;"
+            >
+              <span class="simple_dashboard_chart_value">
+                39
+              </span>
+            </div>
+
+            <span class="simple_dashboard_chart_label">
+              Sun
+            </span>
+          </div>
+
+        </div>
+      </div>
+    </article>
+
+
+    <article class="simple_dashboard_panel">
+      <div class="simple_dashboard_panel_header">
+        <div class="simple_dashboard_panel_title_wrap">
+          <div class="simple_dashboard_panel_icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3V5M12 19V21M3 12H5M19 12H21"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+
+              <circle
+                cx="12"
+                cy="12"
+                r="5"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+            </svg>
+          </div>
+
+          <div>
+            <h2 class="simple_dashboard_panel_title">
+              Recent Activity
+            </h2>
+
+            <p class="simple_dashboard_panel_subtitle">
+              Example system activity
+            </p>
+          </div>
+        </div>
+
+        <span class="simple_dashboard_panel_badge">
+          Latest
+        </span>
+      </div>
+
+      <div class="simple_dashboard_panel_body">
+        <div class="simple_dashboard_activity_list">
+
+          <div class="simple_dashboard_activity_item">
+            <div class="simple_dashboard_activity_icon green">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 12L10 17L19 7"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="simple_dashboard_activity_copy">
+              <div class="simple_dashboard_activity_title">
+                Attendance synced
+              </div>
+
+              <div class="simple_dashboard_activity_text">
+                Employee attendance records were updated successfully.
+              </div>
+
+              <div class="simple_dashboard_activity_time">
+                2 minutes ago
               </div>
             </div>
           </div>
 
+
+          <div class="simple_dashboard_activity_item">
+            <div class="simple_dashboard_activity_icon blue">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="9"
+                  cy="8"
+                  r="3"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <path
+                  d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+
+                <path
+                  d="M18 14V20M15 17H21"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+
+            <div class="simple_dashboard_activity_copy">
+              <div class="simple_dashboard_activity_title">
+                New employee created
+              </div>
+
+              <div class="simple_dashboard_activity_text">
+                A new employee account was added to the system.
+              </div>
+
+              <div class="simple_dashboard_activity_time">
+                15 minutes ago
+              </div>
+            </div>
           </div>
 
+
+          <div class="simple_dashboard_activity_item">
+            <div class="simple_dashboard_activity_icon yellow">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="4"
+                  y="5"
+                  width="16"
+                  height="15"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <path
+                  d="M8 3V7M16 3V7M4 10H20"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+
+            <div class="simple_dashboard_activity_copy">
+              <div class="simple_dashboard_activity_title">
+                Leave request submitted
+              </div>
+
+              <div class="simple_dashboard_activity_text">
+                A leave request is waiting for administrator review.
+              </div>
+
+              <div class="simple_dashboard_activity_time">
+                38 minutes ago
+              </div>
+            </div>
+          </div>
+
+
+          <div class="simple_dashboard_activity_item">
+            <div class="simple_dashboard_activity_icon purple">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 3L20 6V11C20 16 16.5 20.5 12 22C7.5 20.5 4 16 4 11V6L12 3Z"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linejoin="round"
+                />
+
+                <path
+                  d="M9 11L11 13L15 9"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="simple_dashboard_activity_copy">
+              <div class="simple_dashboard_activity_title">
+                Role permissions updated
+              </div>
+
+              <div class="simple_dashboard_activity_text">
+                Access permissions were modified for a system role.
+              </div>
+
+              <div class="simple_dashboard_activity_time">
+                1 hour ago
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+
+  <section class="simple_dashboard_quick_grid">
+
+    {% if request.user.is_superuser or perms.auth.view_user %}
+      <a
+        href="{% url 'user_list' %}"
+        class="simple_dashboard_quick_action"
+      >
+        <div class="simple_dashboard_quick_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="9"
+              cy="8"
+              r="3"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M18 14V20M15 17H21"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div class="simple_dashboard_quick_copy">
+          <div class="simple_dashboard_quick_title">
+            Manage Users
+          </div>
+
+          <div class="simple_dashboard_quick_text">
+            View, create and update employee accounts.
+          </div>
+        </div>
+      </a>
+    {% endif %}
+
+
+    {% if request.user.is_superuser or perms.attendance.view_attendance %}
+      <a
+        href="{% url 'attendance_list' %}"
+        class="simple_dashboard_quick_action"
+      >
+        <div class="simple_dashboard_quick_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="9"
+              cy="8"
+              r="3"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M15 18L17 20L21 16"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <div class="simple_dashboard_quick_copy">
+          <div class="simple_dashboard_quick_title">
+            Attendance
+          </div>
+
+          <div class="simple_dashboard_quick_text">
+            Open employee attendance records and reports.
+          </div>
+        </div>
+      </a>
+    {% endif %}
+
+
+    {% if request.user.is_superuser or perms.leave_management.view_leave_management or perms.leave_management.create_leave %}
+      <a
+        href="{% url 'leave_list' %}"
+        class="simple_dashboard_quick_action"
+      >
+        <div class="simple_dashboard_quick_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect
+              x="4"
+              y="5"
+              width="16"
+              height="15"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M8 3V7M16 3V7M4 10H20"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M9 15L11 17L15.5 12.5"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <div class="simple_dashboard_quick_copy">
+          <div class="simple_dashboard_quick_title">
+            Leave Management
+          </div>
+
+          <div class="simple_dashboard_quick_text">
+            Review or submit employee leave requests.
+          </div>
+        </div>
+      </a>
+    {% endif %}
+
+
+    {% if request.user.is_superuser or perms.accounts.view_role_management %}
+      <a
+        href="{% url 'role_list' %}"
+        class="simple_dashboard_quick_action"
+      >
+        <div class="simple_dashboard_quick_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 3L20 6V11C20 16 16.5 20.5 12 22C7.5 20.5 4 16 4 11V6L12 3Z"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M9 11L11 13L15 9"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <div class="simple_dashboard_quick_copy">
+          <div class="simple_dashboard_quick_title">
+            Role Management
+          </div>
+
+          <div class="simple_dashboard_quick_text">
+            Configure roles and access permissions.
+          </div>
+        </div>
+      </a>
+    {% endif %}
+
+  </section>
+
+
+  <section class="simple_dashboard_status_panel">
+    <div class="simple_dashboard_status_header">
+      <div class="simple_dashboard_status_title">
+        <span class="simple_dashboard_status_title_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M8 12L11 15L16 9"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+
+        System Status
+      </div>
+
+      <div
+        class="simple_dashboard_status_time"
+        id="simpleDashboardUpdatedTime"
+      >
+        Updated just now
+      </div>
+    </div>
+
+    <div class="simple_dashboard_status_grid">
+
+      <div class="simple_dashboard_status_item">
+        <div class="simple_dashboard_status_item_top">
+          <span class="simple_dashboard_status_name">
+            Application
+          </span>
+
+          <span class="simple_dashboard_status_dot"></span>
+        </div>
+
+        <div class="simple_dashboard_status_value">
+          Operational
+        </div>
+      </div>
+
+      <div class="simple_dashboard_status_item">
+        <div class="simple_dashboard_status_item_top">
+          <span class="simple_dashboard_status_name">
+            Attendance Service
+          </span>
+
+          <span class="simple_dashboard_status_dot"></span>
+        </div>
+
+        <div class="simple_dashboard_status_value">
+          Connected
+        </div>
+      </div>
+
+      <div class="simple_dashboard_status_item">
+        <div class="simple_dashboard_status_item_top">
+          <span class="simple_dashboard_status_name">
+            Authentication
+          </span>
+
+          <span class="simple_dashboard_status_dot"></span>
+        </div>
+
+        <div class="simple_dashboard_status_value">
+          Secure
+        </div>
+      </div>
+
+      <div class="simple_dashboard_status_item">
+        <div class="simple_dashboard_status_item_top">
+          <span class="simple_dashboard_status_name">
+            Background Tasks
+          </span>
+
+          <span class="simple_dashboard_status_dot"></span>
+        </div>
+
+        <div class="simple_dashboard_status_value">
+          Running
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+
+  const counters = Array.from(
+    document.querySelectorAll(
+      ".simple_dashboard_counter"
+    )
+  );
+
+  const liveTime = document.getElementById(
+    "simpleDashboardLiveTime"
+  );
+
+  const updatedTime = document.getElementById(
+    "simpleDashboardUpdatedTime"
+  );
+
+
+  function animateCounter(element) {
+    const target = Number(
+      element.dataset.target || 0
+    );
+
+    const duration = 1100;
+    const startTime = performance.now();
+
+    function update(currentTime) {
+      const elapsed = currentTime - startTime;
+
+      const progress = Math.min(
+        elapsed / duration,
+        1
+      );
+
+      const easedProgress =
+        1 - Math.pow(1 - progress, 3);
+
+      const currentValue = Math.round(
+        target * easedProgress
+      );
+
+      element.textContent =
+        currentValue.toLocaleString();
+
+      if (progress < 1) {
+        window.requestAnimationFrame(update);
+      }
+    }
+
+    window.requestAnimationFrame(update);
+  }
+
+
+  counters.forEach(function (counter, index) {
+    window.setTimeout(function () {
+      animateCounter(counter);
+    }, index * 110);
+  });
+
+
+  function updateClock() {
+    const now = new Date();
+
+    const formattedTime =
+      now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+    if (liveTime) {
+      liveTime.textContent =
+        "Live · " + formattedTime;
+    }
+
+    if (updatedTime) {
+      updatedTime.textContent =
+        "Updated " + formattedTime;
+    }
+  }
+
+
+  updateClock();
+
+  window.setInterval(
+    updateClock,
+    1000
+  );
+});
+</script>
 {% endblock %}

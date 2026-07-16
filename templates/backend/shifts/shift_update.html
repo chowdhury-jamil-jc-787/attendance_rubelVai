@@ -5,533 +5,1315 @@
 
 {% block content %}
 <style>
-  .shift-update-page {
-    animation: pageFadeUp .55s ease;
+  html,
+  body {
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
   }
 
-  .toast-container-custom {
-    position: fixed;
-    top: 88px;
-    right: 24px;
-    z-index: 99999;
-    width: 350px;
-    max-width: calc(100% - 32px);
+  .shift_update_page,
+  .shift_update_page *,
+  .shift_update_dropdown,
+  .shift_update_dropdown *,
+  .shift_update_toast_container,
+  .shift_update_toast_container * {
+    box-sizing: border-box !important;
   }
 
-  .custom-toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    margin-bottom: 12px;
-    color: #fff;
-    box-shadow: 0 14px 34px rgba(0,0,0,.18);
-    animation: toastSlideIn .35s ease;
-    position: relative;
-    overflow: hidden;
-  }
+  .shift_update_page {
+    --su_primary: #2563eb;
+    --su_primary_dark: #1d4ed8;
+    --su_primary_soft: #eff6ff;
+    --su_primary_border: #bfdbfe;
+    --su_success: #15803d;
+    --su_success_soft: #dcfce7;
+    --su_success_border: #bbf7d0;
+    --su_warning: #a16207;
+    --su_warning_soft: #fef3c7;
+    --su_warning_border: #fde68a;
+    --su_danger: #dc2626;
+    --su_danger_soft: #fee2e2;
+    --su_danger_border: #fecaca;
+    --su_purple: #7c3aed;
+    --su_purple_soft: #ede9fe;
+    --su_text: #172033;
+    --su_text_soft: #526078;
+    --su_muted: #94a3b8;
+    --su_border: #dce4ef;
+    --su_surface: #ffffff;
 
-  .custom-toast::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 4px;
     width: 100%;
-    background: rgba(255,255,255,.55);
-    animation: toastProgress 4s linear forwards;
+    max-width: 100%;
+    padding: 0 !important;
+    color: var(--su_text);
+    animation: shiftUpdatePageEnter 0.42s ease both;
   }
 
-  .custom-toast.success {
-    background: linear-gradient(135deg, #1f9254, #31c978);
+  .shift_update_page a {
+    color: inherit;
+    text-decoration: none !important;
   }
 
-  .custom-toast.error,
-  .custom-toast.danger {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
+  .shift_update_page button,
+  .shift_update_page input,
+  .shift_update_page select,
+  .shift_update_page textarea {
+    font: inherit !important;
   }
 
-  .custom-toast.warning {
-    background: linear-gradient(135deg, #af7d00, #ffc94d);
+  .shift_update_page svg,
+  .shift_update_dropdown svg,
+  .shift_update_toast_container svg {
+    display: block !important;
   }
 
-  .custom-toast.info {
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-  }
-
-  .toast-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.22);
+  .shift_update_page .shift_update_hero {
+    position: relative;
+    min-height: 88px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .toast-content {
-    flex: 1;
-  }
-
-  .toast-title {
-    font-weight: 900;
-    margin-bottom: 2px;
-  }
-
-  .toast-message {
-    font-size: 14px;
-    line-height: 1.35;
-  }
-
-  .toast-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 18px;
-    cursor: pointer;
-    opacity: .85;
-  }
-
-  .shift-hero {
-    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
-    border-radius: 26px;
-    padding: 30px;
-    color: #fff;
-    box-shadow: 0 22px 46px rgba(78, 115, 223, .28);
-    margin-bottom: 24px;
-    position: relative;
+    margin-bottom: 11px;
+    padding: 15px 19px;
     overflow: hidden;
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5267ef 0%,
+        #377edb 52%,
+        #24b5c5 100%
+      );
+    border-radius: 17px;
+    box-shadow:
+      0 14px 31px rgba(63, 119, 223, 0.21);
   }
 
-  .shift-hero::before {
+  .shift_update_page .shift_update_hero::before,
+  .shift_update_page .shift_update_hero::after {
     content: "";
     position: absolute;
-    width: 240px;
-    height: 240px;
     border-radius: 50%;
-    background: rgba(255,255,255,.13);
-    top: -95px;
-    right: -70px;
-    animation: floatBubble 6s ease-in-out infinite;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
   }
 
-  .shift-hero::after {
-    content: "";
-    position: absolute;
-    width: 135px;
-    height: 135px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.11);
-    right: 160px;
-    bottom: -70px;
-    animation: floatBubble 7s ease-in-out infinite reverse;
+  .shift_update_page .shift_update_hero::before {
+    top: -105px;
+    right: -46px;
+    width: 205px;
+    height: 205px;
+    animation: shiftUpdateBubbleOne 7s ease-in-out infinite;
   }
 
-  .shift-hero-content {
+  .shift_update_page .shift_update_hero::after {
+    right: 175px;
+    bottom: -75px;
+    width: 125px;
+    height: 125px;
+    animation: shiftUpdateBubbleTwo 8s ease-in-out infinite;
+  }
+
+  .shift_update_page .shift_update_hero_content {
     position: relative;
     z-index: 2;
-    display: grid;
-    grid-template-columns: 1fr auto;
+    width: 100%;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 18px;
   }
 
-  .shift-hero h1 {
-    font-weight: 900;
-    margin-bottom: 7px;
-    letter-spacing: -.5px;
-  }
-
-  .shift-hero p {
-    color: rgba(255,255,255,.88);
-    margin-bottom: 0;
-    max-width: 640px;
-    font-weight: 600;
-  }
-
-  .hero-back-btn {
-    border: 0;
-    border-radius: 16px;
-    background: #fff;
-    color: #344054;
-    padding: 13px 20px;
-    font-weight: 900;
-    box-shadow: 0 14px 26px rgba(0,0,0,.16);
-    transition: .25s ease;
-  }
-
-  .hero-back-btn:hover {
-    color: #4e73df;
-    transform: translateY(-4px);
-    box-shadow: 0 18px 35px rgba(0,0,0,.22);
-  }
-
-  .shift-form-card {
-    border: 0;
-    border-radius: 24px;
-    box-shadow: 0 18px 45px rgba(0,0,0,.08);
-    overflow: hidden;
-    animation: formCardIn .42s ease;
-  }
-
-  .shift-form-header {
-    padding: 22px 24px;
-    background: #fff;
-    border-bottom: 1px solid #eef2f7;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-
-  .shift-form-title {
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 4px;
-  }
-
-  .shift-form-subtitle {
-    color: #667085;
-    font-size: 13px;
-    margin-bottom: 0;
-  }
-
-  .shift-name-badge {
+  .shift_update_page .shift_update_hero_label {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: #eef3ff;
-    color: #4e73df;
-    border-radius: 999px;
-    padding: 9px 14px;
+    gap: 7px;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.6rem;
     font-weight: 900;
-    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .shift-form-body {
-    padding: 24px;
+  .shift_update_page .shift_update_hero_label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4px rgba(187, 247, 208, 0.16);
+    animation: shiftUpdatePulse 1.8s ease-in-out infinite;
   }
 
-  .form-section {
-    background: #f8faff;
-    border: 1px solid #eef2f7;
-    border-radius: 20px;
-    padding: 20px;
-    margin-bottom: 22px;
-    animation: sectionFade .45s ease;
+  .shift_update_page .shift_update_hero h1 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
   }
 
-  .form-section-title {
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 16px;
+  .shift_update_page .shift_update_hero p {
+    margin: 5px 0 0 !important;
+    color: rgba(255, 255, 255, 0.84) !important;
+    font-size: 0.67rem !important;
+    font-weight: 700 !important;
+  }
+
+  .shift_update_page .shift_update_back_button {
+    min-height: 40px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    color: var(--su_primary_dark) !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    border-radius: 11px !important;
+    font-size: 0.68rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow:
+      0 9px 20px rgba(15, 23, 42, 0.16) !important;
+    transition:
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease !important;
+  }
+
+  .shift_update_page .shift_update_back_button svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    transition: transform 180ms ease;
+  }
+
+  .shift_update_page .shift_update_back_button:hover {
+    color: var(--su_primary) !important;
+    transform: translateY(-3px);
+    box-shadow:
+      0 14px 27px rgba(15, 23, 42, 0.21) !important;
+  }
+
+  .shift_update_page .shift_update_back_button:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .shift_update_page .shift_update_form_shell {
+    overflow: visible;
+    background: var(--su_surface);
+    border: 1px solid var(--su_border);
+    border-radius: 16px;
+    box-shadow:
+      0 10px 28px rgba(15, 23, 42, 0.065);
+    animation: shiftUpdateCardEnter 0.45s ease both;
+  }
+
+  .shift_update_page .shift_update_form_header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.07),
+        transparent 38%
+      ),
+      #ffffff;
+    border-bottom: 1px solid var(--su_border);
+    border-radius: 16px 16px 0 0;
   }
 
-  .form-section-title i {
-    color: #4e73df;
+  .shift_update_page .shift_update_form_title_wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
   }
 
-  .form-grid {
+  .shift_update_page .shift_update_form_title_icon {
+    width: 33px;
+    height: 33px;
+    min-width: 33px;
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 18px;
+    place-items: center;
+    color: var(--su_primary);
+    background: var(--su_primary_soft);
+    border: 1px solid var(--su_primary_border);
+    border-radius: 10px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
   }
 
-  .field-col-12 {
+  .shift_update_page .shift_update_form_header:hover .shift_update_form_title_icon {
+    color: #ffffff;
+    background: var(--su_primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .shift_update_page .shift_update_form_title_icon svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .shift_update_page .shift_update_form_header h2 {
+    margin: 0 !important;
+    color: var(--su_text) !important;
+    font-size: 0.78rem !important;
+    font-weight: 950 !important;
+  }
+
+  .shift_update_page .shift_update_form_header p {
+    margin: 3px 0 0 !important;
+    color: var(--su_muted) !important;
+    font-size: 0.56rem !important;
+    font-weight: 700 !important;
+  }
+
+  .shift_update_page .shift_update_name_badge {
+    max-width: 260px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    overflow: hidden;
+    color: var(--su_primary);
+    background: var(--su_primary_soft);
+    border: 1px solid var(--su_primary_border);
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition:
+      background-color 170ms ease,
+      transform 170ms ease,
+      box-shadow 170ms ease;
+  }
+
+  .shift_update_page .shift_update_name_badge:hover {
+    background: #e7f0ff;
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 18px rgba(37, 99, 235, 0.1);
+  }
+
+  .shift_update_page .shift_update_name_badge svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+  }
+
+  .shift_update_page .shift_update_name_badge span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shift_update_page .shift_update_form_body {
+    padding: 9px;
+    overflow: visible;
+  }
+
+  .shift_update_page #shiftUpdateForm {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .shift_update_page .shift_update_section {
+    position: relative;
+    margin-bottom: 8px;
+    padding: 9px;
+    overflow: visible;
+    background: #f8faff;
+    border: 1px solid #e7edf5;
+    border-radius: 11px;
+    animation: shiftUpdateSectionEnter 0.38s ease both;
+    transition:
+      background-color 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift_update_page .shift_update_section:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .shift_update_page .shift_update_section:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .shift_update_page .shift_update_section:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+
+  .shift_update_page .shift_update_section:hover {
+    background: #ffffff;
+    border-color: #d7e2ff;
+    box-shadow:
+      0 9px 21px rgba(37, 99, 235, 0.055);
+    transform: translateY(-1px);
+  }
+
+  .shift_update_page .shift_update_section:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .shift_update_page .shift_update_section_header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+    color: var(--su_text);
+    font-size: 0.68rem;
+    font-weight: 950;
+  }
+
+  .shift_update_page .shift_update_section_icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    display: grid;
+    place-items: center;
+    color: var(--su_primary);
+    background: var(--su_primary_soft);
+    border: 1px solid var(--su_primary_border);
+    border-radius: 8px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .shift_update_page .shift_update_section:hover .shift_update_section_icon {
+    color: #ffffff;
+    background: var(--su_primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .shift_update_page .shift_update_section_icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .shift_update_page .shift_update_grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+  }
+
+  .shift_update_page .shift_update_col_12 {
     grid-column: span 12;
   }
 
-  .field-col-6 {
+  .shift_update_page .shift_update_col_6 {
     grid-column: span 6;
   }
 
-  .field-col-4 {
+  .shift_update_page .shift_update_col_4 {
     grid-column: span 4;
   }
 
-  .field-col-3 {
+  .shift_update_page .shift_update_col_3 {
     grid-column: span 3;
   }
 
-  .form-field label {
-    font-weight: 900;
-    color: #4f5d73;
-    font-size: 13px;
-    margin-bottom: 7px;
+  .shift_update_page .shift_update_field {
+    position: relative;
+    min-width: 0;
+    overflow: visible;
   }
 
-  .form-field .form-control,
-  .form-field select,
-  .form-field input,
-  .form-field textarea {
-    border-radius: 14px;
-    border: 1px solid #dbe3f0;
-    transition: .25s ease;
+  .shift_update_page .shift_update_field label {
+    display: block !important;
+    margin: 0 0 4px !important;
+    color: var(--su_text_soft) !important;
+    font-size: 0.55rem !important;
+    font-weight: 950 !important;
   }
 
-  .form-field .form-control,
-  .form-field select,
-  .form-field input {
-    height: 48px;
+  .shift_update_page .shift_update_field input,
+  .shift_update_page .shift_update_field select,
+  .shift_update_page .shift_update_field textarea,
+  .shift_update_page .shift_update_field .form-control {
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 7px 9px !important;
+    margin: 0 !important;
+    color: var(--su_text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--su_border) !important;
+    border-radius: 9px !important;
+    outline: none !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
   }
 
-  .form-field textarea {
-    min-height: 115px;
+  .shift_update_page .shift_update_field textarea {
+    min-height: 72px !important;
+    resize: vertical;
   }
 
-  .form-field .form-control:focus,
-  .form-field select:focus,
-  .form-field input:focus,
-  .form-field textarea:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 4px rgba(78, 115, 223, .12);
+  .shift_update_page .shift_update_field input:hover,
+  .shift_update_page .shift_update_field select:hover,
+  .shift_update_page .shift_update_field textarea:hover {
+    border-color: var(--su_primary_border) !important;
   }
 
-  .switch-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(220px, 1fr));
-    gap: 16px;
+  .shift_update_page .shift_update_field input:focus,
+  .shift_update_page .shift_update_field select:focus,
+  .shift_update_page .shift_update_field textarea:focus {
+    border-color: var(--su_primary) !important;
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.09) !important;
+    transform: translateY(-1px);
   }
 
-  .switch-card {
-    background: #fff;
-    border: 1px solid #eef2f7;
-    border-radius: 18px;
-    padding: 16px;
-    transition: .25s ease;
-  }
-
-  .switch-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 26px rgba(0,0,0,.07);
-  }
-
-  .switch-card-title {
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 6px;
-  }
-
-  .switch-card-text {
-    color: #667085;
-    font-size: 13px;
-    margin-bottom: 14px;
-  }
-
-  .custom-switch {
-    padding-left: 3rem;
-    min-height: 1.6rem;
-    display: flex;
-    align-items: center;
-  }
-
-  .custom-switch .custom-control-label {
-    font-weight: 800;
-    color: #4f5d73;
+  .shift_update_page .shift_update_field input[type="time"] {
     cursor: pointer;
   }
 
-  .custom-switch .custom-control-label::before {
-    left: -3rem;
-    top: 0.15rem;
-    width: 2.4rem;
-    height: 1.25rem;
-    border-radius: 999px;
-    border-color: #dbe3f0;
+  .shift_update_page .shift_update_field input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
   }
 
-  .custom-switch .custom-control-label::after {
-    top: calc(0.15rem + 2px);
-    left: calc(-3rem + 2px);
+  .shift_update_page .shift_update_field_error,
+  .shift_update_page .shift_update_non_field_error {
+    margin-top: 5px;
+    padding: 6px 8px;
+    color: var(--su_danger);
+    background: var(--su_danger_soft);
+    border: 1px solid var(--su_danger_border);
+    border-radius: 8px;
+    font-size: 0.56rem;
+    font-weight: 800;
+    line-height: 1.35;
   }
 
-  .custom-control-input:checked ~ .custom-control-label::before {
-    background-color: #6675ef;
-    border-color: #6675ef;
+  .shift_update_page .shift_update_non_field_error {
+    margin: 0 0 8px;
   }
 
-  .field-error {
-    margin-top: 8px;
-    background: #ffe3e3;
-    color: #d63333;
-    padding: 9px 12px;
-    border-radius: 12px;
+  .shift_update_page .shift_update_native_select {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .shift_update_page .shift_update_custom_select {
+    position: relative;
+    width: 100%;
+  }
+
+  .shift_update_page .shift_update_select_trigger {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 5px 9px !important;
+    margin: 0 !important;
+    color: var(--su_text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--su_border) !important;
+    border-radius: 9px !important;
+    outline: none !important;
+    cursor: pointer !important;
+    font-size: 0.65rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    text-align: left !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift_update_page .shift_update_select_trigger::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  .shift_update_page .shift_update_select_trigger:hover,
+  .shift_update_page .shift_update_custom_select.open .shift_update_select_trigger {
+    border-color: var(--su_primary) !important;
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.09) !important;
+    transform: translateY(-1px);
+  }
+
+  .shift_update_page .shift_update_select_left {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .shift_update_page .shift_update_select_icon {
+    width: 25px;
+    height: 25px;
+    min-width: 25px;
+    display: grid;
+    place-items: center;
+    color: var(--su_primary);
+    background: var(--su_primary_soft);
+    border: 1px solid var(--su_primary_border);
+    border-radius: 7px;
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift_update_page .shift_update_select_icon svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .shift_update_page .shift_update_custom_select.open .shift_update_select_icon,
+  .shift_update_page .shift_update_select_trigger:hover .shift_update_select_icon {
+    color: #ffffff;
+    background: var(--su_primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .shift_update_page .shift_update_select_text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shift_update_page .shift_update_select_chevron {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    color: var(--su_text_soft);
+    transition:
+      color 180ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .shift_update_page .shift_update_custom_select.open .shift_update_select_chevron {
+    color: var(--su_primary);
+    transform: rotate(180deg);
+  }
+
+  .shift_update_dropdown {
+    position: fixed !important;
+    z-index: 9999999 !important;
+    display: none;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 6px;
+    color: var(--su_text);
+    background: #ffffff !important;
+    border: 1px solid var(--su_border) !important;
+    border-radius: 11px !important;
+    box-shadow:
+      0 20px 46px rgba(15, 23, 42, 0.22) !important;
+    transform-origin: top center;
+  }
+
+  .shift_update_dropdown.show {
+    display: block !important;
+    animation:
+      shiftUpdateDropdownDown 180ms
+      cubic-bezier(.2, .8, .2, 1)
+      both;
+  }
+
+  .shift_update_dropdown.open_up {
+    transform-origin: bottom center;
+    animation-name: shiftUpdateDropdownUp;
+  }
+
+  .shift_update_dropdown_option {
+    width: 100% !important;
+    min-height: 40px;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 8px !important;
+    margin: 0 !important;
+    color: var(--su_text_soft) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    font-size: 0.64rem !important;
+    font-weight: 850 !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .shift_update_dropdown_option_icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    display: grid;
+    place-items: center;
+    color: var(--su_primary);
+    background: var(--su_primary_soft);
+    border: 1px solid var(--su_primary_border);
+    border-radius: 7px;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .shift_update_dropdown_option_icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .shift_update_dropdown_option:hover,
+  .shift_update_dropdown_option.highlighted {
+    color: var(--su_primary_dark) !important;
+    background:
+      linear-gradient(
+        135deg,
+        #edf4ff,
+        #f8faff
+      ) !important;
+    box-shadow:
+      inset 3px 0 0 var(--su_primary) !important;
+    transform: translateX(3px);
+  }
+
+  .shift_update_dropdown_option:hover .shift_update_dropdown_option_icon,
+  .shift_update_dropdown_option.highlighted .shift_update_dropdown_option_icon {
+    color: #ffffff;
+    background: var(--su_primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .shift_update_dropdown_option.selected {
+    color: var(--su_primary_dark) !important;
+    background: var(--su_primary_soft) !important;
+    box-shadow:
+      inset 0 0 0 1px var(--su_primary_border) !important;
+  }
+
+  .shift_update_dropdown_option_check {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    margin-left: auto;
+    color: var(--su_primary);
+    opacity: 0;
+  }
+
+  .shift_update_dropdown_option.selected .shift_update_dropdown_option_check {
+    opacity: 1;
+  }
+
+  .shift_update_page .shift_update_switch_grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .shift_update_page .shift_update_switch_card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px;
+    background: #ffffff;
+    border: 1px solid var(--su_border);
+    border-radius: 10px;
+    transition:
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
+  }
+
+  .shift_update_page .shift_update_switch_card:hover {
+    border-color: var(--su_primary_border);
+    box-shadow:
+      0 8px 19px rgba(37, 99, 235, 0.07);
+    transform: translateY(-2px);
+  }
+
+  .shift_update_page .shift_update_switch_copy {
+    min-width: 0;
+  }
+
+  .shift_update_page .shift_update_switch_title {
+    color: var(--su_text);
+    font-size: 0.62rem;
+    font-weight: 950;
+  }
+
+  .shift_update_page .shift_update_switch_text {
+    margin: 2px 0 0 !important;
+    color: var(--su_muted);
+    font-size: 0.5rem;
     font-weight: 700;
-    font-size: 13px;
+    line-height: 1.35;
   }
 
-  .form-actions {
+  .shift_update_page .shift_update_toggle {
+    position: relative;
+    width: 42px;
+    height: 23px;
+    min-width: 42px;
+    margin: 0;
+  }
+
+  .shift_update_page .shift_update_toggle input {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .shift_update_page .shift_update_toggle_ui {
+    position: absolute;
+    inset: 0;
+    background: #cbd5e1;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .shift_update_page .shift_update_toggle_ui::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 15px;
+    height: 15px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow:
+      0 2px 6px rgba(15, 23, 42, 0.2);
+    transition:
+      transform 200ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .shift_update_page .shift_update_toggle input:checked + .shift_update_toggle_ui {
+    background: var(--su_primary);
+    border-color: var(--su_primary);
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.09);
+  }
+
+  .shift_update_page .shift_update_toggle input:checked + .shift_update_toggle_ui::before {
+    transform: translateX(19px);
+  }
+
+  .shift_update_page .shift_update_actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 100;
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding-top: 4px;
+    gap: 7px;
+    margin: 9px -9px -9px;
+    padding: 9px;
+    background: rgba(255, 255, 255, 0.95);
+    border-top: 1px solid var(--su_border);
+    border-radius: 0 0 16px 16px;
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
   }
 
-  .save-btn,
-  .cancel-btn {
-    border-radius: 14px;
-    padding: 12px 20px;
-    font-weight: 900;
-    transition: .25s ease;
+  .shift_update_page .shift_update_cancel_button,
+  .shift_update_page .shift_update_save_button {
+    min-height: 38px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    font-size: 0.65rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
   }
 
-  .save-btn {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-    border: 0;
-    color: #fff;
-    box-shadow: 0 12px 26px rgba(78, 115, 223, .25);
+  .shift_update_page .shift_update_cancel_button svg,
+  .shift_update_page .shift_update_save_button svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
   }
 
-  .save-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 16px 34px rgba(78, 115, 223, .32);
-    color: #fff;
+  .shift_update_page .shift_update_cancel_button {
+    color: var(--su_text_soft) !important;
+    background: #edf2f7 !important;
+    border: 1px solid #e2e8f0 !important;
   }
 
-  .cancel-btn {
-    background: #eef2f7;
-    color: #475467;
-    border: 0;
+  .shift_update_page .shift_update_save_button {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        var(--su_primary),
+        var(--su_primary_dark)
+      ) !important;
+    border: 1px solid var(--su_primary) !important;
+    box-shadow:
+      0 8px 19px rgba(37, 99, 235, 0.22) !important;
   }
 
-  .cancel-btn:hover {
-    background: #e2e8f0;
-    color: #344054;
-    transform: translateY(-3px);
+  .shift_update_page .shift_update_cancel_button:hover,
+  .shift_update_page .shift_update_save_button:hover {
+    transform: translateY(-2px);
   }
 
-  @keyframes pageFadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
+  .shift_update_page .shift_update_cancel_button:hover {
+    color: var(--su_danger) !important;
+    background: var(--su_danger_soft) !important;
+    border-color: var(--su_danger_border) !important;
   }
 
-  @keyframes floatBubble {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(18px) rotate(8deg); }
+  .shift_update_page .shift_update_save_button:hover {
+    box-shadow:
+      0 12px 25px rgba(37, 99, 235, 0.29) !important;
   }
 
-  @keyframes formCardIn {
-    from { opacity: 0; transform: translateY(18px) scale(.985); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+  .shift_update_page .shift_update_save_button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none !important;
   }
 
-  @keyframes sectionFade {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+  .shift_update_spinner {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: shiftUpdateSpin 0.7s linear infinite;
   }
 
-  @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(35px); }
-    to { opacity: 1; transform: translateX(0); }
+  .shift_update_toast_container {
+    position: fixed;
+    top: 80px;
+    right: 16px;
+    z-index: 10000001;
+    width: 330px;
+    max-width: calc(100% - 32px);
   }
 
-  @keyframes toastSlideOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(35px); }
+  .shift_update_toast {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 9px;
+    padding: 11px 12px;
+    overflow: hidden;
+    color: #ffffff;
+    border-radius: 12px;
+    box-shadow:
+      0 14px 34px rgba(15, 23, 42, 0.2);
+    animation: shiftUpdateToastEnter 0.22s ease both;
   }
 
-  @keyframes toastProgress {
-    from { width: 100%; }
-    to { width: 0%; }
+  .shift_update_toast::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.65);
+    animation: shiftUpdateToastProgress 4.2s linear forwards;
+  }
+
+  .shift_update_toast.success {
+    background:
+      linear-gradient(135deg, #15803d, #22c55e);
+  }
+
+  .shift_update_toast.error,
+  .shift_update_toast.danger {
+    background:
+      linear-gradient(135deg, #dc2626, #ef4444);
+  }
+
+  .shift_update_toast.warning {
+    background:
+      linear-gradient(135deg, #a16207, #eab308);
+  }
+
+  .shift_update_toast.info {
+    background:
+      linear-gradient(135deg, #2563eb, #06b6d4);
+  }
+
+  .shift_update_toast_icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+  }
+
+  .shift_update_toast_icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .shift_update_toast_copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .shift_update_toast_title {
+    font-size: 0.68rem;
+    font-weight: 950;
+  }
+
+  .shift_update_toast_message {
+    margin-top: 2px;
+    font-size: 0.61rem;
+    line-height: 1.4;
+  }
+
+  .shift_update_toast_close {
+    width: 25px !important;
+    height: 25px !important;
+    min-width: 25px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    color: #ffffff !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    cursor: pointer !important;
+    transition:
+      background-color 170ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .shift_update_toast_close svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .shift_update_toast_close:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  .shift_update_toast_close:active {
+    transform: rotate(90deg) scale(0.9);
   }
 
   @media (max-width: 991px) {
-    .shift-hero-content {
-      grid-template-columns: 1fr;
-    }
-
-    .hero-back-btn {
-      width: 100%;
-      text-align: center;
-    }
-
-    .field-col-6,
-    .field-col-4,
-    .field-col-3 {
+    .shift_update_page .shift_update_col_3,
+    .shift_update_page .shift_update_col_4,
+    .shift_update_page .shift_update_col_6 {
       grid-column: span 6;
     }
   }
 
-  @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 78px;
-      right: 16px;
-      left: 16px;
-      width: auto;
-      max-width: none;
+  @media (max-width: 767px) {
+    .shift_update_page .shift_update_hero_content {
+      align-items: stretch;
+      flex-direction: column;
     }
 
-    .shift-hero {
-      padding: 23px;
-      border-radius: 22px;
-    }
-
-    .shift-form-header {
-      display: block;
-    }
-
-    .shift-name-badge {
-      margin-top: 12px;
+    .shift_update_page .shift_update_back_button {
       width: 100%;
+    }
+
+    .shift_update_page .shift_update_form_header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .shift_update_page .shift_update_name_badge {
+      width: 100%;
+      max-width: none;
       justify-content: center;
     }
 
-    .shift-form-body {
-      padding: 18px;
-    }
-
-    .form-section {
-      padding: 16px;
-    }
-
-    .field-col-12,
-    .field-col-6,
-    .field-col-4,
-    .field-col-3 {
+    .shift_update_page .shift_update_col_3,
+    .shift_update_page .shift_update_col_4,
+    .shift_update_page .shift_update_col_6,
+    .shift_update_page .shift_update_col_12 {
       grid-column: span 12;
     }
 
-    .switch-grid {
+    .shift_update_page .shift_update_switch_grid {
       grid-template-columns: 1fr;
     }
 
-    .form-actions {
+    .shift_update_page .shift_update_actions {
       flex-direction: column-reverse;
     }
 
-    .save-btn,
-    .cancel-btn {
+    .shift_update_page .shift_update_cancel_button,
+    .shift_update_page .shift_update_save_button {
       width: 100%;
-      text-align: center;
+    }
+
+    .shift_update_toast_container {
+      top: 76px;
+      right: 12px;
+      left: 12px;
+      width: auto;
+      max-width: none;
+    }
+  }
+
+  @keyframes shiftUpdatePageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shiftUpdateCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shiftUpdateSectionEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shiftUpdateBubbleOne {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+
+    50% {
+      transform: translateY(16px) rotate(7deg);
+    }
+  }
+
+  @keyframes shiftUpdateBubbleTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-13px) scale(1.06);
+    }
+  }
+
+  @keyframes shiftUpdatePulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.24);
+    }
+  }
+
+  @keyframes shiftUpdateDropdownDown {
+    from {
+      opacity: 0;
+      transform: translateY(-7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shiftUpdateDropdownUp {
+    from {
+      opacity: 0;
+      transform: translateY(7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shiftUpdateToastEnter {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes shiftUpdateToastExit {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes shiftUpdateToastProgress {
+    from {
+      width: 100%;
+    }
+
+    to {
+      width: 0;
+    }
+  }
+
+  @keyframes shiftUpdateSpin {
+    to {
+      transform: rotate(360deg);
     }
   }
 </style>
 
 {% if messages %}
-  <div class="toast-container-custom" id="toastContainer">
+  <div
+    class="shift_update_toast_container"
+    id="shiftUpdateToastContainer"
+  >
     {% for message in messages %}
-      <div class="custom-toast {{ message.tags|default:'info' }}">
-        <div class="toast-icon">
+      <div class="shift_update_toast {{ message.tags|default:'info' }}">
+        <div class="shift_update_toast_icon">
           {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12L10 17L19 7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <i class="fas fa-times"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
           {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 8V13"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="17"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
           {% else %}
-            <i class="fas fa-info"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 11V17"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="7"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
           {% endif %}
         </div>
 
-        <div class="toast-content">
-          <div class="toast-title">
+        <div class="shift_update_toast_copy">
+          <div class="shift_update_toast_title">
             {% if message.tags == 'success' %}
               Success
             {% elif message.tags == 'error' or message.tags == 'danger' %}
@@ -542,233 +1324,1019 @@
               Notice
             {% endif %}
           </div>
-          <div class="toast-message">{{ message }}</div>
+
+          <div class="shift_update_toast_message">
+            {{ message }}
+          </div>
         </div>
 
-        <button type="button" class="toast-close">&times;</button>
+        <button
+          type="button"
+          class="shift_update_toast_close"
+          aria-label="Close notification"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
       </div>
     {% endfor %}
   </div>
 {% endif %}
 
-<div class="container-fluid shift-update-page">
-
-  <div class="shift-hero">
-    <div class="shift-hero-content">
+<div class="container-fluid shift_update_page">
+  <section class="shift_update_hero">
+    <div class="shift_update_hero_content">
       <div>
-        <h1 class="h3">Edit Shift</h1>
-        <p>Update shift category, timing rules, active status, and description.</p>
-      </div>
+        <div class="shift_update_hero_label">
+          Attendance Configuration
+        </div>
 
-      <a href="{% url 'shift_list' %}" class="btn hero-back-btn">
-        <i class="fas fa-arrow-left mr-1"></i> Back to Shifts
-      </a>
-    </div>
-  </div>
+        <h1>Edit Shift</h1>
 
-  <div class="card shift-form-card mb-4">
-    <div class="shift-form-header">
-      <div>
-        <h5 class="shift-form-title">
-          <i class="fas fa-edit mr-1 text-primary"></i>
-          Update Shift Information
-        </h5>
-        <p class="shift-form-subtitle">
-          Modify the shift details below and save changes.
+        <p>
+          Update shift category, attendance windows, timing rules and availability.
         </p>
       </div>
 
-      <div class="shift-name-badge">
-        <i class="fas fa-business-time"></i>
-        {{ shift.name }}
+      <a
+        href="{% url 'shift_list' %}"
+        class="shift_update_back_button"
+      >
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M15 18L9 12L15 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>Back to Shifts</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="shift_update_form_shell">
+    <div class="shift_update_form_header">
+      <div class="shift_update_form_title_wrap">
+        <div class="shift_update_form_title_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M13.5 6.5L17.5 10.5"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <h2>Update Shift Information</h2>
+
+          <p>
+            Modify the fields below and save the updated shift configuration.
+          </p>
+        </div>
+      </div>
+
+      <div class="shift_update_name_badge">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="8"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M12 7V12L15 14"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>{{ shift.name }}</span>
       </div>
     </div>
 
-    <div class="shift-form-body">
-      <form method="post" id="shiftUpdateForm">
+    <div class="shift_update_form_body">
+      <form
+        method="post"
+        id="shiftUpdateForm"
+        novalidate
+      >
         {% csrf_token %}
 
-        <div class="form-section">
-          <div class="form-section-title">
-            <i class="fas fa-info-circle"></i>
+        {% if form.non_field_errors %}
+          <div class="shift_update_non_field_error">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <section class="shift_update_section">
+          <div class="shift_update_section_header">
+            <span class="shift_update_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M12 11V17"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+                <circle
+                  cx="12"
+                  cy="7"
+                  r="1"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+
             Basic Information
           </div>
 
-          <div class="form-grid">
-            <div class="form-field field-col-6">
-              <label>Name</label>
+          <div class="shift_update_grid">
+            <div class="shift_update_field shift_update_col_6">
+              <label for="{{ form.name.id_for_label }}">
+                Shift Name
+              </label>
+
               {{ form.name }}
+
               {% if form.name.errors %}
-                <div class="field-error">{{ form.name.errors }}</div>
+                <div class="shift_update_field_error">
+                  {{ form.name.errors }}
+                </div>
               {% endif %}
             </div>
 
-            <div class="form-field field-col-6">
-              <label>Category</label>
-              {{ form.category }}
+            <div class="shift_update_field shift_update_col_6">
+              <label for="{{ form.category.id_for_label }}">
+                Category
+              </label>
+
+              <div id="shiftUpdateCategoryNativeMount">
+                {{ form.category }}
+              </div>
+
+              <div
+                class="shift_update_custom_select"
+                id="shiftUpdateCategoryCustomSelect"
+              >
+                <button
+                  type="button"
+                  class="shift_update_select_trigger"
+                  id="shiftUpdateCategoryTrigger"
+                  aria-expanded="false"
+                >
+                  <span class="shift_update_select_left">
+                    <span
+                      class="shift_update_select_icon"
+                      id="shiftUpdateSelectedCategoryIcon"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M4 6H20M7 12H17M10 18H14"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+
+                    <span
+                      class="shift_update_select_text"
+                      id="shiftUpdateCategoryText"
+                    >
+                      Select Category
+                    </span>
+                  </span>
+
+                  <svg
+                    class="shift_update_select_chevron"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M7 10L12 15L17 10"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+
               {% if form.category.errors %}
-                <div class="field-error">{{ form.category.errors }}</div>
+                <div class="shift_update_field_error">
+                  {{ form.category.errors }}
+                </div>
               {% endif %}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-section">
-          <div class="form-section-title">
-            <i class="fas fa-clock"></i>
+        <section class="shift_update_section">
+          <div class="shift_update_section_header">
+            <span class="shift_update_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M12 7V12L15 14"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+
             Time Window
           </div>
 
-          <div class="form-grid">
-            <div class="form-field field-col-3">
-              <label>Login Start</label>
+          <div class="shift_update_grid">
+            <div class="shift_update_field shift_update_col_3">
+              <label for="{{ form.login_start.id_for_label }}">
+                Login Start
+              </label>
+
               {{ form.login_start }}
+
               {% if form.login_start.errors %}
-                <div class="field-error">{{ form.login_start.errors }}</div>
+                <div class="shift_update_field_error">
+                  {{ form.login_start.errors }}
+                </div>
               {% endif %}
             </div>
 
-            <div class="form-field field-col-3">
-              <label>Login End</label>
+            <div class="shift_update_field shift_update_col_3">
+              <label for="{{ form.login_end.id_for_label }}">
+                Login End
+              </label>
+
               {{ form.login_end }}
+
               {% if form.login_end.errors %}
-                <div class="field-error">{{ form.login_end.errors }}</div>
+                <div class="shift_update_field_error">
+                  {{ form.login_end.errors }}
+                </div>
               {% endif %}
             </div>
 
-            <div class="form-field field-col-3">
-              <label>Logout Start</label>
+            <div class="shift_update_field shift_update_col_3">
+              <label for="{{ form.logout_start.id_for_label }}">
+                Logout Start
+              </label>
+
               {{ form.logout_start }}
+
               {% if form.logout_start.errors %}
-                <div class="field-error">{{ form.logout_start.errors }}</div>
+                <div class="shift_update_field_error">
+                  {{ form.logout_start.errors }}
+                </div>
               {% endif %}
             </div>
 
-            <div class="form-field field-col-3">
-              <label>Logout End</label>
+            <div class="shift_update_field shift_update_col_3">
+              <label for="{{ form.logout_end.id_for_label }}">
+                Logout End
+              </label>
+
               {{ form.logout_end }}
+
               {% if form.logout_end.errors %}
-                <div class="field-error">{{ form.logout_end.errors }}</div>
+                <div class="shift_update_field_error">
+                  {{ form.logout_end.errors }}
+                </div>
               {% endif %}
             </div>
 
-            <div class="form-field field-col-4">
-              <label>Duration Hours</label>
+            <div class="shift_update_field shift_update_col_4">
+              <label for="{{ form.duration_hours.id_for_label }}">
+                Duration Hours
+              </label>
+
               {{ form.duration_hours }}
+
               {% if form.duration_hours.errors %}
-                <div class="field-error">{{ form.duration_hours.errors }}</div>
+                <div class="shift_update_field_error">
+                  {{ form.duration_hours.errors }}
+                </div>
               {% endif %}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-section">
-          <div class="form-section-title">
-            <i class="fas fa-toggle-on"></i>
+        <section class="shift_update_section">
+          <div class="shift_update_section_header">
+            <span class="shift_update_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="3"
+                  y="7"
+                  width="18"
+                  height="10"
+                  rx="5"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <circle
+                  cx="8"
+                  cy="12"
+                  r="3"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+              </svg>
+            </span>
+
             Shift Settings
           </div>
 
-          <div class="switch-grid">
-            <div class="switch-card">
-              <div class="switch-card-title">Crosses Midnight</div>
-              <p class="switch-card-text">
-                Enable this if the shift starts on one day and ends the next day.
-              </p>
-
-              <div class="custom-control custom-switch">
-                {{ form.crosses_midnight }}
-                <label class="custom-control-label" for="{{ form.crosses_midnight.id_for_label }}">
+          <div class="shift_update_switch_grid">
+            <div class="shift_update_switch_card">
+              <div class="shift_update_switch_copy">
+                <div class="shift_update_switch_title">
                   Crosses Midnight
-                </label>
+                </div>
+
+                <p class="shift_update_switch_text">
+                  Enable when the shift ends on the following day.
+                </p>
+
+                {% if form.crosses_midnight.errors %}
+                  <div class="shift_update_field_error">
+                    {{ form.crosses_midnight.errors }}
+                  </div>
+                {% endif %}
               </div>
 
-              {% if form.crosses_midnight.errors %}
-                <div class="field-error">{{ form.crosses_midnight.errors }}</div>
-              {% endif %}
+              <label
+                class="shift_update_toggle"
+                for="{{ form.crosses_midnight.id_for_label }}"
+              >
+                {{ form.crosses_midnight }}
+                <span class="shift_update_toggle_ui"></span>
+              </label>
             </div>
 
-            <div class="switch-card">
-              <div class="switch-card-title">Active Status</div>
-              <p class="switch-card-text">
-                Active shifts can be used for attendance and shift assignments.
-              </p>
+            <div class="shift_update_switch_card">
+              <div class="shift_update_switch_copy">
+                <div class="shift_update_switch_title">
+                  Active Status
+                </div>
 
-              <div class="custom-control custom-switch">
-                {{ form.is_active }}
-                <label class="custom-control-label" for="{{ form.is_active.id_for_label }}">
-                  Active
-                </label>
+                <p class="shift_update_switch_text">
+                  Active shifts are available for attendance assignments.
+                </p>
+
+                {% if form.is_active.errors %}
+                  <div class="shift_update_field_error">
+                    {{ form.is_active.errors }}
+                  </div>
+                {% endif %}
               </div>
 
-              {% if form.is_active.errors %}
-                <div class="field-error">{{ form.is_active.errors }}</div>
-              {% endif %}
+              <label
+                class="shift_update_toggle"
+                for="{{ form.is_active.id_for_label }}"
+              >
+                {{ form.is_active }}
+                <span class="shift_update_toggle_ui"></span>
+              </label>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-section">
-          <div class="form-section-title">
-            <i class="fas fa-align-left"></i>
+        <section class="shift_update_section">
+          <div class="shift_update_section_header">
+            <span class="shift_update_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 6H19M5 10H19M5 14H14M5 18H11"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
             Description
           </div>
 
-          <div class="form-grid">
-            <div class="form-field field-col-12">
-              <label>Description</label>
+          <div class="shift_update_grid">
+            <div class="shift_update_field shift_update_col_12">
+              <label for="{{ form.description.id_for_label }}">
+                Description
+              </label>
+
               {{ form.description }}
+
               {% if form.description.errors %}
-                <div class="field-error">{{ form.description.errors }}</div>
+                <div class="shift_update_field_error">
+                  {{ form.description.errors }}
+                </div>
               {% endif %}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-actions">
-          <a href="{% url 'shift_list' %}" class="btn cancel-btn">
-            <i class="fas fa-times mr-1"></i> Cancel
+        <div class="shift_update_actions">
+          <a
+            href="{% url 'shift_list' %}"
+            class="shift_update_cancel_button"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <span>Cancel</span>
           </a>
 
-          <button type="submit" class="btn save-btn" id="saveShiftBtn">
-            <i class="fas fa-save mr-1"></i> Update Shift
+          <button
+            type="submit"
+            class="shift_update_save_button"
+            id="shiftUpdateSaveButton"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 4H16L20 8V20H5V4Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M8 4V10H16V4M9 20V14H16V20"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span>Update Shift</span>
           </button>
         </div>
       </form>
     </div>
-  </div>
-
+  </section>
 </div>
 
+<div
+  class="shift_update_dropdown"
+  id="shiftUpdateCategoryDropdown"
+></div>
+
+<br>
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const toasts = document.querySelectorAll('.custom-toast');
-  const form = document.getElementById('shiftUpdateForm');
-  const saveBtn = document.getElementById('saveShiftBtn');
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+
+  const form = document.getElementById("shiftUpdateForm");
+  const saveButton = document.getElementById("shiftUpdateSaveButton");
+
+  const categorySelect = document.getElementById(
+    "{{ form.category.id_for_label }}"
+  );
+
+  const customSelect = document.getElementById(
+    "shiftUpdateCategoryCustomSelect"
+  );
+
+  const categoryTrigger = document.getElementById(
+    "shiftUpdateCategoryTrigger"
+  );
+
+  const categoryText = document.getElementById(
+    "shiftUpdateCategoryText"
+  );
+
+  const selectedCategoryIcon = document.getElementById(
+    "shiftUpdateSelectedCategoryIcon"
+  );
+
+  const categoryDropdown = document.getElementById(
+    "shiftUpdateCategoryDropdown"
+  );
+
+  let categoryOptions = [];
+  let activeCategoryIndex = -1;
+  let resizeTimer = null;
 
   function closeToast(toast) {
-    toast.style.animation = 'toastSlideOut .25s ease forwards';
+    if (!toast) {
+      return;
+    }
 
-    setTimeout(() => {
+    toast.style.animation =
+      "shiftUpdateToastExit 0.22s ease forwards";
+
+    window.setTimeout(function () {
       toast.remove();
-    }, 250);
+    }, 220);
   }
 
-  toasts.forEach(toast => {
-    const closeBtn = toast.querySelector('.toast-close');
+  document
+    .querySelectorAll(".shift_update_toast")
+    .forEach(function (toast) {
+      const closeButton = toast.querySelector(
+        ".shift_update_toast_close"
+      );
 
-    closeBtn.addEventListener('click', function () {
-      closeToast(toast);
+      if (closeButton) {
+        closeButton.addEventListener("click", function () {
+          closeToast(toast);
+        });
+      }
+
+      window.setTimeout(function () {
+        closeToast(toast);
+      }, 4200);
     });
 
-    setTimeout(() => {
-      closeToast(toast);
-    }, 4000);
+  function getCategoryIcon(value) {
+    const normalizedValue =
+      String(value || "").toLowerCase();
+
+    if (normalizedValue === "regular") {
+      return `
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 12L11 15L16 9"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      `;
+    }
+
+    if (normalizedValue === "special") {
+      return `
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 3L14.7 8.5L21 9.4L16.5 13.8L17.6 20L12 17.1L6.4 20L7.5 13.8L3 9.4L9.3 8.5L12 3Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+        </svg>
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M4 6H20M7 12H17M10 18H14"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    `;
+  }
+
+  function getSelectedOption() {
+    if (!categorySelect) {
+      return null;
+    }
+
+    return categorySelect.options[
+      categorySelect.selectedIndex
+    ] || null;
+  }
+
+  function refreshCategoryDisplay() {
+    const selectedOption = getSelectedOption();
+
+    if (!selectedOption) {
+      categoryText.textContent = "Select Category";
+      selectedCategoryIcon.innerHTML = getCategoryIcon("");
+      return;
+    }
+
+    categoryText.textContent =
+      selectedOption.textContent.trim() ||
+      "Select Category";
+
+    selectedCategoryIcon.innerHTML =
+      getCategoryIcon(selectedOption.value);
+  }
+
+  function positionDropdown() {
+    if (
+      !categoryTrigger ||
+      !categoryDropdown ||
+      !categoryDropdown.classList.contains("show")
+    ) {
+      return;
+    }
+
+    const rect = categoryTrigger.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+    const gap = 6;
+
+    const dropdownHeight = Math.min(
+      categoryDropdown.scrollHeight || 220,
+      240
+    );
+
+    const spaceBelow = viewportHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
+    const openUp =
+      spaceBelow < dropdownHeight + gap &&
+      spaceAbove > spaceBelow;
+
+    let left = rect.left;
+    const width = rect.width;
+
+    if (left + width > viewportWidth - 8) {
+      left = Math.max(8, viewportWidth - width - 8);
+    }
+
+    categoryDropdown.style.left =
+      Math.round(left) + "px";
+
+    categoryDropdown.style.width =
+      Math.round(width) + "px";
+
+    categoryDropdown.style.maxWidth =
+      Math.round(width) + "px";
+
+    categoryDropdown.classList.toggle(
+      "open_up",
+      openUp
+    );
+
+    if (openUp) {
+      categoryDropdown.style.top = "auto";
+
+      categoryDropdown.style.bottom =
+        Math.round(
+          viewportHeight - rect.top + gap
+        ) + "px";
+    } else {
+      categoryDropdown.style.bottom = "auto";
+
+      categoryDropdown.style.top =
+        Math.round(rect.bottom + gap) + "px";
+    }
+  }
+
+  function clearCategoryHighlight() {
+    categoryOptions.forEach(function (option) {
+      option.classList.remove("highlighted");
+    });
+
+    activeCategoryIndex = -1;
+  }
+
+  function highlightCategoryOption(index) {
+    categoryOptions.forEach(function (option) {
+      option.classList.remove("highlighted");
+    });
+
+    if (!categoryOptions.length) {
+      activeCategoryIndex = -1;
+      return;
+    }
+
+    if (index < 0) {
+      index = categoryOptions.length - 1;
+    }
+
+    if (index >= categoryOptions.length) {
+      index = 0;
+    }
+
+    activeCategoryIndex = index;
+
+    categoryOptions[index].classList.add(
+      "highlighted"
+    );
+
+    categoryOptions[index].scrollIntoView({
+      block: "nearest"
+    });
+  }
+
+  function closeCategoryDropdown() {
+    if (!customSelect || !categoryDropdown) {
+      return;
+    }
+
+    customSelect.classList.remove("open");
+    categoryDropdown.classList.remove("show");
+
+    if (categoryTrigger) {
+      categoryTrigger.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+    }
+
+    clearCategoryHighlight();
+  }
+
+  function selectCategoryOption(button) {
+    if (!button || !categorySelect) {
+      return;
+    }
+
+    categorySelect.value =
+      button.dataset.value || "";
+
+    categorySelect.dispatchEvent(
+      new Event("change", {
+        bubbles: true
+      })
+    );
+
+    refreshCategoryDisplay();
+    renderCategoryDropdown();
+    closeCategoryDropdown();
+
+    if (categoryTrigger) {
+      categoryTrigger.focus();
+    }
+  }
+
+  function renderCategoryDropdown() {
+    if (!categorySelect || !categoryDropdown) {
+      return;
+    }
+
+    categoryDropdown.innerHTML = "";
+
+    Array
+      .from(categorySelect.options)
+      .forEach(function (option) {
+        const button =
+          document.createElement("button");
+
+        button.type = "button";
+
+        button.className =
+          "shift_update_dropdown_option";
+
+        button.dataset.value = option.value;
+
+        if (
+          String(option.value) ===
+          String(categorySelect.value)
+        ) {
+          button.classList.add("selected");
+        }
+
+        button.innerHTML = `
+          <span class="shift_update_dropdown_option_icon">
+            ${getCategoryIcon(option.value)}
+          </span>
+
+          <span>${option.textContent.trim()}</span>
+
+          <svg
+            class="shift_update_dropdown_option_check"
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <path
+              d="M5 12L10 17L19 7"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        `;
+
+        button.addEventListener("click", function () {
+          selectCategoryOption(button);
+        });
+
+        categoryDropdown.appendChild(button);
+      });
+
+    categoryOptions = Array.from(
+      categoryDropdown.querySelectorAll(
+        ".shift_update_dropdown_option"
+      )
+    );
+  }
+
+  function openCategoryDropdown() {
+    if (
+      !categorySelect ||
+      !customSelect ||
+      !categoryDropdown
+    ) {
+      return;
+    }
+
+    renderCategoryDropdown();
+
+    customSelect.classList.add("open");
+    categoryDropdown.classList.add("show");
+
+    categoryTrigger.setAttribute(
+      "aria-expanded",
+      "true"
+    );
+
+    clearCategoryHighlight();
+
+    window.requestAnimationFrame(function () {
+      positionDropdown();
+    });
+  }
+
+  if (categorySelect) {
+    categorySelect.classList.add(
+      "shift_update_native_select"
+    );
+
+    categorySelect.addEventListener(
+      "change",
+      refreshCategoryDisplay
+    );
+
+    refreshCategoryDisplay();
+    renderCategoryDropdown();
+  }
+
+  if (categoryTrigger) {
+    categoryTrigger.addEventListener(
+      "click",
+      function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (
+          categoryDropdown.classList.contains("show")
+        ) {
+          closeCategoryDropdown();
+        } else {
+          openCategoryDropdown();
+        }
+      }
+    );
+
+    categoryTrigger.addEventListener(
+      "keydown",
+      function (event) {
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+
+          if (
+            !categoryDropdown.classList.contains("show")
+          ) {
+            openCategoryDropdown();
+          }
+
+          highlightCategoryOption(
+            activeCategoryIndex + 1
+          );
+        }
+
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+
+          if (
+            !categoryDropdown.classList.contains("show")
+          ) {
+            openCategoryDropdown();
+          }
+
+          highlightCategoryOption(
+            activeCategoryIndex - 1
+          );
+        }
+
+        if (
+          event.key === "Enter" ||
+          event.key === " "
+        ) {
+          event.preventDefault();
+
+          if (
+            categoryDropdown.classList.contains("show") &&
+            activeCategoryIndex >= 0
+          ) {
+            selectCategoryOption(
+              categoryOptions[activeCategoryIndex]
+            );
+          } else if (
+            categoryDropdown.classList.contains("show")
+          ) {
+            closeCategoryDropdown();
+          } else {
+            openCategoryDropdown();
+          }
+        }
+
+        if (event.key === "Escape") {
+          closeCategoryDropdown();
+        }
+      }
+    );
+  }
+
+  document.addEventListener("click", function (event) {
+    if (
+      !event.target.closest(
+        "#shiftUpdateCategoryCustomSelect"
+      ) &&
+      !event.target.closest(
+        "#shiftUpdateCategoryDropdown"
+      )
+    ) {
+      closeCategoryDropdown();
+    }
   });
 
-  form.addEventListener('submit', function () {
-    saveBtn.disabled = true;
-    saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Updating...';
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeCategoryDropdown();
+    }
   });
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (
+        categoryDropdown.classList.contains("show")
+      ) {
+        positionDropdown();
+      }
+    },
+    true
+  );
+
+  window.addEventListener("resize", function () {
+    window.clearTimeout(resizeTimer);
+
+    resizeTimer = window.setTimeout(function () {
+      if (
+        categoryDropdown.classList.contains("show")
+      ) {
+        positionDropdown();
+      }
+    }, 80);
+  });
+
+  if (form && saveButton) {
+    form.addEventListener("submit", function () {
+      saveButton.disabled = true;
+
+      saveButton.innerHTML = `
+        <span class="shift_update_spinner"></span>
+        <span>Updating...</span>
+      `;
+    });
+  }
 });
 </script>
 {% endblock %}

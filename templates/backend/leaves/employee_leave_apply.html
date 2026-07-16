@@ -4,724 +4,2058 @@
 {% block title %}Apply Leave{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+>
 
 <style>
   html,
   body {
-    overflow-x: hidden;
-    background: #ffffff !important;
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
   }
 
-  .leave-form-page,
-  .leave-form-page * {
-    box-sizing: border-box;
+  .employee_leave_apply_page,
+  .employee_leave_apply_page *,
+  .employee_leave_apply_toast_container,
+  .employee_leave_apply_toast_container * {
+    box-sizing: border-box !important;
   }
 
-  .leave-form-page {
+  .employee_leave_apply_page {
+    --ela-primary: #2563eb;
+    --ela-primary-dark: #1d4ed8;
+    --ela-primary-soft: #eff6ff;
+    --ela-primary-border: #bfdbfe;
+    --ela-success: #15803d;
+    --ela-success-soft: #dcfce7;
+    --ela-success-border: #bbf7d0;
+    --ela-warning: #a16207;
+    --ela-warning-soft: #fef3c7;
+    --ela-warning-border: #fde68a;
+    --ela-danger: #dc2626;
+    --ela-danger-soft: #fee2e2;
+    --ela-danger-border: #fecaca;
+    --ela-purple: #7c3aed;
+    --ela-purple-soft: #ede9fe;
+    --ela-purple-border: #ddd6fe;
+    --ela-text: #172033;
+    --ela-soft: #526078;
+    --ela-muted: #94a3b8;
+    --ela-border: #dce4ef;
+    --ela-surface: #ffffff;
+
+    width: 100%;
     max-width: 100%;
-    animation: fadeUp .45s ease;
+    padding: 0 !important;
+    color: var(--ela-text);
+    animation: employeeLeaveApplyPageEnter 0.42s ease both;
   }
 
-  .page-hero {
-    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
-    border-radius: 24px;
-    padding: 30px;
-    color: #fff;
-    box-shadow: 0 22px 46px rgba(78, 115, 223, .25);
-    margin-bottom: 24px;
+  .employee_leave_apply_page a {
+    color: inherit;
+    text-decoration: none !important;
+  }
+
+  .employee_leave_apply_page button,
+  .employee_leave_apply_page input,
+  .employee_leave_apply_page textarea,
+  .employee_leave_apply_page select {
+    font: inherit !important;
+  }
+
+  .employee_leave_apply_page svg,
+  .employee_leave_apply_toast_container svg {
+    display: block !important;
+  }
+
+  .employee_leave_apply_hero {
     position: relative;
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 11px;
+    padding: 15px 19px;
     overflow: hidden;
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5267ef 0%,
+        #377edb 52%,
+        #24b5c5 100%
+      );
+    border-radius: 17px;
+    box-shadow: 0 14px 31px rgba(63, 119, 223, 0.21);
   }
 
-  .page-hero::before,
-  .page-hero::after {
+  .employee_leave_apply_hero::before,
+  .employee_leave_apply_hero::after {
     content: "";
     position: absolute;
     border-radius: 50%;
-    background: rgba(255,255,255,.13);
-    animation: floatShape 6s ease-in-out infinite;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
   }
 
-  .page-hero::before {
-    width: 230px;
-    height: 230px;
-    top: -90px;
-    right: -65px;
+  .employee_leave_apply_hero::before {
+    top: -105px;
+    right: -46px;
+    width: 205px;
+    height: 205px;
+    animation: employeeLeaveApplyBubbleOne 7s ease-in-out infinite;
   }
 
-  .page-hero::after {
-    width: 130px;
-    height: 130px;
-    right: 155px;
-    bottom: -70px;
-    animation-direction: reverse;
+  .employee_leave_apply_hero::after {
+    right: 175px;
+    bottom: -75px;
+    width: 125px;
+    height: 125px;
+    animation: employeeLeaveApplyBubbleTwo 8s ease-in-out infinite;
   }
 
-  .page-hero-content {
+  .employee_leave_apply_hero_content {
     position: relative;
     z-index: 2;
+    width: 100%;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
     gap: 18px;
-    flex-wrap: wrap;
   }
 
-  .page-hero h1 {
-    font-weight: 900;
-    margin-bottom: 6px;
-    color: #fff;
-  }
-
-  .page-hero p {
-    color: rgba(255,255,255,.9);
-    margin-bottom: 0;
-    font-weight: 600;
-  }
-
-  .hero-btn {
-    border: 0;
-    border-radius: 15px;
-    background: #fff;
-    color: #344054;
-    padding: 12px 18px;
-    font-weight: 900;
-    box-shadow: 0 14px 26px rgba(0,0,0,.16);
-    transition: .22s ease;
-    white-space: nowrap;
-  }
-
-  .hero-btn:hover {
-    color: #4e73df;
-    transform: translateY(-3px);
-  }
-
-  .toast-container-custom {
-    position: fixed;
-    top: 88px;
-    right: 24px;
-    z-index: 99999;
-    width: 360px;
-    max-width: calc(100% - 32px);
-  }
-
-  .custom-toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    margin-bottom: 12px;
-    color: #fff;
-    box-shadow: 0 14px 34px rgba(0,0,0,.18);
-    animation: toastSlideIn .35s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .custom-toast::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 4px;
-    width: 100%;
-    background: rgba(255,255,255,.55);
-    animation: toastProgress 4s linear forwards;
-  }
-
-  .custom-toast.success {
-    background: linear-gradient(135deg, #1f9254, #31c978);
-  }
-
-  .custom-toast.error,
-  .custom-toast.danger {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-  }
-
-  .custom-toast.warning {
-    background: linear-gradient(135deg, #af7d00, #ffc94d);
-  }
-
-  .custom-toast.info {
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-  }
-
-  .toast-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .toast-content {
-    flex: 1;
-  }
-
-  .toast-title {
-    font-weight: 900;
-    margin-bottom: 2px;
-  }
-
-  .toast-message {
-    font-size: 14px;
-    line-height: 1.35;
-  }
-
-  .toast-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 18px;
-    cursor: pointer;
-    opacity: .85;
-  }
-
-  .form-shell {
-    background: #fff;
-    border-radius: 24px;
-    box-shadow: 0 18px 45px rgba(0,0,0,.08);
-    overflow: visible;
-    margin-bottom: 30px;
-  }
-
-  .form-shell-header {
-    padding: 22px 24px;
-    border-bottom: 1px solid #eef2f7;
-    background: #fff;
-  }
-
-  .form-shell-header h5 {
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 4px;
-  }
-
-  .form-shell-header p {
-    margin-bottom: 0;
-    color: #667085;
-    font-size: 13px;
-  }
-
-  .form-shell-body {
-    padding: 24px 24px 0;
-  }
-
-  .form-section {
-    background: #f8faff;
-    border: 1px solid #eef2f7;
-    border-radius: 22px;
-    padding: 20px;
-    margin-bottom: 20px;
-  }
-
-  .section-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 18px;
-  }
-
-  .section-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 14px;
-    background: #eef3ff;
-    color: #4e73df;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .col-12-custom {
-    grid-column: span 12;
-  }
-
-  .form-field label {
-    display: block;
-    font-size: 13px;
-    font-weight: 900;
-    color: #4f5d73;
-    margin-bottom: 7px;
-  }
-
-  .form-field input,
-  .form-field textarea,
-  .form-field .form-control {
-    width: 100%;
-    min-height: 48px;
-    border: 1px solid #dbe3f0;
-    border-radius: 14px;
-    background: #ffffff;
-    color: #344054;
-    transition: .22s ease;
-  }
-
-  .form-field textarea {
-    min-height: 115px;
-    resize: vertical;
-  }
-
-  .form-field input:focus,
-  .form-field textarea:focus,
-  .form-field .form-control:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
-    outline: none;
-  }
-
-  .field-help {
-    margin-top: 7px;
-    color: #98a2b3;
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .field-error,
-  .non-field-errors {
-    margin-top: 8px;
-    padding: 9px 12px;
-    border-radius: 12px;
-    background: #ffe3e3;
-    color: #d63333;
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .non-field-errors {
-    margin-bottom: 18px;
-  }
-
-  .employee-info-card {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: #eef3ff;
-    color: #4e73df;
-    border-radius: 18px;
-    padding: 16px;
-    font-weight: 900;
-  }
-
-  .employee-info-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 16px;
-    background: #4e73df;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .employee-info-name {
-    font-size: 16px;
-    color: #344054;
-    margin-bottom: 3px;
-  }
-
-  .employee-info-meta {
-    font-size: 13px;
-    color: #667085;
-    font-weight: 700;
-  }
-
-  .date-preview {
-    margin-top: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .date-chip {
+  .employee_leave_apply_hero_label {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    border-radius: 999px;
-    padding: 8px 12px;
-    background: #e9f8ee;
-    color: #1f9254;
-    font-size: 12px;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.6rem;
     font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .form-actions-area {
+  .employee_leave_apply_hero_label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(187, 247, 208, 0.16);
+    animation: employeeLeaveApplyPulse 1.8s ease-in-out infinite;
+  }
+
+  .employee_leave_apply_hero h1 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
+  }
+
+  .employee_leave_apply_hero p {
+    margin: 5px 0 0 !important;
+    color: rgba(255, 255, 255, 0.84) !important;
+    font-size: 0.67rem !important;
+    font-weight: 700 !important;
+  }
+
+  .employee_leave_apply_back_button {
+    min-height: 40px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    color: var(--ela-primary-dark) !important;
     background: #ffffff !important;
-    margin: 0 -24px;
-    padding: 22px 24px 24px;
-    border-top: 1px solid #eef2f7;
-    border-radius: 0 0 24px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    border-radius: 11px !important;
+    font-size: 0.68rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: 0 9px 20px rgba(15, 23, 42, 0.16) !important;
+    transition:
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease !important;
   }
 
-  .form-actions {
+  .employee_leave_apply_back_button svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    transition: transform 180ms ease;
+  }
+
+  .employee_leave_apply_back_button:hover {
+    color: var(--ela-primary) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 27px rgba(15, 23, 42, 0.21) !important;
+  }
+
+  .employee_leave_apply_back_button:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .employee_leave_apply_summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 11px;
+  }
+
+  .employee_leave_apply_summary_card {
+    position: relative;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--ela-border);
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    animation: employeeLeaveApplyCardEnter 0.4s ease both;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .employee_leave_apply_summary_card:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .employee_leave_apply_summary_card:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .employee_leave_apply_summary_card::after {
+    content: "";
+    position: absolute;
+    right: -33px;
+    bottom: -37px;
+    width: 92px;
+    height: 92px;
+    background: #f2f6ff;
+    border-radius: 50%;
+    transition: transform 220ms ease;
+  }
+
+  .employee_leave_apply_summary_card:hover {
+    transform: translateY(-4px);
+    border-color: var(--ela-primary-border);
+    box-shadow: 0 15px 32px rgba(37, 99, 235, 0.11);
+  }
+
+  .employee_leave_apply_summary_card:hover::after {
+    transform: scale(1.18);
+  }
+
+  .employee_leave_apply_summary_icon {
+    position: relative;
+    z-index: 2;
+    width: 41px;
+    height: 41px;
+    min-width: 41px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    transition: transform 200ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .employee_leave_apply_summary_card:hover
+  .employee_leave_apply_summary_icon {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .employee_leave_apply_summary_icon svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .employee_leave_apply_summary_icon.blue {
+    color: var(--ela-primary);
+    background: var(--ela-primary-soft);
+    border-color: var(--ela-primary-border);
+  }
+
+  .employee_leave_apply_summary_icon.green {
+    color: var(--ela-success);
+    background: var(--ela-success-soft);
+    border-color: var(--ela-success-border);
+  }
+
+  .employee_leave_apply_summary_icon.purple {
+    color: var(--ela-purple);
+    background: var(--ela-purple-soft);
+    border-color: var(--ela-purple-border);
+  }
+
+  .employee_leave_apply_summary_copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .employee_leave_apply_summary_label {
+    color: var(--ela-soft);
+    font-size: 0.54rem;
+    font-weight: 950;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .employee_leave_apply_summary_value {
+    margin: 4px 0 0 !important;
+    overflow: hidden;
+    color: var(--ela-text);
+    font-size: 0.84rem;
+    font-weight: 950;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .employee_leave_apply_form_shell {
+    overflow: visible;
+    margin-bottom: 18px;
+    background: var(--ela-surface);
+    border: 1px solid var(--ela-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.065);
+    animation: employeeLeaveApplyCardEnter 0.45s ease both;
+  }
+
+  .employee_leave_apply_form_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.07),
+        transparent 38%
+      ),
+      #ffffff;
+    border-bottom: 1px solid var(--ela-border);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .employee_leave_apply_form_title_wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .employee_leave_apply_form_title_icon {
+    width: 33px;
+    height: 33px;
+    min-width: 33px;
+    display: grid;
+    place-items: center;
+    color: var(--ela-primary);
+    background: var(--ela-primary-soft);
+    border: 1px solid var(--ela-primary-border);
+    border-radius: 10px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .employee_leave_apply_form_header:hover
+  .employee_leave_apply_form_title_icon {
+    color: #ffffff;
+    background: var(--ela-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .employee_leave_apply_form_title_icon svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .employee_leave_apply_form_header h2 {
+    margin: 0 !important;
+    color: var(--ela-text) !important;
+    font-size: 0.78rem !important;
+    font-weight: 950 !important;
+  }
+
+  .employee_leave_apply_form_header p {
+    margin: 3px 0 0 !important;
+    color: var(--ela-muted) !important;
+    font-size: 0.56rem !important;
+    font-weight: 700 !important;
+  }
+
+  .employee_leave_apply_pending_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    color: var(--ela-warning);
+    background: var(--ela-warning-soft);
+    border: 1px solid var(--ela-warning-border);
+    border-radius: 999px;
+    font-size: 0.57rem;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .employee_leave_apply_pending_badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #eab308;
+    border-radius: 50%;
+    animation: employeeLeaveApplyPulse 1.8s ease-in-out infinite;
+  }
+
+  .employee_leave_apply_form_body {
+    padding: 9px;
+    overflow: visible;
+  }
+
+  .employee_leave_apply_page #employeeLeaveApplyForm {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .employee_leave_apply_hidden_employee {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .employee_leave_apply_section {
+    position: relative;
+    margin-bottom: 8px;
+    padding: 9px;
+    overflow: visible;
+    background: #f8faff;
+    border: 1px solid #e7edf5;
+    border-radius: 11px;
+    animation: employeeLeaveApplySectionEnter 0.38s ease both;
+    transition:
+      background-color 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
+  }
+
+  .employee_leave_apply_section:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .employee_leave_apply_section:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .employee_leave_apply_section:hover {
+    background: #ffffff;
+    border-color: #d7e2ff;
+    box-shadow: 0 9px 21px rgba(37, 99, 235, 0.055);
+    transform: translateY(-1px);
+  }
+
+  .employee_leave_apply_section:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .employee_leave_apply_section_header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+    color: var(--ela-text);
+    font-size: 0.68rem;
+    font-weight: 950;
+  }
+
+  .employee_leave_apply_section_icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    display: grid;
+    place-items: center;
+    color: var(--ela-primary);
+    background: var(--ela-primary-soft);
+    border: 1px solid var(--ela-primary-border);
+    border-radius: 8px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .employee_leave_apply_section:hover
+  .employee_leave_apply_section_icon {
+    color: #ffffff;
+    background: var(--ela-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .employee_leave_apply_section_icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .employee_leave_apply_grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+  }
+
+  .employee_leave_apply_col_12 {
+    grid-column: span 12;
+  }
+
+  .employee_leave_apply_field {
+    position: relative;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .employee_leave_apply_field label {
+    display: block !important;
+    margin: 0 0 4px !important;
+    color: var(--ela-soft) !important;
+    font-size: 0.55rem !important;
+    font-weight: 950 !important;
+  }
+
+  .employee_leave_apply_field input,
+  .employee_leave_apply_field textarea,
+  .employee_leave_apply_field select,
+  .employee_leave_apply_field .form-control {
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 7px 9px !important;
+    margin: 0 !important;
+    color: var(--ela-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--ela-border) !important;
+    border-radius: 9px !important;
+    outline: none !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .employee_leave_apply_field textarea {
+    min-height: 76px !important;
+    resize: vertical !important;
+  }
+
+  .employee_leave_apply_field input:hover,
+  .employee_leave_apply_field textarea:hover,
+  .employee_leave_apply_field select:hover {
+    border-color: var(--ela-primary-border) !important;
+  }
+
+  .employee_leave_apply_field input:focus,
+  .employee_leave_apply_field textarea:focus,
+  .employee_leave_apply_field select:focus {
+    border-color: var(--ela-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09) !important;
+    transform: translateY(-1px);
+  }
+
+  .employee_leave_apply_field_help {
+    margin-top: 5px;
+    color: var(--ela-muted);
+    font-size: 0.52rem;
+    font-weight: 700;
+  }
+
+  .employee_leave_apply_field_error,
+  .employee_leave_apply_non_field_error {
+    margin-top: 5px;
+    padding: 6px 8px;
+    color: var(--ela-danger);
+    background: var(--ela-danger-soft);
+    border: 1px solid var(--ela-danger-border);
+    border-radius: 8px;
+    font-size: 0.56rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .employee_leave_apply_non_field_error {
+    margin: 0 0 8px;
+  }
+
+  .employee_leave_apply_employee_card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px;
+    color: var(--ela-primary);
+    background:
+      linear-gradient(
+        135deg,
+        var(--ela-primary-soft),
+        #f8fbff
+      );
+    border: 1px solid var(--ela-primary-border);
+    border-radius: 10px;
+    transition:
+      transform 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease;
+  }
+
+  .employee_leave_apply_employee_card:hover {
+    transform: translateY(-2px);
+    border-color: var(--ela-primary);
+    box-shadow: 0 9px 20px rgba(37, 99, 235, 0.08);
+  }
+
+  .employee_leave_apply_employee_icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    background: var(--ela-primary);
+    border-radius: 10px;
+    transition: transform 180ms ease;
+  }
+
+  .employee_leave_apply_employee_card:hover
+  .employee_leave_apply_employee_icon {
+    transform: rotate(-6deg) scale(1.06);
+  }
+
+  .employee_leave_apply_employee_icon svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .employee_leave_apply_employee_copy {
+    min-width: 0;
+  }
+
+  .employee_leave_apply_employee_name {
+    overflow: hidden;
+    color: var(--ela-text);
+    font-size: 0.65rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .employee_leave_apply_employee_meta {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--ela-soft);
+    font-size: 0.51rem;
+    font-weight: 750;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .employee_leave_apply_date_preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .employee_leave_apply_date_chip {
+    min-height: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    color: var(--ela-success);
+    background: var(--ela-success-soft);
+    border: 1px solid var(--ela-success-border);
+    border-radius: 999px;
+    font-size: 0.52rem;
+    font-weight: 950;
+    animation: employeeLeaveApplyChipEnter 0.2s ease both;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .employee_leave_apply_date_chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 14px rgba(21, 128, 61, 0.12);
+  }
+
+  .employee_leave_apply_date_chip svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .employee_leave_apply_empty_preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    color: var(--ela-muted);
+    background: #f1f5f9;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.52rem;
+    font-weight: 750;
+  }
+
+  .employee_leave_apply_actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 100;
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 7px;
+    margin: 9px -9px -9px;
+    padding: 9px;
+    background: rgba(255, 255, 255, 0.95);
+    border-top: 1px solid var(--ela-border);
+    border-radius: 0 0 16px 16px;
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
   }
 
-  .save-btn,
-  .cancel-btn {
-    border: 0;
-    border-radius: 14px;
-    padding: 12px 20px;
-    font-weight: 900;
-    transition: .22s ease;
+  .employee_leave_apply_cancel_button,
+  .employee_leave_apply_submit_button {
+    min-height: 38px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    font-size: 0.65rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
   }
 
-  .save-btn {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-    color: #fff;
-    box-shadow: 0 12px 26px rgba(78,115,223,.25);
+  .employee_leave_apply_cancel_button svg,
+  .employee_leave_apply_submit_button svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
   }
 
-  .save-btn:hover {
-    color: #fff;
-    transform: translateY(-3px);
+  .employee_leave_apply_cancel_button {
+    color: var(--ela-soft) !important;
+    background: #edf2f7 !important;
+    border: 1px solid #e2e8f0 !important;
   }
 
-  .cancel-btn {
-    background: #eef2f7;
-    color: #475467;
+  .employee_leave_apply_submit_button {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        var(--ela-primary),
+        var(--ela-primary-dark)
+      ) !important;
+    border: 1px solid var(--ela-primary) !important;
+    box-shadow: 0 8px 19px rgba(37, 99, 235, 0.22) !important;
   }
 
-  .cancel-btn:hover {
-    background: #e2e8f0;
-    color: #344054;
-    transform: translateY(-3px);
+  .employee_leave_apply_cancel_button:hover,
+  .employee_leave_apply_submit_button:hover {
+    transform: translateY(-2px);
+  }
+
+  .employee_leave_apply_cancel_button:hover {
+    color: var(--ela-danger) !important;
+    background: var(--ela-danger-soft) !important;
+    border-color: var(--ela-danger-border) !important;
+  }
+
+  .employee_leave_apply_cancel_button:hover svg {
+    transform: rotate(90deg);
+  }
+
+  .employee_leave_apply_submit_button:hover {
+    box-shadow: 0 12px 25px rgba(37, 99, 235, 0.29) !important;
+  }
+
+  .employee_leave_apply_submit_button:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .employee_leave_apply_submit_button:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .employee_leave_apply_spinner {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: employeeLeaveApplySpin 0.7s linear infinite;
+  }
+
+  .employee_leave_apply_inline_alert {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    color: var(--ela-danger);
+    background: var(--ela-danger-soft);
+    border: 1px solid var(--ela-danger-border);
+    border-radius: 9px;
+    font-size: 0.58rem;
+    font-weight: 850;
+    animation: employeeLeaveApplyAlertEnter 0.2s ease both;
+  }
+
+  .employee_leave_apply_inline_alert.show {
+    display: flex;
+  }
+
+  .employee_leave_apply_inline_alert svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+  }
+
+  .employee_leave_apply_toast_container {
+    position: fixed;
+    top: 80px;
+    right: 16px;
+    z-index: 10000001;
+    width: 330px;
+    max-width: calc(100% - 32px);
+  }
+
+  .employee_leave_apply_toast {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 9px;
+    padding: 11px 12px;
+    overflow: hidden;
+    color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
+    animation: employeeLeaveApplyToastEnter 0.22s ease both;
+  }
+
+  .employee_leave_apply_toast::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.65);
+    animation: employeeLeaveApplyToastProgress 4.2s linear forwards;
+  }
+
+  .employee_leave_apply_toast.success {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+  }
+
+  .employee_leave_apply_toast.error,
+  .employee_leave_apply_toast.danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+  }
+
+  .employee_leave_apply_toast.warning {
+    background: linear-gradient(135deg, #a16207, #eab308);
+  }
+
+  .employee_leave_apply_toast.info {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+  }
+
+  .employee_leave_apply_toast_icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+  }
+
+  .employee_leave_apply_toast_icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .employee_leave_apply_toast_copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .employee_leave_apply_toast_title {
+    font-size: 0.68rem;
+    font-weight: 950;
+  }
+
+  .employee_leave_apply_toast_message {
+    margin-top: 2px;
+    font-size: 0.61rem;
+    line-height: 1.4;
+  }
+
+  .employee_leave_apply_toast_close {
+    width: 25px !important;
+    height: 25px !important;
+    min-width: 25px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    color: #ffffff !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    cursor: pointer !important;
+    transition:
+      background-color 170ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .employee_leave_apply_toast_close svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .employee_leave_apply_toast_close:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  .employee_leave_apply_toast_close:active {
+    transform: rotate(90deg) scale(0.9);
   }
 
   .flatpickr-calendar {
-    border-radius: 18px !important;
-    box-shadow: 0 18px 45px rgba(0,0,0,.16) !important;
-    border: 1px solid #eef2f7 !important;
+    z-index: 10000000 !important;
+    overflow: hidden !important;
+    border: 1px solid var(--ela-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.22) !important;
+    animation: employeeLeaveApplyCalendarEnter 0.2s ease both;
   }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
+  .flatpickr-months {
+    padding: 4px 0 !important;
+    background: #f8faff !important;
   }
 
-  @keyframes floatShape {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(18px) rotate(8deg); }
+  .flatpickr-current-month,
+  .flatpickr-current-month input.cur-year,
+  .flatpickr-monthDropdown-months {
+    color: var(--ela-text) !important;
+    font-weight: 900 !important;
   }
 
-  @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(35px); }
-    to { opacity: 1; transform: translateX(0); }
+  .flatpickr-weekday {
+    color: var(--ela-soft) !important;
+    font-size: 0.68rem !important;
+    font-weight: 900 !important;
   }
 
-  @keyframes toastSlideOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(35px); }
+  .flatpickr-day {
+    border-radius: 8px !important;
+    font-weight: 750 !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease !important;
   }
 
-  @keyframes toastProgress {
-    from { width: 100%; }
-    to { width: 0%; }
+  .flatpickr-day:hover {
+    color: var(--ela-primary-dark) !important;
+    background: var(--ela-primary-soft) !important;
+    border-color: var(--ela-primary-border) !important;
+    transform: scale(1.06);
+  }
+
+  .flatpickr-day.selected,
+  .flatpickr-day.selected:hover {
+    color: #ffffff !important;
+    background: var(--ela-primary) !important;
+    border-color: var(--ela-primary) !important;
+  }
+
+  .flatpickr-prev-month,
+  .flatpickr-next-month {
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .flatpickr-prev-month:hover,
+  .flatpickr-next-month:hover {
+    color: var(--ela-primary) !important;
+    background: var(--ela-primary-soft) !important;
+    transform: scale(1.08);
   }
 
   @media (max-width: 991px) {
-    .page-hero-content {
-      display: block;
+    .employee_leave_apply_summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .hero-btn {
-      width: 100%;
-      text-align: center;
-      margin-top: 18px;
+    .employee_leave_apply_summary_card:last-child {
+      grid-column: 1 / -1;
     }
   }
 
-  @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 78px;
-      right: 16px;
-      left: 16px;
-      width: auto;
-      max-width: none;
+  @media (max-width: 767px) {
+    .employee_leave_apply_hero_content {
+      align-items: stretch;
+      flex-direction: column;
     }
 
-    .page-hero {
-      padding: 23px;
-      border-radius: 22px;
+    .employee_leave_apply_back_button {
+      width: 100%;
     }
 
-    .form-shell-body {
-      padding: 18px 18px 0;
+    .employee_leave_apply_summary {
+      grid-template-columns: 1fr;
     }
 
-    .form-section {
-      padding: 16px;
-      border-radius: 18px;
+    .employee_leave_apply_summary_card:last-child {
+      grid-column: auto;
     }
 
-    .form-actions-area {
-      margin: 0 -18px;
-      padding: 18px;
+    .employee_leave_apply_form_header {
+      align-items: flex-start;
+      flex-direction: column;
     }
 
-    .form-actions {
+    .employee_leave_apply_pending_badge {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .employee_leave_apply_actions {
+      position: static;
       flex-direction: column-reverse;
     }
 
-    .save-btn,
-    .cancel-btn {
+    .employee_leave_apply_cancel_button,
+    .employee_leave_apply_submit_button {
       width: 100%;
+    }
+
+    .employee_leave_apply_toast_container {
+      top: 76px;
+      right: 12px;
+      left: 12px;
+      width: auto;
+      max-width: none;
+    }
+  }
+
+  @keyframes employeeLeaveApplyPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes employeeLeaveApplyCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes employeeLeaveApplySectionEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes employeeLeaveApplyChipEnter {
+    from {
+      opacity: 0;
+      transform: translateY(5px) scale(0.95);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes employeeLeaveApplyBubbleOne {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+
+    50% {
+      transform: translateY(16px) rotate(7deg);
+    }
+  }
+
+  @keyframes employeeLeaveApplyBubbleTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-13px) scale(1.06);
+    }
+  }
+
+  @keyframes employeeLeaveApplyPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.24);
+    }
+  }
+
+  @keyframes employeeLeaveApplyToastEnter {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes employeeLeaveApplyToastExit {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes employeeLeaveApplyToastProgress {
+    from {
+      width: 100%;
+    }
+
+    to {
+      width: 0;
+    }
+  }
+
+  @keyframes employeeLeaveApplyCalendarEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes employeeLeaveApplyAlertEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes employeeLeaveApplySpin {
+    to {
+      transform: rotate(360deg);
     }
   }
 </style>
 
 {% if messages %}
-  <div class="toast-container-custom" id="toastContainer">
+  <div
+    class="employee_leave_apply_toast_container"
+    id="employeeLeaveApplyToastContainer"
+  >
     {% for message in messages %}
-      <div class="custom-toast {{ message.tags|default:'info' }}">
-        <div class="toast-icon">
+      <div class="employee_leave_apply_toast {{ message.tags|default:'info' }}">
+        <div class="employee_leave_apply_toast_icon">
           {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12L10 17L19 7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <i class="fas fa-times"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
           {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 8V13"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="17"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
           {% else %}
-            <i class="fas fa-info"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 11V17"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="7"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
           {% endif %}
         </div>
 
-        <div class="toast-content">
-          <div class="toast-title">
-            {% if message.tags == 'success' %}Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}Error
-            {% elif message.tags == 'warning' %}Warning
-            {% else %}Notice{% endif %}
+        <div class="employee_leave_apply_toast_copy">
+          <div class="employee_leave_apply_toast_title">
+            {% if message.tags == 'success' %}
+              Success
+            {% elif message.tags == 'error' or message.tags == 'danger' %}
+              Error
+            {% elif message.tags == 'warning' %}
+              Warning
+            {% else %}
+              Notice
+            {% endif %}
           </div>
-          <div class="toast-message">{{ message }}</div>
+
+          <div class="employee_leave_apply_toast_message">
+            {{ message }}
+          </div>
         </div>
 
-        <button type="button" class="toast-close">&times;</button>
+        <button
+          type="button"
+          class="employee_leave_apply_toast_close"
+          aria-label="Close notification"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
       </div>
     {% endfor %}
   </div>
 {% endif %}
 
-<div class="container-fluid leave-form-page">
-
-  <div class="page-hero">
-    <div class="page-hero-content">
+<div class="container-fluid employee_leave_apply_page">
+  <section class="employee_leave_apply_hero">
+    <div class="employee_leave_apply_hero_content">
       <div>
-        <h1 class="h3">Apply for Leave</h1>
-        <p>Select one or multiple leave dates and submit your leave request for admin approval.</p>
+        <div class="employee_leave_apply_hero_label">
+          Employee Self Service
+        </div>
+
+        <h1>Apply for Leave</h1>
+
+        <p>
+          Select one or multiple leave dates and submit your request for administrator approval.
+        </p>
       </div>
 
-      <a href="{% url 'leave_list' %}" class="btn hero-btn">
-        <i class="fas fa-arrow-left mr-1"></i> Back to Leaves
+      <a
+        href="{% url 'leave_list' %}"
+        class="employee_leave_apply_back_button"
+      >
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M15 18L9 12L15 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>Back to Leaves</span>
       </a>
     </div>
-  </div>
+  </section>
 
-  <div class="form-shell">
-    <div class="form-shell-header">
-      <h5>
-        <i class="fas fa-calendar-plus text-primary mr-1"></i>
-        Leave Application
-      </h5>
-      <p>Your leave request will be submitted as pending until admin reviews it.</p>
+  <section class="employee_leave_apply_summary">
+    <article class="employee_leave_apply_summary_card">
+      <div class="employee_leave_apply_summary_icon blue">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="8"
+            r="4"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="employee_leave_apply_summary_copy">
+        <div class="employee_leave_apply_summary_label">
+          Employee
+        </div>
+
+        <p class="employee_leave_apply_summary_value">
+          {{ request.user.get_full_name|default:request.user.username }}
+        </p>
+      </div>
+    </article>
+
+    <article class="employee_leave_apply_summary_card">
+      <div class="employee_leave_apply_summary_icon green">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect
+            x="4"
+            y="5"
+            width="16"
+            height="15"
+            rx="2"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 3V7M16 3V7M4 10H20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M9 15L11 17L15 13"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div class="employee_leave_apply_summary_copy">
+        <div class="employee_leave_apply_summary_label">
+          Date Selection
+        </div>
+
+        <p
+          class="employee_leave_apply_summary_value"
+          id="employeeLeaveApplySelectedCount"
+        >
+          0 Days
+        </p>
+      </div>
+    </article>
+
+    <article class="employee_leave_apply_summary_card">
+      <div class="employee_leave_apply_summary_icon purple">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M12 7V12L15 14"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="employee_leave_apply_summary_copy">
+        <div class="employee_leave_apply_summary_label">
+          Initial Status
+        </div>
+
+        <p class="employee_leave_apply_summary_value">
+          Pending Review
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="employee_leave_apply_form_shell">
+    <div class="employee_leave_apply_form_header">
+      <div class="employee_leave_apply_form_title_wrap">
+        <div class="employee_leave_apply_form_title_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect
+              x="4"
+              y="5"
+              width="16"
+              height="15"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+            <path
+              d="M8 3V7M16 3V7M4 10H20M12 13V18M9.5 15.5H14.5"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <h2>Leave Application</h2>
+
+          <p>
+            Your application will remain pending until an administrator reviews it.
+          </p>
+        </div>
+      </div>
+
+      <div class="employee_leave_apply_pending_badge">
+        Pending Approval
+      </div>
     </div>
 
-    <div class="form-shell-body">
-      <form method="post" id="employeeLeaveApplyForm" novalidate>
+    <div class="employee_leave_apply_form_body">
+      <form
+        method="post"
+        id="employeeLeaveApplyForm"
+        novalidate
+      >
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-          <div class="non-field-errors">{{ form.non_field_errors }}</div>
+          <div class="employee_leave_apply_non_field_error">
+            {{ form.non_field_errors }}
+          </div>
         {% endif %}
 
-        {{ form.employee }}
+        <div class="employee_leave_apply_hidden_employee">
+          {{ form.employee }}
+        </div>
 
-        <div class="form-section">
-          <div class="section-title">
-            <span class="section-icon"><i class="fas fa-user"></i></span>
+        <div
+          class="employee_leave_apply_inline_alert"
+          id="employeeLeaveApplyInlineAlert"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+            <path
+              d="M12 7V13"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+            <circle
+              cx="12"
+              cy="17"
+              r="1"
+              fill="currentColor"
+            />
+          </svg>
+
+          <span id="employeeLeaveApplyInlineAlertText">
+            Please select at least one leave date.
+          </span>
+        </div>
+
+        <section class="employee_leave_apply_section">
+          <div class="employee_leave_apply_section_header">
+            <span class="employee_leave_apply_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="8"
+                  r="4"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
             Employee Information
           </div>
 
-          <div class="employee-info-card">
-            <div class="employee-info-icon">
-              <i class="fas fa-user-check"></i>
+          <div class="employee_leave_apply_employee_card">
+            <div class="employee_leave_apply_employee_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="9"
+                  cy="8"
+                  r="3"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M15 12L17 14L21 9"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
             </div>
 
-            <div>
-              <div class="employee-info-name">
+            <div class="employee_leave_apply_employee_copy">
+              <div class="employee_leave_apply_employee_name">
                 {{ request.user.get_full_name|default:request.user.username }}
               </div>
-              <div class="employee-info-meta">
-                @{{ request.user.username }}
-                {% if request.user.email %}
-                  · {{ request.user.email }}
-                {% endif %}
+
+              <div class="employee_leave_apply_employee_meta">
+                @{{ request.user.username }}{% if request.user.email %} · {{ request.user.email }}{% endif %}
               </div>
             </div>
           </div>
 
           {% if form.employee.errors %}
-            <div class="field-error">{{ form.employee.errors }}</div>
+            <div class="employee_leave_apply_field_error">
+              {{ form.employee.errors }}
+            </div>
           {% else %}
-            <div class="field-help">Leave will be submitted for your own account.</div>
+            <div class="employee_leave_apply_field_help">
+              This leave application will be submitted for your own account.
+            </div>
           {% endif %}
-        </div>
+        </section>
 
-        <div class="form-section">
-          <div class="section-title">
-            <span class="section-icon"><i class="fas fa-calendar-alt"></i></span>
+        <section class="employee_leave_apply_section">
+          <div class="employee_leave_apply_section_header">
+            <span class="employee_leave_apply_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="4"
+                  y="5"
+                  width="16"
+                  height="15"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M8 3V7M16 3V7M4 10H20"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
             Leave Dates
           </div>
 
-          <div class="form-grid">
-            <div class="form-field col-12-custom">
-              <label for="leaveDatesInput">Select Date / Multiple Dates</label>
+          <div class="employee_leave_apply_grid">
+            <div class="employee_leave_apply_field employee_leave_apply_col_12">
+              <label for="{{ form.leave_dates.id_for_label }}">
+                Select Date / Multiple Dates
+              </label>
+
               {{ form.leave_dates }}
 
-              <div class="date-preview" id="datePreview"></div>
+              <div
+                class="employee_leave_apply_date_preview"
+                id="employeeLeaveApplyDatePreview"
+              ></div>
 
               {% if form.leave_dates.errors %}
-                <div class="field-error">{{ form.leave_dates.errors }}</div>
+                <div class="employee_leave_apply_field_error">
+                  {{ form.leave_dates.errors }}
+                </div>
               {% else %}
-                <div class="field-help">You can select one date or multiple dates from calendar.</div>
+                <div class="employee_leave_apply_field_help">
+                  Select one or multiple dates from the calendar.
+                </div>
               {% endif %}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-section">
-          <div class="section-title">
-            <span class="section-icon"><i class="fas fa-comment-alt"></i></span>
+        <section class="employee_leave_apply_section">
+          <div class="employee_leave_apply_section_header">
+            <span class="employee_leave_apply_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 5H19V16H9L5 20V5Z"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8 9H16M8 13H13"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
             Leave Reason
           </div>
 
-          <div class="form-grid">
-            <div class="form-field col-12-custom">
-              <label for="{{ form.reason.id_for_label }}">Reason / Note</label>
+          <div class="employee_leave_apply_grid">
+            <div class="employee_leave_apply_field employee_leave_apply_col_12">
+              <label for="{{ form.reason.id_for_label }}">
+                Reason / Note
+              </label>
+
               {{ form.reason }}
 
               {% if form.reason.errors %}
-                <div class="field-error">{{ form.reason.errors }}</div>
+                <div class="employee_leave_apply_field_error">
+                  {{ form.reason.errors }}
+                </div>
               {% else %}
-                <div class="field-help">Write your leave reason or note.</div>
+                <div class="employee_leave_apply_field_help">
+                  Add the reason for your leave application.
+                </div>
               {% endif %}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-actions-area">
-          <div class="form-actions">
-            <a href="{% url 'leave_list' %}" class="btn cancel-btn">
-              <i class="fas fa-times mr-1"></i> Cancel
-            </a>
+        <div class="employee_leave_apply_actions">
+          <a
+            href="{% url 'leave_list' %}"
+            class="employee_leave_apply_cancel_button"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
 
-            <button type="submit" class="btn save-btn" id="saveLeaveBtn">
-              <i class="fas fa-paper-plane mr-1"></i> Submit Leave Application
-            </button>
-          </div>
+            <span>Cancel</span>
+          </a>
+
+          <button
+            type="submit"
+            class="employee_leave_apply_submit_button"
+            id="employeeLeaveApplySubmitButton"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 5L21 12L4 19L7 12L4 5Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M7 12H21"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <span>Submit Leave Application</span>
+          </button>
         </div>
       </form>
     </div>
-  </div>
-
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const toasts = document.querySelectorAll('.custom-toast');
-  const form = document.getElementById('employeeLeaveApplyForm');
-  const saveBtn = document.getElementById('saveLeaveBtn');
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
 
-  const employeeHiddenInput = document.getElementById('{{ form.employee.id_for_label }}');
-  const leaveDatesInput = document.getElementById('leaveDatesInput');
-  const datePreview = document.getElementById('datePreview');
+  const form = document.getElementById(
+    "employeeLeaveApplyForm"
+  );
+
+  const submitButton = document.getElementById(
+    "employeeLeaveApplySubmitButton"
+  );
+
+  const employeeHiddenInput = document.getElementById(
+    "{{ form.employee.id_for_label }}"
+  );
+
+  const leaveDatesInput = document.getElementById(
+    "{{ form.leave_dates.id_for_label }}"
+  );
+
+  const datePreview = document.getElementById(
+    "employeeLeaveApplyDatePreview"
+  );
+
+  const selectedCount = document.getElementById(
+    "employeeLeaveApplySelectedCount"
+  );
+
+  const inlineAlert = document.getElementById(
+    "employeeLeaveApplyInlineAlert"
+  );
+
+  const inlineAlertText = document.getElementById(
+    "employeeLeaveApplyInlineAlertText"
+  );
 
   function closeToast(toast) {
-    toast.style.animation = 'toastSlideOut .25s ease forwards';
-
-    setTimeout(function () {
-      toast.remove();
-    }, 250);
-  }
-
-  toasts.forEach(function (toast) {
-    const closeBtn = toast.querySelector('.toast-close');
-
-    closeBtn.addEventListener('click', function () {
-      closeToast(toast);
-    });
-
-    setTimeout(function () {
-      closeToast(toast);
-    }, 4000);
-  });
-
-  function renderDatePreview(value) {
-    datePreview.innerHTML = '';
-
-    if (!value) {
+    if (!toast) {
       return;
     }
 
-    const dates = value.split(',').map(function (item) {
-      return item.trim();
-    }).filter(Boolean);
+    toast.style.animation =
+      "employeeLeaveApplyToastExit 0.22s ease forwards";
 
-    dates.forEach(function (date) {
-      const chip = document.createElement('span');
-      chip.className = 'date-chip';
-      chip.innerHTML = '<i class="fas fa-calendar-check"></i> ' + date;
+    window.setTimeout(function () {
+      toast.remove();
+    }, 220);
+  }
+
+  document
+    .querySelectorAll(".employee_leave_apply_toast")
+    .forEach(function (toast) {
+      const closeButton = toast.querySelector(
+        ".employee_leave_apply_toast_close"
+      );
+
+      if (closeButton) {
+        closeButton.addEventListener(
+          "click",
+          function () {
+            closeToast(toast);
+          }
+        );
+      }
+
+      window.setTimeout(function () {
+        closeToast(toast);
+      }, 4200);
+    });
+
+  function escapeHtml(value) {
+    return String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function getSelectedDates(value) {
+    return String(value || "")
+      .split(",")
+      .map(function (item) {
+        return item.trim();
+      })
+      .filter(Boolean);
+  }
+
+  function updateSelectedCount(dates) {
+    const count = dates.length;
+
+    if (selectedCount) {
+      selectedCount.textContent =
+        count + (count === 1 ? " Day" : " Days");
+    }
+  }
+
+  function renderDatePreview(value) {
+    if (!datePreview) {
+      return;
+    }
+
+    datePreview.innerHTML = "";
+
+    const dates = getSelectedDates(value);
+
+    updateSelectedCount(dates);
+
+    if (!dates.length) {
+      const emptyPreview = document.createElement("span");
+
+      emptyPreview.className =
+        "employee_leave_apply_empty_preview";
+
+      emptyPreview.textContent =
+        "No leave date selected";
+
+      datePreview.appendChild(emptyPreview);
+      return;
+    }
+
+    dates.forEach(function (date, index) {
+      const chip = document.createElement("span");
+
+      chip.className =
+        "employee_leave_apply_date_chip";
+
+      chip.style.animationDelay =
+        Math.min(index * 0.035, 0.35) + "s";
+
+      chip.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect
+            x="4"
+            y="5"
+            width="16"
+            height="15"
+            rx="2"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 3V7M16 3V7M4 10H20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M9 15L11 17L15 13"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>${escapeHtml(date)}</span>
+      `;
+
       datePreview.appendChild(chip);
     });
   }
 
-  flatpickr(leaveDatesInput, {
-    mode: 'multiple',
-    dateFormat: 'Y-m-d',
-    conjunction: ',',
-    allowInput: true,
-    onChange: function (selectedDates, dateStr) {
-      renderDatePreview(dateStr);
-    },
-    onReady: function (selectedDates, dateStr) {
-      renderDatePreview(dateStr);
+  function showInlineAlert(message) {
+    if (!inlineAlert || !inlineAlertText) {
+      return;
     }
-  });
 
-  if (employeeHiddenInput) {
-    employeeHiddenInput.value = "{{ request.user.id }}";
+    inlineAlertText.textContent =
+      message || "Please check the form.";
+
+    inlineAlert.classList.add("show");
+
+    inlineAlert.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
   }
 
-  if (form && saveBtn) {
-    form.addEventListener('submit', function (e) {
-      if (!leaveDatesInput.value.trim()) {
-        e.preventDefault();
-        alert('Please select at least one leave date.');
-        return;
-      }
+  function hideInlineAlert() {
+    if (inlineAlert) {
+      inlineAlert.classList.remove("show");
+    }
+  }
 
-      saveBtn.disabled = true;
-      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Submitting...';
+  if (employeeHiddenInput) {
+    employeeHiddenInput.value =
+      "{{ request.user.id }}";
+  }
+
+  if (leaveDatesInput && window.flatpickr) {
+    const defaultDates = getSelectedDates(
+      leaveDatesInput.value
+    );
+
+    flatpickr(leaveDatesInput, {
+      mode: "multiple",
+      dateFormat: "Y-m-d",
+      conjunction: ",",
+      allowInput: true,
+      disableMobile: true,
+      defaultDate: defaultDates,
+
+      onChange: function (
+        selectedDates,
+        dateString
+      ) {
+        hideInlineAlert();
+        renderDatePreview(dateString);
+      },
+
+      onReady: function (
+        selectedDates,
+        dateString
+      ) {
+        renderDatePreview(dateString);
+      },
+
+      onValueUpdate: function (
+        selectedDates,
+        dateString
+      ) {
+        renderDatePreview(dateString);
+      }
     });
+  } else if (leaveDatesInput) {
+    leaveDatesInput.addEventListener(
+      "input",
+      function () {
+        hideInlineAlert();
+        renderDatePreview(
+          leaveDatesInput.value
+        );
+      }
+    );
+
+    renderDatePreview(
+      leaveDatesInput.value
+    );
+  }
+
+  if (form && submitButton) {
+    form.addEventListener(
+      "submit",
+      function (event) {
+        if (employeeHiddenInput) {
+          employeeHiddenInput.value =
+            "{{ request.user.id }}";
+        }
+
+        if (
+          !leaveDatesInput ||
+          !leaveDatesInput.value.trim()
+        ) {
+          event.preventDefault();
+
+          showInlineAlert(
+            "Please select at least one leave date before submitting."
+          );
+
+          if (
+            leaveDatesInput &&
+            leaveDatesInput._flatpickr
+          ) {
+            leaveDatesInput._flatpickr.open();
+          } else if (leaveDatesInput) {
+            leaveDatesInput.focus();
+          }
+
+          return;
+        }
+
+        hideInlineAlert();
+
+        submitButton.disabled = true;
+
+        submitButton.innerHTML = `
+          <span class="employee_leave_apply_spinner"></span>
+          <span>Submitting...</span>
+        `;
+      }
+    );
   }
 });
 </script>

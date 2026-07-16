@@ -11,1226 +11,2120 @@
     background: #f7f9fc !important;
   }
 
+  body.attendance-modal-open {
+    overflow: hidden !important;
+  }
+
   .attendance-page,
-  .attendance-page * {
+  .attendance-page *,
+  .attendance-page *::before,
+  .attendance-page *::after,
+  .attendance-export-modal,
+  .attendance-export-modal * {
     box-sizing: border-box;
   }
 
   .attendance-page {
-    max-width: 100%;
-    animation: pageFadeUp .3s ease both;
+    --attendance-primary: #2563eb;
+    --attendance-primary-dark: #1d4ed8;
+    --attendance-primary-light: #eff6ff;
+    --attendance-primary-soft: #dbeafe;
+    --attendance-success: #15803d;
+    --attendance-success-light: #dcfce7;
+    --attendance-warning: #b77900;
+    --attendance-warning-light: #fef3c7;
+    --attendance-purple: #7c3aed;
+    --attendance-purple-light: #ede9fe;
+    --attendance-cyan: #0e7490;
+    --attendance-cyan-light: #cffafe;
+    --attendance-danger: #dc2626;
+    --attendance-danger-light: #fee2e2;
+    --attendance-text: #1e293b;
+    --attendance-soft-text: #526078;
+    --attendance-muted: #94a3b8;
+    --attendance-border: #dce4ef;
+    --attendance-surface: #ffffff;
+    --attendance-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    --attendance-hover-shadow: 0 18px 38px rgba(37, 99, 235, 0.13);
+
+    width: 100%;
+    color: var(--attendance-text);
+    animation: attendancePageEnter 280ms ease both;
   }
 
-  .attendance-hero {
+  .attendance-page button,
+  .attendance-page input {
+    font: inherit;
+  }
+
+  .attendance-page a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .attendance-page .attendance-hero {
     position: relative;
-    overflow: hidden;
-    border-radius: 18px;
-    padding: 16px 18px;
+    min-height: 88px;
+    display: flex;
+    align-items: center;
     margin-bottom: 12px;
-    background: linear-gradient(135deg, #5168f4 0%, #4e73df 50%, #19b7c9 100%);
-    color: #fff;
-    box-shadow: 0 12px 26px rgba(78, 115, 223, .2);
+    padding: 17px 19px;
+    overflow: hidden;
+    color: #ffffff;
+    background: linear-gradient(
+      120deg,
+      #5367ee 0%,
+      #3f77df 50%,
+      #23b5c7 100%
+    );
+    border-radius: 17px;
+    box-shadow: 0 14px 30px rgba(63, 119, 223, 0.2);
   }
 
-  .attendance-hero::before,
-  .attendance-hero::after {
+  .attendance-page .attendance-hero::before,
+  .attendance-page .attendance-hero::after {
     content: "";
     position: absolute;
     border-radius: 50%;
-    background: rgba(255,255,255,.13);
-    animation: floatingOrb 7s ease-in-out infinite;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
   }
 
-  .attendance-hero::before {
-    width: 150px;
-    height: 150px;
-    right: -50px;
-    top: -65px;
+  .attendance-page .attendance-hero::before {
+    top: -85px;
+    right: -45px;
+    width: 180px;
+    height: 180px;
+    animation: attendanceOrb 7s ease-in-out infinite;
   }
 
-  .attendance-hero::after {
-    width: 80px;
-    height: 80px;
+  .attendance-page .attendance-hero::after {
     right: 115px;
-    bottom: -42px;
-    animation-direction: reverse;
+    bottom: -48px;
+    width: 95px;
+    height: 95px;
+    animation: attendanceOrb 8s ease-in-out infinite reverse;
   }
 
-  .hero-inner {
+  .attendance-page .attendance-hero-inner {
     position: relative;
     z-index: 2;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 18px;
   }
 
-  .hero-title {
-    margin: 0 0 2px;
-    color: #fff;
-    font-size: 19px;
-    font-weight: 900;
-    letter-spacing: -.2px;
-  }
-
-  .hero-subtitle {
+  .attendance-page .attendance-hero-title {
     margin: 0;
-    color: rgba(255,255,255,.9);
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-
-  .hero-btn {
-    border: 0;
-    border-radius: 11px;
-    background: #fff;
-    color: #344054;
-    padding: 8px 12px;
-    font-size: 11px;
+    color: #ffffff;
+    font-size: clamp(1.15rem, 2.2vw, 1.42rem);
     font-weight: 900;
-    box-shadow: 0 8px 18px rgba(0,0,0,.14);
-    transition: .2s ease;
-    white-space: nowrap;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
   }
 
-  .hero-btn:hover {
-    color: #4e73df;
-    transform: translateY(-2px);
+  .attendance-page .attendance-hero-subtitle {
+    margin: 5px 0 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.72rem;
+    font-weight: 750;
   }
 
-  .hero-btn-alt {
-    background: #fff3d8;
-    color: #9c7000;
-  }
-
-  .hero-btn-pdf {
-    background: #ffe3e3;
-    color: #d63333;
-  }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(130px, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .stat-card {
-    position: relative;
-    overflow: hidden;
-    background: #fff;
-    border-radius: 16px;
-    padding: 12px;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, .065);
-    transition: .2s ease;
-    animation: cardPop .25s ease both;
-  }
-
-  .stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 26px rgba(15, 23, 42, .1);
-  }
-
-  .stat-card::after {
-    content: "";
-    position: absolute;
-    right: -24px;
-    bottom: -24px;
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    background: #f4f7ff;
-  }
-
-  .stat-icon {
-    position: relative;
-    z-index: 2;
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
+  .attendance-page .attendance-hero-actions {
     display: flex;
     align-items: center;
+    gap: 8px;
+  }
+
+  .attendance-page .attendance-export-button {
+    min-width: 96px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    font-size: 14px;
-    margin-bottom: 7px;
-    animation: iconFloat 3.5s ease-in-out infinite;
+    gap: 7px;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 900;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
   }
 
-  .stat-blue {
-    background: #eef3ff;
-    color: #4e73df;
+  .attendance-page .attendance-export-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.2);
   }
 
-  .stat-green {
-    background: #e9f8ee;
-    color: #1f9254;
+  .attendance-page .attendance-export-button.excel {
+    color: #8a6200;
+    background: #fff3cf;
   }
 
-  .stat-red {
-    background: #ffe3e3;
-    color: #d63333;
+  .attendance-page .attendance-export-button.pdf {
+    color: #c0262d;
+    background: #ffe1e4;
   }
 
-  .stat-yellow {
-    background: #fff3d8;
-    color: #af7d00;
+  .attendance-page .attendance-export-button svg {
+    width: 17px;
+    height: 17px;
   }
 
-  .stat-label {
+  .attendance-page .attendance-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .attendance-page .attendance-stat-card {
+    position: relative;
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px;
+    overflow: hidden;
+    background: var(--attendance-surface);
+    border: 1px solid rgba(220, 228, 239, 0.72);
+    border-radius: 15px;
+    box-shadow: var(--attendance-shadow);
+    transition:
+      transform 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease;
+  }
+
+  .attendance-page .attendance-stat-card::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -32px;
+    width: 88px;
+    height: 88px;
+    background: #f2f6ff;
+    border-radius: 50%;
+  }
+
+  .attendance-page .attendance-stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--attendance-primary-soft);
+    box-shadow: var(--attendance-hover-shadow);
+  }
+
+  .attendance-page .attendance-stat-icon {
     position: relative;
     z-index: 2;
-    color: #667085;
-    font-size: 10px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    transition: transform 170ms ease;
+  }
+
+  .attendance-page .attendance-stat-card:hover .attendance-stat-icon {
+    transform: rotate(-5deg) scale(1.08);
+  }
+
+  .attendance-page .attendance-stat-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .attendance-page .attendance-stat-icon.blue {
+    color: var(--attendance-primary);
+    background: var(--attendance-primary-light);
+  }
+
+  .attendance-page .attendance-stat-icon.green {
+    color: var(--attendance-success);
+    background: var(--attendance-success-light);
+  }
+
+  .attendance-page .attendance-stat-icon.purple {
+    color: var(--attendance-purple);
+    background: var(--attendance-purple-light);
+  }
+
+  .attendance-page .attendance-stat-icon.yellow {
+    color: var(--attendance-warning);
+    background: var(--attendance-warning-light);
+  }
+
+  .attendance-page .attendance-stat-copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .attendance-page .attendance-stat-label {
+    color: var(--attendance-soft-text);
+    font-size: 0.61rem;
     font-weight: 900;
+    line-height: 1.15;
     text-transform: uppercase;
-    margin-bottom: 1px;
   }
 
-  .stat-value {
-    position: relative;
-    z-index: 2;
-    color: #344054;
-    font-size: 21px;
+  .attendance-page .attendance-stat-value {
+    margin: 4px 0 0;
+    color: var(--attendance-text);
+    font-size: 1.35rem;
     font-weight: 900;
-    margin: 0;
+    line-height: 1;
   }
 
-  .filter-card {
+  .attendance-page .attendance-filter-card {
     position: relative;
     z-index: 300;
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, .065);
     margin-bottom: 12px;
     overflow: visible;
-    animation: slideInSoft .3s ease both;
+    background: #ffffff;
+    border: 1px solid rgba(220, 228, 239, 0.72);
+    border-radius: 16px;
+    box-shadow: var(--attendance-shadow);
   }
 
-  .filter-body {
-    padding: 12px;
+  .attendance-page .attendance-filter-body {
+    padding: 13px;
     overflow: visible;
   }
 
-  .compact-filter-row {
+  .attendance-page .attendance-quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .attendance-page .attendance-quick-button {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 13px;
+    color: var(--attendance-soft-text);
+    background: #ffffff;
+    border: 1px solid var(--attendance-border);
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 850;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .attendance-page .attendance-quick-button:hover,
+  .attendance-page .attendance-quick-button.active {
+    color: #ffffff;
+    background: linear-gradient(
+      135deg,
+      var(--attendance-primary),
+      var(--attendance-primary-dark)
+    );
+    border-color: var(--attendance-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 7px 16px rgba(37, 99, 235, 0.2);
+  }
+
+  .attendance-page .attendance-filter-grid {
     display: grid;
-    grid-template-columns: minmax(250px, 1.7fr) 115px 115px 130px 145px 82px;
+    grid-template-columns:
+      minmax(235px, 2fr)
+      minmax(98px, 0.75fr)
+      minmax(92px, 0.7fr)
+      minmax(108px, 0.85fr)
+      minmax(125px, 1fr)
+      76px;
     gap: 8px;
     align-items: end;
     overflow: visible;
   }
 
-  .quick-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 9px;
-  }
-
-  .quick-btn {
-    border: 1px solid #dbe3f0;
-    background: #fff;
-    color: #4f5d73;
-    min-height: 30px;
-    border-radius: 999px;
-    padding: 5px 10px;
-    font-size: 11px;
-    font-weight: 900;
-    transition: .2s ease;
-  }
-
-  .quick-btn:hover,
-  .quick-btn.active {
-    background: #4e73df;
-    border-color: #4e73df;
-    color: #fff;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(78, 115, 223, .18);
-  }
-
-  .filter-label {
-    display: block;
-    color: #4f5d73;
-    font-size: 10px;
-    font-weight: 900;
-    margin-bottom: 4px;
-  }
-
-  .employee-search-wrap {
+  .attendance-page .attendance-filter-group {
     position: relative;
-    z-index: 99999;
+    min-width: 0;
   }
 
-  .search-icon {
-    position: absolute;
-    left: 11px;
-    top: 32px;
-    color: #98a2b3;
-    z-index: 2;
-    font-size: 11px;
-  }
-
-  .filter-input,
-  .filter-select {
-    width: 100%;
-    height: 34px;
-    min-height: 34px;
-    border: 1px solid #dbe3f0;
-    border-radius: 10px;
-    background: #fff;
-    color: #344054;
-    font-size: 11px;
-    font-weight: 700;
-    transition: .2s ease;
-  }
-
-  .employee-input {
-    padding-left: 31px;
-  }
-
-  .filter-input:focus,
-  .filter-select:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 3px rgba(78,115,223,.1);
-    outline: none;
-  }
-
-  .employee-dropdown {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 5px);
-    z-index: 999999;
-    background: #fff;
-    border: 1px solid #e5eaf3;
-    border-radius: 13px;
-    box-shadow: 0 18px 42px rgba(15, 23, 42, .2);
-    max-height: 250px;
-    overflow-y: auto;
-    display: none;
-    animation: dropdownFade .15s ease both;
-  }
-
-  .employee-option {
-    padding: 9px 11px;
-    display: flex;
-    gap: 8px;
-    align-items: flex-start;
-    cursor: pointer;
-    border-bottom: 1px solid #f1f3f7;
-    transition: .15s ease;
-    background: #fff;
-  }
-
-  .employee-option:hover {
-    background: #f4f7ff;
-    padding-left: 14px;
-  }
-
-  .employee-option-icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 9px;
-    background: #eef3ff;
-    color: #4e73df;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 11px;
-  }
-
-  .employee-option-name {
+  .attendance-page .attendance-filter-label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--attendance-text);
+    font-size: 0.64rem;
     font-weight: 900;
-    color: #344054;
-    font-size: 11px;
     line-height: 1.2;
   }
 
-  .employee-option-meta {
-    color: #667085;
-    font-size: 10px;
-    font-weight: 700;
-    margin-top: 2px;
-  }
-
-  .no-employee {
-    display: none;
-    padding: 11px;
-    color: #98a2b3;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .clear-btn {
-    height: 34px;
-    border-radius: 10px;
-    font-size: 11px;
-    font-weight: 900;
-    transition: .2s ease;
-    width: 100%;
-    background: #eef2f7;
-    border: 0;
-    color: #4f5d73;
-  }
-
-  .clear-btn:hover {
-    transform: translateY(-1px);
-    background: #e2e8f0;
-  }
-
-  .table-shell {
+  .attendance-page .attendance-search-wrap {
     position: relative;
-    z-index: 1;
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 10px 26px rgba(15, 23, 42, .075);
-    overflow: hidden;
-    margin-bottom: 20px;
-    animation: slideInSoft .35s ease both;
+    z-index: 700;
   }
 
-  .table-header {
-    padding: 12px 14px;
-    border-bottom: 1px solid #eef2f7;
+  .attendance-page .attendance-search-field {
+    position: relative;
+  }
+
+  .attendance-page .attendance-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 17px;
+    height: 17px;
+    display: grid;
+    place-items: center;
+    color: var(--attendance-muted);
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) scale(1);
+    pointer-events: none;
+    transition:
+      opacity 150ms ease,
+      visibility 150ms ease,
+      transform 150ms ease;
+  }
+
+  .attendance-page .attendance-search-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .attendance-page
+  .attendance-search-field.has-value
+  .attendance-search-icon {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-50%) scale(0.82);
+  }
+
+  .attendance-page .attendance-filter-input {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 9px 12px 9px 39px;
+    color: var(--attendance-text);
+    background: #ffffff;
+    border: 1px solid var(--attendance-border);
+    border-radius: 12px;
+    outline: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      padding 150ms ease;
+  }
+
+  .attendance-page .attendance-filter-input:focus {
+    border-color: var(--attendance-primary);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.09);
+  }
+
+  .attendance-page
+  .attendance-search-field.has-value
+  .attendance-filter-input {
+    padding-left: 12px;
+  }
+
+  .attendance-page .attendance-employee-dropdown {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    left: 0;
+    z-index: 9000;
+    display: none;
+    max-height: 270px;
+    overflow-y: auto;
+    padding: 7px;
+    background: #ffffff;
+    border: 1px solid var(--attendance-border);
+    border-radius: 14px;
+    box-shadow: 0 22px 52px rgba(15, 23, 42, 0.2);
+  }
+
+  .attendance-page .attendance-employee-dropdown.is-open {
+    display: block;
+    animation: attendanceDropdownEnter 150ms ease both;
+  }
+
+  .attendance-page .attendance-employee-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .attendance-page .attendance-employee-option:hover {
+    background: var(--attendance-primary-light);
+    transform: translateX(2px);
+  }
+
+  .attendance-page .attendance-employee-icon {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+    display: grid;
+    place-items: center;
+    color: var(--attendance-primary);
+    background: var(--attendance-primary-light);
+    border-radius: 9px;
+  }
+
+  .attendance-page .attendance-employee-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .attendance-page .attendance-employee-copy {
+    min-width: 0;
+  }
+
+  .attendance-page .attendance-employee-name {
+    overflow: hidden;
+    color: var(--attendance-text);
+    font-size: 0.75rem;
+    font-weight: 850;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .attendance-page .attendance-employee-meta {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--attendance-muted);
+    font-size: 0.63rem;
+    font-weight: 650;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .attendance-page .attendance-no-employee {
+    display: none;
+    padding: 14px;
+    color: var(--attendance-muted);
+    font-size: 0.72rem;
+    font-weight: 750;
+    text-align: center;
+  }
+
+  .attendance-page .attendance-custom-select {
+    position: relative;
+    z-index: 600;
+  }
+
+  .attendance-page .attendance-custom-select.is-open {
+    z-index: 9500;
+  }
+
+  .attendance-page .attendance-select-trigger {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    color: var(--attendance-text);
+    background: #ffffff;
+    border: 1px solid var(--attendance-border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: left;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
   }
 
-  .table-title {
-    font-size: 13px;
+  .attendance-page .attendance-select-trigger:hover,
+  .attendance-page
+  .attendance-custom-select.is-open
+  .attendance-select-trigger {
+    border-color: var(--attendance-primary);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+  }
+
+  .attendance-page .attendance-select-value {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .attendance-page .attendance-select-chevron {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    color: var(--attendance-soft-text);
+    transition: transform 160ms ease;
+  }
+
+  .attendance-page
+  .attendance-custom-select.is-open
+  .attendance-select-chevron {
+    transform: rotate(180deg);
+  }
+
+  .attendance-page .attendance-select-menu {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    left: 0;
+    z-index: 9999;
+    display: none;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 7px;
+    color: var(--attendance-text);
+    background: #ffffff;
+    border: 1px solid var(--attendance-border);
+    border-radius: 13px;
+    box-shadow: 0 22px 52px rgba(15, 23, 42, 0.2);
+  }
+
+  .attendance-page
+  .attendance-custom-select.is-open
+  .attendance-select-menu {
+    display: block;
+    animation: attendanceDropdownEnter 150ms ease both;
+  }
+
+  .attendance-page .attendance-select-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    color: var(--attendance-soft-text);
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 750;
+    text-align: left;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .attendance-page .attendance-select-option:hover,
+  .attendance-page .attendance-select-option.is-selected {
+    color: var(--attendance-primary-dark);
+    background: var(--attendance-primary-light);
+    transform: translateX(2px);
+  }
+
+  .attendance-page .attendance-select-option.is-selected::after {
+    content: "✓";
+    color: var(--attendance-primary);
+    font-size: 0.78rem;
     font-weight: 900;
-    color: #344054;
-    margin-bottom: 1px;
   }
 
-  .table-subtitle {
-    color: #667085;
-    font-size: 10px;
-    margin: 0;
-    font-weight: 800;
-  }
-
-  .result-pill {
+  .attendance-page .attendance-clear-button {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    background: #eef3ff;
-    color: #4e73df;
-    border-radius: 999px;
+    justify-content: center;
+    padding: 8px;
+    color: var(--attendance-soft-text);
+    background: #edf2f8;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 900;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .attendance-page .attendance-clear-button:hover {
+    color: var(--attendance-danger);
+    background: var(--attendance-danger-light);
+    transform: translateY(-1px);
+  }
+
+  .attendance-page .attendance-table-card {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    margin-bottom: 18px;
+    background: #ffffff;
+    border: 1px solid rgba(220, 228, 239, 0.72);
+    border-radius: 16px;
+    box-shadow: var(--attendance-shadow);
+  }
+
+  .attendance-page .attendance-table-header {
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px;
+    border-bottom: 1px solid var(--attendance-border);
+  }
+
+  .attendance-page .attendance-table-title {
+    margin: 0;
+    color: var(--attendance-text);
+    font-size: 0.88rem;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+
+  .attendance-page .attendance-table-subtitle {
+    margin: 4px 0 0;
+    color: var(--attendance-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+
+  .attendance-page .attendance-result-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 6px 10px;
+    color: var(--attendance-primary);
+    background: var(--attendance-primary-light);
+    border: 1px solid var(--attendance-primary-soft);
+    border-radius: 999px;
+    font-size: 0.66rem;
     font-weight: 900;
-    font-size: 10px;
   }
 
-  .table-body {
-    padding: 12px 14px 14px;
+  .attendance-page .attendance-result-pill svg {
+    width: 14px;
+    height: 14px;
   }
 
-  .table-loader {
+  .attendance-page .attendance-table-body {
+    padding: 11px;
+  }
+
+  .attendance-page .attendance-table-loader {
     display: none;
+    padding: 12px;
+    color: var(--attendance-primary);
+    font-size: 0.73rem;
+    font-weight: 850;
     text-align: center;
-    padding: 14px;
-    color: #4e73df;
-    font-size: 11px;
-    font-weight: 900;
   }
 
-  .table-loader.show {
+  .attendance-page .attendance-table-loader.show {
     display: block;
   }
 
-  .attendance-table-wrap {
+  .attendance-page .attendance-table-wrap {
     width: 100%;
     overflow-x: auto;
   }
 
-  .attendance-table {
+  .attendance-page .attendance-table {
     width: 100%;
-    border-collapse: collapse;
+    min-width: 1000px;
     table-layout: fixed;
-    margin-bottom: 0;
-    border: 1px solid #dbe3f0;
+    border-collapse: collapse;
+    margin: 0;
+    border: 1px solid var(--attendance-border);
   }
 
-  .attendance-table thead th {
-    border: 1px solid #dbe3f0;
-    background: #f4f7fb;
-    color: #4f5d73;
-    font-size: 9px;
-    font-weight: 900;
-    text-transform: uppercase;
-    padding: 7px 4px;
-    white-space: nowrap;
+  .attendance-page .attendance-table th,
+  .attendance-page .attendance-table td {
+    min-width: 0;
     text-align: center;
-  }
-
-  .attendance-table tbody td {
-    border: 1px solid #e5eaf3;
-    padding: 6px 4px;
     vertical-align: middle;
-    color: #344054;
-    font-size: 10px;
-    min-width: 0;
-    background: #fff;
   }
 
-  .attendance-table tbody tr:nth-child(even) td {
-    background: #fafcff;
-  }
-
-  .attendance-table tbody tr:hover td {
-    background: #f4f7ff;
-  }
-
-  .col-enroll-device {
-    width: 105px;
-  }
-
-  .col-machine {
-    width: 145px;
-  }
-
-  .col-factory {
-    width: 125px;
-  }
-
-  .col-shift {
-    width: 115px;
-  }
-
-  .col-time {
-    width: 76px;
-  }
-
-  .col-duration {
-    width: 76px;
-  }
-
-  .col-late {
-    width: 70px;
-  }
-
-  .col-early {
-    width: 76px;
-  }
-
-  .col-status {
-    width: 80px;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 6px;
-    border-radius: 999px;
-    font-size: 9px;
+  .attendance-page .attendance-table thead th {
+    height: 34px;
+    padding: 5px 2px;
+    color: var(--attendance-soft-text);
+    background: linear-gradient(
+      180deg,
+      #f8faff 0%,
+      #f0f4fa 100%
+    );
+    border: 1px solid var(--attendance-border);
+    font-size: clamp(0.47rem, 0.54vw, 0.62rem);
     font-weight: 900;
-    max-width: 100%;
-    min-width: 0;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .attendance-page .attendance-table tbody td {
+    height: 48px;
+    padding: 4px 2px;
+    color: var(--attendance-text);
+    background: #ffffff;
+    border: 1px solid #e6ebf3;
+    font-size: clamp(0.52rem, 0.59vw, 0.68rem);
     line-height: 1.1;
   }
 
-  .pill-id {
-    background: #f1f3f7;
-    color: #4f5d73;
+  .attendance-page .attendance-table tbody tr:nth-child(even) td {
+    background: #fbfcff;
   }
 
-  .pill-shift {
-    background: #f0e9ff;
-    color: #7b61ff;
+  .attendance-page .attendance-table tbody tr:hover td {
+    background: var(--attendance-primary-light);
   }
 
-  .pill-factory {
-    background: #e9f8ee;
-    color: #1f9254;
+  .attendance-page .attendance-table .col-enroll-device {
+    width: 10%;
   }
 
-  .pill-time {
-    background: #f1f3f7;
-    color: #344054;
+  .attendance-page .attendance-table .col-machine {
+    width: 11%;
   }
 
-  .pill-duration {
-    background: #e7f8fb;
-    color: #128091;
+  .attendance-page .attendance-table .col-factory {
+    width: 11%;
   }
 
-  .pill-late {
-    background: #ffe3e3;
-    color: #d63333;
+  .attendance-page .attendance-table .col-shift {
+    width: 11%;
   }
 
-  .pill-early {
-    background: #fff3d8;
-    color: #af7d00;
+  .attendance-page .attendance-table .col-time {
+    width: 7.5%;
   }
 
-  .pill-ok {
-    background: #e9f8ee;
-    color: #1f9254;
+  .attendance-page .attendance-table .col-duration {
+    width: 8%;
   }
 
-  .pill-pending {
-    background: #fff3d8;
-    color: #af7d00;
+  .attendance-page .attendance-table .col-late,
+  .attendance-page .attendance-table .col-early {
+    width: 6.5%;
   }
 
-  .pill-absent {
-    background: #ffe3e3;
-    color: #d63333;
+  .attendance-page .attendance-table .col-status {
+    width: 8%;
   }
 
-  .pill-leave {
-    background: #f0e9ff;
-    color: #7b61ff;
+  .attendance-page .attendance-table .col-action {
+    width: 6%;
   }
 
-  .pill-upcoming {
-    background: #f1f3f7;
-    color: #667085;
-  }
-
-  .truncate-text {
-    display: inline-block;
+  .attendance-page .attendance-truncate {
+    display: block;
     max-width: 100%;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .enroll-device-cell {
-    line-height: 1.25;
-    font-weight: 900;
-  }
-
-  .enroll-device-cell span {
-    display: block;
-    color: #344054;
-  }
-
-  .enroll-device-cell small {
-    display: block;
-    color: #667085;
-    font-size: 9px;
-    font-weight: 800;
-    overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
-  .mobile-list {
-    display: none;
-  }
-
-  .mobile-card {
-    background: #fff;
-    border: 1px solid #dbe3f0;
-    border-radius: 14px;
-    padding: 10px;
-    box-shadow: 0 8px 18px rgba(15, 23, 42, .055);
-    margin-bottom: 9px;
-    animation: rowReveal .2s ease both;
-  }
-
-  .mobile-card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 9px;
-  }
-
-  .mobile-title {
+  .attendance-page .attendance-enroll-cell {
+    min-width: 0;
     font-weight: 900;
-    color: #344054;
-    margin-bottom: 2px;
-    font-size: 12px;
-    word-break: break-word;
+    line-height: 1.1;
   }
 
-  .mobile-subtitle {
-    color: #667085;
-    font-size: 10px;
-    font-weight: 700;
-  }
-
-  .mobile-info-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-  }
-
-  .mobile-info {
-    background: #fafcff;
-    border: 1px solid #eef2f7;
-    border-radius: 10px;
-    padding: 7px;
-  }
-
-  .mobile-label {
-    color: #667085;
-    font-size: 9px;
-    font-weight: 900;
-    text-transform: uppercase;
-    margin-bottom: 2px;
-  }
-
-  .mobile-value {
-    color: #344054;
-    font-size: 11px;
-    font-weight: 900;
-    word-break: break-word;
-  }
-
-  .empty-box {
-    padding: 36px 14px;
-    text-align: center;
-    color: #98a2b3;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .empty-box i {
-    font-size: 28px;
-    margin-bottom: 8px;
-  }
-
-  .pagination-wrap {
-    padding: 0 14px 14px;
-  }
-
-  .pagination .page-link {
-    border: 0 !important;
-    margin: 0 2px;
-    border-radius: 8px !important;
-    min-width: 32px;
-    padding: 6px 8px;
-    text-align: center;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, .06);
-    color: #5b6de8;
-    font-size: 10px;
-    font-weight: 900;
-    cursor: pointer;
-  }
-
-  .pagination .page-item.active .page-link {
-    background: #6675ef;
-    color: #fff;
-  }
-
-  .custom-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, .55);
-    backdrop-filter: blur(6px);
-    z-index: 99998;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    animation: modalFadeIn .2s ease both;
-  }
-
-  .custom-modal-backdrop.show {
-    display: flex;
-  }
-
-  .custom-modal {
-    width: 100%;
-    max-width: 460px;
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: 0 24px 70px rgba(15, 23, 42, .28);
+  .attendance-page .attendance-enroll-cell span,
+  .attendance-page .attendance-enroll-cell small {
+    display: block;
+    max-width: 100%;
     overflow: hidden;
-    animation: modalPop .22s ease both;
-    position: relative;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  .modal-close-x {
-    position: absolute;
-    top: 11px;
-    right: 11px;
-    width: 30px;
-    height: 30px;
-    border: 0;
-    border-radius: 50%;
-    background: #f1f3f7;
-    color: #667085;
-    cursor: pointer;
-    transition: .2s ease;
-    z-index: 3;
+  .attendance-page .attendance-enroll-cell small {
+    margin-top: 2px;
+    color: var(--attendance-muted);
+    font-size: 0.52rem;
+    font-weight: 750;
   }
 
-  .modal-close-x:hover {
-    background: #ffe3e3;
-    color: #d63333;
-    transform: rotate(90deg);
-  }
-
-  .modal-top {
-    padding: 20px 20px 12px;
-    text-align: center;
-    background:
-      radial-gradient(circle at top right, rgba(78, 115, 223, .14), transparent 35%),
-      radial-gradient(circle at bottom left, rgba(54, 185, 204, .12), transparent 35%),
-      #fff;
-  }
-
-  .modal-icon {
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    background: #eef3ff;
-    color: #4e73df;
+  .attendance-page .attendance-pill {
+    max-width: calc(100% - 2px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    gap: 2px;
+    padding: 3px 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    font-size: clamp(0.46rem, 0.52vw, 0.59rem);
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .attendance-page .attendance-pill.factory {
+    color: var(--attendance-success);
+    background: var(--attendance-success-light);
+  }
+
+  .attendance-page .attendance-pill.shift {
+    color: var(--attendance-purple);
+    background: var(--attendance-purple-light);
+  }
+
+  .attendance-page .attendance-pill.time {
+    color: var(--attendance-soft-text);
+    background: #eef2f7;
+  }
+
+  .attendance-page .attendance-pill.duration {
+    color: var(--attendance-cyan);
+    background: var(--attendance-cyan-light);
+  }
+
+  .attendance-page .attendance-pill.success {
+    color: var(--attendance-success);
+    background: var(--attendance-success-light);
+  }
+
+  .attendance-page .attendance-pill.warning {
+    color: var(--attendance-warning);
+    background: var(--attendance-warning-light);
+  }
+
+  .attendance-page .attendance-pill.muted {
+    color: var(--attendance-soft-text);
+    background: #eef2f7;
+  }
+
+  .attendance-page .attendance-view-button {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    display: inline-grid !important;
+    place-items: center;
+    margin: 0 auto;
+    padding: 0;
+    color: var(--attendance-primary) !important;
+    background: var(--attendance-primary-light) !important;
+    border: 1px solid var(--attendance-primary-soft) !important;
+    border-radius: 9px;
+    opacity: 1 !important;
+    visibility: visible !important;
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.11);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .attendance-page .attendance-view-button:hover {
+    color: #ffffff !important;
+    background: var(--attendance-primary) !important;
+    border-color: var(--attendance-primary) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 18px rgba(37, 99, 235, 0.25);
+  }
+
+  .attendance-page .attendance-view-button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .attendance-page .attendance-empty {
+    padding: 30px 12px;
+    color: var(--attendance-muted);
+    font-size: 0.72rem;
+    font-weight: 750;
+    text-align: center;
+  }
+
+  .attendance-page .attendance-mobile-list {
+    display: none;
+  }
+
+  .attendance-page .attendance-mobile-card {
+    margin-bottom: 9px;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid var(--attendance-border);
+    border-radius: 13px;
+    box-shadow: 0 7px 16px rgba(15, 23, 42, 0.05);
+  }
+
+  .attendance-page .attendance-mobile-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 9px;
     margin-bottom: 10px;
-    animation: iconPulse 2s ease-in-out infinite;
   }
 
-  .modal-title-custom {
+  .attendance-page .attendance-mobile-name {
+    color: var(--attendance-text);
+    font-size: 0.8rem;
     font-weight: 900;
-    color: #1f2937;
-    font-size: 17px;
-    margin-bottom: 4px;
   }
 
-  .modal-text-custom {
-    color: #667085;
-    font-size: 11px;
-    margin-bottom: 0;
-    line-height: 1.5;
+  .attendance-page .attendance-mobile-meta {
+    margin-top: 3px;
+    color: var(--attendance-muted);
+    font-size: 0.63rem;
+    font-weight: 650;
   }
 
-  .modal-body-custom {
-    padding: 16px 20px 0;
-  }
-
-  .export-grid {
+  .attendance-page .attendance-mobile-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
-  .export-group label {
-    color: #4f5d73;
-    font-size: 10px;
+  .attendance-page .attendance-mobile-info {
+    padding: 8px;
+    background: #f8faff;
+    border: 1px solid #e9eef7;
+    border-radius: 9px;
+  }
+
+  .attendance-page .attendance-mobile-label {
+    color: var(--attendance-muted);
+    font-size: 0.56rem;
     font-weight: 900;
-    margin-bottom: 4px;
-    display: block;
+    text-transform: uppercase;
   }
 
-  .export-group input {
-    min-height: 34px;
-    border-radius: 10px;
-    border: 1px solid #dbe3f0;
-    font-size: 11px;
-  }
-
-  .export-warning {
-    margin-top: 10px;
-    padding: 9px 10px;
-    border-radius: 10px;
-    background: #fff3d8;
-    color: #af7d00;
+  .attendance-page .attendance-mobile-value {
+    margin-top: 3px;
+    color: var(--attendance-text);
+    font-size: 0.69rem;
     font-weight: 800;
-    font-size: 10px;
+    word-break: break-word;
   }
 
-  .modal-actions {
-    padding: 16px 20px 20px;
+  .attendance-page .attendance-mobile-action {
+    margin-top: 9px;
+  }
+
+  .attendance-page .attendance-mobile-view {
+    width: 100%;
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--attendance-primary);
+    background: var(--attendance-primary-light);
+    border: 1px solid var(--attendance-primary-soft);
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 900;
+  }
+
+  .attendance-page .pagination-wrap {
+    padding: 0 12px 13px;
+  }
+
+  .attendance-page .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .attendance-page .pagination .page-link {
+    min-width: 31px;
+    min-height: 31px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    padding: 5px 8px;
+    color: var(--attendance-primary);
+    background: #ffffff;
+    border: 1px solid var(--attendance-border) !important;
+    border-radius: 8px !important;
+    cursor: pointer;
+    font-size: 0.65rem;
+    font-weight: 900;
+  }
+
+  .attendance-page .pagination .page-link:hover,
+  .attendance-page .pagination .page-item.active .page-link {
+    color: #ffffff;
+    background: var(--attendance-primary);
+    border-color: var(--attendance-primary) !important;
+  }
+
+  .attendance-export-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(7px);
+  }
+
+  .attendance-export-backdrop.show {
+    display: flex;
+  }
+
+  .attendance-export-modal {
+    position: relative;
+    width: min(500px, 100%);
+    overflow: hidden;
+    color: #1e293b;
+    background: #ffffff;
+    border-radius: 21px;
+    box-shadow: 0 30px 85px rgba(15, 23, 42, 0.35);
+    animation: attendanceModalEnter 200ms ease both;
+  }
+
+  .attendance-modal-close {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: #526078;
+    background: #eef2f7;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .attendance-modal-close svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .attendance-modal-header {
+    padding: 29px 22px 17px;
+    text-align: center;
+  }
+
+  .attendance-modal-icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 17px;
+  }
+
+  .attendance-modal-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .attendance-modal-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 900;
+  }
+
+  .attendance-modal-description {
+    margin: 7px 0 0;
+    color: #526078;
+    font-size: 0.74rem;
+  }
+
+  .attendance-modal-body {
+    padding: 9px 22px 0;
+  }
+
+  .attendance-export-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .attendance-export-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.68rem;
+    font-weight: 900;
+  }
+
+  .attendance-export-group input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    color: #1e293b !important;
+    background: #ffffff !important;
+    border: 1px solid #dce4ef !important;
+    border-radius: 12px !important;
+  }
+
+  .attendance-export-warning {
+    margin-top: 12px;
+    padding: 11px 12px;
+    color: #b77900;
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    border-radius: 11px;
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+
+  .attendance-modal-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
+    gap: 9px;
+    padding: 19px 22px 22px;
   }
 
-  .modal-cancel,
-  .modal-download {
-    border: 0;
-    border-radius: 11px;
-    padding: 8px 13px;
-    font-size: 11px;
-    font-weight: 900;
-    transition: .2s ease;
+  .attendance-modal-cancel,
+  .attendance-modal-download {
+    min-width: 108px;
+    min-height: 46px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    cursor: pointer;
+    font-size: 0.78rem !important;
+    font-weight: 900 !important;
   }
 
-  .modal-cancel {
-    background: #eef2f7;
-    color: #4f5d73;
+  .attendance-modal-cancel {
+    color: #526078 !important;
+    background: #edf2f8 !important;
   }
 
-  .modal-download {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-    color: #fff;
-    box-shadow: 0 8px 18px rgba(78, 115, 223, .24);
+  .attendance-modal-download {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
   }
 
-  .modal-cancel:hover,
-  .modal-download:hover {
-    transform: translateY(-2px);
+  .attendance-modal-download svg {
+    width: 17px;
+    height: 17px;
   }
 
-  @keyframes pageFadeUp {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  @media (max-width: 1050px) {
+    .attendance-page .attendance-stat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
-  @keyframes floatingOrb {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(12px) rotate(8deg); }
-  }
+    .attendance-page .attendance-filter-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 
-  @keyframes cardPop {
-    from { opacity: 0; transform: scale(.97) translateY(7px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  @keyframes iconFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-  }
-
-  @keyframes iconPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(78,115,223,.16); }
-    50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(78,115,223,0); }
-  }
-
-  @keyframes slideInSoft {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes rowReveal {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes dropdownFade {
-    from { opacity: 0; transform: translateY(-5px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes modalFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes modalPop {
-    from { opacity: 0; transform: translateY(16px) scale(.95); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @media (max-width: 1600px) {
-    .compact-filter-row {
-      grid-template-columns: 1fr 1fr 1fr;
+    .attendance-page .attendance-filter-group.search-column {
+      grid-column: span 2;
     }
   }
 
-  @media (max-width: 1200px) {
-    .stats-grid {
-      grid-template-columns: repeat(2, minmax(130px, 1fr));
-    }
-  }
-
-  @media (max-width: 991px) {
-    .hero-inner {
-      display: block;
-    }
-
-    .hero-actions {
-      margin-top: 10px;
-    }
-
-    .hero-btn {
-      width: 100%;
-      text-align: center;
-    }
-
-    .attendance-table {
+  @media (max-width: 991.98px) {
+    .attendance-page .attendance-table-wrap {
       display: none;
     }
 
-    .mobile-list {
+    .attendance-page .attendance-mobile-list {
       display: block;
-    }
-
-    .table-header {
-      display: block;
-    }
-
-    .result-pill {
-      margin-top: 8px;
     }
   }
 
-  @media (max-width: 768px) {
-    .attendance-hero {
-      padding: 16px;
-      border-radius: 16px;
+  @media (max-width: 767.98px) {
+    .attendance-page .attendance-hero-inner {
+      align-items: stretch;
+      flex-direction: column;
     }
 
-    .stats-grid {
+    .attendance-page .attendance-hero-actions {
+      width: 100%;
+    }
+
+    .attendance-page .attendance-export-button {
+      flex: 1;
+    }
+
+    .attendance-page .attendance-filter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .attendance-page .attendance-filter-group.search-column {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .attendance-page .attendance-stat-grid,
+    .attendance-page .attendance-filter-grid,
+    .attendance-page .attendance-mobile-grid,
+    .attendance-export-grid {
       grid-template-columns: 1fr;
     }
 
-    .compact-filter-row {
-      grid-template-columns: 1fr;
+    .attendance-page .attendance-table-header {
+      align-items: stretch;
+      flex-direction: column;
     }
 
-    .filter-body {
-      padding: 10px;
-    }
-
-    .table-header {
-      padding: 12px;
-    }
-
-    .table-body {
-      padding: 10px;
-    }
-
-    .mobile-info-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .export-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .modal-actions {
+    .attendance-modal-actions {
       flex-direction: column-reverse;
     }
 
-    .modal-cancel,
-    .modal-download {
+    .attendance-modal-cancel,
+    .attendance-modal-download {
       width: 100%;
+    }
+  }
+
+  @keyframes attendancePageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes attendanceDropdownEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes attendanceModalEnter {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes attendanceOrb {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(13px);
     }
   }
 </style>
 
 <div
-  class="container-fluid attendance-page"
+  class="attendance-page"
   data-list-url="{% url 'attendance_list' %}"
   data-excel-url="{% url 'attendance_export_excel' %}"
   data-pdf-url="{% url 'attendance_export_pdf' %}"
+  data-detail-url-template="{% url 'employee_attendance_detail' 999999999 %}"
 >
-  <div class="attendance-hero">
-    <div class="hero-inner">
+  <section class="attendance-hero">
+    <div class="attendance-hero-inner">
       <div>
-        <h1 class="hero-title">Attendance Management</h1>
-        <p class="hero-subtitle">Mapped users only · {{ date_range_label|default:"Today" }}</p>
+        <h1 class="attendance-hero-title">
+          Attendance Management
+        </h1>
+
+        <p class="attendance-hero-subtitle">
+          Present and pending attendance only ·
+          {{ date_range_label|default:"Today" }}
+        </p>
       </div>
 
-      <div class="hero-actions">
+      <div class="attendance-hero-actions">
         {% if request.user.is_superuser or perms.attendance.view_attendance %}
-          <button type="button" class="btn hero-btn hero-btn-alt" id="exportExcelBtn" data-type="excel">
-            <i class="fas fa-file-excel mr-1"></i> Excel
+          <button
+            type="button"
+            class="attendance-export-button excel"
+            id="exportExcelBtn"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M6 2H14L19 7V22H6V2Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M14 2V7H19"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <path
+                d="M9 12L14 17M14 12L9 17"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            Excel
           </button>
 
-          <button type="button" class="btn hero-btn hero-btn-pdf" id="exportPdfBtn" data-type="pdf">
-            <i class="fas fa-file-pdf mr-1"></i> PDF
+          <button
+            type="button"
+            class="attendance-export-button pdf"
+            id="exportPdfBtn"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M6 2H14L19 7V22H6V2Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M14 2V7H19"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <path
+                d="M9 13H16M9 17H14"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            PDF
           </button>
         {% endif %}
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon stat-blue">
-        <i class="fas fa-users"></i>
+  <section class="attendance-stat-grid">
+    <article class="attendance-stat-card">
+      <div class="attendance-stat-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle
+            cx="9"
+            cy="7"
+            r="4"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M3 21V19C3 15.6863 5.68629 13 9 13C12.3137 13 15 15.6863 15 19V21"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M17 11L19 13L22 9"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </div>
-      <div class="stat-label">Total Employees</div>
-      <p class="stat-value" id="statTotalEmployee">{{ total_employee|default:total_employees }}</p>
-    </div>
 
-    <div class="stat-card">
-      <div class="stat-icon stat-green">
-        <i class="fas fa-user-check"></i>
+      <div class="attendance-stat-copy">
+        <div class="attendance-stat-label">
+          Active Employees
+        </div>
+
+        <p
+          class="attendance-stat-value"
+          id="statTotalEmployee"
+        >
+          {{ total_employee|default:total_employees|default:0 }}
+        </p>
       </div>
-      <div class="stat-label">Total Present</div>
-      <p class="stat-value" id="statTotalPresent">{{ total_present }}</p>
-    </div>
+    </article>
 
-    <div class="stat-card">
-      <div class="stat-icon stat-red">
-        <i class="fas fa-user-times"></i>
+    <article class="attendance-stat-card">
+      <div class="attendance-stat-icon green">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 12L11 15L16 9"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </div>
-      <div class="stat-label">Total Absent</div>
-      <p class="stat-value" id="statTotalAbsent">{{ total_absent }}</p>
-    </div>
 
-    <div class="stat-card">
-      <div class="stat-icon stat-yellow">
-        <i class="fas fa-hourglass-half"></i>
+      <div class="attendance-stat-copy">
+        <div class="attendance-stat-label">
+          Total Present
+        </div>
+
+        <p
+          class="attendance-stat-value"
+          id="statTotalPresent"
+        >
+          {{ total_present|default:0 }}
+        </p>
       </div>
-      <div class="stat-label">Pending Logout</div>
-      <p class="stat-value" id="statPendingLogout">{{ pending_logout|default:total_pending }}</p>
-    </div>
-  </div>
+    </article>
 
-  <div class="filter-card">
-    <div class="filter-body">
-      <div class="quick-row">
-        <button type="button" class="quick-btn {% if quick == 'today' %}active{% endif %}" data-quick="today">
-          <i class="fas fa-calendar-day mr-1"></i> Today
+    <article class="attendance-stat-card">
+      <div class="attendance-stat-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M7 3V6M17 3V6M4 9H20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <rect
+            x="4"
+            y="5"
+            width="16"
+            height="16"
+            rx="3"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 13H11M14 13H17M8 17H11"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="attendance-stat-copy">
+        <div class="attendance-stat-label">
+          Total Records
+        </div>
+
+        <p
+          class="attendance-stat-value"
+          id="statTotalRecords"
+        >
+          {{ total_records|default:0 }}
+        </p>
+      </div>
+    </article>
+
+    <article class="attendance-stat-card">
+      <div class="attendance-stat-icon yellow">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M12 7V12L15 14"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div class="attendance-stat-copy">
+        <div class="attendance-stat-label">
+          Pending Logout
+        </div>
+
+        <p
+          class="attendance-stat-value"
+          id="statPendingLogout"
+        >
+          {{ pending_logout|default:total_pending|default:0 }}
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="attendance-filter-card">
+    <div class="attendance-filter-body">
+      <div class="attendance-quick-row">
+        <button
+          type="button"
+          class="attendance-quick-button{% if quick == 'today' %} active{% endif %}"
+          data-quick="today"
+        >
+          Today
         </button>
 
-        <button type="button" class="quick-btn {% if quick == 'this_month' %}active{% endif %}" data-quick="this_month">
-          <i class="fas fa-calendar-alt mr-1"></i> This Month
+        <button
+          type="button"
+          class="attendance-quick-button{% if quick == 'this_month' %} active{% endif %}"
+          data-quick="this_month"
+        >
+          This Month
         </button>
 
-        <button type="button" class="quick-btn {% if quick == 'this_year' %}active{% endif %}" data-quick="this_year">
-          <i class="fas fa-calendar mr-1"></i> This Year
+        <button
+          type="button"
+          class="attendance-quick-button{% if quick == 'this_year' %} active{% endif %}"
+          data-quick="this_year"
+        >
+          This Year
         </button>
       </div>
 
-      <form method="get" action="{% url 'attendance_list' %}" id="attendanceFilterForm">
-        <input type="hidden" name="employee" id="employeeFilterValue" value="{{ employee }}">
-        <input type="hidden" name="quick" id="quickFilterValue" value="{{ quick }}">
+      <form
+        method="get"
+        action="{% url 'attendance_list' %}"
+        id="attendanceFilterForm"
+      >
+        <input
+          type="hidden"
+          name="employee"
+          id="employeeFilterValue"
+          value="{{ employee }}"
+        >
 
-        <div class="compact-filter-row">
-          <div class="employee-search-wrap">
-            <label class="filter-label">Employee / Device / Enroll</label>
-            <i class="fas fa-search search-icon"></i>
+        <input
+          type="hidden"
+          name="quick"
+          id="quickFilterValue"
+          value="{{ quick }}"
+        >
 
-            <input
-              type="text"
-              name="search"
-              id="employeeSearchInput"
-              value="{{ search }}"
-              class="form-control filter-input employee-input"
-              placeholder="Search machine, enroll, device..."
-              autocomplete="off"
+        <input
+          type="hidden"
+          name="month"
+          id="monthFilter"
+          value="{{ month }}"
+        >
+
+        <input
+          type="hidden"
+          name="year"
+          id="yearFilter"
+          value="{{ year }}"
+        >
+
+        <input
+          type="hidden"
+          name="shift_category"
+          id="shiftCategoryFilter"
+          value="{{ shift_category }}"
+        >
+
+        <input
+          type="hidden"
+          name="factory"
+          id="factoryFilter"
+          value="{{ factory }}"
+        >
+
+        <div class="attendance-filter-grid">
+          <div class="attendance-filter-group search-column attendance-search-wrap">
+            <label
+              class="attendance-filter-label"
+              for="employeeSearchInput"
             >
+              Employee / Device / Enroll
+            </label>
 
-            <div class="employee-dropdown" id="employeeDropdown">
+            <div
+              class="attendance-search-field{% if search %} has-value{% endif %}"
+              id="employeeSearchField"
+            >
+              <span class="attendance-search-icon">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle
+                    cx="11"
+                    cy="11"
+                    r="7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M20 20L16.65 16.65"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+
+              <input
+                type="search"
+                name="search"
+                id="employeeSearchInput"
+                value="{{ search }}"
+                class="attendance-filter-input"
+                placeholder="Search machine, enroll, device..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div
+              class="attendance-employee-dropdown"
+              id="employeeDropdown"
+            >
               {% for employee_item in employee_options %}
                 <div
-                  class="employee-option"
+                  class="attendance-employee-option employee-option"
                   data-value="{{ employee_item.value }}"
                   data-search="{{ employee_item.name }} {{ employee_item.machine_name }} {{ employee_item.enrollid }} {{ employee_item.device_id }} {{ employee_item.enroll_device_text }}"
                   data-name="{{ employee_item.name }}"
                 >
-                  <div class="employee-option-icon">
-                    <i class="fas fa-user"></i>
+                  <div class="attendance-employee-icon">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle
+                        cx="12"
+                        cy="8"
+                        r="4"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                      />
+                      <path
+                        d="M5 21V19C5 15.6863 7.68629 13 11 13H13C16.3137 13 19 15.6863 19 19V21"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                      />
+                    </svg>
                   </div>
 
-                  <div>
-                    <div class="employee-option-name">{{ employee_item.name }}</div>
-                    <div class="employee-option-meta">
+                  <div class="attendance-employee-copy">
+                    <div class="attendance-employee-name">
+                      {{ employee_item.name }}
+                    </div>
+
+                    <div class="attendance-employee-meta">
                       {{ employee_item.enroll_device_text }}
-                      {% if employee_item.factory_name %} · {{ employee_item.factory_name }}{% endif %}
+
+                      {% if employee_item.factory_name %}
+                        · {{ employee_item.factory_name }}
+                      {% endif %}
+
+                      {% if employee_item.shift_category %}
+                        · {{ employee_item.shift_category }}
+                      {% endif %}
                     </div>
                   </div>
                 </div>
               {% endfor %}
 
-              <div class="no-employee" id="noEmployeeFound">No employee found</div>
+              <div
+                class="attendance-no-employee"
+                id="noEmployeeFound"
+              >
+                No employee found
+              </div>
             </div>
           </div>
 
-          <div>
-            <label class="filter-label">Month</label>
-            <select name="month" id="monthFilter" class="form-control filter-select">
-              <option value="">All Month</option>
-              {% for month_item in month_options %}
-                <option value="{{ month_item.value }}" {% if month|stringformat:"s" == month_item.value|stringformat:"s" %}selected{% endif %}>
-                  {{ month_item.label }}
-                </option>
-              {% endfor %}
-            </select>
+          <div class="attendance-filter-group">
+            <label class="attendance-filter-label">
+              Month
+            </label>
+
+            <div
+              class="attendance-custom-select"
+              data-custom-select
+              data-input="#monthFilter"
+            >
+              <button
+                type="button"
+                class="attendance-select-trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span class="attendance-select-value">
+                  {% if month %}
+                    {% for month_item in month_options %}
+                      {% if month|stringformat:"s" == month_item.value|stringformat:"s" %}
+                        {{ month_item.label }}
+                      {% endif %}
+                    {% endfor %}
+                  {% else %}
+                    All Month
+                  {% endif %}
+                </span>
+
+                <svg
+                  class="attendance-select-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div class="attendance-select-menu" role="listbox">
+                <button
+                  type="button"
+                  class="attendance-select-option{% if not month %} is-selected{% endif %}"
+                  data-value=""
+                  data-label="All Month"
+                >
+                  All Month
+                </button>
+
+                {% for month_item in month_options %}
+                  <button
+                    type="button"
+                    class="attendance-select-option{% if month|stringformat:'s' == month_item.value|stringformat:'s' %} is-selected{% endif %}"
+                    data-value="{{ month_item.value }}"
+                    data-label="{{ month_item.label }}"
+                  >
+                    {{ month_item.label }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label class="filter-label">Year</label>
-            <select name="year" id="yearFilter" class="form-control filter-select">
-              {% for year_item in year_options %}
-                <option value="{{ year_item }}" {% if year|stringformat:"s" == year_item|stringformat:"s" %}selected{% endif %}>
-                  {{ year_item }}
-                </option>
-              {% endfor %}
-            </select>
+          <div class="attendance-filter-group">
+            <label class="attendance-filter-label">
+              Year
+            </label>
+
+            <div
+              class="attendance-custom-select"
+              data-custom-select
+              data-input="#yearFilter"
+            >
+              <button
+                type="button"
+                class="attendance-select-trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span class="attendance-select-value">
+                  {{ year }}
+                </span>
+
+                <svg
+                  class="attendance-select-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div class="attendance-select-menu" role="listbox">
+                {% for year_item in year_options %}
+                  <button
+                    type="button"
+                    class="attendance-select-option{% if year|stringformat:'s' == year_item|stringformat:'s' %} is-selected{% endif %}"
+                    data-value="{{ year_item }}"
+                    data-label="{{ year_item }}"
+                  >
+                    {{ year_item }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label class="filter-label">Shift</label>
-            <select name="shift_category" id="shiftCategoryFilter" class="form-control filter-select">
-              <option value="">All Shift</option>
-              {% for value, label in shift_category_choices %}
-                <option value="{{ value }}" {% if shift_category == value %}selected{% endif %}>{{ label }}</option>
-              {% endfor %}
-            </select>
+          <div class="attendance-filter-group">
+            <label class="attendance-filter-label">
+              Shift
+            </label>
+
+            <div
+              class="attendance-custom-select"
+              data-custom-select
+              data-input="#shiftCategoryFilter"
+            >
+              <button
+                type="button"
+                class="attendance-select-trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span class="attendance-select-value">
+                  {% if shift_category %}
+                    {% for value, label in shift_category_choices %}
+                      {% if shift_category == value %}
+                        {{ label }}
+                      {% endif %}
+                    {% endfor %}
+                  {% else %}
+                    All Shift
+                  {% endif %}
+                </span>
+
+                <svg
+                  class="attendance-select-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div class="attendance-select-menu" role="listbox">
+                <button
+                  type="button"
+                  class="attendance-select-option{% if not shift_category %} is-selected{% endif %}"
+                  data-value=""
+                  data-label="All Shift"
+                >
+                  All Shift
+                </button>
+
+                {% for value, label in shift_category_choices %}
+                  <button
+                    type="button"
+                    class="attendance-select-option{% if shift_category == value %} is-selected{% endif %}"
+                    data-value="{{ value }}"
+                    data-label="{{ label }}"
+                  >
+                    {{ label }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label class="filter-label">Factory</label>
-            <select name="factory" id="factoryFilter" class="form-control filter-select">
-              <option value="">All Factory</option>
-              {% for factory_item in factory_choices %}
-                <option value="{{ factory_item.id }}" {% if factory|stringformat:"s" == factory_item.id|stringformat:"s" %}selected{% endif %}>
-                  {{ factory_item }}
-                </option>
-              {% endfor %}
-            </select>
+          <div class="attendance-filter-group">
+            <label class="attendance-filter-label">
+              Factory
+            </label>
+
+            <div
+              class="attendance-custom-select"
+              data-custom-select
+              data-input="#factoryFilter"
+            >
+              <button
+                type="button"
+                class="attendance-select-trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span class="attendance-select-value">
+                  {% if factory %}
+                    {% for factory_item in factory_choices %}
+                      {% if factory|stringformat:"s" == factory_item.id|stringformat:"s" %}
+                        {{ factory_item }}
+                      {% endif %}
+                    {% endfor %}
+                  {% else %}
+                    All Factory
+                  {% endif %}
+                </span>
+
+                <svg
+                  class="attendance-select-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div class="attendance-select-menu" role="listbox">
+                <button
+                  type="button"
+                  class="attendance-select-option{% if not factory %} is-selected{% endif %}"
+                  data-value=""
+                  data-label="All Factory"
+                >
+                  All Factory
+                </button>
+
+                {% for factory_item in factory_choices %}
+                  <button
+                    type="button"
+                    class="attendance-select-option{% if factory|stringformat:'s' == factory_item.id|stringformat:'s' %} is-selected{% endif %}"
+                    data-value="{{ factory_item.id }}"
+                    data-label="{{ factory_item }}"
+                  >
+                    {{ factory_item }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label class="filter-label d-none d-xl-block">&nbsp;</label>
-            <button type="button" class="btn clear-btn d-flex align-items-center justify-content-center" id="clearFilterBtn">
-              <i class="fas fa-times mr-1"></i> Clear
+          <div class="attendance-filter-group">
+            <label
+              class="attendance-filter-label"
+              aria-hidden="true"
+            >
+              &nbsp;
+            </label>
+
+            <button
+              type="button"
+              class="attendance-clear-button"
+              id="clearFilterBtn"
+            >
+              Clear
             </button>
           </div>
         </div>
       </form>
     </div>
-  </div>
+  </section>
 
-  <div class="table-shell">
-    <div class="table-header">
+  <section class="attendance-table-card">
+    <header class="attendance-table-header">
       <div>
-        <h6 class="table-title">Attendance Records — <span id="dateRangeLabel">{{ date_range_label|default:"Today" }}</span></h6>
-        <p class="table-subtitle">Grouped by device ID + enroll ID + date.</p>
+        <h2 class="attendance-table-title">
+          Attendance Records —
+          <span id="dateRangeLabel">
+            {{ date_range_label|default:"Today" }}
+          </span>
+        </h2>
+
+        <p class="attendance-table-subtitle">
+          Present and pending records grouped by device, enroll ID and date.
+        </p>
       </div>
 
-      <div class="result-pill">
-        <i class="fas fa-list"></i>
-        <span id="resultCount">{{ total_records }}</span> result<span id="resultPlural">{{ total_records|pluralize }}</span>
-      </div>
-    </div>
+      <div class="attendance-result-pill">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M8 6H21M8 12H21M8 18H21M3 6H3.01M3 12H3.01M3 18H3.01"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
 
-    <div class="table-body">
-      <div class="table-loader" id="tableLoader">
-        <i class="fas fa-spinner fa-spin mr-1"></i> Loading attendance...
+        <span id="resultCount">
+          {{ total_records|default:0 }}
+        </span>
+
+        result<span id="resultPlural">{{ total_records|pluralize }}</span>
+      </div>
+    </header>
+
+    <div class="attendance-table-body">
+      <div
+        class="attendance-table-loader"
+        id="tableLoader"
+      >
+        Loading attendance...
       </div>
 
       <div class="attendance-table-wrap">
         <table class="attendance-table">
           <thead>
             <tr>
-              <th class="col-enroll-device">Enroll / Device</th>
-              <th class="col-machine">Machine</th>
-              <th class="col-factory">Factory</th>
-              <th class="col-shift">Shift</th>
-              <th class="col-time">Login</th>
-              <th class="col-time">Logout</th>
-              <th class="col-duration">Duration</th>
-              <th class="col-late">Late</th>
-              <th class="col-early">Early</th>
-              <th class="col-status">Status</th>
+              <th class="col-enroll-device">
+                Enroll / Device
+              </th>
+
+              <th class="col-machine">
+                Machine
+              </th>
+
+              <th class="col-factory">
+                Factory
+              </th>
+
+              <th class="col-shift">
+                Shift
+              </th>
+
+              <th class="col-time">
+                Login
+              </th>
+
+              <th class="col-time">
+                Logout
+              </th>
+
+              <th class="col-duration">
+                Duration
+              </th>
+
+              <th class="col-late">
+                Late
+              </th>
+
+              <th class="col-early">
+                Early
+              </th>
+
+              <th class="col-status">
+                Status
+              </th>
+
+              <th class="col-action">
+                View
+              </th>
             </tr>
           </thead>
 
@@ -1238,90 +2132,124 @@
             {% for row in page_obj %}
               <tr>
                 <td class="col-enroll-device">
-                  <div class="enroll-device-cell">
-                    <span>#{{ row.enrollid }}</span>
-                    <small>{{ row.device_id }}</small>
+                  <div class="attendance-enroll-cell">
+                    <span>
+                      #{{ row.enrollid }}
+                    </span>
+
+                    <small>
+                      {{ row.device_id|default:"-" }}
+                    </small>
                   </div>
                 </td>
 
                 <td class="col-machine">
-                  <span class="truncate-text">{{ row.machine_name|default:"-" }}</span>
+                  <span class="attendance-truncate">
+                    {{ row.machine_name|default:"-" }}
+                  </span>
                 </td>
 
                 <td class="col-factory">
-                  <span class="pill pill-factory">
-                    <i class="fas fa-industry"></i>
-                    <span class="truncate-text">{{ row.factory_display|default:"-" }}</span>
+                  <span class="attendance-pill factory">
+                    <span class="attendance-truncate">
+                      {{ row.factory_display|default:"-" }}
+                    </span>
                   </span>
                 </td>
 
                 <td class="col-shift">
-                  <span class="pill pill-shift">
-                    <i class="fas fa-business-time"></i>
-                    <span class="truncate-text">{{ row.shift_name|default:"Not Assigned" }}</span>
+                  <span class="attendance-pill shift">
+                    <span class="attendance-truncate">
+                      {{ row.shift_category_display|default:row.shift_category|default:"-" }}
+                    </span>
                   </span>
                 </td>
 
                 <td class="col-time">
-                  <span class="pill pill-time">
+                  <span class="attendance-pill time">
                     {{ row.login_time|time:"h:i A"|default:"-" }}
                   </span>
                 </td>
 
                 <td class="col-time">
-                  <span class="pill pill-time">
+                  <span class="attendance-pill time">
                     {{ row.logout_time|time:"h:i A"|default:"-" }}
                   </span>
                 </td>
 
                 <td class="col-duration">
-                  <span class="pill pill-duration">
+                  <span class="attendance-pill duration">
                     {{ row.duration|default:"-" }}
                   </span>
                 </td>
 
                 <td class="col-late">
                   {% if row.late and row.late != "-" %}
-                    <span class="pill pill-late">{{ row.late }}</span>
+                    <span class="attendance-pill warning">
+                      {{ row.late }}
+                    </span>
                   {% else %}
-                    <span class="pill pill-ok">-</span>
+                    <span class="attendance-pill success">
+                      -
+                    </span>
                   {% endif %}
                 </td>
 
                 <td class="col-early">
                   {% if row.early_out and row.early_out != "-" %}
-                    <span class="pill pill-early">{{ row.early_out }}</span>
+                    <span class="attendance-pill warning">
+                      {{ row.early_out }}
+                    </span>
                   {% else %}
-                    <span class="pill pill-ok">-</span>
+                    <span class="attendance-pill success">
+                      -
+                    </span>
                   {% endif %}
                 </td>
 
                 <td class="col-status">
-                  {% if row.status == "Present" %}
-                    <span class="pill pill-ok">Present</span>
-                  {% elif row.status == "Pending" %}
-                    <span class="pill pill-pending">Pending</span>
-                  {% elif row.status == "Absent" %}
-                    <span class="pill pill-absent">Absent</span>
-                  {% elif row.status == "Leave" %}
-                    <span class="pill pill-leave">Leave</span>
-                  {% elif row.status == "Upcoming" %}
-                    <span class="pill pill-upcoming">Upcoming</span>
-                  {% elif row.status == "Late" or row.status == "Late / Early" %}
-                    <span class="pill pill-late">{{ row.status }}</span>
-                  {% elif row.status == "Early" %}
-                    <span class="pill pill-early">Early</span>
+                  {% if row.status == "Pending" %}
+                    <span class="attendance-pill warning">
+                      Pending
+                    </span>
                   {% else %}
-                    <span class="pill pill-id">{{ row.status|default:"-" }}</span>
+                    <span class="attendance-pill success">
+                      Present
+                    </span>
                   {% endif %}
                 </td>
+
+                <td class="col-action">
+                  <a
+                    href="{% url 'employee_attendance_detail' row.enrollid %}?device_id={{ row.device_id|urlencode }}"
+                    class="attendance-view-button"
+                    title="View Details"
+                    aria-label="View attendance details"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path
+                        d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linejoin="round"
+                      />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="3"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                      />
+                    </svg>
+                  </a>
+                </td>
               </tr>
+
             {% empty %}
               <tr>
-                <td colspan="10">
-                  <div class="empty-box">
-                    <i class="fas fa-inbox"></i>
-                    <div>No attendance records found.</div>
+                <td colspan="11">
+                  <div class="attendance-empty">
+                    No present or pending attendance records found.
                   </div>
                 </td>
               </tr>
@@ -1330,689 +2258,1817 @@
         </table>
       </div>
 
-      <div class="mobile-list" id="mobileAttendanceList">
+      <div
+        class="attendance-mobile-list"
+        id="mobileAttendanceList"
+      >
         {% for row in page_obj %}
-          <div class="mobile-card">
-            <div class="mobile-card-top">
+          <article class="attendance-mobile-card">
+            <div class="attendance-mobile-top">
               <div>
-                <div class="mobile-title">
-                  <i class="fas fa-user text-primary mr-1"></i>
+                <div class="attendance-mobile-name">
                   {{ row.machine_name|default:"-" }}
                 </div>
-                <div class="mobile-subtitle">
-                  #{{ row.enrollid }} / {{ row.device_id }} · {{ row.date|date:"d M Y" }}
+
+                <div class="attendance-mobile-meta">
+                  #{{ row.enrollid }} /
+                  {{ row.device_id|default:"-" }}
+                  ·
+                  {{ row.date|date:"d M Y" }}
                 </div>
               </div>
 
-              {% if row.status == "Present" %}
-                <span class="pill pill-ok">Present</span>
-              {% elif row.status == "Pending" %}
-                <span class="pill pill-pending">Pending</span>
-              {% elif row.status == "Absent" %}
-                <span class="pill pill-absent">Absent</span>
-              {% elif row.status == "Leave" %}
-                <span class="pill pill-leave">Leave</span>
+              {% if row.status == "Pending" %}
+                <span class="attendance-pill warning">
+                  Pending
+                </span>
               {% else %}
-                <span class="pill pill-id">{{ row.status|default:"-" }}</span>
+                <span class="attendance-pill success">
+                  Present
+                </span>
               {% endif %}
             </div>
 
-            <div class="mobile-info-grid">
-              <div class="mobile-info">
-                <div class="mobile-label">Factory</div>
-                <div class="mobile-value">{{ row.factory_display|default:"-" }}</div>
+            <div class="attendance-mobile-grid">
+              <div class="attendance-mobile-info">
+                <div class="attendance-mobile-label">
+                  Factory
+                </div>
+
+                <div class="attendance-mobile-value">
+                  {{ row.factory_display|default:"-" }}
+                </div>
               </div>
 
-              <div class="mobile-info">
-                <div class="mobile-label">Shift</div>
-                <div class="mobile-value">{{ row.shift_name|default:"Not Assigned" }}</div>
+              <div class="attendance-mobile-info">
+                <div class="attendance-mobile-label">
+                  Shift
+                </div>
+
+                <div class="attendance-mobile-value">
+                  {{ row.shift_category_display|default:row.shift_category|default:"-" }}
+                </div>
               </div>
 
-              <div class="mobile-info">
-                <div class="mobile-label">Login</div>
-                <div class="mobile-value">{{ row.login_time|time:"h:i A"|default:"-" }}</div>
+              <div class="attendance-mobile-info">
+                <div class="attendance-mobile-label">
+                  Login
+                </div>
+
+                <div class="attendance-mobile-value">
+                  {{ row.login_time|time:"h:i A"|default:"-" }}
+                </div>
               </div>
 
-              <div class="mobile-info">
-                <div class="mobile-label">Logout</div>
-                <div class="mobile-value">{{ row.logout_time|time:"h:i A"|default:"-" }}</div>
+              <div class="attendance-mobile-info">
+                <div class="attendance-mobile-label">
+                  Logout
+                </div>
+
+                <div class="attendance-mobile-value">
+                  {{ row.logout_time|time:"h:i A"|default:"-" }}
+                </div>
               </div>
 
-              <div class="mobile-info">
-                <div class="mobile-label">Duration</div>
-                <div class="mobile-value">{{ row.duration|default:"-" }}</div>
+              <div class="attendance-mobile-info">
+                <div class="attendance-mobile-label">
+                  Duration
+                </div>
+
+                <div class="attendance-mobile-value">
+                  {{ row.duration|default:"-" }}
+                </div>
               </div>
 
-              <div class="mobile-info">
-                <div class="mobile-label">Late / Early</div>
-                <div class="mobile-value">{{ row.late|default:"-" }} / {{ row.early_out|default:"-" }}</div>
+              <div class="attendance-mobile-info">
+                <div class="attendance-mobile-label">
+                  Late / Early
+                </div>
+
+                <div class="attendance-mobile-value">
+                  {{ row.late|default:"-" }}
+                  /
+                  {{ row.early_out|default:"-" }}
+                </div>
               </div>
             </div>
-          </div>
+
+            <div class="attendance-mobile-action">
+              <a
+                href="{% url 'employee_attendance_detail' row.enrollid %}?device_id={{ row.device_id|urlencode }}"
+                class="attendance-mobile-view"
+              >
+                View Details
+              </a>
+            </div>
+          </article>
+
         {% empty %}
-          <div class="empty-box">
-            <i class="fas fa-inbox"></i>
-            <div>No attendance records found.</div>
+          <div class="attendance-empty">
+            No present or pending attendance records found.
           </div>
         {% endfor %}
       </div>
     </div>
 
-    <div class="pagination-wrap" id="paginationWrap">
+    <div
+      class="pagination-wrap"
+      id="paginationWrap"
+    >
       {% if page_obj.has_other_pages %}
-        <nav>
-          <ul class="pagination justify-content-center flex-wrap mb-0">
+        <nav aria-label="Attendance pagination">
+          <ul class="pagination">
             {% if page_obj.has_previous %}
               <li class="page-item">
-                <a class="page-link ajax-page-link" data-page="1">First</a>
+                <a
+                  class="page-link ajax-page-link"
+                  data-page="1"
+                >
+                  First
+                </a>
               </li>
+
               <li class="page-item">
-                <a class="page-link ajax-page-link" data-page="{{ page_obj.previous_page_number }}">Prev</a>
+                <a
+                  class="page-link ajax-page-link"
+                  data-page="{{ page_obj.previous_page_number }}"
+                >
+                  Prev
+                </a>
               </li>
             {% endif %}
 
             {% for num in page_obj.paginator.page_range %}
               {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
-                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                  <a class="page-link ajax-page-link" data-page="{{ num }}">{{ num }}</a>
+                <li class="page-item{% if page_obj.number == num %} active{% endif %}">
+                  <a
+                    class="page-link ajax-page-link"
+                    data-page="{{ num }}"
+                  >
+                    {{ num }}
+                  </a>
                 </li>
               {% endif %}
             {% endfor %}
 
             {% if page_obj.has_next %}
               <li class="page-item">
-                <a class="page-link ajax-page-link" data-page="{{ page_obj.next_page_number }}">Next</a>
+                <a
+                  class="page-link ajax-page-link"
+                  data-page="{{ page_obj.next_page_number }}"
+                >
+                  Next
+                </a>
               </li>
+
               <li class="page-item">
-                <a class="page-link ajax-page-link" data-page="{{ page_obj.paginator.num_pages }}">Last</a>
+                <a
+                  class="page-link ajax-page-link"
+                  data-page="{{ page_obj.paginator.num_pages }}"
+                >
+                  Last
+                </a>
               </li>
             {% endif %}
           </ul>
         </nav>
       {% endif %}
     </div>
-  </div>
+  </section>
 </div>
 
-<div class="custom-modal-backdrop" id="exportModalBackdrop">
-  <div class="custom-modal">
-    <button type="button" class="modal-close-x" id="exportModalClose">
-      <i class="fas fa-times"></i>
+<div
+  class="attendance-export-backdrop"
+  id="exportModalBackdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="exportModalTitle"
+>
+  <div class="attendance-export-modal">
+    <button
+      type="button"
+      class="attendance-modal-close"
+      id="exportModalClose"
+      aria-label="Close export dialog"
+    >
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M6 6L18 18M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
 
-    <div class="modal-top">
-      <div class="modal-icon">
-        <i class="fas fa-download"></i>
+    <div class="attendance-modal-header">
+      <div class="attendance-modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 3V15M7 10L12 15L17 10"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M5 20H19"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
       </div>
-      <div class="modal-title-custom" id="exportModalTitle">Download Report</div>
-      <p class="modal-text-custom">The report will use your current filters.</p>
+
+      <h2
+        class="attendance-modal-title"
+        id="exportModalTitle"
+      >
+        Download Report
+      </h2>
+
+      <p class="attendance-modal-description">
+        The report will use the current attendance filters.
+      </p>
     </div>
 
-    <div class="modal-body-custom">
-      <div class="export-grid">
-        <div class="export-group">
-          <label>Start Date</label>
-          <input type="date" id="exportStartDate" class="form-control" value="{{ start_date }}">
+    <div class="attendance-modal-body">
+      <div class="attendance-export-grid">
+        <div class="attendance-export-group">
+          <label for="exportStartDate">
+            Start Date
+          </label>
+
+          <input
+            type="date"
+            id="exportStartDate"
+            value="{{ start_date }}"
+          >
         </div>
 
-        <div class="export-group">
-          <label>End Date</label>
-          <input type="date" id="exportEndDate" class="form-control" value="{{ end_date }}">
+        <div class="attendance-export-group">
+          <label for="exportEndDate">
+            End Date
+          </label>
+
+          <input
+            type="date"
+            id="exportEndDate"
+            value="{{ end_date }}"
+          >
         </div>
       </div>
 
-      <div class="export-warning">
-        <i class="fas fa-info-circle mr-1"></i>
-        Export includes employee, shift, factory, month/year, and date filters.
+      <div class="attendance-export-warning">
+        Only present and pending attendance records will be exported.
       </div>
     </div>
 
-    <div class="modal-actions">
-      <button type="button" class="modal-cancel" id="exportCancelBtn">Cancel</button>
-      <button type="button" class="modal-download" id="exportDownloadBtn">
-        <i class="fas fa-download mr-1"></i> Download
+    <div class="attendance-modal-actions">
+      <button
+        type="button"
+        class="attendance-modal-cancel"
+        id="exportCancelBtn"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="attendance-modal-download"
+        id="exportDownloadBtn"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 3V15M7 10L12 15L17 10"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M5 20H19"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <span>
+          Download
+        </span>
       </button>
     </div>
   </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const page = document.querySelector('.attendance-page');
+  document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-  const listUrl = page.dataset.listUrl;
-  const excelUrl = page.dataset.excelUrl;
-  const pdfUrl = page.dataset.pdfUrl;
+    const page =
+      document.querySelector(".attendance-page");
 
-  const employeeInput = document.getElementById('employeeSearchInput');
-  const employeeHidden = document.getElementById('employeeFilterValue');
-  const employeeDropdown = document.getElementById('employeeDropdown');
-  const employeeOptions = document.querySelectorAll('.employee-option');
-  const noEmployeeFound = document.getElementById('noEmployeeFound');
-
-  const quickHidden = document.getElementById('quickFilterValue');
-  const quickButtons = document.querySelectorAll('.quick-btn');
-
-  const monthFilter = document.getElementById('monthFilter');
-  const yearFilter = document.getElementById('yearFilter');
-  const shiftFilter = document.getElementById('shiftCategoryFilter');
-  const factoryFilter = document.getElementById('factoryFilter');
-  const clearFilterBtn = document.getElementById('clearFilterBtn');
-
-  const tableLoader = document.getElementById('tableLoader');
-  const tableBody = document.getElementById('attendanceTableBody');
-  const mobileList = document.getElementById('mobileAttendanceList');
-  const paginationWrap = document.getElementById('paginationWrap');
-
-  const resultCount = document.getElementById('resultCount');
-  const resultPlural = document.getElementById('resultPlural');
-  const dateRangeLabel = document.getElementById('dateRangeLabel');
-
-  const statTotalEmployee = document.getElementById('statTotalEmployee');
-  const statTotalPresent = document.getElementById('statTotalPresent');
-  const statTotalAbsent = document.getElementById('statTotalAbsent');
-  const statPendingLogout = document.getElementById('statPendingLogout');
-
-  const exportExcelBtn = document.getElementById('exportExcelBtn');
-  const exportPdfBtn = document.getElementById('exportPdfBtn');
-  const exportModalBackdrop = document.getElementById('exportModalBackdrop');
-  const exportModalClose = document.getElementById('exportModalClose');
-  const exportCancelBtn = document.getElementById('exportCancelBtn');
-  const exportDownloadBtn = document.getElementById('exportDownloadBtn');
-  const exportStartDate = document.getElementById('exportStartDate');
-  const exportEndDate = document.getElementById('exportEndDate');
-  const exportModalTitle = document.getElementById('exportModalTitle');
-
-  let debounceTimer = null;
-  let currentPage = 1;
-  let exportType = 'excel';
-
-  function escapeHtml(value) {
-    if (value === null || value === undefined) {
-      return '';
-    }
-
-    return String(value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-
-  function showEmployeeDropdown() {
-    employeeDropdown.style.display = 'block';
-  }
-
-  function hideEmployeeDropdown() {
-    employeeDropdown.style.display = 'none';
-  }
-
-  function filterEmployeeDropdown(value) {
-    const keyword = value.toLowerCase().trim();
-    let visibleCount = 0;
-
-    employeeOptions.forEach(function (item) {
-      const searchText = (item.dataset.search || '').toLowerCase();
-
-      if (searchText.includes(keyword)) {
-        item.style.display = 'flex';
-        visibleCount++;
-      } else {
-        item.style.display = 'none';
-      }
-    });
-
-    noEmployeeFound.style.display = visibleCount === 0 ? 'block' : 'none';
-  }
-
-  function buildUrl(pageNumber) {
-    const params = new URLSearchParams();
-
-    if (employeeInput.value.trim()) {
-      params.set('search', employeeInput.value.trim());
-    }
-
-    if (employeeHidden.value) {
-      params.set('employee', employeeHidden.value);
-    }
-
-    if (quickHidden.value) {
-      params.set('quick', quickHidden.value);
-    }
-
-    if (monthFilter.value) {
-      params.set('month', monthFilter.value);
-    }
-
-    if (yearFilter.value) {
-      params.set('year', yearFilter.value);
-    }
-
-    if (shiftFilter.value) {
-      params.set('shift_category', shiftFilter.value);
-    }
-
-    if (factoryFilter.value) {
-      params.set('factory', factoryFilter.value);
-    }
-
-    params.set('page', pageNumber || 1);
-
-    return listUrl + '?' + params.toString();
-  }
-
-  function renderStatusPill(status) {
-    if (status === 'Present') {
-      return '<span class="pill pill-ok">Present</span>';
-    }
-
-    if (status === 'Pending') {
-      return '<span class="pill pill-pending">Pending</span>';
-    }
-
-    if (status === 'Absent') {
-      return '<span class="pill pill-absent">Absent</span>';
-    }
-
-    if (status === 'Leave') {
-      return '<span class="pill pill-leave">Leave</span>';
-    }
-
-    if (status === 'Upcoming') {
-      return '<span class="pill pill-upcoming">Upcoming</span>';
-    }
-
-    if (status === 'Late' || status === 'Late / Early') {
-      return '<span class="pill pill-late">' + escapeHtml(status) + '</span>';
-    }
-
-    if (status === 'Early') {
-      return '<span class="pill pill-early">Early</span>';
-    }
-
-    return '<span class="pill pill-id">' + escapeHtml(status || '-') + '</span>';
-  }
-
-  function renderLatePill(value) {
-    if (value && value !== '-') {
-      return '<span class="pill pill-late">' + escapeHtml(value) + '</span>';
-    }
-
-    return '<span class="pill pill-ok">-</span>';
-  }
-
-  function renderEarlyPill(value) {
-    if (value && value !== '-') {
-      return '<span class="pill pill-early">' + escapeHtml(value) + '</span>';
-    }
-
-    return '<span class="pill pill-ok">-</span>';
-  }
-
-  function renderTable(rows) {
-    if (!rows || rows.length === 0) {
-      tableBody.innerHTML =
-        '<tr>' +
-          '<td colspan="10">' +
-            '<div class="empty-box">' +
-              '<i class="fas fa-inbox"></i>' +
-              '<div>No attendance records found.</div>' +
-            '</div>' +
-          '</td>' +
-        '</tr>';
+    if (!page) {
       return;
     }
 
-    tableBody.innerHTML = rows.map(function (row) {
-      return (
-        '<tr>' +
-          '<td class="col-enroll-device">' +
-            '<div class="enroll-device-cell">' +
-              '<span>#' + escapeHtml(row.enrollid) + '</span>' +
-              '<small>' + escapeHtml(row.device_id || '-') + '</small>' +
-            '</div>' +
-          '</td>' +
+    const listUrl =
+      page.dataset.listUrl;
 
-          '<td class="col-machine"><span class="truncate-text">' + escapeHtml(row.machine_name || '-') + '</span></td>' +
+    const excelUrl =
+      page.dataset.excelUrl;
 
-          '<td class="col-factory"><span class="pill pill-factory"><i class="fas fa-industry"></i><span class="truncate-text">' + escapeHtml(row.factory_display || row.factory_name || '-') + '</span></span></td>' +
+    const pdfUrl =
+      page.dataset.pdfUrl;
 
-          '<td class="col-shift"><span class="pill pill-shift"><i class="fas fa-business-time"></i><span class="truncate-text">' + escapeHtml(row.shift_name || '-') + '</span></span></td>' +
+    const detailUrlTemplate =
+      page.dataset.detailUrlTemplate;
 
-          '<td class="col-time"><span class="pill pill-time">' + escapeHtml(row.login_time || '-') + '</span></td>' +
-
-          '<td class="col-time"><span class="pill pill-time">' + escapeHtml(row.logout_time || '-') + '</span></td>' +
-
-          '<td class="col-duration"><span class="pill pill-duration">' + escapeHtml(row.duration || '-') + '</span></td>' +
-
-          '<td class="col-late">' + renderLatePill(row.late || '-') + '</td>' +
-
-          '<td class="col-early">' + renderEarlyPill(row.early_out || '-') + '</td>' +
-
-          '<td class="col-status">' + renderStatusPill(row.status || '-') + '</td>' +
-        '</tr>'
+    const employeeInput =
+      document.getElementById(
+        "employeeSearchInput"
       );
-    }).join('');
-  }
 
-  function renderMobile(rows) {
-    if (!rows || rows.length === 0) {
-      mobileList.innerHTML =
-        '<div class="empty-box">' +
-          '<i class="fas fa-inbox"></i>' +
-          '<div>No attendance records found.</div>' +
-        '</div>';
-      return;
-    }
-
-    mobileList.innerHTML = rows.map(function (row) {
-      return (
-        '<div class="mobile-card">' +
-          '<div class="mobile-card-top">' +
-            '<div>' +
-              '<div class="mobile-title"><i class="fas fa-user text-primary mr-1"></i>' + escapeHtml(row.machine_name || '-') + '</div>' +
-              '<div class="mobile-subtitle">#' + escapeHtml(row.enrollid) + ' / ' + escapeHtml(row.device_id || '-') + ' · ' + escapeHtml(row.date_display) + '</div>' +
-            '</div>' +
-            renderStatusPill(row.status || '-') +
-          '</div>' +
-
-          '<div class="mobile-info-grid">' +
-            '<div class="mobile-info"><div class="mobile-label">Factory</div><div class="mobile-value">' + escapeHtml(row.factory_display || row.factory_name || '-') + '</div></div>' +
-            '<div class="mobile-info"><div class="mobile-label">Shift</div><div class="mobile-value">' + escapeHtml(row.shift_name || '-') + '</div></div>' +
-            '<div class="mobile-info"><div class="mobile-label">Login</div><div class="mobile-value">' + escapeHtml(row.login_time || '-') + '</div></div>' +
-            '<div class="mobile-info"><div class="mobile-label">Logout</div><div class="mobile-value">' + escapeHtml(row.logout_time || '-') + '</div></div>' +
-            '<div class="mobile-info"><div class="mobile-label">Duration</div><div class="mobile-value">' + escapeHtml(row.duration || '-') + '</div></div>' +
-            '<div class="mobile-info"><div class="mobile-label">Late / Early</div><div class="mobile-value">' + escapeHtml(row.late || '-') + ' / ' + escapeHtml(row.early_out || '-') + '</div></div>' +
-          '</div>' +
-        '</div>'
+    const employeeSearchField =
+      document.getElementById(
+        "employeeSearchField"
       );
-    }).join('');
-  }
 
-  function renderPagination(data) {
-    if (data.total_pages <= 1) {
-      paginationWrap.innerHTML = '';
-      return;
-    }
+    const employeeHidden =
+      document.getElementById(
+        "employeeFilterValue"
+      );
 
-    let html = '<nav><ul class="pagination justify-content-center flex-wrap mb-0">';
+    const employeeDropdown =
+      document.getElementById(
+        "employeeDropdown"
+      );
 
-    if (data.has_previous) {
-      html +=
-        '<li class="page-item"><a class="page-link ajax-page-link" data-page="1">First</a></li>' +
-        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.previous_page_number + '">Prev</a></li>';
-    }
+    const employeeOptions =
+      document.querySelectorAll(
+        ".employee-option"
+      );
 
-    const start = Math.max(1, data.current_page - 3);
-    const end = Math.min(data.total_pages, data.current_page + 3);
+    const noEmployeeFound =
+      document.getElementById(
+        "noEmployeeFound"
+      );
 
-    for (let i = start; i <= end; i++) {
-      html +=
-        '<li class="page-item ' + (data.current_page === i ? 'active' : '') + '">' +
-          '<a class="page-link ajax-page-link" data-page="' + i + '">' + i + '</a>' +
-        '</li>';
-    }
+    const quickHidden =
+      document.getElementById(
+        "quickFilterValue"
+      );
 
-    if (data.has_next) {
-      html +=
-        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.next_page_number + '">Next</a></li>' +
-        '<li class="page-item"><a class="page-link ajax-page-link" data-page="' + data.total_pages + '">Last</a></li>';
-    }
+    const quickButtons =
+      document.querySelectorAll(
+        ".attendance-quick-button"
+      );
 
-    html += '</ul></nav>';
-    paginationWrap.innerHTML = html;
-    bindPagination();
-  }
+    const monthFilter =
+      document.getElementById(
+        "monthFilter"
+      );
 
-  function updateStats(data) {
-    statTotalEmployee.textContent = data.total_employee || data.total_employees || 0;
-    statTotalPresent.textContent = data.total_present || 0;
-    statTotalAbsent.textContent = data.total_absent || 0;
-    statPendingLogout.textContent = data.pending_logout || data.total_pending || 0;
+    const yearFilter =
+      document.getElementById(
+        "yearFilter"
+      );
 
-    resultCount.textContent = data.total_records || 0;
-    resultPlural.textContent = Number(data.total_records) === 1 ? '' : 's';
+    const shiftFilter =
+      document.getElementById(
+        "shiftCategoryFilter"
+      );
 
-    if (data.date_range_label && dateRangeLabel) {
-      dateRangeLabel.textContent = data.date_range_label;
-    }
-  }
+    const factoryFilter =
+      document.getElementById(
+        "factoryFilter"
+      );
 
-  function loadAttendance(pageNumber) {
-    currentPage = pageNumber || 1;
-    tableLoader.classList.add('show');
+    const clearFilterBtn =
+      document.getElementById(
+        "clearFilterBtn"
+      );
 
-    fetch(buildUrl(currentPage), {
-      headers: {
-        'X-Requested-With': 'XMLHttpRequest'
+    const tableLoader =
+      document.getElementById(
+        "tableLoader"
+      );
+
+    const tableBody =
+      document.getElementById(
+        "attendanceTableBody"
+      );
+
+    const mobileList =
+      document.getElementById(
+        "mobileAttendanceList"
+      );
+
+    const paginationWrap =
+      document.getElementById(
+        "paginationWrap"
+      );
+
+    const resultCount =
+      document.getElementById(
+        "resultCount"
+      );
+
+    const resultPlural =
+      document.getElementById(
+        "resultPlural"
+      );
+
+    const dateRangeLabel =
+      document.getElementById(
+        "dateRangeLabel"
+      );
+
+    const statTotalEmployee =
+      document.getElementById(
+        "statTotalEmployee"
+      );
+
+    const statTotalPresent =
+      document.getElementById(
+        "statTotalPresent"
+      );
+
+    const statTotalRecords =
+      document.getElementById(
+        "statTotalRecords"
+      );
+
+    const statPendingLogout =
+      document.getElementById(
+        "statPendingLogout"
+      );
+
+    const exportExcelBtn =
+      document.getElementById(
+        "exportExcelBtn"
+      );
+
+    const exportPdfBtn =
+      document.getElementById(
+        "exportPdfBtn"
+      );
+
+    const exportModalBackdrop =
+      document.getElementById(
+        "exportModalBackdrop"
+      );
+
+    const exportModalClose =
+      document.getElementById(
+        "exportModalClose"
+      );
+
+    const exportCancelBtn =
+      document.getElementById(
+        "exportCancelBtn"
+      );
+
+    const exportDownloadBtn =
+      document.getElementById(
+        "exportDownloadBtn"
+      );
+
+    const exportStartDate =
+      document.getElementById(
+        "exportStartDate"
+      );
+
+    const exportEndDate =
+      document.getElementById(
+        "exportEndDate"
+      );
+
+    const exportModalTitle =
+      document.getElementById(
+        "exportModalTitle"
+      );
+
+    let debounceTimer = null;
+    let currentPage = 1;
+    let exportType = "excel";
+
+    function escapeHtml(value) {
+      if (
+        value === null ||
+        value === undefined
+      ) {
+        return "";
       }
-    })
-    .then(function (response) {
-      return response.json();
-    })
-    .then(function (data) {
-      tableLoader.classList.remove('show');
 
-      if (!data.success) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function updateSearchIconState() {
+      if (
+        !employeeInput ||
+        !employeeSearchField
+      ) {
         return;
       }
 
-      renderTable(data.rows);
-      renderMobile(data.rows);
-      renderPagination(data);
-      updateStats(data);
-
-      window.history.replaceState({}, '', buildUrl(currentPage));
-    })
-    .catch(function () {
-      tableLoader.classList.remove('show');
-      alert('Server error while loading attendance.');
-    });
-  }
-
-  function bindPagination() {
-    document.querySelectorAll('.ajax-page-link').forEach(function (link) {
-      link.addEventListener('click', function () {
-        loadAttendance(this.getAttribute('data-page'));
-      });
-    });
-  }
-
-  function triggerAutoLoad() {
-    clearTimeout(debounceTimer);
-
-    debounceTimer = setTimeout(function () {
-      employeeHidden.value = '';
-      loadAttendance(1);
-    }, 300);
-  }
-
-  employeeInput.addEventListener('focus', function () {
-    showEmployeeDropdown();
-    filterEmployeeDropdown(employeeInput.value);
-  });
-
-  employeeInput.addEventListener('click', function () {
-    showEmployeeDropdown();
-    filterEmployeeDropdown(employeeInput.value);
-  });
-
-  employeeInput.addEventListener('input', function () {
-    showEmployeeDropdown();
-    filterEmployeeDropdown(employeeInput.value);
-    triggerAutoLoad();
-  });
-
-  employeeOptions.forEach(function (item) {
-    item.addEventListener('click', function () {
-      employeeHidden.value = item.dataset.value;
-      employeeInput.value = item.dataset.name;
-      hideEmployeeDropdown();
-      loadAttendance(1);
-    });
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.employee-search-wrap')) {
-      hideEmployeeDropdown();
+      employeeSearchField.classList.toggle(
+        "has-value",
+        employeeInput.value.trim().length > 0
+      );
     }
-  });
 
-  quickButtons.forEach(function (button) {
-    button.addEventListener('click', function () {
-      const value = button.dataset.quick;
+    function getShiftDisplay(row) {
+      return (
+        row.shift_category_display ||
+        row.shift_category ||
+        "-"
+      );
+    }
 
-      quickHidden.value = value;
+    function eyeIcon() {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+          '<path d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>' +
+          '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"></circle>' +
+        "</svg>"
+      );
+    }
 
-      quickButtons.forEach(function (btn) {
-        btn.classList.remove('active');
-      });
+    function buildEmployeeDetailUrl(row) {
+      const path =
+        detailUrlTemplate.replace(
+          "999999999",
+          encodeURIComponent(
+            row.enrollid || ""
+          )
+        );
 
-      button.classList.add('active');
+      const params =
+        new URLSearchParams();
 
-      if (value === 'today') {
-        monthFilter.value = '';
+      if (row.device_id) {
+        params.set(
+          "device_id",
+          row.device_id
+        );
       }
 
-      loadAttendance(1);
-    });
-  });
+      return (
+        path +
+        "?" +
+        params.toString()
+      );
+    }
 
-  monthFilter.addEventListener('change', function () {
-    quickHidden.value = '';
-    quickButtons.forEach(function (btn) {
-      btn.classList.remove('active');
-    });
-    loadAttendance(1);
-  });
-
-  yearFilter.addEventListener('change', function () {
-    quickHidden.value = '';
-    quickButtons.forEach(function (btn) {
-      btn.classList.remove('active');
-    });
-    loadAttendance(1);
-  });
-
-  shiftFilter.addEventListener('change', function () {
-    loadAttendance(1);
-  });
-
-  factoryFilter.addEventListener('change', function () {
-    loadAttendance(1);
-  });
-
-  clearFilterBtn.addEventListener('click', function () {
-    employeeInput.value = '';
-    employeeHidden.value = '';
-    quickHidden.value = 'today';
-    monthFilter.value = '';
-    shiftFilter.value = '';
-    factoryFilter.value = '';
-
-    quickButtons.forEach(function (btn) {
-      btn.classList.remove('active');
-      if (btn.dataset.quick === 'today') {
-        btn.classList.add('active');
+    function renderStatusPill(status) {
+      if (status === "Pending") {
+        return (
+          '<span class="attendance-pill warning">' +
+            "Pending" +
+          "</span>"
+        );
       }
-    });
 
-    loadAttendance(1);
+      return (
+        '<span class="attendance-pill success">' +
+          "Present" +
+        "</span>"
+      );
+    }
+
+    function renderLatePill(value) {
+      if (
+        value &&
+        value !== "-"
+      ) {
+        return (
+          '<span class="attendance-pill warning">' +
+            escapeHtml(value) +
+          "</span>"
+        );
+      }
+
+      return (
+        '<span class="attendance-pill success">' +
+          "-" +
+        "</span>"
+      );
+    }
+
+    function renderEarlyPill(value) {
+      if (
+        value &&
+        value !== "-"
+      ) {
+        return (
+          '<span class="attendance-pill warning">' +
+            escapeHtml(value) +
+          "</span>"
+        );
+      }
+
+      return (
+        '<span class="attendance-pill success">' +
+          "-" +
+        "</span>"
+      );
+    }
+
+    function renderShiftPill(row) {
+      return (
+        '<span class="attendance-pill shift">' +
+          '<span class="attendance-truncate">' +
+            escapeHtml(
+              getShiftDisplay(row)
+            ) +
+          "</span>" +
+        "</span>"
+      );
+    }
+
+    function closeAllCustomSelects(exception) {
+      document
+        .querySelectorAll(
+          "[data-custom-select].is-open"
+        )
+        .forEach(function (customSelect) {
+          if (customSelect === exception) {
+            return;
+          }
+
+          customSelect.classList.remove(
+            "is-open"
+          );
+
+          const trigger =
+            customSelect.querySelector(
+              ".attendance-select-trigger"
+            );
+
+          if (trigger) {
+            trigger.setAttribute(
+              "aria-expanded",
+              "false"
+            );
+          }
+        });
+    }
+
+    function hideEmployeeDropdown() {
+      if (employeeDropdown) {
+        employeeDropdown.classList.remove(
+          "is-open"
+        );
+      }
+    }
+
+    function showEmployeeDropdown() {
+      closeAllCustomSelects();
+
+      if (employeeDropdown) {
+        employeeDropdown.classList.add(
+          "is-open"
+        );
+      }
+    }
+
+    document
+      .querySelectorAll(
+        "[data-custom-select]"
+      )
+      .forEach(function (customSelect) {
+        const trigger =
+          customSelect.querySelector(
+            ".attendance-select-trigger"
+          );
+
+        const display =
+          customSelect.querySelector(
+            ".attendance-select-value"
+          );
+
+        const hiddenInput =
+          document.querySelector(
+            customSelect.dataset.input
+          );
+
+        if (
+          !trigger ||
+          !display ||
+          !hiddenInput
+        ) {
+          return;
+        }
+
+        trigger.addEventListener(
+          "click",
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            hideEmployeeDropdown();
+
+            const shouldOpen =
+              !customSelect.classList.contains(
+                "is-open"
+              );
+
+            closeAllCustomSelects(
+              customSelect
+            );
+
+            customSelect.classList.toggle(
+              "is-open",
+              shouldOpen
+            );
+
+            trigger.setAttribute(
+              "aria-expanded",
+              String(shouldOpen)
+            );
+          }
+        );
+
+        customSelect
+          .querySelectorAll(
+            ".attendance-select-option"
+          )
+          .forEach(function (option) {
+            option.addEventListener(
+              "click",
+              function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                hiddenInput.value =
+                  option.dataset.value || "";
+
+                display.textContent =
+                  option.dataset.label ||
+                  option.textContent.trim();
+
+                customSelect
+                  .querySelectorAll(
+                    ".attendance-select-option"
+                  )
+                  .forEach(function (item) {
+                    item.classList.remove(
+                      "is-selected"
+                    );
+                  });
+
+                option.classList.add(
+                  "is-selected"
+                );
+
+                customSelect.classList.remove(
+                  "is-open"
+                );
+
+                trigger.setAttribute(
+                  "aria-expanded",
+                  "false"
+                );
+
+                if (
+                  hiddenInput === monthFilter ||
+                  hiddenInput === yearFilter
+                ) {
+                  quickHidden.value = "";
+
+                  quickButtons.forEach(
+                    function (button) {
+                      button.classList.remove(
+                        "active"
+                      );
+                    }
+                  );
+                }
+
+                loadAttendance(1);
+              }
+            );
+          });
+      });
+
+    function filterEmployeeDropdown(value) {
+      const keyword =
+        String(value || "")
+          .toLowerCase()
+          .trim();
+
+      let visibleCount = 0;
+
+      employeeOptions.forEach(
+        function (item) {
+          const searchText =
+            String(
+              item.dataset.search || ""
+            ).toLowerCase();
+
+          const matches =
+            searchText.includes(keyword);
+
+          item.style.display =
+            matches
+              ? "flex"
+              : "none";
+
+          if (matches) {
+            visibleCount += 1;
+          }
+        }
+      );
+
+      if (noEmployeeFound) {
+        noEmployeeFound.style.display =
+          visibleCount === 0
+            ? "block"
+            : "none";
+      }
+    }
+
+    function buildUrl(pageNumber) {
+      const params =
+        new URLSearchParams();
+
+      if (
+        employeeInput &&
+        employeeInput.value.trim()
+      ) {
+        params.set(
+          "search",
+          employeeInput.value.trim()
+        );
+      }
+
+      if (
+        employeeHidden &&
+        employeeHidden.value
+      ) {
+        params.set(
+          "employee",
+          employeeHidden.value
+        );
+      }
+
+      if (
+        quickHidden &&
+        quickHidden.value
+      ) {
+        params.set(
+          "quick",
+          quickHidden.value
+        );
+      }
+
+      if (
+        monthFilter &&
+        monthFilter.value
+      ) {
+        params.set(
+          "month",
+          monthFilter.value
+        );
+      }
+
+      if (
+        yearFilter &&
+        yearFilter.value
+      ) {
+        params.set(
+          "year",
+          yearFilter.value
+        );
+      }
+
+      if (
+        shiftFilter &&
+        shiftFilter.value
+      ) {
+        params.set(
+          "shift_category",
+          shiftFilter.value
+        );
+      }
+
+      if (
+        factoryFilter &&
+        factoryFilter.value
+      ) {
+        params.set(
+          "factory",
+          factoryFilter.value
+        );
+      }
+
+      params.set(
+        "page",
+        pageNumber || 1
+      );
+
+      return (
+        listUrl +
+        "?" +
+        params.toString()
+      );
+    }
+
+    function renderTable(rows) {
+      if (
+        !rows ||
+        rows.length === 0
+      ) {
+        tableBody.innerHTML =
+          "<tr>" +
+            '<td colspan="11">' +
+              '<div class="attendance-empty">' +
+                "No present or pending attendance records found." +
+              "</div>" +
+            "</td>" +
+          "</tr>";
+
+        return;
+      }
+
+      tableBody.innerHTML =
+        rows.map(function (row) {
+          return (
+            "<tr>" +
+
+              '<td class="col-enroll-device">' +
+                '<div class="attendance-enroll-cell">' +
+                  "<span>#" +
+                    escapeHtml(
+                      row.enrollid
+                    ) +
+                  "</span>" +
+
+                  "<small>" +
+                    escapeHtml(
+                      row.device_id || "-"
+                    ) +
+                  "</small>" +
+                "</div>" +
+              "</td>" +
+
+              '<td class="col-machine">' +
+                '<span class="attendance-truncate">' +
+                  escapeHtml(
+                    row.machine_name || "-"
+                  ) +
+                "</span>" +
+              "</td>" +
+
+              '<td class="col-factory">' +
+                '<span class="attendance-pill factory">' +
+                  '<span class="attendance-truncate">' +
+                    escapeHtml(
+                      row.factory_display ||
+                      row.factory_name ||
+                      "-"
+                    ) +
+                  "</span>" +
+                "</span>" +
+              "</td>" +
+
+              '<td class="col-shift">' +
+                renderShiftPill(row) +
+              "</td>" +
+
+              '<td class="col-time">' +
+                '<span class="attendance-pill time">' +
+                  escapeHtml(
+                    row.login_time || "-"
+                  ) +
+                "</span>" +
+              "</td>" +
+
+              '<td class="col-time">' +
+                '<span class="attendance-pill time">' +
+                  escapeHtml(
+                    row.logout_time || "-"
+                  ) +
+                "</span>" +
+              "</td>" +
+
+              '<td class="col-duration">' +
+                '<span class="attendance-pill duration">' +
+                  escapeHtml(
+                    row.duration || "-"
+                  ) +
+                "</span>" +
+              "</td>" +
+
+              '<td class="col-late">' +
+                renderLatePill(
+                  row.late || "-"
+                ) +
+              "</td>" +
+
+              '<td class="col-early">' +
+                renderEarlyPill(
+                  row.early_out || "-"
+                ) +
+              "</td>" +
+
+              '<td class="col-status">' +
+                renderStatusPill(
+                  row.status
+                ) +
+              "</td>" +
+
+              '<td class="col-action">' +
+                '<a href="' +
+                  buildEmployeeDetailUrl(row) +
+                  '" class="attendance-view-button" title="View Details" aria-label="View attendance details">' +
+                  eyeIcon() +
+                "</a>" +
+              "</td>" +
+
+            "</tr>"
+          );
+        }).join("");
+    }
+
+    function renderMobile(rows) {
+      if (
+        !rows ||
+        rows.length === 0
+      ) {
+        mobileList.innerHTML =
+          '<div class="attendance-empty">' +
+            "No present or pending attendance records found." +
+          "</div>";
+
+        return;
+      }
+
+      mobileList.innerHTML =
+        rows.map(function (row) {
+          return (
+            '<article class="attendance-mobile-card">' +
+
+              '<div class="attendance-mobile-top">' +
+                "<div>" +
+                  '<div class="attendance-mobile-name">' +
+                    escapeHtml(
+                      row.machine_name || "-"
+                    ) +
+                  "</div>" +
+
+                  '<div class="attendance-mobile-meta">' +
+                    "#" +
+                    escapeHtml(
+                      row.enrollid
+                    ) +
+                    " / " +
+                    escapeHtml(
+                      row.device_id || "-"
+                    ) +
+                    " · " +
+                    escapeHtml(
+                      row.date_display || ""
+                    ) +
+                  "</div>" +
+                "</div>" +
+
+                renderStatusPill(
+                  row.status
+                ) +
+              "</div>" +
+
+              '<div class="attendance-mobile-grid">' +
+
+                '<div class="attendance-mobile-info">' +
+                  '<div class="attendance-mobile-label">Factory</div>' +
+                  '<div class="attendance-mobile-value">' +
+                    escapeHtml(
+                      row.factory_display ||
+                      row.factory_name ||
+                      "-"
+                    ) +
+                  "</div>" +
+                "</div>" +
+
+                '<div class="attendance-mobile-info">' +
+                  '<div class="attendance-mobile-label">Shift</div>' +
+                  '<div class="attendance-mobile-value">' +
+                    escapeHtml(
+                      getShiftDisplay(row)
+                    ) +
+                  "</div>" +
+                "</div>" +
+
+                '<div class="attendance-mobile-info">' +
+                  '<div class="attendance-mobile-label">Login</div>' +
+                  '<div class="attendance-mobile-value">' +
+                    escapeHtml(
+                      row.login_time || "-"
+                    ) +
+                  "</div>" +
+                "</div>" +
+
+                '<div class="attendance-mobile-info">' +
+                  '<div class="attendance-mobile-label">Logout</div>' +
+                  '<div class="attendance-mobile-value">' +
+                    escapeHtml(
+                      row.logout_time || "-"
+                    ) +
+                  "</div>" +
+                "</div>" +
+
+                '<div class="attendance-mobile-info">' +
+                  '<div class="attendance-mobile-label">Duration</div>' +
+                  '<div class="attendance-mobile-value">' +
+                    escapeHtml(
+                      row.duration || "-"
+                    ) +
+                  "</div>" +
+                "</div>" +
+
+                '<div class="attendance-mobile-info">' +
+                  '<div class="attendance-mobile-label">Late / Early</div>' +
+                  '<div class="attendance-mobile-value">' +
+                    escapeHtml(
+                      row.late || "-"
+                    ) +
+                    " / " +
+                    escapeHtml(
+                      row.early_out || "-"
+                    ) +
+                  "</div>" +
+                "</div>" +
+
+              "</div>" +
+
+              '<div class="attendance-mobile-action">' +
+                '<a href="' +
+                  buildEmployeeDetailUrl(row) +
+                  '" class="attendance-mobile-view">' +
+                  "View Details" +
+                "</a>" +
+              "</div>" +
+
+            "</article>"
+          );
+        }).join("");
+    }
+
+    function renderPagination(data) {
+      if (!paginationWrap) {
+        return;
+      }
+
+      if (
+        !data.total_pages ||
+        data.total_pages <= 1
+      ) {
+        paginationWrap.innerHTML = "";
+        return;
+      }
+
+      let html =
+        '<nav aria-label="Attendance pagination">' +
+          '<ul class="pagination">';
+
+      if (data.has_previous) {
+        html +=
+          '<li class="page-item">' +
+            '<a class="page-link ajax-page-link" data-page="1">First</a>' +
+          "</li>" +
+
+          '<li class="page-item">' +
+            '<a class="page-link ajax-page-link" data-page="' +
+              data.previous_page_number +
+            '">Prev</a>' +
+          "</li>";
+      }
+
+      const start =
+        Math.max(
+          1,
+          data.current_page - 3
+        );
+
+      const end =
+        Math.min(
+          data.total_pages,
+          data.current_page + 3
+        );
+
+      for (
+        let pageNumber = start;
+        pageNumber <= end;
+        pageNumber += 1
+      ) {
+        html +=
+          '<li class="page-item' +
+            (
+              data.current_page === pageNumber
+                ? " active"
+                : ""
+            ) +
+          '">' +
+
+            '<a class="page-link ajax-page-link" data-page="' +
+              pageNumber +
+            '">' +
+              pageNumber +
+            "</a>" +
+
+          "</li>";
+      }
+
+      if (data.has_next) {
+        html +=
+          '<li class="page-item">' +
+            '<a class="page-link ajax-page-link" data-page="' +
+              data.next_page_number +
+            '">Next</a>' +
+          "</li>" +
+
+          '<li class="page-item">' +
+            '<a class="page-link ajax-page-link" data-page="' +
+              data.total_pages +
+            '">Last</a>' +
+          "</li>";
+      }
+
+      html +=
+          "</ul>" +
+        "</nav>";
+
+      paginationWrap.innerHTML =
+        html;
+
+      bindPagination();
+    }
+
+    function updateStats(data) {
+      statTotalEmployee.textContent =
+        data.total_employee ??
+        data.total_employees ??
+        0;
+
+      statTotalPresent.textContent =
+        data.total_present ?? 0;
+
+      statTotalRecords.textContent =
+        data.total_records ?? 0;
+
+      statPendingLogout.textContent =
+        data.pending_logout ??
+        data.total_pending ??
+        0;
+
+      resultCount.textContent =
+        data.total_records ?? 0;
+
+      resultPlural.textContent =
+        Number(
+          data.total_records
+        ) === 1
+          ? ""
+          : "s";
+
+      if (
+        data.date_range_label &&
+        dateRangeLabel
+      ) {
+        dateRangeLabel.textContent =
+          data.date_range_label;
+      }
+    }
+
+    function loadAttendance(pageNumber) {
+      currentPage =
+        Number(pageNumber) || 1;
+
+      tableLoader.classList.add(
+        "show"
+      );
+
+      fetch(
+        buildUrl(currentPage),
+        {
+          headers: {
+            "X-Requested-With":
+              "XMLHttpRequest"
+          }
+        }
+      )
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error(
+              "Request failed"
+            );
+          }
+
+          return response.json();
+        })
+        .then(function (data) {
+          tableLoader.classList.remove(
+            "show"
+          );
+
+          if (!data.success) {
+            return;
+          }
+
+          renderTable(
+            data.rows
+          );
+
+          renderMobile(
+            data.rows
+          );
+
+          renderPagination(
+            data
+          );
+
+          updateStats(
+            data
+          );
+
+          window.history.replaceState(
+            {},
+            "",
+            buildUrl(currentPage)
+          );
+        })
+        .catch(function () {
+          tableLoader.classList.remove(
+            "show"
+          );
+
+          window.alert(
+            "Server error while loading attendance."
+          );
+        });
+    }
+
+    function bindPagination() {
+      document
+        .querySelectorAll(
+          ".ajax-page-link"
+        )
+        .forEach(function (link) {
+          link.addEventListener(
+            "click",
+            function () {
+              loadAttendance(
+                this.dataset.page
+              );
+            }
+          );
+        });
+    }
+
+    function triggerAutoLoad() {
+      window.clearTimeout(
+        debounceTimer
+      );
+
+      debounceTimer =
+        window.setTimeout(
+          function () {
+            employeeHidden.value = "";
+            loadAttendance(1);
+          },
+          280
+        );
+    }
+
+    updateSearchIconState();
+
+    if (employeeInput) {
+      employeeInput.addEventListener(
+        "focus",
+        function () {
+          updateSearchIconState();
+          showEmployeeDropdown();
+
+          filterEmployeeDropdown(
+            employeeInput.value
+          );
+        }
+      );
+
+      employeeInput.addEventListener(
+        "click",
+        function () {
+          updateSearchIconState();
+          showEmployeeDropdown();
+
+          filterEmployeeDropdown(
+            employeeInput.value
+          );
+        }
+      );
+
+      employeeInput.addEventListener(
+        "input",
+        function () {
+          updateSearchIconState();
+          showEmployeeDropdown();
+
+          filterEmployeeDropdown(
+            employeeInput.value
+          );
+
+          triggerAutoLoad();
+        }
+      );
+
+      employeeInput.addEventListener(
+        "search",
+        function () {
+          updateSearchIconState();
+
+          if (
+            !employeeInput.value.trim()
+          ) {
+            employeeHidden.value = "";
+            loadAttendance(1);
+          }
+        }
+      );
+    }
+
+    employeeOptions.forEach(
+      function (item) {
+        item.addEventListener(
+          "click",
+          function () {
+            employeeHidden.value =
+              item.dataset.value || "";
+
+            employeeInput.value =
+              item.dataset.name || "";
+
+            updateSearchIconState();
+            hideEmployeeDropdown();
+            loadAttendance(1);
+          }
+        );
+      }
+    );
+
+    quickButtons.forEach(
+      function (button) {
+        button.addEventListener(
+          "click",
+          function () {
+            quickHidden.value =
+              button.dataset.quick || "";
+
+            quickButtons.forEach(
+              function (item) {
+                item.classList.remove(
+                  "active"
+                );
+              }
+            );
+
+            button.classList.add(
+              "active"
+            );
+
+            loadAttendance(1);
+          }
+        );
+      }
+    );
+
+    function resetCustomSelect(
+      inputSelector,
+      value,
+      label
+    ) {
+      const customSelect =
+        document.querySelector(
+          '[data-input="' +
+            inputSelector +
+          '"]'
+        );
+
+      const input =
+        document.querySelector(
+          inputSelector
+        );
+
+      if (
+        !customSelect ||
+        !input
+      ) {
+        return;
+      }
+
+      input.value =
+        value;
+
+      const display =
+        customSelect.querySelector(
+          ".attendance-select-value"
+        );
+
+      if (display) {
+        display.textContent =
+          label;
+      }
+
+      customSelect
+        .querySelectorAll(
+          ".attendance-select-option"
+        )
+        .forEach(function (option) {
+          option.classList.toggle(
+            "is-selected",
+            option.dataset.value ===
+              String(value)
+          );
+        });
+    }
+
+    if (clearFilterBtn) {
+      clearFilterBtn.addEventListener(
+        "click",
+        function () {
+          employeeInput.value = "";
+          employeeHidden.value = "";
+          quickHidden.value = "today";
+
+          updateSearchIconState();
+
+          resetCustomSelect(
+            "#monthFilter",
+            "",
+            "All Month"
+          );
+
+          resetCustomSelect(
+            "#shiftCategoryFilter",
+            "",
+            "All Shift"
+          );
+
+          resetCustomSelect(
+            "#factoryFilter",
+            "",
+            "All Factory"
+          );
+
+          quickButtons.forEach(
+            function (button) {
+              button.classList.toggle(
+                "active",
+                button.dataset.quick ===
+                  "today"
+              );
+            }
+          );
+
+          closeAllCustomSelects();
+          hideEmployeeDropdown();
+          loadAttendance(1);
+        }
+      );
+    }
+
+    function openExportModal(type) {
+      exportType =
+        type;
+
+      exportModalTitle.textContent =
+        type === "pdf"
+          ? "Download PDF Report"
+          : "Download Excel Report";
+
+      exportModalBackdrop.classList.add(
+        "show"
+      );
+
+      exportModalBackdrop.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+      document.body.classList.add(
+        "attendance-modal-open"
+      );
+    }
+
+    function closeExportModal() {
+      exportModalBackdrop.classList.remove(
+        "show"
+      );
+
+      exportModalBackdrop.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      document.body.classList.remove(
+        "attendance-modal-open"
+      );
+    }
+
+    function buildExportUrl() {
+      const baseUrl =
+        exportType === "pdf"
+          ? pdfUrl
+          : excelUrl;
+
+      const params =
+        new URLSearchParams();
+
+      if (
+        employeeInput.value.trim()
+      ) {
+        params.set(
+          "search",
+          employeeInput.value.trim()
+        );
+      }
+
+      if (employeeHidden.value) {
+        params.set(
+          "employee",
+          employeeHidden.value
+        );
+      }
+
+      if (quickHidden.value) {
+        params.set(
+          "quick",
+          quickHidden.value
+        );
+      }
+
+      if (monthFilter.value) {
+        params.set(
+          "month",
+          monthFilter.value
+        );
+      }
+
+      if (yearFilter.value) {
+        params.set(
+          "year",
+          yearFilter.value
+        );
+      }
+
+      if (shiftFilter.value) {
+        params.set(
+          "shift_category",
+          shiftFilter.value
+        );
+      }
+
+      if (factoryFilter.value) {
+        params.set(
+          "factory",
+          factoryFilter.value
+        );
+      }
+
+      if (exportStartDate.value) {
+        params.set(
+          "start_date",
+          exportStartDate.value
+        );
+      }
+
+      if (exportEndDate.value) {
+        params.set(
+          "end_date",
+          exportEndDate.value
+        );
+      }
+
+      return (
+        baseUrl +
+        "?" +
+        params.toString()
+      );
+    }
+
+    if (exportExcelBtn) {
+      exportExcelBtn.addEventListener(
+        "click",
+        function () {
+          openExportModal(
+            "excel"
+          );
+        }
+      );
+    }
+
+    if (exportPdfBtn) {
+      exportPdfBtn.addEventListener(
+        "click",
+        function () {
+          openExportModal(
+            "pdf"
+          );
+        }
+      );
+    }
+
+    if (exportModalClose) {
+      exportModalClose.addEventListener(
+        "click",
+        closeExportModal
+      );
+    }
+
+    if (exportCancelBtn) {
+      exportCancelBtn.addEventListener(
+        "click",
+        closeExportModal
+      );
+    }
+
+    if (exportModalBackdrop) {
+      exportModalBackdrop.addEventListener(
+        "click",
+        function (event) {
+          if (
+            event.target ===
+            exportModalBackdrop
+          ) {
+            closeExportModal();
+          }
+        }
+      );
+    }
+
+    if (exportDownloadBtn) {
+      exportDownloadBtn.addEventListener(
+        "click",
+        function () {
+          window.location.href =
+            buildExportUrl();
+
+          closeExportModal();
+        }
+      );
+    }
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (
+          !event.target.closest(
+            "[data-custom-select]"
+          )
+        ) {
+          closeAllCustomSelects();
+        }
+
+        if (
+          !event.target.closest(
+            ".attendance-search-wrap"
+          )
+        ) {
+          hideEmployeeDropdown();
+        }
+      }
+    );
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (event.key !== "Escape") {
+          return;
+        }
+
+        closeAllCustomSelects();
+        hideEmployeeDropdown();
+
+        if (
+          exportModalBackdrop &&
+          exportModalBackdrop.classList.contains(
+            "show"
+          )
+        ) {
+          closeExportModal();
+        }
+      }
+    );
+
+    bindPagination();
   });
-
-  function openExportModal(type) {
-    exportType = type;
-    exportModalTitle.textContent = type === 'pdf' ? 'Download PDF Report' : 'Download Excel Report';
-
-    exportStartDate.value = '';
-    exportEndDate.value = '';
-
-    exportModalBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeExportModal() {
-    exportModalBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-  }
-
-  function buildExportUrl() {
-    const baseUrl = exportType === 'pdf' ? pdfUrl : excelUrl;
-    const params = new URLSearchParams();
-
-    if (employeeInput.value.trim()) {
-      params.set('search', employeeInput.value.trim());
-    }
-
-    if (employeeHidden.value) {
-      params.set('employee', employeeHidden.value);
-    }
-
-    if (quickHidden.value) {
-      params.set('quick', quickHidden.value);
-    }
-
-    if (monthFilter.value) {
-      params.set('month', monthFilter.value);
-    }
-
-    if (yearFilter.value) {
-      params.set('year', yearFilter.value);
-    }
-
-    if (shiftFilter.value) {
-      params.set('shift_category', shiftFilter.value);
-    }
-
-    if (factoryFilter.value) {
-      params.set('factory', factoryFilter.value);
-    }
-
-    if (exportStartDate.value) {
-      params.set('start_date', exportStartDate.value);
-    }
-
-    if (exportEndDate.value) {
-      params.set('end_date', exportEndDate.value);
-    }
-
-    return baseUrl + '?' + params.toString();
-  }
-
-  if (exportExcelBtn) {
-    exportExcelBtn.addEventListener('click', function () {
-      openExportModal('excel');
-    });
-  }
-
-  if (exportPdfBtn) {
-    exportPdfBtn.addEventListener('click', function () {
-      openExportModal('pdf');
-    });
-  }
-
-  exportModalClose.addEventListener('click', closeExportModal);
-  exportCancelBtn.addEventListener('click', closeExportModal);
-
-  exportModalBackdrop.addEventListener('click', function (e) {
-    if (e.target === exportModalBackdrop) {
-      closeExportModal();
-    }
-  });
-
-  exportDownloadBtn.addEventListener('click', function () {
-    window.location.href = buildExportUrl();
-    closeExportModal();
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && exportModalBackdrop.classList.contains('show')) {
-      closeExportModal();
-    }
-  });
-
-  bindPagination();
-});
 </script>
 {% endblock %}

@@ -1,259 +1,2212 @@
 {% load static %}
-{% with current_url=request.resolver_match.url_name %}
+{% with current_url=request.resolver_match.url_name|default:'' %}
 
 <style>
-  /* Main active menu */
-  .sidebar .nav-item.active > .nav-link,
-  .sidebar .nav-item > .nav-link.active {
-    background-color: #e9efff !important;
-    color: #4e73df !important;
-    font-weight: 600;
-    border-left: 4px solid #4e73df;
+  /* =========================================================
+     SIDEBAR ROOT
+  ========================================================= */
+
+  .modern-sidebar {
+    width: 100%;
+    height: 100vh;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    padding:
+      max(12px, env(safe-area-inset-top))
+      10px
+      max(12px, env(safe-area-inset-bottom));
+
+    color: var(--text-primary);
+
+    background:
+      radial-gradient(
+        circle at top left,
+        rgba(37, 99, 235, 0.08),
+        transparent 32%
+      ),
+      #ffffff;
+
+    border-right: 1px solid var(--border-color);
+
+    box-shadow:
+      8px 0 30px rgba(15, 23, 42, 0.06);
+
+    overflow: hidden;
+
+    transition:
+      padding var(--transition-slow);
   }
 
-  .sidebar .nav-item.active > .nav-link i,
-  .sidebar .nav-item > .nav-link.active i {
-    color: #4e73df !important;
+  .modern-sidebar,
+  .modern-sidebar *,
+  .modern-sidebar *::before,
+  .modern-sidebar *::after {
+    box-sizing: border-box;
   }
 
-  /* Open collapse parent */
-  .sidebar .nav-item .nav-link[aria-expanded="true"] {
-    background-color: #eef3ff !important;
-    color: #4e73df !important;
-    font-weight: 600;
-    border-left: 4px solid #4e73df;
+
+  /* =========================================================
+     BRAND
+  ========================================================= */
+
+  .modern-sidebar .sidebar-brand {
+    position: relative;
+    overflow: hidden;
+
+    width: 100%;
+    min-height: 56px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 8px 9px;
+    margin-bottom: 10px;
+
+    background: var(--primary-light);
+
+    border: 1px solid var(--border-blue);
+    border-radius: 14px;
+
+    box-shadow:
+      0 8px 18px rgba(37, 99, 235, 0.08);
+
+    transition:
+      min-height var(--transition-slow),
+      padding var(--transition-slow),
+      gap var(--transition-slow),
+      transform var(--transition-normal),
+      border-color var(--transition-normal),
+      box-shadow var(--transition-normal),
+      background-color var(--transition-normal);
   }
 
-  .sidebar .nav-item .nav-link[aria-expanded="true"] i {
-    color: #4e73df !important;
+  .modern-sidebar .sidebar-brand::before {
+    content: "";
+
+    position: absolute;
+    top: -50%;
+    bottom: -50%;
+    left: -80px;
+
+    width: 45px;
+
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.85),
+        transparent
+      );
+
+    transform: rotate(16deg);
+
+    transition:
+      left 700ms ease;
   }
 
-  /* Active collapse child */
-  .sidebar .collapse-inner .collapse-item.active {
-    background-color: #4e73df !important;
-    color: #ffffff !important;
-    font-weight: 600;
-    border-radius: 6px;
+  .modern-sidebar .sidebar-brand:hover {
+    background: #ffffff;
+    border-color: var(--primary);
+
+    box-shadow:
+      0 11px 24px rgba(37, 99, 235, 0.14);
+
+    transform: translateY(-2px);
   }
 
-  .sidebar .collapse-inner .collapse-item.active:hover {
-    background-color: #3f63d3 !important;
-    color: #ffffff !important;
+  .modern-sidebar .sidebar-brand:hover::before {
+    left: 115%;
   }
 
-  /* Normal hover */
-  .sidebar .nav-link:hover {
-    background-color: #f3f6ff;
-    color: #4e73df !important;
+  .modern-sidebar .sidebar-brand-logo {
+    position: relative;
+    z-index: 1;
+
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+      );
+
+    border-radius: 12px;
+
+    box-shadow:
+      0 8px 18px rgba(37, 99, 235, 0.24);
+
+    transition:
+      width var(--transition-slow),
+      height var(--transition-slow),
+      min-width var(--transition-slow),
+      transform var(--transition-normal),
+      box-shadow var(--transition-normal);
   }
 
-  .sidebar .collapse-inner .collapse-item:hover {
-    background-color: #eef3ff;
-    color: #4e73df !important;
-    border-radius: 6px;
+  .modern-sidebar .sidebar-brand:hover .sidebar-brand-logo {
+    transform:
+      rotate(-4deg)
+      scale(1.04);
+
+    box-shadow:
+      0 11px 22px rgba(37, 99, 235, 0.32);
   }
 
-  .sidebar .nav-link {
-    transition: .2s ease;
+  .modern-sidebar .sidebar-brand-logo img {
+    width: 100%;
+    height: 100%;
+
+    padding: 5px;
+
+    object-fit: contain;
   }
 
-  .sidebar .nav-link i {
-    transition: .2s ease;
+  .modern-sidebar .sidebar-brand-text {
+    position: relative;
+    z-index: 1;
+
+    min-width: 0;
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+      width var(--transition-slow),
+      max-width var(--transition-slow),
+      opacity var(--transition-normal),
+      visibility var(--transition-normal),
+      margin var(--transition-slow);
+  }
+
+  .modern-sidebar .sidebar-brand-title {
+    overflow: hidden;
+
+    color: var(--text-primary);
+
+    font-size: 0.85rem;
+    font-weight: 850;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .modern-sidebar .sidebar-brand-subtitle {
+    margin-top: 2px;
+
+    color: var(--primary);
+
+    font-size: 0.56rem;
+    font-weight: 750;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+
+    white-space: nowrap;
+  }
+
+  .modern-sidebar .sidebar-mobile-close {
+    position: relative;
+    z-index: 2;
+
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+
+    display: none;
+    place-items: center;
+
+    margin-left: auto;
+    padding: 0;
+
+    color: var(--text-secondary);
+    background: #ffffff;
+
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .modern-sidebar .sidebar-mobile-close:hover {
+    color: var(--danger);
+    background: #fef2f2;
+    border-color: #fecaca;
+
+    transform: rotate(5deg);
+  }
+
+
+  /* =========================================================
+     NAVIGATION
+  ========================================================= */
+
+  .modern-sidebar .sidebar-navigation {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: 3px 2px 11px;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+      var(--primary-soft)
+      transparent;
+
+    transition:
+      padding var(--transition-slow);
+  }
+
+  .modern-sidebar .sidebar-navigation::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .modern-sidebar .sidebar-navigation::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .modern-sidebar .sidebar-navigation::-webkit-scrollbar-thumb {
+    background: var(--primary-soft);
+    border-radius: 999px;
+  }
+
+  .modern-sidebar .sidebar-navigation::-webkit-scrollbar-thumb:hover {
+    background: var(--border-blue);
+  }
+
+
+  /* =========================================================
+     SECTIONS
+  ========================================================= */
+
+  .modern-sidebar .sidebar-section {
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  .modern-sidebar .sidebar-section:first-child {
+    margin-top: 0;
+  }
+
+  .modern-sidebar .sidebar-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    width: auto;
+    max-width: 100%;
+
+    margin: 0 9px 6px;
+
+    overflow: hidden;
+
+    color: var(--text-muted);
+
+    font-size: 0.55rem;
+    font-weight: 850;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+
+    white-space: nowrap;
+
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+      width var(--transition-slow),
+      max-width var(--transition-slow),
+      height var(--transition-slow),
+      margin var(--transition-slow),
+      opacity var(--transition-normal),
+      visibility var(--transition-normal);
+  }
+
+  .modern-sidebar .sidebar-label::after {
+    content: "";
+
+    flex: 1;
+    height: 1px;
+
+    background:
+      linear-gradient(
+        90deg,
+        var(--border-color),
+        transparent
+      );
+  }
+
+  .modern-sidebar .sidebar-menu {
+    width: 100%;
+
+    display: grid;
+    gap: 3px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+  }
+
+  .modern-sidebar .sidebar-item {
+    position: relative;
+
+    width: 100%;
+
+    list-style: none;
+  }
+
+
+  /* =========================================================
+     MAIN LINKS
+  ========================================================= */
+
+  .modern-sidebar .sidebar-link {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    width: 100%;
+    min-height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+
+    padding: 7px 9px;
+
+    color: var(--text-secondary);
+    background: transparent;
+
+    border: 1px solid transparent;
+    border-radius: 11px;
+
+    cursor: pointer;
+
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 720;
+    line-height: 1.25;
+    text-align: left;
+
+    transition:
+      width var(--transition-slow),
+      padding var(--transition-slow),
+      gap var(--transition-slow),
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .modern-sidebar button.sidebar-link {
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .modern-sidebar .sidebar-link::before {
+    content: "";
+
+    position: absolute;
+    top: 50%;
+    left: 0;
+
+    width: 3px;
+    height: 0;
+
+    background:
+      linear-gradient(
+        180deg,
+        var(--primary),
+        var(--primary-dark)
+      );
+
+    border-radius:
+      0
+      10px
+      10px
+      0;
+
+    transform: translateY(-50%);
+
+    transition:
+      height var(--transition-normal),
+      opacity var(--transition-normal);
+  }
+
+  .modern-sidebar .sidebar-link::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background:
+      linear-gradient(
+        90deg,
+        rgba(37, 99, 235, 0.10),
+        transparent
+      );
+
+    opacity: 0;
+
+    transition:
+      opacity var(--transition-normal);
+  }
+
+  .modern-sidebar .sidebar-link:hover {
+    color: var(--primary);
+
+    background: var(--primary-light);
+    border-color: var(--border-blue);
+
+    transform: translateX(2px);
+
+    box-shadow:
+      0 6px 14px rgba(37, 99, 235, 0.08);
+  }
+
+  .modern-sidebar .sidebar-link:hover::after {
+    opacity: 1;
+  }
+
+  .modern-sidebar .sidebar-link:active {
+    transform:
+      translateX(1px)
+      scale(0.985);
+  }
+
+  .modern-sidebar .sidebar-item.active > .sidebar-link,
+  .modern-sidebar .sidebar-link.active,
+  .modern-sidebar .sidebar-link[aria-expanded="true"] {
+    color: #ffffff;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+      );
+
+    border-color: var(--primary);
+
+    box-shadow:
+      0 9px 20px rgba(37, 99, 235, 0.24);
+  }
+
+  .modern-sidebar .sidebar-item.active > .sidebar-link::before,
+  .modern-sidebar .sidebar-link.active::before,
+  .modern-sidebar .sidebar-link[aria-expanded="true"]::before {
+    height: 22px;
+    background: #ffffff;
+  }
+
+  .modern-sidebar .sidebar-item.active > .sidebar-link::after,
+  .modern-sidebar .sidebar-link.active::after,
+  .modern-sidebar .sidebar-link[aria-expanded="true"]::after {
+    opacity: 0;
+  }
+
+  .modern-sidebar .sidebar-icon {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    flex: 0 0 18px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--primary);
+
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-normal),
+      filter var(--transition-normal);
+  }
+
+  .modern-sidebar .sidebar-icon svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .modern-sidebar .sidebar-link:hover .sidebar-icon {
+    color: var(--primary-dark);
+
+    transform:
+      translateY(-1px)
+      scale(1.07);
+  }
+
+  .modern-sidebar
+  .sidebar-item.active
+  > .sidebar-link
+  .sidebar-icon,
+  .modern-sidebar
+  .sidebar-link.active
+  .sidebar-icon,
+  .modern-sidebar
+  .sidebar-link[aria-expanded="true"]
+  .sidebar-icon {
+    color: #ffffff;
+
+    filter:
+      drop-shadow(
+        0 4px 8px rgba(255, 255, 255, 0.18)
+      );
+  }
+
+  .modern-sidebar .sidebar-text {
+    min-width: 0;
+    max-width: 180px;
+    flex: 1;
+
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+      width var(--transition-slow),
+      max-width var(--transition-slow),
+      opacity var(--transition-normal),
+      visibility var(--transition-normal),
+      margin var(--transition-slow);
+  }
+
+  .modern-sidebar .sidebar-chevron {
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
+    max-width: 15px;
+
+    display: grid;
+    place-items: center;
+
+    margin-left: auto;
+
+    overflow: hidden;
+
+    color: var(--text-muted);
+
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+      width var(--transition-slow),
+      min-width var(--transition-slow),
+      max-width var(--transition-slow),
+      margin var(--transition-slow),
+      opacity var(--transition-normal),
+      visibility var(--transition-normal),
+      transform var(--transition-normal),
+      color var(--transition-fast);
+  }
+
+  .modern-sidebar .sidebar-chevron svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .modern-sidebar .sidebar-link:hover .sidebar-chevron {
+    color: var(--primary);
+  }
+
+  .modern-sidebar
+  .sidebar-link[aria-expanded="true"]
+  .sidebar-chevron {
+    color: #ffffff;
+    transform: rotate(180deg);
+  }
+
+
+  /* =========================================================
+     SUBMENUS
+  ========================================================= */
+
+  .modern-sidebar .sidebar-submenu {
+    display: grid;
+    grid-template-rows: 0fr;
+
+    width: auto;
+
+    margin:
+      0
+      0
+      0
+      13px;
+
+    overflow: hidden;
+
+    opacity: 0;
+
+    transition:
+      grid-template-rows var(--transition-slow),
+      opacity var(--transition-normal),
+      margin var(--transition-normal);
+  }
+
+  .modern-sidebar .sidebar-submenu.is-open {
+    grid-template-rows: 1fr;
+
+    margin-top: 4px;
+    margin-bottom: 5px;
+
+    opacity: 1;
+  }
+
+  .modern-sidebar .sidebar-submenu-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .modern-sidebar .sidebar-submenu-list {
+    position: relative;
+
+    display: grid;
+    gap: 3px;
+
+    margin: 0;
+    padding:
+      4px
+      0
+      4px
+      14px;
+
+    list-style: none;
+  }
+
+  .modern-sidebar .sidebar-submenu-list::before {
+    content: "";
+
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+
+    width: 2px;
+
+    background:
+      linear-gradient(
+        180deg,
+        transparent,
+        var(--border-blue),
+        transparent
+      );
+
+    border-radius: 999px;
+  }
+
+  .modern-sidebar .sidebar-submenu-link {
+    position: relative;
+
+    min-height: 34px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 6px 8px;
+
+    color: var(--text-secondary);
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    font-size: 0.69rem;
+    font-weight: 680;
+
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .modern-sidebar .sidebar-submenu-link::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+    min-width: 6px;
+
+    background: #ffffff;
+
+    border: 2px solid var(--border-blue);
+    border-radius: 50%;
+
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .modern-sidebar .sidebar-submenu-link:hover {
+    color: var(--primary);
+
+    background: var(--primary-light);
+    border-color: var(--border-blue);
+
+    transform: translateX(2px);
+  }
+
+  .modern-sidebar .sidebar-submenu-link:hover::before {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+
+    transform: scale(1.15);
+  }
+
+  .modern-sidebar .sidebar-submenu-link.active {
+    color: var(--primary-dark);
+
+    background: var(--primary-soft);
+    border-color: var(--border-blue);
+
+    box-shadow:
+      0 5px 12px rgba(37, 99, 235, 0.08);
+  }
+
+  .modern-sidebar .sidebar-submenu-link.active::before {
+    background: var(--primary);
+    border-color: var(--primary);
+
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+
+  /* =========================================================
+     BOTTOM STATUS
+  ========================================================= */
+
+  .modern-sidebar .sidebar-bottom {
+    flex-shrink: 0;
+
+    padding-top: 9px;
+
+    border-top: 1px solid var(--border-color);
+  }
+
+  .modern-sidebar .sidebar-bottom-card {
+    width: 100%;
+    min-height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+
+    padding: 8px 9px;
+
+    background: var(--primary-light);
+
+    border: 1px solid var(--border-blue);
+    border-radius: 12px;
+
+    transition:
+      padding var(--transition-slow),
+      gap var(--transition-slow),
+      transform var(--transition-fast),
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .modern-sidebar .sidebar-bottom-card:hover {
+    border-color: var(--primary);
+
+    box-shadow:
+      0 8px 17px rgba(37, 99, 235, 0.10);
+
+    transform: translateY(-2px);
+  }
+
+  .modern-sidebar .sidebar-status-dot {
+    position: relative;
+
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+    flex: 0 0 8px;
+
+    background: var(--success);
+
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 0 3px rgba(22, 163, 74, 0.11);
+  }
+
+  .modern-sidebar .sidebar-status-dot::after {
+    content: "";
+
+    position: absolute;
+    inset: -4px;
+
+    border: 1px solid rgba(22, 163, 74, 0.32);
+    border-radius: 50%;
+
+    animation:
+      sidebar-status-pulse 2s ease-out infinite;
+  }
+
+  @keyframes sidebar-status-pulse {
+    0% {
+      opacity: 0.7;
+      transform: scale(0.7);
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  .modern-sidebar .sidebar-bottom-text {
+    min-width: 0;
+    max-width: 180px;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+      width var(--transition-slow),
+      max-width var(--transition-slow),
+      opacity var(--transition-normal),
+      visibility var(--transition-normal);
+  }
+
+  .modern-sidebar .sidebar-bottom-title {
+    color: var(--text-primary);
+
+    font-size: 0.66rem;
+    font-weight: 780;
+
+    white-space: nowrap;
+  }
+
+  .modern-sidebar .sidebar-bottom-subtitle {
+    color: var(--text-muted);
+
+    font-size: 0.54rem;
+
+    white-space: nowrap;
+  }
+
+
+  /* =========================================================
+     COLLAPSED DESKTOP SIDEBAR
+  ========================================================= */
+
+  @media (min-width: 992px) {
+    body.master.sidebar-collapsed .modern-sidebar {
+      padding-inline: 7px;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-brand {
+      min-height: 54px;
+
+      justify-content: center;
+      gap: 0;
+
+      padding-inline: 5px;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-brand-logo {
+      width: 37px;
+      height: 37px;
+      min-width: 37px;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-brand-text {
+      width: 0 !important;
+      max-width: 0 !important;
+
+      margin: 0 !important;
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-mobile-close {
+      display: none;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-navigation {
+      padding-inline: 0;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-section {
+      margin-top: 8px;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-section:first-child {
+      margin-top: 0;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-label {
+      width: 0 !important;
+      max-width: 0 !important;
+      height: 0 !important;
+
+      margin: 0 !important;
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-menu {
+      justify-items: center;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-item {
+      width: 47px;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-link {
+      width: 47px;
+      min-width: 47px;
+      min-height: 40px;
+
+      justify-content: center;
+      gap: 0;
+
+      margin-inline: auto;
+      padding: 8px;
+
+      text-align: center;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-link:hover {
+      transform: translateY(-2px);
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-link:active {
+      transform: scale(0.96);
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-text {
+      width: 0 !important;
+      max-width: 0 !important;
+
+      margin: 0 !important;
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-chevron {
+      width: 0 !important;
+      min-width: 0 !important;
+      max-width: 0 !important;
+
+      margin: 0 !important;
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-item.active
+    > .sidebar-link::before,
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-link.active::before,
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-link[aria-expanded="true"]::before {
+      height: 0;
+      opacity: 0;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-submenu {
+      display: none !important;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-bottom-card {
+      min-height: 46px;
+
+      justify-content: center;
+      gap: 0;
+
+      padding-inline: 6px;
+    }
+
+    body.master.sidebar-collapsed
+    .modern-sidebar
+    .sidebar-bottom-text {
+      width: 0 !important;
+      max-width: 0 !important;
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+
+
+  /* =========================================================
+     MOBILE SIDEBAR
+  ========================================================= */
+
+  @media (max-width: 991.98px) {
+    .modern-sidebar {
+      padding-inline: 10px;
+
+      box-shadow:
+        22px 0 60px rgba(15, 23, 42, 0.16);
+    }
+
+    .modern-sidebar .sidebar-mobile-close {
+      display: grid;
+    }
+
+    .modern-sidebar .sidebar-brand {
+      justify-content: flex-start;
+      gap: 10px;
+
+      padding-inline: 9px;
+    }
+
+    .modern-sidebar .sidebar-brand-text {
+      width: auto !important;
+      max-width: none !important;
+
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    .modern-sidebar .sidebar-label {
+      width: auto !important;
+      max-width: 100% !important;
+      height: auto !important;
+
+      margin: 0 9px 6px !important;
+
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    .modern-sidebar .sidebar-item {
+      width: 100% !important;
+    }
+
+    .modern-sidebar .sidebar-link {
+      width: 100% !important;
+
+      justify-content: flex-start !important;
+      gap: 9px !important;
+
+      margin-inline: 0 !important;
+      padding: 7px 9px !important;
+
+      text-align: left !important;
+    }
+
+    .modern-sidebar .sidebar-text {
+      width: auto !important;
+      max-width: none !important;
+
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    .modern-sidebar .sidebar-chevron {
+      width: 15px !important;
+      min-width: 15px !important;
+      max-width: 15px !important;
+
+      margin-left: auto !important;
+
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    .modern-sidebar .sidebar-submenu {
+      display: grid !important;
+    }
+
+    .modern-sidebar .sidebar-bottom-card {
+      justify-content: flex-start;
+      gap: 9px;
+
+      padding-inline: 9px;
+    }
+
+    .modern-sidebar .sidebar-bottom-text {
+      width: auto !important;
+      max-width: none !important;
+
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+  }
+
+
+  /* =========================================================
+     REDUCED MOTION
+  ========================================================= */
+
+  @media (prefers-reduced-motion: reduce) {
+    .modern-sidebar,
+    .modern-sidebar *,
+    .modern-sidebar *::before,
+    .modern-sidebar *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    .modern-sidebar .sidebar-status-dot::after {
+      animation: none !important;
+    }
   }
 </style>
 
-<ul class="navbar-nav sidebar sidebar-light accordion" id="accordionSidebar">
 
-  <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{% url 'dashboard' %}">
-    <div class="sidebar-brand-icon">
-      <img src="{% static 'theme/img/logo/login.webp' %}">
-    </div>
-    <div class="sidebar-brand-text mx-3">Admin</div>
-  </a>
+<div class="modern-sidebar">
 
-  <hr class="sidebar-divider my-0">
-
-  <!-- DASHBOARD -->
-  <li class="nav-item {% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %}active{% endif %}">
-    <a class="nav-link" href="{% url 'dashboard' %}">
-      <i class="fas fa-fw fa-tachometer-alt"></i>
-      <span>Dashboard</span>
+  <div class="sidebar-brand">
+    <a
+      href="{% url 'dashboard' %}"
+      class="sidebar-brand-logo"
+      aria-label="Go to dashboard"
+      title="Dashboard"
+    >
+      <img
+        src="{% static 'theme/img/logo/login.webp' %}"
+        alt="Admin logo"
+      >
     </a>
-  </li>
 
-  <hr class="sidebar-divider">
+    <a
+      href="{% url 'dashboard' %}"
+      class="sidebar-brand-text"
+      aria-label="Admin Panel dashboard"
+    >
+      <span class="sidebar-brand-title">
+        Admin Panel
+      </span>
 
-  <div class="sidebar-heading">
-    Features
+      <span class="sidebar-brand-subtitle">
+        Management system
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="sidebar-mobile-close"
+      data-sidebar-close
+      aria-label="Close sidebar"
+      title="Close sidebar"
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M6 6L18 18M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
   </div>
 
-  <!-- SHIFTS -->
-  {% if request.user.is_superuser or perms.shifts.view_shift or perms.shifts.add_shift or perms.shifts.change_shift or perms.shift_assignment.view_shiftassignment or perms.shift_assignment.add_shiftassignment or perms.shift_assignment.change_shiftassignment or perms.shift_assignment.view_shiftassignmentsuggestion or perms.shift_assignment.change_shiftassignmentsuggestion %}
-    <li class="nav-item {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}active{% endif %}">
-      <a class="nav-link {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}{% else %}collapsed{% endif %}"
-         href="#"
-         data-toggle="collapse"
-         data-target="#collapseShift"
-         aria-expanded="{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}true{% else %}false{% endif %}"
-         aria-controls="collapseShift">
-        <i class="fas fa-fw fa-business-time"></i>
-        <span>Shifts</span>
-      </a>
 
-      <div id="collapseShift"
-           class="collapse {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}show{% endif %}"
-           data-parent="#accordionSidebar">
-        <div class="bg-white py-2 collapse-inner rounded">
-          <h6 class="collapse-header">Shifts</h6>
+  <nav
+    class="sidebar-navigation"
+    aria-label="Main navigation"
+  >
 
-          {% if request.user.is_superuser or perms.shifts.view_shift %}
-            <a class="collapse-item {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' %}active{% endif %}"
-               href="{% url 'shift_list' %}">
-              Shift List
-            </a>
-          {% endif %}
-
-          {% if request.user.is_superuser or perms.shift_assignment.view_shiftassignment %}
-            <a class="collapse-item {% if current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}active{% endif %}"
-               href="{% url 'shift_assignment_list' %}">
-              Shift Assignment
-            </a>
-          {% endif %}
-
-          {% if request.user.is_superuser or perms.shift_assignment.view_shiftassignmentsuggestion %}
-            <a class="collapse-item {% if current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}active{% endif %}"
-               href="{% url 'shift_suggestion_list' %}">
-              Shift Suggestions
-            </a>
-          {% endif %}
-        </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">
+        Main
       </div>
-    </li>
-  {% endif %}
 
-  <!-- LEAVE MANAGEMENT -->
-  {% if request.user.is_superuser or perms.leave_management.view_leave_management or perms.leave_management.create_leave %}
-    <li class="nav-item {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'employee_leave_apply' or current_url == 'leave_update' or current_url == 'leave_detail' or current_url == 'leave_review' %}active{% endif %}">
-      <a class="nav-link {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'employee_leave_apply' or current_url == 'leave_update' or current_url == 'leave_detail' or current_url == 'leave_review' %}active{% endif %}"
-         href="{% url 'leave_list' %}">
-        <i class="fas fa-fw fa-calendar-check"></i>
+      <ul class="sidebar-menu">
+        <li
+          class="sidebar-item{% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %} active{% endif %}"
+        >
+          <a
+            href="{% url 'dashboard' %}"
+            class="sidebar-link"
+            title="Dashboard"
+            {% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span class="sidebar-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 13H10V20H4V13ZM14 4H20V20H14V4ZM4 4H10V9H4V4Z"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
 
-        {% if request.user.is_superuser or perms.leave_management.approve_leave or perms.leave_management.edit_leave or perms.leave_management.delete_leave %}
-          <span>Leave Management</span>
-        {% else %}
-          <span>My Leaves</span>
+            <span class="sidebar-text">
+              Dashboard
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">
+        Features
+      </div>
+
+      <ul class="sidebar-menu">
+
+        {% if request.user.is_superuser or perms.shifts.view_shift or perms.shifts.add_shift or perms.shifts.change_shift or perms.shift_assignment.view_shiftassignment or perms.shift_assignment.add_shiftassignment or perms.shift_assignment.change_shiftassignment or perms.shift_assignment.view_shiftassignmentsuggestion or perms.shift_assignment.change_shiftassignmentsuggestion %}
+          <li
+            class="sidebar-item{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %} active{% endif %}"
+          >
+            <button
+              type="button"
+              class="sidebar-link"
+              data-submenu-toggle="#shiftSubmenu"
+              aria-controls="shiftSubmenu"
+              aria-expanded="{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}true{% else %}false{% endif %}"
+              title="Shifts"
+            >
+              <span class="sidebar-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M7 3V6M17 3V6M4 9H20M6 5H18C19.1046 5 20 5.89543 20 7V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V7C4 5.89543 4.89543 5 6 5Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+
+                  <path
+                    d="M12 12V16L15 17"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+
+              <span class="sidebar-text">
+                Shifts
+              </span>
+
+              <span class="sidebar-chevron">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </button>
+
+            <div
+              id="shiftSubmenu"
+              class="sidebar-submenu{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %} is-open{% endif %}"
+            >
+              <div class="sidebar-submenu-inner">
+                <ul class="sidebar-submenu-list">
+
+                  {% if request.user.is_superuser or perms.shifts.view_shift %}
+                    <li>
+                      <a
+                        href="{% url 'shift_list' %}"
+                        class="sidebar-submenu-link{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' %} active{% endif %}"
+                        {% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        Shift List
+                      </a>
+                    </li>
+                  {% endif %}
+
+                  {% if request.user.is_superuser or perms.shift_assignment.view_shiftassignment %}
+                    <li>
+                      <a
+                        href="{% url 'shift_assignment_list' %}"
+                        class="sidebar-submenu-link{% if current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %} active{% endif %}"
+                        {% if current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        Shift Assignment
+                      </a>
+                    </li>
+                  {% endif %}
+
+                  {% if request.user.is_superuser or perms.shift_assignment.view_shiftassignmentsuggestion %}
+                    <li>
+                      <a
+                        href="{% url 'shift_suggestion_list' %}"
+                        class="sidebar-submenu-link{% if current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %} active{% endif %}"
+                        {% if current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        Shift Suggestions
+                      </a>
+                    </li>
+                  {% endif %}
+
+                </ul>
+              </div>
+            </div>
+          </li>
         {% endif %}
-      </a>
-    </li>
-  {% endif %}
 
-  <!-- ATTENDANCE -->
-  {% if request.user.is_superuser or perms.attendance.view_attendance %}
-    <li class="nav-item {% if current_url == 'attendance_list' or current_url == 'employee_attendance_detail' %}active{% endif %}">
-      <a class="nav-link" href="{% url 'attendance_list' %}">
-        <i class="fas fa-fw fa-user-check"></i>
-        <span>Attendance</span>
-      </a>
-    </li>
-  {% endif %}
 
-  <!-- SALARY MANAGEMENT -->
-  {% if request.user.is_superuser or perms.salary_management.view_salary_management or perms.salary_management.view_employee_wallet or perms.salary_management.view_company_wallet %}
-    <li class="nav-item {% if current_url == 'salary_list' or current_url == 'salary_generate' or current_url == 'salary_detail' or current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' or current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' or current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %}active{% endif %}">
-      <a class="nav-link {% if current_url == 'salary_list' or current_url == 'salary_generate' or current_url == 'salary_detail' or current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' or current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' or current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %}{% else %}collapsed{% endif %}"
-         href="#"
-         data-toggle="collapse"
-         data-target="#collapseSalary"
-         aria-expanded="{% if current_url == 'salary_list' or current_url == 'salary_generate' or current_url == 'salary_detail' or current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' or current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' or current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %}true{% else %}false{% endif %}"
-         aria-controls="collapseSalary">
-        <i class="fas fa-fw fa-money-check-alt"></i>
-        <span>Salary Management</span>
-      </a>
+        {% if request.user.is_superuser or perms.leave_management.view_leave_management or perms.leave_management.create_leave %}
+          <li
+            class="sidebar-item{% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'employee_leave_apply' or current_url == 'leave_update' or current_url == 'leave_detail' or current_url == 'leave_review' %} active{% endif %}"
+          >
+            <a
+              href="{% url 'leave_list' %}"
+              class="sidebar-link"
+              title="{% if request.user.is_superuser or perms.leave_management.approve_leave or perms.leave_management.edit_leave or perms.leave_management.delete_leave %}Leave Management{% else %}My Leaves{% endif %}"
+              {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'employee_leave_apply' or current_url == 'leave_update' or current_url == 'leave_detail' or current_url == 'leave_review' %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span class="sidebar-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M7 3V6M17 3V6M4 9H20M6 5H18C19.1046 5 20 5.89543 20 7V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V7C4 5.89543 4.89543 5 6 5Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
 
-      <div id="collapseSalary"
-           class="collapse {% if current_url == 'salary_list' or current_url == 'salary_generate' or current_url == 'salary_detail' or current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' or current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' or current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %}show{% endif %}"
-           data-parent="#accordionSidebar">
-        <div class="bg-white py-2 collapse-inner rounded">
-          <h6 class="collapse-header">Salary</h6>
+                  <path
+                    d="M9 15L11 17L15.5 12.5"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
 
-          {% if request.user.is_superuser or perms.salary_management.view_salary_management %}
-            <a class="collapse-item {% if current_url == 'salary_list' or current_url == 'salary_detail' %}active{% endif %}"
-               href="{% url 'salary_list' %}">
-              Salary Sheets
+              <span class="sidebar-text">
+                {% if request.user.is_superuser or perms.leave_management.approve_leave or perms.leave_management.edit_leave or perms.leave_management.delete_leave %}
+                  Leave Management
+                {% else %}
+                  My Leaves
+                {% endif %}
+              </span>
             </a>
-          {% endif %}
+          </li>
+        {% endif %}
 
-          {% if request.user.is_superuser or perms.salary_management.create_salary %}
-            <a class="collapse-item {% if current_url == 'salary_generate' %}active{% endif %}"
-               href="{% url 'salary_generate' %}">
-              Generate Salary
-            </a>
-          {% endif %}
 
-          {% if request.user.is_superuser or perms.salary_management.view_salary_management %}
-            <a class="collapse-item {% if current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' %}active{% endif %}"
-               href="{% url 'employee_salary_list' %}">
-              Employee Salary Setup
-            </a>
-          {% endif %}
+        {% if request.user.is_superuser or perms.attendance.view_attendance %}
+          <li
+            class="sidebar-item{% if current_url == 'attendance_list' or current_url == 'employee_attendance_detail' %} active{% endif %}"
+          >
+            <a
+              href="{% url 'attendance_list' %}"
+              class="sidebar-link"
+              title="Attendance"
+              {% if current_url == 'attendance_list' or current_url == 'employee_attendance_detail' %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span class="sidebar-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 11C11.2091 11 13 9.20914 13 7C13 4.79086 11.2091 3 9 3C6.79086 3 5 4.79086 5 7C5 9.20914 6.79086 11 9 11Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
 
-          {% if request.user.is_superuser or perms.salary_management.view_employee_wallet %}
-            <a class="collapse-item {% if current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' %}active{% endif %}"
-               href="{% url 'employee_wallet_list' %}">
-              Employee Wallets
-            </a>
-          {% endif %}
+                  <path
+                    d="M3 21V19C3 15.6863 5.68629 13 9 13C10.3128 13 11.5271 13.4217 12.5145 14.1369"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
 
-          {% if request.user.is_superuser or perms.salary_management.view_company_wallet %}
-            <a class="collapse-item {% if current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %}active{% endif %}"
-               href="{% url 'company_wallet_dashboard' %}">
-              Company Wallet
+                  <path
+                    d="M15 18L17 20L21 16"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+
+              <span class="sidebar-text">
+                Attendance
+              </span>
             </a>
-          {% endif %}
-        </div>
+          </li>
+        {% endif %}
+
+
+        {% if request.user.is_superuser or perms.salary_management.view_salary_management or perms.salary_management.view_employee_wallet or perms.salary_management.view_company_wallet %}
+          <li
+            class="sidebar-item{% if current_url == 'salary_list' or current_url == 'salary_generate' or current_url == 'salary_detail' or current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' or current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' or current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %} active{% endif %}"
+          >
+            <button
+              type="button"
+              class="sidebar-link"
+              data-submenu-toggle="#salarySubmenu"
+              aria-controls="salarySubmenu"
+              aria-expanded="{% if current_url == 'salary_list' or current_url == 'salary_generate' or current_url == 'salary_detail' or current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' or current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' or current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %}true{% else %}false{% endif %}"
+              title="Salary Management"
+            >
+              <span class="sidebar-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="3"
+                    y="6"
+                    width="18"
+                    height="13"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
+
+                  <path
+                    d="M3 10H21"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
+
+                  <path
+                    d="M7 15H11"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+
+                  <path
+                    d="M16 3V6"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+
+              <span class="sidebar-text">
+                Salary Management
+              </span>
+
+              <span class="sidebar-chevron">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </button>
+
+            <div
+              id="salarySubmenu"
+              class="sidebar-submenu{% if current_url == 'salary_list' or current_url == 'salary_generate' or current_url == 'salary_detail' or current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' or current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' or current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %} is-open{% endif %}"
+            >
+              <div class="sidebar-submenu-inner">
+                <ul class="sidebar-submenu-list">
+
+                  {% if request.user.is_superuser or perms.salary_management.view_salary_management %}
+                    <li>
+                      <a
+                        href="{% url 'salary_list' %}"
+                        class="sidebar-submenu-link{% if current_url == 'salary_list' or current_url == 'salary_detail' %} active{% endif %}"
+                        {% if current_url == 'salary_list' or current_url == 'salary_detail' %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        Salary Sheets
+                      </a>
+                    </li>
+                  {% endif %}
+
+                  {% if request.user.is_superuser or perms.salary_management.create_salary %}
+                    <li>
+                      <a
+                        href="{% url 'salary_generate' %}"
+                        class="sidebar-submenu-link{% if current_url == 'salary_generate' %} active{% endif %}"
+                        {% if current_url == 'salary_generate' %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        Generate Salary
+                      </a>
+                    </li>
+                  {% endif %}
+
+                  {% if request.user.is_superuser or perms.salary_management.view_salary_management %}
+                    <li>
+                      <a
+                        href="{% url 'employee_salary_list' %}"
+                        class="sidebar-submenu-link{% if current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' %} active{% endif %}"
+                        {% if current_url == 'employee_salary_list' or current_url == 'employee_salary_create' or current_url == 'employee_salary_update' %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        Employee Salary Setup
+                      </a>
+                    </li>
+                  {% endif %}
+
+                  {% if request.user.is_superuser or perms.salary_management.view_employee_wallet %}
+                    <li>
+                      <a
+                        href="{% url 'employee_wallet_list' %}"
+                        class="sidebar-submenu-link{% if current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' %} active{% endif %}"
+                        {% if current_url == 'employee_wallet_list' or current_url == 'employee_wallet_detail' or current_url == 'employee_wallet_transaction_create' or current_url == 'employee_wallet_transaction_create_for_employee' %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        Employee Wallets
+                      </a>
+                    </li>
+                  {% endif %}
+
+                  {% if request.user.is_superuser or perms.salary_management.view_company_wallet %}
+                    <li>
+                      <a
+                        href="{% url 'company_wallet_dashboard' %}"
+                        class="sidebar-submenu-link{% if current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %} active{% endif %}"
+                        {% if current_url == 'company_wallet_dashboard' or current_url == 'company_wallet_transaction_create' %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        Company Wallet
+                      </a>
+                    </li>
+                  {% endif %}
+
+                </ul>
+              </div>
+            </div>
+          </li>
+        {% endif %}
+
+      </ul>
+    </div>
+
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">
+        Authentication
       </div>
-    </li>
-  {% endif %}
 
-  <hr class="sidebar-divider">
+      <ul class="sidebar-menu">
 
-  <div class="sidebar-heading">
-    Authentication
+        {% if request.user.is_superuser or perms.auth.view_user %}
+          <li
+            class="sidebar-item{% if current_url == 'user_list' or current_url == 'user_create' or current_url == 'user_update' or current_url == 'user_change_password' %} active{% endif %}"
+          >
+            <a
+              href="{% url 'user_list' %}"
+              class="sidebar-link"
+              title="User Management"
+              {% if current_url == 'user_list' or current_url == 'user_create' or current_url == 'user_update' or current_url == 'user_change_password' %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span class="sidebar-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 11C11.2091 11 13 9.20914 13 7C13 4.79086 11.2091 3 9 3C6.79086 3 5 4.79086 5 7C5 9.20914 6.79086 11 9 11Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
+
+                  <path
+                    d="M3 21V19C3 15.6863 5.68629 13 9 13C10.7896 13 12.3963 13.7836 13.495 15.026"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+
+                  <path
+                    d="M18 14V20M15 17H21"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+
+              <span class="sidebar-text">
+                User Management
+              </span>
+            </a>
+          </li>
+        {% endif %}
+
+
+        {% if request.user.is_superuser or perms.accounts.view_user_suggestions %}
+          <li
+            class="sidebar-item{% if current_url == 'user_suggestion_list' %} active{% endif %}"
+          >
+            <a
+              href="{% url 'user_suggestion_list' %}"
+              class="sidebar-link"
+              title="User Suggestions"
+              {% if current_url == 'user_suggestion_list' %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span class="sidebar-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3C16.9706 3 21 6.58172 21 11C21 15.4183 16.9706 19 12 19C11.102 19 10.2347 18.8831 9.416 18.665L4 21L5.515 16.845C3.951 15.39 3 13.353 3 11C3 6.58172 7.02944 3 12 3Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linejoin="round"
+                  />
+
+                  <path
+                    d="M8 11H8.01M12 11H12.01M16 11H16.01"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+
+              <span class="sidebar-text">
+                User Suggestions
+              </span>
+            </a>
+          </li>
+        {% endif %}
+
+
+        {% if request.user.is_superuser or perms.accounts.view_role_management %}
+          <li
+            class="sidebar-item{% if current_url == 'role_list' or current_url == 'role_create' or current_url == 'role_update' %} active{% endif %}"
+          >
+            <a
+              href="{% url 'role_list' %}"
+              class="sidebar-link"
+              title="Role Management"
+              {% if current_url == 'role_list' or current_url == 'role_create' or current_url == 'role_update' %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span class="sidebar-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3L20 6V11C20 16 16.5 20.5 12 22C7.5 20.5 4 16 4 11V6L12 3Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linejoin="round"
+                  />
+
+                  <path
+                    d="M9 11L11 13L15 9"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+
+              <span class="sidebar-text">
+                Role Management
+              </span>
+            </a>
+          </li>
+        {% endif %}
+
+      </ul>
+    </div>
+
+  </nav>
+
+
+  <div class="sidebar-bottom">
+    <div
+      class="sidebar-bottom-card"
+      title="System Online"
+    >
+      <span
+        class="sidebar-status-dot"
+        aria-hidden="true"
+      ></span>
+
+      <div class="sidebar-bottom-text">
+        <span class="sidebar-bottom-title">
+          System Online
+        </span>
+
+        <span class="sidebar-bottom-subtitle">
+          Secure admin environment
+        </span>
+      </div>
+    </div>
   </div>
 
-  <!-- USER MANAGEMENT -->
-  {% if request.user.is_superuser or perms.auth.view_user %}
-    <li class="nav-item {% if current_url == 'user_list' or current_url == 'user_create' or current_url == 'user_update' or current_url == 'user_change_password' or current_url == 'user_suggestion_list' %}active{% endif %}">
-      <a class="nav-link" href="{% url 'user_list' %}">
-        <i class="fas fa-fw fa-users-cog"></i>
-        <span>User Management</span>
-      </a>
-    </li>
-  {% endif %}
+</div>
 
-  <!-- USER SUGGESTIONS -->
-  {% if request.user.is_superuser or perms.accounts.view_user_suggestions %}
-    <li class="nav-item {% if current_url == 'user_suggestion_list' %}active{% endif %}">
-      <a class="nav-link" href="{% url 'user_suggestion_list' %}">
-        <i class="fas fa-fw fa-user-plus"></i>
-        <span>User Suggestions</span>
-      </a>
-    </li>
-  {% endif %}
 
-  <!-- ROLE MANAGEMENT -->
-  {% if request.user.is_superuser or perms.accounts.view_role_management %}
-    <li class="nav-item {% if current_url == 'role_list' or current_url == 'role_create' or current_url == 'role_update' %}active{% endif %}">
-      <a class="nav-link" href="{% url 'role_list' %}">
-        <i class="fas fa-fw fa-user-shield"></i>
-        <span>Role Management</span>
-      </a>
-    </li>
-  {% endif %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-  <hr class="sidebar-divider">
+    const sidebar =
+      document.querySelector(".modern-sidebar");
 
-  <div class="version" id="version-ruangadmin"></div>
-</ul>
+    const pageBody =
+      document.body;
+
+    if (!sidebar || !pageBody) {
+      return;
+    }
+
+    const desktopBreakpoint = 992;
+
+
+    function isDesktop() {
+      return window.innerWidth >= desktopBreakpoint;
+    }
+
+    function isCollapsed() {
+      return (
+        isDesktop() &&
+        pageBody.classList.contains(
+          "sidebar-collapsed"
+        )
+      );
+    }
+
+    function getSubmenuTrigger(submenu) {
+      if (!submenu || !submenu.id) {
+        return null;
+      }
+
+      const escapedId =
+        window.CSS &&
+        typeof window.CSS.escape === "function"
+          ? window.CSS.escape(submenu.id)
+          : submenu.id.replace(
+              /([ !"#$%&'()*+,./:;<=>?@[\\\]^`{|}~])/g,
+              "\\$1"
+            );
+
+      return sidebar.querySelector(
+        '[data-submenu-toggle="#' +
+        escapedId +
+        '"]'
+      );
+    }
+
+
+    sidebar
+      .querySelectorAll(".sidebar-link")
+      .forEach(function (link) {
+        const textElement =
+          link.querySelector(".sidebar-text");
+
+        if (!textElement) {
+          return;
+        }
+
+        const label =
+          textElement.textContent
+            .replace(/\s+/g, " ")
+            .trim();
+
+        if (
+          label &&
+          !link.hasAttribute("title")
+        ) {
+          link.setAttribute(
+            "title",
+            label
+          );
+        }
+      });
+
+
+    function collapseSubmenusForCompactMode() {
+      sidebar
+        .querySelectorAll(".sidebar-submenu")
+        .forEach(function (submenu) {
+          const trigger =
+            getSubmenuTrigger(submenu);
+
+          const wasOpen =
+            submenu.classList.contains(
+              "is-open"
+            );
+
+          submenu.dataset.openBeforeCollapse =
+            wasOpen
+              ? "true"
+              : "false";
+
+          submenu.classList.remove(
+            "is-open"
+          );
+
+          if (trigger) {
+            trigger.setAttribute(
+              "aria-expanded",
+              "false"
+            );
+          }
+        });
+    }
+
+    function restoreSubmenusAfterExpand() {
+      sidebar
+        .querySelectorAll(".sidebar-submenu")
+        .forEach(function (submenu) {
+          const trigger =
+            getSubmenuTrigger(submenu);
+
+          const shouldRestore =
+            submenu.dataset.openBeforeCollapse ===
+              "true" ||
+            Boolean(
+              submenu.querySelector(
+                ".sidebar-submenu-link.active"
+              )
+            );
+
+          submenu.classList.toggle(
+            "is-open",
+            shouldRestore
+          );
+
+          if (trigger) {
+            trigger.setAttribute(
+              "aria-expanded",
+              shouldRestore
+                ? "true"
+                : "false"
+            );
+          }
+
+          delete submenu.dataset
+            .openBeforeCollapse;
+        });
+    }
+
+    let previousCollapsedState =
+      isCollapsed();
+
+    if (previousCollapsedState) {
+      collapseSubmenusForCompactMode();
+    }
+
+    const bodyClassObserver =
+      new MutationObserver(
+        function () {
+          const currentCollapsedState =
+            isCollapsed();
+
+          if (
+            currentCollapsedState ===
+            previousCollapsedState
+          ) {
+            return;
+          }
+
+          if (currentCollapsedState) {
+            collapseSubmenusForCompactMode();
+          } else {
+            restoreSubmenusAfterExpand();
+          }
+
+          previousCollapsedState =
+            currentCollapsedState;
+        }
+      );
+
+    bodyClassObserver.observe(
+      pageBody,
+      {
+        attributes: true,
+        attributeFilter: ["class"]
+      }
+    );
+
+
+    sidebar.addEventListener(
+      "click",
+      function (event) {
+        const submenuButton =
+          event.target.closest(
+            "[data-submenu-toggle]"
+          );
+
+        if (
+          !submenuButton ||
+          !isCollapsed()
+        ) {
+          return;
+        }
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        const selector =
+          submenuButton.getAttribute(
+            "data-submenu-toggle"
+          );
+
+        const submenu =
+          selector
+            ? sidebar.querySelector(
+                selector
+              )
+            : null;
+
+        if (submenu) {
+          submenu.dataset.openBeforeCollapse =
+            "true";
+        }
+
+        pageBody.classList.remove(
+          "sidebar-collapsed"
+        );
+
+        try {
+          localStorage.setItem(
+            "masterSidebarCollapsed",
+            "false"
+          );
+        } catch (error) {
+          /*
+            Sidebar functionality still works when
+            browser storage is unavailable.
+          */
+        }
+      },
+      true
+    );
+
+
+    sidebar.addEventListener(
+      "click",
+      function (event) {
+        const selectedLink =
+          event.target.closest(
+            "a.sidebar-link, a.sidebar-submenu-link"
+          );
+
+        if (!selectedLink) {
+          return;
+        }
+
+        if (
+          window.innerWidth <
+            desktopBreakpoint &&
+          window.AdminLayout &&
+          typeof window.AdminLayout
+            .closeMobileSidebar ===
+            "function"
+        ) {
+          window.AdminLayout
+            .closeMobileSidebar();
+        }
+      }
+    );
+
+
+    sidebar
+      .querySelectorAll(
+        ".sidebar-submenu"
+      )
+      .forEach(function (submenu) {
+        const trigger =
+          getSubmenuTrigger(submenu);
+
+        if (!trigger) {
+          return;
+        }
+
+        trigger.setAttribute(
+          "aria-expanded",
+          submenu.classList.contains(
+            "is-open"
+          )
+            ? "true"
+            : "false"
+        );
+      });
+
+
+    window.addEventListener(
+      "resize",
+      function () {
+        if (!isDesktop()) {
+          restoreSubmenusAfterExpand();
+          previousCollapsedState = false;
+          return;
+        }
+
+        const currentCollapsedState =
+          isCollapsed();
+
+        if (
+          currentCollapsedState &&
+          !previousCollapsedState
+        ) {
+          collapseSubmenusForCompactMode();
+        }
+
+        previousCollapsedState =
+          currentCollapsedState;
+      },
+      {
+        passive: true
+      }
+    );
+  });
+</script>
 
 {% endwith %}

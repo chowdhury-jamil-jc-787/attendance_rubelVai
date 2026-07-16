@@ -7,2064 +7,2410 @@
 <style>
   html,
   body {
-    overflow-x: hidden;
+    overflow-x: hidden !important;
     background: #f4f7fb !important;
   }
 
+  body.user-update-modal-open {
+    overflow: hidden !important;
+  }
+
   .user-update-page,
-  .user-update-page * {
+  .user-update-page *,
+  .user-update-modal-backdrop,
+  .user-update-modal-backdrop *,
+  .user-update-toast-container,
+  .user-update-toast-container * {
     box-sizing: border-box;
   }
 
   .user-update-page {
+    --uu-primary: #2563eb;
+    --uu-primary-dark: #1d4ed8;
+    --uu-primary-soft: #eff6ff;
+    --uu-primary-border: #bfdbfe;
+    --uu-success: #15803d;
+    --uu-success-soft: #dcfce7;
+    --uu-warning: #a16207;
+    --uu-warning-soft: #fef3c7;
+    --uu-danger: #dc2626;
+    --uu-danger-soft: #fee2e2;
+    --uu-purple: #7c3aed;
+    --uu-purple-soft: #ede9fe;
+    --uu-text: #172033;
+    --uu-text-soft: #526078;
+    --uu-muted: #94a3b8;
+    --uu-border: #dce4ef;
+    width: 100%;
     max-width: 100%;
-    animation: pageFade .45s ease;
+    color: var(--uu-text);
+    animation: userUpdatePageIn 0.22s ease both;
   }
 
-  .mini-hero {
+  .user-update-page a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .user-update-page svg,
+  .user-update-modal-backdrop svg,
+  .user-update-toast-container svg {
+    display: block;
+  }
+
+  .user-update-hero {
     position: relative;
-    overflow: hidden;
-    border-radius: 20px;
-    padding: 18px 20px;
-    margin-bottom: 14px;
-    color: #fff;
-    background:
-      radial-gradient(circle at 12% 20%, rgba(255,255,255,.28), transparent 24%),
-      radial-gradient(circle at 90% 5%, rgba(255,255,255,.18), transparent 26%),
-      linear-gradient(135deg, #4e73df 0%, #5c6ff1 50%, #36b9cc 100%);
-    box-shadow: 0 16px 34px rgba(78, 115, 223, .22);
-  }
-
-  .mini-hero::before {
-    content: "";
-    position: absolute;
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    right: -70px;
-    top: -80px;
-    background: rgba(255,255,255,.14);
-    animation: heroBubble 6s ease-in-out infinite;
-  }
-
-  .mini-hero::after {
-    content: "";
-    position: absolute;
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    left: 45%;
-    bottom: -72px;
-    background: rgba(255,255,255,.12);
-    animation: heroBubble 7s ease-in-out infinite reverse;
-  }
-
-  .mini-hero-inner {
-    position: relative;
-    z-index: 2;
+    min-height: 76px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    flex-wrap: wrap;
+    margin-bottom: 9px;
+    padding: 12px 16px;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(120deg, #5267ef 0%, #377edb 52%, #24b5c5 100%);
+    border-radius: 15px;
+    box-shadow: 0 12px 28px rgba(63, 119, 223, 0.2);
   }
 
-  .mini-hero h1 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: -.3px;
+  .user-update-hero::before,
+  .user-update-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.11);
+    pointer-events: none;
   }
 
-  .mini-hero p {
-    margin: 4px 0 0;
-    color: rgba(255,255,255,.88);
-    font-size: 13px;
-    font-weight: 600;
+  .user-update-hero::before {
+    top: -85px;
+    right: -40px;
+    width: 175px;
+    height: 175px;
   }
 
-  .mini-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+  .user-update-hero::after {
+    right: 165px;
+    bottom: -65px;
+    width: 105px;
+    height: 105px;
   }
 
-  .mini-btn {
+  .user-update-hero-content,
+  .user-update-hero-actions {
+    position: relative;
+    z-index: 2;
+  }
+
+  .user-update-hero-label {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-height: 38px;
-    padding: 9px 13px;
-    border: 0;
-    border-radius: 12px;
-    background: rgba(255,255,255,.96);
-    color: #344054;
-    font-size: 13px;
+    gap: 6px;
+    margin-bottom: 3px;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 0.57rem;
     font-weight: 900;
-    box-shadow: 0 10px 20px rgba(0,0,0,.14);
-    transition: .22s ease;
-    cursor: pointer;
-  }
-
-  .mini-btn:hover {
-    color: #4e73df;
-    transform: translateY(-3px);
-    text-decoration: none;
-  }
-
-  .mini-btn-warning {
-    background: #fff3d8;
-    color: #af7d00;
-  }
-
-  .mini-btn-green {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .mini-btn-blue {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .toast-container-custom {
-    position: fixed;
-    top: 82px;
-    right: 22px;
-    z-index: 99999;
-    width: 340px;
-    max-width: calc(100% - 30px);
-  }
-
-  .custom-toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: 14px;
-    margin-bottom: 10px;
-    color: #fff;
-    box-shadow: 0 14px 34px rgba(0,0,0,.18);
-    animation: toastSlideIn .28s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .custom-toast::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 3px;
-    width: 100%;
-    background: rgba(255,255,255,.55);
-    animation: toastProgress 4s linear forwards;
-  }
-
-  .custom-toast.success {
-    background: linear-gradient(135deg, #1f9254, #31c978);
-  }
-
-  .custom-toast.error,
-  .custom-toast.danger {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-  }
-
-  .custom-toast.warning {
-    background: linear-gradient(135deg, #af7d00, #ffc94d);
-  }
-
-  .custom-toast.info {
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-  }
-
-  .toast-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .toast-content {
-    flex: 1;
-  }
-
-  .toast-title {
-    font-weight: 900;
-    font-size: 13px;
-    margin-bottom: 1px;
-  }
-
-  .toast-message {
-    font-size: 13px;
-    line-height: 1.35;
-  }
-
-  .toast-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 17px;
-    cursor: pointer;
-    opacity: .85;
-  }
-
-  .top-info-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(130px, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .top-info-card {
-    background: #fff;
-    border: 1px solid #edf1f7;
-    border-radius: 16px;
-    padding: 12px 13px;
-    box-shadow: 0 8px 22px rgba(16,24,40,.055);
-    position: relative;
-    overflow: hidden;
-    transition: .22s ease;
-    animation: cardRise .38s ease both;
-  }
-
-  .top-info-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 32px rgba(78,115,223,.12);
-    border-color: #dbe5ff;
-  }
-
-  .top-info-card::after {
-    content: "";
-    position: absolute;
-    right: -24px;
-    bottom: -24px;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    background: #f3f6ff;
-  }
-
-  .top-info-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 8px;
-    position: relative;
-    z-index: 2;
-  }
-
-  .info-blue {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .info-green {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .info-yellow {
-    background: #fff3d8;
-    color: #af7d00;
-  }
-
-  .info-purple {
-    background: #f0e9ff;
-    color: #7b61ff;
-  }
-
-  .info-red {
-    background: #ffecec;
-    color: #d63333;
-  }
-
-  .top-info-label {
-    color: #667085;
-    font-size: 10px;
-    font-weight: 900;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    letter-spacing: .4px;
-    position: relative;
-    z-index: 2;
   }
 
-  .top-info-value {
-    color: #344054;
-    font-size: 14px;
-    font-weight: 900;
-    margin: 1px 0 0;
-    position: relative;
-    z-index: 2;
-    word-break: break-word;
+  .user-update-hero-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(187, 247, 208, 0.16);
   }
 
-  .form-shell {
+  .user-update-hero h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+    font-weight: 950;
+    line-height: 1.1;
+  }
+
+  .user-update-hero p {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 0.63rem;
+    font-weight: 700;
+  }
+
+  .user-update-hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .user-update-hero-button {
+    min-height: 37px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 11px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    cursor: pointer;
+    font-size: 0.65rem !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13);
+    transition: 0.15s ease;
+  }
+
+  .user-update-hero-button:hover {
+    transform: translateY(-2px);
+  }
+
+  .user-update-hero-button svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px;
+  }
+
+  .user-update-factory-button {
+    color: var(--uu-success) !important;
+    background: #ecfdf3 !important;
+  }
+
+  .user-update-department-button {
+    color: var(--uu-primary-dark) !important;
+    background: var(--uu-primary-soft) !important;
+  }
+
+  .user-update-password-button {
+    color: var(--uu-warning) !important;
+    background: #fff7dc !important;
+  }
+
+  .user-update-back-button {
+    color: var(--uu-text-soft) !important;
+    background: #fff !important;
+  }
+
+  .user-update-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .user-update-summary-card {
+    position: relative;
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 10px;
+    overflow: hidden;
     background: #fff;
-    border-radius: 20px;
-    box-shadow: 0 16px 38px rgba(16,24,40,.075);
-    overflow: visible !important;
-    margin-bottom: 24px;
+    border: 1px solid var(--uu-border);
+    border-radius: 13px;
+    box-shadow: 0 7px 20px rgba(15, 23, 42, 0.055);
+    transition: 0.15s ease;
   }
 
-  .form-shell-head {
-    padding: 14px 16px;
-    border-bottom: 1px solid #edf1f7;
-    background:
-      radial-gradient(circle at top right, rgba(78,115,223,.08), transparent 36%),
-      #fff;
+  .user-update-summary-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--uu-primary-border);
+    box-shadow: 0 12px 27px rgba(37, 99, 235, 0.1);
+  }
+
+  .user-update-summary-card::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -35px;
+    width: 82px;
+    height: 82px;
+    background: #f2f6ff;
+    border-radius: 50%;
+  }
+
+  .user-update-summary-icon {
+    position: relative;
+    z-index: 2;
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+  }
+
+  .user-update-summary-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .user-update-summary-icon.blue {
+    color: var(--uu-primary);
+    background: var(--uu-primary-soft);
+  }
+
+  .user-update-summary-icon.green {
+    color: var(--uu-success);
+    background: var(--uu-success-soft);
+  }
+
+  .user-update-summary-icon.yellow {
+    color: var(--uu-warning);
+    background: var(--uu-warning-soft);
+  }
+
+  .user-update-summary-icon.purple {
+    color: var(--uu-purple);
+    background: var(--uu-purple-soft);
+  }
+
+  .user-update-summary-icon.red {
+    color: var(--uu-danger);
+    background: var(--uu-danger-soft);
+  }
+
+  .user-update-summary-content {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .user-update-summary-label {
+    color: var(--uu-text-soft);
+    font-size: 0.51rem;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .user-update-summary-value {
+    width: 100%;
+    margin: 4px 0 0;
+    overflow: hidden;
+    color: var(--uu-text);
+    font-size: 0.72rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .user-update-form-shell {
+    width: 100%;
+    margin-bottom: 16px;
+    overflow: visible;
+    background: #fff;
+    border: 1px solid var(--uu-border);
+    border-radius: 15px;
+    box-shadow: 0 9px 25px rgba(15, 23, 42, 0.065);
+  }
+
+  .user-update-form-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
-    border-radius: 20px 20px 0 0;
+    padding: 11px 13px;
+    border-bottom: 1px solid var(--uu-border);
+    border-radius: 15px 15px 0 0;
   }
 
-  .form-shell-head h5 {
+  .user-update-form-header h5 {
     margin: 0;
-    color: #344054;
-    font-size: 16px;
-    font-weight: 900;
+    color: var(--uu-text);
+    font-size: 0.78rem;
+    font-weight: 950;
   }
 
-  .form-shell-head p {
-    margin: 4px 0 0;
-    color: #667085;
-    font-size: 12px;
-    font-weight: 600;
+  .user-update-form-header p {
+    margin: 3px 0 0;
+    color: var(--uu-muted);
+    font-size: 0.57rem;
+    font-weight: 700;
   }
 
-  .user-pill {
+  .user-update-user-badge {
+    max-width: 220px;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-height: 34px;
-    background: #eef3ff;
-    color: #4e73df;
+    gap: 6px;
+    padding: 7px 10px;
+    overflow: hidden;
+    color: var(--uu-primary);
+    background: var(--uu-primary-soft);
+    border: 1px solid var(--uu-primary-border);
     border-radius: 999px;
-    padding: 8px 12px;
-    font-weight: 900;
-    font-size: 12px;
+    font-size: 0.62rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  .form-shell-body {
-    padding: 14px;
-    overflow: visible !important;
+  .user-update-user-badge svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .user-update-form-body {
+    padding: 9px;
+    overflow: visible;
   }
 
   #userUpdateForm,
-  #passwordChangeForm,
   #factoryQuickCreateForm,
-  #departmentQuickCreateForm {
+  #departmentQuickCreateForm,
+  #passwordChangeForm {
     margin: 0 !important;
     padding: 0 !important;
     background: transparent !important;
   }
 
-  .compact-section {
-    background: #fbfcff;
-    border: 1px solid #e9eef7;
-    border-radius: 16px;
-    padding: 12px;
-    margin-bottom: 12px;
-    transition: .22s ease;
-    animation: sectionIn .35s ease both;
-    overflow: visible !important;
+  .user-update-section {
     position: relative;
+    margin-bottom: 8px;
+    padding: 9px;
+    overflow: visible;
+    background: #f8faff;
+    border: 1px solid #e7edf5;
+    border-radius: 11px;
+    transition: 0.15s ease;
   }
 
-  .compact-section:hover {
-    background: #ffffff;
+  .user-update-section:hover {
+    background: #fff;
     border-color: #d7e2ff;
-    box-shadow: 0 12px 28px rgba(78,115,223,.075);
+    box-shadow: 0 9px 20px rgba(37, 99, 235, 0.055);
   }
 
-  .compact-section.select-open {
-    z-index: 9999;
+  .user-update-section.select-open {
+    z-index: 10000;
   }
 
-  .compact-section-title {
+  .user-update-section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 10px;
+    gap: 9px;
+    margin-bottom: 8px;
   }
 
-  .compact-title-left {
+  .user-update-section-title {
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: #344054;
-    font-size: 14px;
-    font-weight: 900;
-  }
-
-  .compact-title-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 11px;
-    background: #eef3ff;
-    color: #4e73df;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .section-mini-actions {
-    display: flex;
     gap: 7px;
-    flex-wrap: wrap;
+    color: var(--uu-text);
+    font-size: 0.68rem;
+    font-weight: 950;
   }
 
-  .section-mini-link {
-    border: 0;
+  .user-update-section-icon {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    display: grid;
+    place-items: center;
+    color: var(--uu-primary);
+    background: var(--uu-primary-soft);
+    border-radius: 8px;
+  }
+
+  .user-update-section-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .user-update-section-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .user-update-section-button {
+    min-height: 28px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    min-height: 30px;
-    padding: 6px 10px;
-    border-radius: 10px;
-    background: #eef3ff;
-    color: #4e73df;
-    font-size: 11px;
-    font-weight: 900;
-    transition: .22s ease;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 8px;
+    color: var(--uu-primary);
+    background: var(--uu-primary-soft);
+    border: 1px solid var(--uu-primary-border);
+    border-radius: 8px;
     cursor: pointer;
+    font-size: 0.55rem;
+    font-weight: 900;
   }
 
-  .section-mini-link:hover {
-    background: #4e73df;
+  .user-update-section-button:hover {
     color: #fff;
-    text-decoration: none;
-    transform: translateY(-2px);
+    background: var(--uu-primary);
   }
 
-  .form-grid {
+  .user-update-section-button svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .user-update-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 10px;
-    overflow: visible !important;
+    gap: 8px;
+    overflow: visible;
   }
 
-  .col-12-custom {
+  .user-update-col-12 {
     grid-column: span 12;
   }
 
-  .col-6-custom {
+  .user-update-col-6 {
     grid-column: span 6;
   }
 
-  .col-4-custom {
+  .user-update-col-4 {
     grid-column: span 4;
   }
 
-  .col-3-custom {
+  .user-update-col-3 {
     grid-column: span 3;
   }
 
-  .form-field {
+  .user-update-field {
     position: relative;
-    overflow: visible !important;
+    min-width: 0;
+    overflow: visible;
   }
 
-  .form-field label {
+  .user-update-field label {
     display: block;
-    font-size: 11px;
-    font-weight: 900;
-    color: #526077;
-    margin-bottom: 5px;
+    margin: 0 0 4px !important;
+    color: var(--uu-text-soft);
+    font-size: 0.55rem !important;
+    font-weight: 950 !important;
   }
 
-  .form-field input,
-  .form-field select,
-  .form-field textarea,
-  .form-field .form-control {
-    width: 100%;
-    min-height: 40px;
-    border: 1px solid #dce4f2;
-    border-radius: 12px;
-    background: #fff;
-    color: #344054;
-    font-size: 13px;
-    padding: 8px 10px;
-    transition: .2s ease;
-    position: relative;
-    z-index: 3;
+  .user-update-field input,
+  .user-update-field select,
+  .user-update-field textarea,
+  .user-update-field .form-control {
+    width: 100% !important;
+    min-height: 37px !important;
+    padding: 7px 9px !important;
+    margin: 0 !important;
+    color: var(--uu-text) !important;
+    background: #fff !important;
+    border: 1px solid var(--uu-border) !important;
+    border-radius: 9px !important;
+    outline: none !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
   }
 
-  .form-field select {
-    cursor: pointer;
-    appearance: auto;
-  }
-
-  .form-field textarea {
-    min-height: 72px;
+  .user-update-field textarea {
+    min-height: 62px !important;
     resize: vertical;
   }
 
-  .form-field input[readonly] {
-    background: #f1f4f9;
-    color: #667085;
-    cursor: not-allowed;
+  .user-update-field input:focus,
+  .user-update-field select:focus,
+  .user-update-field textarea:focus {
+    border-color: var(--uu-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08) !important;
   }
 
-  .form-field input:hover,
-  .form-field select:hover,
-  .form-field textarea:hover,
-  .form-field .form-control:hover {
-    border-color: #b9c8ff;
+  .user-update-field input[readonly] {
+    color: var(--uu-text-soft) !important;
+    background: #edf2f7 !important;
   }
 
-  .form-field input:focus,
-  .form-field select:focus,
-  .form-field textarea:focus,
-  .form-field .form-control:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 4px rgba(78,115,223,.11);
-    outline: none;
-    z-index: 50;
-  }
-
-  .field-help {
-    margin-top: 5px;
-    color: #98a2b3;
-    font-size: 11px;
+  .user-update-help {
+    margin-top: 4px;
+    color: var(--uu-muted);
+    font-size: 0.49rem;
     font-weight: 700;
   }
 
-  .field-error,
-  .non-field-errors {
-    margin-top: 6px;
-    padding: 7px 9px;
-    border-radius: 10px;
-    background: #ffe3e3;
-    color: #d63333;
-    font-size: 12px;
+  .user-update-error {
+    margin-top: 5px;
+    padding: 6px 8px;
+    color: var(--uu-danger);
+    background: var(--uu-danger-soft);
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 0.58rem;
     font-weight: 800;
   }
 
-  .non-field-errors {
-    margin-bottom: 10px;
+  .user-update-non-field-error {
+    margin-bottom: 8px;
+    padding: 7px 9px;
+    color: var(--uu-danger);
+    background: var(--uu-danger-soft);
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 0.6rem;
+    font-weight: 800;
   }
 
-  /* Custom dropdown fix */
   .native-select-hidden {
     display: none !important;
   }
 
-  .custom-select-wrapper {
+  .user-update-custom-select {
     position: relative;
-    z-index: 100;
+    z-index: 300;
   }
 
-  .custom-select-wrapper.open {
-    z-index: 99999;
+  .user-update-custom-select.open {
+    z-index: 20000;
   }
 
-  .custom-select-button {
+  .user-update-custom-select-button {
+    position: relative;
     width: 100%;
-    min-height: 40px;
-    border: 1px solid #dce4f2;
-    border-radius: 12px;
+    min-height: 37px;
+    padding: 7px 32px 7px 9px;
+    overflow: hidden;
+    color: var(--uu-text);
     background: #fff;
-    color: #344054;
-    font-size: 13px;
-    padding: 8px 38px 8px 10px;
-    text-align: left;
+    border: 1px solid var(--uu-border);
+    border-radius: 9px;
     cursor: pointer;
-    position: relative;
-    transition: .2s ease;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  .custom-select-button:hover {
-    border-color: #b9c8ff;
-  }
-
-  .custom-select-wrapper.open .custom-select-button {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 4px rgba(78,115,223,.11);
-  }
-
-  .custom-select-button::after {
-    content: "\f078";
-    font-family: "Font Awesome 5 Free";
-    font-weight: 900;
+  .user-update-custom-select-button::after {
+    content: "";
     position: absolute;
-    right: 13px;
     top: 50%;
-    transform: translateY(-50%);
-    color: #667085;
-    font-size: 11px;
-    transition: .2s ease;
+    right: 11px;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--uu-text-soft);
+    border-bottom: 2px solid var(--uu-text-soft);
+    transform: translateY(-65%) rotate(45deg);
   }
 
-  .custom-select-wrapper.open .custom-select-button::after {
-    transform: translateY(-50%) rotate(180deg);
-    color: #4e73df;
+  .user-update-custom-select.open .user-update-custom-select-button {
+    border-color: var(--uu-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
   }
 
-  .custom-select-menu {
-    position: absolute;
-    left: 0;
-    top: calc(100% + 6px);
-    width: 100%;
-    min-width: 100%;
-    max-height: 230px;
-    overflow-y: auto;
-    background: #fff;
-    border: 1px solid #cfd8ea;
-    border-radius: 14px;
-    box-shadow: 0 18px 42px rgba(16, 24, 40, .22);
+  .user-update-custom-select-menu {
+    position: fixed;
+    z-index: 1000002;
     display: none;
-    z-index: 999999;
+    max-height: 220px;
+    overflow-y: auto;
     padding: 6px;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid var(--uu-border);
+    border-radius: 12px;
+    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
+    backdrop-filter: blur(12px);
+    transform-origin: top center;
   }
 
-  .custom-select-wrapper.open .custom-select-menu {
+  .user-update-custom-select-menu.portal-open {
     display: block;
-    animation: dropdownIn .15s ease;
+    animation: userUpdateDropdownIn 0.16s ease both;
   }
 
-  .custom-select-option {
-    border: 0;
+  .user-update-custom-select-option {
     width: 100%;
-    background: transparent;
-    color: #344054;
-    font-size: 13px;
-    font-weight: 800;
-    padding: 9px 10px;
-    border-radius: 10px;
-    text-align: left;
-    cursor: pointer;
-    transition: .15s ease;
     display: flex;
     align-items: center;
+    gap: 6px;
+    padding: 7px 8px;
+    color: var(--uu-text-soft);
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-align: left;
+  }
+
+  .user-update-custom-select-option:hover {
+    color: var(--uu-primary-dark);
+    background: var(--uu-primary-soft);
+  }
+
+  .user-update-custom-select-option.selected {
+    color: #fff;
+    background: var(--uu-primary);
+  }
+
+  .user-update-access-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
     gap: 8px;
   }
 
-  .custom-select-option:hover {
-    background: #eef3ff;
-    color: #4e73df;
+  .user-update-access-card {
+    min-width: 0;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid var(--uu-border);
+    border-radius: 9px;
   }
 
-  .custom-select-option.selected {
-    background: #4e73df;
-    color: #fff;
+  .user-update-access-title {
+    margin-bottom: 7px;
+    color: var(--uu-text);
+    font-size: 0.61rem;
+    font-weight: 950;
   }
 
-  .custom-select-option.selected::before {
-    content: "\f00c";
-    font-family: "Font Awesome 5 Free";
+  .user-update-role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .user-update-role {
+    position: relative;
+    margin: 0;
+  }
+
+  .user-update-role input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .user-update-role-box {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    color: var(--uu-text-soft);
+    background: #fafcff;
+    border: 1px solid var(--uu-border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.57rem;
     font-weight: 900;
-    font-size: 11px;
   }
 
-  .custom-select-option.empty-option {
-    color: #98a2b3;
+  .user-update-role input:checked + .user-update-role-box {
+    color: var(--uu-primary);
+    background: var(--uu-primary-soft);
+    border-color: var(--uu-primary);
   }
 
-  @keyframes dropdownIn {
+  .user-update-role-icon {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    display: grid;
+    place-items: center;
+    color: var(--uu-primary);
+    background: var(--uu-primary-soft);
+    border-radius: 6px;
+  }
+
+  .user-update-role-icon svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .user-update-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding: 7px;
+    background: #fafcff;
+    border: 1px solid var(--uu-border);
+    border-radius: 8px;
+  }
+
+  .user-update-switch-title {
+    color: var(--uu-text);
+    font-size: 0.58rem;
+    font-weight: 950;
+  }
+
+  .user-update-switch-text {
+    margin-top: 2px;
+    color: var(--uu-muted);
+    font-size: 0.48rem;
+    font-weight: 700;
+  }
+
+  .user-update-toggle {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    min-width: 40px;
+    margin: 0;
+  }
+
+  .user-update-toggle input {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+  }
+
+  .user-update-toggle-ui {
+    position: absolute;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .user-update-toggle-ui::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.17s ease;
+  }
+
+  .user-update-toggle input:checked + .user-update-toggle-ui {
+    background: var(--uu-primary);
+  }
+
+  .user-update-toggle input:checked + .user-update-toggle-ui::before {
+    transform: translateX(18px);
+  }
+
+  .user-update-upload-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .user-update-upload-card {
+    padding: 8px;
+    background: #fff;
+    border: 1px solid var(--uu-border);
+    border-radius: 9px;
+  }
+
+  .user-update-upload-preview {
+    height: 108px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 7px;
+    overflow: hidden;
+    color: var(--uu-muted);
+    background: #f8faff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+  }
+
+  .user-update-upload-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .user-update-upload-empty {
+    text-align: center;
+    font-size: 0.55rem;
+    font-weight: 800;
+  }
+
+  .user-update-upload-empty svg {
+    width: 27px;
+    height: 27px;
+    margin: 0 auto 5px;
+  }
+
+  .user-update-upload-control {
+    position: relative;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 7px;
+    overflow: hidden;
+    background: #fafcff;
+    border: 1px solid var(--uu-border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .user-update-upload-control input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .user-update-upload-content {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    pointer-events: none;
+  }
+
+  .user-update-upload-icon {
+    width: 27px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    color: var(--uu-primary);
+    background: var(--uu-primary-soft);
+    border-radius: 7px;
+  }
+
+  .user-update-upload-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .user-update-upload-title {
+    color: var(--uu-text);
+    font-size: 0.59rem;
+    font-weight: 950;
+  }
+
+  .user-update-upload-subtitle {
+    color: var(--uu-muted);
+    font-size: 0.48rem;
+    font-weight: 700;
+  }
+
+  .user-update-file-name {
+    margin-top: 5px;
+    color: var(--uu-primary);
+    font-size: 0.53rem;
+    font-weight: 900;
+  }
+
+  .user-update-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    margin: 9px -9px -9px;
+    padding: 9px;
+    background: rgba(255, 255, 255, 0.95);
+    border-top: 1px solid var(--uu-border);
+    border-radius: 0 0 15px 15px;
+    backdrop-filter: blur(9px);
+  }
+
+  .user-update-cancel-button,
+  .user-update-save-button {
+    min-height: 37px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 12px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    font-size: 0.64rem !important;
+    font-weight: 950 !important;
+  }
+
+  .user-update-cancel-button {
+    color: var(--uu-text-soft) !important;
+    background: #edf2f7 !important;
+  }
+
+  .user-update-save-button {
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--uu-primary), var(--uu-primary-dark)) !important;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2) !important;
+  }
+
+  .user-update-cancel-button svg,
+  .user-update-save-button svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  /* Modal styles are intentionally not scoped under .user-update-page */
+  .user-update-modal-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999999 !important;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, 0.62) !important;
+    backdrop-filter: blur(7px);
+  }
+
+  .user-update-modal-backdrop.show {
+    display: flex !important;
+  }
+
+  .user-update-modal {
+    position: relative;
+    width: min(440px, 100%);
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    color: #172033;
+    background: #fff;
+    border: 1px solid #dce4ef;
+    border-radius: 17px;
+    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.34);
+    animation: userUpdateModalIn 0.18s ease both;
+  }
+
+  .user-update-modal-close {
+    position: absolute !important;
+    top: 11px !important;
+    right: 11px !important;
+    z-index: 5;
+    width: 31px !important;
+    height: 31px !important;
+    min-width: 31px !important;
+    min-height: 31px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: #526078 !important;
+    background: #eef2f7 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    cursor: pointer;
+    line-height: 1 !important;
+    box-shadow: none !important;
+  }
+
+  .user-update-modal-close:hover {
+    color: #dc2626 !important;
+    background: #fee2e2 !important;
+  }
+
+  .user-update-modal-close svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .user-update-modal-header {
+    padding: 23px 18px 13px;
+    text-align: center;
+    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.11), transparent 38%);
+  }
+
+  .user-update-modal-icon {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 9px;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 15px;
+  }
+
+  .user-update-modal-icon svg {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .user-update-modal-title {
+    color: #172033;
+    font-size: 0.9rem;
+    font-weight: 950;
+  }
+
+  .user-update-modal-text {
+    margin: 5px 0 0;
+    color: #526078;
+    font-size: 0.64rem;
+    line-height: 1.4;
+  }
+
+  .user-update-modal-body {
+    padding: 10px 18px 0;
+  }
+
+  .user-update-modal-body .user-update-field label {
+    display: block !important;
+    margin: 0 0 5px !important;
+    color: #526078 !important;
+    font-size: 0.62rem !important;
+    font-weight: 950 !important;
+  }
+
+  .user-update-modal-body .user-update-field input,
+  .user-update-modal-body .user-update-field select,
+  .user-update-modal-body .user-update-field textarea,
+  .user-update-modal-body .user-update-field .form-control {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 8px 10px !important;
+    margin: 0 !important;
+    color: #172033 !important;
+    background: #fff !important;
+    border: 1px solid #dce4ef !important;
+    border-radius: 10px !important;
+    outline: 0 !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    box-shadow: none !important;
+  }
+
+  .user-update-modal-body .user-update-field input:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08) !important;
+  }
+
+  .user-update-modal-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    padding: 16px 18px 18px !important;
+    margin: 0 !important;
+  }
+
+  .user-update-modal-button {
+    width: auto !important;
+    height: 38px !important;
+    min-width: 104px !important;
+    min-height: 38px !important;
+    max-width: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    cursor: pointer;
+    font-size: 0.66rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    box-shadow: none !important;
+  }
+
+  .user-update-modal-button svg {
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px !important;
+    max-width: 14px !important;
+    min-height: 14px !important;
+    max-height: 14px !important;
+    flex: 0 0 14px !important;
+    margin: 0 !important;
+  }
+
+  .user-update-modal-cancel {
+    color: #526078 !important;
+    background: #edf2f7 !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .user-update-modal-cancel:hover {
+    color: #172033 !important;
+    background: #e2e8f0 !important;
+  }
+
+  .user-update-modal-save {
+    color: #fff !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    border: 1px solid #2563eb !important;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2) !important;
+  }
+
+  .user-update-modal-save:hover {
+    color: #fff !important;
+    background: linear-gradient(135deg, #1d4ed8, #1e40af) !important;
+    transform: translateY(-1px);
+  }
+
+  .user-update-modal-button:disabled {
+    opacity: 0.7 !important;
+    cursor: not-allowed !important;
+  }
+
+  .user-update-spinner {
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px !important;
+    border: 2px solid rgba(255, 255, 255, 0.42) !important;
+    border-top-color: #fff !important;
+    border-radius: 50% !important;
+    animation: userUpdateSpin 0.7s linear infinite;
+  }
+
+  .user-update-toast-container {
+    position: fixed;
+    top: 76px;
+    right: 16px;
+    z-index: 1000000;
+    width: 320px;
+    max-width: calc(100% - 32px);
+  }
+
+  .user-update-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 10px 11px;
+    color: #fff;
+    border-radius: 11px;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
+  }
+
+  .user-update-toast.success {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+  }
+
+  .user-update-toast.error,
+  .user-update-toast.danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+  }
+
+  .user-update-toast.info {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+  }
+
+  .user-update-toast-icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+  }
+
+  .user-update-toast-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .user-update-toast-content {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .user-update-toast-title {
+    font-size: 0.67rem;
+    font-weight: 950;
+  }
+
+  .user-update-toast-message {
+    margin-top: 2px;
+    font-size: 0.61rem;
+  }
+
+  .user-update-toast-close {
+    width: 23px !important;
+    height: 23px !important;
+    min-width: 23px !important;
+    padding: 0 !important;
+    color: #fff !important;
+    background: transparent !important;
+    border: 0 !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+  }
+
+
+  .user-update-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(37, 99, 235, .07), transparent 26%),
+      radial-gradient(circle at 92% 18%, rgba(6, 182, 212, .06), transparent 24%);
+  }
+
+  .user-update-hero-button,
+  .user-update-section-button,
+  .user-update-save-button,
+  .user-update-cancel-button {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .user-update-hero-button::after,
+  .user-update-section-button::after,
+  .user-update-save-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.5) 50%, transparent 75%);
+    transform: translateX(-140%);
+    transition: transform .55s ease;
+  }
+
+  .user-update-hero-button:hover::after,
+  .user-update-section-button:hover::after,
+  .user-update-save-button:hover::after {
+    transform: translateX(140%);
+  }
+
+  .user-update-section {
+    animation: userUpdateSectionIn .38s ease both;
+  }
+
+  .user-update-section:nth-of-type(2) { animation-delay: .03s; }
+  .user-update-section:nth-of-type(3) { animation-delay: .06s; }
+  .user-update-section:nth-of-type(4) { animation-delay: .09s; }
+  .user-update-section:nth-of-type(5) { animation-delay: .12s; }
+  .user-update-section:nth-of-type(6) { animation-delay: .15s; }
+  .user-update-section:nth-of-type(7) { animation-delay: .18s; }
+  .user-update-section:nth-of-type(8) { animation-delay: .21s; }
+
+  .user-update-summary-card {
+    animation: userUpdateCardIn .34s ease both;
+  }
+
+  .user-update-summary-card:nth-child(2) { animation-delay: .04s; }
+  .user-update-summary-card:nth-child(3) { animation-delay: .08s; }
+  .user-update-summary-card:nth-child(4) { animation-delay: .12s; }
+  .user-update-summary-card:nth-child(5) { animation-delay: .16s; }
+
+
+  .user-update-select-mount {
+    position: relative;
+    width: 100%;
+  }
+
+  .user-update-custom-select-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, background-color 160ms ease;
+  }
+
+  .user-update-custom-select-button:hover {
+    border-color: var(--uu-primary-border);
+    background: #fbfdff;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(37, 99, 235, 0.08);
+  }
+
+  .user-update-custom-select-button.has-value .user-update-custom-select-value {
+    color: var(--uu-text);
+  }
+
+  .user-update-custom-select-value {
+    min-width: 0;
+    overflow: hidden;
+    color: #64748b;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .user-update-custom-select-chevron {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    color: var(--uu-text-soft);
+    transition: transform 180ms ease, color 180ms ease;
+  }
+
+  .user-update-custom-select-chevron svg,
+  .user-update-custom-select-check svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .user-update-custom-select.open .user-update-custom-select-chevron {
+    color: var(--uu-primary);
+    transform: rotate(180deg);
+  }
+
+  .user-update-custom-select-menu {
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #bfd0ee transparent;
+  }
+
+  .user-update-custom-select-menu::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .user-update-custom-select-menu::-webkit-scrollbar-thumb {
+    background: #bfd0ee;
+    border-radius: 999px;
+  }
+
+  .user-update-custom-select-option {
+    justify-content: space-between;
+    min-height: 36px;
+    margin-bottom: 2px;
+    transition: color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  }
+
+  .user-update-custom-select-option:last-child {
+    margin-bottom: 0;
+  }
+
+  .user-update-custom-select-option:hover,
+  .user-update-custom-select-option.highlighted {
+    color: var(--uu-primary-dark);
+    background: var(--uu-primary-soft);
+    transform: translateX(2px);
+  }
+
+  .user-update-custom-select-option.selected {
+    color: var(--uu-primary-dark);
+    background: linear-gradient(135deg, #e9f1ff, #f2f8ff);
+    box-shadow: inset 0 0 0 1px var(--uu-primary-border);
+  }
+
+  .user-update-custom-select-option:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .user-update-custom-select-option-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .user-update-custom-select-check {
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
+    color: var(--uu-primary);
+  }
+
+  .user-update-custom-select-empty {
+    padding: 14px 10px;
+    color: var(--uu-muted);
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .user-update-section {
+    animation: userUpdateSectionIn 420ms ease both;
+  }
+
+  .user-update-section:nth-of-type(2) { animation-delay: 35ms; }
+  .user-update-section:nth-of-type(3) { animation-delay: 70ms; }
+  .user-update-section:nth-of-type(4) { animation-delay: 105ms; }
+  .user-update-section:nth-of-type(5) { animation-delay: 140ms; }
+  .user-update-section:nth-of-type(6) { animation-delay: 175ms; }
+  .user-update-section:nth-of-type(7) { animation-delay: 210ms; }
+  .user-update-section:nth-of-type(8) { animation-delay: 245ms; }
+
+  .user-update-section-icon,
+  .user-update-summary-icon,
+  .user-update-modal-icon {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .user-update-section:hover .user-update-section-icon,
+  .user-update-summary-card:hover .user-update-summary-icon {
+    transform: translateY(-2px) rotate(-4deg) scale(1.06);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.14);
+  }
+
+  .user-update-modal-icon {
+    animation: userUpdateIconPulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes userUpdateDropdownIn {
+    from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes userUpdateSectionIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes userUpdateIconPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.06); }
+  }
+
+  @media (max-width: 1200px) {
+    .user-update-summary-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .user-update-access-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .user-update-role-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 991px) {
+    .user-update-hero {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .user-update-hero-button {
+      flex: 1;
+    }
+
+    .user-update-col-6,
+    .user-update-col-4,
+    .user-update-col-3 {
+      grid-column: span 6;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .user-update-summary-grid,
+    .user-update-upload-grid,
+    .user-update-role-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .user-update-hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .user-update-form-header,
+    .user-update-section-header {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .user-update-col-6,
+    .user-update-col-4,
+    .user-update-col-3 {
+      grid-column: span 12;
+    }
+
+    .user-update-actions,
+    .user-update-modal-actions {
+      flex-direction: column-reverse !important;
+    }
+
+    .user-update-cancel-button,
+    .user-update-save-button,
+    .user-update-modal-button {
+      width: 100% !important;
+      min-width: 100% !important;
+    }
+  }
+
+  @keyframes userUpdatePageIn {
     from {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translateY(7px);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);
     }
   }
 
-  .access-layout {
-    display: grid;
-    grid-template-columns: 1.3fr .7fr;
-    gap: 10px;
+  @keyframes userUpdateModalIn {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 
-  .access-card {
-    background: #fff;
-    border: 1px solid #e9eef7;
-    border-radius: 14px;
-    padding: 12px;
+  @keyframes userUpdateSpin {
+    to { transform: rotate(360deg); }
   }
 
-  .access-card-title {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    color: #344054;
-    font-size: 13px;
-    font-weight: 900;
-    margin-bottom: 10px;
-  }
-
-  .access-card-title i {
-    color: #4e73df;
-  }
-
-  .role-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(120px, 1fr));
-    gap: 8px;
-  }
-
-  .role-choice {
-    margin: 0;
-    display: block;
-    position: relative;
-  }
-
-  .role-choice input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-  }
-
-  .role-box {
-    min-height: 45px;
-    border: 1px solid #dce4f2;
-    border-radius: 13px;
-    background: #fafcff;
-    padding: 9px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 900;
-    color: #4f5d73;
-    transition: .2s ease;
-  }
-
-  .role-box-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 10px;
-    background: #eef3ff;
-    color: #4e73df;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .role-choice:hover .role-box {
-    transform: translateY(-2px);
-    border-color: #b9c8ff;
-    box-shadow: 0 10px 22px rgba(78,115,223,.10);
-  }
-
-  .role-choice input:checked + .role-box {
-    border-color: #4e73df;
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .role-choice input:checked + .role-box .role-box-icon {
-    background: #4e73df;
-    color: #fff;
-  }
-
-  .role-choice input:checked + .role-box::after {
-    content: "\f00c";
-    font-family: "Font Awesome 5 Free";
-    font-weight: 900;
-    margin-left: auto;
-    color: #1f9254;
-  }
-
-  .switch-card {
-    background: #fafcff;
-    border: 1px solid #dce4f2;
-    border-radius: 13px;
-    padding: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    transition: .2s ease;
-  }
-
-  .switch-card:hover {
-    border-color: #b9c8ff;
-    transform: translateY(-2px);
-  }
-
-  .switch-title {
-    color: #344054;
-    font-size: 13px;
-    font-weight: 900;
-    margin-bottom: 2px;
-  }
-
-  .switch-text {
-    color: #667085;
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .toggle-wrap {
-    position: relative;
-    width: 50px;
-    height: 27px;
-    flex-shrink: 0;
-    margin: 0;
-    padding: 0;
-    background: transparent !important;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .toggle-wrap input {
-    position: absolute !important;
-    opacity: 0 !important;
-    width: 1px !important;
-    height: 1px !important;
-    left: 0 !important;
-    top: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    outline: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    border: 0 !important;
-  }
-
-  .toggle-ui {
-    position: absolute;
-    inset: 0;
-    background: #d0d5dd;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: .22s ease;
-  }
-
-  .toggle-ui::before {
-    content: "";
-    width: 21px;
-    height: 21px;
-    background: #fff;
-    border-radius: 50%;
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    transition: .22s ease;
-    box-shadow: 0 4px 10px rgba(0,0,0,.18);
-  }
-
-  .toggle-wrap input:checked + .toggle-ui {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-  }
-
-  .toggle-wrap input:checked + .toggle-ui::before {
-    transform: translateX(23px);
-  }
-
-  .upload-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .upload-card {
-    background: #fff;
-    border: 1px solid #e9eef7;
-    border-radius: 15px;
-    padding: 12px;
-    transition: .2s ease;
-  }
-
-  .upload-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 13px 26px rgba(78,115,223,.10);
-    border-color: #d7e2ff;
-  }
-
-  .upload-preview {
-    height: 135px;
-    border-radius: 14px;
-    border: 1px dashed #cfd8ea;
-    background: #f8faff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    color: #98a2b3;
-    font-size: 30px;
-    margin-bottom: 9px;
-    position: relative;
-  }
-
-  .upload-preview img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .upload-preview .upload-empty {
-    text-align: center;
-  }
-
-  .upload-preview .upload-empty div {
-    font-size: 11px;
-    font-weight: 800;
-    margin-top: 6px;
-  }
-
-  .upload-control {
-    position: relative;
-    border: 1px solid #dce4f2;
-    border-radius: 13px;
-    padding: 10px;
-    background: #fafcff;
-    cursor: pointer;
-    transition: .2s ease;
-  }
-
-  .upload-control:hover {
-    border-color: #4e73df;
-    background: #eef3ff;
-  }
-
-  .upload-control input[type="file"] {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
-    width: 100%;
-  }
-
-  .upload-control-content {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-
-  .upload-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
-    background: #eef3ff;
-    color: #4e73df;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .upload-title {
-    font-weight: 900;
-    color: #344054;
-    font-size: 12px;
-  }
-
-  .upload-subtitle {
-    color: #667085;
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .file-name {
-    margin-top: 7px;
-    color: #4e73df;
-    font-size: 11px;
-    font-weight: 900;
-    word-break: break-word;
-  }
-
-  .sticky-actions {
-    position: sticky;
-    bottom: 0;
-    background: rgba(255,255,255,.92);
-    backdrop-filter: blur(10px);
-    margin: 0 -14px -14px -14px;
-    padding: 12px 14px;
-    border-top: 1px solid #edf1f7;
-    z-index: 10;
-    border-radius: 0 0 20px 20px;
-  }
-
-  .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 9px;
-    flex-wrap: wrap;
-    margin: 0;
-    padding: 0;
-  }
-
-  .save-btn,
-  .cancel-btn,
-  .password-btn {
-    border: 0;
-    border-radius: 12px;
-    padding: 10px 15px;
-    font-size: 13px;
-    font-weight: 900;
-    transition: .2s ease;
-  }
-
-  .save-btn {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-    color: #fff;
-    box-shadow: 0 10px 22px rgba(78,115,223,.24);
-  }
-
-  .save-btn:hover {
-    color: #fff;
-    transform: translateY(-2px);
-  }
-
-  .cancel-btn {
-    background: #eef2f7;
-    color: #475467;
-  }
-
-  .cancel-btn:hover {
-    background: #e2e8f0;
-    color: #344054;
-    transform: translateY(-2px);
-  }
-
-  .modal-backdrop-custom {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, .55);
-    backdrop-filter: blur(6px);
-    z-index: 99998;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    animation: modalFadeIn .22s ease;
-  }
-
-  .modal-backdrop-custom.show {
-    display: flex;
-  }
-
-  .quick-modal {
-    width: 100%;
-    max-width: 460px;
-    background: #fff;
-    border-radius: 20px;
-    box-shadow: 0 28px 80px rgba(0,0,0,.28);
-    overflow: hidden;
-    position: relative;
-    animation: modalPopIn .25s ease;
-  }
-
-  .quick-modal-top {
-    padding: 22px 22px 14px;
-    text-align: center;
-    background:
-      radial-gradient(circle at top right, rgba(78,115,223,.14), transparent 35%),
-      radial-gradient(circle at bottom left, rgba(54,185,204,.12), transparent 35%),
-      #fff;
-  }
-
-  .quick-modal-icon {
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    background: #eef3ff;
-    color: #4e73df;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 25px;
-    margin-bottom: 10px;
-  }
-
-  .quick-modal-title {
-    font-weight: 900;
-    color: #1f2937;
-    font-size: 19px;
-    margin-bottom: 5px;
-  }
-
-  .quick-modal-text {
-    color: #667085;
-    font-size: 13px;
-    margin-bottom: 0;
-  }
-
-  .quick-modal-close {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 32px;
-    height: 32px;
-    border: 0;
-    border-radius: 50%;
-    background: #f1f3f7;
-    color: #667085;
-    cursor: pointer;
-    transition: .2s ease;
-    z-index: 3;
-  }
-
-  .quick-modal-close:hover {
-    background: #ffe3e3;
-    color: #d63333;
-    transform: rotate(90deg);
-  }
-
-  .quick-modal-body {
-    padding: 16px 22px 0;
-  }
-
-  .quick-modal-actions {
-    padding: 18px 22px 22px;
-    display: flex;
-    gap: 9px;
-    justify-content: flex-end;
-  }
-
-  @keyframes pageFade {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes cardRise {
-    from { opacity: 0; transform: translateY(12px) scale(.98); }
+  @keyframes userUpdateDropdownIn {
+    from { opacity: 0; transform: translateY(-6px) scale(.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  @keyframes sectionIn {
-    from { opacity: 0; transform: translateY(10px); }
+  @keyframes userUpdateSectionIn {
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  @keyframes heroBubble {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(16px) rotate(8deg); }
-  }
-
-  @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(35px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes toastSlideOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(35px); }
-  }
-
-  @keyframes toastProgress {
-    from { width: 100%; }
-    to { width: 0%; }
-  }
-
-  @keyframes modalFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes modalPopIn {
-    from { opacity: 0; transform: translateY(18px) scale(.94); }
+  @keyframes userUpdateCardIn {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  @media (max-width: 1200px) {
-    .top-info-grid {
-      grid-template-columns: repeat(3, minmax(130px, 1fr));
-    }
-
-    .access-layout {
-      grid-template-columns: 1fr;
-    }
-
-    .role-grid {
-      grid-template-columns: repeat(2, minmax(120px, 1fr));
-    }
+  /* Final dropdown and close-button fixes */
+  .user-update-custom-select-button::after {
+    content: none !important;
+    display: none !important;
   }
 
-  @media (max-width: 991px) {
-    .mini-hero-inner {
-      display: block;
-    }
-
-    .mini-actions {
-      margin-top: 12px;
-    }
-
-    .mini-btn {
-      flex: 1;
-    }
-
-    .col-6-custom,
-    .col-4-custom,
-    .col-3-custom {
-      grid-column: span 12;
-    }
+  .user-update-custom-select-chevron {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 16px !important;
   }
 
-  @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 76px;
-      right: 15px;
-      left: 15px;
-      width: auto;
-      max-width: none;
-    }
+  .user-update-modal-close {
+    transition: color 180ms ease, background-color 180ms ease, transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease !important;
+  }
 
-    .mini-hero {
-      padding: 18px;
-      border-radius: 18px;
-    }
+  .user-update-modal-close:hover {
+    transform: rotate(90deg) scale(1.08) !important;
+    box-shadow: 0 8px 18px rgba(220, 38, 38, 0.18) !important;
+  }
 
-    .mini-actions {
-      display: grid;
-      grid-template-columns: 1fr;
-    }
+  .user-update-modal-close:active {
+    transform: rotate(90deg) scale(.92) !important;
+  }
 
-    .top-info-grid {
-      grid-template-columns: 1fr;
-    }
+  .user-update-toast-close {
+    transition: transform 200ms cubic-bezier(.2,.8,.2,1), background-color 160ms ease !important;
+    border-radius: 7px !important;
+  }
 
-    .form-shell-head {
-      display: block;
-    }
-
-    .user-pill {
-      margin-top: 10px;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .compact-section-title {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-
-    .section-mini-actions {
-      width: 100%;
-    }
-
-    .section-mini-link {
-      flex: 1;
-      justify-content: center;
-    }
-
-    .role-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .upload-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .switch-card {
-      align-items: flex-start;
-    }
-
-    .form-actions,
-    .quick-modal-actions {
-      flex-direction: column-reverse;
-    }
-
-    .save-btn,
-    .cancel-btn,
-    .password-btn {
-      width: 100%;
-    }
+  .user-update-toast-close:hover {
+    transform: rotate(90deg) scale(1.08) !important;
+    background: rgba(255,255,255,.16) !important;
   }
 </style>
 
 {% if messages %}
-  <div class="toast-container-custom" id="toastContainer">
+  <div class="user-update-toast-container" id="userUpdateToastContainer">
     {% for message in messages %}
-      <div class="custom-toast {{ message.tags|default:'info' }}">
-        <div class="toast-icon">
+      <div class="user-update-toast {{ message.tags|default:'info' }}">
+        <div class="user-update-toast-icon">
           {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
-          {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <i class="fas fa-times"></i>
-          {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           {% else %}
-            <i class="fas fa-info"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
           {% endif %}
         </div>
 
-        <div class="toast-content">
-          <div class="toast-title">
-            {% if message.tags == 'success' %}Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}Error
-            {% elif message.tags == 'warning' %}Warning
-            {% else %}Notice{% endif %}
+        <div class="user-update-toast-content">
+          <div class="user-update-toast-title">
+            {% if message.tags == 'success' %}Success{% else %}Notice{% endif %}
           </div>
-          <div class="toast-message">{{ message }}</div>
+          <div class="user-update-toast-message">{{ message }}</div>
         </div>
 
-        <button type="button" class="toast-close">&times;</button>
+        <button type="button" class="user-update-toast-close">&times;</button>
       </div>
     {% endfor %}
   </div>
 {% endif %}
 
-<div class="container-fluid user-update-page">
+<div class="user-update-page">
+  <section class="user-update-hero">
+    <div class="user-update-hero-content">
+      <div class="user-update-hero-label">User Administration</div>
+      <h1>Update User</h1>
+      <p>Update account, employee profile, job, access and document information.</p>
+    </div>
 
-  <div class="mini-hero">
-    <div class="mini-hero-inner">
+    <div class="user-update-hero-actions">
+      <button type="button" class="user-update-hero-button user-update-factory-button" id="openFactoryModalBtn">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 21V10L10 13V10L16 13V5H20V21H4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M8 5V9M6 7H10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        Add Factory
+      </button>
+
+      <button type="button" class="user-update-hero-button user-update-department-button" id="openDepartmentModalBtn">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="5" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M8 2V8M5 5H11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        Add Department
+      </button>
+
+      <button type="button" class="user-update-hero-button user-update-password-button" id="openPasswordModalBtn">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="8" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M12 12H21M18 12V15M15 12V14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        Password
+      </button>
+
+      <a href="{% url 'user_list' %}" class="user-update-hero-button user-update-back-button">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Back
+      </a>
+    </div>
+  </section>
+
+  <section class="user-update-summary-grid">
+    <article class="user-update-summary-card">
+      <div class="user-update-summary-icon blue">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21" stroke="currentColor" stroke-width="1.9"/>
+        </svg>
+      </div>
+      <div class="user-update-summary-content">
+        <div class="user-update-summary-label">Username</div>
+        <p class="user-update-summary-value">{{ user_obj.username }}</p>
+      </div>
+    </article>
+
+    <article class="user-update-summary-card">
+      <div class="user-update-summary-icon green">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 3C8.1 3 5 6.1 5 10V12M19 12V10C19 6.1 15.9 3 12 3M8 11V13C8 15.2 9.8 17 12 17C14.2 17 16 15.2 16 13V10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="user-update-summary-content">
+        <div class="user-update-summary-label">Machine Enroll ID</div>
+        <p class="user-update-summary-value">
+          {% if attendance_map %}{{ attendance_map.enrollid }}{% else %}N/A{% endif %}
+        </p>
+      </div>
+    </article>
+
+    <article class="user-update-summary-card">
+      <div class="user-update-summary-icon yellow">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 21V10L10 13V10L16 13V5H20V21H4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="user-update-summary-content">
+        <div class="user-update-summary-label">Factory</div>
+        <p class="user-update-summary-value" id="factorySummaryText">{{ profile_obj.factory|default:"N/A" }}</p>
+      </div>
+    </article>
+
+    <article class="user-update-summary-card">
+      <div class="user-update-summary-icon purple">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="4" width="16" height="17" rx="2" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M8 8H10M14 8H16M8 12H10M14 12H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="user-update-summary-content">
+        <div class="user-update-summary-label">Department</div>
+        <p class="user-update-summary-value" id="departmentSummaryText">{{ profile_obj.department|default:"N/A" }}</p>
+      </div>
+    </article>
+
+    <article class="user-update-summary-card">
+      <div class="user-update-summary-icon {% if user_obj.is_active %}green{% else %}red{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/>
+          {% if user_obj.is_active %}
+            <path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          {% else %}
+            <path d="M9 9L15 15M15 9L9 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          {% endif %}
+        </svg>
+      </div>
+      <div class="user-update-summary-content">
+        <div class="user-update-summary-label">Status</div>
+        <p class="user-update-summary-value">{% if user_obj.is_active %}Active{% else %}Inactive{% endif %}</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="user-update-form-shell">
+    <div class="user-update-form-header">
       <div>
-        <h1>Update User</h1>
-        <p>Machine Enroll ID comes only from attendance machine mapping. Factory and Department can be created here.</p>
+        <h5>Profile Update</h5>
+        <p>Machine Enroll ID is readonly and controlled by attendance-machine mapping.</p>
       </div>
 
-      <div class="mini-actions">
-        <button type="button" class="btn mini-btn mini-btn-green" id="openFactoryModalBtn">
-          <i class="fas fa-plus"></i> Add Factory
-        </button>
-
-        <button type="button" class="btn mini-btn mini-btn-blue" id="openDepartmentModalBtn">
-          <i class="fas fa-plus"></i> Add Department
-        </button>
-
-        <button type="button" class="btn mini-btn mini-btn-warning" id="openPasswordModalBtn">
-          <i class="fas fa-key"></i> Password
-        </button>
-
-        <a href="{% url 'user_list' %}" class="btn mini-btn">
-          <i class="fas fa-arrow-left"></i> Back
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <div class="top-info-grid">
-    <div class="top-info-card">
-      <div class="top-info-icon info-blue">
-        <i class="fas fa-user"></i>
-      </div>
-      <div class="top-info-label">Username</div>
-      <p class="top-info-value">{{ user_obj.username }}</p>
-    </div>
-
-    <div class="top-info-card">
-      <div class="top-info-icon info-green">
-        <i class="fas fa-fingerprint"></i>
-      </div>
-      <div class="top-info-label">Machine Enroll ID</div>
-      <p class="top-info-value">
-        {% if attendance_map %}
-          {{ attendance_map.enrollid }}
-        {% else %}
-          N/A
-        {% endif %}
-      </p>
-    </div>
-
-    <div class="top-info-card">
-      <div class="top-info-icon info-yellow">
-        <i class="fas fa-industry"></i>
-      </div>
-      <div class="top-info-label">Factory</div>
-      <p class="top-info-value" id="factorySummaryText">{{ profile_obj.factory|default:"N/A" }}</p>
-    </div>
-
-    <div class="top-info-card">
-      <div class="top-info-icon info-purple">
-        <i class="fas fa-building"></i>
-      </div>
-      <div class="top-info-label">Department</div>
-      <p class="top-info-value" id="departmentSummaryText">{{ profile_obj.department|default:"N/A" }}</p>
-    </div>
-
-    <div class="top-info-card">
-      <div class="top-info-icon {% if user_obj.is_active %}info-green{% else %}info-red{% endif %}">
-        <i class="fas fa-check-circle"></i>
-      </div>
-      <div class="top-info-label">Status</div>
-      <p class="top-info-value">
-        {% if user_obj.is_active %}Active{% else %}Inactive{% endif %}
-      </p>
-    </div>
-  </div>
-
-  <div class="form-shell">
-    <div class="form-shell-head">
-      <div>
-        <h5><i class="fas fa-user-edit text-primary mr-1"></i> Profile Update</h5>
-        <p>All extra profile fields are optional. Machine Enroll ID is readonly and controlled by attendance machine mapping.</p>
-      </div>
-
-      <div class="user-pill">
-        <i class="fas fa-user"></i>
+      <div class="user-update-user-badge">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21" stroke="currentColor" stroke-width="1.9"/>
+        </svg>
         {{ user_obj.username }}
       </div>
     </div>
 
-    <div class="form-shell-body">
+    <div class="user-update-form-body">
       <form method="post" enctype="multipart/form-data" id="userUpdateForm" novalidate>
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-          <div class="non-field-errors">{{ form.non_field_errors }}</div>
+          <div class="user-update-non-field-error">{{ form.non_field_errors }}</div>
         {% endif %}
 
         {% if profile_form.non_field_errors %}
-          <div class="non-field-errors">{{ profile_form.non_field_errors }}</div>
+          <div class="user-update-non-field-error">{{ profile_form.non_field_errors }}</div>
         {% endif %}
 
-        <div class="compact-section">
-          <div class="compact-section-title">
-            <div class="compact-title-left">
-              <span class="compact-title-icon"><i class="fas fa-user"></i></span>
+        <div class="user-update-section">
+          <div class="user-update-section-header">
+            <div class="user-update-section-title">
+              <span class="user-update-section-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.9"/>
+                  <path d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21" stroke="currentColor" stroke-width="1.9"/>
+                </svg>
+              </span>
               Account
             </div>
           </div>
 
-          <div class="form-grid">
+          <div class="user-update-grid">
             {% if form.username %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ form.username.id_for_label }}">Username</label>
                 {{ form.username }}
-                {% if form.username.errors %}
-                  <div class="field-error">{{ form.username.errors }}</div>
-                {% endif %}
+                {% if form.username.errors %}<div class="user-update-error">{{ form.username.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.machine_name %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.machine_name.id_for_label }}">Machine Name</label>
                 {{ profile_form.machine_name }}
-                {% if profile_form.machine_name.errors %}
-                  <div class="field-error">{{ profile_form.machine_name.errors }}</div>
-                {% endif %}
+                {% if profile_form.machine_name.errors %}<div class="user-update-error">{{ profile_form.machine_name.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
-            <div class="form-field col-3-custom">
+            <div class="user-update-field user-update-col-3">
               <label>Machine Enroll ID</label>
-              <input
-                type="text"
-                class="form-control"
-                value="{% if attendance_map %}{{ attendance_map.enrollid }}{% else %}N/A{% endif %}"
-                readonly
-              >
-              <div class="field-help">Readonly. Comes from attendance table enrollid mapping, not auth user ID.</div>
+              <input type="text" value="{% if attendance_map %}{{ attendance_map.enrollid }}{% else %}N/A{% endif %}" readonly>
+              <div class="user-update-help">Comes from attendance-table mapping.</div>
             </div>
 
             {% if form.email %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ form.email.id_for_label }}">Email</label>
                 {{ form.email }}
-                {% if form.email.errors %}
-                  <div class="field-error">{{ form.email.errors }}</div>
-                {% endif %}
+                {% if form.email.errors %}<div class="user-update-error">{{ form.email.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if form.first_name %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ form.first_name.id_for_label }}">First Name</label>
                 {{ form.first_name }}
-                {% if form.first_name.errors %}
-                  <div class="field-error">{{ form.first_name.errors }}</div>
-                {% endif %}
+                {% if form.first_name.errors %}<div class="user-update-error">{{ form.first_name.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if form.last_name %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ form.last_name.id_for_label }}">Last Name</label>
                 {{ form.last_name }}
-                {% if form.last_name.errors %}
-                  <div class="field-error">{{ form.last_name.errors }}</div>
-                {% endif %}
+                {% if form.last_name.errors %}<div class="user-update-error">{{ form.last_name.errors }}</div>{% endif %}
               </div>
             {% endif %}
           </div>
         </div>
 
-        <div class="compact-section">
-          <div class="compact-section-title">
-            <div class="compact-title-left">
-              <span class="compact-title-icon"><i class="fas fa-id-card"></i></span>
+        <div class="user-update-section">
+          <div class="user-update-section-header">
+            <div class="user-update-section-title">
+              <span class="user-update-section-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.9"/>
+                  <circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="1.7"/>
+                </svg>
+              </span>
               Personal
             </div>
           </div>
 
-          <div class="form-grid">
+          <div class="user-update-grid">
             {% if profile_form.mobile_no %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.mobile_no.id_for_label }}">Mobile No</label>
                 {{ profile_form.mobile_no }}
-                {% if profile_form.mobile_no.errors %}
-                  <div class="field-error">{{ profile_form.mobile_no.errors }}</div>
-                {% endif %}
+                {% if profile_form.mobile_no.errors %}<div class="user-update-error">{{ profile_form.mobile_no.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.nid_number %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.nid_number.id_for_label }}">NID Number</label>
                 {{ profile_form.nid_number }}
-                {% if profile_form.nid_number.errors %}
-                  <div class="field-error">{{ profile_form.nid_number.errors }}</div>
-                {% endif %}
+                {% if profile_form.nid_number.errors %}<div class="user-update-error">{{ profile_form.nid_number.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.birthday %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.birthday.id_for_label }}">Birthday</label>
                 {{ profile_form.birthday }}
-                {% if profile_form.birthday.errors %}
-                  <div class="field-error">{{ profile_form.birthday.errors }}</div>
-                {% endif %}
+                {% if profile_form.birthday.errors %}<div class="user-update-error">{{ profile_form.birthday.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.gender %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.gender.id_for_label }}">Gender</label>
                 {{ profile_form.gender }}
-                {% if profile_form.gender.errors %}
-                  <div class="field-error">{{ profile_form.gender.errors }}</div>
-                {% endif %}
+                {% if profile_form.gender.errors %}<div class="user-update-error">{{ profile_form.gender.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.blood_group %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.blood_group.id_for_label }}">Blood Group</label>
                 {{ profile_form.blood_group }}
-                {% if profile_form.blood_group.errors %}
-                  <div class="field-error">{{ profile_form.blood_group.errors }}</div>
-                {% endif %}
+                {% if profile_form.blood_group.errors %}<div class="user-update-error">{{ profile_form.blood_group.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.address %}
-              <div class="form-field col-6-custom">
+              <div class="user-update-field user-update-col-6">
                 <label for="{{ profile_form.address.id_for_label }}">Address</label>
                 {{ profile_form.address }}
-                {% if profile_form.address.errors %}
-                  <div class="field-error">{{ profile_form.address.errors }}</div>
-                {% endif %}
+                {% if profile_form.address.errors %}<div class="user-update-error">{{ profile_form.address.errors }}</div>{% endif %}
               </div>
             {% endif %}
           </div>
         </div>
 
-        <div class="compact-section">
-          <div class="compact-section-title">
-            <div class="compact-title-left">
-              <span class="compact-title-icon"><i class="fas fa-user-friends"></i></span>
+        <div class="user-update-section">
+          <div class="user-update-section-header">
+            <div class="user-update-section-title">
+              <span class="user-update-section-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="17" cy="8" r="3" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </span>
               Family
             </div>
           </div>
 
-          <div class="form-grid">
+          <div class="user-update-grid">
             {% if profile_form.father_name %}
-              <div class="form-field col-4-custom">
+              <div class="user-update-field user-update-col-4">
                 <label for="{{ profile_form.father_name.id_for_label }}">Father Name</label>
                 {{ profile_form.father_name }}
-                {% if profile_form.father_name.errors %}
-                  <div class="field-error">{{ profile_form.father_name.errors }}</div>
-                {% endif %}
+                {% if profile_form.father_name.errors %}<div class="user-update-error">{{ profile_form.father_name.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.father_mobile_no %}
-              <div class="form-field col-4-custom">
+              <div class="user-update-field user-update-col-4">
                 <label for="{{ profile_form.father_mobile_no.id_for_label }}">Father Mobile No</label>
                 {{ profile_form.father_mobile_no }}
-                {% if profile_form.father_mobile_no.errors %}
-                  <div class="field-error">{{ profile_form.father_mobile_no.errors }}</div>
-                {% endif %}
+                {% if profile_form.father_mobile_no.errors %}<div class="user-update-error">{{ profile_form.father_mobile_no.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.father_nid %}
-              <div class="form-field col-4-custom">
+              <div class="user-update-field user-update-col-4">
                 <label for="{{ profile_form.father_nid.id_for_label }}">Father NID</label>
                 {{ profile_form.father_nid }}
-                {% if profile_form.father_nid.errors %}
-                  <div class="field-error">{{ profile_form.father_nid.errors }}</div>
-                {% endif %}
+                {% if profile_form.father_nid.errors %}<div class="user-update-error">{{ profile_form.father_nid.errors }}</div>{% endif %}
               </div>
             {% endif %}
           </div>
         </div>
 
-        <div class="compact-section factory-section">
-          <div class="compact-section-title">
-            <div class="compact-title-left">
-              <span class="compact-title-icon"><i class="fas fa-industry"></i></span>
+        <div class="user-update-section">
+          <div class="user-update-section-header">
+            <div class="user-update-section-title">
+              <span class="user-update-section-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 21V10L10 13V10L16 13V5H20V21H4Z" stroke="currentColor" stroke-width="1.9"/>
+                </svg>
+              </span>
               Factory, Department & Job
             </div>
 
-            <div class="section-mini-actions">
-              <button type="button" class="section-mini-link" id="openFactoryModalBtnSmall">
-                <i class="fas fa-plus"></i> Factory
-              </button>
-
-              <button type="button" class="section-mini-link" id="openDepartmentModalBtnSmall">
-                <i class="fas fa-plus"></i> Department
-              </button>
+            <div class="user-update-section-actions">
+              <button type="button" class="user-update-section-button" id="openFactoryModalBtnSmall">+ Factory</button>
+              <button type="button" class="user-update-section-button" id="openDepartmentModalBtnSmall">+ Department</button>
             </div>
           </div>
 
-          <div class="form-grid">
+          <div class="user-update-grid">
             {% if profile_form.factory %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.factory.id_for_label }}">Factory</label>
                 {{ profile_form.factory }}
                 <div id="factoryCustomSelectMount"></div>
-                {% if profile_form.factory.errors %}
-                  <div class="field-error">{{ profile_form.factory.errors }}</div>
-                {% endif %}
+                {% if profile_form.factory.errors %}<div class="user-update-error">{{ profile_form.factory.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.department %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.department.id_for_label }}">Department</label>
                 {{ profile_form.department }}
                 <div id="departmentCustomSelectMount"></div>
-                {% if profile_form.department.errors %}
-                  <div class="field-error">{{ profile_form.department.errors }}</div>
-                {% endif %}
+                {% if profile_form.department.errors %}<div class="user-update-error">{{ profile_form.department.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.shift_category %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.shift_category.id_for_label }}">Shift Category</label>
                 {{ profile_form.shift_category }}
-                {% if profile_form.shift_category.errors %}
-                  <div class="field-error">{{ profile_form.shift_category.errors }}</div>
-                {% endif %}
+                {% if profile_form.shift_category.errors %}<div class="user-update-error">{{ profile_form.shift_category.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.designation %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.designation.id_for_label }}">Designation</label>
                 {{ profile_form.designation }}
-                {% if profile_form.designation.errors %}
-                  <div class="field-error">{{ profile_form.designation.errors }}</div>
-                {% endif %}
+                {% if profile_form.designation.errors %}<div class="user-update-error">{{ profile_form.designation.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.joining_date %}
-              <div class="form-field col-3-custom">
+              <div class="user-update-field user-update-col-3">
                 <label for="{{ profile_form.joining_date.id_for_label }}">Joining Date</label>
                 {{ profile_form.joining_date }}
-                {% if profile_form.joining_date.errors %}
-                  <div class="field-error">{{ profile_form.joining_date.errors }}</div>
-                {% endif %}
+                {% if profile_form.joining_date.errors %}<div class="user-update-error">{{ profile_form.joining_date.errors }}</div>{% endif %}
               </div>
             {% endif %}
           </div>
         </div>
 
-        <div class="compact-section">
-          <div class="compact-section-title">
-            <div class="compact-title-left">
-              <span class="compact-title-icon"><i class="fas fa-university"></i></span>
+        <div class="user-update-section">
+          <div class="user-update-section-header">
+            <div class="user-update-section-title">
+              <span class="user-update-section-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3 10H21M5 10V20H19V10M2 7L12 3L22 7V10H2V7Z" stroke="currentColor" stroke-width="1.9"/>
+                </svg>
+              </span>
               Bank & Nominee
             </div>
           </div>
 
-          <div class="form-grid">
+          <div class="user-update-grid">
             {% if profile_form.bank_account_no %}
-              <div class="form-field col-4-custom">
+              <div class="user-update-field user-update-col-4">
                 <label for="{{ profile_form.bank_account_no.id_for_label }}">Bank Account No</label>
                 {{ profile_form.bank_account_no }}
-                {% if profile_form.bank_account_no.errors %}
-                  <div class="field-error">{{ profile_form.bank_account_no.errors }}</div>
-                {% endif %}
+                {% if profile_form.bank_account_no.errors %}<div class="user-update-error">{{ profile_form.bank_account_no.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.nominee_name %}
-              <div class="form-field col-4-custom">
+              <div class="user-update-field user-update-col-4">
                 <label for="{{ profile_form.nominee_name.id_for_label }}">Nominee Name</label>
                 {{ profile_form.nominee_name }}
-                {% if profile_form.nominee_name.errors %}
-                  <div class="field-error">{{ profile_form.nominee_name.errors }}</div>
-                {% endif %}
+                {% if profile_form.nominee_name.errors %}<div class="user-update-error">{{ profile_form.nominee_name.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.nominee_phone_no %}
-              <div class="form-field col-4-custom">
+              <div class="user-update-field user-update-col-4">
                 <label for="{{ profile_form.nominee_phone_no.id_for_label }}">Nominee Phone No</label>
                 {{ profile_form.nominee_phone_no }}
-                {% if profile_form.nominee_phone_no.errors %}
-                  <div class="field-error">{{ profile_form.nominee_phone_no.errors }}</div>
-                {% endif %}
+                {% if profile_form.nominee_phone_no.errors %}<div class="user-update-error">{{ profile_form.nominee_phone_no.errors }}</div>{% endif %}
               </div>
             {% endif %}
           </div>
         </div>
 
-        <div class="compact-section">
-          <div class="compact-section-title">
-            <div class="compact-title-left">
-              <span class="compact-title-icon"><i class="fas fa-user-shield"></i></span>
+        <div class="user-update-section">
+          <div class="user-update-section-header">
+            <div class="user-update-section-title">
+              <span class="user-update-section-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z" stroke="currentColor" stroke-width="1.9"/>
+                </svg>
+              </span>
               Role & Access
             </div>
           </div>
 
-          <div class="access-layout">
+          <div class="user-update-access-grid">
             {% if form.groups %}
-              <div class="access-card">
-                <div class="access-card-title">
-                  <i class="fas fa-users-cog"></i>
-                  Role / Group
-                </div>
+              <div class="user-update-access-card">
+                <div class="user-update-access-title">Role / Group</div>
 
-                <div class="role-grid">
+                <div class="user-update-role-grid">
                   {% for checkbox in form.groups %}
-                    <label class="role-choice" for="{{ checkbox.id_for_label }}">
+                    <label class="user-update-role" for="{{ checkbox.id_for_label }}">
                       {{ checkbox.tag }}
-                      <span class="role-box">
-                        <span class="role-box-icon">
-                          <i class="fas fa-user-shield"></i>
+                      <span class="user-update-role-box">
+                        <span class="user-update-role-icon">
+                          <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z" stroke="currentColor" stroke-width="1.8"/>
+                          </svg>
                         </span>
-                        <span>{{ checkbox.choice_label }}</span>
+                        {{ checkbox.choice_label }}
                       </span>
                     </label>
                   {% endfor %}
                 </div>
 
-                {% if form.groups.errors %}
-                  <div class="field-error">{{ form.groups.errors }}</div>
-                {% endif %}
+                {% if form.groups.errors %}<div class="user-update-error">{{ form.groups.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
-            <div class="access-card">
-              <div class="access-card-title">
-                <i class="fas fa-toggle-on"></i>
-                Access Status
-              </div>
+            <div class="user-update-access-card">
+              <div class="user-update-access-title">Access Status</div>
 
               {% if form.is_active %}
-                <div class="switch-card">
+                <div class="user-update-switch">
                   <div>
-                    <div class="switch-title">Account Active</div>
-                    <div class="switch-text">User can login.</div>
+                    <div class="user-update-switch-title">Account Active</div>
+                    <div class="user-update-switch-text">User can log in.</div>
                   </div>
-
-                  <label class="toggle-wrap" for="{{ form.is_active.id_for_label }}">
+                  <label class="user-update-toggle" for="{{ form.is_active.id_for_label }}">
                     {{ form.is_active }}
-                    <span class="toggle-ui"></span>
+                    <span class="user-update-toggle-ui"></span>
                   </label>
                 </div>
-
-                {% if form.is_active.errors %}
-                  <div class="field-error">{{ form.is_active.errors }}</div>
-                {% endif %}
               {% endif %}
 
               {% if form.is_staff %}
-                <div class="switch-card mt-2">
+                <div class="user-update-switch">
                   <div>
-                    <div class="switch-title">Staff</div>
-                    <div class="switch-text">Django admin access.</div>
+                    <div class="user-update-switch-title">Staff</div>
+                    <div class="user-update-switch-text">Django admin access.</div>
                   </div>
-
-                  <label class="toggle-wrap" for="{{ form.is_staff.id_for_label }}">
+                  <label class="user-update-toggle" for="{{ form.is_staff.id_for_label }}">
                     {{ form.is_staff }}
-                    <span class="toggle-ui"></span>
+                    <span class="user-update-toggle-ui"></span>
                   </label>
                 </div>
-
-                {% if form.is_staff.errors %}
-                  <div class="field-error">{{ form.is_staff.errors }}</div>
-                {% endif %}
               {% endif %}
 
               {% if profile_form.is_active %}
-                <div class="switch-card mt-2">
+                <div class="user-update-switch">
                   <div>
-                    <div class="switch-title">Profile Active</div>
-                    <div class="switch-text">Employee profile status.</div>
+                    <div class="user-update-switch-title">Profile Active</div>
+                    <div class="user-update-switch-text">Employee profile status.</div>
                   </div>
-
-                  <label class="toggle-wrap" for="{{ profile_form.is_active.id_for_label }}">
+                  <label class="user-update-toggle" for="{{ profile_form.is_active.id_for_label }}">
                     {{ profile_form.is_active }}
-                    <span class="toggle-ui"></span>
+                    <span class="user-update-toggle-ui"></span>
                   </label>
                 </div>
-
-                {% if profile_form.is_active.errors %}
-                  <div class="field-error">{{ profile_form.is_active.errors }}</div>
-                {% endif %}
               {% endif %}
             </div>
           </div>
         </div>
 
-        <div class="compact-section">
-          <div class="compact-section-title">
-            <div class="compact-title-left">
-              <span class="compact-title-icon"><i class="fas fa-phone-alt"></i></span>
+        <div class="user-update-section">
+          <div class="user-update-section-header">
+            <div class="user-update-section-title">
+              <span class="user-update-section-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M6 3H10L12 8L9.5 10C10.6 12.5 12.5 14.4 15 15.5L17 13L22 15V19C22 20.1 21.1 21 20 21C10.6 21 3 13.4 3 4C3 3.4 3.4 3 4 3H6Z" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </span>
               Emergency Contact
             </div>
           </div>
 
-          <div class="form-grid">
+          <div class="user-update-grid">
             {% if profile_form.emergency_contact_name %}
-              <div class="form-field col-6-custom">
+              <div class="user-update-field user-update-col-6">
                 <label for="{{ profile_form.emergency_contact_name.id_for_label }}">Emergency Contact Name</label>
                 {{ profile_form.emergency_contact_name }}
-                {% if profile_form.emergency_contact_name.errors %}
-                  <div class="field-error">{{ profile_form.emergency_contact_name.errors }}</div>
-                {% endif %}
+                {% if profile_form.emergency_contact_name.errors %}<div class="user-update-error">{{ profile_form.emergency_contact_name.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.emergency_contact_no %}
-              <div class="form-field col-6-custom">
+              <div class="user-update-field user-update-col-6">
                 <label for="{{ profile_form.emergency_contact_no.id_for_label }}">Emergency Contact No</label>
                 {{ profile_form.emergency_contact_no }}
-                {% if profile_form.emergency_contact_no.errors %}
-                  <div class="field-error">{{ profile_form.emergency_contact_no.errors }}</div>
-                {% endif %}
+                {% if profile_form.emergency_contact_no.errors %}<div class="user-update-error">{{ profile_form.emergency_contact_no.errors }}</div>{% endif %}
               </div>
             {% endif %}
           </div>
         </div>
 
-        <div class="compact-section">
-          <div class="compact-section-title">
-            <div class="compact-title-left">
-              <span class="compact-title-icon"><i class="fas fa-cloud-upload-alt"></i></span>
+        <div class="user-update-section">
+          <div class="user-update-section-header">
+            <div class="user-update-section-title">
+              <span class="user-update-section-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 16V4M7 9L12 4L17 9M5 14V20H19V14" stroke="currentColor" stroke-width="1.9"/>
+                </svg>
+              </span>
               Documents & Photos
             </div>
           </div>
 
-          <div class="upload-grid">
+          <div class="user-update-upload-grid">
             {% if profile_form.profile_pic %}
-              <div class="upload-card">
-                <div class="upload-preview" id="profilePicPreview">
+              <div class="user-update-upload-card">
+                <div class="user-update-upload-preview" id="profilePicPreview">
                   {% if profile_obj.profile_pic %}
                     <img src="{{ profile_obj.profile_pic.url }}" alt="Profile Picture">
                   {% else %}
-                    <div class="upload-empty">
-                      <i class="fas fa-user-circle"></i>
-                      <div>No profile picture</div>
+                    <div class="user-update-upload-empty">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21" stroke="currentColor" stroke-width="1.8"/>
+                      </svg>
+                      No profile picture
                     </div>
                   {% endif %}
                 </div>
 
-                <div class="upload-control">
+                <div class="user-update-upload-control">
                   {{ profile_form.profile_pic }}
-                  <div class="upload-control-content">
-                    <div class="upload-icon">
-                      <i class="fas fa-image"></i>
+                  <div class="user-update-upload-content">
+                    <div class="user-update-upload-icon">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                        <circle cx="8" cy="9" r="2" stroke="currentColor" stroke-width="1.8"/>
+                      </svg>
                     </div>
                     <div>
-                      <div class="upload-title">Profile Picture</div>
-                      <div class="upload-subtitle">Click to upload</div>
+                      <div class="user-update-upload-title">Profile Picture</div>
+                      <div class="user-update-upload-subtitle">Click to upload</div>
                     </div>
                   </div>
                 </div>
 
-                <div class="file-name" id="profilePicFileName"></div>
-
-                {% if profile_form.profile_pic.errors %}
-                  <div class="field-error">{{ profile_form.profile_pic.errors }}</div>
-                {% endif %}
+                <div class="user-update-file-name" id="profilePicFileName"></div>
+                {% if profile_form.profile_pic.errors %}<div class="user-update-error">{{ profile_form.profile_pic.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
             {% if profile_form.nid_pic %}
-              <div class="upload-card">
-                <div class="upload-preview" id="nidPicPreview">
+              <div class="user-update-upload-card">
+                <div class="user-update-upload-preview" id="nidPicPreview">
                   {% if profile_obj.nid_pic %}
                     <img src="{{ profile_obj.nid_pic.url }}" alt="NID Picture">
                   {% else %}
-                    <div class="upload-empty">
-                      <i class="fas fa-id-card"></i>
-                      <div>No NID picture</div>
+                    <div class="user-update-upload-empty">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                        <circle cx="8" cy="10" r="2" stroke="currentColor" stroke-width="1.8"/>
+                      </svg>
+                      No NID picture
                     </div>
                   {% endif %}
                 </div>
 
-                <div class="upload-control">
+                <div class="user-update-upload-control">
                   {{ profile_form.nid_pic }}
-                  <div class="upload-control-content">
-                    <div class="upload-icon">
-                      <i class="fas fa-id-card"></i>
+                  <div class="user-update-upload-content">
+                    <div class="user-update-upload-icon">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                      </svg>
                     </div>
                     <div>
-                      <div class="upload-title">NID Picture</div>
-                      <div class="upload-subtitle">Click to upload</div>
+                      <div class="user-update-upload-title">NID Picture</div>
+                      <div class="user-update-upload-subtitle">Click to upload</div>
                     </div>
                   </div>
                 </div>
 
-                <div class="file-name" id="nidPicFileName"></div>
-
-                {% if profile_form.nid_pic.errors %}
-                  <div class="field-error">{{ profile_form.nid_pic.errors }}</div>
-                {% endif %}
+                <div class="user-update-file-name" id="nidPicFileName"></div>
+                {% if profile_form.nid_pic.errors %}<div class="user-update-error">{{ profile_form.nid_pic.errors }}</div>{% endif %}
               </div>
             {% endif %}
           </div>
         </div>
 
-        <div class="sticky-actions">
-          <div class="form-actions">
-            <a href="{% url 'user_list' %}" class="btn cancel-btn">
-              <i class="fas fa-times mr-1"></i> Cancel
-            </a>
+        <div class="user-update-actions">
+          <a href="{% url 'user_list' %}" class="user-update-cancel-button">Cancel</a>
 
-            <button type="submit" class="btn save-btn" id="saveUserBtn">
-              <i class="fas fa-save mr-1"></i> Save Changes
-            </button>
-          </div>
+          <button type="submit" class="user-update-save-button" id="saveUserBtn">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 4H16L20 8V20H5V4Z" stroke="currentColor" stroke-width="1.9"/>
+            </svg>
+            Save Changes
+          </button>
         </div>
       </form>
     </div>
-  </div>
+  </section>
 </div>
 
-<div class="modal-backdrop-custom" id="factoryModalBackdrop">
-  <div class="quick-modal">
-    <button type="button" class="quick-modal-close" data-close-modal="factoryModalBackdrop">
-      <i class="fas fa-times"></i>
+<div class="user-update-modal-backdrop" id="factoryModalBackdrop">
+  <div class="user-update-modal">
+    <button type="button" class="user-update-modal-close" data-close-modal="factoryModalBackdrop">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
     </button>
 
-    <div class="quick-modal-top">
-      <div class="quick-modal-icon">
-        <i class="fas fa-industry"></i>
+    <div class="user-update-modal-header">
+      <div class="user-update-modal-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 21V10L10 13V10L16 13V5H20V21H4Z" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M8 5V9M6 7H10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
       </div>
-      <div class="quick-modal-title">Add Factory</div>
-      <p class="quick-modal-text">Create factory here and select it automatically.</p>
+      <div class="user-update-modal-title">Add Factory</div>
+      <p class="user-update-modal-text">Create a new factory and select it automatically.</p>
     </div>
 
     <form method="post" id="factoryQuickCreateForm">
       {% csrf_token %}
 
-      <div class="quick-modal-body">
-        <div class="form-field mb-3">
+      <div class="user-update-modal-body">
+        <div class="user-update-field">
           <label for="quick_factory_name">Factory Name</label>
-          <input type="text" id="quick_factory_name" name="factory_name" class="form-control" placeholder="Example: Rice Factory">
+          <input type="text" id="quick_factory_name" name="factory_name" placeholder="Example: Rice Factory">
         </div>
 
-        <div class="form-field mb-3">
+        <div class="user-update-field" style="margin-top:8px;">
           <label for="quick_factory_no">Factory No</label>
-          <input type="text" id="quick_factory_no" name="factory_no" class="form-control" placeholder="Example: 1">
+          <input type="text" id="quick_factory_no" name="factory_no" placeholder="Example: 1">
         </div>
       </div>
 
-      <div class="quick-modal-actions">
-        <button type="button" class="btn cancel-btn" data-close-modal="factoryModalBackdrop">Cancel</button>
-        <button type="submit" class="btn save-btn" id="saveFactoryBtn">
-          <i class="fas fa-save mr-1"></i> Save Factory
+      <div class="user-update-modal-actions">
+        <button type="button" class="user-update-modal-button user-update-modal-cancel" data-close-modal="factoryModalBackdrop">
+          Cancel
+        </button>
+
+        <button type="submit" class="user-update-modal-button user-update-modal-save" id="saveFactoryBtn">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 4H16L20 8V20H5V4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          </svg>
+          <span>Save Factory</span>
         </button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="modal-backdrop-custom" id="departmentModalBackdrop">
-  <div class="quick-modal">
-    <button type="button" class="quick-modal-close" data-close-modal="departmentModalBackdrop">
-      <i class="fas fa-times"></i>
+<div class="user-update-modal-backdrop" id="departmentModalBackdrop">
+  <div class="user-update-modal">
+    <button type="button" class="user-update-modal-close" data-close-modal="departmentModalBackdrop">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
     </button>
 
-    <div class="quick-modal-top">
-      <div class="quick-modal-icon">
-        <i class="fas fa-building"></i>
+    <div class="user-update-modal-header">
+      <div class="user-update-modal-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="5" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M8 2V8M5 5H11" stroke="currentColor" stroke-width="1.9"/>
+        </svg>
       </div>
-      <div class="quick-modal-title">Add Department</div>
-      <p class="quick-modal-text">Create department here and select it automatically.</p>
+      <div class="user-update-modal-title">Add Department</div>
+      <p class="user-update-modal-text">Create a new department and select it automatically.</p>
     </div>
 
     <form method="post" id="departmentQuickCreateForm">
       {% csrf_token %}
 
-      <div class="quick-modal-body">
-        <div class="form-field mb-3">
+      <div class="user-update-modal-body">
+        <div class="user-update-field">
           <label for="quick_department_name">Department Name</label>
-          <input type="text" id="quick_department_name" name="department_name" class="form-control" placeholder="Example: Production">
+          <input type="text" id="quick_department_name" name="department_name" placeholder="Example: Production">
         </div>
       </div>
 
-      <div class="quick-modal-actions">
-        <button type="button" class="btn cancel-btn" data-close-modal="departmentModalBackdrop">Cancel</button>
-        <button type="submit" class="btn save-btn" id="saveDepartmentBtn">
-          <i class="fas fa-save mr-1"></i> Save Department
+      <div class="user-update-modal-actions">
+        <button type="button" class="user-update-modal-button user-update-modal-cancel" data-close-modal="departmentModalBackdrop">
+          Cancel
+        </button>
+
+        <button type="submit" class="user-update-modal-button user-update-modal-save" id="saveDepartmentBtn">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 4H16L20 8V20H5V4Z" stroke="currentColor" stroke-width="1.9"/>
+          </svg>
+          <span>Save Department</span>
         </button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="modal-backdrop-custom" id="passwordModalBackdrop">
-  <div class="quick-modal">
-    <button type="button" class="quick-modal-close" data-close-modal="passwordModalBackdrop">
-      <i class="fas fa-times"></i>
+<div class="user-update-modal-backdrop" id="passwordModalBackdrop">
+  <div class="user-update-modal">
+    <button type="button" class="user-update-modal-close" data-close-modal="passwordModalBackdrop">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
     </button>
 
-    <div class="quick-modal-top">
-      <div class="quick-modal-icon">
-        <i class="fas fa-key"></i>
+    <div class="user-update-modal-header">
+      <div class="user-update-modal-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="8" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M12 12H21M18 12V15M15 12V14" stroke="currentColor" stroke-width="1.9"/>
+        </svg>
       </div>
-
-      <div class="quick-modal-title">Change Password</div>
-      <p class="quick-modal-text">
-        Set a new password for <strong>{{ user_obj.username }}</strong>.
-      </p>
+      <div class="user-update-modal-title">Change Password</div>
+      <p class="user-update-modal-text">Set a new password for <strong>{{ user_obj.username }}</strong>.</p>
     </div>
 
     <form method="post" action="{% url 'user_change_password' user_obj.id %}" id="passwordChangeForm">
       {% csrf_token %}
 
-      <div class="quick-modal-body">
+      <div class="user-update-modal-body">
         {% if password_form.non_field_errors %}
-          <div class="non-field-errors">{{ password_form.non_field_errors }}</div>
+          <div class="user-update-non-field-error">{{ password_form.non_field_errors }}</div>
         {% endif %}
 
         {% if password_form.new_password %}
-          <div class="form-field mb-3">
+          <div class="user-update-field">
             <label for="{{ password_form.new_password.id_for_label }}">New Password</label>
             {{ password_form.new_password }}
-            {% if password_form.new_password.errors %}
-              <div class="field-error">{{ password_form.new_password.errors }}</div>
-            {% endif %}
+            {% if password_form.new_password.errors %}<div class="user-update-error">{{ password_form.new_password.errors }}</div>{% endif %}
           </div>
         {% endif %}
 
         {% if password_form.confirm_password %}
-          <div class="form-field mb-3">
+          <div class="user-update-field" style="margin-top:8px;">
             <label for="{{ password_form.confirm_password.id_for_label }}">Confirm Password</label>
             {{ password_form.confirm_password }}
-            {% if password_form.confirm_password.errors %}
-              <div class="field-error">{{ password_form.confirm_password.errors }}</div>
-            {% endif %}
+            {% if password_form.confirm_password.errors %}<div class="user-update-error">{{ password_form.confirm_password.errors }}</div>{% endif %}
           </div>
         {% endif %}
       </div>
 
-      <div class="quick-modal-actions">
-        <button type="button" class="btn cancel-btn" data-close-modal="passwordModalBackdrop">Cancel</button>
+      <div class="user-update-modal-actions">
+        <button type="button" class="user-update-modal-button user-update-modal-cancel" data-close-modal="passwordModalBackdrop">
+          Cancel
+        </button>
 
-        <button type="submit" class="btn save-btn" id="savePasswordBtn">
-          <i class="fas fa-key mr-1"></i> Update Password
+        <button type="submit" class="user-update-modal-button user-update-modal-save" id="savePasswordBtn">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="8" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M12 12H21M18 12V15M15 12V14" stroke="currentColor" stroke-width="1.9"/>
+          </svg>
+          <span>Update Password</span>
         </button>
       </div>
     </form>
@@ -2072,367 +2418,552 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const toasts = document.querySelectorAll('.custom-toast');
-  const updateForm = document.getElementById('userUpdateForm');
-  const saveUserBtn = document.getElementById('saveUserBtn');
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
 
-  const usernameInput = document.getElementById('{{ form.username.id_for_label }}');
-  const machineNameInput = document.getElementById('{{ profile_form.machine_name.id_for_label }}');
+  const updateForm = document.getElementById("userUpdateForm");
+  const saveUserBtn = document.getElementById("saveUserBtn");
 
-  const factorySelect = document.getElementById('{{ profile_form.factory.id_for_label }}');
-  const departmentSelect = document.getElementById('{{ profile_form.department.id_for_label }}');
+  const usernameInput = document.getElementById("{{ form.username.id_for_label }}");
+  const machineNameInput = document.getElementById("{{ profile_form.machine_name.id_for_label }}");
 
-  const factorySummaryText = document.getElementById('factorySummaryText');
-  const departmentSummaryText = document.getElementById('departmentSummaryText');
+  const factorySelect = document.getElementById("{{ profile_form.factory.id_for_label }}");
+  const departmentSelect = document.getElementById("{{ profile_form.department.id_for_label }}");
 
-  const openFactoryModalBtn = document.getElementById('openFactoryModalBtn');
-  const openFactoryModalBtnSmall = document.getElementById('openFactoryModalBtnSmall');
-  const openDepartmentModalBtn = document.getElementById('openDepartmentModalBtn');
-  const openDepartmentModalBtnSmall = document.getElementById('openDepartmentModalBtnSmall');
-  const openPasswordModalBtn = document.getElementById('openPasswordModalBtn');
+  const factorySummaryText = document.getElementById("factorySummaryText");
+  const departmentSummaryText = document.getElementById("departmentSummaryText");
 
-  const factoryQuickCreateForm = document.getElementById('factoryQuickCreateForm');
-  const departmentQuickCreateForm = document.getElementById('departmentQuickCreateForm');
+  const factoryForm = document.getElementById("factoryQuickCreateForm");
+  const departmentForm = document.getElementById("departmentQuickCreateForm");
+  const passwordForm = document.getElementById("passwordChangeForm");
 
-  const saveFactoryBtn = document.getElementById('saveFactoryBtn');
-  const saveDepartmentBtn = document.getElementById('saveDepartmentBtn');
+  const saveFactoryBtn = document.getElementById("saveFactoryBtn");
+  const saveDepartmentBtn = document.getElementById("saveDepartmentBtn");
+  const savePasswordBtn = document.getElementById("savePasswordBtn");
 
-  const passwordChangeForm = document.getElementById('passwordChangeForm');
-  const savePasswordBtn = document.getElementById('savePasswordBtn');
+  const profilePicInput = document.getElementById("{{ profile_form.profile_pic.id_for_label }}");
+  const nidPicInput = document.getElementById("{{ profile_form.nid_pic.id_for_label }}");
 
-  const profilePicInput = document.getElementById('{{ profile_form.profile_pic.id_for_label }}');
-  const nidPicInput = document.getElementById('{{ profile_form.nid_pic.id_for_label }}');
+  function escapeHtml(value) {
+    return String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
 
   function closeToast(toast) {
-    toast.style.animation = 'toastSlideOut .25s ease forwards';
+    if (!toast) return;
+    toast.style.opacity = "0";
+    toast.style.transform = "translateX(20px)";
 
     setTimeout(function () {
       toast.remove();
-    }, 250);
+    }, 200);
   }
 
+  document.querySelectorAll(".user-update-toast").forEach(function (toast) {
+    const closeButton = toast.querySelector(".user-update-toast-close");
+
+    if (closeButton) {
+      closeButton.addEventListener("click", function () {
+        closeToast(toast);
+      });
+    }
+
+    setTimeout(function () {
+      closeToast(toast);
+    }, 4200);
+  });
+
   function showToast(type, message) {
-    let container = document.getElementById('toastContainer');
+    let container = document.getElementById("userUpdateToastContainer");
 
     if (!container) {
-      container = document.createElement('div');
-      container.className = 'toast-container-custom';
-      container.id = 'toastContainer';
+      container = document.createElement("div");
+      container.id = "userUpdateToastContainer";
+      container.className = "user-update-toast-container";
       document.body.appendChild(container);
     }
 
-    const toast = document.createElement('div');
-    toast.className = 'custom-toast ' + type;
+    const toast = document.createElement("div");
+    toast.className = "user-update-toast " + type;
 
     toast.innerHTML = `
-      <div class="toast-icon">
-        <i class="fas ${type === 'success' ? 'fa-check' : 'fa-info'}"></i>
+      <div class="user-update-toast-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          ${
+            type === "success"
+              ? '<path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+              : '<path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+          }
+        </svg>
       </div>
-      <div class="toast-content">
-        <div class="toast-title">${type === 'success' ? 'Success' : 'Notice'}</div>
-        <div class="toast-message">${message}</div>
+      <div class="user-update-toast-content">
+        <div class="user-update-toast-title">${type === "success" ? "Success" : "Error"}</div>
+        <div class="user-update-toast-message">${escapeHtml(message)}</div>
       </div>
-      <button type="button" class="toast-close">&times;</button>
+      <button type="button" class="user-update-toast-close">&times;</button>
     `;
 
     container.appendChild(toast);
 
-    toast.querySelector('.toast-close').addEventListener('click', function () {
+    toast.querySelector(".user-update-toast-close").addEventListener("click", function () {
       closeToast(toast);
     });
 
     setTimeout(function () {
       closeToast(toast);
-    }, 4000);
+    }, 4200);
   }
 
-  function initCustomSelect(selectElement, mountId, placeholder, summaryElement) {
-    const mount = document.getElementById(mountId);
-
-    if (!selectElement || !mount) {
-      return null;
-    }
-
-    selectElement.classList.add('native-select-hidden');
-
-    const wrapper = document.createElement('div');
-    wrapper.className = 'custom-select-wrapper';
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'custom-select-button';
-
-    const menu = document.createElement('div');
-    menu.className = 'custom-select-menu';
-
-    wrapper.appendChild(button);
-    wrapper.appendChild(menu);
-    mount.appendChild(wrapper);
-
-    function getSelectedText() {
-      const selectedOption = selectElement.options[selectElement.selectedIndex];
-
-      if (!selectedOption || !selectElement.value) {
-        return placeholder;
-      }
-
-      return selectedOption.textContent.trim();
-    }
-
-    function closeAll() {
-      document.querySelectorAll('.custom-select-wrapper.open').forEach(function (item) {
-        item.classList.remove('open');
-
-        const section = item.closest('.compact-section');
-        if (section) {
-          section.classList.remove('select-open');
-        }
-      });
-    }
-
-    function renderOptions() {
-      menu.innerHTML = '';
-
-      Array.from(selectElement.options).forEach(function (option) {
-        const optionButton = document.createElement('button');
-        optionButton.type = 'button';
-        optionButton.className = 'custom-select-option';
-
-        if (!option.value) {
-          optionButton.classList.add('empty-option');
-        }
-
-        if (option.value === selectElement.value) {
-          optionButton.classList.add('selected');
-        }
-
-        optionButton.dataset.value = option.value;
-        optionButton.textContent = option.textContent.trim();
-
-        optionButton.addEventListener('click', function () {
-          selectElement.value = option.value;
-          selectElement.dispatchEvent(new Event('change', { bubbles: true }));
-
-          button.textContent = getSelectedText();
-
-          if (summaryElement) {
-            summaryElement.textContent = option.value ? option.textContent.trim() : 'N/A';
-          }
-
-          closeAll();
-          renderOptions();
-        });
-
-        menu.appendChild(optionButton);
-      });
-    }
-
-    function refresh() {
-      button.textContent = getSelectedText();
-      renderOptions();
-    }
-
-    button.addEventListener('click', function (event) {
-      event.stopPropagation();
-
-      const isOpen = wrapper.classList.contains('open');
-      closeAll();
-
-      if (!isOpen) {
-        wrapper.classList.add('open');
-
-        const section = wrapper.closest('.compact-section');
-        if (section) {
-          section.classList.add('select-open');
-        }
-      }
-    });
-
-    document.addEventListener('click', function () {
-      closeAll();
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        closeAll();
-      }
-    });
-
-    selectElement.addEventListener('change', function () {
-      refresh();
-    });
-
-    refresh();
-
-    return {
-      refresh: refresh
-    };
-  }
-
-  const factoryCustomSelect = initCustomSelect(
-    factorySelect,
-    'factoryCustomSelectMount',
-    'Select Factory',
-    factorySummaryText
-  );
-
-  const departmentCustomSelect = initCustomSelect(
-    departmentSelect,
-    'departmentCustomSelectMount',
-    'Select Department',
-    departmentSummaryText
-  );
-
-  toasts.forEach(function (toast) {
-    const closeBtn = toast.querySelector('.toast-close');
-
-    closeBtn.addEventListener('click', function () {
-      closeToast(toast);
-    });
-
-    setTimeout(function () {
-      closeToast(toast);
-    }, 4000);
-  });
-
-  if (usernameInput && machineNameInput) {
-    let machineManuallyEdited = false;
-
-    machineNameInput.addEventListener('input', function () {
-      machineManuallyEdited = true;
-    });
-
-    usernameInput.addEventListener('input', function () {
-      if (!machineManuallyEdited || machineNameInput.value.trim() === '') {
-        machineNameInput.value = usernameInput.value;
-      }
-    });
+  function updateBodyModalState() {
+    document.body.classList.toggle(
+      "user-update-modal-open",
+      Boolean(document.querySelector(".user-update-modal-backdrop.show"))
+    );
   }
 
   function openModal(id) {
     const modal = document.getElementById(id);
 
-    if (!modal) {
-      return;
-    }
+    if (!modal) return;
 
-    modal.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    closeCustomSelects();
+    modal.classList.add("show");
+    updateBodyModalState();
 
-    const firstInput = modal.querySelector('input, select, textarea');
+    const firstInput = modal.querySelector("input, select, textarea");
 
     if (firstInput) {
       setTimeout(function () {
         firstInput.focus();
-      }, 150);
+      }, 100);
     }
   }
 
   function closeModal(id) {
     const modal = document.getElementById(id);
 
-    if (!modal) {
-      return;
-    }
+    if (!modal) return;
 
-    modal.classList.remove('show');
-    document.body.style.overflow = '';
+    modal.classList.remove("show");
+    updateBodyModalState();
   }
 
-  if (openFactoryModalBtn) {
-    openFactoryModalBtn.addEventListener('click', function () {
-      openModal('factoryModalBackdrop');
+  function bindModalButton(buttonId, modalId) {
+    const button = document.getElementById(buttonId);
+
+    if (!button) return;
+
+    button.addEventListener("click", function () {
+      openModal(modalId);
     });
   }
 
-  if (openFactoryModalBtnSmall) {
-    openFactoryModalBtnSmall.addEventListener('click', function () {
-      openModal('factoryModalBackdrop');
-    });
-  }
+  bindModalButton("openFactoryModalBtn", "factoryModalBackdrop");
+  bindModalButton("openFactoryModalBtnSmall", "factoryModalBackdrop");
+  bindModalButton("openDepartmentModalBtn", "departmentModalBackdrop");
+  bindModalButton("openDepartmentModalBtnSmall", "departmentModalBackdrop");
+  bindModalButton("openPasswordModalBtn", "passwordModalBackdrop");
 
-  if (openDepartmentModalBtn) {
-    openDepartmentModalBtn.addEventListener('click', function () {
-      openModal('departmentModalBackdrop');
-    });
-  }
-
-  if (openDepartmentModalBtnSmall) {
-    openDepartmentModalBtnSmall.addEventListener('click', function () {
-      openModal('departmentModalBackdrop');
-    });
-  }
-
-  if (openPasswordModalBtn) {
-    openPasswordModalBtn.addEventListener('click', function () {
-      openModal('passwordModalBackdrop');
-    });
-  }
-
-  document.querySelectorAll('[data-close-modal]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      closeModal(button.getAttribute('data-close-modal'));
+  document.querySelectorAll("[data-close-modal]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      closeModal(button.dataset.closeModal);
     });
   });
 
-  document.querySelectorAll('.modal-backdrop-custom').forEach(function (backdrop) {
-    backdrop.addEventListener('click', function (event) {
+  document.querySelectorAll(".user-update-modal-backdrop").forEach(function (backdrop) {
+    backdrop.addEventListener("click", function (event) {
       if (event.target === backdrop) {
         closeModal(backdrop.id);
       }
     });
   });
 
-  function appendAndSelectOption(selectEl, id, text) {
-    if (!selectEl) {
-      return;
+  let activeSelectPortal = null;
+
+  function positionPortalMenu(wrapper, button, menu) {
+    const rect = button.getBoundingClientRect();
+    const gap = 6;
+    const viewportGap = 10;
+    const preferredWidth = Math.max(rect.width, 190);
+
+    menu.style.width = preferredWidth + "px";
+    menu.style.left = Math.min(
+      Math.max(viewportGap, rect.left),
+      window.innerWidth - preferredWidth - viewportGap
+    ) + "px";
+
+    const estimatedHeight = Math.min(Math.max(menu.scrollHeight || 0, 44), 220);
+    const roomBelow = window.innerHeight - rect.bottom - viewportGap;
+    const roomAbove = rect.top - viewportGap;
+    const openAbove = roomBelow < Math.min(estimatedHeight, 180) && roomAbove > roomBelow;
+
+    menu.style.maxHeight = Math.max(80, Math.min(220, openAbove ? roomAbove - gap : roomBelow - gap)) + "px";
+
+    if (openAbove) {
+      const actualHeight = Math.min(menu.scrollHeight, parseFloat(menu.style.maxHeight));
+      menu.style.top = Math.max(viewportGap, rect.top - actualHeight - gap) + "px";
+      menu.style.transformOrigin = "bottom center";
+    } else {
+      menu.style.top = Math.max(viewportGap, rect.bottom + gap) + "px";
+      menu.style.transformOrigin = "top center";
+    }
+  }
+
+  function closeCustomSelects(except) {
+    document.querySelectorAll(".user-update-custom-select.open").forEach(function (wrapper) {
+      if (wrapper === except) return;
+      wrapper.classList.remove("open");
+      const menu = wrapper._portalMenu;
+      if (menu) menu.classList.remove("portal-open");
+      const section = wrapper.closest(".user-update-section");
+      if (section) section.classList.remove("select-open");
+    });
+
+    if (!except) activeSelectPortal = null;
+  }
+
+  function getSelectPlaceholder(select) {
+    const firstOption = select.options && select.options.length ? select.options[0] : null;
+    if (firstOption && !firstOption.value) {
+      return firstOption.textContent.trim() || "Select option";
+    }
+    return select.getAttribute("data-placeholder") || "Select option";
+  }
+
+  function getSelectSummary(select) {
+    if (select === factorySelect) return factorySummaryText;
+    if (select === departmentSelect) return departmentSummaryText;
+    return null;
+  }
+
+  function getSelectMount(select) {
+    if (select === factorySelect) {
+      return document.getElementById("factoryCustomSelectMount");
     }
 
-    let option = selectEl.querySelector('option[value="' + id + '"]');
-
-    if (!option) {
-      option = document.createElement('option');
-      option.value = id;
-      option.textContent = text;
-      selectEl.appendChild(option);
+    if (select === departmentSelect) {
+      return document.getElementById("departmentCustomSelectMount");
     }
 
-    selectEl.value = id;
-    selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+    const mount = document.createElement("div");
+    mount.className = "user-update-select-mount";
+    select.insertAdjacentElement("afterend", mount);
+    return mount;
+  }
+
+  function initCustomSelect(select) {
+    if (!select || select.dataset.customSelectReady === "true") return null;
+
+    const mount = getSelectMount(select);
+    if (!mount) return null;
+
+    select.dataset.customSelectReady = "true";
+    select.classList.add("native-select-hidden");
+
+    const placeholder = getSelectPlaceholder(select);
+    const summary = getSelectSummary(select);
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "user-update-custom-select";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "user-update-custom-select-button";
+    button.setAttribute("aria-haspopup", "listbox");
+    button.setAttribute("aria-expanded", "false");
+
+    const buttonValue = document.createElement("span");
+    buttonValue.className = "user-update-custom-select-value";
+
+    const buttonChevron = document.createElement("span");
+    buttonChevron.className = "user-update-custom-select-chevron";
+    buttonChevron.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    button.appendChild(buttonValue);
+    button.appendChild(buttonChevron);
+
+    const menu = document.createElement("div");
+    menu.className = "user-update-custom-select-menu";
+    menu.setAttribute("role", "listbox");
+    document.body.appendChild(menu);
+
+    wrapper._portalMenu = menu;
+    wrapper.appendChild(button);
+    mount.appendChild(wrapper);
+
+    let highlightedIndex = -1;
+
+    function getOptions() {
+      return Array.from(select.options || []);
+    }
+
+    function getSelectedOption() {
+      return select.options[select.selectedIndex] || null;
+    }
+
+    function selectedText() {
+      const option = getSelectedOption();
+      return !option || (!option.value && option.index === 0)
+        ? placeholder
+        : option.textContent.trim();
+    }
+
+    function updateHighlight(optionButtons, nextIndex) {
+      optionButtons.forEach(function (item) {
+        item.classList.remove("highlighted");
+      });
+
+      if (!optionButtons.length) {
+        highlightedIndex = -1;
+        return;
+      }
+
+      highlightedIndex = Math.max(0, Math.min(nextIndex, optionButtons.length - 1));
+      const active = optionButtons[highlightedIndex];
+      active.classList.add("highlighted");
+      active.scrollIntoView({ block: "nearest" });
+    }
+
+    function render() {
+      buttonValue.textContent = selectedText();
+      button.classList.toggle("has-value", Boolean(select.value));
+      menu.innerHTML = "";
+      highlightedIndex = -1;
+
+      const options = getOptions();
+
+      options.forEach(function (option, index) {
+        const optionButton = document.createElement("button");
+        optionButton.type = "button";
+        optionButton.className = "user-update-custom-select-option";
+        optionButton.dataset.value = option.value;
+        optionButton.dataset.index = String(index);
+        optionButton.setAttribute("role", "option");
+        optionButton.setAttribute("aria-selected", option.value === select.value ? "true" : "false");
+        optionButton.disabled = Boolean(option.disabled);
+
+        const optionText = document.createElement("span");
+        optionText.className = "user-update-custom-select-option-text";
+        optionText.textContent = option.textContent.trim();
+        optionButton.appendChild(optionText);
+
+        if (option.value === select.value) {
+          optionButton.classList.add("selected");
+          highlightedIndex = index;
+
+          const check = document.createElement("span");
+          check.className = "user-update-custom-select-check";
+          check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          optionButton.appendChild(check);
+        }
+
+        optionButton.addEventListener("mouseenter", function () {
+          const enabledButtons = Array.from(menu.querySelectorAll(".user-update-custom-select-option:not(:disabled)"));
+          updateHighlight(enabledButtons, enabledButtons.indexOf(optionButton));
+        });
+
+        optionButton.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (optionButton.disabled) return;
+
+          select.value = option.value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+
+          if (summary) {
+            summary.textContent = option.value ? option.textContent.trim() : "N/A";
+          }
+
+          render();
+          closeSelect();
+          button.focus();
+        });
+
+        menu.appendChild(optionButton);
+      });
+
+      if (!options.length) {
+        const empty = document.createElement("div");
+        empty.className = "user-update-custom-select-empty";
+        empty.textContent = "No option available";
+        menu.appendChild(empty);
+      }
+    }
+
+    function openSelect() {
+      closeCustomSelects(wrapper);
+      render();
+      wrapper.classList.add("open");
+      menu.classList.add("portal-open");
+      activeSelectPortal = { wrapper, button, menu };
+      button.setAttribute("aria-expanded", "true");
+
+      requestAnimationFrame(function () {
+        positionPortalMenu(wrapper, button, menu);
+
+        const enabledButtons = Array.from(menu.querySelectorAll(".user-update-custom-select-option:not(:disabled)"));
+        let selectedIndex = enabledButtons.findIndex(function (item) {
+          return item.classList.contains("selected");
+        });
+
+        if (selectedIndex < 0) selectedIndex = 0;
+        updateHighlight(enabledButtons, selectedIndex);
+      });
+    }
+
+    function closeSelect() {
+      wrapper.classList.remove("open");
+      menu.classList.remove("portal-open");
+      button.setAttribute("aria-expanded", "false");
+
+      const section = wrapper.closest(".user-update-section");
+      if (section) section.classList.remove("select-open");
+
+      if (activeSelectPortal && activeSelectPortal.wrapper === wrapper) {
+        activeSelectPortal = null;
+      }
+    }
+
+    button.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      wrapper.classList.contains("open") ? closeSelect() : openSelect();
+    });
+
+    button.addEventListener("keydown", function (event) {
+      const enabledButtons = Array.from(menu.querySelectorAll(".user-update-custom-select-option:not(:disabled)"));
+
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+
+        if (!wrapper.classList.contains("open")) {
+          openSelect();
+          return;
+        }
+
+        const direction = event.key === "ArrowDown" ? 1 : -1;
+        const nextIndex = highlightedIndex < 0 ? 0 : highlightedIndex + direction;
+        updateHighlight(enabledButtons, nextIndex);
+      }
+
+      if (event.key === "Enter" || event.key === " ") {
+        if (!wrapper.classList.contains("open")) {
+          event.preventDefault();
+          openSelect();
+          return;
+        }
+
+        const highlighted = enabledButtons[highlightedIndex];
+        if (highlighted) {
+          event.preventDefault();
+          highlighted.click();
+        }
+      }
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeSelect();
+      }
+    });
+
+    menu.addEventListener("click", function (event) {
+      event.stopPropagation();
+    });
+
+    select.addEventListener("change", render);
+    render();
+
+    return { refresh: render, close: closeSelect };
+  }
+
+  const customSelectInstances = new Map();
+
+  document.querySelectorAll("#userUpdateForm select").forEach(function (select) {
+    customSelectInstances.set(select, initCustomSelect(select));
+  });
+
+  const factoryCustomSelect = customSelectInstances.get(factorySelect) || null;
+  const departmentCustomSelect = customSelectInstances.get(departmentSelect) || null;
+
+  document.addEventListener("click", function () {
+    closeCustomSelects();
+  });
+
+  window.addEventListener("resize", function () {
+    if (activeSelectPortal) {
+      positionPortalMenu(activeSelectPortal.wrapper, activeSelectPortal.button, activeSelectPortal.menu);
+    }
+  });
+
+  window.addEventListener("scroll", function () {
+    if (activeSelectPortal) {
+      positionPortalMenu(activeSelectPortal.wrapper, activeSelectPortal.button, activeSelectPortal.menu);
+    }
+  }, true);
+
+  if (usernameInput && machineNameInput) {
+    let manuallyChanged = false;
+
+    machineNameInput.addEventListener("input", function () {
+      manuallyChanged = true;
+    });
+
+    usernameInput.addEventListener("input", function () {
+      if (!manuallyChanged || !machineNameInput.value.trim()) {
+        machineNameInput.value = usernameInput.value;
+      }
+    });
   }
 
   function getCsrfToken(form) {
-    const input = form.querySelector('input[name="csrfmiddlewaretoken"]');
-    return input ? input.value : '';
+    const token = form.querySelector('input[name="csrfmiddlewaretoken"]');
+    return token ? token.value : "";
   }
 
-  if (factoryQuickCreateForm) {
-    factoryQuickCreateForm.addEventListener('submit', function (event) {
+  function appendAndSelectOption(select, id, text) {
+    if (!select) return;
+
+    let option = Array.from(select.options).find(function (item) {
+      return String(item.value) === String(id);
+    });
+
+    if (!option) {
+      option = document.createElement("option");
+      option.value = id;
+      option.textContent = text;
+      select.appendChild(option);
+    }
+
+    select.value = id;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  if (factoryForm) {
+    factoryForm.addEventListener("submit", function (event) {
       event.preventDefault();
 
-      if (saveFactoryBtn) {
-        saveFactoryBtn.disabled = true;
-        saveFactoryBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Saving...';
-      }
-
-      const formData = new FormData(factoryQuickCreateForm);
+      saveFactoryBtn.disabled = true;
+      saveFactoryBtn.innerHTML = '<span class="user-update-spinner"></span><span>Saving...</span>';
 
       fetch("{% url 'quick_create_factory_ajax' %}", {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'X-CSRFToken': getCsrfToken(factoryQuickCreateForm),
-          'X-Requested-With': 'XMLHttpRequest'
+          "X-CSRFToken": getCsrfToken(factoryForm),
+          "X-Requested-With": "XMLHttpRequest"
         },
-        body: formData
+        body: new FormData(factoryForm)
       })
       .then(function (response) {
         return response.json();
       })
       .then(function (data) {
         if (!data.success) {
-          showToast('error', data.message || 'Factory create failed.');
-          return;
+          throw new Error(data.message || "Factory creation failed.");
         }
 
         appendAndSelectOption(factorySelect, data.id, data.text);
@@ -2445,48 +2976,46 @@ document.addEventListener('DOMContentLoaded', function () {
           factoryCustomSelect.refresh();
         }
 
-        factoryQuickCreateForm.reset();
-        closeModal('factoryModalBackdrop');
-        showToast('success', data.message || 'Factory saved.');
+        factoryForm.reset();
+        closeModal("factoryModalBackdrop");
+        showToast("success", data.message || "Factory saved successfully.");
       })
-      .catch(function () {
-        showToast('error', 'Factory create failed.');
+      .catch(function (error) {
+        showToast("error", error.message || "Factory creation failed.");
       })
       .finally(function () {
-        if (saveFactoryBtn) {
-          saveFactoryBtn.disabled = false;
-          saveFactoryBtn.innerHTML = '<i class="fas fa-save mr-1"></i> Save Factory';
-        }
+        saveFactoryBtn.disabled = false;
+        saveFactoryBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 4H16L20 8V20H5V4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          </svg>
+          <span>Save Factory</span>
+        `;
       });
     });
   }
 
-  if (departmentQuickCreateForm) {
-    departmentQuickCreateForm.addEventListener('submit', function (event) {
+  if (departmentForm) {
+    departmentForm.addEventListener("submit", function (event) {
       event.preventDefault();
 
-      if (saveDepartmentBtn) {
-        saveDepartmentBtn.disabled = true;
-        saveDepartmentBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Saving...';
-      }
-
-      const formData = new FormData(departmentQuickCreateForm);
+      saveDepartmentBtn.disabled = true;
+      saveDepartmentBtn.innerHTML = '<span class="user-update-spinner"></span><span>Saving...</span>';
 
       fetch("{% url 'quick_create_department_ajax' %}", {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'X-CSRFToken': getCsrfToken(departmentQuickCreateForm),
-          'X-Requested-With': 'XMLHttpRequest'
+          "X-CSRFToken": getCsrfToken(departmentForm),
+          "X-Requested-With": "XMLHttpRequest"
         },
-        body: formData
+        body: new FormData(departmentForm)
       })
       .then(function (response) {
         return response.json();
       })
       .then(function (data) {
         if (!data.success) {
-          showToast('error', data.message || 'Department create failed.');
-          return;
+          throw new Error(data.message || "Department creation failed.");
         }
 
         appendAndSelectOption(departmentSelect, data.id, data.text);
@@ -2499,18 +3028,21 @@ document.addEventListener('DOMContentLoaded', function () {
           departmentCustomSelect.refresh();
         }
 
-        departmentQuickCreateForm.reset();
-        closeModal('departmentModalBackdrop');
-        showToast('success', data.message || 'Department saved.');
+        departmentForm.reset();
+        closeModal("departmentModalBackdrop");
+        showToast("success", data.message || "Department saved successfully.");
       })
-      .catch(function () {
-        showToast('error', 'Department create failed.');
+      .catch(function (error) {
+        showToast("error", error.message || "Department creation failed.");
       })
       .finally(function () {
-        if (saveDepartmentBtn) {
-          saveDepartmentBtn.disabled = false;
-          saveDepartmentBtn.innerHTML = '<i class="fas fa-save mr-1"></i> Save Department';
-        }
+        saveDepartmentBtn.disabled = false;
+        saveDepartmentBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 4H16L20 8V20H5V4Z" stroke="currentColor" stroke-width="1.9"/>
+          </svg>
+          <span>Save Department</span>
+        `;
       });
     });
   }
@@ -2519,65 +3051,57 @@ document.addEventListener('DOMContentLoaded', function () {
     const preview = document.getElementById(previewId);
     const fileName = document.getElementById(fileNameId);
 
-    if (!input || !preview) {
-      return;
-    }
+    if (!input || !preview) return;
 
-    input.addEventListener('change', function () {
+    input.addEventListener("change", function () {
       const file = input.files && input.files[0];
 
-      if (!file) {
-        return;
-      }
+      if (!file) return;
 
       if (fileName) {
         fileName.textContent = file.name;
       }
 
-      if (!file.type.startsWith('image/')) {
-        preview.innerHTML = `
-          <div class="upload-empty">
-            <i class="fas fa-file"></i>
-            <div>${file.name}</div>
-          </div>
-        `;
+      if (!file.type.startsWith("image/")) {
+        preview.innerHTML = '<div class="user-update-upload-empty">' + escapeHtml(file.name) + "</div>";
         return;
       }
 
       const reader = new FileReader();
 
-      reader.onload = function (e) {
-        preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+      reader.onload = function (event) {
+        preview.innerHTML = '<img src="' + event.target.result + '" alt="Preview">';
       };
 
       reader.readAsDataURL(file);
     });
   }
 
-  bindImagePreview(profilePicInput, 'profilePicPreview', 'profilePicFileName');
-  bindImagePreview(nidPicInput, 'nidPicPreview', 'nidPicFileName');
+  bindImagePreview(profilePicInput, "profilePicPreview", "profilePicFileName");
+  bindImagePreview(nidPicInput, "nidPicPreview", "nidPicFileName");
 
   if (updateForm && saveUserBtn) {
-    updateForm.addEventListener('submit', function () {
+    updateForm.addEventListener("submit", function () {
       saveUserBtn.disabled = true;
-      saveUserBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Saving...';
+      saveUserBtn.innerHTML = '<span class="user-update-spinner"></span><span>Saving...</span>';
     });
   }
 
-  if (passwordChangeForm && savePasswordBtn) {
-    passwordChangeForm.addEventListener('submit', function () {
+  if (passwordForm && savePasswordBtn) {
+    passwordForm.addEventListener("submit", function () {
       savePasswordBtn.disabled = true;
-      savePasswordBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Updating...';
+      savePasswordBtn.innerHTML = '<span class="user-update-spinner"></span><span>Updating...</span>';
     });
   }
 
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') {
-      closeModal('factoryModalBackdrop');
-      closeModal('departmentModalBackdrop');
-      closeModal('passwordModalBackdrop');
-    }
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+
+    closeCustomSelects();
+    closeModal("factoryModalBackdrop");
+    closeModal("departmentModalBackdrop");
+    closeModal("passwordModalBackdrop");
   });
 });
 </script>
-{% endblock %} 
+{% endblock %}

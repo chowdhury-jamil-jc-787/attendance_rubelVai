@@ -3,22 +3,796 @@
 {% block title %}Update Role{% endblock %}
 
 {% block content %}
-<div class="container-fluid role-form-page">
+<style>
+  html,
+  body {
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
+  }
 
-  <div class="role-create-hero mb-4">
-    <div class="role-create-hero-content">
+  .role_update_page,
+  .role_update_page * {
+    box-sizing: border-box !important;
+  }
+
+  .role_update_page {
+    --ru-primary: #2563eb;
+    --ru-primary-dark: #1d4ed8;
+    --ru-primary-soft: #eff6ff;
+    --ru-primary-border: #bfdbfe;
+
+    --ru-success: #15803d;
+    --ru-success-soft: #dcfce7;
+    --ru-success-border: #bbf7d0;
+
+    --ru-warning: #a16207;
+    --ru-warning-soft: #fef3c7;
+    --ru-warning-border: #fde68a;
+
+    --ru-danger: #dc2626;
+    --ru-danger-soft: #fee2e2;
+    --ru-danger-border: #fecaca;
+
+    --ru-purple: #7c3aed;
+    --ru-purple-soft: #ede9fe;
+    --ru-purple-border: #ddd6fe;
+
+    --ru-cyan: #0e7490;
+    --ru-cyan-soft: #cffafe;
+    --ru-cyan-border: #a5f3fc;
+
+    --ru-text: #172033;
+    --ru-soft: #526078;
+    --ru-muted: #94a3b8;
+    --ru-border: #dce4ef;
+    --ru-surface: #ffffff;
+
+    width: 100%;
+    max-width: 100%;
+    padding: 0 !important;
+    color: var(--ru-text);
+    animation: roleUpdatePageEnter 0.42s ease both;
+  }
+
+  .role_update_page a {
+    color: inherit;
+    text-decoration: none !important;
+  }
+
+  .role_update_page button,
+  .role_update_page input,
+  .role_update_page textarea,
+  .role_update_page select {
+    font: inherit !important;
+  }
+
+  .role_update_page svg {
+    display: block !important;
+  }
+
+  .role_update_hero {
+    position: relative;
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 11px;
+    padding: 16px 19px;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5267ef 0%,
+        #377edb 52%,
+        #24b5c5 100%
+      );
+    border-radius: 17px;
+    box-shadow: 0 14px 31px rgba(63, 119, 223, 0.21);
+  }
+
+  .role_update_hero::before,
+  .role_update_hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+
+  .role_update_hero::before {
+    top: -105px;
+    right: -46px;
+    width: 205px;
+    height: 205px;
+    animation: roleUpdateBubbleOne 7s ease-in-out infinite;
+  }
+
+  .role_update_hero::after {
+    right: 175px;
+    bottom: -75px;
+    width: 125px;
+    height: 125px;
+    animation: roleUpdateBubbleTwo 8s ease-in-out infinite;
+  }
+
+  .role_update_hero_content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .role_update_hero_label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.6rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .role_update_hero_label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(187, 247, 208, 0.16);
+    animation: roleUpdatePulse 1.8s ease-in-out infinite;
+  }
+
+  .role_update_hero h1 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
+  }
+
+  .role_update_hero p {
+    margin: 5px 0 0 !important;
+    color: rgba(255, 255, 255, 0.84) !important;
+    font-size: 0.67rem !important;
+    font-weight: 700 !important;
+  }
+
+  .role_update_back_button {
+    min-height: 40px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    color: var(--ru-primary-dark) !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    border-radius: 11px !important;
+    font-size: 0.68rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: 0 9px 20px rgba(15, 23, 42, 0.16) !important;
+    transition:
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease !important;
+  }
+
+  .role_update_back_button svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    transition: transform 180ms ease;
+  }
+
+  .role_update_back_button:hover {
+    color: var(--ru-primary) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 27px rgba(15, 23, 42, 0.21) !important;
+  }
+
+  .role_update_back_button:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .role_update_summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 11px;
+  }
+
+  .role_update_summary_card {
+    position: relative;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--ru-border);
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    animation: roleUpdateCardEnter 0.4s ease both;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .role_update_summary_card:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .role_update_summary_card:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .role_update_summary_card::after {
+    content: "";
+    position: absolute;
+    right: -33px;
+    bottom: -37px;
+    width: 92px;
+    height: 92px;
+    background: #f2f6ff;
+    border-radius: 50%;
+    transition: transform 220ms ease;
+  }
+
+  .role_update_summary_card:hover {
+    transform: translateY(-4px);
+    border-color: var(--ru-primary-border);
+    box-shadow: 0 15px 32px rgba(37, 99, 235, 0.11);
+  }
+
+  .role_update_summary_card:hover::after {
+    transform: scale(1.18);
+  }
+
+  .role_update_summary_icon {
+    position: relative;
+    z-index: 2;
+    width: 41px;
+    height: 41px;
+    min-width: 41px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    transition: transform 200ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .role_update_summary_card:hover .role_update_summary_icon {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .role_update_summary_icon svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .role_update_summary_icon.blue {
+    color: var(--ru-primary);
+    background: var(--ru-primary-soft);
+    border-color: var(--ru-primary-border);
+  }
+
+  .role_update_summary_icon.green {
+    color: var(--ru-success);
+    background: var(--ru-success-soft);
+    border-color: var(--ru-success-border);
+  }
+
+  .role_update_summary_icon.purple {
+    color: var(--ru-purple);
+    background: var(--ru-purple-soft);
+    border-color: var(--ru-purple-border);
+  }
+
+  .role_update_summary_copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .role_update_summary_label {
+    color: var(--ru-soft);
+    font-size: 0.54rem;
+    font-weight: 950;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .role_update_summary_value {
+    margin: 4px 0 0 !important;
+    overflow: hidden;
+    color: var(--ru-text);
+    font-size: 0.84rem;
+    font-weight: 950;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .role_update_form_shell {
+    position: relative;
+    overflow: visible;
+    margin-bottom: 18px;
+    background: var(--ru-surface);
+    border: 1px solid var(--ru-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.065);
+    animation: roleUpdateCardEnter 0.45s ease both;
+  }
+
+  .role_update_form_shell::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background:
+      linear-gradient(
+        90deg,
+        var(--ru-primary),
+        #06b6d4,
+        var(--ru-purple)
+      );
+    border-radius: 16px 16px 0 0;
+  }
+
+  .role_update_form_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 14px 11px;
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.07),
+        transparent 38%
+      ),
+      #ffffff;
+    border-bottom: 1px solid var(--ru-border);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .role_update_form_title_wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .role_update_form_title_icon {
+    width: 33px;
+    height: 33px;
+    min-width: 33px;
+    display: grid;
+    place-items: center;
+    color: var(--ru-primary);
+    background: var(--ru-primary-soft);
+    border: 1px solid var(--ru-primary-border);
+    border-radius: 10px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .role_update_form_shell:hover .role_update_form_title_icon {
+    color: #ffffff;
+    background: var(--ru-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .role_update_form_title_icon svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .role_update_form_header h2 {
+    margin: 0 !important;
+    color: var(--ru-text) !important;
+    font-size: 0.78rem !important;
+    font-weight: 950 !important;
+  }
+
+  .role_update_form_header p {
+    margin: 3px 0 0 !important;
+    color: var(--ru-muted) !important;
+    font-size: 0.56rem !important;
+    font-weight: 700 !important;
+  }
+
+  .role_update_form_badge {
+    max-width: 280px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    overflow: hidden;
+    color: var(--ru-primary);
+    background: var(--ru-primary-soft);
+    border: 1px solid var(--ru-primary-border);
+    border-radius: 999px;
+    font-size: 0.57rem;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .role_update_form_badge svg {
+    width: 13px !important;
+    height: 13px !important;
+    min-width: 13px !important;
+  }
+
+  .role_update_form_badge span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .role_update_form_body {
+    padding: 9px;
+    overflow: visible;
+  }
+
+  .role_update_notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 9px 9px;
+    padding: 9px 10px;
+    color: var(--ru-warning);
+    background: var(--ru-warning-soft);
+    border: 1px solid var(--ru-warning-border);
+    border-radius: 9px;
+    font-size: 0.57rem;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+
+  .role_update_notice svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    margin-top: 1px;
+  }
+
+  @media (max-width: 991px) {
+    .role_update_summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .role_update_summary_card:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .role_update_hero_content {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .role_update_back_button {
+      width: 100%;
+    }
+
+    .role_update_summary {
+      grid-template-columns: 1fr;
+    }
+
+    .role_update_summary_card:last-child {
+      grid-column: auto;
+    }
+
+    .role_update_form_header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .role_update_form_badge {
+      width: 100%;
+      max-width: none;
+      justify-content: center;
+    }
+  }
+
+  @keyframes roleUpdatePageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes roleUpdateCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes roleUpdateBubbleOne {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+
+    50% {
+      transform: translateY(16px) rotate(7deg);
+    }
+  }
+
+  @keyframes roleUpdateBubbleTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-13px) scale(1.06);
+    }
+  }
+
+  @keyframes roleUpdatePulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.24);
+    }
+  }
+</style>
+
+<div class="container-fluid role_update_page">
+  <section class="role_update_hero">
+    <div class="role_update_hero_content">
       <div>
-        <h1 class="h3 mb-1">Update Role</h1>
-        <p class="mb-0">Update role information and manage assigned permissions.</p>
+        <div class="role_update_hero_label">
+          Access Control
+        </div>
+
+        <h1>Update Role</h1>
+
+        <p>
+          Update the role name and manage all permissions assigned to this role.
+        </p>
       </div>
 
-      <a href="{% url 'role_list' %}" class="btn btn-light hero-back-btn">
-        <i class="fas fa-arrow-left mr-1"></i> Back
+      <a
+        href="{% url 'role_list' %}"
+        class="role_update_back_button"
+      >
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M15 18L9 12L15 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>Back to Roles</span>
       </a>
     </div>
-  </div>
+  </section>
 
-  {% include 'backend/role/role_form_partial.html' %}
+  <section class="role_update_summary">
+    <article class="role_update_summary_card">
+      <div class="role_update_summary_icon blue">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+          <circle
+            cx="12"
+            cy="10"
+            r="2"
+            stroke="currentColor"
+            stroke-width="1.7"
+          />
+          <path
+            d="M9 16C9.5 14.5 10.5 14 12 14C13.5 14 14.5 14.5 15 16"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
 
+      <div class="role_update_summary_copy">
+        <div class="role_update_summary_label">
+          Role Name
+        </div>
+
+        <p class="role_update_summary_value">
+          {{ form.instance.name|default:"Role" }}
+        </p>
+      </div>
+    </article>
+
+    <article class="role_update_summary_card">
+      <div class="role_update_summary_icon green">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="8"
+            cy="12"
+            r="3"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M11 12H21M17 12V16M14 12V15"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="role_update_summary_copy">
+        <div class="role_update_summary_label">
+          Assigned Permissions
+        </div>
+
+        <p class="role_update_summary_value">
+          {{ form.instance.permissions.count }}
+        </p>
+      </div>
+    </article>
+
+    <article class="role_update_summary_card">
+      <div class="role_update_summary_icon purple">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="9"
+            cy="8"
+            r="3"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <circle
+            cx="17"
+            cy="9"
+            r="2.5"
+            stroke="currentColor"
+            stroke-width="1.7"
+          />
+          <path
+            d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M15 14C17.8 14 20 16.2 20 19V20"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="role_update_summary_copy">
+        <div class="role_update_summary_label">
+          Assigned Users
+        </div>
+
+        <p class="role_update_summary_value">
+          {{ form.instance.user_set.count }}
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="role_update_form_shell">
+    <div class="role_update_form_header">
+      <div class="role_update_form_title_wrap">
+        <div class="role_update_form_title_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M13.5 6.5L17.5 10.5"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <h2>Edit Role Information</h2>
+
+          <p>
+            Change the role name or update the assigned permissions below.
+          </p>
+        </div>
+      </div>
+
+      <div class="role_update_form_badge">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>
+          {{ form.instance.name|default:"Selected Role" }}
+        </span>
+      </div>
+    </div>
+
+    <div class="role_update_form_body">
+      {% include 'backend/role/role_form_partial.html' %}
+    </div>
+
+    <div class="role_update_notice">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M12 3L22 20H2L12 3Z"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M12 9V14"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+        />
+        <circle
+          cx="12"
+          cy="17"
+          r="1"
+          fill="currentColor"
+        />
+      </svg>
+
+      <span>
+        Changes to this role will affect all users currently assigned to it.
+        Review the selected permissions carefully before saving.
+      </span>
+    </div>
+  </section>
 </div>
 {% endblock %}

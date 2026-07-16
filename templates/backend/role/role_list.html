@@ -4,778 +4,1815 @@
 
 {% block content %}
 <style>
-  .role-page {
-    animation: fadeUp .55s ease;
+  html,
+  body {
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
   }
 
-  .toast-container-custom {
-    position: fixed;
-    top: 88px;
-    right: 24px;
-    z-index: 99999;
-    width: 340px;
-    max-width: calc(100% - 32px);
+  body.role_management_modal_open {
+    overflow: hidden !important;
   }
 
-  .custom-toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    margin-bottom: 12px;
-    color: #fff;
-    box-shadow: 0 14px 34px rgba(0,0,0,.18);
-    animation: toastSlideIn .35s ease;
-    position: relative;
-    overflow: hidden;
+  .role_management_page,
+  .role_management_page *,
+  .role_management_toast_container,
+  .role_management_toast_container *,
+  .role_management_delete_backdrop,
+  .role_management_delete_backdrop * {
+    box-sizing: border-box !important;
   }
 
-  .custom-toast::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 4px;
+  .role_management_page {
+    --rm-primary: #2563eb;
+    --rm-primary-dark: #1d4ed8;
+    --rm-primary-soft: #eff6ff;
+    --rm-primary-border: #bfdbfe;
+
+    --rm-success: #15803d;
+    --rm-success-soft: #dcfce7;
+    --rm-success-border: #bbf7d0;
+
+    --rm-warning: #a16207;
+    --rm-warning-soft: #fef3c7;
+    --rm-warning-border: #fde68a;
+
+    --rm-danger: #dc2626;
+    --rm-danger-soft: #fee2e2;
+    --rm-danger-border: #fecaca;
+
+    --rm-cyan: #0e7490;
+    --rm-cyan-soft: #cffafe;
+    --rm-cyan-border: #a5f3fc;
+
+    --rm-purple: #7c3aed;
+    --rm-purple-soft: #ede9fe;
+    --rm-purple-border: #ddd6fe;
+
+    --rm-text: #172033;
+    --rm-soft: #526078;
+    --rm-muted: #94a3b8;
+    --rm-border: #dce4ef;
+    --rm-surface: #ffffff;
+
     width: 100%;
-    background: rgba(255,255,255,.5);
-    animation: toastProgress 4s linear forwards;
+    max-width: 100%;
+    padding: 0 !important;
+    color: var(--rm-text);
+    animation: roleManagementPageEnter 0.42s ease both;
   }
 
-  .custom-toast.success {
-    background: linear-gradient(135deg, #1f9254, #31c978);
+  .role_management_page a {
+    color: inherit;
+    text-decoration: none !important;
   }
 
-  .custom-toast.error,
-  .custom-toast.danger {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
+  .role_management_page button,
+  .role_management_page input {
+    font: inherit !important;
   }
 
-  .custom-toast.warning {
-    background: linear-gradient(135deg, #af7d00, #ffc94d);
+  .role_management_page svg,
+  .role_management_toast_container svg,
+  .role_management_delete_backdrop svg {
+    display: block !important;
   }
 
-  .custom-toast.info {
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-  }
+  /* =========================================================
+     HERO
+     ========================================================= */
 
-  .toast-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.2);
+  .role_management_hero {
+    position: relative;
+    min-height: 92px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .toast-content {
-    flex: 1;
-  }
-
-  .toast-title {
-    font-weight: 800;
-    margin-bottom: 2px;
-  }
-
-  .toast-message {
-    font-size: 14px;
-    line-height: 1.35;
-  }
-
-  .toast-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-    opacity: .85;
-  }
-
-  .role-hero {
-    background: linear-gradient(135deg, #6675ef, #4e73df);
-    border-radius: 22px;
-    padding: 26px;
-    color: #fff;
-    box-shadow: 0 18px 38px rgba(78, 115, 223, .28);
-    margin-bottom: 26px;
-    position: relative;
+    margin-bottom: 11px;
+    padding: 16px 19px;
     overflow: hidden;
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5267ef 0%,
+        #377edb 52%,
+        #24b5c5 100%
+      );
+    border-radius: 17px;
+    box-shadow: 0 14px 31px rgba(63, 119, 223, 0.21);
   }
 
-  .role-hero::before {
+  .role_management_hero::before,
+  .role_management_hero::after {
     content: "";
     position: absolute;
-    width: 190px;
-    height: 190px;
-    background: rgba(255,255,255,.12);
     border-radius: 50%;
-    right: -50px;
-    top: -70px;
-    animation: floatCircle 5s ease-in-out infinite;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
   }
 
-  .role-hero::after {
-    content: "";
-    position: absolute;
-    width: 120px;
-    height: 120px;
-    background: rgba(255,255,255,.10);
-    border-radius: 50%;
-    right: 110px;
-    bottom: -60px;
-    animation: floatCircle 6s ease-in-out infinite reverse;
+  .role_management_hero::before {
+    top: -105px;
+    right: -46px;
+    width: 205px;
+    height: 205px;
+    animation: roleManagementBubbleOne 7s ease-in-out infinite;
   }
 
-  .role-hero-content {
+  .role_management_hero::after {
+    right: 175px;
+    bottom: -75px;
+    width: 125px;
+    height: 125px;
+    animation: roleManagementBubbleTwo 8s ease-in-out infinite;
+  }
+
+  .role_management_hero_content {
     position: relative;
     z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
   }
 
-  .role-hero h1 {
-    font-weight: 800;
-    margin-bottom: 4px;
-  }
-
-  .role-hero p {
-    color: rgba(255,255,255,.84);
-    margin-bottom: 0;
-  }
-
-  .btn-modern {
-    border-radius: 12px;
-    font-weight: 700;
-    padding: 11px 18px;
-    box-shadow: 0 8px 18px rgba(0,0,0,.13);
-    transition: .25s ease;
-  }
-
-  .btn-modern:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 13px 28px rgba(0,0,0,.18);
-  }
-
-  .role-card {
-    border: 0;
-    border-radius: 22px;
-    overflow: visible;
-    box-shadow: 0 16px 40px rgba(0,0,0,.08);
-    animation: scaleIn .35s ease;
-  }
-
-  .role-card .card-header {
-    background: #fff;
-    border-bottom: 1px solid #eef2f7;
-    padding: 20px 24px;
-    border-radius: 22px 22px 0 0;
-  }
-
-  .role-count-box {
-    background: #f3f6ff;
-    color: #4e73df;
-    border-radius: 14px;
-    padding: 10px 14px;
-    font-weight: 800;
+  .role_management_hero_label {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.6rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .role-search-area {
-    width: 100%;
-    max-width: 460px;
+  .role_management_hero_label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(187, 247, 208, 0.16);
+    animation: roleManagementPulse 1.8s ease-in-out infinite;
+  }
+
+  .role_management_hero h1 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
+  }
+
+  .role_management_hero p {
+    margin: 5px 0 0 !important;
+    color: rgba(255, 255, 255, 0.84) !important;
+    font-size: 0.67rem !important;
+    font-weight: 700 !important;
+  }
+
+  .role_management_create_button {
+    min-height: 40px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    color: var(--rm-primary-dark) !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    border-radius: 11px !important;
+    font-size: 0.68rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: 0 9px 20px rgba(15, 23, 42, 0.16) !important;
+    transition:
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease !important;
+  }
+
+  .role_management_create_button svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    transition: transform 180ms ease;
+  }
+
+  .role_management_create_button:hover {
+    color: var(--rm-primary) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 27px rgba(15, 23, 42, 0.21) !important;
+  }
+
+  .role_management_create_button:hover svg {
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  /* =========================================================
+     SUMMARY CARDS
+     ========================================================= */
+
+  .role_management_summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 11px;
+  }
+
+  .role_management_summary_card {
     position: relative;
-  }
-
-  .role-search-toolbar {
-    display: flex;
-    width: 100%;
-  }
-
-  .role-search-wrap {
-    position: relative;
-    flex: 1;
-  }
-
-  .role-search-input {
-    height: 46px;
-    border-radius: 13px 0 0 13px;
-    border: 1px solid #dbe3f0;
-    border-right: 0;
-    padding-left: 42px;
-    transition: .25s ease;
-  }
-
-  .role-search-input:focus {
-    box-shadow: 0 0 0 4px rgba(78, 115, 223, .12);
-    border-color: #4e73df;
-  }
-
-  .role-search-icon {
-    position: absolute;
-    left: 15px;
-    top: 13px;
-    color: #8b95a7;
-    z-index: 3;
-  }
-
-  .role-search-btn {
-    height: 46px;
-    border-radius: 0;
-    min-width: 56px;
-  }
-
-  .role-reset-btn {
-    height: 46px;
-    border-radius: 0 13px 13px 0;
-  }
-
-  .role-suggestions {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    width: 100%;
-    background: #fff;
-    border: 1px solid #e5eaf3;
-    border-radius: 16px;
-    box-shadow: 0 18px 38px rgba(0,0,0,.13);
-    max-height: 260px;
-    overflow-y: auto;
-    z-index: 9999;
-    display: none;
-    animation: dropdownShow .22s ease;
-  }
-
-  .role-suggestion-item {
-    padding: 12px 15px;
-    cursor: pointer;
-    transition: .2s ease;
+    min-height: 72px;
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #4f5d73;
-    font-weight: 600;
+    padding: 10px 12px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--rm-border);
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    animation: roleManagementCardEnter 0.4s ease both;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
   }
 
-  .role-suggestion-item:hover {
-    background: #f3f6ff;
-    color: #4e73df;
-    padding-left: 21px;
+  .role_management_summary_card:nth-child(2) {
+    animation-delay: 0.05s;
   }
 
-  .role-suggestion-item i {
-    color: #4e73df;
+  .role_management_summary_card:nth-child(3) {
+    animation-delay: 0.1s;
   }
 
-  .no-suggestion {
-    padding: 14px;
-    color: #8b95a7;
+  .role_management_summary_card::after {
+    content: "";
+    position: absolute;
+    right: -33px;
+    bottom: -37px;
+    width: 92px;
+    height: 92px;
+    background: #f2f6ff;
+    border-radius: 50%;
+    transition: transform 220ms ease;
+  }
+
+  .role_management_summary_card:hover {
+    transform: translateY(-4px);
+    border-color: var(--rm-primary-border);
+    box-shadow: 0 15px 32px rgba(37, 99, 235, 0.11);
+  }
+
+  .role_management_summary_card:hover::after {
+    transform: scale(1.18);
+  }
+
+  .role_management_summary_icon {
+    position: relative;
+    z-index: 2;
+    width: 41px;
+    height: 41px;
+    min-width: 41px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    transition: transform 200ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .role_management_summary_card:hover
+  .role_management_summary_icon {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .role_management_summary_icon svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .role_management_summary_icon.blue {
+    color: var(--rm-primary);
+    background: var(--rm-primary-soft);
+    border-color: var(--rm-primary-border);
+  }
+
+  .role_management_summary_icon.green {
+    color: var(--rm-success);
+    background: var(--rm-success-soft);
+    border-color: var(--rm-success-border);
+  }
+
+  .role_management_summary_icon.purple {
+    color: var(--rm-purple);
+    background: var(--rm-purple-soft);
+    border-color: var(--rm-purple-border);
+  }
+
+  .role_management_summary_copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .role_management_summary_label {
+    color: var(--rm-soft);
+    font-size: 0.54rem;
+    font-weight: 950;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .role_management_summary_value {
+    margin: 4px 0 0 !important;
+    overflow: hidden;
+    color: var(--rm-text);
+    font-size: 0.98rem;
+    font-weight: 950;
+    line-height: 1.05;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* =========================================================
+     MAIN SHELL
+     ========================================================= */
+
+  .role_management_shell {
+    overflow: visible;
+    margin-bottom: 18px;
+    background: var(--rm-surface);
+    border: 1px solid var(--rm-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.065);
+    animation: roleManagementCardEnter 0.45s ease both;
+  }
+
+  .role_management_shell_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 11px 14px;
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.07),
+        transparent 38%
+      ),
+      #ffffff;
+    border-bottom: 1px solid var(--rm-border);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .role_management_shell_title_wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .role_management_shell_title_icon {
+    width: 33px;
+    height: 33px;
+    min-width: 33px;
+    display: grid;
+    place-items: center;
+    color: var(--rm-primary);
+    background: var(--rm-primary-soft);
+    border: 1px solid var(--rm-primary-border);
+    border-radius: 10px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .role_management_shell_header:hover
+  .role_management_shell_title_icon {
+    color: #ffffff;
+    background: var(--rm-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .role_management_shell_title_icon svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .role_management_shell_header h2 {
+    margin: 0 !important;
+    color: var(--rm-text) !important;
+    font-size: 0.78rem !important;
+    font-weight: 950 !important;
+  }
+
+  .role_management_shell_header p {
+    margin: 3px 0 0 !important;
+    color: var(--rm-muted) !important;
+    font-size: 0.56rem !important;
+    font-weight: 700 !important;
+  }
+
+  /* =========================================================
+     SEARCH
+     ========================================================= */
+
+  .role_management_search_area {
+    position: relative;
+    width: min(100%, 480px);
+  }
+
+  .role_management_search_form {
+    margin: 0 !important;
+  }
+
+  .role_management_search_toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px 72px;
+    gap: 6px;
+  }
+
+  .role_management_search_wrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  .role_management_search_icon {
+    position: absolute;
+    top: 50%;
+    left: 11px;
+    width: 15px;
+    height: 15px;
+    color: var(--rm-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: color 160ms ease;
+  }
+
+  .role_management_search_input {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 7px 34px 7px 33px !important;
+    margin: 0 !important;
+    color: var(--rm-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--rm-border) !important;
+    border-radius: 9px !important;
+    outline: none !important;
+    font-size: 0.64rem !important;
+    font-weight: 750 !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .role_management_search_input:hover {
+    border-color: var(--rm-primary-border) !important;
+  }
+
+  .role_management_search_input:focus {
+    border-color: var(--rm-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09) !important;
+    transform: translateY(-1px);
+  }
+
+  .role_management_search_input:focus +
+  .role_management_search_icon {
+    color: var(--rm-primary);
+  }
+
+  .role_management_search_clear {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
     display: none;
+    place-items: center;
+    padding: 0 !important;
+    color: var(--rm-soft) !important;
+    background: #edf2f7 !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    cursor: pointer !important;
+    transform: translateY(-50%);
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
   }
 
-  .role-table {
-    border-collapse: separate;
-    border-spacing: 0 10px;
+  .role_management_search_clear.show {
+    display: grid;
   }
 
-  .role-table thead th {
-    background: #f4f7fb;
+  .role_management_search_clear svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .role_management_search_clear:hover {
+    color: var(--rm-danger) !important;
+    background: var(--rm-danger-soft) !important;
+    transform: translateY(-50%) rotate(90deg) scale(1.06);
+  }
+
+  .role_management_search_button,
+  .role_management_reset_button {
+    height: 38px !important;
+    min-height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 7px 10px !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+    font-size: 0.6rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .role_management_search_button svg,
+  .role_management_reset_button svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .role_management_search_button {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        var(--rm-primary),
+        var(--rm-primary-dark)
+      ) !important;
+    border: 1px solid var(--rm-primary) !important;
+    box-shadow: 0 7px 16px rgba(37, 99, 235, 0.2) !important;
+  }
+
+  .role_management_reset_button {
+    color: var(--rm-soft) !important;
+    background: #edf2f7 !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .role_management_search_button:hover,
+  .role_management_reset_button:hover {
+    transform: translateY(-2px);
+  }
+
+  .role_management_search_button:hover {
+    box-shadow: 0 10px 21px rgba(37, 99, 235, 0.28) !important;
+  }
+
+  .role_management_reset_button:hover {
+    color: var(--rm-danger) !important;
+    background: var(--rm-danger-soft) !important;
+    border-color: var(--rm-danger-border) !important;
+  }
+
+  .role_management_suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 999999;
+    display: none;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 6px;
+    background: #ffffff;
+    border: 1px solid var(--rm-border);
+    border-radius: 11px;
+    box-shadow: 0 20px 46px rgba(15, 23, 42, 0.2);
+    transform-origin: top center;
+  }
+
+  .role_management_suggestions.show {
+    display: block;
+    animation:
+      roleManagementDropdownEnter 180ms
+      cubic-bezier(.2, .8, .2, 1)
+      both;
+  }
+
+  .role_management_suggestion {
+    width: 100%;
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    color: var(--rm-soft);
+    background: transparent;
     border: 0;
-    color: #4f5d73;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.61rem;
+    font-weight: 850;
+    text-align: left;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  .role_management_suggestion:hover,
+  .role_management_suggestion.highlighted {
+    color: var(--rm-primary-dark);
+    background:
+      linear-gradient(
+        135deg,
+        #edf4ff,
+        #f8faff
+      );
+    box-shadow: inset 3px 0 0 var(--rm-primary);
+    transform: translateX(3px);
+  }
+
+  .role_management_suggestion_icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    display: grid;
+    place-items: center;
+    color: var(--rm-primary);
+    background: var(--rm-primary-soft);
+    border: 1px solid var(--rm-primary-border);
+    border-radius: 7px;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .role_management_suggestion:hover
+  .role_management_suggestion_icon,
+  .role_management_suggestion.highlighted
+  .role_management_suggestion_icon {
+    color: #ffffff;
+    background: var(--rm-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .role_management_suggestion_icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .role_management_no_suggestion {
+    display: none;
+    padding: 15px 10px;
+    color: var(--rm-muted);
+    font-size: 0.58rem;
     font-weight: 800;
-    padding: 15px;
+    text-align: center;
+  }
+
+  /* =========================================================
+     TABLE
+     ========================================================= */
+
+  .role_management_shell_body {
+    padding: 8px;
+    transition:
+      opacity 160ms ease,
+      transform 160ms ease;
+  }
+
+  .role_management_shell_body.filtering {
+    opacity: 0.42;
+    transform: translateY(3px);
+  }
+
+  .role_management_table_wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .role_management_table {
+    width: 100%;
+    min-width: 760px;
+    margin: 0 !important;
+    border-collapse: separate;
+    border-spacing: 0 7px;
+    table-layout: fixed;
+  }
+
+  .role_management_table thead th {
+    padding: 8px 9px !important;
+    color: var(--rm-soft);
+    background: #f4f7fb;
+    border: 0 !important;
+    font-size: 0.5rem !important;
+    font-weight: 950 !important;
+    text-transform: uppercase;
     white-space: nowrap;
   }
 
-  .role-table tbody tr {
-    background: #fff;
-    box-shadow: 0 6px 18px rgba(0,0,0,.045);
-    transition: .22s ease;
-    animation: rowFade .25s ease;
+  .role_management_table thead th:first-child {
+    border-radius: 9px 0 0 9px;
   }
 
-  .role-table tbody tr:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 26px rgba(0,0,0,.09);
+  .role_management_table thead th:last-child {
+    border-radius: 0 9px 9px 0;
   }
 
-  .role-table tbody td {
-    border-top: 1px solid #eef2f7;
-    border-bottom: 1px solid #eef2f7;
-    padding: 16px;
-    vertical-align: middle;
+  .role_management_table tbody tr {
+    background: #ffffff;
+    box-shadow: 0 5px 15px rgba(15, 23, 42, 0.045);
+    animation: roleManagementRowEnter 0.28s ease both;
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
   }
 
-  .role-table tbody td:first-child {
-    border-left: 1px solid #eef2f7;
-    border-radius: 14px 0 0 14px;
+  .role_management_table tbody tr:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.09);
   }
 
-  .role-table tbody td:last-child {
-    border-right: 1px solid #eef2f7;
-    border-radius: 0 14px 14px 0;
+  .role_management_table tbody td {
+    padding: 8px 9px !important;
+    color: var(--rm-text);
+    background: #ffffff;
+    border-top: 1px solid #e8edf4 !important;
+    border-bottom: 1px solid #e8edf4 !important;
+    vertical-align: middle !important;
+    font-size: 0.58rem;
   }
 
-  .role-name-pill {
+  .role_management_table tbody td:first-child {
+    border-left: 1px solid #e8edf4 !important;
+    border-radius: 10px 0 0 10px;
+  }
+
+  .role_management_table tbody td:last-child {
+    border-right: 1px solid #e8edf4 !important;
+    border-radius: 0 10px 10px 0;
+  }
+
+  .role_management_col_name {
+    width: 40%;
+  }
+
+  .role_management_col_permission {
+    width: 20%;
+  }
+
+  .role_management_col_user {
+    width: 20%;
+  }
+
+  .role_management_col_action {
+    width: 150px;
+    text-align: right;
+  }
+
+  .role_management_role_pill,
+  .role_management_count_pill,
+  .role_management_type_pill {
+    min-height: 26px;
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    background: #eef3ff;
-    color: #4e73df;
-    padding: 8px 13px;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
     border-radius: 999px;
-    font-weight: 800;
+    font-size: 0.53rem;
+    font-weight: 950;
+    white-space: nowrap;
+    transition: transform 160ms ease;
   }
 
-  .count-pill {
-    display: inline-block;
-    background: #f1f3f7;
-    color: #667085;
-    padding: 7px 12px;
-    border-radius: 999px;
-    font-weight: 700;
+  .role_management_table tbody tr:hover
+  .role_management_role_pill,
+  .role_management_table tbody tr:hover
+  .role_management_count_pill {
+    transform: translateY(-1px);
   }
 
-  .permission-pill {
-    background: #e9f8ee;
-    color: #1f9254;
+  .role_management_role_pill {
+    max-width: 100%;
+    color: var(--rm-primary);
+    background: var(--rm-primary-soft);
+    border-color: var(--rm-primary-border);
   }
 
-  .user-pill {
-    background: #fff3d8;
-    color: #af7d00;
+  .role_management_role_pill svg,
+  .role_management_count_pill svg,
+  .role_management_type_pill svg {
+    width: 12px !important;
+    height: 12px !important;
+    min-width: 12px !important;
   }
 
-  .action-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    display: inline-flex;
+  .role_management_role_pill span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .role_management_count_pill.permission {
+    color: var(--rm-success);
+    background: var(--rm-success-soft);
+    border-color: var(--rm-success-border);
+  }
+
+  .role_management_count_pill.user {
+    color: var(--rm-warning);
+    background: var(--rm-warning-soft);
+    border-color: var(--rm-warning-border);
+  }
+
+  .role_management_type_pill.locked {
+    color: var(--rm-purple);
+    background: var(--rm-purple-soft);
+    border-color: var(--rm-purple-border);
+  }
+
+  .role_management_type_pill.system {
+    color: var(--rm-cyan);
+    background: var(--rm-cyan-soft);
+    border-color: var(--rm-cyan-border);
+  }
+
+  .role_management_type_pill.custom {
+    color: var(--rm-soft);
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+  }
+
+  .role_management_actions {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    transition: .22s ease;
+    justify-content: flex-end;
+    gap: 4px;
   }
 
-  .action-btn:hover {
-    transform: translateY(-3px) scale(1.06);
+  .role_management_action {
+    width: 29px !important;
+    height: 29px !important;
+    min-width: 29px !important;
+    min-height: 29px !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 180ms cubic-bezier(.2, .8, .2, 1) !important;
   }
 
-  .action-btn:disabled {
-    cursor: not-allowed;
-    transform: none;
-    opacity: .65;
+  .role_management_action svg {
+    width: 14px !important;
+    height: 14px !important;
   }
 
-  .empty-box {
-    text-align: center;
-    padding: 55px 20px;
-    color: #98a2b3;
+  .role_management_action.edit {
+    color: var(--rm-cyan) !important;
+    background: var(--rm-cyan-soft) !important;
+    border: 1px solid var(--rm-cyan-border) !important;
   }
 
-  .empty-box i {
-    font-size: 38px;
-    margin-bottom: 12px;
+  .role_management_action.delete {
+    color: var(--rm-danger) !important;
+    background: var(--rm-danger-soft) !important;
+    border: 1px solid var(--rm-danger-border) !important;
   }
 
-  .role-mobile-list {
+  .role_management_action.locked {
+    color: var(--rm-muted) !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    cursor: not-allowed !important;
+  }
+
+  .role_management_action:not(:disabled):hover {
+    color: #ffffff !important;
+    transform: translateY(-3px) scale(1.07);
+  }
+
+  .role_management_action.edit:hover {
+    background: var(--rm-cyan) !important;
+    border-color: var(--rm-cyan) !important;
+    box-shadow: 0 8px 17px rgba(14, 116, 144, 0.21);
+  }
+
+  .role_management_action.delete:hover {
+    background: var(--rm-danger) !important;
+    border-color: var(--rm-danger) !important;
+    box-shadow: 0 8px 17px rgba(220, 38, 38, 0.21);
+  }
+
+  /* =========================================================
+     MOBILE CARDS
+     ========================================================= */
+
+  .role_management_mobile_list {
     display: none;
   }
 
-  .role-mobile-card {
-    border: 1px solid #eef2f7;
-    border-radius: 18px;
-    padding: 16px;
-    margin-bottom: 14px;
-    background: #fff;
-    box-shadow: 0 8px 22px rgba(0,0,0,.06);
-    animation: rowFade .25s ease;
+  .role_management_mobile_card {
+    margin-bottom: 8px;
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid var(--rm-border);
+    border-radius: 11px;
+    box-shadow: 0 7px 18px rgba(15, 23, 42, 0.055);
+    animation: roleManagementRowEnter 0.28s ease both;
+    transition:
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
   }
 
-  .role-mobile-title {
+  .role_management_mobile_card:hover {
+    border-color: var(--rm-primary-border);
+    box-shadow: 0 11px 24px rgba(37, 99, 235, 0.09);
+    transform: translateY(-2px);
+  }
+
+  .role_management_mobile_top {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
-  .role-mobile-title strong {
-    color: #4e73df;
-    font-size: 16px;
+  .role_management_mobile_title {
+    min-width: 0;
+    color: var(--rm-text);
+    font-size: 0.66rem;
+    font-weight: 950;
   }
 
-  .role-mobile-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 0;
-    border-top: 1px dashed #e5eaf3;
+  .role_management_mobile_grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
-  .role-mobile-label {
-    color: #667085;
+  .role_management_mobile_item {
+    min-width: 0;
+    padding: 7px;
+    background: #f8faff;
+    border: 1px solid #e8edf4;
+    border-radius: 8px;
+  }
+
+  .role_management_mobile_label {
+    margin-bottom: 4px;
+    color: var(--rm-muted);
+    font-size: 0.47rem;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .role_management_mobile_actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .role_management_mobile_action {
+    min-height: 32px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 6px 8px !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    font-size: 0.55rem !important;
+    font-weight: 950 !important;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .role_management_mobile_action svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .role_management_mobile_action.edit {
+    color: var(--rm-cyan) !important;
+    background: var(--rm-cyan-soft) !important;
+    border: 1px solid var(--rm-cyan-border) !important;
+  }
+
+  .role_management_mobile_action.delete {
+    color: var(--rm-danger) !important;
+    background: var(--rm-danger-soft) !important;
+    border: 1px solid var(--rm-danger-border) !important;
+  }
+
+  .role_management_mobile_action.locked {
+    color: var(--rm-muted) !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    cursor: not-allowed !important;
+  }
+
+  .role_management_mobile_action:not(:disabled):hover {
+    color: #ffffff !important;
+    transform: translateY(-2px);
+  }
+
+  .role_management_mobile_action.edit:hover {
+    background: var(--rm-cyan) !important;
+    border-color: var(--rm-cyan) !important;
+  }
+
+  .role_management_mobile_action.delete:hover {
+    background: var(--rm-danger) !important;
+    border-color: var(--rm-danger) !important;
+  }
+
+  /* =========================================================
+     EMPTY STATE
+     ========================================================= */
+
+  .role_management_empty {
+    padding: 38px 15px;
+    color: var(--rm-muted);
+    text-align: center;
+  }
+
+  .role_management_empty.hidden {
+    display: none;
+  }
+
+  .role_management_empty_icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 8px;
+    color: var(--rm-primary);
+    background: var(--rm-primary-soft);
+    border: 1px solid var(--rm-primary-border);
+    border-radius: 13px;
+  }
+
+  .role_management_empty_icon svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .role_management_empty_title {
+    color: var(--rm-text);
+    font-size: 0.7rem;
+    font-weight: 950;
+  }
+
+  .role_management_empty_text {
+    margin-top: 3px;
+    font-size: 0.56rem;
     font-weight: 700;
   }
 
-  .role-mobile-actions {
-    border-top: 1px dashed #e5eaf3;
-    padding-top: 12px;
+  /* =========================================================
+     PAGINATION
+     ========================================================= */
+
+  .role_management_pagination {
+    padding: 3px 9px 10px;
+  }
+
+  .role_management_pagination .pagination {
+    gap: 4px;
+    margin: 0 !important;
+  }
+
+  .role_management_pagination .page-link {
+    min-width: 30px !important;
+    min-height: 30px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    color: var(--rm-primary) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--rm-border) !important;
+    border-radius: 8px !important;
+    font-size: 0.59rem !important;
+    font-weight: 900 !important;
+    box-shadow: none !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .role_management_pagination .page-link:hover,
+  .role_management_pagination .page-item.active .page-link {
+    color: #ffffff !important;
+    background: var(--rm-primary) !important;
+    border-color: var(--rm-primary) !important;
+    transform: translateY(-2px);
+  }
+
+  /* =========================================================
+     TOASTS
+     ========================================================= */
+
+  .role_management_toast_container {
+    position: fixed;
+    top: 80px;
+    right: 16px;
+    z-index: 10000001;
+    width: 330px;
+    max-width: calc(100% - 32px);
+  }
+
+  .role_management_toast {
+    position: relative;
     display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 9px;
+    padding: 11px 12px;
+    overflow: hidden;
+    color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
+    animation: roleManagementToastEnter 0.22s ease both;
   }
 
-  .pagination .page-link {
+  .role_management_toast::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.65);
+    animation: roleManagementToastProgress 4.2s linear forwards;
+  }
+
+  .role_management_toast.success {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+  }
+
+  .role_management_toast.error,
+  .role_management_toast.danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+  }
+
+  .role_management_toast.warning {
+    background: linear-gradient(135deg, #a16207, #eab308);
+  }
+
+  .role_management_toast.info {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+  }
+
+  .role_management_toast_icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+  }
+
+  .role_management_toast_icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .role_management_toast_copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .role_management_toast_title {
+    font-size: 0.68rem;
+    font-weight: 950;
+  }
+
+  .role_management_toast_message {
+    margin-top: 2px;
+    font-size: 0.61rem;
+    line-height: 1.4;
+  }
+
+  .role_management_toast_close {
+    width: 25px !important;
+    height: 25px !important;
+    min-width: 25px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    color: #ffffff !important;
+    background: transparent !important;
     border: 0 !important;
-    margin: 0 4px;
-    border-radius: 10px !important;
-    min-width: 42px;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,.07);
-    color: #5b6de8;
+    border-radius: 7px !important;
+    cursor: pointer !important;
+    transition:
+      background-color 170ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
   }
 
-  .pagination .page-item.active .page-link {
-    background: #6675ef;
-    color: #fff;
+  .role_management_toast_close svg {
+    width: 15px !important;
+    height: 15px !important;
   }
 
-  .table-fade {
-    opacity: .35;
-    transform: translateY(4px);
+  .role_management_toast_close:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    transform: rotate(90deg) scale(1.08);
   }
 
-  #roleTableContainer {
-    transition: .2s ease;
+  .role_management_toast_close:active {
+    transform: rotate(90deg) scale(0.9);
   }
 
-  .custom-delete-backdrop {
+  /* =========================================================
+     DELETE MODAL
+     ========================================================= */
+
+  .role_management_delete_backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, .55);
-    backdrop-filter: blur(6px);
-    z-index: 99998;
+    z-index: 10000000;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 18px;
-    animation: modalFadeIn .22s ease;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
   }
 
-  .custom-delete-backdrop.show {
+  .role_management_delete_backdrop.show {
     display: flex;
+    animation: roleManagementBackdropEnter 0.18s ease both;
   }
 
-  .custom-delete-modal {
-    width: 100%;
-    max-width: 455px;
-    background: #fff;
-    border-radius: 24px;
-    box-shadow: 0 28px 80px rgba(0,0,0,.28);
-    overflow: hidden;
-    animation: modalPopIn .28s ease;
+  .role_management_delete_modal {
     position: relative;
+    width: min(430px, 100%);
+    overflow: hidden;
+    color: var(--rm-text);
+    background: #ffffff;
+    border: 1px solid var(--rm-border);
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.34);
+    animation:
+      roleManagementModalEnter 0.2s
+      cubic-bezier(.2, .8, .2, 1)
+      both;
   }
 
-  .custom-delete-top {
-    padding: 28px 26px 18px;
+  .role_management_modal_close {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+    z-index: 3;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: var(--rm-soft) !important;
+    background: #eef2f7 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 230ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .role_management_modal_close svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .role_management_modal_close:hover {
+    color: var(--rm-danger) !important;
+    background: var(--rm-danger-soft) !important;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.18);
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  .role_management_modal_close:active {
+    transform: rotate(90deg) scale(0.9);
+  }
+
+  .role_management_modal_header {
+    padding: 24px 20px 13px;
     text-align: center;
     background:
-      radial-gradient(circle at top right, rgba(255, 92, 92, .16), transparent 35%),
-      radial-gradient(circle at bottom left, rgba(214, 51, 51, .12), transparent 35%),
-      #fff;
+      radial-gradient(
+        circle at top right,
+        rgba(220, 38, 38, 0.11),
+        transparent 38%
+      );
   }
 
-  .delete-icon-wrap {
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    background: #ffe3e3;
-    color: #d63333;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34px;
-    margin-bottom: 16px;
-    position: relative;
-    animation: warningPulse 1.45s ease-in-out infinite;
-  }
-
-  .delete-icon-wrap::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-    border: 2px solid rgba(214, 51, 51, .18);
-  }
-
-  .custom-delete-title {
-    font-weight: 900;
-    color: #1f2937;
-    font-size: 22px;
-    margin-bottom: 8px;
-  }
-
-  .custom-delete-text {
-    color: #667085;
-    margin-bottom: 0;
-    line-height: 1.5;
-  }
-
-  .delete-role-name-box {
-    margin: 18px 26px 0;
-    padding: 14px 16px;
-    background: #f8faff;
-    border: 1px solid #eef2f7;
+  .role_management_modal_icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 10px;
+    color: var(--rm-danger);
+    background: var(--rm-danger-soft);
+    border: 1px solid var(--rm-danger-border);
     border-radius: 16px;
+    animation: roleManagementDeletePulse 1.7s ease-in-out infinite;
+  }
+
+  .role_management_modal_icon svg {
+    width: 25px !important;
+    height: 25px !important;
+  }
+
+  .role_management_modal_title {
+    color: var(--rm-text);
+    font-size: 0.94rem;
+    font-weight: 950;
+  }
+
+  .role_management_modal_text {
+    margin: 5px 0 0;
+    color: var(--rm-soft);
+    font-size: 0.64rem;
+    line-height: 1.45;
+  }
+
+  .role_management_modal_body {
+    padding: 10px 18px 0;
+  }
+
+  .role_management_delete_info {
+    padding: 10px 11px;
+    background: #f8faff;
+    border: 1px solid var(--rm-border);
+    border-radius: 10px;
+  }
+
+  .role_management_delete_label {
+    margin-bottom: 3px;
+    color: var(--rm-muted);
+    font-size: 0.54rem;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .role_management_delete_value {
+    color: var(--rm-primary);
+    font-size: 0.68rem;
+    font-weight: 950;
+    word-break: break-word;
+  }
+
+  .role_management_modal_warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    color: var(--rm-warning);
+    background: var(--rm-warning-soft);
+    border: 1px solid var(--rm-warning-border);
+    border-radius: 9px;
+    font-size: 0.59rem;
+    font-weight: 850;
+  }
+
+  .role_management_modal_warning svg {
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px !important;
+    margin-top: 1px;
+  }
+
+  .role_management_modal_actions {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .delete-role-label {
-    color: #667085;
-    font-weight: 700;
-    font-size: 13px;
-  }
-
-  .delete-role-value {
-    color: #4e73df;
-    font-weight: 900;
-    text-align: right;
-  }
-
-  .custom-delete-warning {
-    margin: 14px 26px 0;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: #fff3d8;
-    color: #af7d00;
-    font-weight: 700;
-    font-size: 13px;
-  }
-
-  .custom-delete-actions {
-    padding: 22px 26px 26px;
-    display: flex;
-    gap: 12px;
     justify-content: flex-end;
+    gap: 8px;
+    padding: 15px 18px 18px;
   }
 
-  .modal-cancel-btn,
-  .modal-delete-btn {
-    border: 0;
-    border-radius: 13px;
-    padding: 11px 18px;
-    font-weight: 800;
-    transition: .22s ease;
+  .role_management_modal_button {
+    min-width: 105px !important;
+    min-height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+    font-size: 0.64rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease !important;
   }
 
-  .modal-cancel-btn {
-    background: #eef2f7;
-    color: #4f5d73;
+  .role_management_modal_button svg {
+    width: 14px !important;
+    height: 14px !important;
   }
 
-  .modal-cancel-btn:hover {
-    background: #e2e8f0;
+  .role_management_modal_button:hover {
     transform: translateY(-2px);
   }
 
-  .modal-delete-btn {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-    color: #fff;
-    box-shadow: 0 10px 22px rgba(214, 51, 51, .28);
+  .role_management_modal_cancel {
+    color: var(--rm-soft) !important;
+    background: #edf2f7 !important;
   }
 
-  .modal-delete-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px rgba(214, 51, 51, .34);
+  .role_management_modal_delete {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        #dc2626,
+        #ef4444
+      ) !important;
+    box-shadow: 0 9px 20px rgba(220, 38, 38, 0.22) !important;
   }
 
-  .modal-close-x {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 36px;
-    height: 36px;
-    border: 0;
+  .role_management_modal_delete:hover {
+    box-shadow: 0 13px 26px rgba(220, 38, 38, 0.3) !important;
+  }
+
+  .role_management_modal_delete:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .role_management_spinner {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    border-top-color: #ffffff;
     border-radius: 50%;
-    background: #f1f3f7;
-    color: #667085;
-    cursor: pointer;
-    transition: .2s ease;
+    animation: roleManagementSpin 0.7s linear infinite;
   }
 
-  .modal-close-x:hover {
-    background: #ffe3e3;
-    color: #d63333;
-    transform: rotate(90deg);
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes scaleIn {
-    from { opacity: 0; transform: scale(.985); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  @keyframes dropdownShow {
-    from { opacity: 0; transform: translateY(-7px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes rowFade {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes floatCircle {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(16px); }
-  }
-
-  @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(35px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes toastSlideOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(35px); }
-  }
-
-  @keyframes toastProgress {
-    from { width: 100%; }
-    to { width: 0%; }
-  }
-
-  @keyframes modalFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes modalPopIn {
-    from { opacity: 0; transform: translateY(20px) scale(.94); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes warningPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(214,51,51,0); }
-    50% { transform: scale(1.05); box-shadow: 0 0 0 12px rgba(214,51,51,.08); }
-  }
+  /* =========================================================
+     RESPONSIVE
+     ========================================================= */
 
   @media (max-width: 991px) {
-    .role-search-area {
-      max-width: 100%;
-      margin-top: 14px;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 78px;
-      right: 16px;
-      left: 16px;
-      width: auto;
-      max-width: none;
+    .role_management_summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .role-hero {
-      padding: 22px;
+    .role_management_summary_card:last-child {
+      grid-column: 1 / -1;
     }
 
-    .role-hero-content {
-      display: block !important;
-    }
-
-    .role-search-toolbar {
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .role-search-input,
-    .role-search-btn,
-    .role-reset-btn {
-      border-radius: 12px !important;
-      width: 100%;
-      border: 1px solid #dbe3f0;
-    }
-
-    .role-search-input {
-      padding-left: 42px;
-    }
-
-    .role-search-icon {
-      top: 13px;
-    }
-
-    .desktop-role-table {
-      display: none;
-    }
-
-    .role-mobile-list {
-      display: block;
-    }
-
-    .role-card .card-header {
-      display: block !important;
-    }
-
-    .role-mobile-actions .btn,
-    .role-mobile-actions form {
-      flex: 1;
-    }
-
-    .role-mobile-actions .btn {
-      width: 100%;
-    }
-
-    .custom-delete-actions {
-      flex-direction: column-reverse;
-    }
-
-    .modal-cancel-btn,
-    .modal-delete-btn {
-      width: 100%;
-    }
-
-    .delete-role-name-box {
+    .role_management_shell_header {
       align-items: flex-start;
       flex-direction: column;
     }
 
-    .delete-role-value {
-      text-align: left;
+    .role_management_search_area {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .role_management_hero_content {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .role_management_create_button {
+      width: 100%;
+    }
+
+    .role_management_summary {
+      grid-template-columns: 1fr;
+    }
+
+    .role_management_summary_card:last-child {
+      grid-column: auto;
+    }
+
+    .role_management_search_toolbar {
+      grid-template-columns: 1fr;
+    }
+
+    .role_management_search_button,
+    .role_management_reset_button {
+      width: 100%;
+    }
+
+    .role_management_table_wrap {
+      display: none;
+    }
+
+    .role_management_mobile_list {
+      display: block;
+    }
+
+    .role_management_mobile_grid {
+      grid-template-columns: 1fr;
+    }
+
+    .role_management_modal_actions {
+      flex-direction: column-reverse;
+    }
+
+    .role_management_modal_button {
+      width: 100%;
+    }
+
+    .role_management_toast_container {
+      top: 76px;
+      right: 12px;
+      left: 12px;
+      width: auto;
+      max-width: none;
+    }
+  }
+
+  /* =========================================================
+     ANIMATIONS
+     ========================================================= */
+
+  @keyframes roleManagementPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes roleManagementCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes roleManagementRowEnter {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes roleManagementBubbleOne {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+
+    50% {
+      transform: translateY(16px) rotate(7deg);
+    }
+  }
+
+  @keyframes roleManagementBubbleTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-13px) scale(1.06);
+    }
+  }
+
+  @keyframes roleManagementPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.24);
+    }
+  }
+
+  @keyframes roleManagementDropdownEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes roleManagementToastEnter {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes roleManagementToastExit {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes roleManagementToastProgress {
+    from {
+      width: 100%;
+    }
+
+    to {
+      width: 0;
+    }
+  }
+
+  @keyframes roleManagementBackdropEnter {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes roleManagementModalEnter {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes roleManagementDeletePulse {
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 rgba(220, 38, 38, 0);
+    }
+
+    50% {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 10px rgba(220, 38, 38, 0.07);
+    }
+  }
+
+  @keyframes roleManagementSpin {
+    to {
+      transform: rotate(360deg);
     }
   }
 </style>
 
 {% if messages %}
-  <div class="toast-container-custom" id="toastContainer">
+  <div
+    class="role_management_toast_container"
+    id="roleManagementToastContainer"
+  >
     {% for message in messages %}
-      <div class="custom-toast {{ message.tags|default:'info' }}">
-        <div class="toast-icon">
+      <div class="role_management_toast {{ message.tags|default:'info' }}">
+        <div class="role_management_toast_icon">
           {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12L10 17L19 7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <i class="fas fa-times"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
           {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 8V13"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="17"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
           {% else %}
-            <i class="fas fa-info"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 11V17"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="7"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
           {% endif %}
         </div>
 
-        <div class="toast-content">
-          <div class="toast-title">
+        <div class="role_management_toast_copy">
+          <div class="role_management_toast_title">
             {% if message.tags == 'success' %}
               Success
             {% elif message.tags == 'error' or message.tags == 'danger' %}
@@ -786,161 +1823,620 @@
               Notice
             {% endif %}
           </div>
-          <div class="toast-message">{{ message }}</div>
+
+          <div class="role_management_toast_message">
+            {{ message }}
+          </div>
         </div>
 
-        <button type="button" class="toast-close">&times;</button>
+        <button
+          type="button"
+          class="role_management_toast_close"
+          aria-label="Close notification"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
       </div>
     {% endfor %}
   </div>
 {% endif %}
 
-<div class="container-fluid role-page">
-
-  <div class="role-hero">
-    <div class="role-hero-content d-sm-flex align-items-center justify-content-between">
+<div class="container-fluid role_management_page">
+  <section class="role_management_hero">
+    <div class="role_management_hero_content">
       <div>
-        <h1 class="h3">Role Management</h1>
-        <p>Create roles, assign permissions, and control system access.</p>
+        <div class="role_management_hero_label">
+          Access Control
+        </div>
+
+        <h1>Role Management</h1>
+
+        <p>
+          Create roles, assign permissions and manage user access across the system.
+        </p>
       </div>
 
       {% if request.user.is_superuser or perms.accounts.create_role %}
-        <a href="{% url 'role_create' %}" class="btn btn-light btn-modern mt-3 mt-sm-0">
-          <i class="fas fa-plus mr-1"></i> Create Role
+        <a
+          href="{% url 'role_create' %}"
+          class="role_management_create_button"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 5V19M5 12H19"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <span>Create Role</span>
         </a>
       {% endif %}
     </div>
-  </div>
+  </section>
 
-  <div class="card role-card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
-      <div>
-        <h6 class="m-0 font-weight-bold text-primary">All Roles</h6>
-        <div class="role-count-box mt-2">
-          <i class="fas fa-user-shield"></i>
-          <span>Total Roles: {{ total_roles }}</span>
+  <section class="role_management_summary">
+    <article class="role_management_summary_card">
+      <div class="role_management_summary_icon blue">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+          <circle
+            cx="12"
+            cy="10"
+            r="2"
+            stroke="currentColor"
+            stroke-width="1.7"
+          />
+          <path
+            d="M9 16C9.5 14.5 10.5 14 12 14C13.5 14 14.5 14.5 15 16"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="role_management_summary_copy">
+        <div class="role_management_summary_label">
+          Total Roles
+        </div>
+
+        <p class="role_management_summary_value">
+          {{ total_roles }}
+        </p>
+      </div>
+    </article>
+
+    <article class="role_management_summary_card">
+      <div class="role_management_summary_icon green">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="8"
+            cy="12"
+            r="3"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M11 12H21M17 12V16M14 12V15"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="role_management_summary_copy">
+        <div class="role_management_summary_label">
+          Permission Control
+        </div>
+
+        <p class="role_management_summary_value">
+          Enabled
+        </p>
+      </div>
+    </article>
+
+    <article class="role_management_summary_card">
+      <div class="role_management_summary_icon purple">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="9"
+            cy="8"
+            r="3"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <circle
+            cx="17"
+            cy="9"
+            r="2.5"
+            stroke="currentColor"
+            stroke-width="1.7"
+          />
+          <path
+            d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M15 14C17.8 14 20 16.2 20 19V20"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="role_management_summary_copy">
+        <div class="role_management_summary_label">
+          User Assignment
+        </div>
+
+        <p class="role_management_summary_value">
+          Active
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="role_management_shell">
+    <div class="role_management_shell_header">
+      <div class="role_management_shell_title_wrap">
+        <div class="role_management_shell_title_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M8 6H20M8 12H20M8 18H20"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+            <circle
+              cx="4"
+              cy="6"
+              r="1.5"
+              stroke="currentColor"
+              stroke-width="1.7"
+            />
+            <circle
+              cx="4"
+              cy="12"
+              r="1.5"
+              stroke="currentColor"
+              stroke-width="1.7"
+            />
+            <circle
+              cx="4"
+              cy="18"
+              r="1.5"
+              stroke="currentColor"
+              stroke-width="1.7"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <h2>All Roles</h2>
+
+          <p>
+            Search roles and manage permissions or role availability.
+          </p>
         </div>
       </div>
 
-      <div class="role-search-area">
-        <form method="get" id="roleSearchForm" action="{% url 'role_list' %}">
-          <div class="role-search-toolbar">
-            <div class="role-search-wrap">
-              <i class="fas fa-search role-search-icon"></i>
-
+      <div class="role_management_search_area">
+        <form
+          method="get"
+          action="{% url 'role_list' %}"
+          class="role_management_search_form"
+          id="roleManagementSearchForm"
+        >
+          <div class="role_management_search_toolbar">
+            <div class="role_management_search_wrap">
               <input
                 type="text"
                 name="search"
-                id="roleSearchInput"
+                id="roleManagementSearchInput"
                 value="{{ search }}"
-                class="form-control role-search-input"
+                class="role_management_search_input"
                 placeholder="Search role..."
                 autocomplete="off"
               >
 
-              <div class="role-suggestions" id="roleSuggestions">
+              <svg
+                class="role_management_search_icon"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="7"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M16.5 16.5L21 21"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+
+              <button
+                type="button"
+                class="role_management_search_clear"
+                id="roleManagementSearchClear"
+                aria-label="Clear search"
+              >
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M6 6L18 18M18 6L6 18"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+
+              <div
+                class="role_management_suggestions"
+                id="roleManagementSuggestions"
+              >
                 {% for role_name in all_role_names %}
-                  <div class="role-suggestion-item" data-value="{{ role_name }}">
-                    <i class="fas fa-user-tag"></i>
+                  <button
+                    type="button"
+                    class="role_management_suggestion"
+                    data-value="{{ role_name }}"
+                  >
+                    <span class="role_management_suggestion_icon">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linejoin="round"
+                        />
+                        <circle
+                          cx="12"
+                          cy="10"
+                          r="2"
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                        />
+                      </svg>
+                    </span>
+
                     <span>{{ role_name }}</span>
-                  </div>
+                  </button>
                 {% endfor %}
 
-                <div class="no-suggestion" id="noSuggestion">No role found</div>
+                <div
+                  class="role_management_no_suggestion"
+                  id="roleManagementNoSuggestion"
+                >
+                  No matching role found.
+                </div>
               </div>
             </div>
 
-            <button type="submit" class="btn btn-primary role-search-btn">
-              <i class="fas fa-search"></i>
+            <button
+              type="submit"
+              class="role_management_search_button"
+              title="Search"
+            >
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="7"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M16.5 16.5L21 21"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
             </button>
 
-            <button type="button" class="btn btn-secondary role-reset-btn" id="roleResetBtn">
-              Reset
+            <button
+              type="button"
+              class="role_management_reset_button"
+              id="roleManagementResetButton"
+            >
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M4 4V10H10M20 20V14H14"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M6.5 17.5A8 8 0 0 0 20 12M17.5 6.5A8 8 0 0 0 4 12"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+
+              <span>Reset</span>
             </button>
           </div>
         </form>
       </div>
     </div>
 
-    <div class="card-body" id="roleTableContainer">
-
-      <div class="table-responsive desktop-role-table">
-        <table class="table role-table mb-0">
+    <div
+      class="role_management_shell_body"
+      id="roleManagementTableContainer"
+    >
+      <div class="role_management_table_wrap">
+        <table class="role_management_table">
           <thead>
             <tr>
-              <th>Role Name</th>
-              <th>Total Permissions</th>
-              <th>Users</th>
-              <th width="190">Action</th>
+              <th class="role_management_col_name">
+                Role Name
+              </th>
+
+              <th class="role_management_col_permission">
+                Permissions
+              </th>
+
+              <th class="role_management_col_user">
+                Users
+              </th>
+
+              <th class="role_management_col_action">
+                Action
+              </th>
             </tr>
           </thead>
 
-          <tbody id="roleTableBody">
+          <tbody>
             {% for role in page_obj %}
-              <tr class="role-row" data-role-name="{{ role.name|lower }}">
+              <tr
+                class="role_management_row"
+                data-role-name="{{ role.name|lower }}"
+              >
                 <td>
-                  <span class="role-name-pill">
-                    <i class="fas fa-user-shield"></i>
-                    {{ role.name }}
-                  </span>
-                </td>
+                  <span class="role_management_role_pill">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linejoin="round"
+                      />
+                      <circle
+                        cx="12"
+                        cy="10"
+                        r="2"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                    </svg>
 
-                <td>
-                  <span class="count-pill permission-pill">
-                    <i class="fas fa-key mr-1"></i> {{ role.permissions.count }}
+                    <span>{{ role.name }}</span>
                   </span>
-                </td>
-
-                <td>
-                  <span class="count-pill user-pill">
-                    <i class="fas fa-users mr-1"></i> {{ role.user_set.count }}
-                  </span>
-                </td>
-
-                <td>
-                  {% if role.name == 'Super Admin' %}
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-sm action-btn"
-                      title="Super Admin cannot be edited"
-                      disabled
-                    >
-                      <i class="fas fa-lock"></i>
-                    </button>
-                  {% elif request.user.is_superuser or perms.accounts.edit_role %}
-                    <a href="{% url 'role_update' role.id %}" class="btn btn-info btn-sm action-btn" title="Edit">
-                      <i class="fas fa-edit"></i>
-                    </a>
-                  {% endif %}
 
                   {% if role.name == 'Super Admin' %}
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-sm action-btn"
-                      title="Super Admin cannot be deleted"
-                      disabled
-                    >
-                      <i class="fas fa-trash"></i>
-                    </button>
-                  {% elif request.user.is_superuser or perms.accounts.delete_role %}
-                    <button
-                      type="button"
-                      class="btn btn-danger btn-sm action-btn delete-role-btn"
-                      title="Delete"
-                      data-action="{% url 'role_delete' role.id %}"
-                      data-role-name="{{ role.name }}"
-                    >
-                      <i class="fas fa-trash"></i>
-                    </button>
+                    <span class="role_management_type_pill locked ml-1">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <rect
+                          x="5"
+                          y="10"
+                          width="14"
+                          height="10"
+                          rx="2"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+                        <path
+                          d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+
+                      Locked
+                    </span>
+                  {% elif role.name == 'Admin' or role.name == 'Employee' %}
+                    <span class="role_management_type_pill system ml-1">
+                      System
+                    </span>
+                  {% else %}
+                    <span class="role_management_type_pill custom ml-1">
+                      Custom
+                    </span>
                   {% endif %}
+                </td>
+
+                <td>
+                  <span class="role_management_count_pill permission">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <circle
+                        cx="8"
+                        cy="12"
+                        r="3"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                      />
+                      <path
+                        d="M11 12H21M17 12V16M14 12V15"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+
+                    {{ role.permissions.count }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="role_management_count_pill user">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <circle
+                        cx="9"
+                        cy="8"
+                        r="3"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                      />
+                      <circle
+                        cx="17"
+                        cy="9"
+                        r="2.5"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+
+                    {{ role.user_set.count }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="role_management_actions">
+                    {% if role.name == 'Super Admin' %}
+                      <button
+                        type="button"
+                        class="role_management_action locked"
+                        title="Super Admin cannot be edited"
+                        disabled
+                      >
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <rect
+                            x="5"
+                            y="10"
+                            width="14"
+                            height="10"
+                            rx="2"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                          />
+                          <path
+                            d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                          />
+                        </svg>
+                      </button>
+                    {% elif request.user.is_superuser or perms.accounts.edit_role %}
+                      <a
+                        href="{% url 'role_update' role.id %}"
+                        class="role_management_action edit"
+                        title="Edit role"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M13.5 6.5L17.5 10.5"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                          />
+                        </svg>
+                      </a>
+                    {% endif %}
+
+                    {% if role.name == 'Super Admin' %}
+                      <button
+                        type="button"
+                        class="role_management_action locked"
+                        title="Super Admin cannot be deleted"
+                        disabled
+                      >
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    {% elif request.user.is_superuser or perms.accounts.delete_role %}
+                      <button
+                        type="button"
+                        class="role_management_action delete role_management_delete_button"
+                        title="Delete role"
+                        data-action="{% url 'role_delete' role.id %}"
+                        data-role-name="{{ role.name }}"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M10 11V17M14 11V17"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                          />
+                        </svg>
+                      </button>
+                    {% endif %}
+                  </div>
                 </td>
               </tr>
             {% empty %}
               <tr>
                 <td colspan="4">
-                  <div class="empty-box">
-                    <i class="fas fa-user-shield"></i>
-                    <div>No roles found.</div>
+                  <div class="role_management_empty">
+                    <div class="role_management_empty_icon">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </div>
+
+                    <div class="role_management_empty_title">
+                      No roles found
+                    </div>
+
+                    <div class="role_management_empty_text">
+                      Create a role or change the search filter.
+                    </div>
                   </div>
                 </td>
               </tr>
@@ -949,142 +2445,431 @@
         </table>
       </div>
 
-      <div class="role-mobile-list" id="roleMobileList">
+      <div class="role_management_mobile_list">
         {% for role in page_obj %}
-          <div class="role-mobile-card role-mobile-item" data-role-name="{{ role.name|lower }}">
-            <div class="role-mobile-title">
-              <strong>
-                <i class="fas fa-user-shield mr-1"></i>
-                {{ role.name }}
-              </strong>
+          <article
+            class="role_management_mobile_card role_management_mobile_item"
+            data-role-name="{{ role.name|lower }}"
+          >
+            <div class="role_management_mobile_top">
+              <div class="role_management_mobile_title">
+                <span class="role_management_role_pill">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+
+                  <span>{{ role.name }}</span>
+                </span>
+              </div>
 
               {% if role.name == 'Super Admin' %}
-                <span class="badge badge-primary">Locked</span>
-              {% elif role.name == 'Admin' %}
-                <span class="badge badge-info">System</span>
-              {% elif role.name == 'Employee' %}
-                <span class="badge badge-success">System</span>
+                <span class="role_management_type_pill locked">
+                  Locked
+                </span>
+              {% elif role.name == 'Admin' or role.name == 'Employee' %}
+                <span class="role_management_type_pill system">
+                  System
+                </span>
               {% else %}
-                <span class="badge badge-secondary">Custom</span>
+                <span class="role_management_type_pill custom">
+                  Custom
+                </span>
               {% endif %}
             </div>
 
-            <div class="role-mobile-row">
-              <span class="role-mobile-label">Permissions</span>
-              <span class="count-pill permission-pill">
-                <i class="fas fa-key mr-1"></i> {{ role.permissions.count }}
-              </span>
+            <div class="role_management_mobile_grid">
+              <div class="role_management_mobile_item">
+                <div class="role_management_mobile_label">
+                  Permissions
+                </div>
+
+                <span class="role_management_count_pill permission">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle
+                      cx="8"
+                      cy="12"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                    />
+                    <path
+                      d="M11 12H21M17 12V16M14 12V15"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+
+                  {{ role.permissions.count }}
+                </span>
+              </div>
+
+              <div class="role_management_mobile_item">
+                <div class="role_management_mobile_label">
+                  Assigned Users
+                </div>
+
+                <span class="role_management_count_pill user">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle
+                      cx="9"
+                      cy="8"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                    />
+                    <path
+                      d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+
+                  {{ role.user_set.count }}
+                </span>
+              </div>
             </div>
 
-            <div class="role-mobile-row">
-              <span class="role-mobile-label">Users</span>
-              <span class="count-pill user-pill">
-                <i class="fas fa-users mr-1"></i> {{ role.user_set.count }}
-              </span>
-            </div>
-
-            <div class="role-mobile-actions">
+            <div class="role_management_mobile_actions">
               {% if role.name == 'Super Admin' %}
-                <button type="button" class="btn btn-secondary btn-sm" disabled>
-                  <i class="fas fa-lock mr-1"></i> Locked
+                <button
+                  type="button"
+                  class="role_management_mobile_action locked"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect
+                      x="5"
+                      y="10"
+                      width="14"
+                      height="10"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                    />
+                    <path
+                      d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+
+                  Locked
                 </button>
               {% elif request.user.is_superuser or perms.accounts.edit_role %}
-                <a href="{% url 'role_update' role.id %}" class="btn btn-info btn-sm">
-                  <i class="fas fa-edit mr-1"></i> Edit
+                <a
+                  href="{% url 'role_update' role.id %}"
+                  class="role_management_mobile_action edit"
+                >
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+
+                  Edit
                 </a>
               {% endif %}
 
               {% if role.name == 'Super Admin' %}
-                <button type="button" class="btn btn-secondary btn-sm" disabled>
-                  <i class="fas fa-trash mr-1"></i> Locked
+                <button
+                  type="button"
+                  class="role_management_mobile_action locked"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+
+                  Locked
                 </button>
               {% elif request.user.is_superuser or perms.accounts.delete_role %}
                 <button
                   type="button"
-                  class="btn btn-danger btn-sm delete-role-btn"
+                  class="role_management_mobile_action delete role_management_delete_button"
                   data-action="{% url 'role_delete' role.id %}"
                   data-role-name="{{ role.name }}"
                 >
-                  <i class="fas fa-trash mr-1"></i> Delete
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+
+                  Delete
                 </button>
               {% endif %}
             </div>
-          </div>
+          </article>
         {% empty %}
-          <div class="empty-box">
-            <i class="fas fa-user-shield"></i>
-            <div>No roles found.</div>
+          <div class="role_management_empty">
+            <div class="role_management_empty_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="role_management_empty_title">
+              No roles found
+            </div>
           </div>
         {% endfor %}
       </div>
 
-      <div class="empty-box d-none" id="liveEmptyBox">
-        <i class="fas fa-search"></i>
-        <div>No matching role found.</div>
+      <div
+        class="role_management_empty hidden"
+        id="roleManagementLiveEmpty"
+      >
+        <div class="role_management_empty_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="11"
+              cy="11"
+              r="7"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M16.5 16.5L21 21"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div class="role_management_empty_title">
+          No matching role found
+        </div>
+
+        <div class="role_management_empty_text">
+          Try another search keyword.
+        </div>
       </div>
 
       {% if page_obj.has_other_pages %}
-        <nav class="mt-4" id="rolePagination">
-          <ul class="pagination justify-content-center">
-            {% if page_obj.has_previous %}
-              <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&page={{ page_obj.previous_page_number }}">Previous</a>
-              </li>
-            {% endif %}
+        <div
+          class="role_management_pagination"
+          id="roleManagementPagination"
+        >
+          <nav aria-label="Role pagination">
+            <ul class="pagination justify-content-center flex-wrap">
+              {% if page_obj.has_previous %}
+                <li class="page-item">
+                  <a
+                    class="page-link"
+                    href="?search={{ search }}&page=1"
+                  >
+                    First
+                  </a>
+                </li>
 
-            <li class="page-item active">
-              <span class="page-link">{{ page_obj.number }}</span>
-            </li>
+                <li class="page-item">
+                  <a
+                    class="page-link"
+                    href="?search={{ search }}&page={{ page_obj.previous_page_number }}"
+                  >
+                    Prev
+                  </a>
+                </li>
+              {% endif %}
 
-            {% if page_obj.has_next %}
-              <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&page={{ page_obj.next_page_number }}">Next</a>
-              </li>
-            {% endif %}
-          </ul>
-        </nav>
+              {% for num in page_obj.paginator.page_range %}
+                {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
+                  <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a
+                      class="page-link"
+                      href="?search={{ search }}&page={{ num }}"
+                    >
+                      {{ num }}
+                    </a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+
+              {% if page_obj.has_next %}
+                <li class="page-item">
+                  <a
+                    class="page-link"
+                    href="?search={{ search }}&page={{ page_obj.next_page_number }}"
+                  >
+                    Next
+                  </a>
+                </li>
+
+                <li class="page-item">
+                  <a
+                    class="page-link"
+                    href="?search={{ search }}&page={{ page_obj.paginator.num_pages }}"
+                  >
+                    Last
+                  </a>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+        </div>
       {% endif %}
     </div>
-  </div>
+  </section>
 </div>
 
-<div class="custom-delete-backdrop" id="customDeleteBackdrop">
-  <div class="custom-delete-modal">
-    <button type="button" class="modal-close-x" id="deleteModalClose">
-      <i class="fas fa-times"></i>
+<div
+  class="role_management_delete_backdrop"
+  id="roleManagementDeleteBackdrop"
+>
+  <div
+    class="role_management_delete_modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="roleManagementDeleteTitle"
+  >
+    <button
+      type="button"
+      class="role_management_modal_close"
+      id="roleManagementDeleteClose"
+      aria-label="Close"
+    >
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M6 6L18 18M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
 
-    <div class="custom-delete-top">
-      <div class="delete-icon-wrap">
-        <i class="fas fa-trash-alt"></i>
+    <div class="role_management_modal_header">
+      <div class="role_management_modal_icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M10 11V17M14 11V17"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
       </div>
 
-      <div class="custom-delete-title">Delete Role?</div>
-      <p class="custom-delete-text">
+      <div
+        class="role_management_modal_title"
+        id="roleManagementDeleteTitle"
+      >
+        Delete Role?
+      </div>
+
+      <p class="role_management_modal_text">
         This role will be permanently removed from the system.
       </p>
     </div>
 
-    <div class="delete-role-name-box">
-      <span class="delete-role-label">Selected Role</span>
-      <span class="delete-role-value" id="deleteRoleName">Role Name</span>
+    <div class="role_management_modal_body">
+      <div class="role_management_delete_info">
+        <div class="role_management_delete_label">
+          Selected Role
+        </div>
+
+        <div
+          class="role_management_delete_value"
+          id="roleManagementDeleteRoleName"
+        >
+          Role Name
+        </div>
+      </div>
+
+      <div class="role_management_modal_warning">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 3L22 20H2L12 3Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M12 9V14"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <circle
+            cx="12"
+            cy="17"
+            r="1"
+            fill="currentColor"
+          />
+        </svg>
+
+        <span>
+          Users assigned to this role will lose the role after deletion.
+          This action cannot be undone.
+        </span>
+      </div>
     </div>
 
-    <div class="custom-delete-warning">
-      <i class="fas fa-exclamation-triangle mr-1"></i>
-      Users assigned to this role will lose this role after deletion.
-    </div>
-
-    <form method="post" id="customDeleteForm">
+    <form
+      method="post"
+      id="roleManagementDeleteForm"
+    >
       {% csrf_token %}
-      <div class="custom-delete-actions">
-        <button type="button" class="modal-cancel-btn" id="deleteCancelBtn">
+
+      <div class="role_management_modal_actions">
+        <button
+          type="button"
+          class="role_management_modal_button role_management_modal_cancel"
+          id="roleManagementDeleteCancel"
+        >
           Cancel
         </button>
 
-        <button type="submit" class="modal-delete-btn">
-          <i class="fas fa-trash mr-1"></i>
-          Yes, Delete
+        <button
+          type="submit"
+          class="role_management_modal_button role_management_modal_delete"
+          id="roleManagementDeleteSubmit"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <span>Yes, Delete</span>
         </button>
       </div>
     </form>
@@ -1092,185 +2877,578 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const input = document.getElementById('roleSearchInput');
-  const form = document.getElementById('roleSearchForm');
-  const resetBtn = document.getElementById('roleResetBtn');
-  const suggestions = document.getElementById('roleSuggestions');
-  const suggestionItems = document.querySelectorAll('.role-suggestion-item');
-  const noSuggestion = document.getElementById('noSuggestion');
-  const desktopRows = document.querySelectorAll('.role-row');
-  const mobileCards = document.querySelectorAll('.role-mobile-item');
-  const liveEmptyBox = document.getElementById('liveEmptyBox');
-  const pagination = document.getElementById('rolePagination');
-  const tableContainer = document.getElementById('roleTableContainer');
-  const toasts = document.querySelectorAll('.custom-toast');
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
 
-  const deleteButtons = document.querySelectorAll('.delete-role-btn');
-  const deleteBackdrop = document.getElementById('customDeleteBackdrop');
-  const deleteForm = document.getElementById('customDeleteForm');
-  const deleteRoleName = document.getElementById('deleteRoleName');
-  const deleteModalClose = document.getElementById('deleteModalClose');
-  const deleteCancelBtn = document.getElementById('deleteCancelBtn');
+  const searchForm = document.getElementById(
+    "roleManagementSearchForm"
+  );
+
+  const searchInput = document.getElementById(
+    "roleManagementSearchInput"
+  );
+
+  const searchClear = document.getElementById(
+    "roleManagementSearchClear"
+  );
+
+  const resetButton = document.getElementById(
+    "roleManagementResetButton"
+  );
+
+  const suggestions = document.getElementById(
+    "roleManagementSuggestions"
+  );
+
+  const suggestionItems = Array.from(
+    document.querySelectorAll(
+      ".role_management_suggestion"
+    )
+  );
+
+  const noSuggestion = document.getElementById(
+    "roleManagementNoSuggestion"
+  );
+
+  const desktopRows = Array.from(
+    document.querySelectorAll(
+      ".role_management_row"
+    )
+  );
+
+  const mobileCards = Array.from(
+    document.querySelectorAll(
+      ".role_management_mobile_item"
+    )
+  );
+
+  const tableContainer = document.getElementById(
+    "roleManagementTableContainer"
+  );
+
+  const liveEmpty = document.getElementById(
+    "roleManagementLiveEmpty"
+  );
+
+  const pagination = document.getElementById(
+    "roleManagementPagination"
+  );
+
+  const deleteBackdrop = document.getElementById(
+    "roleManagementDeleteBackdrop"
+  );
+
+  const deleteForm = document.getElementById(
+    "roleManagementDeleteForm"
+  );
+
+  const deleteRoleName = document.getElementById(
+    "roleManagementDeleteRoleName"
+  );
+
+  const deleteClose = document.getElementById(
+    "roleManagementDeleteClose"
+  );
+
+  const deleteCancel = document.getElementById(
+    "roleManagementDeleteCancel"
+  );
+
+  const deleteSubmit = document.getElementById(
+    "roleManagementDeleteSubmit"
+  );
+
+  const deleteButtons = document.querySelectorAll(
+    ".role_management_delete_button"
+  );
+
+  let activeSuggestionIndex = -1;
+  let filterTimer = null;
 
   function closeToast(toast) {
-    toast.style.animation = 'toastSlideOut .25s ease forwards';
-    setTimeout(() => {
+    if (!toast) {
+      return;
+    }
+
+    toast.style.animation =
+      "roleManagementToastExit 0.22s ease forwards";
+
+    window.setTimeout(function () {
       toast.remove();
-    }, 250);
+    }, 220);
   }
 
-  toasts.forEach(toast => {
-    const closeBtn = toast.querySelector('.toast-close');
+  document
+    .querySelectorAll(".role_management_toast")
+    .forEach(function (toast) {
+      const closeButton = toast.querySelector(
+        ".role_management_toast_close"
+      );
 
-    closeBtn.addEventListener('click', function () {
-      closeToast(toast);
+      if (closeButton) {
+        closeButton.addEventListener(
+          "click",
+          function () {
+            closeToast(toast);
+          }
+        );
+      }
+
+      window.setTimeout(function () {
+        closeToast(toast);
+      }, 4200);
     });
 
-    setTimeout(() => {
-      closeToast(toast);
-    }, 4000);
-  });
-
-  function showSuggestions() {
-    suggestions.style.display = 'block';
+  function normalizeValue(value) {
+    return String(value || "")
+      .toLowerCase()
+      .trim();
   }
 
-  function hideSuggestions() {
-    suggestions.style.display = 'none';
+  function openSuggestions() {
+    if (suggestions) {
+      suggestions.classList.add("show");
+    }
+  }
+
+  function closeSuggestions() {
+    if (suggestions) {
+      suggestions.classList.remove("show");
+    }
+
+    clearSuggestionHighlight();
+  }
+
+  function clearSuggestionHighlight() {
+    suggestionItems.forEach(function (item) {
+      item.classList.remove("highlighted");
+    });
+
+    activeSuggestionIndex = -1;
+  }
+
+  function getVisibleSuggestions() {
+    return suggestionItems.filter(function (item) {
+      return item.style.display !== "none";
+    });
+  }
+
+  function highlightSuggestion(index) {
+    const visibleItems = getVisibleSuggestions();
+
+    visibleItems.forEach(function (item) {
+      item.classList.remove("highlighted");
+    });
+
+    if (!visibleItems.length) {
+      activeSuggestionIndex = -1;
+      return;
+    }
+
+    if (index < 0) {
+      index = visibleItems.length - 1;
+    }
+
+    if (index >= visibleItems.length) {
+      index = 0;
+    }
+
+    activeSuggestionIndex = index;
+
+    visibleItems[index].classList.add(
+      "highlighted"
+    );
+
+    visibleItems[index].scrollIntoView({
+      block: "nearest"
+    });
   }
 
   function filterSuggestions(value) {
+    const searchValue = normalizeValue(value);
     let visibleCount = 0;
-    const searchValue = value.toLowerCase().trim();
 
-    suggestionItems.forEach(item => {
-      const text = item.dataset.value.toLowerCase();
+    suggestionItems.forEach(function (item) {
+      const itemValue = normalizeValue(
+        item.dataset.value
+      );
 
-      if (text.includes(searchValue)) {
-        item.style.display = 'flex';
-        visibleCount++;
-      } else {
-        item.style.display = 'none';
+      const isVisible =
+        !searchValue ||
+        itemValue.includes(searchValue);
+
+      item.style.display =
+        isVisible ? "flex" : "none";
+
+      if (isVisible) {
+        visibleCount += 1;
       }
     });
 
-    noSuggestion.style.display = visibleCount === 0 ? 'block' : 'none';
+    if (noSuggestion) {
+      noSuggestion.style.display =
+        visibleCount === 0 ? "block" : "none";
+    }
+
+    clearSuggestionHighlight();
+  }
+
+  function updateClearButton() {
+    if (!searchClear || !searchInput) {
+      return;
+    }
+
+    searchClear.classList.toggle(
+      "show",
+      Boolean(searchInput.value.trim())
+    );
   }
 
   function filterCurrentPage(value) {
-    const searchValue = value.toLowerCase().trim();
-    let visibleRows = 0;
+    const searchValue = normalizeValue(value);
+    let visibleDesktopRows = 0;
+    let visibleMobileCards = 0;
 
-    tableContainer.classList.add('table-fade');
+    if (tableContainer) {
+      tableContainer.classList.add("filtering");
+    }
 
-    setTimeout(() => {
-      desktopRows.forEach(row => {
-        const roleName = row.dataset.roleName;
+    window.clearTimeout(filterTimer);
 
-        if (roleName.includes(searchValue)) {
-          row.style.display = '';
-          visibleRows++;
-        } else {
-          row.style.display = 'none';
+    filterTimer = window.setTimeout(function () {
+      desktopRows.forEach(function (row) {
+        const roleName = normalizeValue(
+          row.dataset.roleName
+        );
+
+        const isVisible =
+          !searchValue ||
+          roleName.includes(searchValue);
+
+        row.style.display =
+          isVisible ? "" : "none";
+
+        if (isVisible) {
+          visibleDesktopRows += 1;
         }
       });
 
-      mobileCards.forEach(card => {
-        const roleName = card.dataset.roleName;
+      mobileCards.forEach(function (card) {
+        const roleName = normalizeValue(
+          card.dataset.roleName
+        );
 
-        if (roleName.includes(searchValue)) {
-          card.style.display = '';
-        } else {
-          card.style.display = 'none';
+        const isVisible =
+          !searchValue ||
+          roleName.includes(searchValue);
+
+        card.style.display =
+          isVisible ? "" : "none";
+
+        if (isVisible) {
+          visibleMobileCards += 1;
         }
       });
 
-      liveEmptyBox.classList.toggle('d-none', visibleRows !== 0);
+      const hasVisibleRole =
+        visibleDesktopRows > 0 ||
+        visibleMobileCards > 0;
 
-      if (pagination) {
-        pagination.style.display = searchValue ? 'none' : '';
+      if (liveEmpty) {
+        liveEmpty.classList.toggle(
+          "hidden",
+          hasVisibleRole
+        );
       }
 
-      tableContainer.classList.remove('table-fade');
-    }, 100);
+      if (pagination) {
+        pagination.style.display =
+          searchValue ? "none" : "";
+      }
+
+      if (tableContainer) {
+        tableContainer.classList.remove("filtering");
+      }
+    }, 90);
   }
 
+  function selectSuggestion(item) {
+    if (!item || !searchInput) {
+      return;
+    }
+
+    searchInput.value =
+      item.dataset.value || "";
+
+    updateClearButton();
+    closeSuggestions();
+
+    if (searchForm) {
+      searchForm.submit();
+    }
+  }
+
+  function clearSearch() {
+    if (!searchInput) {
+      return;
+    }
+
+    searchInput.value = "";
+    updateClearButton();
+    filterSuggestions("");
+    filterCurrentPage("");
+    searchInput.focus();
+    openSuggestions();
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener(
+      "focus",
+      function () {
+        openSuggestions();
+        filterSuggestions(searchInput.value);
+      }
+    );
+
+    searchInput.addEventListener(
+      "click",
+      function () {
+        openSuggestions();
+        filterSuggestions(searchInput.value);
+      }
+    );
+
+    searchInput.addEventListener(
+      "input",
+      function () {
+        const value = searchInput.value;
+
+        updateClearButton();
+        openSuggestions();
+        filterSuggestions(value);
+        filterCurrentPage(value);
+      }
+    );
+
+    searchInput.addEventListener(
+      "keydown",
+      function (event) {
+        const visibleItems =
+          getVisibleSuggestions();
+
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+
+          openSuggestions();
+
+          highlightSuggestion(
+            activeSuggestionIndex + 1
+          );
+        }
+
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+
+          openSuggestions();
+
+          highlightSuggestion(
+            activeSuggestionIndex - 1
+          );
+        }
+
+        if (
+          event.key === "Enter" &&
+          activeSuggestionIndex >= 0 &&
+          visibleItems[activeSuggestionIndex]
+        ) {
+          event.preventDefault();
+
+          selectSuggestion(
+            visibleItems[activeSuggestionIndex]
+          );
+        }
+
+        if (event.key === "Escape") {
+          closeSuggestions();
+        }
+      }
+    );
+  }
+
+  suggestionItems.forEach(function (item) {
+    item.addEventListener(
+      "click",
+      function () {
+        selectSuggestion(item);
+      }
+    );
+  });
+
+  if (searchClear) {
+    searchClear.addEventListener(
+      "click",
+      clearSearch
+    );
+  }
+
+  if (resetButton) {
+    resetButton.addEventListener(
+      "click",
+      function () {
+        window.location.href =
+          "{% url 'role_list' %}";
+      }
+    );
+  }
+
+  if (searchForm) {
+    searchForm.addEventListener(
+      "submit",
+      closeSuggestions
+    );
+  }
+
+  document.addEventListener(
+    "click",
+    function (event) {
+      if (
+        !event.target.closest(
+          ".role_management_search_wrap"
+        )
+      ) {
+        closeSuggestions();
+      }
+    }
+  );
+
   function openDeleteModal(actionUrl, roleName) {
-    deleteForm.action = actionUrl;
-    deleteRoleName.textContent = roleName;
-    deleteBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    if (
+      !deleteBackdrop ||
+      !deleteForm ||
+      !deleteRoleName
+    ) {
+      return;
+    }
+
+    deleteForm.action = actionUrl || "";
+    deleteRoleName.textContent =
+      roleName || "Role Name";
+
+    deleteBackdrop.classList.add("show");
+
+    document.body.classList.add(
+      "role_management_modal_open"
+    );
+
+    window.setTimeout(function () {
+      if (deleteClose) {
+        deleteClose.focus();
+      }
+    }, 50);
   }
 
   function closeDeleteModal() {
-    deleteBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-    deleteForm.action = '';
-    deleteRoleName.textContent = 'Role Name';
+    if (
+      !deleteBackdrop ||
+      !deleteForm ||
+      !deleteRoleName
+    ) {
+      return;
+    }
+
+    deleteBackdrop.classList.remove("show");
+
+    document.body.classList.remove(
+      "role_management_modal_open"
+    );
+
+    deleteForm.action = "";
+    deleteRoleName.textContent = "Role Name";
+
+    if (deleteSubmit) {
+      deleteSubmit.disabled = false;
+
+      deleteSubmit.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>Yes, Delete</span>
+      `;
+    }
   }
 
-  deleteButtons.forEach(button => {
-    button.addEventListener('click', function () {
-      const actionUrl = this.getAttribute('data-action');
-      const roleName = this.getAttribute('data-role-name');
-      openDeleteModal(actionUrl, roleName);
-    });
+  deleteButtons.forEach(function (button) {
+    button.addEventListener(
+      "click",
+      function () {
+        openDeleteModal(
+          button.dataset.action,
+          button.dataset.roleName
+        );
+      }
+    );
   });
 
-  deleteModalClose.addEventListener('click', closeDeleteModal);
-  deleteCancelBtn.addEventListener('click', closeDeleteModal);
+  if (deleteClose) {
+    deleteClose.addEventListener(
+      "click",
+      closeDeleteModal
+    );
+  }
 
-  deleteBackdrop.addEventListener('click', function (e) {
-    if (e.target === deleteBackdrop) {
-      closeDeleteModal();
+  if (deleteCancel) {
+    deleteCancel.addEventListener(
+      "click",
+      closeDeleteModal
+    );
+  }
+
+  if (deleteBackdrop) {
+    deleteBackdrop.addEventListener(
+      "click",
+      function (event) {
+        if (event.target === deleteBackdrop) {
+          closeDeleteModal();
+        }
+      }
+    );
+  }
+
+  document.addEventListener(
+    "keydown",
+    function (event) {
+      if (
+        event.key === "Escape" &&
+        deleteBackdrop &&
+        deleteBackdrop.classList.contains("show")
+      ) {
+        closeDeleteModal();
+      }
     }
-  });
+  );
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && deleteBackdrop.classList.contains('show')) {
-      closeDeleteModal();
-    }
-  });
+  if (deleteForm && deleteSubmit) {
+    deleteForm.addEventListener(
+      "submit",
+      function () {
+        deleteSubmit.disabled = true;
 
-  input.addEventListener('focus', function () {
-    showSuggestions();
-    filterSuggestions(input.value);
-  });
+        deleteSubmit.innerHTML = `
+          <span class="role_management_spinner"></span>
+          <span>Deleting...</span>
+        `;
+      }
+    );
+  }
 
-  input.addEventListener('click', function () {
-    showSuggestions();
-    filterSuggestions(input.value);
-  });
-
-  input.addEventListener('input', function () {
-    const value = input.value;
-    showSuggestions();
-    filterSuggestions(value);
-    filterCurrentPage(value);
-  });
-
-  suggestionItems.forEach(item => {
-    item.addEventListener('click', function () {
-      input.value = this.dataset.value;
-      hideSuggestions();
-      form.submit();
-    });
-  });
-
-  resetBtn.addEventListener('click', function () {
-    window.location.href = "{% url 'role_list' %}";
-  });
-
-  form.addEventListener('submit', function () {
-    hideSuggestions();
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.role-search-wrap')) {
-      hideSuggestions();
-    }
-  });
+  updateClearButton();
 });
 </script>
 {% endblock %}

@@ -7,1066 +7,1616 @@
 <style>
   html,
   body {
-    overflow-x: hidden;
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
   }
 
-  .shift-page,
-  .shift-list-shell,
-  .shift-card-list,
-  .shift-row-card {
+  body.shift_management_modal_open {
+    overflow: hidden !important;
+  }
+
+  .shift_management_page,
+  .shift_management_page *,
+  .shift_management_dropdown,
+  .shift_management_dropdown *,
+  .shift_management_delete_backdrop,
+  .shift_management_delete_backdrop *,
+  .shift_management_toast_container,
+  .shift_management_toast_container * {
+    box-sizing: border-box !important;
+  }
+
+  .shift_management_page {
+    --sm-primary: #2563eb;
+    --sm-primary-dark: #1d4ed8;
+    --sm-primary-light: #eff6ff;
+    --sm-primary-border: #bfdbfe;
+    --sm-success: #15803d;
+    --sm-success-light: #dcfce7;
+    --sm-warning: #a16207;
+    --sm-warning-light: #fef3c7;
+    --sm-danger: #dc2626;
+    --sm-danger-light: #fee2e2;
+    --sm-purple: #7c3aed;
+    --sm-purple-light: #ede9fe;
+    --sm-cyan: #0e7490;
+    --sm-cyan-light: #cffafe;
+    --sm-text: #172033;
+    --sm-soft: #526078;
+    --sm-muted: #94a3b8;
+    --sm-border: #dce4ef;
+    width: 100%;
     max-width: 100%;
-    overflow-x: hidden;
+    padding: 0 !important;
+    color: var(--sm-text);
+    animation: shift_management_page_enter 0.35s ease both;
   }
 
-  .shift-cell,
-  .shift-name-pill,
-  .time-pill,
-  .category-pill,
-  .status-pill {
-    min-width: 0;
+  .shift_management_page a {
+    color: inherit;
+    text-decoration: none !important;
   }
 
-  .shift-page {
-    animation: pageFadeUp .55s ease;
+  .shift_management_page button,
+  .shift_management_page input,
+  .shift_management_page select {
+    font: inherit !important;
   }
 
-  .toast-container-custom {
-    position: fixed;
-    top: 88px;
-    right: 24px;
-    z-index: 99999;
-    width: 350px;
-    max-width: calc(100% - 32px);
+  .shift_management_page svg,
+  .shift_management_dropdown svg,
+  .shift_management_delete_backdrop svg,
+  .shift_management_toast_container svg {
+    display: block !important;
   }
 
-  .custom-toast {
+  .shift_management_hero {
+    position: relative;
+    min-height: 92px;
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 16px;
+    align-items: center;
     margin-bottom: 12px;
-    color: #fff;
-    box-shadow: 0 14px 34px rgba(0,0,0,.18);
-    animation: toastSlideIn .35s ease;
-    position: relative;
+    padding: 17px 21px;
     overflow: hidden;
+    color: #ffffff;
+    background: linear-gradient(120deg, #5267ef 0%, #377edb 52%, #24b5c5 100%);
+    border-radius: 18px;
+    box-shadow: 0 15px 32px rgba(63, 119, 223, 0.22);
   }
 
-  .custom-toast::after {
+  .shift_management_hero::before,
+  .shift_management_hero::after {
     content: "";
     position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+
+  .shift_management_hero::before {
+    top: -110px;
+    right: -45px;
+    width: 215px;
+    height: 215px;
+    animation: shift_management_float_one 7s ease-in-out infinite;
+  }
+
+  .shift_management_hero::after {
+    right: 185px;
+    bottom: -75px;
+    width: 130px;
+    height: 130px;
+    animation: shift_management_float_two 8s ease-in-out infinite;
+  }
+
+  .shift_management_hero_content {
+    position: relative;
+    z-index: 2;
     width: 100%;
-    background: rgba(255,255,255,.55);
-    animation: toastProgress 4s linear forwards;
-  }
-
-  .custom-toast.success {
-    background: linear-gradient(135deg, #1f9254, #31c978);
-  }
-
-  .custom-toast.error,
-  .custom-toast.danger {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-  }
-
-  .custom-toast.warning {
-    background: linear-gradient(135deg, #af7d00, #ffc94d);
-  }
-
-  .custom-toast.info {
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-  }
-
-  .toast-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .toast-content {
-    flex: 1;
-  }
-
-  .toast-title {
-    font-weight: 900;
-    margin-bottom: 2px;
-  }
-
-  .toast-message {
-    font-size: 14px;
-    line-height: 1.35;
-  }
-
-  .toast-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 18px;
-    cursor: pointer;
-    opacity: .85;
-  }
-
-  .shift-hero {
-    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
-    border-radius: 26px;
-    padding: 30px;
-    color: #fff;
-    box-shadow: 0 22px 46px rgba(78, 115, 223, .28);
-    margin-bottom: 24px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .shift-hero::before {
-    content: "";
-    position: absolute;
-    width: 240px;
-    height: 240px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.13);
-    top: -95px;
-    right: -70px;
-    animation: floatBubble 6s ease-in-out infinite;
-  }
-
-  .shift-hero::after {
-    content: "";
-    position: absolute;
-    width: 135px;
-    height: 135px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.11);
-    right: 160px;
-    bottom: -70px;
-    animation: floatBubble 7s ease-in-out infinite reverse;
-  }
-
-  .shift-hero-content {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 18px;
-  }
-
-  .shift-hero h1 {
-    font-weight: 900;
-    margin-bottom: 7px;
-    letter-spacing: -.5px;
-  }
-
-  .shift-hero p {
-    color: rgba(255,255,255,.88);
-    margin-bottom: 0;
-    max-width: 640px;
-    font-weight: 600;
-  }
-
-  .create-shift-btn {
-    border: 0;
-    border-radius: 16px;
-    background: #fff;
-    color: #344054;
-    padding: 13px 20px;
-    font-weight: 900;
-    box-shadow: 0 14px 26px rgba(0,0,0,.16);
-    transition: .25s ease;
-  }
-
-  .create-shift-btn:hover {
-    color: #4e73df;
-    transform: translateY(-4px);
-    box-shadow: 0 18px 35px rgba(0,0,0,.22);
-  }
-
-  .quick-stats-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(160px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-
-  .quick-stat-card {
-    border: 0;
-    border-radius: 22px;
-    background: #fff;
-    padding: 20px;
-    box-shadow: 0 14px 34px rgba(0,0,0,.075);
-    position: relative;
-    overflow: hidden;
-    transition: .25s ease;
-    animation: statCardIn .45s ease;
-  }
-
-  .quick-stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 42px rgba(0,0,0,.11);
-  }
-
-  .quick-stat-card::after {
-    content: "";
-    position: absolute;
-    right: -28px;
-    bottom: -28px;
-    width: 92px;
-    height: 92px;
-    border-radius: 50%;
-    background: #f4f7ff;
-  }
-
-  .quick-stat-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-    margin-bottom: 14px;
-    position: relative;
-    z-index: 2;
-  }
-
-  .quick-stat-blue {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .quick-stat-green {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .quick-stat-yellow {
-    background: #fff3d8;
-    color: #af7d00;
-  }
-
-  .quick-stat-purple {
-    background: #f0e9ff;
-    color: #7b61ff;
-  }
-
-  .quick-stat-label {
-    color: #667085;
-    font-size: 12px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: .4px;
-    position: relative;
-    z-index: 2;
-  }
-
-  .quick-stat-value {
-    font-size: 28px;
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 0;
-    line-height: 1.1;
-    position: relative;
-    z-index: 2;
-  }
-
-  .filter-card {
-    border: 0;
-    border-radius: 24px;
-    background: #fff;
-    box-shadow: 0 16px 42px rgba(0,0,0,.075);
-    margin-bottom: 24px;
-    animation: controlSlide .45s ease;
-  }
-
-  .filter-card-body {
-    padding: 22px;
-  }
-
-  .filter-grid {
-    display: grid;
-    grid-template-columns: 1fr 220px 120px 120px;
-    gap: 12px;
-    align-items: end;
-  }
-
-  .filter-label {
-    display: block;
-    font-size: 13px;
-    font-weight: 900;
-    color: #4f5d73;
-    margin-bottom: 7px;
-  }
-
-  .shift-search-wrap {
-    position: relative;
-  }
-
-  .shift-search-icon {
-    position: absolute;
-    left: 15px;
-    top: 44px;
-    color: #98a2b3;
-    z-index: 3;
-  }
-
-  .shift-search-input,
-  .shift-category-select {
-    height: 48px;
-    border-radius: 14px;
-    border: 1px solid #dbe3f0;
-    transition: .25s ease;
-    width: 100%;
-    background: #fff;
-  }
-
-  .shift-search-input {
-    padding-left: 42px;
-  }
-
-  .shift-search-input:focus,
-  .shift-category-select:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 4px rgba(78, 115, 223, .12);
-  }
-
-  .filter-btn,
-  .reset-btn {
-    height: 48px;
-    border-radius: 14px;
-    font-weight: 900;
-    transition: .25s ease;
-    white-space: nowrap;
-  }
-
-  .filter-btn:hover,
-  .reset-btn:hover {
-    transform: translateY(-3px);
-  }
-
-  .shift-suggestions {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    width: 100%;
-    background: #fff;
-    border: 1px solid #e5eaf3;
-    border-radius: 16px;
-    box-shadow: 0 18px 38px rgba(0,0,0,.13);
-    max-height: 260px;
-    overflow-y: auto;
-    z-index: 9999;
-    display: none;
-    animation: dropdownShow .22s ease;
-  }
-
-  .shift-suggestion-item {
-    padding: 12px 15px;
-    cursor: pointer;
-    transition: .2s ease;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #4f5d73;
-    font-weight: 800;
-  }
-
-  .shift-suggestion-item:hover {
-    background: #f3f6ff;
-    color: #4e73df;
-    padding-left: 22px;
-  }
-
-  .shift-suggestion-item i {
-    color: #4e73df;
-  }
-
-  .no-suggestion {
-    padding: 14px;
-    color: #98a2b3;
-    display: none;
-  }
-
-  .shift-list-shell {
-    border: 0;
-    border-radius: 24px;
-    background: #fff;
-    box-shadow: 0 18px 45px rgba(0,0,0,.08);
-    overflow: hidden;
-    animation: listFade .5s ease;
-  }
-
-  .shift-list-header {
-    padding: 22px 24px;
-    border-bottom: 1px solid #eef2f7;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    flex-wrap: wrap;
   }
 
-  .list-title {
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 4px;
-  }
-
-  .list-subtitle {
-    color: #667085;
-    font-size: 13px;
-    margin-bottom: 0;
-  }
-
-  .result-pill {
+  .shift_management_eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: #eef3ff;
-    color: #4e73df;
-    border-radius: 999px;
-    padding: 9px 14px;
+    gap: 7px;
+    margin-bottom: 5px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.62rem;
     font-weight: 900;
-    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .shift-card-list {
-    padding: 20px;
-    display: grid;
-    gap: 14px;
+  .shift_management_eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(187, 247, 208, 0.17);
+    animation: shift_management_pulse 1.8s ease-in-out infinite;
   }
 
-  .shift-row-heading {
-    display: grid;
-    grid-template-columns: minmax(180px, 1.3fr) minmax(130px, .8fr) minmax(165px, 1fr) minmax(165px, 1fr) minmax(110px, .7fr) minmax(130px, .8fr) minmax(115px, .7fr) 105px;
-    gap: 12px;
-    padding: 0 16px 2px;
-    color: #4f5d73;
-    font-weight: 900;
-    font-size: 13px;
+  .shift_management_hero h1 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: clamp(1.25rem, 2vw, 1.65rem) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
   }
 
-  .shift-row-card {
+  .shift_management_hero p {
+    margin: 5px 0 0 !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+  }
+
+  .shift_management_create_button {
+    min-height: 43px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 9px 15px !important;
+    margin: 0 !important;
+    color: var(--sm-primary-dark) !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    border-radius: 12px !important;
+    font-size: 0.72rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16) !important;
+    transition:
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease !important;
+  }
+
+  .shift_management_create_button svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    transition: transform 200ms ease;
+  }
+
+  .shift_management_create_button:hover {
+    color: var(--sm-primary) !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 16px 29px rgba(15, 23, 42, 0.22) !important;
+  }
+
+  .shift_management_create_button:hover svg {
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  .shift_management_stats {
     display: grid;
-    grid-template-columns: minmax(180px, 1.3fr) minmax(130px, .8fr) minmax(165px, 1fr) minmax(165px, 1fr) minmax(110px, .7fr) minmax(130px, .8fr) minmax(115px, .7fr) 105px;
-    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .shift_management_stat {
+    position: relative;
+    min-height: 78px;
+    display: flex;
     align-items: center;
-    border: 1px solid #eef2f7;
-    border-radius: 18px;
-    padding: 16px;
-    background: #fff;
-    box-shadow: 0 8px 24px rgba(0,0,0,.055);
-    transition: .22s ease;
-    animation: rowCardIn .28s ease;
+    gap: 11px;
+    padding: 12px 13px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--sm-border);
+    border-radius: 15px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    animation: shift_management_card_enter 0.4s ease both;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
   }
 
-  .shift-row-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 30px rgba(0,0,0,.09);
+  .shift_management_stat:nth-child(2) {
+    animation-delay: 0.05s;
   }
 
-  .shift-cell-label {
+  .shift_management_stat:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .shift_management_stat:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+
+  .shift_management_stat::after {
+    content: "";
+    position: absolute;
+    right: -35px;
+    bottom: -40px;
+    width: 98px;
+    height: 98px;
+    background: #f2f6ff;
+    border-radius: 50%;
+    transition: transform 220ms ease;
+  }
+
+  .shift_management_stat:hover {
+    transform: translateY(-4px);
+    border-color: var(--sm-primary-border);
+    box-shadow: 0 15px 32px rgba(37, 99, 235, 0.11);
+  }
+
+  .shift_management_stat:hover::after {
+    transform: scale(1.18);
+  }
+
+  .shift_management_stat_icon {
+    position: relative;
+    z-index: 2;
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    transition: transform 200ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .shift_management_stat:hover .shift_management_stat_icon {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .shift_management_stat_icon svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+
+  .shift_management_stat_icon.blue {
+    color: var(--sm-primary);
+    background: var(--sm-primary-light);
+  }
+
+  .shift_management_stat_icon.green {
+    color: var(--sm-success);
+    background: var(--sm-success-light);
+  }
+
+  .shift_management_stat_icon.yellow {
+    color: var(--sm-warning);
+    background: var(--sm-warning-light);
+  }
+
+  .shift_management_stat_icon.purple {
+    color: var(--sm-purple);
+    background: var(--sm-purple-light);
+  }
+
+  .shift_management_stat_copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .shift_management_stat_label {
+    color: var(--sm-soft);
+    font-size: 0.57rem;
+    font-weight: 950;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .shift_management_stat_value {
+    margin: 4px 0 0 !important;
+    overflow: hidden;
+    color: var(--sm-text);
+    font-size: 1.15rem;
+    font-weight: 950;
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shift_management_filter_card {
+    position: relative;
+    z-index: 200;
+    margin-bottom: 12px;
+    padding: 14px;
+    overflow: visible !important;
+    background: #ffffff;
+    border: 1px solid var(--sm-border);
+    border-radius: 15px;
+    box-shadow: 0 9px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  .shift_management_filter_grid {
+    display: grid;
+    grid-template-columns:
+      minmax(250px, 1.7fr)
+      minmax(185px, 0.75fr)
+      110px
+      110px;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .shift_management_filter_group {
+    position: relative;
+    min-width: 0;
+  }
+
+  .shift_management_filter_label {
+    display: block !important;
+    margin: 0 0 5px !important;
+    color: var(--sm-text) !important;
+    font-size: 0.59rem !important;
+    font-weight: 950 !important;
+    text-transform: uppercase;
+  }
+
+  .shift_management_search_input {
+    width: 100% !important;
+    height: 43px !important;
+    min-height: 43px !important;
+    padding: 8px 12px !important;
+    margin: 0 !important;
+    color: var(--sm-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--sm-border) !important;
+    border-radius: 11px !important;
+    outline: none !important;
+    font-size: 0.72rem !important;
+    font-weight: 750 !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift_management_search_input:hover {
+    border-color: var(--sm-primary-border) !important;
+  }
+
+  .shift_management_search_input:focus {
+    border-color: var(--sm-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+    transform: translateY(-1px);
+  }
+
+  .shift_management_native_select {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .shift_management_custom_select {
+    position: relative;
+    width: 100%;
+  }
+
+  .shift_management_select_trigger {
+    width: 100% !important;
+    height: 43px !important;
+    min-height: 43px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 9px !important;
+    padding: 8px 11px !important;
+    margin: 0 !important;
+    color: var(--sm-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--sm-border) !important;
+    border-radius: 11px !important;
+    outline: none !important;
+    cursor: pointer !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    text-align: left !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .shift_management_select_trigger:hover,
+  .shift_management_custom_select.open .shift_management_select_trigger {
+    border-color: var(--sm-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+    transform: translateY(-1px);
+  }
+
+  .shift_management_select_left {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .shift_management_select_icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    display: grid;
+    place-items: center;
+    color: var(--sm-primary);
+    background: var(--sm-primary-light);
+    border: 1px solid var(--sm-primary-border);
+    border-radius: 8px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .shift_management_select_icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .shift_management_select_trigger:hover .shift_management_select_icon,
+  .shift_management_custom_select.open .shift_management_select_icon {
+    color: #ffffff;
+    background: var(--sm-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .shift_management_select_label {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shift_management_select_chevron {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    color: var(--sm-soft);
+    transition:
+      color 180ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .shift_management_custom_select.open .shift_management_select_chevron {
+    color: var(--sm-primary);
+    transform: rotate(180deg);
+  }
+
+  .shift_management_filter_button,
+  .shift_management_reset_button {
+    width: 100% !important;
+    height: 43px !important;
+    min-height: 43px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px !important;
+    margin: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 11px !important;
+    font-size: 0.67rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease,
+      box-shadow 160ms ease !important;
+  }
+
+  .shift_management_filter_button svg,
+  .shift_management_reset_button svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .shift_management_filter_button {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, var(--sm-primary), var(--sm-primary-dark)) !important;
+    border-color: var(--sm-primary) !important;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22) !important;
+  }
+
+  .shift_management_reset_button {
+    color: var(--sm-soft) !important;
+    background: #edf2f7 !important;
+    border-color: #e2e8f0 !important;
+  }
+
+  .shift_management_filter_button:hover,
+  .shift_management_reset_button:hover {
+    transform: translateY(-2px);
+  }
+
+  .shift_management_filter_button:hover {
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.29) !important;
+  }
+
+  .shift_management_reset_button:hover {
+    color: var(--sm-danger) !important;
+    background: var(--sm-danger-light) !important;
+    border-color: #fecaca !important;
+  }
+
+  .shift_management_dropdown {
+    position: fixed !important;
+    z-index: 9999999 !important;
+    display: none;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 6px;
+    color: var(--sm-text);
+    background: #ffffff !important;
+    border: 1px solid var(--sm-border) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22) !important;
+    transform-origin: top center;
+  }
+
+  .shift_management_dropdown.show {
+    display: block !important;
+    animation: shift_management_dropdown_down 180ms cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  .shift_management_dropdown.open_up {
+    transform-origin: bottom center;
+    animation-name: shift_management_dropdown_up;
+  }
+
+  .shift_management_dropdown_item {
+    width: 100% !important;
+    min-height: 42px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    padding: 7px 9px !important;
+    margin: 0 !important;
+    color: var(--sm-soft) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+    font-size: 0.68rem !important;
+    font-weight: 850 !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .shift_management_dropdown_icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    color: var(--sm-primary);
+    background: var(--sm-primary-light);
+    border: 1px solid var(--sm-primary-border);
+    border-radius: 8px;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .shift_management_dropdown_icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .shift_management_dropdown_item:hover,
+  .shift_management_dropdown_item.highlighted {
+    color: var(--sm-primary-dark) !important;
+    background: linear-gradient(135deg, #edf4ff, #f8faff) !important;
+    box-shadow: inset 3px 0 0 var(--sm-primary) !important;
+    transform: translateX(3px);
+  }
+
+  .shift_management_dropdown_item:hover .shift_management_dropdown_icon,
+  .shift_management_dropdown_item.highlighted .shift_management_dropdown_icon {
+    color: #ffffff;
+    background: var(--sm-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .shift_management_dropdown_item.selected {
+    color: var(--sm-primary-dark) !important;
+    background: var(--sm-primary-light) !important;
+    box-shadow: inset 0 0 0 1px var(--sm-primary-border) !important;
+  }
+
+  .shift_management_dropdown_check {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    margin-left: auto;
+    color: var(--sm-primary);
+    opacity: 0;
+  }
+
+  .shift_management_dropdown_item.selected .shift_management_dropdown_check {
+    opacity: 1;
+  }
+
+  .shift_management_no_result {
+    display: none;
+    padding: 14px 10px;
+    color: var(--sm-muted);
+    font-size: 0.67rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .shift_management_list {
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--sm-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.065);
+  }
+
+  .shift_management_list_header {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--sm-border);
+  }
+
+  .shift_management_result {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    color: var(--sm-primary);
+    background: var(--sm-primary-light);
+    border: 1px solid var(--sm-primary-border);
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .shift_management_result svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .shift_management_rows {
+    display: grid;
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .shift_management_heading,
+  .shift_management_row {
+    display: grid;
+    grid-template-columns:
+      minmax(145px, 1.15fr)
+      minmax(90px, 0.65fr)
+      minmax(150px, 1fr)
+      minmax(150px, 1fr)
+      minmax(80px, 0.55fr)
+      minmax(105px, 0.7fr)
+      minmax(85px, 0.6fr)
+      78px;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .shift_management_heading {
+    padding: 3px 9px 5px;
+    color: var(--sm-soft);
+    font-size: 0.53rem;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .shift_management_row {
+    position: relative;
+    padding: 8px 9px;
+    background: #ffffff;
+    border: 1px solid #e6ebf3;
+    border-radius: 12px;
+    animation: shift_management_row_enter 0.28s ease both;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .shift_management_row:nth-child(even) {
+    background: #fbfcff;
+  }
+
+  .shift_management_row::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: transparent;
+    border-radius: 12px 0 0 12px;
+    transition: background-color 180ms ease;
+  }
+
+  .shift_management_row:hover {
+    z-index: 2;
+    background: #ffffff;
+    border-color: var(--sm-primary-border);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.09);
+    transform: translateY(-2px);
+  }
+
+  .shift_management_row:hover::before {
+    background: var(--sm-primary);
+  }
+
+  .shift_management_cell {
+    min-width: 0;
+  }
+
+  .shift_management_cell_label {
     display: none;
   }
 
-  .shift-name-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    background: #eef3ff;
-    color: #4e73df;
-    padding: 8px 13px;
-    border-radius: 999px;
-    font-weight: 900;
+  .shift_management_pill {
     max-width: 100%;
-  }
-
-  .shift-name-pill span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .category-pill,
-  .status-pill,
-  .time-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 900;
-    white-space: nowrap;
-    max-width: 100%;
-  }
-
-  .category-regular,
-  .status-active {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .category-special {
-    background: #fff3d8;
-    color: #af7d00;
-  }
-
-  .status-inactive {
-    background: #ffe3e3;
-    color: #d63333;
-  }
-
-  .time-pill {
-    background: #f1f3f7;
-    color: #4f5d73;
-  }
-
-  .cross-pill {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .no-cross-pill {
-    background: #f1f3f7;
-    color: #667085;
-  }
-
-  .action-stack {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    flex-wrap: nowrap;
-  }
-
-  .action-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
+    min-height: 27px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: .22s ease;
-    flex-shrink: 0;
+    gap: 6px;
+    padding: 5px 8px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.55rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
   }
 
-  .action-btn:hover {
-    transform: translateY(-3px) scale(1.06);
+  .shift_management_pill svg {
+    width: 13px !important;
+    height: 13px !important;
+    min-width: 13px !important;
   }
 
-  .empty-box {
-    padding: 60px 20px;
+  .shift_management_row:hover .shift_management_pill {
+    transform: translateY(-1px);
+  }
+
+  .shift_management_name {
+    color: var(--sm-primary);
+    background: var(--sm-primary-light);
+    border-color: var(--sm-primary-border);
+  }
+
+  .shift_management_name span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shift_management_regular,
+  .shift_management_active {
+    color: var(--sm-success);
+    background: var(--sm-success-light);
+    border-color: #bbf7d0;
+  }
+
+  .shift_management_special {
+    color: var(--sm-warning);
+    background: var(--sm-warning-light);
+    border-color: #fde68a;
+  }
+
+  .shift_management_time {
+    color: var(--sm-soft);
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+  }
+
+  .shift_management_midnight {
+    color: var(--sm-purple);
+    background: var(--sm-purple-light);
+    border-color: #ddd6fe;
+  }
+
+  .shift_management_normal {
+    color: var(--sm-cyan);
+    background: var(--sm-cyan-light);
+    border-color: #a5f3fc;
+  }
+
+  .shift_management_inactive {
+    color: var(--sm-danger);
+    background: var(--sm-danger-light);
+    border-color: #fecaca;
+  }
+
+  .shift_management_actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+
+  .shift_management_action {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 180ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .shift_management_action svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .shift_management_action.edit {
+    color: var(--sm-primary) !important;
+    background: var(--sm-primary-light) !important;
+    border: 1px solid var(--sm-primary-border) !important;
+  }
+
+  .shift_management_action.delete {
+    color: var(--sm-danger) !important;
+    background: var(--sm-danger-light) !important;
+    border: 1px solid #fecaca !important;
+  }
+
+  .shift_management_action:hover {
+    transform: translateY(-3px) scale(1.07);
+  }
+
+  .shift_management_action.edit:hover {
+    color: #ffffff !important;
+    background: var(--sm-primary) !important;
+    box-shadow: 0 8px 17px rgba(37, 99, 235, 0.21);
+  }
+
+  .shift_management_action.delete:hover {
+    color: #ffffff !important;
+    background: var(--sm-danger) !important;
+    box-shadow: 0 8px 17px rgba(220, 38, 38, 0.21);
+  }
+
+  .shift_management_empty {
+    padding: 40px 15px;
+    color: var(--sm-muted);
     text-align: center;
-    color: #98a2b3;
   }
 
-  .empty-box i {
-    font-size: 42px;
-    margin-bottom: 13px;
+  .shift_management_empty_icon {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 9px;
+    color: var(--sm-primary);
+    background: var(--sm-primary-light);
+    border: 1px solid var(--sm-primary-border);
+    border-radius: 13px;
   }
 
-  .pagination-wrap {
-    padding: 0 20px 24px;
+  .shift_management_empty_icon svg {
+    width: 22px !important;
+    height: 22px !important;
   }
 
-  .pagination .page-link {
+  .shift_management_empty_title {
+    color: var(--sm-text);
+    font-size: 0.75rem;
+    font-weight: 950;
+  }
+
+  .shift_management_empty_text {
+    margin-top: 3px;
+    font-size: 0.6rem;
+    font-weight: 700;
+  }
+
+  .shift_management_pagination {
+    padding: 2px 9px 10px;
+  }
+
+  .shift_management_pagination .pagination {
+    gap: 4px;
+    margin: 0 !important;
+  }
+
+  .shift_management_pagination .page-link {
+    min-width: 31px !important;
+    min-height: 31px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    color: var(--sm-primary) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--sm-border) !important;
+    border-radius: 8px !important;
+    font-size: 0.61rem !important;
+    font-weight: 900 !important;
+    box-shadow: none !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .shift_management_pagination .page-link:hover,
+  .shift_management_pagination .page-item.active .page-link {
+    color: #ffffff !important;
+    background: var(--sm-primary) !important;
+    border-color: var(--sm-primary) !important;
+    transform: translateY(-2px);
+  }
+
+  .shift_management_toast_container {
+    position: fixed;
+    top: 80px;
+    right: 16px;
+    z-index: 10000001;
+    width: 330px;
+    max-width: calc(100% - 32px);
+  }
+
+  .shift_management_toast {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 9px;
+    padding: 11px 12px;
+    overflow: hidden;
+    color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
+    animation: shift_management_toast_enter 0.22s ease both;
+  }
+
+  .shift_management_toast::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.65);
+    animation: shift_management_toast_progress 4.2s linear forwards;
+  }
+
+  .shift_management_toast.success {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+  }
+
+  .shift_management_toast.error,
+  .shift_management_toast.danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+  }
+
+  .shift_management_toast.warning {
+    background: linear-gradient(135deg, #a16207, #eab308);
+  }
+
+  .shift_management_toast.info {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+  }
+
+  .shift_management_toast_icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+  }
+
+  .shift_management_toast_icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .shift_management_toast_copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .shift_management_toast_title {
+    font-size: 0.69rem;
+    font-weight: 950;
+  }
+
+  .shift_management_toast_message {
+    margin-top: 2px;
+    font-size: 0.62rem;
+    line-height: 1.4;
+  }
+
+  .shift_management_toast_close {
+    width: 25px !important;
+    height: 25px !important;
+    min-width: 25px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    color: #ffffff !important;
+    background: transparent !important;
     border: 0 !important;
-    margin: 0 4px;
-    border-radius: 10px !important;
-    min-width: 42px;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,.07);
-    color: #5b6de8;
-    font-weight: 800;
+    border-radius: 7px !important;
+    cursor: pointer !important;
+    transition:
+      background-color 170ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
   }
 
-  .pagination .page-item.active .page-link {
-    background: #6675ef;
-    color: #fff;
+  .shift_management_toast_close svg {
+    width: 15px !important;
+    height: 15px !important;
   }
 
-  .custom-delete-backdrop {
+  .shift_management_toast_close:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  .shift_management_delete_backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, .55);
-    backdrop-filter: blur(6px);
-    z-index: 99998;
+    z-index: 10000000;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 18px;
-    animation: modalFadeIn .22s ease;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
   }
 
-  .custom-delete-backdrop.show {
+  .shift_management_delete_backdrop.show {
     display: flex;
+    animation: shift_management_backdrop_enter 0.18s ease both;
   }
 
-  .custom-delete-modal {
-    width: 100%;
-    max-width: 455px;
-    background: #fff;
-    border-radius: 24px;
-    box-shadow: 0 28px 80px rgba(0,0,0,.28);
+  .shift_management_delete_modal {
+    position: relative;
+    width: min(430px, 100%);
     overflow: hidden;
-    animation: modalPopIn .28s ease;
-    position: relative;
+    color: var(--sm-text);
+    background: #ffffff;
+    border: 1px solid var(--sm-border);
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.34);
+    animation: shift_management_modal_enter 0.2s cubic-bezier(.2, .8, .2, 1) both;
   }
 
-  .custom-delete-top {
-    padding: 28px 26px 18px;
-    text-align: center;
-    background:
-      radial-gradient(circle at top right, rgba(255, 92, 92, .16), transparent 35%),
-      radial-gradient(circle at bottom left, rgba(214, 51, 51, .12), transparent 35%),
-      #fff;
-  }
-
-  .delete-icon-wrap {
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    background: #ffe3e3;
-    color: #d63333;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34px;
-    margin-bottom: 16px;
-    position: relative;
-    animation: warningPulse 1.45s ease-in-out infinite;
-  }
-
-  .delete-icon-wrap::after {
-    content: "";
+  .shift_management_modal_close {
     position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-    border: 2px solid rgba(214, 51, 51, .18);
+    top: 11px;
+    right: 11px;
+    z-index: 3;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: var(--sm-soft) !important;
+    background: #eef2f7 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 230ms cubic-bezier(.2, .8, .2, 1) !important;
   }
 
-  .custom-delete-title {
-    font-weight: 900;
-    color: #1f2937;
-    font-size: 22px;
-    margin-bottom: 8px;
+  .shift_management_modal_close svg {
+    width: 15px !important;
+    height: 15px !important;
   }
 
-  .custom-delete-text {
-    color: #667085;
-    margin-bottom: 0;
-    line-height: 1.5;
+  .shift_management_modal_close:hover {
+    color: var(--sm-danger) !important;
+    background: var(--sm-danger-light) !important;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.18);
+    transform: rotate(90deg) scale(1.08);
   }
 
-  .delete-shift-name-box {
-    margin: 18px 26px 0;
-    padding: 14px 16px;
-    background: #f8faff;
-    border: 1px solid #eef2f7;
+  .shift_management_delete_header {
+    padding: 25px 20px 14px;
+    text-align: center;
+    background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.11), transparent 38%);
+  }
+
+  .shift_management_delete_icon {
+    width: 57px;
+    height: 57px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 10px;
+    color: var(--sm-danger);
+    background: var(--sm-danger-light);
+    border: 1px solid #fecaca;
     border-radius: 16px;
+    animation: shift_management_delete_pulse 1.7s ease-in-out infinite;
+  }
+
+  .shift_management_delete_icon svg {
+    width: 25px !important;
+    height: 25px !important;
+  }
+
+  .shift_management_delete_title {
+    color: var(--sm-text);
+    font-size: 0.96rem;
+    font-weight: 950;
+  }
+
+  .shift_management_delete_text {
+    margin: 5px 0 0;
+    color: var(--sm-soft);
+    font-size: 0.66rem;
+    line-height: 1.45;
+  }
+
+  .shift_management_delete_body {
+    padding: 10px 18px 0;
+  }
+
+  .shift_management_delete_name {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
+    padding: 10px 11px;
+    background: #f8faff;
+    border: 1px solid var(--sm-border);
+    border-radius: 10px;
   }
 
-  .delete-shift-label {
-    color: #667085;
-    font-weight: 800;
-    font-size: 13px;
+  .shift_management_delete_label {
+    color: var(--sm-muted);
+    font-size: 0.58rem;
+    font-weight: 950;
+    text-transform: uppercase;
   }
 
-  .delete-shift-value {
-    color: #4e73df;
-    font-weight: 900;
-    text-align: right;
+  .shift_management_delete_value {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--sm-primary);
+    font-size: 0.7rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  .custom-delete-warning {
-    margin: 14px 26px 0;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: #fff3d8;
-    color: #af7d00;
-    font-weight: 800;
-    font-size: 13px;
+  .shift_management_delete_warning {
+    margin-top: 8px;
+    padding: 8px 10px;
+    color: var(--sm-warning);
+    background: var(--sm-warning-light);
+    border: 1px solid #fde68a;
+    border-radius: 9px;
+    font-size: 0.61rem;
+    font-weight: 850;
   }
 
-  .custom-delete-actions {
-    padding: 22px 26px 26px;
+  .shift_management_delete_actions {
     display: flex;
-    gap: 12px;
+    align-items: center;
     justify-content: flex-end;
+    gap: 8px;
+    padding: 15px 18px 18px;
   }
 
-  .modal-cancel-btn,
-  .modal-delete-btn {
-    border: 0;
-    border-radius: 13px;
-    padding: 11px 18px;
-    font-weight: 900;
-    transition: .22s ease;
+  .shift_management_modal_button {
+    min-width: 105px !important;
+    min-height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+    font-size: 0.66rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease !important;
   }
 
-  .modal-cancel-btn {
-    background: #eef2f7;
-    color: #4f5d73;
+  .shift_management_modal_button svg {
+    width: 14px !important;
+    height: 14px !important;
   }
 
-  .modal-cancel-btn:hover {
-    background: #e2e8f0;
+  .shift_management_modal_button:hover {
     transform: translateY(-2px);
   }
 
-  .modal-delete-btn {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-    color: #fff;
-    box-shadow: 0 10px 22px rgba(214, 51, 51, .28);
+  .shift_management_modal_cancel {
+    color: var(--sm-soft) !important;
+    background: #edf2f7 !important;
   }
 
-  .modal-delete-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px rgba(214, 51, 51, .34);
+  .shift_management_modal_delete {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+    box-shadow: 0 9px 20px rgba(220, 38, 38, 0.22) !important;
   }
 
-  .modal-close-x {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: 50%;
-    background: #f1f3f7;
-    color: #667085;
-    cursor: pointer;
-    transition: .2s ease;
-  }
-
-  .modal-close-x:hover {
-    background: #ffe3e3;
-    color: #d63333;
-    transform: rotate(90deg);
-  }
-
-  @keyframes pageFadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes floatBubble {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(18px) rotate(8deg); }
-  }
-
-  @keyframes statCardIn {
-    from { opacity: 0; transform: translateY(16px) scale(.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes controlSlide {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes listFade {
-    from { opacity: 0; transform: translateY(18px) scale(.985); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes rowCardIn {
-    from { opacity: 0; transform: translateY(10px) scale(.985); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes dropdownShow {
-    from { opacity: 0; transform: translateY(-7px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(35px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes toastSlideOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(35px); }
-  }
-
-  @keyframes toastProgress {
-    from { width: 100%; }
-    to { width: 0%; }
-  }
-
-  @keyframes modalFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes modalPopIn {
-    from { opacity: 0; transform: translateY(20px) scale(.94); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes warningPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(214,51,51,0); }
-    50% { transform: scale(1.05); box-shadow: 0 0 0 12px rgba(214,51,51,.08); }
-  }
-
-  @media (max-width: 1700px) {
-    .shift-row-heading {
+  @media (max-width: 1280px) {
+    .shift_management_heading {
       display: none;
     }
 
-    .shift-row-card {
+    .shift_management_row {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
     }
 
-    .shift-cell {
+    .shift_management_cell {
+      padding: 8px;
       background: #fafcff;
-      border: 1px solid #eef2f7;
-      border-radius: 14px;
-      padding: 12px;
-      min-width: 0;
+      border: 1px solid #e9eef5;
+      border-radius: 9px;
     }
 
-    .shift-cell-label {
+    .shift_management_cell_label {
       display: block;
-      font-size: 12px;
-      font-weight: 900;
-      color: #667085;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
+      color: var(--sm-muted);
+      font-size: 0.49rem;
+      font-weight: 950;
       text-transform: uppercase;
     }
 
-    .shift-name-cell {
+    .shift_management_name_cell,
+    .shift_management_action_cell {
       grid-column: span 2;
     }
 
-    .shift-actions-cell {
-      grid-column: span 2;
+    .shift_management_action_cell {
       background: transparent;
       border: 0;
-      padding: 0;
-    }
-
-    .action-stack {
-      justify-content: flex-end;
-    }
-
-    .shift-name-pill,
-    .time-pill,
-    .category-pill,
-    .status-pill {
-      max-width: 100%;
-      overflow: hidden;
     }
   }
 
-  @media (max-width: 1300px) {
-    .shift-row-card {
+  @media (max-width: 1050px) {
+    .shift_management_stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .shift-name-cell,
-    .shift-actions-cell {
+    .shift_management_filter_grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shift_management_row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shift_management_name_cell,
+    .shift_management_action_cell {
       grid-column: 1 / -1;
     }
   }
 
-  @media (max-width: 1200px) {
-    .quick-stats-row {
-      grid-template-columns: repeat(2, minmax(160px, 1fr));
-    }
-
-    .filter-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .filter-btn,
-    .reset-btn {
-      width: 100%;
-    }
-  }
-
-  @media (max-width: 991px) {
-    .shift-hero-content {
-      grid-template-columns: 1fr;
-    }
-
-    .create-shift-btn {
-      width: 100%;
-      text-align: center;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 78px;
-      right: 16px;
-      left: 16px;
-      width: auto;
-      max-width: none;
-    }
-
-    .shift-hero {
-      padding: 23px;
-      border-radius: 22px;
-    }
-
-    .quick-stats-row {
-      grid-template-columns: 1fr;
-    }
-
-    .filter-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .shift-search-icon {
-      top: 44px;
-    }
-
-    .filter-card-body {
-      padding: 18px;
-    }
-
-    .shift-list-header {
-      display: block;
-      padding: 20px;
-    }
-
-    .result-pill {
-      margin-top: 12px;
-    }
-
-    .shift-card-list {
-      padding: 16px;
-    }
-
-    .shift-row-card {
-      grid-template-columns: 1fr;
-      padding: 14px;
-      border-radius: 18px;
-    }
-
-    .shift-cell {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .shift-cell-label {
-      margin-bottom: 0;
-      flex-shrink: 0;
-    }
-
-    .shift-name-cell {
-      display: block;
-    }
-
-    .shift-name-cell .shift-cell-label {
-      margin-bottom: 8px;
-    }
-
-    .shift-name-pill {
-      width: 100%;
-      justify-content: center;
-    }
-
-    .time-pill,
-    .category-pill,
-    .status-pill {
-      white-space: normal;
-      text-align: right;
-      justify-content: flex-end;
-    }
-
-    .shift-actions-cell {
-      display: block;
-    }
-
-    .action-stack {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .action-stack .btn {
-      width: 100%;
-      height: 42px;
-      border-radius: 13px;
-    }
-
-    .custom-delete-actions {
-      flex-direction: column-reverse;
-    }
-
-    .modal-cancel-btn,
-    .modal-delete-btn {
-      width: 100%;
-    }
-
-    .delete-shift-name-box {
-      align-items: flex-start;
+  @media (max-width: 767px) {
+    .shift_management_hero_content {
+      align-items: stretch;
       flex-direction: column;
     }
 
-    .delete-shift-value {
-      text-align: left;
+    .shift_management_create_button {
+      width: 100%;
     }
-  }
 
-  @media (max-width: 420px) {
-    .shift-cell {
+    .shift_management_stats,
+    .shift_management_filter_grid,
+    .shift_management_row {
+      grid-template-columns: 1fr;
+    }
+
+    .shift_management_name_cell,
+    .shift_management_action_cell {
+      grid-column: auto;
+    }
+
+    .shift_management_list_header {
+      justify-content: stretch;
+    }
+
+    .shift_management_result {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .shift_management_cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shift_management_cell_label {
+      margin: 0;
+    }
+
+    .shift_management_name_cell,
+    .shift_management_action_cell {
       display: block;
     }
 
-    .shift-cell-label {
-      margin-bottom: 8px;
+    .shift_management_name_cell .shift_management_cell_label,
+    .shift_management_action_cell .shift_management_cell_label {
+      margin-bottom: 6px;
     }
 
-    .time-pill,
-    .category-pill,
-    .status-pill {
+    .shift_management_name {
       width: 100%;
-      justify-content: center;
-      text-align: center;
     }
 
-    .action-stack {
-      grid-template-columns: 1fr;
+    .shift_management_actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .shift_management_action {
+      width: 100% !important;
+      height: 37px !important;
+    }
+
+    .shift_management_delete_actions {
+      flex-direction: column-reverse;
+    }
+
+    .shift_management_modal_button {
+      width: 100%;
+    }
+  }
+
+  @keyframes shift_management_page_enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shift_management_card_enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shift_management_row_enter {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shift_management_float_one {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+
+    50% {
+      transform: translateY(16px) rotate(7deg);
+    }
+  }
+
+  @keyframes shift_management_float_two {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-13px) scale(1.06);
+    }
+  }
+
+  @keyframes shift_management_pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.25);
+    }
+  }
+
+  @keyframes shift_management_dropdown_down {
+    from {
+      opacity: 0;
+      transform: translateY(-7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shift_management_dropdown_up {
+    from {
+      opacity: 0;
+      transform: translateY(7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shift_management_toast_enter {
+    from {
+      opacity: 0;
+      transform: translateX(25px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes shift_management_toast_exit {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(25px);
+    }
+  }
+
+  @keyframes shift_management_toast_progress {
+    from {
+      width: 100%;
+    }
+
+    to {
+      width: 0;
+    }
+  }
+
+  @keyframes shift_management_backdrop_enter {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes shift_management_modal_enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shift_management_delete_pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 rgba(220, 38, 38, 0);
+    }
+
+    50% {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 10px rgba(220, 38, 38, 0.07);
     }
   }
 </style>
 
 {% if messages %}
-  <div class="toast-container-custom" id="toastContainer">
+  <div class="shift_management_toast_container" id="shiftManagementToastContainer">
     {% for message in messages %}
-      <div class="custom-toast {{ message.tags|default:'info' }}">
-        <div class="toast-icon">
+      <div class="shift_management_toast {{ message.tags|default:'info' }}">
+        <div class="shift_management_toast_icon">
           {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <i class="fas fa-times"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
           {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 8V13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="17" r="1" fill="currentColor"/>
+            </svg>
           {% else %}
-            <i class="fas fa-info"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="12" cy="7" r="1" fill="currentColor"/>
+            </svg>
           {% endif %}
         </div>
 
-        <div class="toast-content">
-          <div class="toast-title">
+        <div class="shift_management_toast_copy">
+          <div class="shift_management_toast_title">
             {% if message.tags == 'success' %}
               Success
             {% elif message.tags == 'error' or message.tags == 'danger' %}
@@ -1077,141 +1627,211 @@
               Notice
             {% endif %}
           </div>
-          <div class="toast-message">{{ message }}</div>
+
+          <div class="shift_management_toast_message">
+            {{ message }}
+          </div>
         </div>
 
-        <button type="button" class="toast-close">&times;</button>
+        <button type="button" class="shift_management_toast_close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
     {% endfor %}
   </div>
 {% endif %}
 
-<div class="container-fluid shift-page">
-
-  <div class="shift-hero">
-    <div class="shift-hero-content">
+<div class="container-fluid shift_management_page">
+  <section class="shift_management_hero">
+    <div class="shift_management_hero_content">
       <div>
-        <h1 class="h3">Shift Management</h1>
-        <p>Manage regular and special shift rules with responsive card rows and permission-based actions.</p>
+        <div class="shift_management_eyebrow">
+          Attendance Configuration
+        </div>
+
+        <h1>Shift Management</h1>
+
+        <p>
+          Manage regular and special shift times, attendance windows and availability.
+        </p>
       </div>
 
       {% if request.user.is_superuser or perms.shifts.create_shift_management %}
-        <a href="{% url 'shift_create' %}" class="btn create-shift-btn">
-          <i class="fas fa-plus mr-1"></i> Create Shift
+        <a href="{% url 'shift_create' %}" class="shift_management_create_button">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>Create Shift</span>
         </a>
       {% endif %}
     </div>
-  </div>
+  </section>
 
-  <div class="quick-stats-row">
-    <div class="quick-stat-card">
-      <div class="quick-stat-icon quick-stat-blue">
-        <i class="fas fa-business-time"></i>
+  <section class="shift_management_stats">
+    <article class="shift_management_stat">
+      <div class="shift_management_stat_icon blue">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M12 7V12L15 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
-      <div class="quick-stat-label">Total Shifts</div>
-      <p class="quick-stat-value">{{ total_shifts }}</p>
-    </div>
 
-    <div class="quick-stat-card">
-      <div class="quick-stat-icon quick-stat-green">
-        <i class="fas fa-check-circle"></i>
+      <div class="shift_management_stat_copy">
+        <div class="shift_management_stat_label">Total Shifts</div>
+        <p class="shift_management_stat_value">{{ total_shifts }}</p>
       </div>
-      <div class="quick-stat-label">Regular Category</div>
-      <p class="quick-stat-value">Regular</p>
-    </div>
+    </article>
 
-    <div class="quick-stat-card">
-      <div class="quick-stat-icon quick-stat-yellow">
-        <i class="fas fa-star"></i>
+    <article class="shift_management_stat">
+      <div class="shift_management_stat_icon green">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
-      <div class="quick-stat-label">Special Category</div>
-      <p class="quick-stat-value">Special</p>
-    </div>
 
-    <div class="quick-stat-card">
-      <div class="quick-stat-icon quick-stat-purple">
-        <i class="fas fa-shield-alt"></i>
+      <div class="shift_management_stat_copy">
+        <div class="shift_management_stat_label">Regular Category</div>
+        <p class="shift_management_stat_value">Regular</p>
       </div>
-      <div class="quick-stat-label">Permission</div>
-      <p class="quick-stat-value">Secure</p>
-    </div>
-  </div>
+    </article>
 
-  <div class="filter-card">
-    <div class="filter-card-body">
-      <form id="shiftFilterForm" method="get" action="{% url 'shift_list' %}">
-        <div class="filter-grid">
-          <div class="shift-search-wrap">
-            <label class="filter-label">Search Shift</label>
-            <i class="fas fa-search shift-search-icon"></i>
+    <article class="shift_management_stat">
+      <div class="shift_management_stat_icon yellow">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L14.7 8.5L21 9.4L16.5 13.8L17.6 20L12 17.1L6.4 20L7.5 13.8L3 9.4L9.3 8.5L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+      </div>
 
-            <input
-              type="text"
-              name="search"
-              id="shiftSearchInput"
-              value="{{ search }}"
-              class="form-control shift-search-input"
-              placeholder="Search by shift name..."
-              autocomplete="off"
+      <div class="shift_management_stat_copy">
+        <div class="shift_management_stat_label">Special Category</div>
+        <p class="shift_management_stat_value">Special</p>
+      </div>
+    </article>
+
+    <article class="shift_management_stat">
+      <div class="shift_management_stat_icon purple">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="shift_management_stat_copy">
+        <div class="shift_management_stat_label">Access Control</div>
+        <p class="shift_management_stat_value">Secure</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="shift_management_filter_card">
+    <form id="shiftManagementFilterForm" method="get" action="{% url 'shift_list' %}">
+      <div class="shift_management_filter_grid">
+        <div class="shift_management_filter_group">
+          <label class="shift_management_filter_label" for="shiftManagementSearchInput">
+            Search Shift
+          </label>
+
+          <input
+            type="text"
+            name="search"
+            id="shiftManagementSearchInput"
+            value="{{ search }}"
+            class="shift_management_search_input"
+            placeholder="Search shift name..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="shift_management_filter_group">
+          <label class="shift_management_filter_label">
+            Category
+          </label>
+
+          <select
+            name="category"
+            id="shiftManagementCategorySelect"
+            class="shift_management_native_select"
+          >
+            <option value="">All Categories</option>
+
+            {% for value, label in category_choices %}
+              <option value="{{ value }}" {% if category == value %}selected{% endif %}>
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <div class="shift_management_custom_select" id="shiftManagementCustomSelect">
+            <button
+              type="button"
+              class="shift_management_select_trigger"
+              id="shiftManagementCategoryTrigger"
+              aria-expanded="false"
             >
+              <span class="shift_management_select_left">
+                <span class="shift_management_select_icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 6H20M7 12H17M10 18H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </span>
 
-            <div class="shift-suggestions" id="shiftSuggestions">
-              {% for shift_name in all_shift_names %}
-                <div class="shift-suggestion-item" data-value="{{ shift_name }}">
-                  <i class="fas fa-business-time"></i>
-                  <span>{{ shift_name }}</span>
-                </div>
-              {% endfor %}
-              <div class="no-suggestion" id="noSuggestion">No shift found</div>
-            </div>
-          </div>
+                <span class="shift_management_select_label" id="shiftManagementCategoryLabel">
+                  All Categories
+                </span>
+              </span>
 
-          <div>
-            <label class="filter-label">Category</label>
-            <select name="category" id="shiftCategorySelect" class="form-control shift-category-select">
-              <option value="">All Categories</option>
-              {% for value, label in category_choices %}
-                <option value="{{ value }}" {% if category == value %}selected{% endif %}>
-                  {{ label }}
-                </option>
-              {% endfor %}
-            </select>
-          </div>
-
-          <div>
-            <label class="filter-label d-none d-xl-block">&nbsp;</label>
-            <button type="submit" class="btn btn-primary filter-btn">
-              <i class="fas fa-filter mr-1"></i> Filter
+              <svg class="shift_management_select_chevron" viewBox="0 0 24 24" fill="none">
+                <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </button>
           </div>
-
-          <div>
-            <label class="filter-label d-none d-xl-block">&nbsp;</label>
-            <a href="{% url 'shift_list' %}" class="btn btn-secondary reset-btn d-flex align-items-center justify-content-center">
-              <i class="fas fa-redo mr-1"></i> Reset
-            </a>
-          </div>
         </div>
-      </form>
-    </div>
-  </div>
 
-  <div class="shift-list-shell">
-    <div class="shift-list-header">
-      <div>
-        <h6 class="list-title">All Shifts</h6>
-        <p class="list-subtitle">No table scroll. Every row is a responsive card.</p>
+        <div class="shift_management_filter_group">
+          <label class="shift_management_filter_label" aria-hidden="true">&nbsp;</label>
+
+          <button type="submit" class="shift_management_filter_button">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 5H20L14 12V18L10 20V12L4 5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            </svg>
+            <span>Filter</span>
+          </button>
+        </div>
+
+        <div class="shift_management_filter_group">
+          <label class="shift_management_filter_label" aria-hidden="true">&nbsp;</label>
+
+          <a href="{% url 'shift_list' %}" class="shift_management_reset_button">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 4V10H10M20 20V14H14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6.5 17.5A8 8 0 0 0 20 12M17.5 6.5A8 8 0 0 0 4 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+            <span>Reset</span>
+          </a>
+        </div>
       </div>
+    </form>
+  </section>
 
-      <div class="result-pill">
-        <i class="fas fa-list"></i>
+  <section class="shift_management_list">
+    <div class="shift_management_list_header">
+      <div class="shift_management_result">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M9 6H20M9 12H20M9 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="4" cy="6" r="1" fill="currentColor"/>
+          <circle cx="4" cy="12" r="1" fill="currentColor"/>
+          <circle cx="4" cy="18" r="1" fill="currentColor"/>
+        </svg>
         {{ total_shifts }} result{{ total_shifts|pluralize }}
       </div>
     </div>
 
-    <div class="shift-card-list">
+    <div class="shift_management_rows">
       {% if page_obj %}
-        <div class="shift-row-heading">
+        <div class="shift_management_heading">
           <div>Name</div>
           <div>Category</div>
           <div>Login Window</div>
@@ -1223,320 +1843,783 @@
         </div>
 
         {% for shift in page_obj %}
-          <div class="shift-row-card">
+          <article class="shift_management_row">
+            <div class="shift_management_cell shift_management_name_cell">
+              <div class="shift_management_cell_label">Name</div>
 
-            <div class="shift-cell shift-name-cell">
-              <div class="shift-cell-label">Name</div>
-              <span class="shift-name-pill">
-                <i class="fas fa-business-time"></i>
+              <span class="shift_management_pill shift_management_name">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.9"/>
+                  <path d="M12 7V12L15 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
                 <span>{{ shift.name }}</span>
               </span>
             </div>
 
-            <div class="shift-cell">
-              <div class="shift-cell-label">Category</div>
+            <div class="shift_management_cell">
+              <div class="shift_management_cell_label">Category</div>
+
               {% if shift.category == 'regular' %}
-                <span class="category-pill category-regular">
-                  <i class="fas fa-check-circle"></i>
+                <span class="shift_management_pill shift_management_regular">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/>
+                    <path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                   {{ shift.get_category_display }}
                 </span>
               {% else %}
-                <span class="category-pill category-special">
-                  <i class="fas fa-star"></i>
+                <span class="shift_management_pill shift_management_special">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3L14.7 8.5L21 9.4L16.5 13.8L17.6 20L12 17.1L6.4 20L7.5 13.8L3 9.4L9.3 8.5L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  </svg>
                   {{ shift.get_category_display }}
                 </span>
               {% endif %}
             </div>
 
-            <div class="shift-cell">
-              <div class="shift-cell-label">Login</div>
-              <span class="time-pill">
-                <i class="fas fa-sign-in-alt"></i>
+            <div class="shift_management_cell">
+              <div class="shift_management_cell_label">Login</div>
+
+              <span class="shift_management_pill shift_management_time">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M10 7L5 12L10 17M5 12H17M15 5H20V19H15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
                 {{ shift.login_start|time:"h:i A" }} - {{ shift.login_end|time:"h:i A" }}
               </span>
             </div>
 
-            <div class="shift-cell">
-              <div class="shift-cell-label">Logout</div>
-              <span class="time-pill">
-                <i class="fas fa-sign-out-alt"></i>
+            <div class="shift_management_cell">
+              <div class="shift_management_cell_label">Logout</div>
+
+              <span class="shift_management_pill shift_management_time">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M14 7L19 12L14 17M19 12H7M9 5H4V19H9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
                 {{ shift.logout_start|time:"h:i A" }} - {{ shift.logout_end|time:"h:i A" }}
               </span>
             </div>
 
-            <div class="shift-cell">
-              <div class="shift-cell-label">Duration</div>
-              <span class="time-pill">
-                <i class="fas fa-clock"></i>
+            <div class="shift_management_cell">
+              <div class="shift_management_cell_label">Duration</div>
+
+              <span class="shift_management_pill shift_management_time">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/>
+                  <path d="M12 7V12L15 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
                 {{ shift.duration_hours }}h
               </span>
             </div>
 
-            <div class="shift-cell">
-              <div class="shift-cell-label">Cross Midnight</div>
+            <div class="shift_management_cell">
+              <div class="shift_management_cell_label">Cross Midnight</div>
+
               {% if shift.crosses_midnight %}
-                <span class="category-pill cross-pill">
-                  <i class="fas fa-moon"></i>
+                <span class="shift_management_pill shift_management_midnight">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M19 15.5A8 8 0 0 1 8.5 5A8 8 0 1 0 19 15.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                  </svg>
                   Yes
                 </span>
               {% else %}
-                <span class="category-pill no-cross-pill">
-                  <i class="fas fa-sun"></i>
+                <span class="shift_management_pill shift_management_normal">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/>
+                    <path d="M12 2V5M12 19V22M2 12H5M19 12H22M4.9 4.9L7 7M17 17L19.1 19.1M19.1 4.9L17 7M7 17L4.9 19.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  </svg>
                   No
                 </span>
               {% endif %}
             </div>
 
-            <div class="shift-cell">
-              <div class="shift-cell-label">Status</div>
+            <div class="shift_management_cell">
+              <div class="shift_management_cell_label">Status</div>
+
               {% if shift.is_active %}
-                <span class="status-pill status-active">
-                  <i class="fas fa-check"></i>
+                <span class="shift_management_pill shift_management_active">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/>
+                    <path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                   Active
                 </span>
               {% else %}
-                <span class="status-pill status-inactive">
-                  <i class="fas fa-times"></i>
+                <span class="shift_management_pill shift_management_inactive">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/>
+                    <path d="M9 9L15 15M15 9L9 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  </svg>
                   Inactive
                 </span>
               {% endif %}
             </div>
 
-            <div class="shift-cell shift-actions-cell">
-              <div class="shift-cell-label">Action</div>
-              <div class="action-stack">
+            <div class="shift_management_cell shift_management_action_cell">
+              <div class="shift_management_cell_label">Action</div>
+
+              <div class="shift_management_actions">
                 {% if request.user.is_superuser or perms.shifts.edit_shift_management %}
-                  <a href="{% url 'shift_update' shift.id %}" class="btn btn-info btn-sm action-btn" title="Edit">
-                    <i class="fas fa-edit"></i>
+                  <a
+                    href="{% url 'shift_update' shift.id %}"
+                    class="shift_management_action edit"
+                    title="Edit shift"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                      <path d="M13.5 6.5L17.5 10.5" stroke="currentColor" stroke-width="1.9"/>
+                    </svg>
                   </a>
                 {% endif %}
 
                 {% if request.user.is_superuser or perms.shifts.delete_shift_management %}
                   <button
                     type="button"
-                    class="btn btn-danger btn-sm action-btn delete-shift-btn"
-                    title="Delete"
+                    class="shift_management_action delete shift_management_delete_button"
+                    title="Delete shift"
                     data-action="{% url 'shift_delete' shift.id %}"
                     data-shift-name="{{ shift.name }}"
                   >
-                    <i class="fas fa-trash"></i>
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M10 11V17M14 11V17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                    </svg>
                   </button>
                 {% endif %}
               </div>
             </div>
-
-          </div>
+          </article>
         {% endfor %}
       {% else %}
-        <div class="empty-box">
-          <i class="fas fa-inbox"></i>
-          <div>No shifts found.</div>
+        <div class="shift_management_empty">
+          <div class="shift_management_empty_icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 7L12 3L20 7V17L12 21L4 17V7Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+              <path d="M4 7L12 11L20 7M12 11V21" stroke="currentColor" stroke-width="1.9"/>
+            </svg>
+          </div>
+
+          <div class="shift_management_empty_title">No shifts found</div>
+          <div class="shift_management_empty_text">Try changing the search or category filter.</div>
         </div>
       {% endif %}
     </div>
 
     {% if page_obj.has_other_pages %}
-      <div class="pagination-wrap">
-        <nav>
+      <div class="shift_management_pagination">
+        <nav aria-label="Shift pagination">
           <ul class="pagination justify-content-center flex-wrap">
             {% if page_obj.has_previous %}
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&category={{ category }}&page=1">First</a>
+                <a class="page-link" href="?search={{ search }}&category={{ category }}&page=1">
+                  First
+                </a>
               </li>
 
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&category={{ category }}&page={{ page_obj.previous_page_number }}">Prev</a>
+                <a class="page-link" href="?search={{ search }}&category={{ category }}&page={{ page_obj.previous_page_number }}">
+                  Prev
+                </a>
               </li>
             {% endif %}
 
             {% for num in page_obj.paginator.page_range %}
               {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
                 <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                  <a class="page-link" href="?search={{ search }}&category={{ category }}&page={{ num }}">{{ num }}</a>
+                  <a class="page-link" href="?search={{ search }}&category={{ category }}&page={{ num }}">
+                    {{ num }}
+                  </a>
                 </li>
               {% endif %}
             {% endfor %}
 
             {% if page_obj.has_next %}
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&category={{ category }}&page={{ page_obj.next_page_number }}">Next</a>
+                <a class="page-link" href="?search={{ search }}&category={{ category }}&page={{ page_obj.next_page_number }}">
+                  Next
+                </a>
               </li>
 
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&category={{ category }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+                <a class="page-link" href="?search={{ search }}&category={{ category }}&page={{ page_obj.paginator.num_pages }}">
+                  Last
+                </a>
               </li>
             {% endif %}
           </ul>
         </nav>
       </div>
     {% endif %}
+  </section>
+</div>
+
+<div class="shift_management_dropdown" id="shiftManagementSearchDropdown">
+  {% for shift_name in all_shift_names %}
+    <button
+      type="button"
+      class="shift_management_dropdown_item shift_management_search_option"
+      data-value="{{ shift_name }}"
+    >
+      <span class="shift_management_dropdown_icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M12 7V12L15 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </span>
+
+      <span>{{ shift_name }}</span>
+    </button>
+  {% endfor %}
+
+  <div class="shift_management_no_result" id="shiftManagementNoResult">
+    No shift found
   </div>
 </div>
 
-<div class="custom-delete-backdrop" id="customDeleteBackdrop">
-  <div class="custom-delete-modal">
-    <button type="button" class="modal-close-x" id="deleteModalClose">
-      <i class="fas fa-times"></i>
+<div class="shift_management_dropdown" id="shiftManagementCategoryDropdown">
+  <button
+    type="button"
+    class="shift_management_dropdown_item shift_management_category_option"
+    data-value=""
+  >
+    <span class="shift_management_dropdown_icon">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M4 6H20M7 12H17M10 18H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </span>
+
+    <span>All Categories</span>
+
+    <svg class="shift_management_dropdown_check" viewBox="0 0 24 24" fill="none">
+      <path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  {% for value, label in category_choices %}
+    <button
+      type="button"
+      class="shift_management_dropdown_item shift_management_category_option"
+      data-value="{{ value }}"
+    >
+      <span class="shift_management_dropdown_icon">
+        {% if value == 'regular' %}
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        {% else %}
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L14.7 8.5L21 9.4L16.5 13.8L17.6 20L12 17.1L6.4 20L7.5 13.8L3 9.4L9.3 8.5L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        {% endif %}
+      </span>
+
+      <span>{{ label }}</span>
+
+      <svg class="shift_management_dropdown_check" viewBox="0 0 24 24" fill="none">
+        <path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  {% endfor %}
+</div>
+
+<div class="shift_management_delete_backdrop" id="shiftManagementDeleteBackdrop">
+  <div class="shift_management_delete_modal">
+    <button
+      type="button"
+      class="shift_management_modal_close"
+      id="shiftManagementDeleteClose"
+      aria-label="Close"
+    >
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
     </button>
 
-    <div class="custom-delete-top">
-      <div class="delete-icon-wrap">
-        <i class="fas fa-trash-alt"></i>
+    <div class="shift_management_delete_header">
+      <div class="shift_management_delete_icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 11V17M14 11V17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
       </div>
 
-      <div class="custom-delete-title">Delete Shift?</div>
-      <p class="custom-delete-text">
+      <div class="shift_management_delete_title">Delete Shift?</div>
+
+      <p class="shift_management_delete_text">
         This shift will be permanently removed from the system.
       </p>
     </div>
 
-    <div class="delete-shift-name-box">
-      <span class="delete-shift-label">Selected Shift</span>
-      <span class="delete-shift-value" id="deleteShiftName">Shift Name</span>
+    <div class="shift_management_delete_body">
+      <div class="shift_management_delete_name">
+        <span class="shift_management_delete_label">Selected Shift</span>
+        <span class="shift_management_delete_value" id="shiftManagementDeleteName">Shift Name</span>
+      </div>
+
+      <div class="shift_management_delete_warning">
+        This action cannot be undone.
+      </div>
     </div>
 
-    <div class="custom-delete-warning">
-      <i class="fas fa-exclamation-triangle mr-1"></i>
-      This action cannot be undone.
-    </div>
-
-    <form method="post" id="customDeleteForm">
+    <form method="post" id="shiftManagementDeleteForm">
       {% csrf_token %}
-      <div class="custom-delete-actions">
-        <button type="button" class="modal-cancel-btn" id="deleteCancelBtn">
+
+      <div class="shift_management_delete_actions">
+        <button
+          type="button"
+          class="shift_management_modal_button shift_management_modal_cancel"
+          id="shiftManagementDeleteCancel"
+        >
           Cancel
         </button>
 
-        <button type="submit" class="modal-delete-btn">
-          <i class="fas fa-trash mr-1"></i>
-          Yes, Delete
+        <button
+          type="submit"
+          class="shift_management_modal_button shift_management_modal_delete"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Yes, Delete</span>
         </button>
       </div>
     </form>
   </div>
 </div>
-<br>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  const input = document.getElementById('shiftSearchInput');
-  const suggestions = document.getElementById('shiftSuggestions');
-  const suggestionItems = document.querySelectorAll('.shift-suggestion-item');
-  const noSuggestion = document.getElementById('noSuggestion');
-  const toasts = document.querySelectorAll('.custom-toast');
 
-  const deleteButtons = document.querySelectorAll('.delete-shift-btn');
-  const deleteBackdrop = document.getElementById('customDeleteBackdrop');
-  const deleteForm = document.getElementById('customDeleteForm');
-  const deleteShiftName = document.getElementById('deleteShiftName');
-  const deleteModalClose = document.getElementById('deleteModalClose');
-  const deleteCancelBtn = document.getElementById('deleteCancelBtn');
+<br>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+
+  const searchInput = document.getElementById("shiftManagementSearchInput");
+  const searchDropdown = document.getElementById("shiftManagementSearchDropdown");
+  const searchOptions = Array.from(document.querySelectorAll(".shift_management_search_option"));
+  const noSearchResult = document.getElementById("shiftManagementNoResult");
+
+  const categorySelect = document.getElementById("shiftManagementCategorySelect");
+  const customSelect = document.getElementById("shiftManagementCustomSelect");
+  const categoryTrigger = document.getElementById("shiftManagementCategoryTrigger");
+  const categoryLabel = document.getElementById("shiftManagementCategoryLabel");
+  const categoryDropdown = document.getElementById("shiftManagementCategoryDropdown");
+  const categoryOptions = Array.from(document.querySelectorAll(".shift_management_category_option"));
+
+  const deleteBackdrop = document.getElementById("shiftManagementDeleteBackdrop");
+  const deleteForm = document.getElementById("shiftManagementDeleteForm");
+  const deleteName = document.getElementById("shiftManagementDeleteName");
+  const deleteClose = document.getElementById("shiftManagementDeleteClose");
+  const deleteCancel = document.getElementById("shiftManagementDeleteCancel");
+  const deleteButtons = document.querySelectorAll(".shift_management_delete_button");
+
+  let activeSearchIndex = -1;
+  let activeCategoryIndex = -1;
+  let resizeTimer = null;
 
   function closeToast(toast) {
-    toast.style.animation = 'toastSlideOut .25s ease forwards';
-    setTimeout(() => {
+    if (!toast) {
+      return;
+    }
+
+    toast.style.animation = "shift_management_toast_exit 0.22s ease forwards";
+
+    window.setTimeout(function () {
       toast.remove();
-    }, 250);
+    }, 220);
   }
 
-  toasts.forEach(toast => {
-    const closeBtn = toast.querySelector('.toast-close');
+  document.querySelectorAll(".shift_management_toast").forEach(function (toast) {
+    const closeButton = toast.querySelector(".shift_management_toast_close");
 
-    closeBtn.addEventListener('click', function () {
-      closeToast(toast);
-    });
+    if (closeButton) {
+      closeButton.addEventListener("click", function () {
+        closeToast(toast);
+      });
+    }
 
-    setTimeout(() => {
+    window.setTimeout(function () {
       closeToast(toast);
-    }, 4000);
+    }, 4200);
   });
 
-  function showSuggestions() {
-    suggestions.style.display = 'block';
+  function positionDropdown(anchor, dropdown) {
+    if (!anchor || !dropdown) {
+      return;
+    }
+
+    const rect = anchor.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const gap = 6;
+    const dropdownHeight = Math.min(dropdown.scrollHeight || 250, 260);
+    const spaceBelow = viewportHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    const openUp = spaceBelow < dropdownHeight + gap && spaceAbove > spaceBelow;
+
+    dropdown.style.left = Math.round(rect.left) + "px";
+    dropdown.style.width = Math.round(rect.width) + "px";
+    dropdown.style.maxWidth = Math.round(rect.width) + "px";
+
+    dropdown.classList.toggle("open_up", openUp);
+
+    if (openUp) {
+      dropdown.style.top = "auto";
+      dropdown.style.bottom = Math.round(viewportHeight - rect.top + gap) + "px";
+    } else {
+      dropdown.style.bottom = "auto";
+      dropdown.style.top = Math.round(rect.bottom + gap) + "px";
+    }
   }
 
-  function hideSuggestions() {
-    suggestions.style.display = 'none';
+  function clearSearchHighlight() {
+    searchOptions.forEach(function (option) {
+      option.classList.remove("highlighted");
+    });
+
+    activeSearchIndex = -1;
   }
 
-  function filterSuggestions(value) {
+  function getVisibleSearchOptions() {
+    return searchOptions.filter(function (option) {
+      return option.style.display !== "none";
+    });
+  }
+
+  function highlightSearchOption(index) {
+    const visibleOptions = getVisibleSearchOptions();
+
+    visibleOptions.forEach(function (option) {
+      option.classList.remove("highlighted");
+    });
+
+    if (!visibleOptions.length) {
+      activeSearchIndex = -1;
+      return;
+    }
+
+    if (index < 0) {
+      index = visibleOptions.length - 1;
+    }
+
+    if (index >= visibleOptions.length) {
+      index = 0;
+    }
+
+    activeSearchIndex = index;
+    visibleOptions[index].classList.add("highlighted");
+    visibleOptions[index].scrollIntoView({ block: "nearest" });
+  }
+
+  function filterSearchOptions() {
+    const keyword = String(searchInput.value || "").trim().toLowerCase();
     let visibleCount = 0;
-    const searchValue = value.toLowerCase().trim();
 
-    suggestionItems.forEach(item => {
-      const text = item.dataset.value.toLowerCase();
+    searchOptions.forEach(function (option) {
+      const value = String(option.dataset.value || "").toLowerCase();
+      const visible = !keyword || value.includes(keyword);
 
-      if (text.includes(searchValue)) {
-        item.style.display = 'flex';
-        visibleCount++;
-      } else {
-        item.style.display = 'none';
+      option.style.display = visible ? "flex" : "none";
+
+      if (visible) {
+        visibleCount += 1;
       }
     });
 
-    noSuggestion.style.display = visibleCount === 0 ? 'block' : 'none';
+    noSearchResult.style.display = visibleCount ? "none" : "block";
+    clearSearchHighlight();
   }
 
-  input.addEventListener('focus', function () {
-    showSuggestions();
-    filterSuggestions(input.value);
-  });
+  function openSearchDropdown() {
+    closeCategoryDropdown();
+    filterSearchOptions();
+    searchDropdown.classList.add("show");
+    positionDropdown(searchInput, searchDropdown);
+  }
 
-  input.addEventListener('click', function () {
-    showSuggestions();
-    filterSuggestions(input.value);
-  });
+  function closeSearchDropdown() {
+    searchDropdown.classList.remove("show");
+    clearSearchHighlight();
+  }
 
-  input.addEventListener('input', function () {
-    showSuggestions();
-    filterSuggestions(input.value);
-  });
+  function selectSearchOption(option) {
+    if (!option) {
+      return;
+    }
 
-  suggestionItems.forEach(item => {
-    item.addEventListener('click', function () {
-      input.value = this.dataset.value;
-      hideSuggestions();
-    });
-  });
+    searchInput.value = option.dataset.value || "";
+    closeSearchDropdown();
+    searchInput.focus();
+  }
 
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.shift-search-wrap')) {
-      hideSuggestions();
+  searchInput.addEventListener("focus", openSearchDropdown);
+  searchInput.addEventListener("click", openSearchDropdown);
+  searchInput.addEventListener("input", openSearchDropdown);
+
+  searchInput.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+
+      if (!searchDropdown.classList.contains("show")) {
+        openSearchDropdown();
+      }
+
+      highlightSearchOption(activeSearchIndex + 1);
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+
+      if (!searchDropdown.classList.contains("show")) {
+        openSearchDropdown();
+      }
+
+      highlightSearchOption(activeSearchIndex - 1);
+    }
+
+    if (event.key === "Enter") {
+      const visibleOptions = getVisibleSearchOptions();
+
+      if (activeSearchIndex >= 0 && visibleOptions[activeSearchIndex]) {
+        event.preventDefault();
+        selectSearchOption(visibleOptions[activeSearchIndex]);
+      }
+    }
+
+    if (event.key === "Escape") {
+      closeSearchDropdown();
     }
   });
 
-  function openDeleteModal(actionUrl, shiftName) {
-    deleteForm.action = actionUrl;
-    deleteShiftName.textContent = shiftName;
-    deleteBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeDeleteModal() {
-    deleteBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-    deleteForm.action = '';
-    deleteShiftName.textContent = 'Shift Name';
-  }
-
-  deleteButtons.forEach(button => {
-    button.addEventListener('click', function () {
-      const actionUrl = this.getAttribute('data-action');
-      const shiftName = this.getAttribute('data-shift-name');
-      openDeleteModal(actionUrl, shiftName);
+  searchOptions.forEach(function (option) {
+    option.addEventListener("click", function () {
+      selectSearchOption(option);
     });
   });
 
-  deleteModalClose.addEventListener('click', closeDeleteModal);
-  deleteCancelBtn.addEventListener('click', closeDeleteModal);
+  function getSelectedCategoryText() {
+    const selectedOption = categorySelect.options[categorySelect.selectedIndex];
 
-  deleteBackdrop.addEventListener('click', function (e) {
-    if (e.target === deleteBackdrop) {
+    return selectedOption
+      ? selectedOption.textContent.trim()
+      : "All Categories";
+  }
+
+  function refreshCategory() {
+    categoryLabel.textContent = getSelectedCategoryText();
+
+    categoryOptions.forEach(function (option) {
+      option.classList.toggle(
+        "selected",
+        String(option.dataset.value || "") === String(categorySelect.value || "")
+      );
+    });
+  }
+
+  function clearCategoryHighlight() {
+    categoryOptions.forEach(function (option) {
+      option.classList.remove("highlighted");
+    });
+
+    activeCategoryIndex = -1;
+  }
+
+  function highlightCategoryOption(index) {
+    categoryOptions.forEach(function (option) {
+      option.classList.remove("highlighted");
+    });
+
+    if (!categoryOptions.length) {
+      activeCategoryIndex = -1;
+      return;
+    }
+
+    if (index < 0) {
+      index = categoryOptions.length - 1;
+    }
+
+    if (index >= categoryOptions.length) {
+      index = 0;
+    }
+
+    activeCategoryIndex = index;
+    categoryOptions[index].classList.add("highlighted");
+    categoryOptions[index].scrollIntoView({ block: "nearest" });
+  }
+
+  function openCategoryDropdown() {
+    closeSearchDropdown();
+    customSelect.classList.add("open");
+    categoryDropdown.classList.add("show");
+    categoryTrigger.setAttribute("aria-expanded", "true");
+    refreshCategory();
+    clearCategoryHighlight();
+    positionDropdown(categoryTrigger, categoryDropdown);
+  }
+
+  function closeCategoryDropdown() {
+    customSelect.classList.remove("open");
+    categoryDropdown.classList.remove("show");
+    categoryTrigger.setAttribute("aria-expanded", "false");
+    clearCategoryHighlight();
+  }
+
+  function selectCategoryOption(option) {
+    if (!option) {
+      return;
+    }
+
+    categorySelect.value = option.dataset.value || "";
+
+    categorySelect.dispatchEvent(
+      new Event("change", {
+        bubbles: true
+      })
+    );
+
+    refreshCategory();
+    closeCategoryDropdown();
+    categoryTrigger.focus();
+  }
+
+  categoryTrigger.addEventListener("click", function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (categoryDropdown.classList.contains("show")) {
+      closeCategoryDropdown();
+    } else {
+      openCategoryDropdown();
+    }
+  });
+
+  categoryTrigger.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+
+      if (!categoryDropdown.classList.contains("show")) {
+        openCategoryDropdown();
+      }
+
+      highlightCategoryOption(activeCategoryIndex + 1);
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+
+      if (!categoryDropdown.classList.contains("show")) {
+        openCategoryDropdown();
+      }
+
+      highlightCategoryOption(activeCategoryIndex - 1);
+    }
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+
+      if (
+        categoryDropdown.classList.contains("show") &&
+        activeCategoryIndex >= 0
+      ) {
+        selectCategoryOption(categoryOptions[activeCategoryIndex]);
+      } else if (categoryDropdown.classList.contains("show")) {
+        closeCategoryDropdown();
+      } else {
+        openCategoryDropdown();
+      }
+    }
+
+    if (event.key === "Escape") {
+      closeCategoryDropdown();
+    }
+  });
+
+  categoryOptions.forEach(function (option) {
+    option.addEventListener("click", function () {
+      selectCategoryOption(option);
+    });
+  });
+
+  refreshCategory();
+
+  function updateDropdownPositions() {
+    if (searchDropdown.classList.contains("show")) {
+      positionDropdown(searchInput, searchDropdown);
+    }
+
+    if (categoryDropdown.classList.contains("show")) {
+      positionDropdown(categoryTrigger, categoryDropdown);
+    }
+  }
+
+  window.addEventListener("scroll", updateDropdownPositions, true);
+
+  window.addEventListener("resize", function () {
+    window.clearTimeout(resizeTimer);
+
+    resizeTimer = window.setTimeout(function () {
+      updateDropdownPositions();
+    }, 80);
+  });
+
+  function openDeleteModal(actionUrl, shiftName) {
+    closeSearchDropdown();
+    closeCategoryDropdown();
+
+    deleteForm.action = actionUrl;
+    deleteName.textContent = shiftName || "Shift Name";
+    deleteBackdrop.classList.add("show");
+    document.body.classList.add("shift_management_modal_open");
+  }
+
+  function closeDeleteModal() {
+    deleteBackdrop.classList.remove("show");
+    document.body.classList.remove("shift_management_modal_open");
+    deleteForm.action = "";
+    deleteName.textContent = "Shift Name";
+  }
+
+  deleteButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      openDeleteModal(
+        button.dataset.action,
+        button.dataset.shiftName
+      );
+    });
+  });
+
+  deleteClose.addEventListener("click", closeDeleteModal);
+  deleteCancel.addEventListener("click", closeDeleteModal);
+
+  deleteBackdrop.addEventListener("click", function (event) {
+    if (event.target === deleteBackdrop) {
       closeDeleteModal();
     }
   });
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && deleteBackdrop.classList.contains('show')) {
+  document.addEventListener("click", function (event) {
+    if (
+      !event.target.closest("#shiftManagementSearchInput") &&
+      !event.target.closest("#shiftManagementSearchDropdown")
+    ) {
+      closeSearchDropdown();
+    }
+
+    if (
+      !event.target.closest("#shiftManagementCustomSelect") &&
+      !event.target.closest("#shiftManagementCategoryDropdown")
+    ) {
+      closeCategoryDropdown();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") {
+      return;
+    }
+
+    closeSearchDropdown();
+    closeCategoryDropdown();
+
+    if (deleteBackdrop.classList.contains("show")) {
       closeDeleteModal();
     }
   });

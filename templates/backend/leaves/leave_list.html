@@ -7,1196 +7,2147 @@
 <style>
   html,
   body {
-    overflow-x: hidden;
-    background: #ffffff !important;
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
   }
 
-  .leave-page,
-  .leave-page * {
-    box-sizing: border-box;
+  body.leave_management_modal_open {
+    overflow: hidden !important;
   }
 
-  .leave-page {
+  .leave_management_page,
+  .leave_management_page *,
+  .leave_management_modal_backdrop,
+  .leave_management_modal_backdrop *,
+  .leave_management_toast_container,
+  .leave_management_toast_container * {
+    box-sizing: border-box !important;
+  }
+
+  .leave_management_page {
+    --lm-primary: #2563eb;
+    --lm-primary-dark: #1d4ed8;
+    --lm-primary-soft: #eff6ff;
+    --lm-primary-border: #bfdbfe;
+    --lm-success: #15803d;
+    --lm-success-soft: #dcfce7;
+    --lm-success-border: #bbf7d0;
+    --lm-warning: #a16207;
+    --lm-warning-soft: #fef3c7;
+    --lm-warning-border: #fde68a;
+    --lm-danger: #dc2626;
+    --lm-danger-soft: #fee2e2;
+    --lm-danger-border: #fecaca;
+    --lm-purple: #7c3aed;
+    --lm-purple-soft: #ede9fe;
+    --lm-cyan: #0e7490;
+    --lm-cyan-soft: #cffafe;
+    --lm-text: #172033;
+    --lm-soft: #526078;
+    --lm-muted: #94a3b8;
+    --lm-border: #dce4ef;
+    --lm-surface: #ffffff;
+
+    width: 100%;
     max-width: 100%;
-    animation: fadeUp .45s ease;
+    padding: 0 !important;
+    color: var(--lm-text);
+    animation: leaveManagementPageEnter 0.42s ease both;
   }
 
-  .leave-hero {
-    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
-    border-radius: 24px;
-    padding: 30px;
-    color: #fff;
-    box-shadow: 0 22px 46px rgba(78, 115, 223, .25);
-    margin-bottom: 24px;
+  .leave_management_page a {
+    color: inherit;
+    text-decoration: none !important;
+  }
+
+  .leave_management_page button,
+  .leave_management_page input {
+    font: inherit !important;
+  }
+
+  .leave_management_page svg,
+  .leave_management_modal_backdrop svg,
+  .leave_management_toast_container svg {
+    display: block !important;
+  }
+
+  .leave_management_hero {
     position: relative;
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 11px;
+    padding: 15px 19px;
     overflow: hidden;
+    color: #ffffff;
+    background: linear-gradient(
+      120deg,
+      #5267ef 0%,
+      #377edb 52%,
+      #24b5c5 100%
+    );
+    border-radius: 17px;
+    box-shadow: 0 14px 31px rgba(63, 119, 223, 0.21);
   }
 
-  .leave-hero::before,
-  .leave-hero::after {
+  .leave_management_hero::before,
+  .leave_management_hero::after {
     content: "";
     position: absolute;
     border-radius: 50%;
-    background: rgba(255,255,255,.13);
-    animation: floatShape 6s ease-in-out infinite;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
   }
 
-  .leave-hero::before {
-    width: 230px;
-    height: 230px;
-    top: -90px;
-    right: -65px;
+  .leave_management_hero::before {
+    top: -105px;
+    right: -46px;
+    width: 205px;
+    height: 205px;
+    animation: leaveManagementBubbleOne 7s ease-in-out infinite;
   }
 
-  .leave-hero::after {
-    width: 130px;
-    height: 130px;
-    right: 155px;
-    bottom: -70px;
-    animation-direction: reverse;
+  .leave_management_hero::after {
+    right: 175px;
+    bottom: -75px;
+    width: 125px;
+    height: 125px;
+    animation: leaveManagementBubbleTwo 8s ease-in-out infinite;
   }
 
-  .leave-hero-content {
+  .leave_management_hero_content {
     position: relative;
     z-index: 2;
+    width: 100%;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 18px;
-    flex-wrap: wrap;
   }
 
-  .leave-hero h1 {
-    font-weight: 900;
-    margin-bottom: 6px;
-    color: #fff;
-  }
-
-  .leave-hero p {
-    color: rgba(255,255,255,.9);
-    margin-bottom: 0;
-    font-weight: 600;
-  }
-
-  .hero-btn {
-    border: 0;
-    border-radius: 15px;
-    background: #fff;
-    color: #344054;
-    padding: 12px 18px;
-    font-weight: 900;
-    box-shadow: 0 14px 26px rgba(0,0,0,.16);
-    transition: .22s ease;
-    white-space: nowrap;
-  }
-
-  .hero-btn:hover {
-    color: #4e73df;
-    transform: translateY(-3px);
-  }
-
-  .toast-container-custom {
-    position: fixed;
-    top: 88px;
-    right: 24px;
-    z-index: 99999;
-    width: 360px;
-    max-width: calc(100% - 32px);
-  }
-
-  .custom-toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    margin-bottom: 12px;
-    color: #fff;
-    box-shadow: 0 14px 34px rgba(0,0,0,.18);
-    animation: toastSlideIn .35s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .custom-toast::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 4px;
-    width: 100%;
-    background: rgba(255,255,255,.55);
-    animation: toastProgress 4s linear forwards;
-  }
-
-  .custom-toast.success {
-    background: linear-gradient(135deg, #1f9254, #31c978);
-  }
-
-  .custom-toast.error,
-  .custom-toast.danger {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-  }
-
-  .custom-toast.warning {
-    background: linear-gradient(135deg, #af7d00, #ffc94d);
-  }
-
-  .custom-toast.info {
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-  }
-
-  .toast-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .toast-content {
-    flex: 1;
-  }
-
-  .toast-title {
-    font-weight: 900;
-    margin-bottom: 2px;
-  }
-
-  .toast-message {
-    font-size: 14px;
-    line-height: 1.35;
-  }
-
-  .toast-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 18px;
-    cursor: pointer;
-    opacity: .85;
-  }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(180px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-
-  .stat-card {
-    background: #fff;
-    border-radius: 22px;
-    padding: 20px;
-    box-shadow: 0 14px 34px rgba(0,0,0,.075);
-    position: relative;
-    overflow: hidden;
-    transition: .22s ease;
-  }
-
-  .stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 42px rgba(0,0,0,.11);
-  }
-
-  .stat-card::after {
-    content: "";
-    position: absolute;
-    right: -28px;
-    bottom: -28px;
-    width: 92px;
-    height: 92px;
-    border-radius: 50%;
-    background: #f4f7ff;
-  }
-
-  .stat-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-    margin-bottom: 14px;
-    position: relative;
-    z-index: 2;
-  }
-
-  .stat-blue {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .stat-green {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .stat-yellow {
-    background: #fff3d8;
-    color: #af7d00;
-  }
-
-  .stat-label {
-    color: #667085;
-    font-size: 12px;
-    font-weight: 900;
-    text-transform: uppercase;
-    position: relative;
-    z-index: 2;
-  }
-
-  .stat-value {
-    color: #344054;
-    font-size: 26px;
-    font-weight: 900;
-    margin-bottom: 0;
-    position: relative;
-    z-index: 2;
-  }
-
-  .filter-panel {
-    background: #fff;
-    border-radius: 22px;
-    box-shadow: 0 14px 34px rgba(0,0,0,.075);
-    margin-bottom: 24px;
-    overflow: visible;
-  }
-
-  .filter-body {
-    padding: 20px;
-  }
-
-  .filter-grid {
-    display: grid;
-    grid-template-columns: minmax(260px, 1fr) 120px 120px;
-    gap: 12px;
-    align-items: end;
-  }
-
-  .filter-label {
-    display: block;
-    font-size: 13px;
-    font-weight: 900;
-    color: #4f5d73;
-    margin-bottom: 7px;
-  }
-
-  .search-wrap {
-    position: relative;
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 15px;
-    top: 44px;
-    color: #98a2b3;
-    z-index: 2;
-  }
-
-  .search-input {
-    width: 100%;
-    min-height: 48px;
-    border: 1px solid #dbe3f0;
-    border-radius: 14px;
-    background: #fff;
-    color: #344054;
-    transition: .22s ease;
-    padding-left: 42px;
-  }
-
-  .search-input:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
-    outline: none;
-  }
-
-  .filter-btn,
-  .reset-btn {
-    min-height: 48px;
-    border-radius: 14px;
-    font-weight: 900;
-    transition: .22s ease;
-  }
-
-  .filter-btn:hover,
-  .reset-btn:hover {
-    transform: translateY(-2px);
-  }
-
-  .list-shell {
-    background: #fff;
-    border-radius: 24px;
-    box-shadow: 0 18px 45px rgba(0,0,0,.08);
-    overflow: hidden;
-    margin-bottom: 30px;
-  }
-
-  .list-header {
-    padding: 22px 24px;
-    border-bottom: 1px solid #eef2f7;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .list-title {
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 4px;
-  }
-
-  .list-subtitle {
-    color: #667085;
-    font-size: 13px;
-    margin-bottom: 0;
-  }
-
-  .result-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #eef3ff;
-    color: #4e73df;
-    border-radius: 999px;
-    padding: 9px 14px;
-    font-weight: 900;
-    font-size: 13px;
-  }
-
-  .list-body {
-    padding: 20px 24px 24px;
-  }
-
-  .leave-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 10px;
-    table-layout: fixed;
-    margin-bottom: 0;
-  }
-
-  .leave-table thead th {
-    background: #f4f7fb;
-    border: 0;
-    color: #4f5d73;
-    font-weight: 900;
-    font-size: 12px;
-    text-transform: uppercase;
-    padding: 14px 12px;
-    white-space: nowrap;
-  }
-
-  .leave-table thead th:first-child {
-    border-radius: 14px 0 0 14px;
-  }
-
-  .leave-table thead th:last-child {
-    border-radius: 0 14px 14px 0;
-  }
-
-  .leave-table tbody tr {
-    background: #fff;
-    box-shadow: 0 8px 22px rgba(0,0,0,.055);
-    transition: .22s ease;
-    animation: fadeRow .25s ease;
-  }
-
-  .leave-table tbody tr:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 30px rgba(0,0,0,.09);
-  }
-
-  .leave-table tbody td {
-    border-top: 1px solid #eef2f7;
-    border-bottom: 1px solid #eef2f7;
-    padding: 14px 12px;
-    vertical-align: middle;
-    color: #344054;
-    min-width: 0;
-  }
-
-  .leave-table tbody td:first-child {
-    border-left: 1px solid #eef2f7;
-    border-radius: 14px 0 0 14px;
-  }
-
-  .leave-table tbody td:last-child {
-    border-right: 1px solid #eef2f7;
-    border-radius: 0 14px 14px 0;
-  }
-
-  .col-employee {
-    width: 20%;
-  }
-
-  .col-status {
-    width: 145px;
-  }
-
-  .col-dates {
-    width: 25%;
-  }
-
-  .col-days {
-    width: 190px;
-  }
-
-  .col-created {
-    width: 140px;
-  }
-
-  .col-action {
-    width: 240px;
-    text-align: right;
-  }
-
-  .pill {
+  .leave_management_hero_label {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 8px 12px;
-    border-radius: 999px;
-    font-size: 12px;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.6rem;
     font-weight: 900;
-    max-width: 100%;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .leave_management_hero_label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(187, 247, 208, 0.16);
+    animation: leaveManagementPulse 1.8s ease-in-out infinite;
+  }
+
+  .leave_management_hero h1 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
+  }
+
+  .leave_management_hero p {
+    margin: 5px 0 0 !important;
+    color: rgba(255, 255, 255, 0.84) !important;
+    font-size: 0.67rem !important;
+    font-weight: 700 !important;
+  }
+
+  .leave_management_hero_button {
+    min-height: 40px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    color: var(--lm-primary-dark) !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    border-radius: 11px !important;
+    font-size: 0.68rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: 0 9px 20px rgba(15, 23, 42, 0.16) !important;
+    transition:
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease !important;
+  }
+
+  .leave_management_hero_button svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    transition: transform 180ms ease;
+  }
+
+  .leave_management_hero_button:hover {
+    color: var(--lm-primary) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 27px rgba(15, 23, 42, 0.21) !important;
+  }
+
+  .leave_management_hero_button:hover svg {
+    transform: rotate(8deg) scale(1.08);
+  }
+
+  .leave_management_stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 11px;
+  }
+
+  .leave_management_stat {
+    position: relative;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--lm-border);
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    animation: leaveManagementCardEnter 0.4s ease both;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .leave_management_stat:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .leave_management_stat:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .leave_management_stat::after {
+    content: "";
+    position: absolute;
+    right: -33px;
+    bottom: -37px;
+    width: 92px;
+    height: 92px;
+    background: #f2f6ff;
+    border-radius: 50%;
+    transition: transform 220ms ease;
+  }
+
+  .leave_management_stat:hover {
+    transform: translateY(-4px);
+    border-color: var(--lm-primary-border);
+    box-shadow: 0 15px 32px rgba(37, 99, 235, 0.11);
+  }
+
+  .leave_management_stat:hover::after {
+    transform: scale(1.18);
+  }
+
+  .leave_management_stat_icon {
+    position: relative;
+    z-index: 2;
+    width: 41px;
+    height: 41px;
+    min-width: 41px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    transition: transform 200ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .leave_management_stat:hover .leave_management_stat_icon {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .leave_management_stat_icon svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .leave_management_stat_icon.blue {
+    color: var(--lm-primary);
+    background: var(--lm-primary-soft);
+  }
+
+  .leave_management_stat_icon.green {
+    color: var(--lm-success);
+    background: var(--lm-success-soft);
+  }
+
+  .leave_management_stat_icon.yellow {
+    color: var(--lm-warning);
+    background: var(--lm-warning-soft);
+  }
+
+  .leave_management_stat_copy {
+    position: relative;
+    z-index: 2;
     min-width: 0;
   }
 
-  .pill-user {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .pill-date {
-    background: #f1f3f7;
-    color: #4f5d73;
-  }
-
-  .pill-days {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .pill-created {
-    background: #fff3d8;
-    color: #af7d00;
-  }
-
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 900;
+  .leave_management_stat_label {
+    color: var(--lm-soft);
+    font-size: 0.55rem;
+    font-weight: 950;
+    letter-spacing: 0.025em;
     text-transform: uppercase;
-    max-width: 100%;
   }
 
-  .status-pending {
-    background: #fff3d8;
-    color: #af7d00;
-  }
-
-  .status-approved {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .status-rejected {
-    background: #ffe3e3;
-    color: #d63333;
-  }
-
-  .status-partially_approved {
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .days-summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-
-  .day-mini {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 5px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 900;
-  }
-
-  .day-total {
-    background: #f1f3f7;
-    color: #4f5d73;
-  }
-
-  .day-approved {
-    background: #e9f8ee;
-    color: #1f9254;
-  }
-
-  .day-rejected {
-    background: #ffe3e3;
-    color: #d63333;
-  }
-
-  .day-pending {
-    background: #fff3d8;
-    color: #af7d00;
-  }
-
-  .truncate-text {
-    display: inline-block;
-    max-width: 100%;
+  .leave_management_stat_value {
+    margin: 4px 0 0 !important;
     overflow: hidden;
-    text-overflow: ellipsis;
+    color: var(--lm-text);
+    font-size: 1.05rem;
+    font-weight: 950;
+    line-height: 1;
     white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  .action-stack {
+  .leave_management_filter {
+    margin-bottom: 11px;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid var(--lm-border);
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    animation: leaveManagementCardEnter 0.45s ease both;
+  }
+
+  .leave_management_filter_grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) 105px 105px;
+    gap: 9px;
+    align-items: end;
+  }
+
+  .leave_management_filter_group {
+    min-width: 0;
+  }
+
+  .leave_management_filter_label {
+    display: block !important;
+    margin: 0 0 5px !important;
+    color: var(--lm-text) !important;
+    font-size: 0.57rem !important;
+    font-weight: 950 !important;
+    text-transform: uppercase;
+  }
+
+  .leave_management_search_input {
+    width: 100% !important;
+    height: 41px !important;
+    min-height: 41px !important;
+    padding: 8px 11px !important;
+    margin: 0 !important;
+    color: var(--lm-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--lm-border) !important;
+    border-radius: 10px !important;
+    outline: none !important;
+    font-size: 0.68rem !important;
+    font-weight: 750 !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .leave_management_search_input:hover {
+    border-color: var(--lm-primary-border) !important;
+  }
+
+  .leave_management_search_input:focus {
+    border-color: var(--lm-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09) !important;
+    transform: translateY(-1px);
+  }
+
+  .leave_management_filter_button,
+  .leave_management_reset_button {
+    width: 100% !important;
+    height: 41px !important;
+    min-height: 41px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    font-size: 0.65rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease !important;
+  }
+
+  .leave_management_filter_button svg,
+  .leave_management_reset_button svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .leave_management_filter_button {
+    color: #ffffff !important;
+    background: linear-gradient(
+      135deg,
+      var(--lm-primary),
+      var(--lm-primary-dark)
+    ) !important;
+    border: 1px solid var(--lm-primary) !important;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.21) !important;
+  }
+
+  .leave_management_reset_button {
+    color: var(--lm-soft) !important;
+    background: #edf2f7 !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .leave_management_filter_button:hover,
+  .leave_management_reset_button:hover {
+    transform: translateY(-2px);
+  }
+
+  .leave_management_filter_button:hover {
+    box-shadow: 0 12px 23px rgba(37, 99, 235, 0.28) !important;
+  }
+
+  .leave_management_reset_button:hover {
+    color: var(--lm-danger) !important;
+    background: var(--lm-danger-soft) !important;
+    border-color: var(--lm-danger-border) !important;
+  }
+
+  .leave_management_list {
+    overflow: hidden;
+    margin-bottom: 18px;
+    background: #ffffff;
+    border: 1px solid var(--lm-border);
+    border-radius: 15px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.065);
+    animation: leaveManagementCardEnter 0.5s ease both;
+  }
+
+  .leave_management_list_header {
+    min-height: 55px;
     display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    flex-wrap: nowrap;
-  }
-
-  .action-btn {
-    min-width: 42px;
-    height: 38px;
-    border-radius: 11px;
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    transition: .22s ease;
-    flex-shrink: 0;
-    font-weight: 900;
-    padding: 0 12px;
-  }
-
-  .action-btn:hover {
-    transform: translateY(-3px) scale(1.03);
-  }
-
-  .mobile-list {
-    display: none;
-  }
-
-  .mobile-card {
-    border: 1px solid #eef2f7;
-    border-radius: 18px;
-    padding: 16px;
-    background: #fff;
-    box-shadow: 0 10px 24px rgba(0,0,0,.06);
-    margin-bottom: 14px;
-    animation: fadeRow .25s ease;
-  }
-
-  .mobile-card-top {
-    display: flex;
     justify-content: space-between;
-    align-items: flex-start;
     gap: 12px;
-    margin-bottom: 14px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--lm-border);
   }
 
-  .mobile-card-title {
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 5px;
-    word-break: break-word;
+  .leave_management_list_title {
+    margin: 0 !important;
+    color: var(--lm-text);
+    font-size: 0.75rem;
+    font-weight: 950;
   }
 
-  .mobile-card-subtitle {
-    color: #667085;
-    font-size: 12px;
+  .leave_management_list_subtitle {
+    margin: 3px 0 0 !important;
+    color: var(--lm-muted);
+    font-size: 0.55rem;
     font-weight: 700;
   }
 
-  .mobile-info-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+  .leave_management_result {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    color: var(--lm-primary);
+    background: var(--lm-primary-soft);
+    border: 1px solid var(--lm-primary-border);
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 950;
+    white-space: nowrap;
   }
 
-  .mobile-info-item {
-    background: #fafcff;
-    border: 1px solid #eef2f7;
-    border-radius: 14px;
-    padding: 11px;
+  .leave_management_result svg {
+    width: 13px !important;
+    height: 13px !important;
   }
 
-  .mobile-label {
-    color: #667085;
-    font-size: 11px;
-    font-weight: 900;
+  .leave_management_table_wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 8px;
+  }
+
+  .leave_management_table {
+    width: 100%;
+    min-width: 920px;
+    margin: 0 !important;
+    border-collapse: separate;
+    border-spacing: 0 7px;
+    table-layout: fixed;
+  }
+
+  .leave_management_table thead th {
+    padding: 8px 9px !important;
+    color: var(--lm-soft);
+    background: #f4f7fb;
+    border: 0 !important;
+    font-size: 0.5rem !important;
+    font-weight: 950 !important;
     text-transform: uppercase;
-    margin-bottom: 5px;
+    white-space: nowrap;
   }
 
-  .mobile-value {
-    color: #344054;
-    font-size: 13px;
-    font-weight: 900;
+  .leave_management_table thead th:first-child {
+    border-radius: 9px 0 0 9px;
+  }
+
+  .leave_management_table thead th:last-child {
+    border-radius: 0 9px 9px 0;
+  }
+
+  .leave_management_table tbody tr {
+    background: #ffffff;
+    box-shadow: 0 5px 15px rgba(15, 23, 42, 0.045);
+    animation: leaveManagementRowEnter 0.28s ease both;
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .leave_management_table tbody tr:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.09);
+  }
+
+  .leave_management_table tbody td {
+    padding: 8px 9px !important;
+    color: var(--lm-text);
+    background: #ffffff;
+    border-top: 1px solid #e8edf4 !important;
+    border-bottom: 1px solid #e8edf4 !important;
+    vertical-align: middle !important;
+    font-size: 0.58rem;
+  }
+
+  .leave_management_table tbody td:first-child {
+    border-left: 1px solid #e8edf4 !important;
+    border-radius: 10px 0 0 10px;
+  }
+
+  .leave_management_table tbody td:last-child {
+    border-right: 1px solid #e8edf4 !important;
+    border-radius: 0 10px 10px 0;
+  }
+
+  .leave_management_col_employee {
+    width: 18%;
+  }
+
+  .leave_management_col_status {
+    width: 13%;
+  }
+
+  .leave_management_col_dates {
+    width: 24%;
+  }
+
+  .leave_management_col_days {
+    width: 20%;
+  }
+
+  .leave_management_col_created {
+    width: 12%;
+  }
+
+  .leave_management_col_action {
+    width: 150px;
+    text-align: right;
+  }
+
+  .leave_management_pill {
+    max-width: 100%;
+    min-height: 25px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.53rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition: transform 160ms ease;
+  }
+
+  .leave_management_table tbody tr:hover .leave_management_pill {
+    transform: translateY(-1px);
+  }
+
+  .leave_management_pill svg {
+    width: 12px !important;
+    height: 12px !important;
+    min-width: 12px !important;
+  }
+
+  .leave_management_pill span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leave_management_employee {
+    color: var(--lm-primary);
+    background: var(--lm-primary-soft);
+    border-color: var(--lm-primary-border);
+  }
+
+  .leave_management_dates {
+    color: var(--lm-soft);
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+  }
+
+  .leave_management_created {
+    color: var(--lm-warning);
+    background: var(--lm-warning-soft);
+    border-color: var(--lm-warning-border);
+  }
+
+  .leave_management_status {
+    min-height: 25px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.5rem;
+    font-weight: 950;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .leave_management_status svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .leave_management_status.pending {
+    color: var(--lm-warning);
+    background: var(--lm-warning-soft);
+    border-color: var(--lm-warning-border);
+  }
+
+  .leave_management_status.approved {
+    color: var(--lm-success);
+    background: var(--lm-success-soft);
+    border-color: var(--lm-success-border);
+  }
+
+  .leave_management_status.rejected {
+    color: var(--lm-danger);
+    background: var(--lm-danger-soft);
+    border-color: var(--lm-danger-border);
+  }
+
+  .leave_management_status.partially_approved {
+    color: var(--lm-primary);
+    background: var(--lm-primary-soft);
+    border-color: var(--lm-primary-border);
+  }
+
+  .leave_management_days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .leave_management_day {
+    min-height: 23px;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 6px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.49rem;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .leave_management_day.total {
+    color: var(--lm-soft);
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+  }
+
+  .leave_management_day.approved {
+    color: var(--lm-success);
+    background: var(--lm-success-soft);
+    border-color: var(--lm-success-border);
+  }
+
+  .leave_management_day.rejected {
+    color: var(--lm-danger);
+    background: var(--lm-danger-soft);
+    border-color: var(--lm-danger-border);
+  }
+
+  .leave_management_day.pending {
+    color: var(--lm-warning);
+    background: var(--lm-warning-soft);
+    border-color: var(--lm-warning-border);
+  }
+
+  .leave_management_actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .leave_management_action {
+    width: 29px !important;
+    height: 29px !important;
+    min-width: 29px !important;
+    min-height: 29px !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 180ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .leave_management_action svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .leave_management_action.view {
+    color: var(--lm-primary) !important;
+    background: var(--lm-primary-soft) !important;
+    border: 1px solid var(--lm-primary-border) !important;
+  }
+
+  .leave_management_action.review {
+    color: var(--lm-success) !important;
+    background: var(--lm-success-soft) !important;
+    border: 1px solid var(--lm-success-border) !important;
+  }
+
+  .leave_management_action.edit {
+    color: var(--lm-cyan) !important;
+    background: var(--lm-cyan-soft) !important;
+    border: 1px solid #a5f3fc !important;
+  }
+
+  .leave_management_action.delete {
+    color: var(--lm-danger) !important;
+    background: var(--lm-danger-soft) !important;
+    border: 1px solid var(--lm-danger-border) !important;
+  }
+
+  .leave_management_action:hover {
+    color: #ffffff !important;
+    transform: translateY(-3px) scale(1.07);
+  }
+
+  .leave_management_action.view:hover {
+    background: var(--lm-primary) !important;
+    box-shadow: 0 8px 17px rgba(37, 99, 235, 0.21);
+  }
+
+  .leave_management_action.review:hover {
+    background: var(--lm-success) !important;
+    box-shadow: 0 8px 17px rgba(21, 128, 61, 0.21);
+  }
+
+  .leave_management_action.edit:hover {
+    background: var(--lm-cyan) !important;
+    box-shadow: 0 8px 17px rgba(14, 116, 144, 0.21);
+  }
+
+  .leave_management_action.delete:hover {
+    background: var(--lm-danger) !important;
+    box-shadow: 0 8px 17px rgba(220, 38, 38, 0.21);
+  }
+
+  .leave_management_mobile_list {
+    display: none;
+    padding: 8px;
+  }
+
+  .leave_management_mobile_card {
+    margin-bottom: 8px;
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid var(--lm-border);
+    border-radius: 11px;
+    box-shadow: 0 7px 18px rgba(15, 23, 42, 0.055);
+    animation: leaveManagementRowEnter 0.28s ease both;
+  }
+
+  .leave_management_mobile_top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .leave_management_mobile_title {
+    color: var(--lm-text);
+    font-size: 0.65rem;
+    font-weight: 950;
+  }
+
+  .leave_management_mobile_subtitle {
+    margin-top: 2px;
+    color: var(--lm-muted);
+    font-size: 0.5rem;
+    font-weight: 700;
+  }
+
+  .leave_management_mobile_grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .leave_management_mobile_item {
+    min-width: 0;
+    padding: 7px;
+    background: #f8faff;
+    border: 1px solid #e8edf4;
+    border-radius: 8px;
+  }
+
+  .leave_management_mobile_label {
+    margin-bottom: 3px;
+    color: var(--lm-muted);
+    font-size: 0.47rem;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .leave_management_mobile_value {
+    color: var(--lm-text);
+    font-size: 0.56rem;
+    font-weight: 850;
     word-break: break-word;
   }
 
-  .mobile-actions {
+  .leave_management_mobile_actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
-    gap: 10px;
-    margin-top: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
   }
 
-  .mobile-actions .btn {
+  .leave_management_mobile_action {
+    min-height: 32px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 6px 8px !important;
+    border-radius: 8px !important;
+    font-size: 0.55rem !important;
+    font-weight: 950 !important;
+  }
+
+  .leave_management_empty {
+    padding: 38px 15px;
+    color: var(--lm-muted);
+    text-align: center;
+  }
+
+  .leave_management_empty_icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 8px;
+    color: var(--lm-primary);
+    background: var(--lm-primary-soft);
+    border: 1px solid var(--lm-primary-border);
     border-radius: 13px;
-    font-weight: 900;
   }
 
-  .empty-box {
-    padding: 55px 20px;
-    text-align: center;
-    color: #98a2b3;
+  .leave_management_empty_icon svg {
+    width: 22px !important;
+    height: 22px !important;
   }
 
-  .empty-box i {
-    font-size: 42px;
-    margin-bottom: 12px;
+  .leave_management_empty_title {
+    color: var(--lm-text);
+    font-size: 0.7rem;
+    font-weight: 950;
   }
 
-  .pagination .page-link {
+  .leave_management_empty_text {
+    margin-top: 3px;
+    font-size: 0.56rem;
+    font-weight: 700;
+  }
+
+  .leave_management_pagination {
+    padding: 2px 9px 10px;
+  }
+
+  .leave_management_pagination .pagination {
+    gap: 4px;
+    margin: 0 !important;
+  }
+
+  .leave_management_pagination .page-link {
+    min-width: 30px !important;
+    min-height: 30px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    color: var(--lm-primary) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--lm-border) !important;
+    border-radius: 8px !important;
+    font-size: 0.59rem !important;
+    font-weight: 900 !important;
+    box-shadow: none !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .leave_management_pagination .page-link:hover,
+  .leave_management_pagination .page-item.active .page-link {
+    color: #ffffff !important;
+    background: var(--lm-primary) !important;
+    border-color: var(--lm-primary) !important;
+    transform: translateY(-2px);
+  }
+
+  .leave_management_toast_container {
+    position: fixed;
+    top: 80px;
+    right: 16px;
+    z-index: 10000001;
+    width: 330px;
+    max-width: calc(100% - 32px);
+  }
+
+  .leave_management_toast {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 9px;
+    padding: 11px 12px;
+    overflow: hidden;
+    color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
+    animation: leaveManagementToastEnter 0.22s ease both;
+  }
+
+  .leave_management_toast::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.65);
+    animation: leaveManagementToastProgress 4.2s linear forwards;
+  }
+
+  .leave_management_toast.success {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+  }
+
+  .leave_management_toast.error,
+  .leave_management_toast.danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+  }
+
+  .leave_management_toast.warning {
+    background: linear-gradient(135deg, #a16207, #eab308);
+  }
+
+  .leave_management_toast.info {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+  }
+
+  .leave_management_toast_icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+  }
+
+  .leave_management_toast_icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .leave_management_toast_copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .leave_management_toast_title {
+    font-size: 0.68rem;
+    font-weight: 950;
+  }
+
+  .leave_management_toast_message {
+    margin-top: 2px;
+    font-size: 0.61rem;
+    line-height: 1.4;
+  }
+
+  .leave_management_toast_close {
+    width: 25px !important;
+    height: 25px !important;
+    min-width: 25px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    color: #ffffff !important;
+    background: transparent !important;
     border: 0 !important;
-    margin: 0 3px;
-    border-radius: 9px !important;
-    min-width: 40px;
-    text-align: center;
-    box-shadow: 0 3px 10px rgba(0,0,0,.06);
-    color: #5b6de8;
-    font-weight: 800;
+    border-radius: 7px !important;
+    cursor: pointer !important;
+    transition:
+      background-color 170ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
   }
 
-  .pagination .page-item.active .page-link {
-    background: #6675ef;
-    color: #fff;
+  .leave_management_toast_close svg {
+    width: 15px !important;
+    height: 15px !important;
   }
 
-  .custom-modal-backdrop {
+  .leave_management_toast_close:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  .leave_management_modal_backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, .55);
-    backdrop-filter: blur(6px);
-    z-index: 99998;
+    z-index: 10000000;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 18px;
-    animation: modalFadeIn .22s ease;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
   }
 
-  .custom-modal-backdrop.show {
+  .leave_management_modal_backdrop.show {
     display: flex;
+    animation: leaveManagementBackdropEnter 0.18s ease both;
   }
 
-  .custom-modal {
-    width: 100%;
-    max-width: 520px;
-    background: #fff;
-    border-radius: 24px;
-    box-shadow: 0 28px 80px rgba(0,0,0,.28);
-    overflow: hidden;
-    animation: modalPopIn .28s ease;
+  .leave_management_modal {
     position: relative;
+    width: min(430px, 100%);
+    overflow: hidden;
+    color: var(--lm-text);
+    background: #ffffff;
+    border: 1px solid var(--lm-border);
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.34);
+    animation: leaveManagementModalEnter 0.2s cubic-bezier(.2, .8, .2, 1) both;
   }
 
-  .modal-top {
-    padding: 28px 26px 18px;
+  .leave_management_modal_close {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+    z-index: 3;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: var(--lm-soft) !important;
+    background: #eef2f7 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 230ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .leave_management_modal_close svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .leave_management_modal_close:hover {
+    color: var(--lm-danger) !important;
+    background: var(--lm-danger-soft) !important;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.18);
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  .leave_management_modal_header {
+    padding: 24px 20px 13px;
     text-align: center;
     background:
-      radial-gradient(circle at top right, rgba(214, 51, 51, .14), transparent 35%),
-      radial-gradient(circle at bottom left, rgba(255, 92, 92, .12), transparent 35%),
-      #fff;
+      radial-gradient(
+        circle at top right,
+        rgba(220, 38, 38, 0.11),
+        transparent 38%
+      );
   }
 
-  .modal-icon-wrap {
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    background: #ffe3e3;
-    color: #d63333;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34px;
-    margin-bottom: 16px;
-  }
-
-  .modal-title-custom {
-    font-weight: 900;
-    color: #1f2937;
-    font-size: 22px;
-    margin-bottom: 8px;
-  }
-
-  .modal-text-custom {
-    color: #667085;
-    margin-bottom: 0;
-    line-height: 1.5;
-  }
-
-  .modal-close-x {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: 50%;
-    background: #f1f3f7;
-    color: #667085;
-    cursor: pointer;
-    transition: .2s ease;
-    z-index: 3;
-  }
-
-  .modal-close-x:hover {
-    background: #ffe3e3;
-    color: #d63333;
-    transform: rotate(90deg);
-  }
-
-  .modal-body-custom {
-    padding: 20px 26px 0;
-  }
-
-  .delete-info-box {
-    background: #f8faff;
-    border: 1px solid #eef2f7;
+  .leave_management_modal_icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 10px;
+    color: var(--lm-danger);
+    background: var(--lm-danger-soft);
+    border: 1px solid var(--lm-danger-border);
     border-radius: 16px;
-    padding: 14px 16px;
+    animation: leaveManagementDeletePulse 1.7s ease-in-out infinite;
   }
 
-  .delete-info-label {
-    color: #667085;
-    font-weight: 900;
-    font-size: 13px;
-    margin-bottom: 4px;
+  .leave_management_modal_icon svg {
+    width: 25px !important;
+    height: 25px !important;
   }
 
-  .delete-info-value {
-    color: #344054;
+  .leave_management_modal_title {
+    color: var(--lm-text);
+    font-size: 0.94rem;
+    font-weight: 950;
+  }
+
+  .leave_management_modal_text {
+    margin: 5px 0 0;
+    color: var(--lm-soft);
+    font-size: 0.64rem;
+    line-height: 1.45;
+  }
+
+  .leave_management_modal_body {
+    padding: 10px 18px 0;
+  }
+
+  .leave_management_delete_info {
+    padding: 10px 11px;
+    background: #f8faff;
+    border: 1px solid var(--lm-border);
+    border-radius: 10px;
+  }
+
+  .leave_management_delete_row + .leave_management_delete_row {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--lm-border);
+  }
+
+  .leave_management_delete_label {
+    margin-bottom: 3px;
+    color: var(--lm-muted);
+    font-size: 0.54rem;
+    font-weight: 950;
+    text-transform: uppercase;
+  }
+
+  .leave_management_delete_value {
+    color: var(--lm-text);
+    font-size: 0.64rem;
     font-weight: 900;
     word-break: break-word;
   }
 
-  .modal-warning {
-    margin: 14px 26px 0;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: #fff3d8;
-    color: #af7d00;
-    font-weight: 800;
-    font-size: 13px;
+  .leave_management_modal_warning {
+    margin-top: 8px;
+    padding: 8px 10px;
+    color: var(--lm-warning);
+    background: var(--lm-warning-soft);
+    border: 1px solid var(--lm-warning-border);
+    border-radius: 9px;
+    font-size: 0.59rem;
+    font-weight: 850;
   }
 
-  .modal-actions {
-    padding: 22px 26px 26px;
+  .leave_management_modal_actions {
     display: flex;
-    gap: 12px;
+    align-items: center;
     justify-content: flex-end;
+    gap: 8px;
+    padding: 15px 18px 18px;
   }
 
-  .modal-cancel-btn,
-  .modal-danger-btn {
-    border: 0;
-    border-radius: 13px;
-    padding: 11px 18px;
-    font-weight: 900;
-    transition: .22s ease;
+  .leave_management_modal_button {
+    min-width: 105px !important;
+    min-height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+    font-size: 0.64rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease !important;
   }
 
-  .modal-cancel-btn {
-    background: #eef2f7;
-    color: #4f5d73;
+  .leave_management_modal_button svg {
+    width: 14px !important;
+    height: 14px !important;
   }
 
-  .modal-danger-btn {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-    color: #fff;
-    box-shadow: 0 10px 22px rgba(214,51,51,.28);
-  }
-
-  .modal-cancel-btn:hover,
-  .modal-danger-btn:hover {
+  .leave_management_modal_button:hover {
     transform: translateY(-2px);
   }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
+  .leave_management_modal_cancel {
+    color: var(--lm-soft) !important;
+    background: #edf2f7 !important;
   }
 
-  @keyframes floatShape {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(18px) rotate(8deg); }
+  .leave_management_modal_delete {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+    box-shadow: 0 9px 20px rgba(220, 38, 38, 0.22) !important;
   }
 
-  @keyframes fadeRow {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(35px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes toastSlideOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(35px); }
-  }
-
-  @keyframes toastProgress {
-    from { width: 100%; }
-    to { width: 0%; }
-  }
-
-  @keyframes modalFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes modalPopIn {
-    from { opacity: 0; transform: translateY(20px) scale(.94); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @media (max-width: 1200px) {
-    .stats-grid {
-      grid-template-columns: repeat(2, minmax(180px, 1fr));
+  @media (max-width: 1100px) {
+    .leave_management_stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .col-created {
+    .leave_management_stat:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .leave_management_col_created {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .leave_management_table_wrap {
       display: none;
     }
 
-    .col-action {
-      width: 210px;
+    .leave_management_mobile_list {
+      display: block;
+    }
+
+    .leave_management_filter_grid {
+      grid-template-columns: 1fr;
+    }
+
+    .leave_management_filter_label.placeholder {
+      display: none !important;
+    }
+
+    .leave_management_list_header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .leave_management_result {
+      width: 100%;
+      justify-content: center;
     }
   }
 
-  @media (max-width: 991px) {
-    .leave-hero-content {
-      display: block;
+  @media (max-width: 767px) {
+    .leave_management_hero_content {
+      align-items: stretch;
+      flex-direction: column;
     }
 
-    .hero-btn {
-      width: 100%;
-      text-align: center;
-      margin-top: 18px;
-    }
-
-    .leave-table {
-      display: none;
-    }
-
-    .mobile-list {
-      display: block;
-    }
-
-    .list-header {
-      display: block;
-    }
-
-    .result-pill {
-      margin-top: 12px;
-    }
-
-    .filter-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .filter-btn,
-    .reset-btn {
+    .leave_management_hero_button {
       width: 100%;
     }
-  }
 
-  @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 78px;
-      right: 16px;
-      left: 16px;
-      width: auto;
-      max-width: none;
-    }
-
-    .leave-hero {
-      padding: 23px;
-      border-radius: 22px;
-    }
-
-    .stats-grid {
+    .leave_management_stats {
       grid-template-columns: 1fr;
     }
 
-    .filter-body {
-      padding: 16px;
+    .leave_management_stat:last-child {
+      grid-column: auto;
     }
 
-    .list-header {
-      padding: 18px;
-    }
-
-    .list-body {
-      padding: 16px;
-    }
-
-    .mobile-info-grid {
+    .leave_management_mobile_grid {
       grid-template-columns: 1fr;
     }
 
-    .modal-actions {
+    .leave_management_modal_actions {
       flex-direction: column-reverse;
     }
 
-    .modal-cancel-btn,
-    .modal-danger-btn {
+    .leave_management_modal_button {
       width: 100%;
+    }
+
+    .leave_management_toast_container {
+      top: 76px;
+      right: 12px;
+      left: 12px;
+      width: auto;
+      max-width: none;
+    }
+  }
+
+  @keyframes leaveManagementPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes leaveManagementCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveManagementRowEnter {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes leaveManagementBubbleOne {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+
+    50% {
+      transform: translateY(16px) rotate(7deg);
+    }
+  }
+
+  @keyframes leaveManagementBubbleTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-13px) scale(1.06);
+    }
+  }
+
+  @keyframes leaveManagementPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.24);
+    }
+  }
+
+  @keyframes leaveManagementToastEnter {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes leaveManagementToastExit {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes leaveManagementToastProgress {
+    from {
+      width: 100%;
+    }
+
+    to {
+      width: 0;
+    }
+  }
+
+  @keyframes leaveManagementBackdropEnter {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes leaveManagementModalEnter {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveManagementDeletePulse {
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 rgba(220, 38, 38, 0);
+    }
+
+    50% {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 10px rgba(220, 38, 38, 0.07);
     }
   }
 </style>
 
 {% if messages %}
-  <div class="toast-container-custom" id="toastContainer">
+  <div
+    class="leave_management_toast_container"
+    id="leaveManagementToastContainer"
+  >
     {% for message in messages %}
-      <div class="custom-toast {{ message.tags|default:'info' }}">
-        <div class="toast-icon">
+      <div class="leave_management_toast {{ message.tags|default:'info' }}">
+        <div class="leave_management_toast_icon">
           {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12L10 17L19 7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <i class="fas fa-times"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
           {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 8V13"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+              <circle cx="12" cy="17" r="1" fill="currentColor"/>
+            </svg>
           {% else %}
-            <i class="fas fa-info"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 11V17"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle cx="12" cy="7" r="1" fill="currentColor"/>
+            </svg>
           {% endif %}
         </div>
 
-        <div class="toast-content">
-          <div class="toast-title">
-            {% if message.tags == 'success' %}Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}Error
-            {% elif message.tags == 'warning' %}Warning
-            {% else %}Notice{% endif %}
+        <div class="leave_management_toast_copy">
+          <div class="leave_management_toast_title">
+            {% if message.tags == 'success' %}
+              Success
+            {% elif message.tags == 'error' or message.tags == 'danger' %}
+              Error
+            {% elif message.tags == 'warning' %}
+              Warning
+            {% else %}
+              Notice
+            {% endif %}
           </div>
-          <div class="toast-message">{{ message }}</div>
+
+          <div class="leave_management_toast_message">
+            {{ message }}
+          </div>
         </div>
 
-        <button type="button" class="toast-close">&times;</button>
+        <button
+          type="button"
+          class="leave_management_toast_close"
+          aria-label="Close notification"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
       </div>
     {% endfor %}
   </div>
 {% endif %}
 
-<div class="container-fluid leave-page">
-
-  <div class="leave-hero">
-    <div class="leave-hero-content">
+<div class="container-fluid leave_management_page">
+  <section class="leave_management_hero">
+    <div class="leave_management_hero_content">
       <div>
-        <h1 class="h3">Leave Management</h1>
-        <p>Employees can apply for leave, and admin can approve, reject, or partially approve leave dates.</p>
+        <div class="leave_management_hero_label">
+          Attendance Administration
+        </div>
+
+        <h1>Leave Management</h1>
+
+        <p>
+          Manage employee leave applications, approvals, rejected dates and partial approvals.
+        </p>
       </div>
 
       {% if request.user.is_superuser or perms.leave_management.create_leave %}
         {% if request.user.is_superuser or perms.leave_management.approve_leave %}
-          <a href="{% url 'leave_create' %}" class="btn hero-btn">
-            <i class="fas fa-plus mr-1"></i> Create Leave
+          <a
+            href="{% url 'leave_create' %}"
+            class="leave_management_hero_button"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 5V19M5 12H19"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <span>Create Leave</span>
           </a>
         {% else %}
-          <a href="{% url 'employee_leave_apply' %}" class="btn hero-btn">
-            <i class="fas fa-paper-plane mr-1"></i> Apply Leave
+          <a
+            href="{% url 'employee_leave_apply' %}"
+            class="leave_management_hero_button"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 5L21 12L4 19L7 12L4 5Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M7 12H21"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <span>Apply Leave</span>
           </a>
         {% endif %}
       {% endif %}
     </div>
-  </div>
+  </section>
 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon stat-blue">
-        <i class="fas fa-calendar-check"></i>
+  <section class="leave_management_stats">
+    <article class="leave_management_stat">
+      <div class="leave_management_stat_icon blue">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect
+            x="4"
+            y="5"
+            width="16"
+            height="15"
+            rx="2"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 3V7M16 3V7M4 10H20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M9 15L11 17L15 13"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </div>
-      <div class="stat-label">Total Leaves</div>
-      <p class="stat-value">{{ total_leaves }}</p>
-    </div>
 
-    <div class="stat-card">
-      <div class="stat-icon stat-green">
-        <i class="fas fa-user-check"></i>
-      </div>
-      <div class="stat-label">Approval Flow</div>
-      <p class="stat-value">Enabled</p>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon stat-yellow">
-        <i class="fas fa-calendar-alt"></i>
-      </div>
-      <div class="stat-label">Calendar Mode</div>
-      <p class="stat-value">Multi</p>
-    </div>
-  </div>
-
-  <div class="filter-panel">
-    <div class="filter-body">
-      <form method="get" action="{% url 'leave_list' %}">
-        <div class="filter-grid">
-          <div class="search-wrap">
-            <label class="filter-label">Search Leave</label>
-            <i class="fas fa-search search-icon"></i>
-            <input
-              type="text"
-              name="search"
-              value="{{ search }}"
-              class="form-control search-input"
-              placeholder="Search by employee, status, username, email, reason, or admin note..."
-              autocomplete="off"
-            >
-          </div>
-
-          <div>
-            <label class="filter-label d-none d-lg-block">&nbsp;</label>
-            <button type="submit" class="btn btn-primary filter-btn">
-              <i class="fas fa-filter mr-1"></i> Filter
-            </button>
-          </div>
-
-          <div>
-            <label class="filter-label d-none d-lg-block">&nbsp;</label>
-            <a href="{% url 'leave_list' %}" class="btn btn-secondary reset-btn d-flex align-items-center justify-content-center">
-              <i class="fas fa-redo mr-1"></i> Reset
-            </a>
-          </div>
+      <div class="leave_management_stat_copy">
+        <div class="leave_management_stat_label">
+          Total Leaves
         </div>
-      </form>
-    </div>
-  </div>
 
-  <div class="list-shell">
-    <div class="list-header">
-      <div>
-        <h6 class="list-title">All Leave Records</h6>
-        <p class="list-subtitle">Admin can review leave and approve selected dates only.</p>
+        <p class="leave_management_stat_value">
+          {{ total_leaves }}
+        </p>
+      </div>
+    </article>
+
+    <article class="leave_management_stat">
+      <div class="leave_management_stat_icon green">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="9"
+            cy="8"
+            r="3"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M15 12L17 14L21 9"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </div>
 
-      <div class="result-pill">
-        <i class="fas fa-list"></i>
+      <div class="leave_management_stat_copy">
+        <div class="leave_management_stat_label">
+          Approval Flow
+        </div>
+
+        <p class="leave_management_stat_value">
+          Enabled
+        </p>
+      </div>
+    </article>
+
+    <article class="leave_management_stat">
+      <div class="leave_management_stat_icon yellow">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect
+            x="3"
+            y="5"
+            width="18"
+            height="16"
+            rx="2"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M7 3V7M17 3V7M3 10H21"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M8 14H10M14 14H16M8 18H10M14 18H16"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="leave_management_stat_copy">
+        <div class="leave_management_stat_label">
+          Calendar Mode
+        </div>
+
+        <p class="leave_management_stat_value">
+          Multi
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="leave_management_filter">
+    <form method="get" action="{% url 'leave_list' %}">
+      <div class="leave_management_filter_grid">
+        <div class="leave_management_filter_group">
+          <label
+            class="leave_management_filter_label"
+            for="leaveManagementSearch"
+          >
+            Search Leave
+          </label>
+
+          <input
+            type="text"
+            name="search"
+            id="leaveManagementSearch"
+            value="{{ search }}"
+            class="leave_management_search_input"
+            placeholder="Search employee, status, email, reason or admin note..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="leave_management_filter_group">
+          <label
+            class="leave_management_filter_label placeholder"
+            aria-hidden="true"
+          >
+            &nbsp;
+          </label>
+
+          <button
+            type="submit"
+            class="leave_management_filter_button"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 5H20L14 12V18L10 20V12L4 5Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span>Filter</span>
+          </button>
+        </div>
+
+        <div class="leave_management_filter_group">
+          <label
+            class="leave_management_filter_label placeholder"
+            aria-hidden="true"
+          >
+            &nbsp;
+          </label>
+
+          <a
+            href="{% url 'leave_list' %}"
+            class="leave_management_reset_button"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 4V10H10M20 20V14H14"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M6.5 17.5A8 8 0 0 0 20 12M17.5 6.5A8 8 0 0 0 4 12"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <span>Reset</span>
+          </a>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="leave_management_list">
+    <div class="leave_management_list_header">
+      <div>
+        <h2 class="leave_management_list_title">
+          All Leave Records
+        </h2>
+
+        <p class="leave_management_list_subtitle">
+          Review applications and approve selected leave dates.
+        </p>
+      </div>
+
+      <div class="leave_management_result">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M9 6H20M9 12H20M9 18H20"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <circle cx="4" cy="6" r="1" fill="currentColor"/>
+          <circle cx="4" cy="12" r="1" fill="currentColor"/>
+          <circle cx="4" cy="18" r="1" fill="currentColor"/>
+        </svg>
+
         {{ total_leaves }} result{{ total_leaves|pluralize }}
       </div>
     </div>
 
-    <div class="list-body">
-      {% if page_obj %}
-        <table class="leave-table">
+    {% if page_obj %}
+      <div class="leave_management_table_wrap">
+        <table class="leave_management_table">
           <thead>
             <tr>
-              <th class="col-employee">Employee</th>
-              <th class="col-status">Status</th>
-              <th class="col-dates">Leave Dates</th>
-              <th class="col-days">Days</th>
-              <th class="col-created">Created</th>
-              <th class="col-action">Action</th>
+              <th class="leave_management_col_employee">Employee</th>
+              <th class="leave_management_col_status">Status</th>
+              <th class="leave_management_col_dates">Leave Dates</th>
+              <th class="leave_management_col_days">Days</th>
+              <th class="leave_management_col_created">Created</th>
+              <th class="leave_management_col_action">Action</th>
             </tr>
           </thead>
 
           <tbody>
             {% for leave in page_obj %}
               <tr>
-                <td class="col-employee">
-                  <span class="pill pill-user">
-                    <i class="fas fa-user"></i>
-                    <span class="truncate-text">
+                <td class="leave_management_col_employee">
+                  <span class="leave_management_pill leave_management_employee">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <circle
+                        cx="12"
+                        cy="8"
+                        r="4"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                      />
+                      <path
+                        d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+
+                    <span>
                       {{ leave.employee.get_full_name|default:leave.employee.username }}
                     </span>
                   </span>
                 </td>
 
-                <td class="col-status">
-                  <span class="status-pill status-{{ leave.status }}">
+                <td class="leave_management_col_status">
+                  <span class="leave_management_status {{ leave.status }}">
                     {% if leave.status == 'approved' %}
-                      <i class="fas fa-check-circle"></i>
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+                        <path
+                          d="M8 12L11 15L16 9"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
                     {% elif leave.status == 'rejected' %}
-                      <i class="fas fa-times-circle"></i>
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+                        <path
+                          d="M9 9L15 15M15 9L9 15"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                        />
+                      </svg>
                     {% elif leave.status == 'partially_approved' %}
-                      <i class="fas fa-adjust"></i>
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+                        <path
+                          d="M12 3V21"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+                      </svg>
                     {% else %}
-                      <i class="fas fa-clock"></i>
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+                        <path
+                          d="M12 7V12L15 14"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                        />
+                      </svg>
                     {% endif %}
+
                     {{ leave.get_status_display }}
                   </span>
                 </td>
 
-                <td class="col-dates">
-                  <span class="pill pill-date">
-                    <i class="fas fa-calendar-alt"></i>
-                    <span class="truncate-text">{{ leave.date_list }}</span>
+                <td class="leave_management_col_dates">
+                  <span class="leave_management_pill leave_management_dates">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <rect
+                        x="4"
+                        y="5"
+                        width="16"
+                        height="15"
+                        rx="2"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                      />
+                      <path
+                        d="M8 3V7M16 3V7M4 10H20"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+
+                    <span>{{ leave.date_list }}</span>
                   </span>
                 </td>
 
-                <td class="col-days">
-                  <div class="days-summary">
-                    <span class="day-mini day-total">T: {{ leave.total_days }}</span>
-                    <span class="day-mini day-approved">A: {{ leave.approved_days }}</span>
-                    <span class="day-mini day-rejected">R: {{ leave.rejected_days }}</span>
-                    <span class="day-mini day-pending">P: {{ leave.pending_days }}</span>
+                <td class="leave_management_col_days">
+                  <div class="leave_management_days">
+                    <span class="leave_management_day total">
+                      T: {{ leave.total_days }}
+                    </span>
+
+                    <span class="leave_management_day approved">
+                      A: {{ leave.approved_days }}
+                    </span>
+
+                    <span class="leave_management_day rejected">
+                      R: {{ leave.rejected_days }}
+                    </span>
+
+                    <span class="leave_management_day pending">
+                      P: {{ leave.pending_days }}
+                    </span>
                   </div>
                 </td>
 
-                <td class="col-created">
-                  <span class="pill pill-created">
-                    <i class="fas fa-clock"></i>
-                    {{ leave.created_at|date:"d M Y" }}
+                <td class="leave_management_col_created">
+                  <span class="leave_management_pill leave_management_created">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                      />
+                      <path
+                        d="M12 7V12L15 14"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+
+                    <span>{{ leave.created_at|date:"d M Y" }}</span>
                   </span>
                 </td>
 
-                <td class="col-action">
-                  <div class="action-stack">
-                    <a href="{% url 'leave_detail' leave.id %}" class="btn btn-primary btn-sm action-btn" title="View">
-                      <i class="fas fa-eye"></i>
+                <td class="leave_management_col_action">
+                  <div class="leave_management_actions">
+                    <a
+                      href="{% url 'leave_detail' leave.id %}"
+                      class="leave_management_action view"
+                      title="View leave"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M2 12C4.6 7.7 7.9 5.5 12 5.5C16.1 5.5 19.4 7.7 22 12C19.4 16.3 16.1 18.5 12 18.5C7.9 18.5 4.6 16.3 2 12Z"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="3"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                        />
+                      </svg>
                     </a>
 
                     {% if request.user.is_superuser or perms.leave_management.approve_leave %}
-                      <a href="{% url 'leave_review' leave.id %}" class="btn btn-success btn-sm action-btn" title="Review">
-                        <i class="fas fa-user-check"></i>
+                      <a
+                        href="{% url 'leave_review' leave.id %}"
+                        class="leave_management_action review"
+                        title="Review leave"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <circle
+                            cx="9"
+                            cy="8"
+                            r="3"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                          />
+                          <path
+                            d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                          />
+                          <path
+                            d="M15 12L17 14L21 9"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
                       </a>
                     {% endif %}
 
                     {% if request.user.is_superuser or perms.leave_management.edit_leave %}
-                      <a href="{% url 'leave_update' leave.id %}" class="btn btn-info btn-sm action-btn" title="Edit">
-                        <i class="fas fa-edit"></i>
+                      <a
+                        href="{% url 'leave_update' leave.id %}"
+                        class="leave_management_action edit"
+                        title="Edit leave"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M13.5 6.5L17.5 10.5"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                          />
+                        </svg>
                       </a>
                     {% endif %}
 
                     {% if request.user.is_superuser or perms.leave_management.delete_leave %}
                       <button
                         type="button"
-                        class="btn btn-danger btn-sm action-btn delete-leave-btn"
+                        class="leave_management_action delete leave_management_delete_button"
+                        title="Delete leave"
                         data-action="{% url 'leave_delete' leave.id %}"
                         data-employee="{{ leave.employee.get_full_name|default:leave.employee.username }}"
                         data-dates="{{ leave.date_list }}"
                       >
-                        <i class="fas fa-trash"></i>
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M10 11V17M14 11V17"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                          />
+                        </svg>
                       </button>
                     {% endif %}
                   </div>
@@ -1205,182 +2156,321 @@
             {% endfor %}
           </tbody>
         </table>
+      </div>
 
-        <div class="mobile-list">
-          {% for leave in page_obj %}
-            <div class="mobile-card">
-              <div class="mobile-card-top">
-                <div>
-                  <div class="mobile-card-title">
-                    <i class="fas fa-user text-primary mr-1"></i>
-                    {{ leave.employee.get_full_name|default:leave.employee.username }}
-                  </div>
-                  <div class="mobile-card-subtitle">
-                    Username: {{ leave.employee.username }}
-                  </div>
+      <div class="leave_management_mobile_list">
+        {% for leave in page_obj %}
+          <article class="leave_management_mobile_card">
+            <div class="leave_management_mobile_top">
+              <div>
+                <div class="leave_management_mobile_title">
+                  {{ leave.employee.get_full_name|default:leave.employee.username }}
                 </div>
 
-                <span class="status-pill status-{{ leave.status }}">
-                  {{ leave.get_status_display }}
-                </span>
-              </div>
-
-              <div class="mobile-info-grid">
-                <div class="mobile-info-item">
-                  <div class="mobile-label">Leave Dates</div>
-                  <div class="mobile-value">{{ leave.date_list }}</div>
-                </div>
-
-                <div class="mobile-info-item">
-                  <div class="mobile-label">Days</div>
-                  <div class="mobile-value">
-                    Total: {{ leave.total_days }},
-                    Approved: {{ leave.approved_days }},
-                    Rejected: {{ leave.rejected_days }},
-                    Pending: {{ leave.pending_days }}
-                  </div>
-                </div>
-
-                <div class="mobile-info-item">
-                  <div class="mobile-label">Created</div>
-                  <div class="mobile-value">{{ leave.created_at|date:"d M Y" }}</div>
-                </div>
-
-                <div class="mobile-info-item">
-                  <div class="mobile-label">Reviewed By</div>
-                  <div class="mobile-value">
-                    {% if leave.reviewed_by %}
-                      {{ leave.reviewed_by.username }}
-                    {% else %}
-                      Not reviewed
-                    {% endif %}
-                  </div>
+                <div class="leave_management_mobile_subtitle">
+                  {{ leave.employee.username }}
                 </div>
               </div>
 
-              <div class="mobile-actions">
-                <a href="{% url 'leave_detail' leave.id %}" class="btn btn-primary btn-sm">
-                  <i class="fas fa-eye mr-1"></i> View
-                </a>
+              <span class="leave_management_status {{ leave.status }}">
+                {{ leave.get_status_display }}
+              </span>
+            </div>
 
-                {% if request.user.is_superuser or perms.leave_management.approve_leave %}
-                  <a href="{% url 'leave_review' leave.id %}" class="btn btn-success btn-sm">
-                    <i class="fas fa-user-check mr-1"></i> Review
-                  </a>
-                {% endif %}
+            <div class="leave_management_mobile_grid">
+              <div class="leave_management_mobile_item">
+                <div class="leave_management_mobile_label">
+                  Leave Dates
+                </div>
 
-                {% if request.user.is_superuser or perms.leave_management.edit_leave %}
-                  <a href="{% url 'leave_update' leave.id %}" class="btn btn-info btn-sm">
-                    <i class="fas fa-edit mr-1"></i> Edit
-                  </a>
-                {% endif %}
+                <div class="leave_management_mobile_value">
+                  {{ leave.date_list }}
+                </div>
+              </div>
 
-                {% if request.user.is_superuser or perms.leave_management.delete_leave %}
-                  <button
-                    type="button"
-                    class="btn btn-danger btn-sm delete-leave-btn"
-                    data-action="{% url 'leave_delete' leave.id %}"
-                    data-employee="{{ leave.employee.get_full_name|default:leave.employee.username }}"
-                    data-dates="{{ leave.date_list }}"
-                  >
-                    <i class="fas fa-trash mr-1"></i> Delete
-                  </button>
-                {% endif %}
+              <div class="leave_management_mobile_item">
+                <div class="leave_management_mobile_label">
+                  Days
+                </div>
+
+                <div class="leave_management_mobile_value">
+                  Total: {{ leave.total_days }},
+                  Approved: {{ leave.approved_days }},
+                  Rejected: {{ leave.rejected_days }},
+                  Pending: {{ leave.pending_days }}
+                </div>
+              </div>
+
+              <div class="leave_management_mobile_item">
+                <div class="leave_management_mobile_label">
+                  Created
+                </div>
+
+                <div class="leave_management_mobile_value">
+                  {{ leave.created_at|date:"d M Y" }}
+                </div>
+              </div>
+
+              <div class="leave_management_mobile_item">
+                <div class="leave_management_mobile_label">
+                  Reviewed By
+                </div>
+
+                <div class="leave_management_mobile_value">
+                  {% if leave.reviewed_by %}
+                    {{ leave.reviewed_by.username }}
+                  {% else %}
+                    Not reviewed
+                  {% endif %}
+                </div>
               </div>
             </div>
-          {% endfor %}
+
+            <div class="leave_management_mobile_actions">
+              <a
+                href="{% url 'leave_detail' leave.id %}"
+                class="leave_management_mobile_action leave_management_action view"
+              >
+                View
+              </a>
+
+              {% if request.user.is_superuser or perms.leave_management.approve_leave %}
+                <a
+                  href="{% url 'leave_review' leave.id %}"
+                  class="leave_management_mobile_action leave_management_action review"
+                >
+                  Review
+                </a>
+              {% endif %}
+
+              {% if request.user.is_superuser or perms.leave_management.edit_leave %}
+                <a
+                  href="{% url 'leave_update' leave.id %}"
+                  class="leave_management_mobile_action leave_management_action edit"
+                >
+                  Edit
+                </a>
+              {% endif %}
+
+              {% if request.user.is_superuser or perms.leave_management.delete_leave %}
+                <button
+                  type="button"
+                  class="leave_management_mobile_action leave_management_action delete leave_management_delete_button"
+                  data-action="{% url 'leave_delete' leave.id %}"
+                  data-employee="{{ leave.employee.get_full_name|default:leave.employee.username }}"
+                  data-dates="{{ leave.date_list }}"
+                >
+                  Delete
+                </button>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="leave_management_empty">
+        <div class="leave_management_empty_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 7L12 3L20 7V17L12 21L4 17V7Z"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M4 7L12 11L20 7M12 11V21"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+          </svg>
         </div>
-      {% else %}
-        <div class="empty-box">
-          <i class="fas fa-inbox"></i>
-          <div>No leave records found.</div>
+
+        <div class="leave_management_empty_title">
+          No leave records found
         </div>
-      {% endif %}
-    </div>
+
+        <div class="leave_management_empty_text">
+          Try changing the search filter.
+        </div>
+      </div>
+    {% endif %}
 
     {% if page_obj.has_other_pages %}
-      <div class="px-4 pb-4">
-        <nav>
-          <ul class="pagination justify-content-center flex-wrap mb-0">
+      <div class="leave_management_pagination">
+        <nav aria-label="Leave pagination">
+          <ul class="pagination justify-content-center flex-wrap">
             {% if page_obj.has_previous %}
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&page=1">First</a>
+                <a
+                  class="page-link"
+                  href="?search={{ search }}&page=1"
+                >
+                  First
+                </a>
               </li>
 
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&page={{ page_obj.previous_page_number }}">Prev</a>
+                <a
+                  class="page-link"
+                  href="?search={{ search }}&page={{ page_obj.previous_page_number }}"
+                >
+                  Prev
+                </a>
               </li>
             {% endif %}
 
             {% for num in page_obj.paginator.page_range %}
               {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
                 <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                  <a class="page-link" href="?search={{ search }}&page={{ num }}">{{ num }}</a>
+                  <a
+                    class="page-link"
+                    href="?search={{ search }}&page={{ num }}"
+                  >
+                    {{ num }}
+                  </a>
                 </li>
               {% endif %}
             {% endfor %}
 
             {% if page_obj.has_next %}
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&page={{ page_obj.next_page_number }}">Next</a>
+                <a
+                  class="page-link"
+                  href="?search={{ search }}&page={{ page_obj.next_page_number }}"
+                >
+                  Next
+                </a>
               </li>
 
               <li class="page-item">
-                <a class="page-link" href="?search={{ search }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+                <a
+                  class="page-link"
+                  href="?search={{ search }}&page={{ page_obj.paginator.num_pages }}"
+                >
+                  Last
+                </a>
               </li>
             {% endif %}
           </ul>
         </nav>
       </div>
     {% endif %}
-  </div>
+  </section>
 </div>
 
-<div class="custom-modal-backdrop" id="deleteModalBackdrop">
-  <div class="custom-modal">
-    <button type="button" class="modal-close-x" id="deleteModalClose">
-      <i class="fas fa-times"></i>
+<div
+  class="leave_management_modal_backdrop"
+  id="leaveManagementDeleteBackdrop"
+>
+  <div class="leave_management_modal">
+    <button
+      type="button"
+      class="leave_management_modal_close"
+      id="leaveManagementDeleteClose"
+      aria-label="Close"
+    >
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M6 6L18 18M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
 
-    <div class="modal-top">
-      <div class="modal-icon-wrap">
-        <i class="fas fa-trash-alt"></i>
+    <div class="leave_management_modal_header">
+      <div class="leave_management_modal_icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M10 11V17M14 11V17"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
       </div>
 
-      <div class="modal-title-custom">Delete Leave?</div>
-      <p class="modal-text-custom">
-        This leave record will be permanently deleted.
+      <div class="leave_management_modal_title">
+        Delete Leave?
+      </div>
+
+      <p class="leave_management_modal_text">
+        This leave record will be permanently removed.
       </p>
     </div>
 
-    <div class="modal-body-custom">
-      <div class="delete-info-box">
-        <div class="delete-info-label">Employee</div>
-        <div class="delete-info-value" id="deleteEmployeeName">---</div>
+    <div class="leave_management_modal_body">
+      <div class="leave_management_delete_info">
+        <div class="leave_management_delete_row">
+          <div class="leave_management_delete_label">
+            Employee
+          </div>
 
-        <hr>
+          <div
+            class="leave_management_delete_value"
+            id="leaveManagementDeleteEmployee"
+          >
+            ---
+          </div>
+        </div>
 
-        <div class="delete-info-label">Leave Dates</div>
-        <div class="delete-info-value" id="deleteLeaveDates">---</div>
+        <div class="leave_management_delete_row">
+          <div class="leave_management_delete_label">
+            Leave Dates
+          </div>
+
+          <div
+            class="leave_management_delete_value"
+            id="leaveManagementDeleteDates"
+          >
+            ---
+          </div>
+        </div>
+      </div>
+
+      <div class="leave_management_modal_warning">
+        This action cannot be undone.
       </div>
     </div>
 
-    <form method="post" id="deleteLeaveForm">
+    <form
+      method="post"
+      id="leaveManagementDeleteForm"
+    >
       {% csrf_token %}
 
-      <div class="modal-warning">
-        <i class="fas fa-exclamation-triangle mr-1"></i>
-        This action cannot be undone.
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="modal-cancel-btn" id="deleteCancelBtn">
+      <div class="leave_management_modal_actions">
+        <button
+          type="button"
+          class="leave_management_modal_button leave_management_modal_cancel"
+          id="leaveManagementDeleteCancel"
+        >
           Cancel
         </button>
 
-        <button type="submit" class="modal-danger-btn">
-          <i class="fas fa-trash mr-1"></i>
-          Yes, Delete
+        <button
+          type="submit"
+          class="leave_management_modal_button leave_management_modal_delete"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <span>Yes, Delete</span>
         </button>
       </div>
     </form>
@@ -1388,79 +2478,139 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const toasts = document.querySelectorAll('.custom-toast');
-  const deleteBackdrop = document.getElementById('deleteModalBackdrop');
-  const deleteForm = document.getElementById('deleteLeaveForm');
-  const deleteClose = document.getElementById('deleteModalClose');
-  const deleteCancel = document.getElementById('deleteCancelBtn');
-  const deleteEmployeeName = document.getElementById('deleteEmployeeName');
-  const deleteLeaveDates = document.getElementById('deleteLeaveDates');
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+
+  const deleteBackdrop = document.getElementById(
+    "leaveManagementDeleteBackdrop"
+  );
+
+  const deleteForm = document.getElementById(
+    "leaveManagementDeleteForm"
+  );
+
+  const deleteClose = document.getElementById(
+    "leaveManagementDeleteClose"
+  );
+
+  const deleteCancel = document.getElementById(
+    "leaveManagementDeleteCancel"
+  );
+
+  const deleteEmployee = document.getElementById(
+    "leaveManagementDeleteEmployee"
+  );
+
+  const deleteDates = document.getElementById(
+    "leaveManagementDeleteDates"
+  );
+
+  const deleteButtons = document.querySelectorAll(
+    ".leave_management_delete_button"
+  );
 
   function closeToast(toast) {
-    toast.style.animation = 'toastSlideOut .25s ease forwards';
+    if (!toast) {
+      return;
+    }
 
-    setTimeout(function () {
+    toast.style.animation =
+      "leaveManagementToastExit 0.22s ease forwards";
+
+    window.setTimeout(function () {
       toast.remove();
-    }, 250);
+    }, 220);
   }
 
-  toasts.forEach(function (toast) {
-    const closeBtn = toast.querySelector('.toast-close');
+  document
+    .querySelectorAll(".leave_management_toast")
+    .forEach(function (toast) {
+      const closeButton = toast.querySelector(
+        ".leave_management_toast_close"
+      );
 
-    closeBtn.addEventListener('click', function () {
-      closeToast(toast);
+      if (closeButton) {
+        closeButton.addEventListener("click", function () {
+          closeToast(toast);
+        });
+      }
+
+      window.setTimeout(function () {
+        closeToast(toast);
+      }, 4200);
     });
 
-    setTimeout(function () {
-      closeToast(toast);
-    }, 4000);
-  });
-
   function openDeleteModal(actionUrl, employeeName, leaveDates) {
-    deleteForm.action = actionUrl;
-    deleteEmployeeName.textContent = employeeName || '---';
-    deleteLeaveDates.textContent = leaveDates || '---';
-    deleteBackdrop.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    if (!deleteBackdrop || !deleteForm) {
+      return;
+    }
+
+    deleteForm.action = actionUrl || "";
+    deleteEmployee.textContent = employeeName || "---";
+    deleteDates.textContent = leaveDates || "---";
+
+    deleteBackdrop.classList.add("show");
+    document.body.classList.add(
+      "leave_management_modal_open"
+    );
   }
 
   function closeDeleteModal() {
-    deleteBackdrop.classList.remove('show');
-    document.body.style.overflow = '';
-    deleteForm.action = '';
-    deleteEmployeeName.textContent = '---';
-    deleteLeaveDates.textContent = '---';
+    if (!deleteBackdrop || !deleteForm) {
+      return;
+    }
+
+    deleteBackdrop.classList.remove("show");
+    document.body.classList.remove(
+      "leave_management_modal_open"
+    );
+
+    deleteForm.action = "";
+    deleteEmployee.textContent = "---";
+    deleteDates.textContent = "---";
   }
 
-  document.querySelectorAll('.delete-leave-btn').forEach(function (button) {
-    button.addEventListener('click', function () {
+  deleteButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
       openDeleteModal(
-        this.getAttribute('data-action'),
-        this.getAttribute('data-employee'),
-        this.getAttribute('data-dates')
+        button.dataset.action,
+        button.dataset.employee,
+        button.dataset.dates
       );
     });
   });
 
   if (deleteClose) {
-    deleteClose.addEventListener('click', closeDeleteModal);
+    deleteClose.addEventListener(
+      "click",
+      closeDeleteModal
+    );
   }
 
   if (deleteCancel) {
-    deleteCancel.addEventListener('click', closeDeleteModal);
+    deleteCancel.addEventListener(
+      "click",
+      closeDeleteModal
+    );
   }
 
   if (deleteBackdrop) {
-    deleteBackdrop.addEventListener('click', function (e) {
-      if (e.target === deleteBackdrop) {
-        closeDeleteModal();
+    deleteBackdrop.addEventListener(
+      "click",
+      function (event) {
+        if (event.target === deleteBackdrop) {
+          closeDeleteModal();
+        }
       }
-    });
+    );
   }
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && deleteBackdrop.classList.contains('show')) {
+  document.addEventListener("keydown", function (event) {
+    if (
+      event.key === "Escape" &&
+      deleteBackdrop &&
+      deleteBackdrop.classList.contains("show")
+    ) {
       closeDeleteModal();
     }
   });

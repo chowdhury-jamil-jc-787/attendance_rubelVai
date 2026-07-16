@@ -4,961 +4,2373 @@
 {% block title %}Create Leave{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+>
 
 <style>
   html,
   body {
-    overflow-x: hidden;
-    background: #ffffff !important;
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
   }
 
-  .leave-form-page,
-  .leave-form-page * {
-    box-sizing: border-box;
+  .leave_create_page,
+  .leave_create_page *,
+  .leave_create_employee_portal,
+  .leave_create_employee_portal *,
+  .leave_create_toast_container,
+  .leave_create_toast_container * {
+    box-sizing: border-box !important;
   }
 
-  .leave-form-page {
+  .leave_create_page {
+    --lc-primary: #2563eb;
+    --lc-primary-dark: #1d4ed8;
+    --lc-primary-soft: #eff6ff;
+    --lc-primary-border: #bfdbfe;
+    --lc-success: #15803d;
+    --lc-success-soft: #dcfce7;
+    --lc-success-border: #bbf7d0;
+    --lc-warning: #a16207;
+    --lc-warning-soft: #fef3c7;
+    --lc-warning-border: #fde68a;
+    --lc-danger: #dc2626;
+    --lc-danger-soft: #fee2e2;
+    --lc-danger-border: #fecaca;
+    --lc-purple: #7c3aed;
+    --lc-purple-soft: #ede9fe;
+    --lc-cyan: #0e7490;
+    --lc-cyan-soft: #cffafe;
+    --lc-text: #172033;
+    --lc-soft: #526078;
+    --lc-muted: #94a3b8;
+    --lc-border: #dce4ef;
+    --lc-surface: #ffffff;
+
+    width: 100%;
     max-width: 100%;
-    animation: fadeUp .45s ease;
+    padding: 0 !important;
+    color: var(--lc-text);
+    animation: leaveCreatePageEnter 0.42s ease both;
   }
 
-  .page-hero {
-    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
-    border-radius: 24px;
-    padding: 30px;
-    color: #fff;
-    box-shadow: 0 22px 46px rgba(78, 115, 223, .25);
-    margin-bottom: 24px;
+  .leave_create_page a {
+    color: inherit;
+    text-decoration: none !important;
+  }
+
+  .leave_create_page button,
+  .leave_create_page input,
+  .leave_create_page select,
+  .leave_create_page textarea {
+    font: inherit !important;
+  }
+
+  .leave_create_page svg,
+  .leave_create_employee_portal svg,
+  .leave_create_toast_container svg {
+    display: block !important;
+  }
+
+  .leave_create_page .leave_create_hero {
     position: relative;
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 11px;
+    padding: 15px 19px;
     overflow: hidden;
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5267ef 0%,
+        #377edb 52%,
+        #24b5c5 100%
+      );
+    border-radius: 17px;
+    box-shadow: 0 14px 31px rgba(63, 119, 223, 0.21);
   }
 
-  .page-hero::before,
-  .page-hero::after {
+  .leave_create_page .leave_create_hero::before,
+  .leave_create_page .leave_create_hero::after {
     content: "";
     position: absolute;
     border-radius: 50%;
-    background: rgba(255,255,255,.13);
-    animation: floatShape 6s ease-in-out infinite;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
   }
 
-  .page-hero::before {
-    width: 230px;
-    height: 230px;
-    top: -90px;
-    right: -65px;
+  .leave_create_page .leave_create_hero::before {
+    top: -105px;
+    right: -46px;
+    width: 205px;
+    height: 205px;
+    animation: leaveCreateBubbleOne 7s ease-in-out infinite;
   }
 
-  .page-hero::after {
-    width: 130px;
-    height: 130px;
-    right: 155px;
-    bottom: -70px;
-    animation-direction: reverse;
+  .leave_create_page .leave_create_hero::after {
+    right: 175px;
+    bottom: -75px;
+    width: 125px;
+    height: 125px;
+    animation: leaveCreateBubbleTwo 8s ease-in-out infinite;
   }
 
-  .page-hero-content {
+  .leave_create_page .leave_create_hero_content {
     position: relative;
     z-index: 2;
+    width: 100%;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
     gap: 18px;
-    flex-wrap: wrap;
   }
 
-  .page-hero h1 {
-    font-weight: 900;
-    margin-bottom: 6px;
-    color: #fff;
-  }
-
-  .page-hero p {
-    color: rgba(255,255,255,.9);
-    margin-bottom: 0;
-    font-weight: 600;
-  }
-
-  .hero-btn {
-    border: 0;
-    border-radius: 15px;
-    background: #fff;
-    color: #344054;
-    padding: 12px 18px;
-    font-weight: 900;
-    box-shadow: 0 14px 26px rgba(0,0,0,.16);
-    transition: .22s ease;
-    white-space: nowrap;
-  }
-
-  .hero-btn:hover {
-    color: #4e73df;
-    transform: translateY(-3px);
-  }
-
-  .toast-container-custom {
-    position: fixed;
-    top: 88px;
-    right: 24px;
-    z-index: 99999;
-    width: 360px;
-    max-width: calc(100% - 32px);
-  }
-
-  .custom-toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    margin-bottom: 12px;
-    color: #fff;
-    box-shadow: 0 14px 34px rgba(0,0,0,.18);
-    animation: toastSlideIn .35s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .custom-toast::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 4px;
-    width: 100%;
-    background: rgba(255,255,255,.55);
-    animation: toastProgress 4s linear forwards;
-  }
-
-  .custom-toast.success {
-    background: linear-gradient(135deg, #1f9254, #31c978);
-  }
-
-  .custom-toast.error,
-  .custom-toast.danger {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-  }
-
-  .custom-toast.warning {
-    background: linear-gradient(135deg, #af7d00, #ffc94d);
-  }
-
-  .custom-toast.info {
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-  }
-
-  .toast-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .toast-content {
-    flex: 1;
-  }
-
-  .toast-title {
-    font-weight: 900;
-    margin-bottom: 2px;
-  }
-
-  .toast-message {
-    font-size: 14px;
-    line-height: 1.35;
-  }
-
-  .toast-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 18px;
-    cursor: pointer;
-    opacity: .85;
-  }
-
-  .form-shell {
-    background: #fff;
-    border-radius: 24px;
-    box-shadow: 0 18px 45px rgba(0,0,0,.08);
-    overflow: visible;
-    margin-bottom: 30px;
-  }
-
-  .form-shell-header {
-    padding: 22px 24px;
-    border-bottom: 1px solid #eef2f7;
-    background: #fff;
-  }
-
-  .form-shell-header h5 {
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 4px;
-  }
-
-  .form-shell-header p {
-    margin-bottom: 0;
-    color: #667085;
-    font-size: 13px;
-  }
-
-  .form-shell-body {
-    padding: 24px 24px 0;
-  }
-
-  .form-section {
-    background: #f8faff;
-    border: 1px solid #eef2f7;
-    border-radius: 22px;
-    padding: 20px;
-    margin-bottom: 20px;
-  }
-
-  .section-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 18px;
-  }
-
-  .section-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 14px;
-    background: #eef3ff;
-    color: #4e73df;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .col-12-custom {
-    grid-column: span 12;
-  }
-
-  .col-6-custom {
-    grid-column: span 6;
-  }
-
-  .form-field label {
-    display: block;
-    font-size: 13px;
-    font-weight: 900;
-    color: #4f5d73;
-    margin-bottom: 7px;
-  }
-
-  .form-field input,
-  .form-field select,
-  .form-field textarea,
-  .form-field .form-control {
-    width: 100%;
-    min-height: 48px;
-    border: 1px solid #dbe3f0;
-    border-radius: 14px;
-    background: #ffffff;
-    color: #344054;
-    transition: .22s ease;
-  }
-
-  .form-field textarea {
-    min-height: 115px;
-    resize: vertical;
-  }
-
-  .form-field input:focus,
-  .form-field select:focus,
-  .form-field textarea:focus,
-  .form-field .form-control:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 4px rgba(78,115,223,.12);
-    outline: none;
-  }
-
-  .field-help {
-    margin-top: 7px;
-    color: #98a2b3;
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .field-error,
-  .non-field-errors {
-    margin-top: 8px;
-    padding: 9px 12px;
-    border-radius: 12px;
-    background: #ffe3e3;
-    color: #d63333;
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .non-field-errors {
-    margin-bottom: 18px;
-  }
-
-  .employee-search-box {
-    position: relative;
-  }
-
-  .employee-search-input {
-    padding-left: 43px;
-    padding-right: 43px;
-  }
-
-  .employee-search-icon {
-    position: absolute;
-    left: 15px;
-    top: 42px;
-    color: #98a2b3;
-    z-index: 2;
-  }
-
-  .employee-clear-btn {
-    position: absolute;
-    right: 12px;
-    top: 38px;
-    width: 34px;
-    height: 34px;
-    border: 0;
-    border-radius: 50%;
-    background: #eef2f7;
-    color: #667085;
-    cursor: pointer;
-    display: none;
-  }
-
-  .employee-clear-btn:hover {
-    background: #ffe3e3;
-    color: #d63333;
-  }
-
-  .employee-dropdown {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 8px);
-    background: #fff;
-    border: 1px solid #e5eaf3;
-    border-radius: 16px;
-    box-shadow: 0 20px 42px rgba(0,0,0,.12);
-    z-index: 9999;
-    max-height: 300px;
-    overflow-y: auto;
-    display: none;
-    animation: dropdownFade .18s ease;
-  }
-
-  .employee-item {
-    padding: 13px 15px;
-    cursor: pointer;
-    border-bottom: 1px solid #f1f3f7;
-    transition: .18s ease;
-  }
-
-  .employee-item:last-child {
-    border-bottom: 0;
-  }
-
-  .employee-item:hover {
-    background: #f3f6ff;
-    padding-left: 20px;
-  }
-
-  .employee-name {
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 3px;
-  }
-
-  .employee-meta {
-    font-size: 12px;
-    color: #667085;
-    font-weight: 700;
-  }
-
-  .selected-employee-card {
-    margin-top: 12px;
-    display: none;
-    align-items: center;
-    gap: 12px;
-    background: #eef3ff;
-    color: #4e73df;
-    border-radius: 16px;
-    padding: 13px 14px;
-    font-weight: 900;
-  }
-
-  .selected-employee-card.show {
-    display: flex;
-  }
-
-  .selected-employee-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 14px;
-    background: #4e73df;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .date-preview {
-    margin-top: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .date-chip {
+  .leave_create_page .leave_create_hero_label {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    border-radius: 999px;
-    padding: 8px 12px;
-    background: #e9f8ee;
-    color: #1f9254;
-    font-size: 12px;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.6rem;
     font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .form-actions-area {
+  .leave_create_page .leave_create_hero_label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(187, 247, 208, 0.16);
+    animation: leaveCreatePulse 1.8s ease-in-out infinite;
+  }
+
+  .leave_create_page .leave_create_hero h1 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
+  }
+
+  .leave_create_page .leave_create_hero p {
+    margin: 5px 0 0 !important;
+    color: rgba(255, 255, 255, 0.84) !important;
+    font-size: 0.67rem !important;
+    font-weight: 700 !important;
+  }
+
+  .leave_create_page .leave_create_back_button {
+    min-height: 40px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    color: var(--lc-primary-dark) !important;
     background: #ffffff !important;
-    margin: 0 -24px;
-    padding: 22px 24px 24px;
-    border-top: 1px solid #eef2f7;
-    border-radius: 0 0 24px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    border-radius: 11px !important;
+    font-size: 0.68rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: 0 9px 20px rgba(15, 23, 42, 0.16) !important;
+    transition:
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease !important;
   }
 
-  .form-actions {
+  .leave_create_page .leave_create_back_button svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    transition: transform 180ms ease;
+  }
+
+  .leave_create_page .leave_create_back_button:hover {
+    color: var(--lc-primary) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 27px rgba(15, 23, 42, 0.21) !important;
+  }
+
+  .leave_create_page .leave_create_back_button:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .leave_create_page .leave_create_form_shell {
+    overflow: visible;
+    margin-bottom: 18px;
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.065);
+    animation: leaveCreateCardEnter 0.45s ease both;
+  }
+
+  .leave_create_page .leave_create_form_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.07),
+        transparent 38%
+      ),
+      #ffffff;
+    border-bottom: 1px solid var(--lc-border);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .leave_create_page .leave_create_form_title_wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .leave_create_page .leave_create_form_title_icon {
+    width: 33px;
+    height: 33px;
+    min-width: 33px;
+    display: grid;
+    place-items: center;
+    color: var(--lc-primary);
+    background: var(--lc-primary-soft);
+    border: 1px solid var(--lc-primary-border);
+    border-radius: 10px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .leave_create_page .leave_create_form_header:hover .leave_create_form_title_icon {
+    color: #ffffff;
+    background: var(--lc-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .leave_create_page .leave_create_form_title_icon svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .leave_create_page .leave_create_form_header h2 {
+    margin: 0 !important;
+    color: var(--lc-text) !important;
+    font-size: 0.78rem !important;
+    font-weight: 950 !important;
+  }
+
+  .leave_create_page .leave_create_form_header p {
+    margin: 3px 0 0 !important;
+    color: var(--lc-muted) !important;
+    font-size: 0.56rem !important;
+    font-weight: 700 !important;
+  }
+
+  .leave_create_page .leave_create_form_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    color: var(--lc-success);
+    background: var(--lc-success-soft);
+    border: 1px solid var(--lc-success-border);
+    border-radius: 999px;
+    font-size: 0.57rem;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .leave_create_page .leave_create_form_badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #22c55e;
+    border-radius: 50%;
+    animation: leaveCreatePulse 1.8s ease-in-out infinite;
+  }
+
+  .leave_create_page .leave_create_form_body {
+    padding: 9px;
+    overflow: visible;
+  }
+
+  .leave_create_page #leaveCreateForm {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .leave_create_page .leave_create_native_employee {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .leave_create_page .leave_create_section {
+    position: relative;
+    margin-bottom: 8px;
+    padding: 9px;
+    overflow: visible;
+    background: #f8faff;
+    border: 1px solid #e7edf5;
+    border-radius: 11px;
+    animation: leaveCreateSectionEnter 0.38s ease both;
+    transition:
+      background-color 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
+  }
+
+  .leave_create_page .leave_create_section:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .leave_create_page .leave_create_section:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .leave_create_page .leave_create_section:hover {
+    background: #ffffff;
+    border-color: #d7e2ff;
+    box-shadow: 0 9px 21px rgba(37, 99, 235, 0.055);
+    transform: translateY(-1px);
+  }
+
+  .leave_create_page .leave_create_section:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .leave_create_page .leave_create_section_header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+    color: var(--lc-text);
+    font-size: 0.68rem;
+    font-weight: 950;
+  }
+
+  .leave_create_page .leave_create_section_icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    display: grid;
+    place-items: center;
+    color: var(--lc-primary);
+    background: var(--lc-primary-soft);
+    border: 1px solid var(--lc-primary-border);
+    border-radius: 8px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .leave_create_page .leave_create_section:hover .leave_create_section_icon {
+    color: #ffffff;
+    background: var(--lc-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .leave_create_page .leave_create_section_icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .leave_create_page .leave_create_grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+  }
+
+  .leave_create_page .leave_create_col_12 {
+    grid-column: span 12;
+  }
+
+  .leave_create_page .leave_create_col_6 {
+    grid-column: span 6;
+  }
+
+  .leave_create_page .leave_create_field {
+    position: relative;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .leave_create_page .leave_create_field label {
+    display: block !important;
+    margin: 0 0 4px !important;
+    color: var(--lc-soft) !important;
+    font-size: 0.55rem !important;
+    font-weight: 950 !important;
+  }
+
+  .leave_create_page .leave_create_field input,
+  .leave_create_page .leave_create_field select,
+  .leave_create_page .leave_create_field textarea,
+  .leave_create_page .leave_create_field .form-control {
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 7px 9px !important;
+    margin: 0 !important;
+    color: var(--lc-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--lc-border) !important;
+    border-radius: 9px !important;
+    outline: none !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .leave_create_page .leave_create_field textarea {
+    min-height: 76px !important;
+    resize: vertical;
+  }
+
+  .leave_create_page .leave_create_field input:hover,
+  .leave_create_page .leave_create_field select:hover,
+  .leave_create_page .leave_create_field textarea:hover {
+    border-color: var(--lc-primary-border) !important;
+  }
+
+  .leave_create_page .leave_create_field input:focus,
+  .leave_create_page .leave_create_field select:focus,
+  .leave_create_page .leave_create_field textarea:focus {
+    border-color: var(--lc-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09) !important;
+    transform: translateY(-1px);
+  }
+
+  .leave_create_page .leave_create_field_help {
+    margin-top: 5px;
+    color: var(--lc-muted);
+    font-size: 0.52rem;
+    font-weight: 700;
+  }
+
+  .leave_create_page .leave_create_field_error,
+  .leave_create_page .leave_create_non_field_error {
+    margin-top: 5px;
+    padding: 6px 8px;
+    color: var(--lc-danger);
+    background: var(--lc-danger-soft);
+    border: 1px solid var(--lc-danger-border);
+    border-radius: 8px;
+    font-size: 0.56rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .leave_create_page .leave_create_non_field_error {
+    margin: 0 0 8px;
+  }
+
+  .leave_create_page .leave_create_employee_search_wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .leave_create_page .leave_create_employee_search_input {
+    padding-right: 42px !important;
+  }
+
+  .leave_create_page .leave_create_employee_clear {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    display: none;
+    place-items: center;
+    padding: 0 !important;
+    color: var(--lc-soft) !important;
+    background: #edf2f7 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    transform: translateY(-50%);
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .leave_create_page .leave_create_employee_clear.show {
+    display: grid;
+  }
+
+  .leave_create_page .leave_create_employee_clear svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .leave_create_page .leave_create_employee_clear:hover {
+    color: var(--lc-danger) !important;
+    background: var(--lc-danger-soft) !important;
+    transform: translateY(-50%) rotate(90deg) scale(1.06);
+  }
+
+  .leave_create_page .leave_create_selected_employee {
+    display: none;
+    align-items: center;
+    gap: 9px;
+    margin-top: 7px;
+    padding: 8px 9px;
+    color: var(--lc-primary);
+    background: var(--lc-primary-soft);
+    border: 1px solid var(--lc-primary-border);
+    border-radius: 9px;
+    animation: leaveCreateSelectedEnter 0.2s ease both;
+  }
+
+  .leave_create_page .leave_create_selected_employee.show {
+    display: flex;
+  }
+
+  .leave_create_page .leave_create_selected_icon {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    background: var(--lc-primary);
+    border-radius: 9px;
+  }
+
+  .leave_create_page .leave_create_selected_icon svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .leave_create_page .leave_create_selected_copy {
+    min-width: 0;
+  }
+
+  .leave_create_page .leave_create_selected_name {
+    overflow: hidden;
+    font-size: 0.62rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leave_create_page .leave_create_selected_meta {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--lc-soft);
+    font-size: 0.5rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leave_create_employee_portal {
+    position: fixed !important;
+    z-index: 9999999 !important;
+    display: none;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 6px;
+    color: var(--lc-text);
+    background: #ffffff !important;
+    border: 1px solid var(--lc-border) !important;
+    border-radius: 11px !important;
+    box-shadow: 0 20px 46px rgba(15, 23, 42, 0.22) !important;
+    transform-origin: top center;
+  }
+
+  .leave_create_employee_portal.show {
+    display: block !important;
+    animation:
+      leaveCreateDropdownDown 180ms
+      cubic-bezier(.2, .8, .2, 1)
+      both;
+  }
+
+  .leave_create_employee_portal.open_up {
+    transform-origin: bottom center;
+    animation-name: leaveCreateDropdownUp;
+  }
+
+  .leave_create_employee_option {
+    width: 100% !important;
+    min-height: 43px;
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    padding: 7px 8px !important;
+    margin: 0 !important;
+    color: var(--lc-soft) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    text-align: left !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .leave_create_employee_option:hover,
+  .leave_create_employee_option.highlighted {
+    color: var(--lc-primary-dark) !important;
+    background:
+      linear-gradient(
+        135deg,
+        #edf4ff,
+        #f8faff
+      ) !important;
+    box-shadow: inset 3px 0 0 var(--lc-primary) !important;
+    transform: translateX(3px);
+  }
+
+  .leave_create_employee_avatar {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    display: grid;
+    place-items: center;
+    color: var(--lc-primary);
+    background: var(--lc-primary-soft);
+    border: 1px solid var(--lc-primary-border);
+    border-radius: 9px;
+    font-size: 0.58rem;
+    font-weight: 950;
+    text-transform: uppercase;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .leave_create_employee_option:hover .leave_create_employee_avatar,
+  .leave_create_employee_option.highlighted .leave_create_employee_avatar {
+    color: #ffffff;
+    background: var(--lc-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .leave_create_employee_copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .leave_create_employee_name {
+    overflow: hidden;
+    color: var(--lc-text);
+    font-size: 0.61rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leave_create_employee_meta {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--lc-muted);
+    font-size: 0.49rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leave_create_employee_state {
+    padding: 15px 10px;
+    color: var(--lc-muted);
+    font-size: 0.59rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .leave_create_page .leave_create_date_preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .leave_create_page .leave_create_date_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding: 4px 8px;
+    color: var(--lc-success);
+    background: var(--lc-success-soft);
+    border: 1px solid var(--lc-success-border);
+    border-radius: 999px;
+    font-size: 0.52rem;
+    font-weight: 950;
+    animation: leaveCreateChipEnter 0.2s ease both;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .leave_create_page .leave_create_date_chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 14px rgba(21, 128, 61, 0.12);
+  }
+
+  .leave_create_page .leave_create_date_chip svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .leave_create_page .leave_create_actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 100;
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 7px;
+    margin: 9px -9px -9px;
+    padding: 9px;
+    background: rgba(255, 255, 255, 0.95);
+    border-top: 1px solid var(--lc-border);
+    border-radius: 0 0 16px 16px;
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
   }
 
-  .save-btn,
-  .cancel-btn {
-    border: 0;
-    border-radius: 14px;
-    padding: 12px 20px;
-    font-weight: 900;
-    transition: .22s ease;
+  .leave_create_page .leave_create_cancel_button,
+  .leave_create_page .leave_create_save_button {
+    min-height: 38px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    font-size: 0.65rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
   }
 
-  .save-btn {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-    color: #fff;
-    box-shadow: 0 12px 26px rgba(78,115,223,.25);
+  .leave_create_page .leave_create_cancel_button svg,
+  .leave_create_page .leave_create_save_button svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
   }
 
-  .save-btn:hover {
-    color: #fff;
-    transform: translateY(-3px);
+  .leave_create_page .leave_create_cancel_button {
+    color: var(--lc-soft) !important;
+    background: #edf2f7 !important;
+    border: 1px solid #e2e8f0 !important;
   }
 
-  .cancel-btn {
-    background: #eef2f7;
-    color: #475467;
+  .leave_create_page .leave_create_save_button {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        var(--lc-primary),
+        var(--lc-primary-dark)
+      ) !important;
+    border: 1px solid var(--lc-primary) !important;
+    box-shadow: 0 8px 19px rgba(37, 99, 235, 0.22) !important;
   }
 
-  .cancel-btn:hover {
-    background: #e2e8f0;
-    color: #344054;
-    transform: translateY(-3px);
+  .leave_create_page .leave_create_cancel_button:hover,
+  .leave_create_page .leave_create_save_button:hover {
+    transform: translateY(-2px);
+  }
+
+  .leave_create_page .leave_create_cancel_button:hover {
+    color: var(--lc-danger) !important;
+    background: var(--lc-danger-soft) !important;
+    border-color: var(--lc-danger-border) !important;
+  }
+
+  .leave_create_page .leave_create_save_button:hover {
+    box-shadow: 0 12px 25px rgba(37, 99, 235, 0.29) !important;
+  }
+
+  .leave_create_page .leave_create_save_button:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .leave_create_spinner {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: leaveCreateSpin 0.7s linear infinite;
+  }
+
+  .leave_create_toast_container {
+    position: fixed;
+    top: 80px;
+    right: 16px;
+    z-index: 10000001;
+    width: 330px;
+    max-width: calc(100% - 32px);
+  }
+
+  .leave_create_toast {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 9px;
+    padding: 11px 12px;
+    overflow: hidden;
+    color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
+    animation: leaveCreateToastEnter 0.22s ease both;
+  }
+
+  .leave_create_toast::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.65);
+    animation: leaveCreateToastProgress 4.2s linear forwards;
+  }
+
+  .leave_create_toast.success {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+  }
+
+  .leave_create_toast.error,
+  .leave_create_toast.danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+  }
+
+  .leave_create_toast.warning {
+    background: linear-gradient(135deg, #a16207, #eab308);
+  }
+
+  .leave_create_toast.info {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+  }
+
+  .leave_create_toast_icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+  }
+
+  .leave_create_toast_icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .leave_create_toast_copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .leave_create_toast_title {
+    font-size: 0.68rem;
+    font-weight: 950;
+  }
+
+  .leave_create_toast_message {
+    margin-top: 2px;
+    font-size: 0.61rem;
+    line-height: 1.4;
+  }
+
+  .leave_create_toast_close {
+    width: 25px !important;
+    height: 25px !important;
+    min-width: 25px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    color: #ffffff !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    cursor: pointer !important;
+    transition:
+      background-color 170ms ease,
+      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
+  }
+
+  .leave_create_toast_close svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .leave_create_toast_close:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  .leave_create_toast_close:active {
+    transform: rotate(90deg) scale(0.9);
   }
 
   .flatpickr-calendar {
-    border-radius: 18px !important;
-    box-shadow: 0 18px 45px rgba(0,0,0,.16) !important;
-    border: 1px solid #eef2f7 !important;
+    z-index: 10000000 !important;
+    overflow: hidden !important;
+    border: 1px solid var(--lc-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.22) !important;
+    animation: leaveCreateCalendarEnter 0.2s ease both;
   }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
+  .flatpickr-months {
+    padding: 4px 0 !important;
+    background: #f8faff !important;
   }
 
-  @keyframes floatShape {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(18px) rotate(8deg); }
+  .flatpickr-current-month,
+  .flatpickr-current-month input.cur-year,
+  .flatpickr-monthDropdown-months {
+    color: var(--lc-text) !important;
+    font-weight: 900 !important;
   }
 
-  @keyframes dropdownFade {
-    from { opacity: 0; transform: translateY(-5px); }
-    to { opacity: 1; transform: translateY(0); }
+  .flatpickr-weekday {
+    color: var(--lc-soft) !important;
+    font-size: 0.68rem !important;
+    font-weight: 900 !important;
   }
 
-  @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(35px); }
-    to { opacity: 1; transform: translateX(0); }
+  .flatpickr-day {
+    border-radius: 8px !important;
+    font-weight: 750 !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease !important;
   }
 
-  @keyframes toastSlideOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(35px); }
+  .flatpickr-day:hover {
+    color: var(--lc-primary-dark) !important;
+    background: var(--lc-primary-soft) !important;
+    border-color: var(--lc-primary-border) !important;
+    transform: scale(1.06);
   }
 
-  @keyframes toastProgress {
-    from { width: 100%; }
-    to { width: 0%; }
+  .flatpickr-day.selected,
+  .flatpickr-day.selected:hover {
+    color: #ffffff !important;
+    background: var(--lc-primary) !important;
+    border-color: var(--lc-primary) !important;
   }
 
   @media (max-width: 991px) {
-    .page-hero-content {
-      display: block;
-    }
-
-    .hero-btn {
-      width: 100%;
-      text-align: center;
-      margin-top: 18px;
-    }
-
-    .col-6-custom {
+    .leave_create_page .leave_create_col_6 {
       grid-column: span 12;
     }
   }
 
-  @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 78px;
-      right: 16px;
-      left: 16px;
-      width: auto;
-      max-width: none;
+  @media (max-width: 767px) {
+    .leave_create_page .leave_create_hero_content {
+      align-items: stretch;
+      flex-direction: column;
     }
 
-    .page-hero {
-      padding: 23px;
-      border-radius: 22px;
+    .leave_create_page .leave_create_back_button {
+      width: 100%;
     }
 
-    .form-shell-body {
-      padding: 18px 18px 0;
+    .leave_create_page .leave_create_form_header {
+      align-items: flex-start;
+      flex-direction: column;
     }
 
-    .form-section {
-      padding: 16px;
-      border-radius: 18px;
+    .leave_create_page .leave_create_form_badge {
+      width: 100%;
+      justify-content: center;
     }
 
-    .form-actions-area {
-      margin: 0 -18px;
-      padding: 18px;
-    }
-
-    .form-actions {
+    .leave_create_page .leave_create_actions {
       flex-direction: column-reverse;
     }
 
-    .save-btn,
-    .cancel-btn {
+    .leave_create_page .leave_create_cancel_button,
+    .leave_create_page .leave_create_save_button {
       width: 100%;
+    }
+
+    .leave_create_toast_container {
+      top: 76px;
+      right: 12px;
+      left: 12px;
+      width: auto;
+      max-width: none;
+    }
+  }
+
+  @keyframes leaveCreatePageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes leaveCreateCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreateSectionEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes leaveCreateSelectedEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreateChipEnter {
+    from {
+      opacity: 0;
+      transform: translateY(5px) scale(0.95);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreateBubbleOne {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+
+    50% {
+      transform: translateY(16px) rotate(7deg);
+    }
+  }
+
+  @keyframes leaveCreateBubbleTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-13px) scale(1.06);
+    }
+  }
+
+  @keyframes leaveCreatePulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.24);
+    }
+  }
+
+  @keyframes leaveCreateDropdownDown {
+    from {
+      opacity: 0;
+      transform: translateY(-7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreateDropdownUp {
+    from {
+      opacity: 0;
+      transform: translateY(7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreateCalendarEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreateToastEnter {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes leaveCreateToastExit {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes leaveCreateToastProgress {
+    from {
+      width: 100%;
+    }
+
+    to {
+      width: 0;
+    }
+  }
+
+  @keyframes leaveCreateSpin {
+    to {
+      transform: rotate(360deg);
     }
   }
 </style>
 
 {% if messages %}
-  <div class="toast-container-custom" id="toastContainer">
+  <div
+    class="leave_create_toast_container"
+    id="leaveCreateToastContainer"
+  >
     {% for message in messages %}
-      <div class="custom-toast {{ message.tags|default:'info' }}">
-        <div class="toast-icon">
+      <div class="leave_create_toast {{ message.tags|default:'info' }}">
+        <div class="leave_create_toast_icon">
           {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12L10 17L19 7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <i class="fas fa-times"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
           {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 8V13"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+              <circle cx="12" cy="17" r="1" fill="currentColor"/>
+            </svg>
           {% else %}
-            <i class="fas fa-info"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 11V17"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle cx="12" cy="7" r="1" fill="currentColor"/>
+            </svg>
           {% endif %}
         </div>
 
-        <div class="toast-content">
-          <div class="toast-title">
-            {% if message.tags == 'success' %}Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}Error
-            {% elif message.tags == 'warning' %}Warning
-            {% else %}Notice{% endif %}
+        <div class="leave_create_toast_copy">
+          <div class="leave_create_toast_title">
+            {% if message.tags == 'success' %}
+              Success
+            {% elif message.tags == 'error' or message.tags == 'danger' %}
+              Error
+            {% elif message.tags == 'warning' %}
+              Warning
+            {% else %}
+              Notice
+            {% endif %}
           </div>
-          <div class="toast-message">{{ message }}</div>
+
+          <div class="leave_create_toast_message">
+            {{ message }}
+          </div>
         </div>
 
-        <button type="button" class="toast-close">&times;</button>
+        <button
+          type="button"
+          class="leave_create_toast_close"
+          aria-label="Close notification"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
       </div>
     {% endfor %}
   </div>
 {% endif %}
 
-<div class="container-fluid leave-form-page">
-
-  <div class="page-hero">
-    <div class="page-hero-content">
+<div class="container-fluid leave_create_page">
+  <section class="leave_create_hero">
+    <div class="leave_create_hero_content">
       <div>
-        <h1 class="h3">Create Leave</h1>
-        <p>Select employee and one or multiple leave dates. Leave will apply directly.</p>
+        <div class="leave_create_hero_label">
+          Attendance Administration
+        </div>
+
+        <h1>Create Leave</h1>
+
+        <p>
+          Select an employee, choose one or multiple dates and add an optional note.
+        </p>
       </div>
 
-      <a href="{% url 'leave_list' %}" class="btn hero-btn">
-        <i class="fas fa-arrow-left mr-1"></i> Back to Leaves
+      <a
+        href="{% url 'leave_list' %}"
+        class="leave_create_back_button"
+      >
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M15 18L9 12L15 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>Back to Leaves</span>
       </a>
     </div>
-  </div>
+  </section>
 
-  <div class="form-shell">
-    <div class="form-shell-header">
-      <h5>
-        <i class="fas fa-calendar-plus text-primary mr-1"></i>
-        New Leave Information
-      </h5>
-      <p>Click employee field to select user from auth_user. Type to search.</p>
+  <section class="leave_create_form_shell">
+    <div class="leave_create_form_header">
+      <div class="leave_create_form_title_wrap">
+        <div class="leave_create_form_title_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect
+              x="4"
+              y="5"
+              width="16"
+              height="15"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+            <path
+              d="M8 3V7M16 3V7M4 10H20M12 13V18M9.5 15.5H14.5"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <h2>New Leave Information</h2>
+
+          <p>
+            Complete the employee, date and leave-note fields below.
+          </p>
+        </div>
+      </div>
+
+      <div class="leave_create_form_badge">
+        New Leave
+      </div>
     </div>
 
-    <div class="form-shell-body">
-      <form method="post" id="leaveCreateForm" novalidate>
+    <div class="leave_create_form_body">
+      <form
+        method="post"
+        id="leaveCreateForm"
+        novalidate
+      >
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-          <div class="non-field-errors">{{ form.non_field_errors }}</div>
+          <div class="leave_create_non_field_error">
+            {{ form.non_field_errors }}
+          </div>
         {% endif %}
 
-        {{ form.employee }}
+        <div class="leave_create_native_employee">
+          {{ form.employee }}
+        </div>
 
-        <div class="form-section">
-          <div class="section-title">
-            <span class="section-icon"><i class="fas fa-user"></i></span>
+        <section class="leave_create_section">
+          <div class="leave_create_section_header">
+            <span class="leave_create_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="8"
+                  r="4"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
             Employee Selection
           </div>
 
-          <div class="form-grid">
-            <div class="form-field col-12-custom">
-              <div class="employee-search-box">
-                <label>Employee / User</label>
-                <i class="fas fa-search employee-search-icon"></i>
+          <div class="leave_create_grid">
+            <div class="leave_create_field leave_create_col_12">
+              <label for="leaveCreateEmployeeSearch">
+                Employee / User
+              </label>
 
+              <div class="leave_create_employee_search_wrap">
                 <input
                   type="text"
-                  id="employeeSearchInput"
-                  class="form-control employee-search-input"
-                  placeholder="Click or type employee name / username..."
+                  id="leaveCreateEmployeeSearch"
+                  class="leave_create_employee_search_input"
+                  placeholder="Click or type employee name, username or email..."
                   autocomplete="off"
                 >
 
-                <button type="button" class="employee-clear-btn" id="employeeClearBtn">
-                  <i class="fas fa-times"></i>
+                <button
+                  type="button"
+                  class="leave_create_employee_clear"
+                  id="leaveCreateEmployeeClear"
+                  aria-label="Clear selected employee"
+                >
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M6 6L18 18M18 6L6 18"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
                 </button>
-
-                <div class="employee-dropdown" id="employeeDropdown">
-                  <div class="employee-item">
-                    <div class="employee-name">Loading users...</div>
-                    <div class="employee-meta">Please wait</div>
-                  </div>
-                </div>
               </div>
 
-              <div class="selected-employee-card" id="selectedEmployeeCard">
-                <div class="selected-employee-icon">
-                  <i class="fas fa-user-check"></i>
+              <div
+                class="leave_create_selected_employee"
+                id="leaveCreateSelectedEmployee"
+              >
+                <div class="leave_create_selected_icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle
+                      cx="9"
+                      cy="8"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                    />
+                    <path
+                      d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M15 12L17 14L21 9"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
                 </div>
 
-                <div>
-                  <div id="selectedEmployeeName">No employee selected</div>
-                  <small id="selectedEmployeeMeta"></small>
+                <div class="leave_create_selected_copy">
+                  <div
+                    class="leave_create_selected_name"
+                    id="leaveCreateSelectedName"
+                  >
+                    No employee selected
+                  </div>
+
+                  <div
+                    class="leave_create_selected_meta"
+                    id="leaveCreateSelectedMeta"
+                  ></div>
                 </div>
               </div>
 
               {% if form.employee.errors %}
-                <div class="field-error">{{ form.employee.errors }}</div>
+                <div class="leave_create_field_error">
+                  {{ form.employee.errors }}
+                </div>
               {% else %}
-                <div class="field-help">Select employee from dropdown. This value saves into auth_user relation.</div>
+                <div class="leave_create_field_help">
+                  Select an employee from the dropdown result.
+                </div>
               {% endif %}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-section">
-          <div class="section-title">
-            <span class="section-icon"><i class="fas fa-calendar-alt"></i></span>
+        <section class="leave_create_section">
+          <div class="leave_create_section_header">
+            <span class="leave_create_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="4"
+                  y="5"
+                  width="16"
+                  height="15"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M8 3V7M16 3V7M4 10H20"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
             Leave Dates
           </div>
 
-          <div class="form-grid">
-            <div class="form-field col-12-custom">
-              <label for="leaveDatesInput">Select Date / Multiple Dates</label>
+          <div class="leave_create_grid">
+            <div class="leave_create_field leave_create_col_12">
+              <label for="{{ form.leave_dates.id_for_label }}">
+                Select Date / Multiple Dates
+              </label>
+
               {{ form.leave_dates }}
 
-              <div class="date-preview" id="datePreview"></div>
+              <div
+                class="leave_create_date_preview"
+                id="leaveCreateDatePreview"
+              ></div>
 
               {% if form.leave_dates.errors %}
-                <div class="field-error">{{ form.leave_dates.errors }}</div>
+                <div class="leave_create_field_error">
+                  {{ form.leave_dates.errors }}
+                </div>
               {% else %}
-                <div class="field-help">You can select one date or multiple dates from calendar.</div>
+                <div class="leave_create_field_help">
+                  Select one date or multiple dates from the calendar.
+                </div>
               {% endif %}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-section">
-          <div class="section-title">
-            <span class="section-icon"><i class="fas fa-comment-alt"></i></span>
+        <section class="leave_create_section">
+          <div class="leave_create_section_header">
+            <span class="leave_create_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 5H19V16H9L5 20V5Z"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8 9H16M8 13H13"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
             Leave Note
           </div>
 
-          <div class="form-grid">
-            <div class="form-field col-12-custom">
-              <label for="{{ form.reason.id_for_label }}">Reason / Note</label>
+          <div class="leave_create_grid">
+            <div class="leave_create_field leave_create_col_12">
+              <label for="{{ form.reason.id_for_label }}">
+                Reason / Note
+              </label>
+
               {{ form.reason }}
 
               {% if form.reason.errors %}
-                <div class="field-error">{{ form.reason.errors }}</div>
+                <div class="leave_create_field_error">
+                  {{ form.reason.errors }}
+                </div>
               {% else %}
-                <div class="field-help">Optional leave reason or note.</div>
+                <div class="leave_create_field_help">
+                  Optional leave reason or supporting note.
+                </div>
               {% endif %}
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="form-actions-area">
-          <div class="form-actions">
-            <a href="{% url 'leave_list' %}" class="btn cancel-btn">
-              <i class="fas fa-times mr-1"></i> Cancel
-            </a>
+        <div class="leave_create_actions">
+          <a
+            href="{% url 'leave_list' %}"
+            class="leave_create_cancel_button"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
 
-            <button type="submit" class="btn save-btn" id="saveLeaveBtn">
-              <i class="fas fa-save mr-1"></i> Create Leave
-            </button>
-          </div>
+            <span>Cancel</span>
+          </a>
+
+          <button
+            type="submit"
+            class="leave_create_save_button"
+            id="leaveCreateSaveButton"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 4H16L20 8V20H5V4Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M8 4V10H16V4M9 20V14H16V20"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span>Create Leave</span>
+          </button>
         </div>
       </form>
     </div>
-  </div>
+  </section>
+</div>
 
+<div
+  class="leave_create_employee_portal"
+  id="leaveCreateEmployeeDropdown"
+>
+  <div class="leave_create_employee_state">
+    Search employees
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const toasts = document.querySelectorAll('.custom-toast');
-  const form = document.getElementById('leaveCreateForm');
-  const saveBtn = document.getElementById('saveLeaveBtn');
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
 
-  const employeeHiddenInput = document.getElementById('{{ form.employee.id_for_label }}');
-  const employeeSearchInput = document.getElementById('employeeSearchInput');
-  const employeeDropdown = document.getElementById('employeeDropdown');
-  const employeeClearBtn = document.getElementById('employeeClearBtn');
-  const selectedEmployeeCard = document.getElementById('selectedEmployeeCard');
-  const selectedEmployeeName = document.getElementById('selectedEmployeeName');
-  const selectedEmployeeMeta = document.getElementById('selectedEmployeeMeta');
+  const form = document.getElementById("leaveCreateForm");
+  const saveButton = document.getElementById(
+    "leaveCreateSaveButton"
+  );
 
-  const leaveDatesInput = document.getElementById('leaveDatesInput');
-  const datePreview = document.getElementById('datePreview');
+  const employeeHiddenInput = document.getElementById(
+    "{{ form.employee.id_for_label }}"
+  );
 
-  let userSearchTimer = null;
+  const employeeSearchInput = document.getElementById(
+    "leaveCreateEmployeeSearch"
+  );
+
+  const employeeDropdown = document.getElementById(
+    "leaveCreateEmployeeDropdown"
+  );
+
+  const employeeClearButton = document.getElementById(
+    "leaveCreateEmployeeClear"
+  );
+
+  const selectedEmployeeCard = document.getElementById(
+    "leaveCreateSelectedEmployee"
+  );
+
+  const selectedEmployeeName = document.getElementById(
+    "leaveCreateSelectedName"
+  );
+
+  const selectedEmployeeMeta = document.getElementById(
+    "leaveCreateSelectedMeta"
+  );
+
+  const leaveDatesInput = document.getElementById(
+    "{{ form.leave_dates.id_for_label }}"
+  );
+
+  const datePreview = document.getElementById(
+    "leaveCreateDatePreview"
+  );
+
+  let employeeSearchTimer = null;
+  let employeeRequestController = null;
+  let employeeOptions = [];
+  let activeEmployeeIndex = -1;
+  let resizeTimer = null;
 
   function closeToast(toast) {
-    toast.style.animation = 'toastSlideOut .25s ease forwards';
-
-    setTimeout(function () {
-      toast.remove();
-    }, 250);
-  }
-
-  toasts.forEach(function (toast) {
-    const closeBtn = toast.querySelector('.toast-close');
-
-    closeBtn.addEventListener('click', function () {
-      closeToast(toast);
-    });
-
-    setTimeout(function () {
-      closeToast(toast);
-    }, 4000);
-  });
-
-  function renderDatePreview(value) {
-    datePreview.innerHTML = '';
-
-    if (!value) {
+    if (!toast) {
       return;
     }
 
-    const dates = value.split(',').map(function (item) {
-      return item.trim();
-    }).filter(Boolean);
+    toast.style.animation =
+      "leaveCreateToastExit 0.22s ease forwards";
 
-    dates.forEach(function (date) {
-      const chip = document.createElement('span');
-      chip.className = 'date-chip';
-      chip.innerHTML = '<i class="fas fa-calendar-check"></i> ' + date;
-      datePreview.appendChild(chip);
+    window.setTimeout(function () {
+      toast.remove();
+    }, 220);
+  }
+
+  document
+    .querySelectorAll(".leave_create_toast")
+    .forEach(function (toast) {
+      const closeButton = toast.querySelector(
+        ".leave_create_toast_close"
+      );
+
+      if (closeButton) {
+        closeButton.addEventListener("click", function () {
+          closeToast(toast);
+        });
+      }
+
+      window.setTimeout(function () {
+        closeToast(toast);
+      }, 4200);
+    });
+
+  function escapeHtml(value) {
+    return String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function getInitials(name, username) {
+    const source = String(name || username || "?").trim();
+
+    if (!source) {
+      return "?";
+    }
+
+    const parts = source
+      .split(/\s+/)
+      .filter(Boolean);
+
+    if (parts.length >= 2) {
+      return (
+        parts[0].charAt(0) +
+        parts[1].charAt(0)
+      ).toUpperCase();
+    }
+
+    return source.slice(0, 2).toUpperCase();
+  }
+
+  function positionEmployeeDropdown() {
+    if (
+      !employeeSearchInput ||
+      !employeeDropdown ||
+      !employeeDropdown.classList.contains("show")
+    ) {
+      return;
+    }
+
+    const rect = employeeSearchInput.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+    const gap = 6;
+
+    const dropdownHeight = Math.min(
+      employeeDropdown.scrollHeight || 240,
+      260
+    );
+
+    const spaceBelow = viewportHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
+    const openUp =
+      spaceBelow < dropdownHeight + gap &&
+      spaceAbove > spaceBelow;
+
+    let left = rect.left;
+    let width = rect.width;
+
+    if (left + width > viewportWidth - 8) {
+      left = Math.max(
+        8,
+        viewportWidth - width - 8
+      );
+    }
+
+    employeeDropdown.style.left =
+      Math.round(left) + "px";
+
+    employeeDropdown.style.width =
+      Math.round(width) + "px";
+
+    employeeDropdown.style.maxWidth =
+      Math.round(width) + "px";
+
+    employeeDropdown.classList.toggle(
+      "open_up",
+      openUp
+    );
+
+    if (openUp) {
+      employeeDropdown.style.top = "auto";
+
+      employeeDropdown.style.bottom =
+        Math.round(
+          viewportHeight - rect.top + gap
+        ) + "px";
+    } else {
+      employeeDropdown.style.bottom = "auto";
+
+      employeeDropdown.style.top =
+        Math.round(rect.bottom + gap) + "px";
+    }
+  }
+
+  function openEmployeeDropdown() {
+    employeeDropdown.classList.add("show");
+
+    window.requestAnimationFrame(function () {
+      positionEmployeeDropdown();
     });
   }
 
-  flatpickr(leaveDatesInput, {
-    mode: 'multiple',
-    dateFormat: 'Y-m-d',
-    conjunction: ',',
-    allowInput: true,
-    onChange: function (selectedDates, dateStr) {
-      renderDatePreview(dateStr);
-    },
-    onReady: function (selectedDates, dateStr) {
-      renderDatePreview(dateStr);
+  function closeEmployeeDropdown() {
+    employeeDropdown.classList.remove("show");
+    clearEmployeeHighlight();
+  }
+
+  function clearEmployeeHighlight() {
+    employeeOptions.forEach(function (option) {
+      option.classList.remove("highlighted");
+    });
+
+    activeEmployeeIndex = -1;
+  }
+
+  function highlightEmployeeOption(index) {
+    employeeOptions.forEach(function (option) {
+      option.classList.remove("highlighted");
+    });
+
+    if (!employeeOptions.length) {
+      activeEmployeeIndex = -1;
+      return;
     }
-  });
 
-  function showDropdown() {
-    employeeDropdown.style.display = 'block';
+    if (index < 0) {
+      index = employeeOptions.length - 1;
+    }
+
+    if (index >= employeeOptions.length) {
+      index = 0;
+    }
+
+    activeEmployeeIndex = index;
+
+    employeeOptions[index].classList.add(
+      "highlighted"
+    );
+
+    employeeOptions[index].scrollIntoView({
+      block: "nearest"
+    });
   }
 
-  function hideDropdown() {
-    employeeDropdown.style.display = 'none';
+  function renderEmployeeState(title, subtitle) {
+    employeeDropdown.innerHTML = `
+      <div class="leave_create_employee_state">
+        <div>${escapeHtml(title)}</div>
+        ${
+          subtitle
+            ? `<div style="margin-top:3px;font-size:.49rem;">${escapeHtml(subtitle)}</div>`
+            : ""
+        }
+      </div>
+    `;
+
+    employeeOptions = [];
+    activeEmployeeIndex = -1;
+    openEmployeeDropdown();
   }
 
-  function renderUsers(users) {
-    employeeDropdown.innerHTML = '';
+  function renderEmployees(users) {
+    employeeDropdown.innerHTML = "";
 
-    if (!users || users.length === 0) {
-      employeeDropdown.innerHTML = `
-        <div class="employee-item">
-          <div class="employee-name">No user found</div>
-          <div class="employee-meta">Try another keyword</div>
-        </div>
-      `;
+    if (!Array.isArray(users) || !users.length) {
+      renderEmployeeState(
+        "No employee found",
+        "Try another keyword"
+      );
       return;
     }
 
     users.forEach(function (user) {
-      const item = document.createElement('div');
-      item.className = 'employee-item';
-      item.setAttribute('data-id', user.id);
-      item.setAttribute('data-label', user.label);
-      item.setAttribute('data-username', user.username);
-      item.setAttribute('data-email', user.email || '');
+      const option = document.createElement("button");
 
-      item.innerHTML = `
-        <div class="employee-name">${user.name}</div>
-        <div class="employee-meta">@${user.username}${user.email ? ' · ' + user.email : ''}</div>
+      option.type = "button";
+      option.className =
+        "leave_create_employee_option";
+
+      const employeeName =
+        user.name ||
+        user.label ||
+        user.username ||
+        "Employee";
+
+      const employeeLabel =
+        user.label ||
+        employeeName;
+
+      const metaParts = [];
+
+      if (user.username) {
+        metaParts.push("@" + user.username);
+      }
+
+      if (user.email) {
+        metaParts.push(user.email);
+      }
+
+      option.innerHTML = `
+        <span class="leave_create_employee_avatar">
+          ${escapeHtml(
+            getInitials(
+              employeeName,
+              user.username
+            )
+          )}
+        </span>
+
+        <span class="leave_create_employee_copy">
+          <span class="leave_create_employee_name">
+            ${escapeHtml(employeeName)}
+          </span>
+
+          <span class="leave_create_employee_meta">
+            ${escapeHtml(metaParts.join(" · "))}
+          </span>
+        </span>
       `;
 
-      item.addEventListener('click', function () {
-        selectEmployee(user);
+      option.addEventListener("click", function () {
+        selectEmployee({
+          id: user.id,
+          name: employeeName,
+          label: employeeLabel,
+          username: user.username || "",
+          email: user.email || ""
+        });
       });
 
-      employeeDropdown.appendChild(item);
+      employeeDropdown.appendChild(option);
     });
+
+    employeeOptions = Array.from(
+      employeeDropdown.querySelectorAll(
+        ".leave_create_employee_option"
+      )
+    );
+
+    clearEmployeeHighlight();
+    openEmployeeDropdown();
   }
 
-  function searchUsers(query) {
-    showDropdown();
+  function searchEmployees(query) {
+    if (employeeRequestController) {
+      employeeRequestController.abort();
+    }
 
-    employeeDropdown.innerHTML = `
-      <div class="employee-item">
-        <div class="employee-name">Searching...</div>
-        <div class="employee-meta">Please wait</div>
-      </div>
-    `;
+    employeeRequestController =
+      new AbortController();
 
-    fetch("{% url 'leave_user_search_ajax' %}?q=" + encodeURIComponent(query || ''), {
-      headers: {
-        'X-Requested-With': 'XMLHttpRequest'
+    renderEmployeeState(
+      "Searching employees...",
+      "Please wait"
+    );
+
+    fetch(
+      "{% url 'leave_user_search_ajax' %}?q=" +
+        encodeURIComponent(query || ""),
+      {
+        headers: {
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        signal: employeeRequestController.signal
       }
-    })
-    .then(function (response) {
-      return response.json();
-    })
-    .then(function (data) {
-      if (data.success) {
-        renderUsers(data.users);
-      } else {
-        renderUsers([]);
-      }
-    })
-    .catch(function () {
-      employeeDropdown.innerHTML = `
-        <div class="employee-item">
-          <div class="employee-name">Could not load users</div>
-          <div class="employee-meta">Server error</div>
-        </div>
-      `;
-    });
+    )
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("Unable to load employees");
+        }
+
+        return response.json();
+      })
+      .then(function (data) {
+        if (data && data.success) {
+          renderEmployees(data.users || []);
+        } else {
+          renderEmployees([]);
+        }
+      })
+      .catch(function (error) {
+        if (error.name === "AbortError") {
+          return;
+        }
+
+        renderEmployeeState(
+          "Could not load employees",
+          "Please try again"
+        );
+      });
   }
 
   function selectEmployee(user) {
-    employeeHiddenInput.value = user.id;
-    employeeSearchInput.value = user.label;
-    selectedEmployeeName.textContent = user.name;
-    selectedEmployeeMeta.textContent = '@' + user.username + (user.email ? ' · ' + user.email : '');
-    selectedEmployeeCard.classList.add('show');
-    employeeClearBtn.style.display = 'block';
-    hideDropdown();
+    if (!user || !employeeHiddenInput) {
+      return;
+    }
+
+    employeeHiddenInput.value = user.id || "";
+
+    employeeSearchInput.value =
+      user.label ||
+      user.name ||
+      user.username ||
+      "";
+
+    selectedEmployeeName.textContent =
+      user.name ||
+      user.label ||
+      user.username ||
+      "Selected Employee";
+
+    const metaParts = [];
+
+    if (user.username) {
+      metaParts.push("@" + user.username);
+    }
+
+    if (user.email) {
+      metaParts.push(user.email);
+    }
+
+    selectedEmployeeMeta.textContent =
+      metaParts.join(" · ");
+
+    selectedEmployeeCard.classList.add("show");
+    employeeClearButton.classList.add("show");
+
+    closeEmployeeDropdown();
   }
 
   function clearEmployee() {
-    employeeHiddenInput.value = '';
-    employeeSearchInput.value = '';
-    selectedEmployeeName.textContent = 'No employee selected';
-    selectedEmployeeMeta.textContent = '';
-    selectedEmployeeCard.classList.remove('show');
-    employeeClearBtn.style.display = 'none';
-    searchUsers('');
+    if (employeeHiddenInput) {
+      employeeHiddenInput.value = "";
+    }
+
+    employeeSearchInput.value = "";
+    selectedEmployeeName.textContent =
+      "No employee selected";
+    selectedEmployeeMeta.textContent = "";
+
+    selectedEmployeeCard.classList.remove("show");
+    employeeClearButton.classList.remove("show");
+
+    employeeSearchInput.focus();
+    searchEmployees("");
   }
 
-  employeeSearchInput.addEventListener('focus', function () {
-    searchUsers(employeeSearchInput.value);
-  });
+  function renderDatePreview(value) {
+    datePreview.innerHTML = "";
 
-  employeeSearchInput.addEventListener('input', function () {
-    clearTimeout(userSearchTimer);
+    const dates = String(value || "")
+      .split(",")
+      .map(function (item) {
+        return item.trim();
+      })
+      .filter(Boolean);
 
-    userSearchTimer = setTimeout(function () {
-      searchUsers(employeeSearchInput.value);
-    }, 250);
-  });
+    dates.forEach(function (date) {
+      const chip = document.createElement("span");
 
-  employeeClearBtn.addEventListener('click', function () {
-    clearEmployee();
-  });
+      chip.className =
+        "leave_create_date_chip";
 
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.employee-search-box')) {
-      hideDropdown();
+      chip.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect
+            x="4"
+            y="5"
+            width="16"
+            height="15"
+            rx="2"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 3V7M16 3V7M4 10H20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M9 15L11 17L15 13"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>${escapeHtml(date)}</span>
+      `;
+
+      datePreview.appendChild(chip);
+    });
+  }
+
+  if (leaveDatesInput && window.flatpickr) {
+    flatpickr(leaveDatesInput, {
+      mode: "multiple",
+      dateFormat: "Y-m-d",
+      conjunction: ",",
+      allowInput: true,
+      disableMobile: true,
+      onChange: function (
+        selectedDates,
+        dateString
+      ) {
+        renderDatePreview(dateString);
+      },
+      onReady: function (
+        selectedDates,
+        dateString
+      ) {
+        renderDatePreview(dateString);
+      },
+      onValueUpdate: function (
+        selectedDates,
+        dateString
+      ) {
+        renderDatePreview(dateString);
+      }
+    });
+  }
+
+  if (employeeSearchInput) {
+    employeeSearchInput.addEventListener(
+      "focus",
+      function () {
+        searchEmployees(
+          employeeSearchInput.value
+        );
+      }
+    );
+
+    employeeSearchInput.addEventListener(
+      "click",
+      function () {
+        if (
+          !employeeDropdown.classList.contains("show")
+        ) {
+          searchEmployees(
+            employeeSearchInput.value
+          );
+        }
+      }
+    );
+
+    employeeSearchInput.addEventListener(
+      "input",
+      function () {
+        window.clearTimeout(
+          employeeSearchTimer
+        );
+
+        if (employeeHiddenInput) {
+          employeeHiddenInput.value = "";
+        }
+
+        selectedEmployeeCard.classList.remove(
+          "show"
+        );
+
+        employeeClearButton.classList.toggle(
+          "show",
+          Boolean(employeeSearchInput.value)
+        );
+
+        employeeSearchTimer =
+          window.setTimeout(function () {
+            searchEmployees(
+              employeeSearchInput.value
+            );
+          }, 250);
+      }
+    );
+
+    employeeSearchInput.addEventListener(
+      "keydown",
+      function (event) {
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+
+          if (
+            !employeeDropdown.classList.contains("show")
+          ) {
+            searchEmployees(
+              employeeSearchInput.value
+            );
+          }
+
+          highlightEmployeeOption(
+            activeEmployeeIndex + 1
+          );
+        }
+
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+
+          if (
+            !employeeDropdown.classList.contains("show")
+          ) {
+            searchEmployees(
+              employeeSearchInput.value
+            );
+          }
+
+          highlightEmployeeOption(
+            activeEmployeeIndex - 1
+          );
+        }
+
+        if (
+          event.key === "Enter" &&
+          activeEmployeeIndex >= 0 &&
+          employeeOptions[activeEmployeeIndex]
+        ) {
+          event.preventDefault();
+          employeeOptions[activeEmployeeIndex].click();
+        }
+
+        if (event.key === "Escape") {
+          closeEmployeeDropdown();
+        }
+      }
+    );
+  }
+
+  if (employeeClearButton) {
+    employeeClearButton.addEventListener(
+      "click",
+      clearEmployee
+    );
+  }
+
+  document.addEventListener("click", function (event) {
+    if (
+      !event.target.closest(
+        "#leaveCreateEmployeeSearch"
+      ) &&
+      !event.target.closest(
+        "#leaveCreateEmployeeDropdown"
+      ) &&
+      !event.target.closest(
+        "#leaveCreateEmployeeClear"
+      )
+    ) {
+      closeEmployeeDropdown();
     }
   });
 
-  if (form && saveBtn) {
-    form.addEventListener('submit', function (e) {
-      if (!employeeHiddenInput.value) {
-        e.preventDefault();
-        alert('Please select an employee from dropdown.');
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeEmployeeDropdown();
+    }
+  });
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (
+        employeeDropdown.classList.contains("show")
+      ) {
+        positionEmployeeDropdown();
+      }
+    },
+    true
+  );
+
+  window.addEventListener("resize", function () {
+    window.clearTimeout(resizeTimer);
+
+    resizeTimer = window.setTimeout(function () {
+      if (
+        employeeDropdown.classList.contains("show")
+      ) {
+        positionEmployeeDropdown();
+      }
+    }, 80);
+  });
+
+  if (
+    employeeHiddenInput &&
+    employeeHiddenInput.value
+  ) {
+    employeeClearButton.classList.add("show");
+  }
+
+  if (form && saveButton) {
+    form.addEventListener("submit", function (event) {
+      if (
+        !employeeHiddenInput ||
+        !employeeHiddenInput.value
+      ) {
+        event.preventDefault();
+
+        employeeSearchInput.focus();
+        searchEmployees(
+          employeeSearchInput.value
+        );
+
         return;
       }
 
-      if (!leaveDatesInput.value.trim()) {
-        e.preventDefault();
-        alert('Please select at least one leave date.');
+      if (
+        !leaveDatesInput ||
+        !leaveDatesInput.value.trim()
+      ) {
+        event.preventDefault();
+
+        if (
+          leaveDatesInput &&
+          leaveDatesInput._flatpickr
+        ) {
+          leaveDatesInput._flatpickr.open();
+        }
+
         return;
       }
 
-      saveBtn.disabled = true;
-      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Saving...';
+      saveButton.disabled = true;
+
+      saveButton.innerHTML = `
+        <span class="leave_create_spinner"></span>
+        <span>Creating...</span>
+      `;
     });
   }
 });

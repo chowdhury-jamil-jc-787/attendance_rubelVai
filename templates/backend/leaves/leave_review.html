@@ -3,92 +3,1550 @@
 {% block title %}Review Leave{% endblock %}
 
 {% block content %}
-<div class="container-fluid" id="container-wrapper">
+<style>
+  html,
+  body {
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
+  }
 
-  <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">Review Leave</h1>
+  .leave_review_page,
+  .leave_review_page * {
+    box-sizing: border-box !important;
+  }
 
-    <a href="{% url 'leave_detail' leave.id %}" class="btn btn-secondary btn-sm">
-      <i class="fas fa-arrow-left mr-1"></i> Back
-    </a>
-  </div>
+  .leave_review_page {
+    --lr-primary: #2563eb;
+    --lr-primary-dark: #1d4ed8;
+    --lr-primary-soft: #eff6ff;
+    --lr-primary-border: #bfdbfe;
 
-  <div class="card mb-4">
-    <div class="card-header">
-      <h6 class="m-0 font-weight-bold text-primary">Leave Information</h6>
+    --lr-success: #15803d;
+    --lr-success-soft: #dcfce7;
+    --lr-success-border: #bbf7d0;
+
+    --lr-warning: #a16207;
+    --lr-warning-soft: #fef3c7;
+    --lr-warning-border: #fde68a;
+
+    --lr-danger: #dc2626;
+    --lr-danger-soft: #fee2e2;
+    --lr-danger-border: #fecaca;
+
+    --lr-purple: #7c3aed;
+    --lr-purple-soft: #ede9fe;
+    --lr-purple-border: #ddd6fe;
+
+    --lr-cyan: #0e7490;
+    --lr-cyan-soft: #cffafe;
+    --lr-cyan-border: #a5f3fc;
+
+    --lr-text: #172033;
+    --lr-soft: #526078;
+    --lr-muted: #94a3b8;
+    --lr-border: #dce4ef;
+    --lr-surface: #ffffff;
+
+    width: 100%;
+    max-width: 100%;
+    padding: 0 !important;
+    color: var(--lr-text);
+    animation: leaveReviewPageEnter 0.42s ease both;
+  }
+
+  .leave_review_page a {
+    color: inherit;
+    text-decoration: none !important;
+  }
+
+  .leave_review_page button,
+  .leave_review_page textarea,
+  .leave_review_page input {
+    font: inherit !important;
+  }
+
+  .leave_review_page svg {
+    display: block !important;
+  }
+
+  .leave_review_hero {
+    position: relative;
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 11px;
+    padding: 16px 19px;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5267ef 0%,
+        #377edb 52%,
+        #24b5c5 100%
+      );
+    border-radius: 17px;
+    box-shadow:
+      0 14px 31px rgba(63, 119, 223, 0.21);
+  }
+
+  .leave_review_hero::before,
+  .leave_review_hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+
+  .leave_review_hero::before {
+    top: -105px;
+    right: -46px;
+    width: 205px;
+    height: 205px;
+    animation: leaveReviewBubbleOne 7s ease-in-out infinite;
+  }
+
+  .leave_review_hero::after {
+    right: 175px;
+    bottom: -75px;
+    width: 125px;
+    height: 125px;
+    animation: leaveReviewBubbleTwo 8s ease-in-out infinite;
+  }
+
+  .leave_review_hero_content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .leave_review_hero_label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.6rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .leave_review_hero_label::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4px rgba(187, 247, 208, 0.16);
+    animation: leaveReviewPulse 1.8s ease-in-out infinite;
+  }
+
+  .leave_review_hero h1 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem) !important;
+    font-weight: 950 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.035em;
+  }
+
+  .leave_review_hero p {
+    margin: 5px 0 0 !important;
+    color: rgba(255, 255, 255, 0.84) !important;
+    font-size: 0.67rem !important;
+    font-weight: 700 !important;
+  }
+
+  .leave_review_back_button {
+    min-height: 40px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 13px !important;
+    margin: 0 !important;
+    color: var(--lr-primary-dark) !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    border-radius: 11px !important;
+    font-size: 0.67rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow:
+      0 9px 20px rgba(15, 23, 42, 0.16) !important;
+    transition:
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease !important;
+  }
+
+  .leave_review_back_button svg {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    transition: transform 180ms ease;
+  }
+
+  .leave_review_back_button:hover {
+    color: var(--lr-primary) !important;
+    transform: translateY(-3px);
+    box-shadow:
+      0 14px 27px rgba(15, 23, 42, 0.21) !important;
+  }
+
+  .leave_review_back_button:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .leave_review_summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 11px;
+  }
+
+  .leave_review_summary_card {
+    position: relative;
+    min-height: 74px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--lr-border);
+    border-radius: 14px;
+    box-shadow:
+      0 8px 22px rgba(15, 23, 42, 0.06);
+    animation: leaveReviewCardEnter 0.4s ease both;
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .leave_review_summary_card:nth-child(2) {
+    animation-delay: 0.04s;
+  }
+
+  .leave_review_summary_card:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+
+  .leave_review_summary_card:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+
+  .leave_review_summary_card::after {
+    content: "";
+    position: absolute;
+    right: -33px;
+    bottom: -37px;
+    width: 92px;
+    height: 92px;
+    background: #f2f6ff;
+    border-radius: 50%;
+    transition: transform 220ms ease;
+  }
+
+  .leave_review_summary_card:hover {
+    transform: translateY(-4px);
+    border-color: var(--lr-primary-border);
+    box-shadow:
+      0 15px 32px rgba(37, 99, 235, 0.11);
+  }
+
+  .leave_review_summary_card:hover::after {
+    transform: scale(1.18);
+  }
+
+  .leave_review_summary_icon {
+    position: relative;
+    z-index: 2;
+    width: 41px;
+    height: 41px;
+    min-width: 41px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    transition:
+      transform 200ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .leave_review_summary_card:hover .leave_review_summary_icon {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .leave_review_summary_icon svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .leave_review_summary_icon.blue {
+    color: var(--lr-primary);
+    background: var(--lr-primary-soft);
+    border-color: var(--lr-primary-border);
+  }
+
+  .leave_review_summary_icon.green {
+    color: var(--lr-success);
+    background: var(--lr-success-soft);
+    border-color: var(--lr-success-border);
+  }
+
+  .leave_review_summary_icon.yellow {
+    color: var(--lr-warning);
+    background: var(--lr-warning-soft);
+    border-color: var(--lr-warning-border);
+  }
+
+  .leave_review_summary_icon.purple {
+    color: var(--lr-purple);
+    background: var(--lr-purple-soft);
+    border-color: var(--lr-purple-border);
+  }
+
+  .leave_review_summary_copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+
+  .leave_review_summary_label {
+    color: var(--lr-soft);
+    font-size: 0.54rem;
+    font-weight: 950;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .leave_review_summary_value {
+    margin: 4px 0 0 !important;
+    overflow: hidden;
+    color: var(--lr-text);
+    font-size: 0.87rem;
+    font-weight: 950;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leave_review_status {
+    min-height: 25px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.5rem;
+    font-weight: 950;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .leave_review_status.pending {
+    color: var(--lr-warning);
+    background: var(--lr-warning-soft);
+    border-color: var(--lr-warning-border);
+  }
+
+  .leave_review_status.approved {
+    color: var(--lr-success);
+    background: var(--lr-success-soft);
+    border-color: var(--lr-success-border);
+  }
+
+  .leave_review_status.rejected {
+    color: var(--lr-danger);
+    background: var(--lr-danger-soft);
+    border-color: var(--lr-danger-border);
+  }
+
+  .leave_review_status.partially_approved {
+    color: var(--lr-primary);
+    background: var(--lr-primary-soft);
+    border-color: var(--lr-primary-border);
+  }
+
+  .leave_review_form {
+    margin: 0 !important;
+  }
+
+  .leave_review_shell {
+    overflow: hidden;
+    margin-bottom: 11px;
+    background: var(--lr-surface);
+    border: 1px solid var(--lr-border);
+    border-radius: 16px;
+    box-shadow:
+      0 10px 28px rgba(15, 23, 42, 0.065);
+    animation: leaveReviewCardEnter 0.45s ease both;
+  }
+
+  .leave_review_shell_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.07),
+        transparent 38%
+      ),
+      #ffffff;
+    border-bottom: 1px solid var(--lr-border);
+  }
+
+  .leave_review_shell_title_wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .leave_review_shell_icon {
+    width: 33px;
+    height: 33px;
+    min-width: 33px;
+    display: grid;
+    place-items: center;
+    color: var(--lr-primary);
+    background: var(--lr-primary-soft);
+    border: 1px solid var(--lr-primary-border);
+    border-radius: 10px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .leave_review_shell:hover .leave_review_shell_icon {
+    color: #ffffff;
+    background: var(--lr-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .leave_review_shell_icon svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  .leave_review_shell_header h2 {
+    margin: 0 !important;
+    color: var(--lr-text) !important;
+    font-size: 0.78rem !important;
+    font-weight: 950 !important;
+  }
+
+  .leave_review_shell_header p {
+    margin: 3px 0 0 !important;
+    color: var(--lr-muted) !important;
+    font-size: 0.56rem !important;
+    font-weight: 700 !important;
+  }
+
+  .leave_review_counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    color: var(--lr-primary);
+    background: var(--lr-primary-soft);
+    border: 1px solid var(--lr-primary-border);
+    border-radius: 999px;
+    font-size: 0.57rem;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  .leave_review_counter svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .leave_review_shell_body {
+    padding: 9px;
+  }
+
+  .leave_review_reason {
+    min-height: 68px;
+    padding: 10px;
+    color: var(--lr-text);
+    background: #f8faff;
+    border: 1px solid var(--lr-border);
+    border-radius: 10px;
+    font-size: 0.61rem;
+    font-weight: 700;
+    line-height: 1.6;
+    word-break: break-word;
+  }
+
+  .leave_review_empty {
+    color: var(--lr-muted);
+    font-style: italic;
+  }
+
+  .leave_review_date_grid {
+    display: grid;
+    grid-template-columns:
+      repeat(auto-fill, minmax(210px, 1fr));
+    gap: 7px;
+  }
+
+  .leave_review_date_card {
+    position: relative;
+    min-width: 0;
+  }
+
+  .leave_review_date_input {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .leave_review_date_label {
+    width: 100%;
+    min-height: 66px;
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    padding: 8px !important;
+    margin: 0 !important;
+    color: var(--lr-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--lr-border) !important;
+    border-radius: 10px !important;
+    cursor: pointer !important;
+    transition:
+      transform 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      background-color 170ms ease !important;
+  }
+
+  .leave_review_date_label:hover {
+    border-color: var(--lr-primary-border) !important;
+    box-shadow:
+      0 9px 20px rgba(37, 99, 235, 0.08);
+    transform: translateY(-3px);
+  }
+
+  .leave_review_date_input:checked + .leave_review_date_label {
+    background:
+      linear-gradient(
+        135deg,
+        #f0f7ff,
+        #ffffff
+      ) !important;
+    border-color: var(--lr-primary) !important;
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.08),
+      0 9px 20px rgba(37, 99, 235, 0.08) !important;
+  }
+
+  .leave_review_date_input:focus-visible + .leave_review_date_label {
+    outline: 2px solid var(--lr-primary);
+    outline-offset: 2px;
+  }
+
+  .leave_review_date_icon {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    display: grid;
+    place-items: center;
+    color: var(--lr-warning);
+    background: var(--lr-warning-soft);
+    border: 1px solid var(--lr-warning-border);
+    border-radius: 10px;
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      border-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .leave_review_date_input:checked +
+  .leave_review_date_label
+  .leave_review_date_icon {
+    color: #ffffff;
+    background: var(--lr-primary);
+    border-color: var(--lr-primary);
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .leave_review_date_icon svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .leave_review_date_copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .leave_review_date_value {
+    overflow: hidden;
+    color: var(--lr-text);
+    font-size: 0.62rem;
+    font-weight: 950;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leave_review_date_day {
+    margin-top: 2px;
+    color: var(--lr-muted);
+    font-size: 0.5rem;
+    font-weight: 750;
+  }
+
+  .leave_review_date_current {
+    margin-top: 5px;
+  }
+
+  .leave_review_date_check {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    display: grid;
+    place-items: center;
+    color: transparent;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      border-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .leave_review_date_check svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .leave_review_date_input:checked +
+  .leave_review_date_label
+  .leave_review_date_check {
+    color: #ffffff;
+    background: var(--lr-primary);
+    border-color: var(--lr-primary);
+    transform: scale(1.06);
+  }
+
+  .leave_review_empty_dates {
+    grid-column: 1 / -1;
+    padding: 24px 12px;
+    color: var(--lr-muted);
+    background: #f8faff;
+    border: 1px dashed var(--lr-border);
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .leave_review_empty_dates_icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 7px;
+    color: var(--lr-primary);
+    background: var(--lr-primary-soft);
+    border: 1px solid var(--lr-primary-border);
+    border-radius: 11px;
+  }
+
+  .leave_review_empty_dates_icon svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+
+  .leave_review_empty_dates_title {
+    color: var(--lr-text);
+    font-size: 0.64rem;
+    font-weight: 950;
+  }
+
+  .leave_review_empty_dates_text {
+    margin-top: 3px;
+    font-size: 0.53rem;
+    font-weight: 700;
+  }
+
+  .leave_review_note {
+    width: 100% !important;
+    min-height: 90px !important;
+    padding: 10px !important;
+    margin: 0 !important;
+    color: var(--lr-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--lr-border) !important;
+    border-radius: 10px !important;
+    outline: none !important;
+    resize: vertical !important;
+    font-size: 0.62rem !important;
+    font-weight: 700 !important;
+    line-height: 1.55 !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .leave_review_note:hover {
+    border-color: var(--lr-primary-border) !important;
+  }
+
+  .leave_review_note:focus {
+    border-color: var(--lr-primary) !important;
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.09) !important;
+    transform: translateY(-1px);
+  }
+
+  .leave_review_note_help {
+    margin-top: 5px;
+    color: var(--lr-muted);
+    font-size: 0.52rem;
+    font-weight: 700;
+  }
+
+  .leave_review_actions_shell {
+    position: sticky;
+    bottom: 8px;
+    z-index: 100;
+    margin-bottom: 18px;
+    padding: 9px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--lr-border);
+    border-radius: 14px;
+    box-shadow:
+      0 12px 30px rgba(15, 23, 42, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .leave_review_actions {
+    display: grid;
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .leave_review_action_button {
+    min-height: 42px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 8px 12px !important;
+    margin: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    cursor: pointer !important;
+    font-size: 0.64rem !important;
+    font-weight: 950 !important;
+    line-height: 1 !important;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      opacity 160ms ease !important;
+  }
+
+  .leave_review_action_button svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+  }
+
+  .leave_review_action_button:hover {
+    transform: translateY(-2px);
+  }
+
+  .leave_review_action_button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .leave_review_action_button.selected {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        var(--lr-primary),
+        var(--lr-primary-dark)
+      ) !important;
+    border-color: var(--lr-primary) !important;
+    box-shadow:
+      0 8px 19px rgba(37, 99, 235, 0.22) !important;
+  }
+
+  .leave_review_action_button.selected:hover {
+    box-shadow:
+      0 12px 25px rgba(37, 99, 235, 0.29) !important;
+  }
+
+  .leave_review_action_button.all {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        #15803d,
+        #22c55e
+      ) !important;
+    border-color: var(--lr-success) !important;
+    box-shadow:
+      0 8px 19px rgba(21, 128, 61, 0.2) !important;
+  }
+
+  .leave_review_action_button.all:hover {
+    box-shadow:
+      0 12px 25px rgba(21, 128, 61, 0.28) !important;
+  }
+
+  .leave_review_action_button.reject {
+    color: #ffffff !important;
+    background:
+      linear-gradient(
+        135deg,
+        #dc2626,
+        #ef4444
+      ) !important;
+    border-color: var(--lr-danger) !important;
+    box-shadow:
+      0 8px 19px rgba(220, 38, 38, 0.2) !important;
+  }
+
+  .leave_review_action_button.reject:hover {
+    box-shadow:
+      0 12px 25px rgba(220, 38, 38, 0.28) !important;
+  }
+
+  .leave_review_spinner {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: leaveReviewSpin 0.7s linear infinite;
+  }
+
+  @media (max-width: 1180px) {
+    .leave_review_summary {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .leave_review_hero_content {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .leave_review_back_button {
+      width: 100%;
+    }
+
+    .leave_review_actions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .leave_review_summary {
+      grid-template-columns: 1fr;
+    }
+
+    .leave_review_shell_header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .leave_review_counter {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .leave_review_date_grid {
+      grid-template-columns: 1fr;
+    }
+
+    .leave_review_actions_shell {
+      position: static;
+    }
+  }
+
+  @keyframes leaveReviewPageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes leaveReviewCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveReviewBubbleOne {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+
+    50% {
+      transform: translateY(16px) rotate(7deg);
+    }
+  }
+
+  @keyframes leaveReviewBubbleTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-13px) scale(1.06);
+    }
+  }
+
+  @keyframes leaveReviewPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.65;
+      transform: scale(1.24);
+    }
+  }
+
+  @keyframes leaveReviewSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+
+<div class="container-fluid leave_review_page">
+  <section class="leave_review_hero">
+    <div class="leave_review_hero_content">
+      <div>
+        <div class="leave_review_hero_label">
+          Attendance Administration
+        </div>
+
+        <h1>Review Leave</h1>
+
+        <p>
+          Review individual leave dates, add an admin note and approve or reject the request.
+        </p>
+      </div>
+
+      <a
+        href="{% url 'leave_detail' leave.id %}"
+        class="leave_review_back_button"
+      >
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M15 18L9 12L15 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>Back to Leave Detail</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="leave_review_summary">
+    <article class="leave_review_summary_card">
+      <div class="leave_review_summary_icon blue">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="8"
+            r="4"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="leave_review_summary_copy">
+        <div class="leave_review_summary_label">
+          Employee
+        </div>
+
+        <p class="leave_review_summary_value">
+          {{ leave.employee.get_full_name|default:leave.employee.username }}
+        </p>
+      </div>
+    </article>
+
+    <article class="leave_review_summary_card">
+      <div class="leave_review_summary_icon green">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect
+            x="4"
+            y="5"
+            width="16"
+            height="15"
+            rx="2"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 3V7M16 3V7M4 10H20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="leave_review_summary_copy">
+        <div class="leave_review_summary_label">
+          Total Days
+        </div>
+
+        <p class="leave_review_summary_value">
+          {{ leave.total_days }}
+        </p>
+      </div>
+    </article>
+
+    <article class="leave_review_summary_card">
+      <div class="leave_review_summary_icon yellow">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M12 11V17"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <circle
+            cx="12"
+            cy="7"
+            r="1"
+            fill="currentColor"
+          />
+        </svg>
+      </div>
+
+      <div class="leave_review_summary_copy">
+        <div class="leave_review_summary_label">
+          Current Status
+        </div>
+
+        <p class="leave_review_summary_value">
+          <span class="leave_review_status {{ leave.status }}">
+            {{ leave.get_status_display }}
+          </span>
+        </p>
+      </div>
+    </article>
+
+    <article class="leave_review_summary_card">
+      <div class="leave_review_summary_icon purple">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M5 5H19V16H9L5 20V5Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M8 9H16M8 13H13"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="leave_review_summary_copy">
+        <div class="leave_review_summary_label">
+          Leave Reason
+        </div>
+
+        <p class="leave_review_summary_value">
+          {% if leave.reason %}
+            Added
+          {% else %}
+            Not Added
+          {% endif %}
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="leave_review_shell">
+    <div class="leave_review_shell_header">
+      <div class="leave_review_shell_title_wrap">
+        <div class="leave_review_shell_icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 5H19V16H9L5 20V5Z"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M8 9H16M8 13H13"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <h2>Employee Leave Reason</h2>
+
+          <p>
+            Review the employee's reason before making a decision.
+          </p>
+        </div>
+      </div>
     </div>
 
-    <div class="card-body">
-      <p><strong>Employee:</strong> {{ leave.employee.get_full_name|default:leave.employee.username }}</p>
-      <p><strong>Total Days:</strong> {{ leave.total_days }}</p>
-      <p><strong>Current Status:</strong> {{ leave.get_status_display }}</p>
-      <p><strong>Reason:</strong> {{ leave.reason|default:"-" }}</p>
+    <div class="leave_review_shell_body">
+      <div class="leave_review_reason">
+        {% if leave.reason %}
+          {{ leave.reason|linebreaksbr }}
+        {% else %}
+          <span class="leave_review_empty">
+            No leave reason or note was provided.
+          </span>
+        {% endif %}
+      </div>
     </div>
-  </div>
+  </section>
 
-  <form method="post">
+  <form
+    method="post"
+    class="leave_review_form"
+    id="leaveReviewForm"
+  >
     {% csrf_token %}
 
-    <div class="card mb-4">
-      <div class="card-header">
-        <h6 class="m-0 font-weight-bold text-primary">Select Leave Dates to Approve</h6>
-      </div>
-
-      <div class="card-body">
-        {% for date_item in leave.leave_dates.all %}
-          <div class="custom-control custom-checkbox mb-2">
-            <input
-              type="checkbox"
-              name="approved_dates"
-              value="{{ date_item.id }}"
-              id="date_{{ date_item.id }}"
-              class="custom-control-input"
-              {% if date_item.status == 'approved' %}checked{% endif %}
-            >
-
-            <label class="custom-control-label" for="date_{{ date_item.id }}">
-              {{ date_item.leave_date|date:"Y-m-d" }}
-              -
-              {{ date_item.get_status_display }}
-            </label>
+    <section class="leave_review_shell">
+      <div class="leave_review_shell_header">
+        <div class="leave_review_shell_title_wrap">
+          <div class="leave_review_shell_icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect
+                x="4"
+                y="5"
+                width="16"
+                height="15"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+              <path
+                d="M8 3V7M16 3V7M4 10H20"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+              <path
+                d="M9 15L11 17L15 13"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </div>
-        {% empty %}
-          <p class="text-muted mb-0">No leave dates found.</p>
-        {% endfor %}
-      </div>
-    </div>
 
-    <div class="card mb-4">
-      <div class="card-header">
-        <h6 class="m-0 font-weight-bold text-primary">Admin Note</h6>
+          <div>
+            <h2>Select Leave Dates to Approve</h2>
+
+            <p>
+              Checked dates will be approved when using Approve Selected Dates.
+            </p>
+          </div>
+        </div>
+
+        <div class="leave_review_counter">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M9 6H20M9 12H20M9 18H20"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <circle cx="4" cy="6" r="1" fill="currentColor"/>
+            <circle cx="4" cy="12" r="1" fill="currentColor"/>
+            <circle cx="4" cy="18" r="1" fill="currentColor"/>
+          </svg>
+
+          <span id="leaveReviewSelectedCounter">
+            0 selected
+          </span>
+        </div>
       </div>
 
-      <div class="card-body">
+      <div class="leave_review_shell_body">
+        <div class="leave_review_date_grid">
+          {% for date_item in leave.leave_dates.all %}
+            <div class="leave_review_date_card">
+              <input
+                type="checkbox"
+                name="approved_dates"
+                value="{{ date_item.id }}"
+                id="date_{{ date_item.id }}"
+                class="leave_review_date_input"
+                {% if date_item.status == 'approved' %}checked{% endif %}
+              >
+
+              <label
+                class="leave_review_date_label"
+                for="date_{{ date_item.id }}"
+              >
+                <span class="leave_review_date_icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect
+                      x="4"
+                      y="5"
+                      width="16"
+                      height="15"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                    />
+                    <path
+                      d="M8 3V7M16 3V7M4 10H20"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+
+                <span class="leave_review_date_copy">
+                  <span class="leave_review_date_value">
+                    {{ date_item.leave_date|date:"d M Y" }}
+                  </span>
+
+                  <span class="leave_review_date_day">
+                    {{ date_item.leave_date|date:"l" }}
+                  </span>
+
+                  <span class="leave_review_date_current">
+                    <span class="leave_review_status {{ date_item.status }}">
+                      {{ date_item.get_status_display }}
+                    </span>
+                  </span>
+                </span>
+
+                <span class="leave_review_date_check">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M5 12L10 17L19 7"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </label>
+            </div>
+          {% empty %}
+            <div class="leave_review_empty_dates">
+              <div class="leave_review_empty_dates_icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect
+                    x="4"
+                    y="5"
+                    width="16"
+                    height="15"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
+                  <path
+                    d="M8 3V7M16 3V7M4 10H20M9 15H15"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+
+              <div class="leave_review_empty_dates_title">
+                No leave dates found
+              </div>
+
+              <div class="leave_review_empty_dates_text">
+                This leave record does not contain any dates to review.
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="leave_review_shell">
+      <div class="leave_review_shell_header">
+        <div class="leave_review_shell_title_wrap">
+          <div class="leave_review_shell_icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M9 10H15M9 14H13"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+
+          <div>
+            <h2>Admin Note</h2>
+
+            <p>
+              Add an optional note explaining the approval or rejection decision.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="leave_review_shell_body">
         <textarea
           name="admin_note"
-          class="form-control"
+          class="leave_review_note"
           rows="4"
           placeholder="Write admin note..."
         >{{ leave.admin_note|default:'' }}</textarea>
+
+        <div class="leave_review_note_help">
+          This note will be saved with the leave review record.
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card mb-4">
-      <div class="card-body d-flex flex-wrap gap-2">
-        <button type="submit" name="action" value="approve_selected" class="btn btn-primary mr-2">
-          <i class="fas fa-check mr-1"></i> Approve Selected Dates
+    <div class="leave_review_actions_shell">
+      <div class="leave_review_actions">
+        <button
+          type="submit"
+          name="action"
+          value="approve_selected"
+          class="leave_review_action_button selected"
+          data-loading-text="Approving Selected..."
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+            <path
+              d="M8 12L11 15L16 9"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <span>Approve Selected Dates</span>
         </button>
 
-        <button type="submit" name="action" value="approve_all" class="btn btn-success mr-2">
-          <i class="fas fa-check-double mr-1"></i> Approve All
+        <button
+          type="submit"
+          name="action"
+          value="approve_all"
+          class="leave_review_action_button all"
+          data-loading-text="Approving All..."
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M3 12L7 16L14 8"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M10 12L14 16L21 8"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <span>Approve All</span>
         </button>
 
-        <button type="submit" name="action" value="reject_all" class="btn btn-danger">
-          <i class="fas fa-times mr-1"></i> Reject All
+        <button
+          type="submit"
+          name="action"
+          value="reject_all"
+          class="leave_review_action_button reject"
+          data-loading-text="Rejecting All..."
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+            <path
+              d="M9 9L15 15M15 9L9 15"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <span>Reject All</span>
         </button>
       </div>
     </div>
   </form>
-
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+
+  const form = document.getElementById("leaveReviewForm");
+
+  const checkboxes = Array.from(
+    document.querySelectorAll(
+      ".leave_review_date_input"
+    )
+  );
+
+  const counter = document.getElementById(
+    "leaveReviewSelectedCounter"
+  );
+
+  const actionButtons = Array.from(
+    document.querySelectorAll(
+      ".leave_review_action_button"
+    )
+  );
+
+  function updateSelectedCounter() {
+    const selectedCount = checkboxes.filter(function (checkbox) {
+      return checkbox.checked;
+    }).length;
+
+    if (counter) {
+      counter.textContent =
+        selectedCount +
+        " selected";
+    }
+  }
+
+  checkboxes.forEach(function (checkbox) {
+    checkbox.addEventListener(
+      "change",
+      updateSelectedCounter
+    );
+  });
+
+  updateSelectedCounter();
+
+  actionButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      actionButtons.forEach(function (item) {
+        item.dataset.clicked = "false";
+      });
+
+      button.dataset.clicked = "true";
+    });
+  });
+
+  if (form) {
+    form.addEventListener("submit", function () {
+      const clickedButton = actionButtons.find(
+        function (button) {
+          return button.dataset.clicked === "true";
+        }
+      );
+
+      actionButtons.forEach(function (button) {
+        button.disabled = true;
+      });
+
+      if (clickedButton) {
+        const loadingText =
+          clickedButton.dataset.loadingText ||
+          "Processing...";
+
+        clickedButton.innerHTML = `
+          <span class="leave_review_spinner"></span>
+          <span>${loadingText}</span>
+        `;
+      }
+    });
+  }
+});
+</script>
 {% endblock %}

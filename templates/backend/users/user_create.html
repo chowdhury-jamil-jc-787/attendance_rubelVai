@@ -7,987 +7,1263 @@
 <style>
   html,
   body {
-    overflow-x: hidden;
-    background: #ffffff !important;
+    overflow-x: hidden !important;
+    background: #f4f7fb !important;
   }
 
-  .create-user-page,
-  .create-user-page * {
+  .create_user_page,
+  .create_user_page * {
     box-sizing: border-box;
   }
 
-  .create-user-page {
-    max-width: 100%;
-    background: #ffffff !important;
-    animation: fadeUp .25s ease;
+  .create_user_page {
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --success: #15803d;
+    --danger: #dc2626;
+    --warning: #a16207;
+    --text: #172033;
+    --soft-text: #64748b;
+    --muted: #94a3b8;
+    --border: #dce4ef;
+    width: 100%;
+    animation: createUserEnter 0.22s ease;
   }
 
-  .page-hero {
-    background: linear-gradient(135deg, #5c6ff1 0%, #4e73df 55%, #36b9cc 100%);
-    border-radius: 16px;
-    padding: 16px 18px;
-    color: #fff;
-    box-shadow: 0 12px 26px rgba(78, 115, 223, .18);
-    margin-bottom: 12px;
+  .create_user_page a {
+    text-decoration: none;
+  }
+
+  .create_user_page svg {
+    display: block;
+  }
+
+  .create_user_page .create_user_hero {
     position: relative;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+    padding: 12px 16px;
     overflow: hidden;
+    color: #fff;
+    background: linear-gradient(120deg, #5267ef, #377edb 55%, #24b5c5);
+    border-radius: 15px;
+    box-shadow: 0 12px 26px rgba(63, 119, 223, 0.18);
   }
 
-  .page-hero::before,
-  .page-hero::after {
+  .create_user_page .create_user_hero::before {
     content: "";
     position: absolute;
+    top: -75px;
+    right: -35px;
+    width: 155px;
+    height: 155px;
+    background: rgba(255, 255, 255, 0.12);
     border-radius: 50%;
-    background: rgba(255,255,255,.12);
-    animation: floatShape 6s ease-in-out infinite;
   }
 
-  .page-hero::before {
-    width: 150px;
-    height: 150px;
-    top: -62px;
-    right: -48px;
-  }
-
-  .page-hero::after {
-    width: 85px;
-    height: 85px;
-    right: 120px;
-    bottom: -48px;
-    animation-direction: reverse;
-  }
-
-  .page-hero-content {
+  .create_user_page .create_user_hero_content {
     position: relative;
     z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
   }
 
-  .page-hero h1 {
-    font-size: 20px;
-    font-weight: 900;
-    margin: 0 0 3px 0;
-  }
-
-  .page-hero p {
-    color: rgba(255,255,255,.9);
-    margin: 0;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .hero-btn {
-    border: 0;
-    border-radius: 11px;
-    background: #fff;
-    color: #344054;
-    padding: 8px 12px;
-    font-size: 12px;
-    font-weight: 900;
-    box-shadow: 0 8px 18px rgba(0,0,0,.13);
-    transition: .18s ease;
-  }
-
-  .hero-btn:hover {
-    color: #4e73df;
-    transform: translateY(-2px);
-  }
-
-  .toast-container-custom {
-    position: fixed;
-    top: 78px;
-    right: 18px;
-    z-index: 99999;
-    width: 330px;
-    max-width: calc(100% - 28px);
-  }
-
-  .custom-toast {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    margin-bottom: 8px;
-    color: #fff;
-    box-shadow: 0 12px 30px rgba(0,0,0,.16);
-    animation: toastSlideIn .25s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .custom-toast::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 3px;
-    width: 100%;
-    background: rgba(255,255,255,.55);
-    animation: toastProgress 5s linear forwards;
-  }
-
-  .custom-toast.success {
-    background: linear-gradient(135deg, #1f9254, #31c978);
-  }
-
-  .custom-toast.error,
-  .custom-toast.danger {
-    background: linear-gradient(135deg, #d63333, #ff5c5c);
-  }
-
-  .custom-toast.warning {
-    background: linear-gradient(135deg, #af7d00, #ffc94d);
-  }
-
-  .custom-toast.info {
-    background: linear-gradient(135deg, #4e73df, #36b9cc);
-  }
-
-  .toast-icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 12px;
-  }
-
-  .toast-content {
-    flex: 1;
-  }
-
-  .toast-title {
-    font-weight: 900;
-    margin-bottom: 1px;
-    font-size: 12px;
-  }
-
-  .toast-message {
-    font-size: 12px;
-    line-height: 1.35;
-  }
-
-  .toast-close {
-    background: transparent;
-    border: 0;
-    color: #fff;
-    font-size: 16px;
-    cursor: pointer;
-    opacity: .85;
-    line-height: 1;
-  }
-
-  .form-shell {
-    background: #ffffff !important;
-    border-radius: 16px;
-    box-shadow: 0 10px 26px rgba(0,0,0,.06);
-    overflow: hidden;
-    margin-bottom: 18px;
-  }
-
-  .form-shell-header {
-    padding: 12px 14px;
-    border-bottom: 1px solid #eef2f7;
-    background: #ffffff !important;
-  }
-
-  .form-shell-header h5 {
-    font-size: 15px;
-    font-weight: 900;
-    color: #344054;
-    margin: 0 0 2px 0;
-  }
-
-  .form-shell-header p {
-    margin: 0;
-    color: #667085;
-    font-size: 11px;
-  }
-
-  .form-shell-body {
-    padding: 12px 12px 0 12px;
-    background: #ffffff !important;
-  }
-
-  #userCreateForm {
-    background: #ffffff !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .form-section {
-    background: #f8faff !important;
-    border: 1px solid #eef2f7;
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 10px;
-  }
-
-  .section-title {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 13px;
-    font-weight: 900;
-    color: #344054;
-    margin-bottom: 10px;
-  }
-
-  .section-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 10px;
-    background: #eef3ff;
-    color: #4e73df;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .col-12-custom {
-    grid-column: span 12;
-  }
-
-  .col-6-custom {
-    grid-column: span 6;
-  }
-
-  .form-field label {
-    display: block;
-    font-size: 11px;
-    font-weight: 900;
-    color: #4f5d73;
-    margin-bottom: 4px;
-  }
-
-  .form-field input,
-  .form-field select,
-  .form-field textarea,
-  .form-field .form-control {
-    width: 100%;
-    min-height: 38px;
-    border: 1px solid #dbe3f0;
-    border-radius: 10px;
-    background: #ffffff;
-    color: #344054;
-    font-size: 12px;
-    padding: 7px 9px;
-    transition: .18s ease;
-  }
-
-  .form-field input:focus,
-  .form-field select:focus,
-  .form-field textarea:focus,
-  .form-field .form-control:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 0 3px rgba(78,115,223,.10);
-    outline: none;
-  }
-
-  .field-help {
-    margin-top: 4px;
-    color: #98a2b3;
-    font-size: 10px;
-    font-weight: 700;
-  }
-
-  .field-error,
-  .non-field-errors {
-    margin-top: 5px;
-    padding: 6px 8px;
-    border-radius: 9px;
-    background: #ffe3e3;
-    color: #d63333;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .non-field-errors {
-    margin-bottom: 10px;
-  }
-
-  .password-wrap {
-    position: relative;
-  }
-
-  .password-wrap input {
-    padding-right: 38px;
-  }
-
-  .password-eye {
-    position: absolute;
-    right: 10px;
-    top: 29px;
-    border: 0;
-    background: transparent;
-    color: #98a2b3;
-    cursor: pointer;
-    font-size: 12px;
-  }
-
-  .password-eye:hover {
-    color: #4e73df;
-  }
-
-  .info-box {
-    background: #fff;
-    border: 1px dashed #cfd8ea;
-    border-radius: 12px;
-    padding: 9px 11px;
-    color: #667085;
-    font-size: 11px;
-    font-weight: 800;
-    display: flex;
-    gap: 8px;
-  }
-
-  .info-box i {
-    color: #4e73df;
-    margin-top: 2px;
-  }
-
-  .access-layout {
-    display: grid;
-    grid-template-columns: 1.35fr .65fr;
-    gap: 10px;
-  }
-
-  .access-card {
-    background: #fff;
-    border: 1px solid #eef2f7;
-    border-radius: 13px;
-    padding: 10px;
-  }
-
-  .access-card-title {
+  .create_user_page .create_user_hero_label {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #344054;
-    font-size: 12px;
+    margin-bottom: 3px;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 0.57rem;
     font-weight: 900;
-    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .access-card-title i {
-    color: #4e73df;
+  .create_user_page .create_user_hero_label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #bbf7d0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(187, 247, 208, 0.15);
   }
 
-  .role-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(105px, 1fr));
-    gap: 8px;
-  }
-
-  .role-choice {
+  .create_user_page .create_user_hero h1 {
     margin: 0;
-    display: block;
-    position: relative;
-  }
-
-  .role-choice input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-  }
-
-  .role-box {
-    min-height: 42px;
-    border: 1px solid #dbe3f0;
-    border-radius: 11px;
-    background: #fafcff;
-    padding: 8px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: 900;
-    color: #4f5d73;
-    transition: .18s ease;
-  }
-
-  .role-box-icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 9px;
-    background: #eef3ff;
-    color: #4e73df;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    flex-shrink: 0;
-  }
-
-  .role-choice:hover .role-box {
-    transform: translateY(-2px);
-    border-color: #b9c8ff;
-    box-shadow: 0 8px 16px rgba(78,115,223,.10);
-  }
-
-  .role-choice input:checked + .role-box {
-    border-color: #4e73df;
-    background: #eef3ff;
-    color: #4e73df;
-  }
-
-  .role-choice input:checked + .role-box .role-box-icon {
-    background: #4e73df;
     color: #fff;
+    font-size: 1.3rem;
+    font-weight: 950;
+    line-height: 1.1;
   }
 
-  .role-choice input:checked + .role-box::after {
-    content: "\f00c";
-    font-family: "Font Awesome 5 Free";
-    font-weight: 900;
-    margin-left: auto;
-    color: #1f9254;
-    font-size: 10px;
-  }
-
-  .switch-card {
-    background: #fafcff;
-    border: 1px solid #dbe3f0;
-    border-radius: 11px;
-    padding: 9px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .switch-title {
-    color: #344054;
-    font-size: 12px;
-    font-weight: 900;
-    margin-bottom: 1px;
-  }
-
-  .switch-text {
-    color: #667085;
-    font-size: 10px;
+  .create_user_page .create_user_hero p {
+    margin: 4px 0 0;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 0.64rem;
     font-weight: 700;
   }
 
-  .toggle-wrap {
+  .create_user_page .create_user_back_btn {
     position: relative;
-    width: 44px;
-    height: 24px;
-    flex-shrink: 0;
+    z-index: 2;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    color: #0f766e;
+    background: #ecfeff;
+    border: 0;
+    border-radius: 11px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13);
+    transition: 0.16s ease;
+  }
+
+  .create_user_page .create_user_back_btn:hover {
+    color: #0f766e;
+    transform: translateY(-2px);
+  }
+
+  .create_user_page .create_user_back_btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .create_user_page .create_user_form_card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.065);
+  }
+
+  .create_user_page .create_user_form_body {
+    padding: 10px;
+  }
+
+  .create_user_page .create_user_form {
     margin: 0;
+  }
+
+  .create_user_page .create_user_section {
+    margin-bottom: 9px;
+    padding: 10px;
+    background: #f8faff;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+  }
+
+  .create_user_page .create_user_section:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .create_user_page .create_user_section_title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 9px;
+    color: var(--text);
+    font-size: 0.72rem;
+    font-weight: 950;
+  }
+
+  .create_user_page .create_user_section_icon {
+    width: 27px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-radius: 9px;
+  }
+
+  .create_user_page .create_user_section_icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .create_user_page .create_user_grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .create_user_page .create_user_field {
+    min-width: 0;
+  }
+
+  .create_user_page .create_user_field.full {
+    grid-column: 1 / -1;
+  }
+
+  .create_user_page .create_user_field label {
+    display: block;
+    margin-bottom: 4px;
+    color: #475569;
+    font-size: 0.59rem;
+    font-weight: 950;
+  }
+
+  .create_user_page .create_user_field input,
+  .create_user_page .create_user_field select,
+  .create_user_page .create_user_field textarea,
+  .create_user_page .create_user_field .form-control {
+    width: 100%;
+    min-height: 39px;
+    padding: 7px 9px;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    font-size: 0.7rem;
+    font-weight: 700;
+    transition: 0.15s ease;
+  }
+
+  .create_user_page .create_user_field input:focus,
+  .create_user_page .create_user_field select:focus,
+  .create_user_page .create_user_field textarea:focus,
+  .create_user_page .create_user_field .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  }
+
+  .create_user_page .create_user_help {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 0.55rem;
+    font-weight: 700;
+  }
+
+  .create_user_page .create_user_error,
+  .create_user_page .create_user_non_field_error {
+    margin-top: 5px;
+    padding: 6px 8px;
+    color: var(--danger);
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    font-size: 0.6rem;
+    font-weight: 800;
+  }
+
+  .create_user_page .create_user_non_field_error {
+    margin-bottom: 9px;
+  }
+
+  .create_user_page .create_user_password {
+    position: relative;
+  }
+
+  .create_user_page .create_user_password input {
+    padding-right: 38px;
+  }
+
+  .create_user_page .create_user_password_toggle {
+    position: absolute;
+    top: 25px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
     padding: 0;
-    background: transparent !important;
-    -webkit-tap-highlight-color: transparent;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
   }
 
-  .toggle-wrap input {
-    position: absolute !important;
-    opacity: 0 !important;
-    width: 1px !important;
-    height: 1px !important;
-    left: 0 !important;
-    top: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    outline: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    border: 0 !important;
+  .create_user_page .create_user_password_toggle:hover {
+    color: var(--primary);
+    background: var(--primary-soft);
   }
 
-  .toggle-ui {
+  .create_user_page .create_user_password_toggle svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .create_user_page .create_user_info {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 8px 9px;
+    color: var(--soft-text);
+    background: #fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    font-size: 0.6rem;
+    font-weight: 750;
+    line-height: 1.4;
+  }
+
+  .create_user_page .create_user_info svg {
+    width: 15px;
+    height: 15px;
+    min-width: 15px;
+    color: var(--primary);
+  }
+
+  .create_user_page .create_user_access_grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.6fr;
+    gap: 9px;
+  }
+
+  .create_user_page .create_user_access_card {
+    padding: 9px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .create_user_page .create_user_access_title {
+    margin-bottom: 8px;
+    color: var(--text);
+    font-size: 0.65rem;
+    font-weight: 950;
+  }
+
+  .create_user_page .create_user_role_grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .create_user_page .create_user_role {
+    position: relative;
+    margin: 0;
+  }
+
+  .create_user_page .create_user_role input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .create_user_page .create_user_role_box {
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px;
+    color: var(--soft-text);
+    background: #fafcff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 0.62rem;
+    font-weight: 900;
+    transition: 0.15s ease;
+  }
+
+  .create_user_page .create_user_role:hover .create_user_role_box {
+    border-color: var(--primary-border);
+    transform: translateY(-1px);
+  }
+
+  .create_user_page .create_user_role input:checked + .create_user_role_box {
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+
+  .create_user_page .create_user_role_mark {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-radius: 7px;
+  }
+
+  .create_user_page .create_user_role_mark svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .create_user_page .create_user_switch_card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    margin-bottom: 7px;
+    padding: 8px;
+    background: #fafcff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+
+  .create_user_page .create_user_switch_card:last-child {
+    margin-bottom: 0;
+  }
+
+  .create_user_page .create_user_switch_title {
+    color: var(--text);
+    font-size: 0.63rem;
+    font-weight: 950;
+  }
+
+  .create_user_page .create_user_switch_text {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.53rem;
+    font-weight: 700;
+  }
+
+  .create_user_page .create_user_toggle {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    min-width: 40px;
+    margin: 0;
+  }
+
+  .create_user_page .create_user_toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .create_user_page .create_user_toggle_ui {
     position: absolute;
     inset: 0;
-    background: #d0d5dd;
+    background: #cbd5e1;
     border-radius: 999px;
     cursor: pointer;
-    transition: .18s ease;
+    transition: 0.18s ease;
   }
 
-  .toggle-ui::before {
+  .create_user_page .create_user_toggle_ui::before {
     content: "";
-    width: 18px;
-    height: 18px;
-    background: #fff;
-    border-radius: 50%;
     position: absolute;
     top: 3px;
     left: 3px;
-    transition: .18s ease;
-    box-shadow: 0 3px 8px rgba(0,0,0,.16);
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    transition: 0.18s ease;
   }
 
-  .toggle-wrap input:checked + .toggle-ui {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
+  .create_user_page .create_user_toggle input:checked + .create_user_toggle_ui {
+    background: var(--primary);
   }
 
-  .toggle-wrap input:checked + .toggle-ui::before {
-    transform: translateX(20px);
+  .create_user_page .create_user_toggle input:checked + .create_user_toggle_ui::before {
+    transform: translateX(18px);
   }
 
-  .toggle-wrap input:focus,
-  .toggle-wrap input:active,
-  .toggle-wrap input:focus-visible,
-  .toggle-ui:focus,
-  .toggle-ui:active,
-  .toggle-ui:focus-visible {
-    outline: none !important;
-    box-shadow: none !important;
-    background-clip: padding-box !important;
-  }
-
-  .form-actions-area {
-    background: #ffffff !important;
-    margin: 0 -12px 0 -12px;
-    padding: 12px;
-    border-top: 1px solid #eef2f7;
-  }
-
-  .form-actions {
-    background: #ffffff !important;
+  .create_user_page .create_user_actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    flex-wrap: wrap;
-    margin: 0;
-    padding: 0;
+    padding: 10px;
+    background: #fff;
+    border-top: 1px solid var(--border);
   }
 
-  .save-btn,
-  .cancel-btn {
+  .create_user_page .create_user_cancel,
+  .create_user_page .create_user_save {
+    min-height: 39px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 13px;
     border: 0;
     border-radius: 10px;
-    padding: 8px 13px;
-    font-size: 12px;
-    font-weight: 900;
-    transition: .18s ease;
+    font-size: 0.68rem;
+    font-weight: 950;
+    transition: 0.16s ease;
   }
 
-  .save-btn {
-    background: linear-gradient(135deg, #4e73df, #6675ef);
-    color: #fff;
-    box-shadow: 0 8px 18px rgba(78,115,223,.20);
+  .create_user_page .create_user_cancel {
+    color: var(--soft-text);
+    background: #edf2f8;
   }
 
-  .save-btn:hover {
+  .create_user_page .create_user_save {
     color: #fff;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
+  }
+
+  .create_user_page .create_user_cancel:hover,
+  .create_user_page .create_user_save:hover {
     transform: translateY(-2px);
   }
 
-  .cancel-btn {
-    background: #eef2f7;
-    color: #475467;
+  .create_user_page .create_user_cancel svg,
+  .create_user_page .create_user_save svg {
+    width: 15px;
+    height: 15px;
   }
 
-  .cancel-btn:hover {
-    background: #e2e8f0;
-    color: #344054;
-    transform: translateY(-2px);
+  .create_user_toast_container {
+    position: fixed;
+    top: 76px;
+    right: 16px;
+    z-index: 20000;
+    width: 320px;
+    max-width: calc(100% - 32px);
   }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+  .create_user_toast {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 10px 11px;
+    overflow: hidden;
+    color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
+    animation: createToastEnter 0.2s ease;
   }
 
-  @keyframes floatShape {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(12px) rotate(8deg); }
+  .create_user_toast.success {
+    background: linear-gradient(135deg, #15803d, #22c55e);
   }
 
-  @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(28px); }
-    to { opacity: 1; transform: translateX(0); }
+  .create_user_toast.error,
+  .create_user_toast.danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
   }
 
-  @keyframes toastSlideOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(28px); }
+  .create_user_toast.warning {
+    background: linear-gradient(135deg, #a16207, #eab308);
   }
 
-  @keyframes toastProgress {
-    from { width: 100%; }
-    to { width: 0%; }
+  .create_user_toast.info {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
   }
 
-  @media (max-width: 1100px) {
-    .access-layout {
+  .create_user_toast_icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+  }
+
+  .create_user_toast_icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .create_user_toast_content {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .create_user_toast_title {
+    font-size: 0.68rem;
+    font-weight: 950;
+  }
+
+  .create_user_toast_message {
+    margin-top: 2px;
+    font-size: 0.62rem;
+    line-height: 1.4;
+  }
+
+  .create_user_toast_close {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: #fff;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  @media (max-width: 1050px) {
+    .create_user_page .create_user_access_grid {
       grid-template-columns: 1fr;
     }
 
-    .role-grid {
-      grid-template-columns: repeat(2, minmax(105px, 1fr));
+    .create_user_page .create_user_role_grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 991px) {
-    .page-hero-content {
-      display: block;
+  @media (max-width: 767px) {
+    .create_user_page .create_user_hero {
+      align-items: stretch;
+      flex-direction: column;
     }
 
-    .hero-btn {
+    .create_user_page .create_user_back_btn {
       width: 100%;
-      margin-top: 12px;
-      text-align: center;
     }
 
-    .col-6-custom {
-      grid-column: span 12;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .toast-container-custom {
-      top: 72px;
-      right: 12px;
-      left: 12px;
-      width: auto;
-      max-width: none;
-    }
-
-    .page-hero {
-      padding: 14px;
-      border-radius: 14px;
-    }
-
-    .form-shell-body {
-      padding: 10px 10px 0 10px;
-    }
-
-    .form-section {
-      padding: 10px;
-      border-radius: 12px;
-    }
-
-    .role-grid {
+    .create_user_page .create_user_grid,
+    .create_user_page .create_user_role_grid {
       grid-template-columns: 1fr;
     }
 
-    .switch-card {
-      align-items: flex-start;
+    .create_user_page .create_user_field.full {
+      grid-column: auto;
     }
 
-    .form-actions-area {
-      margin: 0 -10px;
-      padding: 10px;
-    }
-
-    .form-actions {
+    .create_user_page .create_user_actions {
       flex-direction: column-reverse;
     }
 
-    .save-btn,
-    .cancel-btn {
+    .create_user_page .create_user_cancel,
+    .create_user_page .create_user_save {
       width: 100%;
+    }
+  }
+
+  @keyframes createUserEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes createToastEnter {
+    from {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes createToastExit {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(20px);
     }
   }
 </style>
 
-<div class="toast-container-custom" id="toastContainer">
+<div
+  class="create_user_toast_container"
+  id="createUserToastContainer"
+>
   {% if messages %}
     {% for message in messages %}
-      <div class="custom-toast {{ message.tags|default:'info' }}">
-        <div class="toast-icon">
+      <div class="create_user_toast {{ message.tags|default:'info' }}">
+        <div class="create_user_toast_icon">
           {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12L10 17L19 7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <i class="fas fa-times"></i>
-          {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
           {% else %}
-            <i class="fas fa-info"></i>
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 11V17"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
           {% endif %}
         </div>
 
-        <div class="toast-content">
-          <div class="toast-title">
-            {% if message.tags == 'success' %}Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}Error
-            {% elif message.tags == 'warning' %}Warning
-            {% else %}Notice{% endif %}
+        <div class="create_user_toast_content">
+          <div class="create_user_toast_title">
+            {% if message.tags == 'success' %}
+              Success
+            {% elif message.tags == 'error' or message.tags == 'danger' %}
+              Error
+            {% elif message.tags == 'warning' %}
+              Warning
+            {% else %}
+              Notice
+            {% endif %}
           </div>
-          <div class="toast-message">{{ message }}</div>
+
+          <div class="create_user_toast_message">
+            {{ message }}
+          </div>
         </div>
 
-        <button type="button" class="toast-close">&times;</button>
+        <button
+          type="button"
+          class="create_user_toast_close"
+          aria-label="Close"
+        >
+          ×
+        </button>
       </div>
     {% endfor %}
   {% endif %}
 </div>
 
-<div class="container-fluid create-user-page">
-
-  <div class="page-hero">
-    <div class="page-hero-content">
-      <div>
-        <h1>Create User</h1>
-        <p>Create a manual user account. Attendance machine employees should be approved from User Suggestions.</p>
+<div class="create_user_page">
+  <section class="create_user_hero">
+    <div class="create_user_hero_content">
+      <div class="create_user_hero_label">
+        User Administration
       </div>
 
-      <a href="{% url 'user_list' %}" class="btn hero-btn">
-        <i class="fas fa-arrow-left mr-1"></i> Back to Users
-      </a>
-    </div>
-  </div>
+      <h1>Create User</h1>
 
-  <div class="form-shell">
-    <div class="form-shell-header">
-      <h5>
-        <i class="fas fa-user-plus text-primary mr-1"></i>
-        New User Information
-      </h5>
-      <p>Fill in the information below to create a user.</p>
+      <p>
+        Create a manual account and assign system access.
+      </p>
     </div>
 
-    <div class="form-shell-body">
-      <form method="post" id="userCreateForm" novalidate>
+    <a
+      href="{% url 'user_list' %}"
+      class="create_user_back_btn"
+    >
+      <svg viewBox="0 0 24 24" fill="none">
+        <path
+          d="M15 18L9 12L15 6"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+      <span>Back to Users</span>
+    </a>
+  </section>
+
+  <section class="create_user_form_card">
+    <div class="create_user_form_body">
+      <form
+        method="post"
+        id="userCreateForm"
+        class="create_user_form"
+        novalidate
+      >
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-          <div class="non-field-errors" data-toast-error="Form Error">{{ form.non_field_errors|striptags }}</div>
+          <div
+            class="create_user_non_field_error"
+            data-toast-error="Form Error"
+          >
+            {{ form.non_field_errors|striptags }}
+          </div>
         {% endif %}
 
-        <div class="form-section">
-          <div class="section-title">
-            <span class="section-icon"><i class="fas fa-user"></i></span>
+        <div class="create_user_section">
+          <div class="create_user_section_title">
+            <span class="create_user_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="9"
+                  cy="7"
+                  r="4"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M3 21V19C3 15.7 5.7 13 9 13C12.3 13 15 15.7 15 19V21"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
             Account Information
           </div>
 
-          <div class="form-grid">
-            <div class="form-field col-6-custom">
-              <label for="{{ form.username.id_for_label }}">Username</label>
+          <div class="create_user_grid">
+            <div class="create_user_field">
+              <label for="{{ form.username.id_for_label }}">
+                Username
+              </label>
+
               {{ form.username }}
 
               {% if form.username.errors %}
-                <div class="field-error" data-toast-error="Username">{{ form.username.errors|striptags }}</div>
+                <div
+                  class="create_user_error"
+                  data-toast-error="Username"
+                >
+                  {{ form.username.errors|striptags }}
+                </div>
               {% else %}
-                <div class="field-help">Use a unique username for login.</div>
+                <div class="create_user_help">
+                  Use a unique username for login.
+                </div>
               {% endif %}
             </div>
 
             {% if form.email %}
-              <div class="form-field col-6-custom">
-                <label for="{{ form.email.id_for_label }}">Email</label>
+              <div class="create_user_field">
+                <label for="{{ form.email.id_for_label }}">
+                  Email
+                </label>
+
                 {{ form.email }}
 
                 {% if form.email.errors %}
-                  <div class="field-error" data-toast-error="Email">{{ form.email.errors|striptags }}</div>
-                {% else %}
-                  <div class="field-help">Optional email address.</div>
+                  <div
+                    class="create_user_error"
+                    data-toast-error="Email"
+                  >
+                    {{ form.email.errors|striptags }}
+                  </div>
                 {% endif %}
               </div>
             {% endif %}
 
             {% if form.first_name %}
-              <div class="form-field col-6-custom">
-                <label for="{{ form.first_name.id_for_label }}">First Name</label>
+              <div class="create_user_field">
+                <label for="{{ form.first_name.id_for_label }}">
+                  First Name
+                </label>
+
                 {{ form.first_name }}
 
                 {% if form.first_name.errors %}
-                  <div class="field-error" data-toast-error="First Name">{{ form.first_name.errors|striptags }}</div>
+                  <div
+                    class="create_user_error"
+                    data-toast-error="First Name"
+                  >
+                    {{ form.first_name.errors|striptags }}
+                  </div>
                 {% endif %}
               </div>
             {% endif %}
 
             {% if form.last_name %}
-              <div class="form-field col-6-custom">
-                <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+              <div class="create_user_field">
+                <label for="{{ form.last_name.id_for_label }}">
+                  Last Name
+                </label>
+
                 {{ form.last_name }}
 
                 {% if form.last_name.errors %}
-                  <div class="field-error" data-toast-error="Last Name">{{ form.last_name.errors|striptags }}</div>
+                  <div
+                    class="create_user_error"
+                    data-toast-error="Last Name"
+                  >
+                    {{ form.last_name.errors|striptags }}
+                  </div>
                 {% endif %}
               </div>
             {% endif %}
           </div>
         </div>
 
-        <div class="form-section">
-          <div class="section-title">
-            <span class="section-icon"><i class="fas fa-lock"></i></span>
+        <div class="create_user_section">
+          <div class="create_user_section_title">
+            <span class="create_user_section_icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="5"
+                  y="10"
+                  width="14"
+                  height="10"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+              </svg>
+            </span>
+
             Password
           </div>
 
-          <div class="form-grid">
+          <div class="create_user_grid">
             {% if form.password1 %}
-              <div class="form-field col-6-custom password-wrap">
-                <label for="{{ form.password1.id_for_label }}">Password</label>
+              <div class="create_user_field create_user_password">
+                <label for="{{ form.password1.id_for_label }}">
+                  Password
+                </label>
+
                 {{ form.password1 }}
-                <button type="button" class="password-eye" data-target="{{ form.password1.id_for_label }}">
-                  <i class="fas fa-eye"></i>
+
+                <button
+                  type="button"
+                  class="create_user_password_toggle"
+                  data-target="{{ form.password1.id_for_label }}"
+                  aria-label="Show password"
+                >
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                  </svg>
                 </button>
 
                 {% if form.password1.errors %}
-                  <div class="field-error" data-toast-error="Password">{{ form.password1.errors|striptags }}</div>
+                  <div
+                    class="create_user_error"
+                    data-toast-error="Password"
+                  >
+                    {{ form.password1.errors|striptags }}
+                  </div>
                 {% endif %}
               </div>
             {% endif %}
 
             {% if form.password2 %}
-              <div class="form-field col-6-custom password-wrap">
-                <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+              <div class="create_user_field create_user_password">
+                <label for="{{ form.password2.id_for_label }}">
+                  Confirm Password
+                </label>
+
                 {{ form.password2 }}
-                <button type="button" class="password-eye" data-target="{{ form.password2.id_for_label }}">
-                  <i class="fas fa-eye"></i>
+
+                <button
+                  type="button"
+                  class="create_user_password_toggle"
+                  data-target="{{ form.password2.id_for_label }}"
+                  aria-label="Show password"
+                >
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                  </svg>
                 </button>
 
                 {% if form.password2.errors %}
-                  <div class="field-error" data-toast-error="Confirm Password">{{ form.password2.errors|striptags }}</div>
+                  <div
+                    class="create_user_error"
+                    data-toast-error="Confirm Password"
+                  >
+                    {{ form.password2.errors|striptags }}
+                  </div>
                 {% endif %}
               </div>
             {% endif %}
 
             {% if not form.password1 and form.password %}
-              <div class="form-field col-6-custom password-wrap">
-                <label for="{{ form.password.id_for_label }}">Password</label>
+              <div class="create_user_field create_user_password">
+                <label for="{{ form.password.id_for_label }}">
+                  Password
+                </label>
+
                 {{ form.password }}
-                <button type="button" class="password-eye" data-target="{{ form.password.id_for_label }}">
-                  <i class="fas fa-eye"></i>
+
+                <button
+                  type="button"
+                  class="create_user_password_toggle"
+                  data-target="{{ form.password.id_for_label }}"
+                  aria-label="Show password"
+                >
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                  </svg>
                 </button>
 
                 {% if form.password.errors %}
-                  <div class="field-error" data-toast-error="Password">{{ form.password.errors|striptags }}</div>
+                  <div
+                    class="create_user_error"
+                    data-toast-error="Password"
+                  >
+                    {{ form.password.errors|striptags }}
+                  </div>
                 {% endif %}
               </div>
             {% endif %}
 
             {% if form.confirm_password %}
-              <div class="form-field col-6-custom password-wrap">
-                <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+              <div class="create_user_field create_user_password">
+                <label for="{{ form.confirm_password.id_for_label }}">
+                  Confirm Password
+                </label>
+
                 {{ form.confirm_password }}
-                <button type="button" class="password-eye" data-target="{{ form.confirm_password.id_for_label }}">
-                  <i class="fas fa-eye"></i>
+
+                <button
+                  type="button"
+                  class="create_user_password_toggle"
+                  data-target="{{ form.confirm_password.id_for_label }}"
+                  aria-label="Show password"
+                >
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                  </svg>
                 </button>
 
                 {% if form.confirm_password.errors %}
-                  <div class="field-error" data-toast-error="Confirm Password">{{ form.confirm_password.errors|striptags }}</div>
+                  <div
+                    class="create_user_error"
+                    data-toast-error="Confirm Password"
+                  >
+                    {{ form.confirm_password.errors|striptags }}
+                  </div>
                 {% endif %}
               </div>
             {% endif %}
 
-            <div class="col-12-custom">
-              <div class="info-box">
-                <i class="fas fa-info-circle"></i>
-                <div>
-                  For attendance machine employees, use the suggestion approval flow instead of manual creation.
-                </div>
+            <div class="create_user_field full">
+              <div class="create_user_info">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <path
+                    d="M12 11V17"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                  <circle
+                    cx="12"
+                    cy="7"
+                    r="1"
+                    fill="currentColor"
+                  />
+                </svg>
+
+                <span>
+                  Attendance-machine employees should normally be created from User Suggestions.
+                </span>
               </div>
             </div>
           </div>
         </div>
 
         {% if form.groups or form.is_active or form.is_staff or form.is_superuser %}
-          <div class="form-section">
-            <div class="section-title">
-              <span class="section-icon"><i class="fas fa-user-shield"></i></span>
+          <div class="create_user_section">
+            <div class="create_user_section_title">
+              <span class="create_user_section_icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+
               Role & Access
             </div>
 
-            <div class="access-layout">
+            <div class="create_user_access_grid">
               {% if form.groups %}
-                <div class="access-card">
-                  <div class="access-card-title">
-                    <i class="fas fa-users-cog"></i>
+                <div class="create_user_access_card">
+                  <div class="create_user_access_title">
                     Role / Group
                   </div>
 
-                  <div class="role-grid">
+                  <div class="create_user_role_grid">
                     {% for checkbox in form.groups %}
-                      <label class="role-choice" for="{{ checkbox.id_for_label }}">
+                      <label
+                        class="create_user_role"
+                        for="{{ checkbox.id_for_label }}"
+                      >
                         {{ checkbox.tag }}
-                        <span class="role-box">
-                          <span class="role-box-icon">
-                            <i class="fas fa-user-shield"></i>
+
+                        <span class="create_user_role_box">
+                          <span class="create_user_role_mark">
+                            <svg viewBox="0 0 24 24" fill="none">
+                              <circle
+                                cx="12"
+                                cy="8"
+                                r="4"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                              />
+                              <path
+                                d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                              />
+                            </svg>
                           </span>
-                          <span>{{ checkbox.choice_label }}</span>
+
+                          <span>
+                            {{ checkbox.choice_label }}
+                          </span>
                         </span>
                       </label>
                     {% endfor %}
                   </div>
 
                   {% if form.groups.errors %}
-                    <div class="field-error" data-toast-error="Role / Group">{{ form.groups.errors|striptags }}</div>
+                    <div
+                      class="create_user_error"
+                      data-toast-error="Role / Group"
+                    >
+                      {{ form.groups.errors|striptags }}
+                    </div>
                   {% endif %}
                 </div>
               {% endif %}
 
               {% if form.is_active or form.is_staff or form.is_superuser %}
-                <div class="access-card">
-                  <div class="access-card-title">
-                    <i class="fas fa-toggle-on"></i>
+                <div class="create_user_access_card">
+                  <div class="create_user_access_title">
                     Account Access
                   </div>
 
                   {% if form.is_active %}
-                    <div class="switch-card">
+                    <div class="create_user_switch_card">
                       <div>
-                        <div class="switch-title">Active</div>
-                        <div class="switch-text">User can login and use the system.</div>
+                        <div class="create_user_switch_title">
+                          Active
+                        </div>
+
+                        <div class="create_user_switch_text">
+                          Allow login to the system.
+                        </div>
                       </div>
 
-                      <label class="toggle-wrap" for="{{ form.is_active.id_for_label }}">
+                      <label
+                        class="create_user_toggle"
+                        for="{{ form.is_active.id_for_label }}"
+                      >
                         {{ form.is_active }}
-                        <span class="toggle-ui"></span>
+                        <span class="create_user_toggle_ui"></span>
                       </label>
                     </div>
-
-                    {% if form.is_active.errors %}
-                      <div class="field-error" data-toast-error="Active">{{ form.is_active.errors|striptags }}</div>
-                    {% endif %}
                   {% endif %}
 
                   {% if form.is_staff %}
-                    <div class="switch-card mt-2">
+                    <div class="create_user_switch_card">
                       <div>
-                        <div class="switch-title">Staff</div>
-                        <div class="switch-text">User can access Django admin if allowed.</div>
+                        <div class="create_user_switch_title">
+                          Staff
+                        </div>
+
+                        <div class="create_user_switch_text">
+                          Allow Django admin access.
+                        </div>
                       </div>
 
-                      <label class="toggle-wrap" for="{{ form.is_staff.id_for_label }}">
+                      <label
+                        class="create_user_toggle"
+                        for="{{ form.is_staff.id_for_label }}"
+                      >
                         {{ form.is_staff }}
-                        <span class="toggle-ui"></span>
+                        <span class="create_user_toggle_ui"></span>
                       </label>
                     </div>
-
-                    {% if form.is_staff.errors %}
-                      <div class="field-error" data-toast-error="Staff">{{ form.is_staff.errors|striptags }}</div>
-                    {% endif %}
                   {% endif %}
 
                   {% if form.is_superuser %}
-                    <div class="switch-card mt-2">
+                    <div class="create_user_switch_card">
                       <div>
-                        <div class="switch-title">Superuser</div>
-                        <div class="switch-text">Full system access.</div>
+                        <div class="create_user_switch_title">
+                          Superuser
+                        </div>
+
+                        <div class="create_user_switch_text">
+                          Grant full system access.
+                        </div>
                       </div>
 
-                      <label class="toggle-wrap" for="{{ form.is_superuser.id_for_label }}">
+                      <label
+                        class="create_user_toggle"
+                        for="{{ form.is_superuser.id_for_label }}"
+                      >
                         {{ form.is_superuser }}
-                        <span class="toggle-ui"></span>
+                        <span class="create_user_toggle_ui"></span>
                       </label>
                     </div>
-
-                    {% if form.is_superuser.errors %}
-                      <div class="field-error" data-toast-error="Superuser">{{ form.is_superuser.errors|striptags }}</div>
-                    {% endif %}
                   {% endif %}
                 </div>
               {% endif %}
@@ -995,146 +1271,171 @@
           </div>
         {% endif %}
 
-        <div class="form-actions-area">
-          <div class="form-actions">
-            <a href="{% url 'user_list' %}" class="btn cancel-btn">
-              <i class="fas fa-times mr-1"></i> Cancel
-            </a>
+        <div class="create_user_actions">
+          <a
+            href="{% url 'user_list' %}"
+            class="create_user_cancel"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M6 6L18 18M18 6L6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
 
-            <button type="submit" class="btn save-btn" id="saveUserBtn">
-              <i class="fas fa-save mr-1"></i> Create User
-            </button>
-          </div>
+            <span>Cancel</span>
+          </a>
+
+          <button
+            type="submit"
+            class="create_user_save"
+            id="saveUserBtn"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 4H16L20 8V20H5V4Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M8 4V10H16V4M9 20V14H16V20"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span>Create User</span>
+          </button>
         </div>
       </form>
     </div>
-  </div>
-
+  </section>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const toastContainer = document.getElementById('toastContainer');
-  const toasts = document.querySelectorAll('.custom-toast');
-  const form = document.getElementById('userCreateForm');
-  const saveBtn = document.getElementById('saveUserBtn');
-  const passwordEyes = document.querySelectorAll('.password-eye');
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("userCreateForm");
+    const saveButton = document.getElementById("saveUserBtn");
+    const toastContainer = document.getElementById("createUserToastContainer");
 
-  function closeToast(toast) {
-    if (!toast) {
-      return;
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
     }
 
-    toast.style.animation = 'toastSlideOut .25s ease forwards';
-
-    setTimeout(function () {
-      toast.remove();
-    }, 250);
-  }
-
-  function toastIcon(type) {
-    if (type === 'success') {
-      return 'fa-check';
-    }
-
-    if (type === 'warning') {
-      return 'fa-exclamation';
-    }
-
-    if (type === 'error' || type === 'danger') {
-      return 'fa-times';
-    }
-
-    return 'fa-info';
-  }
-
-  function showToast(type, title, message) {
-    if (!toastContainer) {
-      return;
-    }
-
-    const toast = document.createElement('div');
-    toast.className = 'custom-toast ' + type;
-
-    toast.innerHTML = `
-      <div class="toast-icon">
-        <i class="fas ${toastIcon(type)}"></i>
-      </div>
-
-      <div class="toast-content">
-        <div class="toast-title">${title}</div>
-        <div class="toast-message">${message}</div>
-      </div>
-
-      <button type="button" class="toast-close">&times;</button>
-    `;
-
-    toastContainer.appendChild(toast);
-
-    const closeBtn = toast.querySelector('.toast-close');
-
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function () {
-        closeToast(toast);
-      });
-    }
-
-    setTimeout(function () {
-      closeToast(toast);
-    }, 5000);
-  }
-
-  toasts.forEach(function (toast) {
-    const closeBtn = toast.querySelector('.toast-close');
-
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function () {
-        closeToast(toast);
-      });
-    }
-
-    setTimeout(function () {
-      closeToast(toast);
-    }, 5000);
-  });
-
-  document.querySelectorAll('[data-toast-error]').forEach(function (errorBox) {
-    const title = errorBox.getAttribute('data-toast-error') || 'Validation Error';
-    const message = errorBox.textContent.trim();
-
-    if (message) {
-      showToast('error', title, message);
-    }
-  });
-
-  passwordEyes.forEach(function (button) {
-    button.addEventListener('click', function () {
-      const targetId = button.getAttribute('data-target');
-      const input = document.getElementById(targetId);
-      const icon = button.querySelector('i');
-
-      if (!input || !icon) {
+    function closeToast(toast) {
+      if (!toast) {
         return;
       }
 
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-      } else {
-        input.type = 'password';
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
-      }
-    });
-  });
+      toast.style.animation = "createToastExit 0.2s ease forwards";
 
-  if (form && saveBtn) {
-    form.addEventListener('submit', function () {
-      saveBtn.disabled = true;
-      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Creating...';
-    });
-  }
-});
+      setTimeout(function () {
+        toast.remove();
+      }, 200);
+    }
+
+    function createToast(type, title, message) {
+      if (!toastContainer) {
+        return;
+      }
+
+      const toast = document.createElement("div");
+      toast.className = "create_user_toast " + type;
+
+      toast.innerHTML =
+        '<div class="create_user_toast_icon">' +
+          '<svg viewBox="0 0 24 24" fill="none">' +
+            '<path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>' +
+          "</svg>" +
+        "</div>" +
+        '<div class="create_user_toast_content">' +
+          '<div class="create_user_toast_title">' + escapeHtml(title) + "</div>" +
+          '<div class="create_user_toast_message">' + escapeHtml(message) + "</div>" +
+        "</div>" +
+        '<button type="button" class="create_user_toast_close">×</button>';
+
+      toastContainer.appendChild(toast);
+
+      toast
+        .querySelector(".create_user_toast_close")
+        .addEventListener("click", function () {
+          closeToast(toast);
+        });
+
+      setTimeout(function () {
+        closeToast(toast);
+      }, 4500);
+    }
+
+    document
+      .querySelectorAll(".create_user_toast")
+      .forEach(function (toast) {
+        const closeButton = toast.querySelector(".create_user_toast_close");
+
+        if (closeButton) {
+          closeButton.addEventListener("click", function () {
+            closeToast(toast);
+          });
+        }
+
+        setTimeout(function () {
+          closeToast(toast);
+        }, 4500);
+      });
+
+    document
+      .querySelectorAll("[data-toast-error]")
+      .forEach(function (errorBox) {
+        const message = errorBox.textContent.trim();
+
+        if (message) {
+          createToast(
+            "error",
+            errorBox.dataset.toastError || "Validation Error",
+            message
+          );
+        }
+      });
+
+    document
+      .querySelectorAll(".create_user_password_toggle")
+      .forEach(function (button) {
+        button.addEventListener("click", function () {
+          const input = document.getElementById(button.dataset.target);
+
+          if (!input) {
+            return;
+          }
+
+          input.type = input.type === "password" ? "text" : "password";
+        });
+      });
+
+    if (form && saveButton) {
+      form.addEventListener("submit", function () {
+        saveButton.disabled = true;
+        saveButton.innerHTML =
+          '<span style="width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:createUserSpin .7s linear infinite;"></span>' +
+          "<span>Creating...</span>";
+      });
+    }
+  });
 </script>
-{% endblock %} 
+
+<style>
+  @keyframes createUserSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+{% endblock %}
