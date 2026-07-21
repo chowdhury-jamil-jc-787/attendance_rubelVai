@@ -1,5 +1,3 @@
-<!-- Source: :contentReference[oaicite:0]{index=0} -->
-
 {% extends 'components/backend/layouts/master.html' %}
 {% load static %}
 
@@ -7,92 +5,75 @@
 
 {% block content %}
 <style>
-  html {
-    scroll-behavior: smooth;
-  }
-
   body {
     overflow-x: hidden;
     background: #f4f7fb !important;
   }
 
-  .shift_suggestion_page,
-  .shift_suggestion_page *,
-  .shift_suggestion_page *::before,
-  .shift_suggestion_page *::after,
-  .shift_suggestion_modal,
-  .shift_suggestion_modal *,
-  .shift_suggestion_modal *::before,
-  .shift_suggestion_modal *::after {
-    box-sizing: border-box;
-    font-weight: 400 !important;
+  body.shift-suggestion-modal-open {
+    overflow: hidden !important;
   }
 
-  .shift_suggestion_page {
-    --ss_primary: #2563eb;
-    --ss_primary_dark: #1d4ed8;
-    --ss_primary_soft: #eff6ff;
-    --ss_primary_border: #bfdbfe;
+  .shift-suggestion-page,
+  .shift-suggestion-page *,
+  .shift-suggestion-page *::before,
+  .shift-suggestion-page *::after,
+  .shift-suggestion-modal,
+  .shift-suggestion-modal *,
+  .shift-suggestion-modal *::before,
+  .shift-suggestion-modal *::after {
+    box-sizing: border-box;
+  }
 
-    --ss_success: #15803d;
-    --ss_success_soft: #dcfce7;
-    --ss_success_border: #bbf7d0;
+  .shift-suggestion-page {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
 
-    --ss_warning: #a16207;
-    --ss_warning_soft: #fef3c7;
-    --ss_warning_border: #fde68a;
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --success-border: #bbf7d0;
 
-    --ss_danger: #dc2626;
-    --ss_danger_soft: #fee2e2;
-    --ss_danger_border: #fecaca;
+    --warning: #a16207;
+    --warning-soft: #fef3c7;
+    --warning-border: #fde68a;
 
-    --ss_purple: #7c3aed;
-    --ss_purple_soft: #ede9fe;
-    --ss_purple_border: #ddd6fe;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --danger-border: #fecaca;
 
-    --ss_cyan: #0e7490;
-    --ss_cyan_soft: #cffafe;
-    --ss_cyan_border: #a5f3fc;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --purple-border: #ddd6fe;
 
-    --ss_slate: #475569;
-    --ss_slate_soft: #f1f5f9;
-    --ss_slate_border: #cbd5e1;
+    --text: #172033;
+    --text-soft: #526078;
+    --muted: #94a3b8;
+    --border: #dce4ef;
+    --surface: #ffffff;
 
-    --ss_text: #172033;
-    --ss_text_soft: #526078;
-    --ss_muted: #94a3b8;
-    --ss_border: #dce4ef;
-    --ss_surface: #ffffff;
-
-    --ss_shadow:
+    --shadow:
       0 10px 30px rgba(15, 23, 42, 0.07);
-
-    --ss_shadow_hover:
-      0 18px 42px rgba(37, 99, 235, 0.13);
 
     width: 100%;
     max-width: 100%;
-    padding: 0;
-
-    color: var(--ss_text);
-
-    animation:
-      shiftSuggestionPageEnter 0.35s ease both;
+    color: var(--text);
   }
 
-  .shift_suggestion_page a {
+  .shift-suggestion-page a {
     color: inherit;
     text-decoration: none !important;
   }
 
-  .shift_suggestion_page button,
-  .shift_suggestion_page input,
-  .shift_suggestion_page select {
+  .shift-suggestion-page button,
+  .shift-suggestion-page input,
+  .shift-suggestion-page select {
     font: inherit !important;
   }
 
-  .shift_suggestion_page svg,
-  .shift_suggestion_modal svg {
+  .shift-suggestion-page svg,
+  .shift-suggestion-modal svg {
     display: block;
   }
 
@@ -100,9 +81,8 @@
      HERO
   ========================================================= */
 
-  .shift_suggestion_page .shift_suggestion_hero {
+  .shift-suggestion-hero {
     position: relative;
-
     min-height: 118px;
 
     display: flex;
@@ -134,8 +114,8 @@
       0 18px 42px rgba(37, 99, 235, 0.22);
   }
 
-  .shift_suggestion_page .shift_suggestion_hero::before,
-  .shift_suggestion_page .shift_suggestion_hero::after {
+  .shift-suggestion-hero::before,
+  .shift-suggestion-hero::after {
     content: "";
 
     position: absolute;
@@ -148,29 +128,23 @@
     pointer-events: none;
   }
 
-  .shift_suggestion_page .shift_suggestion_hero::before {
+  .shift-suggestion-hero::before {
     top: -110px;
     right: 125px;
 
     width: 210px;
     height: 210px;
-
-    animation:
-      shiftSuggestionFloatOne 8s ease-in-out infinite;
   }
 
-  .shift_suggestion_page .shift_suggestion_hero::after {
+  .shift-suggestion-hero::after {
     right: -45px;
     bottom: -78px;
 
     width: 155px;
     height: 155px;
-
-    animation:
-      shiftSuggestionFloatTwo 7s ease-in-out infinite;
   }
 
-  .shift_suggestion_page .shift_suggestion_hero_inner {
+  .shift-suggestion-hero-inner {
     position: relative;
     z-index: 2;
 
@@ -182,11 +156,12 @@
     gap: 20px;
   }
 
-  .shift_suggestion_page .shift_suggestion_hero_copy {
+  .shift-suggestion-hero-copy {
     min-width: 0;
+    flex: 1;
   }
 
-  .shift_suggestion_page .shift_suggestion_eyebrow {
+  .shift-suggestion-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -194,15 +169,15 @@
     margin-bottom: 6px;
 
     color:
-      rgba(255, 255, 255, 0.86);
+      rgba(255, 255, 255, 0.88);
 
     font-size: 0.61rem;
-    font-weight: 700 !important;
+    font-weight: 700;
     letter-spacing: 0.09em;
     text-transform: uppercase;
   }
 
-  .shift_suggestion_page .shift_suggestion_eyebrow::before {
+  .shift-suggestion-eyebrow::before {
     content: "";
 
     width: 7px;
@@ -214,12 +189,9 @@
 
     box-shadow:
       0 0 0 4px rgba(187, 247, 208, 0.15);
-
-    animation:
-      shiftSuggestionPulse 1.8s ease-in-out infinite;
   }
 
-  .shift_suggestion_page .shift_suggestion_hero_title {
+  .shift-suggestion-title {
     margin: 0 !important;
 
     color: #ffffff !important;
@@ -227,118 +199,137 @@
     font-size:
       clamp(1.3rem, 2.2vw, 1.8rem) !important;
 
+    font-weight: 700 !important;
     line-height: 1.15;
     letter-spacing: -0.035em;
   }
 
-  .shift_suggestion_page .shift_suggestion_hero_description {
-    max-width: 650px;
+  .shift-suggestion-description {
+    max-width: 720px;
 
     margin: 7px 0 0 !important;
 
     color:
-      rgba(255, 255, 255, 0.84) !important;
+      rgba(255, 255, 255, 0.86) !important;
 
     font-size: 0.74rem !important;
     line-height: 1.45;
   }
 
-  .shift_suggestion_page .shift_suggestion_hero_actions {
-    flex-shrink: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-
-  .shift_suggestion_page .shift_suggestion_back_button {
+  .shift-suggestion-back,
+  .shift-suggestion-back:link,
+  .shift-suggestion-back:visited {
     min-height: 42px;
 
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 7px !important;
+    gap: 8px !important;
+
+    flex: 0 0 auto;
 
     padding: 9px 14px !important;
+    margin: 0 !important;
 
-    color: var(--ss_primary_dark) !important;
+    color: var(--primary-dark) !important;
     background: #ffffff !important;
 
     border: 1px solid #ffffff !important;
     border-radius: 12px !important;
 
-    font-size: 0.69rem !important;
-
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
     white-space: nowrap;
 
     box-shadow:
       0 10px 24px rgba(15, 23, 42, 0.17);
-
-    transition:
-      color 160ms ease,
-      transform 160ms ease,
-      box-shadow 160ms ease !important;
   }
 
-  .shift_suggestion_page .shift_suggestion_back_button:hover {
-    color: var(--ss_primary) !important;
-
-    transform: translateY(-2px);
-
-    box-shadow:
-      0 14px 30px rgba(15, 23, 42, 0.23);
+  .shift-suggestion-back span,
+  .shift-suggestion-back svg,
+  .shift-suggestion-back path {
+    color: var(--primary-dark) !important;
+    stroke: currentColor !important;
   }
 
-  .shift_suggestion_page .shift_suggestion_back_button svg {
+  .shift-suggestion-back svg {
     width: 16px;
     height: 16px;
-
-    transition:
-      transform 160ms ease;
-  }
-
-  .shift_suggestion_page .shift_suggestion_back_button:hover svg {
-    transform: translateX(-3px);
   }
 
   /* =========================================================
      MESSAGES
   ========================================================= */
 
-  .shift_suggestion_page .shift_suggestion_message {
+  .shift-suggestion-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
     margin-bottom: 12px;
     padding: 11px 13px;
 
-    color: var(--ss_text);
+    color: var(--text);
     background: #ffffff;
 
-    border: 1px solid var(--ss_border);
+    border: 1px solid var(--border);
     border-radius: 13px;
 
-    box-shadow: var(--ss_shadow);
+    box-shadow: var(--shadow);
 
     font-size: 0.7rem;
   }
 
+  .shift-suggestion-message.alert-success {
+    color: var(--success);
+    background: var(--success-soft);
+    border-color: var(--success-border);
+  }
+
+  .shift-suggestion-message.alert-error,
+  .shift-suggestion-message.alert-danger {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+  }
+
+  .shift-suggestion-message-icon {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--primary);
+    background: var(--primary-soft);
+
+    border-radius: 9px;
+  }
+
+  .shift-suggestion-message-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
   /* =========================================================
-     STATS
+     SUMMARY CARDS
   ========================================================= */
 
-  .shift_suggestion_page .shift_suggestion_stats_grid {
+  .shift-suggestion-stats {
     display: grid;
     grid-template-columns:
-      repeat(6, minmax(0, 1fr));
+      repeat(5, minmax(0, 1fr));
 
     gap: 10px;
 
     margin-bottom: 14px;
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_card {
+  .shift-suggestion-stat {
     position: relative;
 
-    min-height: 96px;
+    min-height: 92px;
 
     display: flex;
     align-items: center;
@@ -349,71 +340,57 @@
 
     overflow: hidden;
 
-    background: var(--ss_surface);
+    background: #ffffff;
 
-    border: 1px solid var(--ss_border);
+    border: 1px solid var(--border);
     border-radius: 15px;
 
-    box-shadow: var(--ss_shadow);
-
-    transition:
-      border-color 170ms ease,
-      box-shadow 170ms ease,
-      transform 170ms ease;
+    box-shadow: var(--shadow);
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_card::after {
+  .shift-suggestion-stat::after {
     content: "";
 
     position: absolute;
     right: -30px;
-    bottom: -40px;
+    bottom: -42px;
 
     width: 100px;
     height: 100px;
 
-    background: var(--stat_glow, #eff6ff);
-
+    background: var(--stat-soft);
     border-radius: 50%;
-
-    opacity: 0.75;
+    opacity: 0.8;
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_card:hover {
-    border-color: var(--ss_primary_border);
-
-    box-shadow: var(--ss_shadow_hover);
-
-    transform: translateY(-4px);
-  }
-
-  .shift_suggestion_page .shift_suggestion_stat_copy,
-  .shift_suggestion_page .shift_suggestion_stat_icon {
+  .shift-suggestion-stat-copy,
+  .shift-suggestion-stat-icon {
     position: relative;
     z-index: 2;
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_label {
+  .shift-suggestion-stat-label {
     margin-bottom: 6px;
 
-    color: var(--stat_color, var(--ss_primary));
+    color: var(--stat-color);
 
     font-size: 0.57rem;
-    font-weight: 700 !important;
-    letter-spacing: 0.055em;
+    font-weight: 700;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_value {
+  .shift-suggestion-stat-value {
     margin: 0 !important;
 
-    color: var(--ss_text);
+    color: var(--text) !important;
 
-    font-size: 1.42rem;
+    font-size: 1.42rem !important;
+    font-weight: 700 !important;
     line-height: 1;
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_icon {
+  .shift-suggestion-stat-icon {
     width: 42px;
     height: 42px;
     min-width: 42px;
@@ -421,108 +398,70 @@
     display: grid;
     place-items: center;
 
-    color: var(--stat_color, var(--ss_primary));
-    background: var(--stat_soft, var(--ss_primary_soft));
+    color: var(--stat-color);
+    background: var(--stat-soft);
 
-    border: 1px solid var(--stat_border, var(--ss_primary_border));
+    border: 1px solid var(--stat-border);
     border-radius: 12px;
-
-    transition:
-      color 170ms ease,
-      background-color 170ms ease,
-      transform 170ms ease;
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_card:hover
-  .shift_suggestion_stat_icon {
-    color: #ffffff;
-    background: var(--stat_color, var(--ss_primary));
-
-    transform:
-      rotate(-5deg)
-      scale(1.06);
-  }
-
-  .shift_suggestion_page .shift_suggestion_stat_icon svg {
+  .shift-suggestion-stat-icon svg {
     width: 19px;
     height: 19px;
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_card.total {
-    --stat_color: var(--ss_primary);
-    --stat_soft: var(--ss_primary_soft);
-    --stat_border: var(--ss_primary_border);
-    --stat_glow: #dbeafe;
+  .shift-suggestion-stat.total {
+    --stat-color: var(--primary);
+    --stat-soft: var(--primary-soft);
+    --stat-border: var(--primary-border);
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_card.pending {
-    --stat_color: var(--ss_warning);
-    --stat_soft: var(--ss_warning_soft);
-    --stat_border: var(--ss_warning_border);
-    --stat_glow: #fef3c7;
+  .shift-suggestion-stat.pending {
+    --stat-color: var(--warning);
+    --stat-soft: var(--warning-soft);
+    --stat-border: var(--warning-border);
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_card.conflict {
-    --stat_color: var(--ss_danger);
-    --stat_soft: var(--ss_danger_soft);
-    --stat_border: var(--ss_danger_border);
-    --stat_glow: #fee2e2;
+  .shift-suggestion-stat.approved {
+    --stat-color: var(--success);
+    --stat-soft: var(--success-soft);
+    --stat-border: var(--success-border);
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_card.low {
-    --stat_color: var(--ss_slate);
-    --stat_soft: var(--ss_slate_soft);
-    --stat_border: var(--ss_slate_border);
-    --stat_glow: #e2e8f0;
+  .shift-suggestion-stat.rejected {
+    --stat-color: var(--purple);
+    --stat-soft: var(--purple-soft);
+    --stat-border: var(--purple-border);
   }
 
-  .shift_suggestion_page .shift_suggestion_stat_card.approved {
-    --stat_color: var(--ss_success);
-    --stat_soft: var(--ss_success_soft);
-    --stat_border: var(--ss_success_border);
-    --stat_glow: #dcfce7;
-  }
-
-  .shift_suggestion_page .shift_suggestion_stat_card.rejected {
-    --stat_color: var(--ss_purple);
-    --stat_soft: var(--ss_purple_soft);
-    --stat_border: var(--ss_purple_border);
-    --stat_glow: #ede9fe;
+  .shift-suggestion-stat.conflict {
+    --stat-color: var(--danger);
+    --stat-soft: var(--danger-soft);
+    --stat-border: var(--danger-border);
   }
 
   /* =========================================================
      MAIN PANEL
   ========================================================= */
 
-  .shift_suggestion_page .shift_suggestion_panel {
+  .shift-suggestion-panel {
     position: relative;
-
     overflow: visible;
 
-    background: var(--ss_surface);
+    background: #ffffff;
 
-    border: 1px solid var(--ss_border);
+    border: 1px solid var(--border);
     border-radius: 18px;
 
-    box-shadow: var(--ss_shadow);
-
-    transition:
-      border-color 180ms ease,
-      box-shadow 180ms ease;
+    box-shadow: var(--shadow);
   }
 
-  .shift_suggestion_page .shift_suggestion_panel:hover {
-    border-color: var(--ss_primary_border);
-
-    box-shadow: var(--ss_shadow_hover);
-  }
-
-  .shift_suggestion_page .shift_suggestion_panel_header {
+  .shift-suggestion-panel-header {
     position: relative;
-    z-index: 200;
+    z-index: 20;
 
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
 
@@ -540,11 +479,11 @@
         #fbfdff
       );
 
-    border-bottom: 1px solid var(--ss_border);
+    border-bottom: 1px solid var(--border);
     border-radius: 18px 18px 0 0;
   }
 
-  .shift_suggestion_page .shift_suggestion_panel_heading {
+  .shift-suggestion-panel-heading {
     min-width: 0;
 
     display: flex;
@@ -552,7 +491,7 @@
     gap: 10px;
   }
 
-  .shift_suggestion_page .shift_suggestion_panel_icon {
+  .shift-suggestion-panel-icon {
     width: 39px;
     height: 39px;
     min-width: 39px;
@@ -560,62 +499,45 @@
     display: grid;
     place-items: center;
 
-    color: var(--ss_primary);
-    background: var(--ss_primary_soft);
+    color: var(--primary);
+    background: var(--primary-soft);
 
-    border: 1px solid var(--ss_primary_border);
+    border: 1px solid var(--primary-border);
     border-radius: 12px;
-
-    transition:
-      color 170ms ease,
-      background-color 170ms ease,
-      transform 170ms ease;
   }
 
-  .shift_suggestion_page .shift_suggestion_panel:hover
-  .shift_suggestion_panel_icon {
-    color: #ffffff;
-    background: var(--ss_primary);
-
-    transform:
-      rotate(-5deg)
-      scale(1.05);
-  }
-
-  .shift_suggestion_page .shift_suggestion_panel_icon svg {
+  .shift-suggestion-panel-icon svg {
     width: 19px;
     height: 19px;
   }
 
-  .shift_suggestion_page .shift_suggestion_panel_title {
+  .shift-suggestion-panel-title {
     margin: 0 !important;
 
-    color: var(--ss_text) !important;
+    color: var(--text) !important;
 
     font-size: 0.83rem !important;
     font-weight: 700 !important;
-    line-height: 1.25;
   }
 
-  .shift_suggestion_page .shift_suggestion_panel_subtitle {
+  .shift-suggestion-panel-subtitle {
     margin: 3px 0 0 !important;
 
-    color: var(--ss_muted);
+    color: var(--muted) !important;
 
-    font-size: 0.58rem;
-    line-height: 1.4;
+    font-size: 0.58rem !important;
   }
 
   /* =========================================================
      FILTERS
   ========================================================= */
 
-  .shift_suggestion_page .shift_suggestion_filters {
-    width: min(650px, 100%);
+  .shift-suggestion-filters {
+    width: min(660px, 100%);
 
     display: grid;
     grid-template-columns:
-      150px
+      155px
       minmax(220px, 1fr)
       auto
       auto;
@@ -623,33 +545,34 @@
     gap: 7px;
   }
 
-  .shift_suggestion_page .shift_suggestion_filter_group {
+  .shift-suggestion-filter-group {
     position: relative;
     min-width: 0;
   }
 
-  .shift_suggestion_page .shift_suggestion_filter_label {
+  .shift-suggestion-filter-label {
     display: block;
 
     margin-bottom: 4px;
 
-    color: var(--ss_text_soft);
+    color: var(--text-soft);
 
     font-size: 0.56rem;
-    font-weight: 700 !important;
+    font-weight: 700;
   }
 
-  .shift_suggestion_page .shift_suggestion_status_select,
-  .shift_suggestion_page .shift_suggestion_search_input {
+  .shift-suggestion-status,
+  .shift-suggestion-search {
     width: 100% !important;
     min-height: 42px !important;
 
     padding: 9px 11px !important;
+    margin: 0 !important;
 
-    color: var(--ss_text) !important;
+    color: var(--text) !important;
     background: #ffffff !important;
 
-    border: 1px solid var(--ss_border) !important;
+    border: 1px solid var(--border) !important;
     border-radius: 11px !important;
 
     outline: none !important;
@@ -657,21 +580,18 @@
     font-size: 0.68rem !important;
 
     box-shadow: none !important;
-
-    transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease !important;
   }
 
-  .shift_suggestion_page .shift_suggestion_status_select:focus,
-  .shift_suggestion_page .shift_suggestion_search_input:focus {
-    border-color: var(--ss_primary) !important;
+  .shift-suggestion-status:focus,
+  .shift-suggestion-search:focus {
+    border-color: var(--primary) !important;
 
     box-shadow:
-      0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+      0 0 0 4px
+      rgba(37, 99, 235, 0.09) !important;
   }
 
-  .shift_suggestion_page .shift_suggestion_filter_button {
+  .shift-suggestion-filter-button {
     min-height: 42px;
 
     align-self: end;
@@ -679,59 +599,37 @@
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    gap: 6px !important;
 
     padding: 9px 13px !important;
+    margin: 0 !important;
 
     border-radius: 11px !important;
 
     font-size: 0.68rem !important;
-    line-height: 1 !important;
-
-    transition:
-      color 160ms ease,
-      background-color 160ms ease,
-      border-color 160ms ease,
-      box-shadow 160ms ease,
-      transform 160ms ease !important;
+    font-weight: 600 !important;
   }
 
-  .shift_suggestion_page .shift_suggestion_filter_button.search {
+  .shift-suggestion-filter-button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .shift-suggestion-filter-button.search {
     color: #ffffff !important;
-    background: var(--ss_primary) !important;
+    background: var(--primary) !important;
 
-    border: 1px solid var(--ss_primary) !important;
-
-    box-shadow:
-      0 8px 18px rgba(37, 99, 235, 0.2);
+    border: 1px solid var(--primary) !important;
   }
 
-  .shift_suggestion_page .shift_suggestion_filter_button.search:hover {
-    background: var(--ss_primary_dark) !important;
-    border-color: var(--ss_primary_dark) !important;
-
-    transform: translateY(-2px);
-
-    box-shadow:
-      0 11px 22px rgba(37, 99, 235, 0.26);
-  }
-
-  .shift_suggestion_page .shift_suggestion_filter_button.reset {
-    color: var(--ss_text_soft) !important;
+  .shift-suggestion-filter-button.reset {
+    color: var(--text-soft) !important;
     background: #eef2f7 !important;
 
     border: 1px solid #e2e8f0 !important;
   }
 
-  .shift_suggestion_page .shift_suggestion_filter_button.reset:hover {
-    color: var(--ss_danger) !important;
-    background: var(--ss_danger_soft) !important;
-
-    border-color: var(--ss_danger_border) !important;
-
-    transform: translateY(-2px);
-  }
-
-  .shift_suggestion_page .shift_suggestion_search_suggestions {
+  .shift-suggestion-search-options {
     position: absolute;
     top: calc(100% + 7px);
     right: 0;
@@ -741,161 +639,143 @@
     display: none;
 
     max-height: 260px;
-
     overflow-y: auto;
 
     padding: 6px;
 
     background: #ffffff;
 
-    border: 1px solid var(--ss_border);
+    border: 1px solid var(--border);
     border-radius: 12px;
 
     box-shadow:
       0 22px 52px rgba(15, 23, 42, 0.19);
-
-    animation:
-      shiftSuggestionDropdownEnter 160ms ease both;
   }
 
-  .shift_suggestion_page .shift_suggestion_search_suggestion {
+  .shift-suggestion-search-option {
     display: flex;
     align-items: center;
     gap: 8px;
 
     padding: 9px 10px;
 
-    color: var(--ss_text_soft);
+    color: var(--text-soft);
 
     border-radius: 9px;
 
     cursor: pointer;
 
     font-size: 0.68rem;
-
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      transform 150ms ease;
   }
 
-  .shift_suggestion_page .shift_suggestion_search_suggestion::before {
+  .shift-suggestion-search-option:hover {
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+  }
+
+  .shift-suggestion-search-option::before {
     content: "";
 
     width: 7px;
     height: 7px;
     min-width: 7px;
 
-    background: var(--ss_primary_soft);
+    background: var(--primary-soft);
 
-    border: 2px solid var(--ss_primary);
+    border: 2px solid var(--primary);
     border-radius: 50%;
   }
 
-  .shift_suggestion_page .shift_suggestion_search_suggestion:hover {
-    color: var(--ss_primary_dark);
-
-    background: var(--ss_primary_soft);
-
-    transform: translateX(2px);
-  }
-
-  .shift_suggestion_page .shift_suggestion_no_result {
+  .shift-suggestion-search-empty {
     display: none;
 
     padding: 14px;
 
-    color: var(--ss_muted);
+    color: var(--muted);
 
     font-size: 0.67rem;
     text-align: center;
   }
 
   /* =========================================================
-     TABLE AREA
+     TABLE
   ========================================================= */
 
-  .shift_suggestion_page .shift_suggestion_table_loader {
+  .shift-suggestion-loader {
     display: none;
 
     padding: 12px;
 
-    color: var(--ss_primary);
+    color: var(--primary);
 
     font-size: 0.68rem;
     text-align: center;
   }
 
-  .shift_suggestion_page .shift_suggestion_table_loader.show {
+  .shift-suggestion-loader.show {
     display: block;
   }
 
-  .shift_suggestion_page .shift_suggestion_loader_content {
+  .shift-suggestion-loader-content {
     display: inline-flex;
     align-items: center;
     gap: 7px;
   }
 
-  .shift_suggestion_page .shift_suggestion_spinner {
+  .shift-suggestion-spinner {
     width: 15px;
     height: 15px;
+    min-width: 15px;
+
+    display: inline-block;
 
     border:
-      2px solid var(--ss_primary_border);
+      2px solid var(--primary-border);
 
-    border-top-color:
-      var(--ss_primary);
-
+    border-top-color: var(--primary);
     border-radius: 50%;
 
     animation:
       shiftSuggestionSpin 0.7s linear infinite;
   }
 
-  .shift_suggestion_page .shift_suggestion_table_container {
+  .shift-suggestion-table-container {
     padding: 12px;
 
-    transition:
-      opacity 180ms ease;
+    transition: opacity 180ms ease;
   }
 
-  .shift_suggestion_page .table-responsive {
+  .shift-suggestion-page .table-responsive {
+    width: 100%;
     overflow-x: auto;
 
-    border: 1px solid var(--ss_border);
+    border: 1px solid var(--border);
     border-radius: 13px;
-
-    scrollbar-width: thin;
-    scrollbar-color:
-      var(--ss_primary_border)
-      transparent;
   }
 
-  .shift_suggestion_page .table-responsive::-webkit-scrollbar {
-    height: 6px;
-  }
-
-  .shift_suggestion_page .table-responsive::-webkit-scrollbar-thumb {
-    background: var(--ss_primary_border);
-    border-radius: 999px;
-  }
-
-  .shift_suggestion_page .table {
+  .shift-suggestion-page .table {
     width: 100%;
     margin: 0 !important;
 
-    color: var(--ss_text);
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
   }
 
-  .shift_suggestion_page .table thead th {
+  .shift-suggestion-page .table th,
+  .shift-suggestion-page .table td {
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+
+  .shift-suggestion-page .table thead th {
     padding: 10px 9px !important;
 
-    color: var(--ss_text_soft) !important;
+    color: var(--text-soft) !important;
     background: #f4f7fb !important;
 
     border: 0 !important;
     border-bottom:
-      1px solid var(--ss_border) !important;
+      1px solid var(--border) !important;
 
     font-size: 0.59rem !important;
     font-weight: 700 !important;
@@ -905,34 +785,100 @@
     white-space: nowrap;
   }
 
-  .shift_suggestion_page .table tbody td {
+  .shift-suggestion-page .table tbody td {
     padding: 10px 9px !important;
 
-    color: var(--ss_text) !important;
+    color: var(--text) !important;
     background: #ffffff;
 
     border-color: #edf1f6 !important;
 
     font-size: 0.66rem !important;
-
-    vertical-align: middle !important;
+    line-height: 1.4;
   }
 
-  .shift_suggestion_page .table tbody tr {
-    transition:
-      background-color 150ms ease;
-  }
-
-  .shift_suggestion_page .table tbody tr:hover td {
+  .shift-suggestion-page .table tbody tr:hover td {
     background: #f8fbff;
   }
 
-  .shift_suggestion_page .table-warning td {
+  .shift-suggestion-page .table-warning td {
     background: #fffaf0 !important;
   }
 
-  .shift_suggestion_page .status-pill,
-  .shift_suggestion_page .confidence-pill {
+  .shift-suggestion-page .action-stack,
+  .shift-suggestion-page .table td .d-flex,
+  .shift-suggestion-page .table td .btn-group {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .shift-suggestion-page .action-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border-radius: 10px !important;
+
+    line-height: 1 !important;
+
+    cursor: pointer;
+  }
+
+  .shift-suggestion-page .action-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+
+    display: block !important;
+
+    pointer-events: none;
+  }
+
+  .shift-suggestion-page .action-btn i {
+    display: none !important;
+  }
+
+  .shift-suggestion-page .approve-suggestion-btn {
+    color: var(--success) !important;
+    background: var(--success-soft) !important;
+
+    border: 1px solid var(--success-border) !important;
+  }
+
+  .shift-suggestion-page .reject-suggestion-btn {
+    color: var(--warning) !important;
+    background: var(--warning-soft) !important;
+
+    border: 1px solid var(--warning-border) !important;
+  }
+
+  .shift-suggestion-page .edit-suggestion-btn,
+  .shift-suggestion-page .action-btn.btn-primary,
+  .shift-suggestion-page .action-btn.btn-info {
+    color: var(--primary) !important;
+    background: var(--primary-soft) !important;
+
+    border: 1px solid var(--primary-border) !important;
+  }
+
+  .shift-suggestion-page .delete-suggestion-btn {
+    color: var(--danger) !important;
+    background: var(--danger-soft) !important;
+
+    border: 1px solid var(--danger-border) !important;
+  }
+
+  .shift-suggestion-page .status-pill,
+  .shift-suggestion-page .confidence-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -944,71 +890,39 @@
     font-size: 0.58rem;
   }
 
-  .shift_suggestion_page .status-pending {
-    color: var(--ss_warning);
-    background: var(--ss_warning_soft);
+  .shift-suggestion-page .status-pending {
+    color: var(--warning);
+    background: var(--warning-soft);
   }
 
-  .shift_suggestion_page .status-approved {
-    color: var(--ss_success);
-    background: var(--ss_success_soft);
+  .shift-suggestion-page .status-approved {
+    color: var(--success);
+    background: var(--success-soft);
   }
 
-  .shift_suggestion_page .status-rejected {
-    color: var(--ss_danger);
-    background: var(--ss_danger_soft);
+  .shift-suggestion-page .status-rejected {
+    color: var(--danger);
+    background: var(--danger-soft);
   }
 
-  .shift_suggestion_page .confidence-high {
-    color: var(--ss_success);
-    background: var(--ss_success_soft);
+  .shift-suggestion-page .confidence-high {
+    color: var(--success);
+    background: var(--success-soft);
   }
 
-  .shift_suggestion_page .confidence-medium {
-    color: var(--ss_warning);
-    background: var(--ss_warning_soft);
+  .shift-suggestion-page .confidence-medium {
+    color: var(--warning);
+    background: var(--warning-soft);
   }
 
-  .shift_suggestion_page .confidence-low {
-    color: var(--ss_danger);
-    background: var(--ss_danger_soft);
+  .shift-suggestion-page .confidence-low {
+    color: var(--danger);
+    background: var(--danger-soft);
   }
 
-  .shift_suggestion_page .action-stack {
+  .shift-suggestion-page .pagination {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .shift_suggestion_page .action-btn {
-    width: 34px;
-    height: 34px;
-
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-
-    border-radius: 10px !important;
-
-    transition:
-      transform 160ms ease,
-      box-shadow 160ms ease !important;
-  }
-
-  .shift_suggestion_page .action-btn:hover {
-    transform: translateY(-2px);
-
-    box-shadow:
-      0 8px 18px rgba(37, 99, 235, 0.14);
-  }
-
-  /* =========================================================
-     PAGINATION
-  ========================================================= */
-
-  .shift_suggestion_page .pagination {
-    display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 4px;
@@ -1016,7 +930,7 @@
     margin: 14px 0 2px !important;
   }
 
-  .shift_suggestion_page .pagination .page-link {
+  .shift-suggestion-page .pagination .page-link {
     min-width: 33px;
     min-height: 33px;
 
@@ -1027,243 +941,346 @@
     margin: 0 !important;
     padding: 6px 9px !important;
 
-    color: var(--ss_primary) !important;
+    color: var(--primary) !important;
     background: #ffffff !important;
 
-    border: 1px solid var(--ss_border) !important;
+    border: 1px solid var(--border) !important;
     border-radius: 9px !important;
-
-    box-shadow: none !important;
 
     font-size: 0.63rem;
   }
 
-  .shift_suggestion_page .pagination .page-item.active .page-link,
-  .shift_suggestion_page .pagination .page-link:hover {
+  .shift-suggestion-page
+  .pagination
+  .page-item.active
+  .page-link,
+  .shift-suggestion-page
+  .pagination
+  .page-link:hover {
     color: #ffffff !important;
-    background: var(--ss_primary) !important;
+    background: var(--primary) !important;
 
-    border-color: var(--ss_primary) !important;
+    border-color: var(--primary) !important;
   }
+
 
   /* =========================================================
-     MODALS
+     EMPTY STATE
   ========================================================= */
 
-  .shift_suggestion_modal .modal-content {
-    overflow: hidden;
+  .shift-suggestion-page .shift-suggestion-empty {
+    width: 100%;
+    min-height: 180px;
 
-    border: 0 !important;
-    border-radius: 19px !important;
-
-    box-shadow:
-      0 30px 85px rgba(15, 23, 42, 0.3) !important;
-
-    animation:
-      shiftSuggestionModalEnter 200ms ease both;
-  }
-
-  .shift_suggestion_modal .modal-header {
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
 
-    padding: 15px 17px !important;
+    padding: 28px 16px;
 
-    background: #fbfdff;
-
-    border-bottom:
-      1px solid var(--ss_border) !important;
+    color: var(--muted);
+    text-align: center;
   }
 
-  .shift_suggestion_modal .modal-title {
-    margin: 0 !important;
+  .shift-suggestion-page .shift-suggestion-empty-icon {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
 
-    font-size: 0.88rem !important;
-    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex: 0 0 48px !important;
+
+    margin: 0 auto 10px !important;
+    padding: 0 !important;
+
+    color: var(--primary);
+    background: var(--primary-soft);
+
+    border: 1px solid var(--primary-border);
+    border-radius: 14px;
+
+    overflow: hidden;
   }
 
-  .shift_suggestion_modal .close {
-    width: 32px;
-    height: 32px;
+  .shift-suggestion-page .shift-suggestion-empty-icon svg {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    min-height: 22px !important;
+    max-width: 22px !important;
+    max-height: 22px !important;
 
-    display: grid;
-    place-items: center;
+    display: block !important;
+    flex: 0 0 22px !important;
 
     margin: 0 !important;
     padding: 0 !important;
 
-    color: var(--ss_text_soft);
-    background: #eef2f7;
-
-    border: 0;
-    border-radius: 50%;
-
-    opacity: 1 !important;
+    fill: none !important;
   }
 
-  .shift_suggestion_modal .modal-body {
-    padding: 17px !important;
+  .shift-suggestion-page .shift-suggestion-empty-title {
+    margin: 0 !important;
 
-    color: var(--ss_text);
+    color: var(--text) !important;
+
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    line-height: 1.4;
+  }
+
+  .shift-suggestion-page .shift-suggestion-empty-description {
+    max-width: 340px;
+
+    margin: 4px auto 0 !important;
+
+    color: var(--muted) !important;
+
+    font-size: 0.65rem !important;
+    line-height: 1.5;
+  }
+
+  /* =========================================================
+     VANILLA MODALS
+  ========================================================= */
+
+  .shift-suggestion-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10550;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+  }
+
+  .shift-suggestion-modal.is-open {
+    display: flex;
+  }
+
+  .shift-suggestion-modal-backdrop {
+    position: absolute;
+    inset: 0;
+
+    background:
+      rgba(15, 23, 42, 0.58);
+
+    backdrop-filter: blur(2px);
+  }
+
+  .shift-suggestion-modal-dialog {
+    position: relative;
+    z-index: 2;
+
+    width: min(520px, 100%);
+    max-height: calc(100vh - 40px);
+
+    overflow-y: auto;
+  }
+
+  .shift-suggestion-modal-content {
+    overflow: hidden;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 19px;
+
+    box-shadow:
+      0 30px 85px rgba(15, 23, 42, 0.3);
+  }
+
+  .shift-suggestion-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 15px 17px;
+
+    background: #fbfdff;
+
+    border-bottom: 1px solid var(--border);
+  }
+
+  .shift-suggestion-modal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .shift-suggestion-modal-icon {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+  }
+
+  .shift-suggestion-modal-icon.success {
+    color: var(--success);
+    background: var(--success-soft);
+
+    border: 1px solid var(--success-border);
+  }
+
+  .shift-suggestion-modal-icon.warning {
+    color: var(--warning);
+    background: var(--warning-soft);
+
+    border: 1px solid var(--warning-border);
+  }
+
+  .shift-suggestion-modal-icon.danger {
+    color: var(--danger);
+    background: var(--danger-soft);
+
+    border: 1px solid var(--danger-border);
+  }
+
+  .shift-suggestion-modal-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .shift-suggestion-modal-title {
+    margin: 0 !important;
+
+    color: var(--text) !important;
+
+    font-size: 0.86rem !important;
+    font-weight: 700 !important;
+  }
+
+  .shift-suggestion-modal-close {
+    width: 32px;
+    height: 32px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    color: var(--text-soft) !important;
+    background: #eef2f7 !important;
+
+    border: 0 !important;
+    border-radius: 50% !important;
+
+    font-size: 1.1rem;
+    line-height: 1;
+
+    cursor: pointer;
+  }
+
+  .shift-suggestion-modal-body {
+    padding: 17px;
+
+    color: var(--text);
 
     font-size: 0.72rem;
   }
 
-  .shift_suggestion_modal .modal-footer {
-    gap: 7px;
+  .shift-suggestion-info {
+    margin-top: 10px;
+    padding: 12px;
 
-    padding: 13px 17px 17px !important;
+    color: var(--text-soft);
+    background: #f8fafc;
 
-    border-top:
-      1px solid var(--ss_border) !important;
+    border: 1px solid var(--border);
+    border-radius: 11px;
   }
 
-  .shift_suggestion_modal .modal-footer form {
+  .shift-suggestion-info-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 8px;
+
+    padding: 4px 0;
+  }
+
+  .shift-suggestion-info-label {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .shift-suggestion-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+
+    padding: 13px 17px 17px;
+
+    border-top: 1px solid var(--border);
+  }
+
+  .shift-suggestion-modal-footer form {
     margin: 0;
   }
 
-  .shift_suggestion_modal .modal-footer .btn {
+  .shift-suggestion-modal-button {
     min-height: 40px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
 
     padding: 8px 14px !important;
 
     border-radius: 10px !important;
 
     font-size: 0.68rem !important;
+    font-weight: 600 !important;
   }
 
-  .shift_suggestion_modal .shift_suggestion_info_box {
-    margin-top: 10px;
-    padding: 12px;
+  .shift-suggestion-modal-button.secondary {
+    color: var(--text-soft) !important;
+    background: #eef2f7 !important;
 
-    color: var(--ss_text_soft);
-    background: #f8fafc;
-
-    border: 1px solid var(--ss_border);
-    border-radius: 11px;
-
-    line-height: 1.9;
+    border: 1px solid #e2e8f0 !important;
   }
 
-  .shift_suggestion_modal .shift_suggestion_info_box strong {
-    color: var(--ss_text);
-    font-weight: 700 !important;
+  .shift-suggestion-modal-button.success {
+    color: #ffffff !important;
+    background: var(--success) !important;
+
+    border: 1px solid var(--success) !important;
   }
 
-  /* =========================================================
-     RESPONSIVE
-  ========================================================= */
+  .shift-suggestion-modal-button.warning {
+    color: #ffffff !important;
+    background: var(--warning) !important;
 
-  @media (max-width: 1200px) {
-    .shift_suggestion_page .shift_suggestion_stats_grid {
-      grid-template-columns:
-        repeat(3, minmax(0, 1fr));
-    }
+    border: 1px solid var(--warning) !important;
   }
 
-  @media (max-width: 991px) {
-    .shift_suggestion_page .shift_suggestion_hero_inner,
-    .shift_suggestion_page .shift_suggestion_panel_header {
-      align-items: stretch;
-      flex-direction: column;
-    }
+  .shift-suggestion-modal-button.danger {
+    color: #ffffff !important;
+    background: var(--danger) !important;
 
-    .shift_suggestion_page .shift_suggestion_hero_actions {
-      justify-content: flex-start;
-    }
-
-    .shift_suggestion_page .shift_suggestion_filters {
-      width: 100%;
-      max-width: none;
-    }
+    border: 1px solid var(--danger) !important;
   }
 
-  @media (max-width: 767px) {
-    .shift_suggestion_page .shift_suggestion_hero {
-      padding: 18px;
-    }
-
-    .shift_suggestion_page .shift_suggestion_hero_actions {
-      width: 100%;
-    }
-
-    .shift_suggestion_page .shift_suggestion_back_button {
-      width: 100%;
-    }
-
-    .shift_suggestion_page .shift_suggestion_stats_grid {
-      grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-    }
-
-    .shift_suggestion_page .shift_suggestion_filters {
-      grid-template-columns:
-        1fr;
-    }
-
-    .shift_suggestion_page .shift_suggestion_filter_button {
-      width: 100%;
-    }
-
-    .shift_suggestion_page .shift_suggestion_table_container {
-      padding: 8px;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .shift_suggestion_page .shift_suggestion_stats_grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .shift_suggestion_page,
-    .shift_suggestion_page *,
-    .shift_suggestion_modal,
-    .shift_suggestion_modal * {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-
-  /* =========================================================
-     ANIMATIONS
-  ========================================================= */
-
-  @keyframes shiftSuggestionPageEnter {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes shiftSuggestionDropdownEnter {
-    from {
-      opacity: 0;
-      transform: translateY(-5px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes shiftSuggestionModalEnter {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.97);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+  .shift-suggestion-modal-button:disabled {
+    opacity: 0.7;
+    cursor: wait;
   }
 
   @keyframes shiftSuggestionSpin {
@@ -1272,105 +1289,129 @@
     }
   }
 
-  @keyframes shiftSuggestionPulse {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    50% {
-      opacity: 0.65;
-      transform: scale(1.2);
+  @media (max-width: 1200px) {
+    .shift-suggestion-stats {
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
     }
   }
 
-  @keyframes shiftSuggestionFloatOne {
-    0%,
-    100% {
-      transform: translateY(0);
+  @media (max-width: 991px) {
+    .shift-suggestion-hero-inner,
+    .shift-suggestion-panel-header {
+      align-items: stretch;
+      flex-direction: column;
     }
 
-    50% {
-      transform: translateY(15px);
+    .shift-suggestion-filters {
+      width: 100%;
+      max-width: none;
     }
   }
 
-  @keyframes shiftSuggestionFloatTwo {
-    0%,
-    100% {
-      transform: translateY(0) scale(1);
+  @media (max-width: 767px) {
+    .shift-suggestion-hero {
+      padding: 18px;
     }
 
-    50% {
-      transform: translateY(-12px) scale(1.05);
+    .shift-suggestion-back {
+      width: 100%;
+    }
+
+    .shift-suggestion-stats {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    }
+
+    .shift-suggestion-filters {
+      grid-template-columns: 1fr;
+    }
+
+    .shift-suggestion-filter-button {
+      width: 100%;
+    }
+
+    .shift-suggestion-table-container {
+      padding: 8px;
+    }
+
+    .shift-suggestion-info-row {
+      grid-template-columns: 1fr;
+      gap: 1px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .shift-suggestion-stats {
+      grid-template-columns: 1fr;
     }
   }
 </style>
 
-<div class="container-fluid shift_suggestion_page">
-  <section class="shift_suggestion_hero">
-    <div class="shift_suggestion_hero_inner">
-      <div class="shift_suggestion_hero_copy">
-        <div class="shift_suggestion_eyebrow">
+<div class="container-fluid shift-suggestion-page">
+  <section class="shift-suggestion-hero">
+    <div class="shift-suggestion-hero-inner">
+      <div class="shift-suggestion-hero-copy">
+        <div class="shift-suggestion-eyebrow">
           Attendance Intelligence
         </div>
 
-        <h1 class="shift_suggestion_hero_title">
+        <h1 class="shift-suggestion-title">
           Shift Suggestions
         </h1>
 
-        <p class="shift_suggestion_hero_description">
-          Review attendance-based shift recommendations, resolve conflicts
-          and approve valid suggestions before final assignments are created.
+        <p class="shift-suggestion-description">
+          Review dates where attendance matched a different Shift
+          more closely than the employee's permanent default Shift.
+          Approving a suggestion creates a one-day assignment only.
         </p>
       </div>
 
-      <div class="shift_suggestion_hero_actions">
-        <a
-          href="{% url 'shift_assignment_list' %}"
-          class="shift_suggestion_back_button"
+      <a
+        href="{% url 'shift_assignment_list' %}"
+        class="shift-suggestion-back"
+        hx-boost="false"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M15 18L9 12L15 6"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <path
+            d="M15 18L9 12L15 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
 
-          <span>Back to Assignments</span>
-        </a>
-      </div>
+        <span>Back to Assignments</span>
+      </a>
     </div>
   </section>
 
-  {% if messages %}
-    {% for message in messages %}
-      <div
-        class="shift_suggestion_message alert-{{ message.tags|default:'info' }}"
-      >
-        {{ message }}
-      </div>
-    {% endfor %}
-  {% endif %}
-
-  <section class="shift_suggestion_stats_grid">
-    <article class="shift_suggestion_stat_card total">
-      <div class="shift_suggestion_stat_copy">
-        <div class="shift_suggestion_stat_label">
-          Total
+  <section class="shift-suggestion-stats">
+    <article class="shift-suggestion-stat total">
+      <div class="shift-suggestion-stat-copy">
+        <div class="shift-suggestion-stat-label">
+          Current Results
         </div>
 
-        <p class="shift_suggestion_stat_value">
+        <p
+          class="shift-suggestion-stat-value"
+          id="shiftSuggestionTotalCount"
+        >
           {{ total_suggestions }}
         </p>
       </div>
 
-      <div class="shift_suggestion_stat_icon">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <div class="shift-suggestion-stat-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
           <rect
             x="4"
             y="4"
@@ -1380,6 +1421,7 @@
             stroke="currentColor"
             stroke-width="1.8"
           />
+
           <rect
             x="13"
             y="4"
@@ -1389,6 +1431,7 @@
             stroke="currentColor"
             stroke-width="1.8"
           />
+
           <rect
             x="4"
             y="13"
@@ -1398,6 +1441,7 @@
             stroke="currentColor"
             stroke-width="1.8"
           />
+
           <rect
             x="13"
             y="13"
@@ -1411,19 +1455,26 @@
       </div>
     </article>
 
-    <article class="shift_suggestion_stat_card pending">
-      <div class="shift_suggestion_stat_copy">
-        <div class="shift_suggestion_stat_label">
+    <article class="shift-suggestion-stat pending">
+      <div class="shift-suggestion-stat-copy">
+        <div class="shift-suggestion-stat-label">
           Pending
         </div>
 
-        <p class="shift_suggestion_stat_value">
+        <p
+          class="shift-suggestion-stat-value"
+          id="shiftSuggestionPendingCount"
+        >
           {{ pending_count }}
         </p>
       </div>
 
-      <div class="shift_suggestion_stat_icon">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <div class="shift-suggestion-stat-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
           <circle
             cx="12"
             cy="12"
@@ -1431,6 +1482,7 @@
             stroke="currentColor"
             stroke-width="1.8"
           />
+
           <path
             d="M12 7V12L15 14"
             stroke="currentColor"
@@ -1442,83 +1494,26 @@
       </div>
     </article>
 
-    <article class="shift_suggestion_stat_card conflict">
-      <div class="shift_suggestion_stat_copy">
-        <div class="shift_suggestion_stat_label">
-          Conflicts
+    <article class="shift-suggestion-stat approved">
+      <div class="shift-suggestion-stat-copy">
+        <div class="shift-suggestion-stat-label">
+          Approved
         </div>
 
-        <p class="shift_suggestion_stat_value">
-          {{ conflict_count }}
+        <p
+          class="shift-suggestion-stat-value"
+          id="shiftSuggestionApprovedCount"
+        >
+          {{ approved_count }}
         </p>
       </div>
 
-      <div class="shift_suggestion_stat_icon">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M12 3L21 20H3L12 3Z"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M12 9V14"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
-          <circle
-            cx="12"
-            cy="17"
-            r="1"
-            fill="currentColor"
-          />
-        </svg>
-      </div>
-    </article>
-
-    <article class="shift_suggestion_stat_card low">
-      <div class="shift_suggestion_stat_copy">
-        <div class="shift_suggestion_stat_label">
-          Low Confidence
-        </div>
-
-        <p class="shift_suggestion_stat_value">
-          {{ low_confidence_count }}
-        </p>
-      </div>
-
-      <div class="shift_suggestion_stat_icon">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M4 4L20 20"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
-        </svg>
-      </div>
-    </article>
-
-    <article class="shift_suggestion_stat_card approved">
-      <div class="shift_suggestion_stat_copy">
-        <div class="shift_suggestion_stat_label">
-          Approved Today
-        </div>
-
-        <p class="shift_suggestion_stat_value">
-          {{ approved_today }}
-        </p>
-      </div>
-
-      <div class="shift_suggestion_stat_icon">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <div class="shift-suggestion-stat-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
           <circle
             cx="12"
             cy="12"
@@ -1526,6 +1521,7 @@
             stroke="currentColor"
             stroke-width="1.8"
           />
+
           <path
             d="M8 12L11 15L16 9"
             stroke="currentColor"
@@ -1537,19 +1533,26 @@
       </div>
     </article>
 
-    <article class="shift_suggestion_stat_card rejected">
-      <div class="shift_suggestion_stat_copy">
-        <div class="shift_suggestion_stat_label">
-          Rejected Today
+    <article class="shift-suggestion-stat rejected">
+      <div class="shift-suggestion-stat-copy">
+        <div class="shift-suggestion-stat-label">
+          Rejected
         </div>
 
-        <p class="shift_suggestion_stat_value">
-          {{ rejected_today }}
+        <p
+          class="shift-suggestion-stat-value"
+          id="shiftSuggestionRejectedCount"
+        >
+          {{ rejected_count }}
         </p>
       </div>
 
-      <div class="shift_suggestion_stat_icon">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <div class="shift-suggestion-stat-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
           <circle
             cx="12"
             cy="12"
@@ -1557,6 +1560,7 @@
             stroke="currentColor"
             stroke-width="1.8"
           />
+
           <path
             d="M8 8L16 16M16 8L8 16"
             stroke="currentColor"
@@ -1566,19 +1570,68 @@
         </svg>
       </div>
     </article>
+
+    <article class="shift-suggestion-stat conflict">
+      <div class="shift-suggestion-stat-copy">
+        <div class="shift-suggestion-stat-label">
+          Conflicts
+        </div>
+
+        <p
+          class="shift-suggestion-stat-value"
+          id="shiftSuggestionConflictCount"
+        >
+          {{ conflict_count }}
+        </p>
+      </div>
+
+      <div class="shift-suggestion-stat-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 3L21 20H3L12 3Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+
+          <path
+            d="M12 9V14"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+
+          <circle
+            cx="12"
+            cy="17"
+            r="1"
+            fill="currentColor"
+          />
+        </svg>
+      </div>
+    </article>
   </section>
 
-  <section class="shift_suggestion_panel">
-    <header class="shift_suggestion_panel_header">
-      <div class="shift_suggestion_panel_heading">
-        <div class="shift_suggestion_panel_icon">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <section class="shift-suggestion-panel">
+    <header class="shift-suggestion-panel-header">
+      <div class="shift-suggestion-panel-heading">
+        <div class="shift-suggestion-panel-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
             <path
               d="M12 3C7.58 3 4 6.36 4 10.5C4 13.2 5.53 15.57 7.83 16.89V20H16.17V16.89C18.47 15.57 20 13.2 20 10.5C20 6.36 16.42 3 12 3Z"
               stroke="currentColor"
               stroke-width="1.8"
               stroke-linejoin="round"
             />
+
             <path
               d="M9 21H15"
               stroke="currentColor"
@@ -1589,135 +1642,176 @@
         </div>
 
         <div>
-          <h2 class="shift_suggestion_panel_title">
-            All Suggestions
+          <h2 class="shift-suggestion-panel-title">
+            Attendance-Based Suggestions
           </h2>
 
-          <p class="shift_suggestion_panel_subtitle">
-            Filter, review and process attendance-based shift suggestions.
+          <p class="shift-suggestion-panel-subtitle">
+            Compare the permanent Shift with the suggested one-day Shift.
           </p>
         </div>
       </div>
 
       <form
-        id="suggestionSearchForm"
-        class="shift_suggestion_filters"
+        id="shiftSuggestionSearchForm"
+        class="shift-suggestion-filters"
       >
-        <div class="shift_suggestion_filter_group">
+        <div class="shift-suggestion-filter-group">
           <label
-            for="suggestionStatusFilter"
-            class="shift_suggestion_filter_label"
+            for="shiftSuggestionStatus"
+            class="shift-suggestion-filter-label"
           >
             Status
           </label>
 
           <select
-            class="shift_suggestion_status_select"
-            id="suggestionStatusFilter"
+            class="shift-suggestion-status"
+            id="shiftSuggestionStatus"
             name="status"
           >
             <option
-              value="pending"
-              {% if status == 'pending' %}selected{% endif %}
+              value=""
+              {% if not status %}selected{% endif %}
             >
-              Pending
+              All statuses
             </option>
 
-            <option
-              value="approved"
-              {% if status == 'approved' %}selected{% endif %}
-            >
-              Approved
-            </option>
-
-            <option
-              value="rejected"
-              {% if status == 'rejected' %}selected{% endif %}
-            >
-              Rejected
-            </option>
+            {% for value, label in status_choices %}
+              <option
+                value="{{ value }}"
+                {% if status == value %}selected{% endif %}
+              >
+                {{ label }}
+              </option>
+            {% endfor %}
           </select>
         </div>
 
-        <div class="shift_suggestion_filter_group">
+        <div class="shift-suggestion-filter-group">
           <label
-            for="suggestionSearchInput"
-            class="shift_suggestion_filter_label"
+            for="shiftSuggestionSearchInput"
+            class="shift-suggestion-filter-label"
           >
-            Employee / Enroll ID / Shift
+            Employee / Default Shift / Suggested Shift
           </label>
 
           <input
             type="search"
             name="search"
-            id="suggestionSearchInput"
+            id="shiftSuggestionSearchInput"
             value="{{ search }}"
-            class="shift_suggestion_search_input"
-            placeholder="Search employee, enroll ID or shift..."
+            class="shift-suggestion-search"
+            placeholder="Search employee, enroll ID or Shift..."
             autocomplete="off"
           >
 
           <div
-            class="shift_suggestion_search_suggestions"
-            id="suggestionSuggestions"
+            class="shift-suggestion-search-options"
+            id="shiftSuggestionSearchOptions"
           >
             {% for name in employee_names %}
-              <div
-                class="shift_suggestion_search_suggestion"
-                data-value="{{ name }}"
-              >
-                {{ name }}
-              </div>
+              {% if name %}
+                <div
+                  class="shift-suggestion-search-option"
+                  data-value="{{ name }}"
+                >
+                  {{ name }}
+                </div>
+              {% endif %}
             {% endfor %}
 
             {% for shift_name in shift_names %}
-              <div
-                class="shift_suggestion_search_suggestion"
-                data-value="{{ shift_name }}"
-              >
-                {{ shift_name }}
-              </div>
+              {% if shift_name %}
+                <div
+                  class="shift-suggestion-search-option"
+                  data-value="{{ shift_name }}"
+                >
+                  {{ shift_name }}
+                </div>
+              {% endif %}
             {% endfor %}
 
             <div
-              class="shift_suggestion_no_result"
-              id="noSuggestionResult"
+              class="shift-suggestion-search-empty"
+              id="shiftSuggestionSearchEmpty"
             >
-              No matching suggestion found
+              No matching option found
             </div>
           </div>
         </div>
 
         <button
           type="submit"
-          class="shift_suggestion_filter_button search"
+          class="shift-suggestion-filter-button search"
         >
-          Search
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="11"
+              cy="11"
+              r="7"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+
+            <path
+              d="M20 20L16.5 16.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <span>Search</span>
         </button>
 
         <button
           type="button"
-          class="shift_suggestion_filter_button reset"
-          id="resetSuggestionSearchBtn"
+          class="shift-suggestion-filter-button reset"
+          id="shiftSuggestionResetButton"
         >
-          Reset
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 4V9H9M20 20V15H15"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M5.5 14A7 7 0 0 0 18.5 16M18.5 10A7 7 0 0 0 5.5 8"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <span>Reset</span>
         </button>
       </form>
     </header>
 
     <div
-      class="shift_suggestion_table_loader"
-      id="suggestionTableLoader"
+      class="shift-suggestion-loader"
+      id="shiftSuggestionLoader"
     >
-      <span class="shift_suggestion_loader_content">
-        <span class="shift_suggestion_spinner"></span>
+      <span class="shift-suggestion-loader-content">
+        <span class="shift-suggestion-spinner"></span>
         Loading suggestions...
       </span>
     </div>
 
     <div
-      class="shift_suggestion_table_container"
-      id="suggestionTableContainer"
+      class="shift-suggestion-table-container"
+      id="shiftSuggestionTableContainer"
     >
       {% include 'backend/shift_suggestion_table_partial.html' %}
     </div>
@@ -1725,76 +1819,138 @@
 </div>
 
 <div
-  class="modal fade shift_suggestion_modal"
-  id="approveSuggestionModal"
-  tabindex="-1"
-  role="dialog"
+  class="shift-suggestion-modal"
+  id="shiftSuggestionApproveModal"
   aria-hidden="true"
 >
   <div
-    class="modal-dialog modal-dialog-centered"
-    role="document"
+    class="shift-suggestion-modal-backdrop"
+    data-close-approve-modal
+  ></div>
+
+  <div
+    class="shift-suggestion-modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shiftSuggestionApproveTitle"
   >
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title text-success">
-          Approve Suggestion
-        </h5>
+    <div class="shift-suggestion-modal-content">
+      <div class="shift-suggestion-modal-header">
+        <div class="shift-suggestion-modal-title-wrap">
+          <div class="shift-suggestion-modal-icon success">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+
+              <path
+                d="M8 12L11 15L16 9"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <h5
+            class="shift-suggestion-modal-title"
+            id="shiftSuggestionApproveTitle"
+          >
+            Approve One-Day Shift
+          </h5>
+        </div>
 
         <button
           type="button"
-          class="close"
-          data-dismiss="modal"
+          class="shift-suggestion-modal-close"
+          data-close-approve-modal
           aria-label="Close"
         >
-          <span aria-hidden="true">
-            &times;
-          </span>
+          &times;
         </button>
       </div>
 
-      <div class="modal-body">
-        <p class="mb-2">
-          Approve this suggestion and create the final shift assignment?
+      <div class="shift-suggestion-modal-body">
+        <p>
+          Approving this suggestion creates an active one-day Shift
+          assignment. The employee's permanent default Shift will not change.
         </p>
 
-        <div class="shift_suggestion_info_box">
-          <strong>Employee:</strong>
-          <span id="approveEmployeeName"></span>
+        <div class="shift-suggestion-info">
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Employee
+            </span>
 
-          <br>
+            <span id="shiftSuggestionApproveEmployee">
+              -
+            </span>
+          </div>
 
-          <strong>Shift:</strong>
-          <span id="approveShiftName"></span>
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Default Shift
+            </span>
 
-          <br>
+            <span id="shiftSuggestionApproveDefaultShift">
+              -
+            </span>
+          </div>
 
-          <strong>Date:</strong>
-          <span id="approveShiftDate"></span>
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Suggested Shift
+            </span>
+
+            <span id="shiftSuggestionApproveShift">
+              -
+            </span>
+          </div>
+
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Date
+            </span>
+
+            <span id="shiftSuggestionApproveDate">
+              -
+            </span>
+          </div>
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="shift-suggestion-modal-footer">
         <button
           type="button"
-          class="btn btn-outline-secondary"
-          data-dismiss="modal"
+          class="shift-suggestion-modal-button secondary"
+          data-close-approve-modal
         >
           Cancel
         </button>
 
         <form
           method="post"
-          id="approveSuggestionForm"
+          id="shiftSuggestionApproveForm"
+          hx-boost="false"
+          hx-disable
         >
           {% csrf_token %}
 
           <button
             type="submit"
-            class="btn btn-success"
-            id="approveSuggestionSubmit"
+            class="shift-suggestion-modal-button success"
+            id="shiftSuggestionApproveSubmit"
           >
-            Approve
+            Approve and Assign
           </button>
         </form>
       </div>
@@ -1803,76 +1959,126 @@
 </div>
 
 <div
-  class="modal fade shift_suggestion_modal"
-  id="rejectSuggestionModal"
-  tabindex="-1"
-  role="dialog"
+  class="shift-suggestion-modal"
+  id="shiftSuggestionRejectModal"
   aria-hidden="true"
 >
   <div
-    class="modal-dialog modal-dialog-centered"
-    role="document"
+    class="shift-suggestion-modal-backdrop"
+    data-close-reject-modal
+  ></div>
+
+  <div
+    class="shift-suggestion-modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shiftSuggestionRejectTitle"
   >
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title text-warning">
-          Reject Suggestion
-        </h5>
+    <div class="shift-suggestion-modal-content">
+      <div class="shift-suggestion-modal-header">
+        <div class="shift-suggestion-modal-title-wrap">
+          <div class="shift-suggestion-modal-icon warning">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+
+              <path
+                d="M8 8L16 16M16 8L8 16"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+
+          <h5
+            class="shift-suggestion-modal-title"
+            id="shiftSuggestionRejectTitle"
+          >
+            Reject Suggestion
+          </h5>
+        </div>
 
         <button
           type="button"
-          class="close"
-          data-dismiss="modal"
+          class="shift-suggestion-modal-close"
+          data-close-reject-modal
           aria-label="Close"
         >
-          <span aria-hidden="true">
-            &times;
-          </span>
+          &times;
         </button>
       </div>
 
-      <div class="modal-body">
-        <p class="mb-2">
-          Are you sure you want to reject this suggestion?
+      <div class="shift-suggestion-modal-body">
+        <p>
+          Reject this attendance-based Shift suggestion?
         </p>
 
-        <div class="shift_suggestion_info_box">
-          <strong>Employee:</strong>
-          <span id="rejectEmployeeName"></span>
+        <div class="shift-suggestion-info">
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Employee
+            </span>
 
-          <br>
+            <span id="shiftSuggestionRejectEmployee">
+              -
+            </span>
+          </div>
 
-          <strong>Shift:</strong>
-          <span id="rejectShiftName"></span>
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Suggested Shift
+            </span>
 
-          <br>
+            <span id="shiftSuggestionRejectShift">
+              -
+            </span>
+          </div>
 
-          <strong>Date:</strong>
-          <span id="rejectShiftDate"></span>
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Date
+            </span>
+
+            <span id="shiftSuggestionRejectDate">
+              -
+            </span>
+          </div>
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="shift-suggestion-modal-footer">
         <button
           type="button"
-          class="btn btn-outline-secondary"
-          data-dismiss="modal"
+          class="shift-suggestion-modal-button secondary"
+          data-close-reject-modal
         >
           Cancel
         </button>
 
         <form
           method="post"
-          id="rejectSuggestionForm"
+          id="shiftSuggestionRejectForm"
+          hx-boost="false"
+          hx-disable
         >
           {% csrf_token %}
 
           <button
             type="submit"
-            class="btn btn-warning"
-            id="rejectSuggestionSubmit"
+            class="shift-suggestion-modal-button warning"
+            id="shiftSuggestionRejectSubmit"
           >
-            Reject
+            Reject Suggestion
           </button>
         </form>
       </div>
@@ -1881,76 +2087,119 @@
 </div>
 
 <div
-  class="modal fade shift_suggestion_modal"
-  id="deleteSuggestionModal"
-  tabindex="-1"
-  role="dialog"
+  class="shift-suggestion-modal"
+  id="shiftSuggestionDeleteModal"
   aria-hidden="true"
 >
   <div
-    class="modal-dialog modal-dialog-centered"
-    role="document"
+    class="shift-suggestion-modal-backdrop"
+    data-close-delete-modal
+  ></div>
+
+  <div
+    class="shift-suggestion-modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shiftSuggestionDeleteTitle"
   >
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title text-danger">
-          Delete Suggestion
-        </h5>
+    <div class="shift-suggestion-modal-content">
+      <div class="shift-suggestion-modal-header">
+        <div class="shift-suggestion-modal-title-wrap">
+          <div class="shift-suggestion-modal-icon danger">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 7H20M10 11V17M14 11V17M6 7L7 21H17L18 7M9 7V4H15V7"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <h5
+            class="shift-suggestion-modal-title"
+            id="shiftSuggestionDeleteTitle"
+          >
+            Delete Suggestion
+          </h5>
+        </div>
 
         <button
           type="button"
-          class="close"
-          data-dismiss="modal"
+          class="shift-suggestion-modal-close"
+          data-close-delete-modal
           aria-label="Close"
         >
-          <span aria-hidden="true">
-            &times;
-          </span>
+          &times;
         </button>
       </div>
 
-      <div class="modal-body">
-        <p class="mb-2">
-          Are you sure you want to permanently delete this suggestion?
+      <div class="shift-suggestion-modal-body">
+        <p>
+          Permanently delete this Shift suggestion?
         </p>
 
-        <div class="shift_suggestion_info_box">
-          <strong>Employee:</strong>
-          <span id="deleteEmployeeName"></span>
+        <div class="shift-suggestion-info">
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Employee
+            </span>
 
-          <br>
+            <span id="shiftSuggestionDeleteEmployee">
+              -
+            </span>
+          </div>
 
-          <strong>Shift:</strong>
-          <span id="deleteShiftName"></span>
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Suggested Shift
+            </span>
 
-          <br>
+            <span id="shiftSuggestionDeleteShift">
+              -
+            </span>
+          </div>
 
-          <strong>Date:</strong>
-          <span id="deleteShiftDate"></span>
+          <div class="shift-suggestion-info-row">
+            <span class="shift-suggestion-info-label">
+              Date
+            </span>
+
+            <span id="shiftSuggestionDeleteDate">
+              -
+            </span>
+          </div>
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="shift-suggestion-modal-footer">
         <button
           type="button"
-          class="btn btn-outline-secondary"
-          data-dismiss="modal"
+          class="shift-suggestion-modal-button secondary"
+          data-close-delete-modal
         >
           Cancel
         </button>
 
         <form
           method="post"
-          id="deleteSuggestionForm"
+          id="shiftSuggestionDeleteForm"
+          hx-boost="false"
+          hx-disable
         >
           {% csrf_token %}
 
           <button
             type="submit"
-            class="btn btn-danger"
-            id="deleteSuggestionSubmit"
+            class="shift-suggestion-modal-button danger"
+            id="shiftSuggestionDeleteSubmit"
           >
-            Delete
+            Delete Suggestion
           </button>
         </form>
       </div>
@@ -1959,671 +2208,1162 @@
 </div>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
+  (function () {
     "use strict";
 
-    const input =
-      document.getElementById(
-        "suggestionSearchInput"
-      );
+    const PAGE_SELECTOR =
+      ".shift-suggestion-page";
 
-    const form =
-      document.getElementById(
-        "suggestionSearchForm"
-      );
-
-    const resetButton =
-      document.getElementById(
-        "resetSuggestionSearchBtn"
-      );
-
-    const statusFilter =
-      document.getElementById(
-        "suggestionStatusFilter"
-      );
-
-    const suggestions =
-      document.getElementById(
-        "suggestionSuggestions"
-      );
-
-    const suggestionItems =
-      document.querySelectorAll(
-        ".shift_suggestion_search_suggestion"
-      );
-
-    const noSuggestionResult =
-      document.getElementById(
-        "noSuggestionResult"
-      );
-
-    const tableContainer =
-      document.getElementById(
-        "suggestionTableContainer"
-      );
-
-    const tableLoader =
-      document.getElementById(
-        "suggestionTableLoader"
-      );
-
-    const approveForm =
-      document.getElementById(
-        "approveSuggestionForm"
-      );
-
-    const rejectForm =
-      document.getElementById(
-        "rejectSuggestionForm"
-      );
-
-    const deleteForm =
-      document.getElementById(
-        "deleteSuggestionForm"
-      );
-
-    const approveSubmit =
-      document.getElementById(
-        "approveSuggestionSubmit"
-      );
-
-    const rejectSubmit =
-      document.getElementById(
-        "rejectSuggestionSubmit"
-      );
-
-    const deleteSubmit =
-      document.getElementById(
-        "deleteSuggestionSubmit"
-      );
-
-    let debounceTimer = null;
-
-    function showTableLoader() {
-      if (tableLoader) {
-        tableLoader.classList.add("show");
-      }
-
-      if (tableContainer) {
-        tableContainer.style.opacity =
-          "0.35";
-      }
-    }
-
-    function hideTableLoader() {
-      if (tableLoader) {
-        tableLoader.classList.remove(
-          "show"
-        );
-      }
-
-      if (tableContainer) {
-        tableContainer.style.opacity =
-          "1";
-      }
-    }
-
-    function showSuggestions() {
-      if (!suggestions) {
-        return;
-      }
-
-      suggestions.style.display =
-        "block";
-
-      filterSuggestions();
-    }
-
-    function hideSuggestions() {
-      if (suggestions) {
-        suggestions.style.display =
-          "none";
-      }
-    }
-
-    function filterSuggestions() {
-      if (!input) {
-        return;
-      }
-
-      const keyword =
-        input.value
-          .toLowerCase()
-          .trim();
-
-      let visibleCount = 0;
-
-      suggestionItems.forEach(
-        function (item) {
-          const itemValue =
-            String(
-              item.dataset.value || ""
-            ).toLowerCase();
-
-          const visible =
-            !keyword ||
-            itemValue.includes(keyword);
-
-          item.style.display =
-            visible
-              ? "flex"
-              : "none";
-
-          if (visible) {
-            visibleCount += 1;
-          }
-        }
-      );
-
-      if (noSuggestionResult) {
-        noSuggestionResult.style.display =
-          visibleCount === 0
-            ? "block"
-            : "none";
-      }
-    }
-
-    function loadSuggestions(
-      pageNumber,
-      searchValue,
-      statusValue
-    ) {
+    function initializeShiftSuggestionPage() {
       const page =
-        Number(pageNumber) || 1;
-
-      const search =
-        String(searchValue || "").trim();
-
-      const selectedStatus =
-        String(
-          statusValue || "pending"
+        document.querySelector(
+          PAGE_SELECTOR
         );
 
-      const params =
-        new URLSearchParams();
-
-      params.set(
-        "page",
-        String(page)
-      );
-
-      params.set(
-        "status",
-        selectedStatus
-      );
-
-      if (search) {
-        params.set(
-          "search",
-          search
-        );
+      if (!page) {
+        return;
       }
-
-      const url =
-        "{% url 'shift_suggestion_list' %}" +
-        "?" +
-        params.toString();
-
-      showTableLoader();
-
-      fetch(
-        url,
-        {
-          headers: {
-            "X-Requested-With":
-              "XMLHttpRequest"
-          }
-        }
-      )
-        .then(function (response) {
-          if (!response.ok) {
-            throw new Error(
-              "Unable to load shift suggestions."
-            );
-          }
-
-          return response.json();
-        })
-        .then(function (data) {
-          if (
-            !data ||
-            typeof data.table_html !==
-              "string"
-          ) {
-            throw new Error(
-              "Invalid server response."
-            );
-          }
-
-          tableContainer.innerHTML =
-            data.table_html;
-
-          hideTableLoader();
-
-          bindPagination();
-          bindActionButtons();
-
-          window.history.replaceState(
-            {},
-            "",
-            url
-          );
-        })
-        .catch(function (error) {
-          hideTableLoader();
-
-          window.alert(
-            error.message ||
-            "Unable to load shift suggestions."
-          );
-        });
-    }
-
-    function bindPagination() {
-      document
-        .querySelectorAll(
-          ".ajax-page-link"
-        )
-        .forEach(function (link) {
-          if (
-            link.dataset.suggestionBound ===
-            "true"
-          ) {
-            return;
-          }
-
-          link.dataset.suggestionBound =
-            "true";
-
-          link.addEventListener(
-            "click",
-            function (event) {
-              event.preventDefault();
-
-              loadSuggestions(
-                link.dataset.page,
-                input
-                  ? input.value
-                  : "",
-                statusFilter
-                  ? statusFilter.value
-                  : "pending"
-              );
-            }
-          );
-        });
-    }
-
-    function setModalValues(
-      prefix,
-      button
-    ) {
-      const employeeElement =
-        document.getElementById(
-          prefix + "EmployeeName"
-        );
-
-      const shiftElement =
-        document.getElementById(
-          prefix + "ShiftName"
-        );
-
-      const dateElement =
-        document.getElementById(
-          prefix + "ShiftDate"
-        );
-
-      if (employeeElement) {
-        employeeElement.textContent =
-          button.getAttribute(
-            "data-employee-name"
-          ) || "-";
-      }
-
-      if (shiftElement) {
-        shiftElement.textContent =
-          button.getAttribute(
-            "data-shift-name"
-          ) || "-";
-      }
-
-      if (dateElement) {
-        dateElement.textContent =
-          button.getAttribute(
-            "data-shift-date"
-          ) || "-";
-      }
-    }
-
-    function bindActionButtons() {
-      document
-        .querySelectorAll(
-          ".approve-suggestion-btn"
-        )
-        .forEach(function (button) {
-          if (
-            button.dataset.suggestionBound ===
-            "true"
-          ) {
-            return;
-          }
-
-          button.dataset.suggestionBound =
-            "true";
-
-          button.addEventListener(
-            "click",
-            function () {
-              const suggestionId =
-                button.getAttribute(
-                  "data-suggestion-id"
-                );
-
-              setModalValues(
-                "approve",
-                button
-              );
-
-              approveForm.action =
-                "/shift-assignments/suggestions/" +
-                encodeURIComponent(
-                  suggestionId
-                ) +
-                "/approve/";
-            }
-          );
-        });
-
-      document
-        .querySelectorAll(
-          ".reject-suggestion-btn"
-        )
-        .forEach(function (button) {
-          if (
-            button.dataset.suggestionBound ===
-            "true"
-          ) {
-            return;
-          }
-
-          button.dataset.suggestionBound =
-            "true";
-
-          button.addEventListener(
-            "click",
-            function () {
-              const suggestionId =
-                button.getAttribute(
-                  "data-suggestion-id"
-                );
-
-              setModalValues(
-                "reject",
-                button
-              );
-
-              rejectForm.action =
-                "/shift-assignments/suggestions/" +
-                encodeURIComponent(
-                  suggestionId
-                ) +
-                "/reject/";
-            }
-          );
-        });
-
-      document
-        .querySelectorAll(
-          ".delete-suggestion-btn"
-        )
-        .forEach(function (button) {
-          if (
-            button.dataset.suggestionBound ===
-            "true"
-          ) {
-            return;
-          }
-
-          button.dataset.suggestionBound =
-            "true";
-
-          button.addEventListener(
-            "click",
-            function () {
-              const suggestionId =
-                button.getAttribute(
-                  "data-suggestion-id"
-                );
-
-              setModalValues(
-                "delete",
-                button
-              );
-
-              deleteForm.action =
-                "/shift-assignments/suggestions/" +
-                encodeURIComponent(
-                  suggestionId
-                ) +
-                "/delete/";
-            }
-          );
-        });
-    }
-
-    if (input) {
-      input.addEventListener(
-        "focus",
-        function () {
-          if (
-            suggestionItems.length > 0
-          ) {
-            showSuggestions();
-          }
-        }
-      );
-
-      input.addEventListener(
-        "click",
-        function (event) {
-          event.stopPropagation();
-
-          if (
-            suggestionItems.length > 0
-          ) {
-            showSuggestions();
-          }
-        }
-      );
-
-      input.addEventListener(
-        "input",
-        function () {
-          showSuggestions();
-          filterSuggestions();
-
-          window.clearTimeout(
-            debounceTimer
-          );
-
-          debounceTimer =
-            window.setTimeout(
-              function () {
-                loadSuggestions(
-                  1,
-                  input.value,
-                  statusFilter.value
-                );
-              },
-              320
-            );
-        }
-      );
-
-      input.addEventListener(
-        "search",
-        function () {
-          if (
-            !input.value.trim()
-          ) {
-            hideSuggestions();
-
-            loadSuggestions(
-              1,
-              "",
-              statusFilter.value
-            );
-          }
-        }
-      );
-    }
-
-    suggestionItems.forEach(
-      function (item) {
-        item.addEventListener(
-          "click",
-          function () {
-            if (!input) {
-              return;
-            }
-
-            input.value =
-              item.dataset.value || "";
-
-            hideSuggestions();
-
-            loadSuggestions(
-              1,
-              input.value,
-              statusFilter.value
-            );
-          }
-        );
-      }
-    );
-
-    if (statusFilter) {
-      statusFilter.addEventListener(
-        "change",
-        function () {
-          loadSuggestions(
-            1,
-            input
-              ? input.value
-              : "",
-            statusFilter.value
-          );
-        }
-      );
-    }
-
-    if (form) {
-      form.addEventListener(
-        "submit",
-        function (event) {
-          event.preventDefault();
-
-          hideSuggestions();
-
-          loadSuggestions(
-            1,
-            input
-              ? input.value
-              : "",
-            statusFilter
-              ? statusFilter.value
-              : "pending"
-          );
-        }
-      );
-    }
-
-    if (resetButton) {
-      resetButton.addEventListener(
-        "click",
-        function () {
-          if (input) {
-            input.value = "";
-          }
-
-          if (statusFilter) {
-            statusFilter.value =
-              "pending";
-          }
-
-          hideSuggestions();
-
-          loadSuggestions(
-            1,
-            "",
-            "pending"
-          );
-        }
-      );
-    }
-
-    document.addEventListener(
-      "click",
-      function (event) {
-        if (
-          !event.target.closest(
-            ".shift_suggestion_filter_group"
-          )
-        ) {
-          hideSuggestions();
-        }
-      }
-    );
-
-    document.addEventListener(
-      "keydown",
-      function (event) {
-        if (event.key === "Escape") {
-          hideSuggestions();
-        }
-      }
-    );
-
-    [
-      [
-        approveForm,
-        approveSubmit,
-        "Approving..."
-      ],
-      [
-        rejectForm,
-        rejectSubmit,
-        "Rejecting..."
-      ],
-      [
-        deleteForm,
-        deleteSubmit,
-        "Deleting..."
-      ]
-    ].forEach(function (item) {
-      const currentForm = item[0];
-      const currentButton = item[1];
-      const loadingText = item[2];
 
       if (
-        !currentForm ||
-        !currentButton
+        page.dataset.initialized ===
+        "true"
       ) {
         return;
       }
 
-      currentForm.addEventListener(
-        "submit",
-        function () {
-          currentButton.disabled = true;
-          currentButton.textContent =
-            loadingText;
+      page.dataset.initialized =
+        "true";
+
+      if (
+        window
+          .shiftSuggestionPageController
+      ) {
+        window
+          .shiftSuggestionPageController
+          .abort();
+      }
+
+      const controller =
+        new AbortController();
+
+      const signal =
+        controller.signal;
+
+      window
+        .shiftSuggestionPageController =
+        controller;
+
+      const searchForm =
+        page.querySelector(
+          "#shiftSuggestionSearchForm"
+        );
+
+      const searchInput =
+        page.querySelector(
+          "#shiftSuggestionSearchInput"
+        );
+
+      const statusFilter =
+        page.querySelector(
+          "#shiftSuggestionStatus"
+        );
+
+      const resetButton =
+        page.querySelector(
+          "#shiftSuggestionResetButton"
+        );
+
+      const searchOptions =
+        page.querySelector(
+          "#shiftSuggestionSearchOptions"
+        );
+
+      const searchEmpty =
+        page.querySelector(
+          "#shiftSuggestionSearchEmpty"
+        );
+
+      const loader =
+        page.querySelector(
+          "#shiftSuggestionLoader"
+        );
+
+      const tableContainer =
+        page.querySelector(
+          "#shiftSuggestionTableContainer"
+        );
+
+      const totalCount =
+        page.querySelector(
+          "#shiftSuggestionTotalCount"
+        );
+
+      const pendingCount =
+        page.querySelector(
+          "#shiftSuggestionPendingCount"
+        );
+
+      const approvedCount =
+        page.querySelector(
+          "#shiftSuggestionApprovedCount"
+        );
+
+      const rejectedCount =
+        page.querySelector(
+          "#shiftSuggestionRejectedCount"
+        );
+
+      const conflictCount =
+        page.querySelector(
+          "#shiftSuggestionConflictCount"
+        );
+
+      const approveModal =
+        document.getElementById(
+          "shiftSuggestionApproveModal"
+        );
+
+      const rejectModal =
+        document.getElementById(
+          "shiftSuggestionRejectModal"
+        );
+
+      const deleteModal =
+        document.getElementById(
+          "shiftSuggestionDeleteModal"
+        );
+
+      const approveForm =
+        document.getElementById(
+          "shiftSuggestionApproveForm"
+        );
+
+      const rejectForm =
+        document.getElementById(
+          "shiftSuggestionRejectForm"
+        );
+
+      const deleteForm =
+        document.getElementById(
+          "shiftSuggestionDeleteForm"
+        );
+
+      const approveSubmit =
+        document.getElementById(
+          "shiftSuggestionApproveSubmit"
+        );
+
+      const rejectSubmit =
+        document.getElementById(
+          "shiftSuggestionRejectSubmit"
+        );
+
+      const deleteSubmit =
+        document.getElementById(
+          "shiftSuggestionDeleteSubmit"
+        );
+
+      let debounceTimer = null;
+
+      const actionIcons = {
+        approve: `
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+            <path
+              d="M8 12L11 15L16 9"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        `,
+
+        reject: `
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+            <path
+              d="M8 8L16 16M16 8L8 16"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+        `,
+
+        edit: `
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M13.5 6.5L17.5 10.5"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+          </svg>
+        `,
+
+        delete: `
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 7H20M10 11V17M14 11V17M6 7L7 21H17L18 7M9 7V4H15V7"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        `
+      };
+
+      function openModal(modal) {
+        if (!modal) {
+          return;
+        }
+
+        modal.classList.add(
+          "is-open"
+        );
+
+        modal.setAttribute(
+          "aria-hidden",
+          "false"
+        );
+
+        document.body.classList.add(
+          "shift-suggestion-modal-open"
+        );
+      }
+
+      function closeModal(modal) {
+        if (!modal) {
+          return;
+        }
+
+        modal.classList.remove(
+          "is-open"
+        );
+
+        modal.setAttribute(
+          "aria-hidden",
+          "true"
+        );
+
+        if (
+          !document.querySelector(
+            ".shift-suggestion-modal.is-open"
+          )
+        ) {
+          document.body.classList.remove(
+            "shift-suggestion-modal-open"
+          );
+        }
+      }
+
+      function showLoader() {
+        if (loader) {
+          loader.classList.add(
+            "show"
+          );
+        }
+
+        if (tableContainer) {
+          tableContainer.style.opacity =
+            "0.35";
+        }
+      }
+
+      function hideLoader() {
+        if (loader) {
+          loader.classList.remove(
+            "show"
+          );
+        }
+
+        if (tableContainer) {
+          tableContainer.style.opacity =
+            "1";
+        }
+      }
+
+      function getSearchOptionItems() {
+        if (!searchOptions) {
+          return [];
+        }
+
+        return Array.from(
+          searchOptions.querySelectorAll(
+            ".shift-suggestion-search-option"
+          )
+        );
+      }
+
+      function filterSearchOptions() {
+        if (
+          !searchInput ||
+          !searchOptions
+        ) {
+          return;
+        }
+
+        const keyword =
+          searchInput.value
+            .toLowerCase()
+            .trim();
+
+        let visibleCount = 0;
+
+        getSearchOptionItems().forEach(
+          function (item) {
+            const value =
+              String(
+                item.dataset.value || ""
+              ).toLowerCase();
+
+            const visible =
+              !keyword ||
+              value.includes(
+                keyword
+              );
+
+            item.style.display =
+              visible
+                ? "flex"
+                : "none";
+
+            if (visible) {
+              visibleCount += 1;
+            }
+          }
+        );
+
+        if (searchEmpty) {
+          searchEmpty.style.display =
+            visibleCount === 0
+              ? "block"
+              : "none";
+        }
+      }
+
+      function showSearchOptions() {
+        if (!searchOptions) {
+          return;
+        }
+
+        searchOptions.style.display =
+          "block";
+
+        filterSearchOptions();
+      }
+
+      function hideSearchOptions() {
+        if (searchOptions) {
+          searchOptions.style.display =
+            "none";
+        }
+      }
+
+      function updateCounts(data) {
+        if (totalCount) {
+          totalCount.textContent =
+            data.total_suggestions || 0;
+        }
+
+        if (pendingCount) {
+          pendingCount.textContent =
+            data.pending_count || 0;
+        }
+
+        if (approvedCount) {
+          approvedCount.textContent =
+            data.approved_count || 0;
+        }
+
+        if (rejectedCount) {
+          rejectedCount.textContent =
+            data.rejected_count || 0;
+        }
+
+        if (conflictCount) {
+          conflictCount.textContent =
+            data.conflict_count || 0;
+        }
+      }
+
+      function enhanceActionIcons() {
+        if (!tableContainer) {
+          return;
+        }
+
+        tableContainer
+          .querySelectorAll(
+            ".action-btn"
+          )
+          .forEach(function (button) {
+            if (
+              button.classList.contains(
+                "approve-suggestion-btn"
+              )
+            ) {
+              button.innerHTML =
+                actionIcons.approve;
+            } else if (
+              button.classList.contains(
+                "reject-suggestion-btn"
+              )
+            ) {
+              button.innerHTML =
+                actionIcons.reject;
+            } else if (
+              button.classList.contains(
+                "delete-suggestion-btn"
+              )
+            ) {
+              button.innerHTML =
+                actionIcons.delete;
+            } else {
+              button.innerHTML =
+                actionIcons.edit;
+            }
+          });
+      }
+
+      function centerTableContent() {
+        if (!tableContainer) {
+          return;
+        }
+
+        tableContainer
+          .querySelectorAll(
+            "th, td"
+          )
+          .forEach(function (cell) {
+            cell.style.textAlign =
+              "center";
+
+            cell.style.verticalAlign =
+              "middle";
+          });
+      }
+
+      function enhanceTable() {
+        centerTableContent();
+        enhanceActionIcons();
+      }
+
+      function loadSuggestions(
+        pageNumber,
+        searchValue,
+        statusValue
+      ) {
+        if (!tableContainer) {
+          return;
+        }
+
+        const params =
+          new URLSearchParams();
+
+        params.set(
+          "page",
+          String(
+            Number(pageNumber) || 1
+          )
+        );
+
+        const search =
+          String(
+            searchValue || ""
+          ).trim();
+
+        const status =
+          String(
+            statusValue || ""
+          ).trim();
+
+        if (search) {
+          params.set(
+            "search",
+            search
+          );
+        }
+
+        if (status) {
+          params.set(
+            "status",
+            status
+          );
+        }
+
+        const url =
+          "{% url 'shift_suggestion_list' %}" +
+          "?" +
+          params.toString();
+
+        showLoader();
+
+        fetch(
+          url,
+          {
+            headers: {
+              "X-Requested-With":
+                "XMLHttpRequest"
+            }
+          }
+        )
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error(
+                "Unable to load Shift suggestions."
+              );
+            }
+
+            return response.json();
+          })
+          .then(function (data) {
+            if (
+              !data ||
+              typeof data.table_html !==
+                "string"
+            ) {
+              throw new Error(
+                "Invalid server response."
+              );
+            }
+
+            tableContainer.innerHTML =
+              data.table_html;
+
+            updateCounts(data);
+            enhanceTable();
+
+            window.history.replaceState(
+              {},
+              "",
+              url
+            );
+          })
+          .catch(function (error) {
+            window.alert(
+              error.message ||
+              "Unable to load Shift suggestions."
+            );
+          })
+          .finally(function () {
+            hideLoader();
+          });
+      }
+
+      function getActionUrl(
+        urlName,
+        suggestionId
+      ) {
+        let templateUrl = "";
+
+        if (
+          urlName === "approve"
+        ) {
+          templateUrl =
+            "{% url 'shift_suggestion_approve' 999999 %}";
+        } else if (
+          urlName === "reject"
+        ) {
+          templateUrl =
+            "{% url 'shift_suggestion_reject' 999999 %}";
+        } else {
+          templateUrl =
+            "{% url 'shift_suggestion_delete' 999999 %}";
+        }
+
+        return templateUrl.replace(
+          "999999",
+          encodeURIComponent(
+            suggestionId
+          )
+        );
+      }
+
+      function setText(
+        elementId,
+        value
+      ) {
+        const element =
+          document.getElementById(
+            elementId
+          );
+
+        if (element) {
+          element.textContent =
+            value || "-";
+        }
+      }
+
+      function setCommonModalValues(
+        prefix,
+        button
+      ) {
+        setText(
+          prefix + "Employee",
+          button.getAttribute(
+            "data-employee-name"
+          )
+        );
+
+        setText(
+          prefix + "Shift",
+          button.getAttribute(
+            "data-shift-name"
+          )
+        );
+
+        setText(
+          prefix + "Date",
+          button.getAttribute(
+            "data-shift-date"
+          )
+        );
+      }
+
+      page.addEventListener(
+        "click",
+        function (event) {
+          const paginationLink =
+            event.target.closest(
+              ".ajax-page-link"
+            );
+
+          if (paginationLink) {
+            event.preventDefault();
+
+            loadSuggestions(
+              paginationLink.dataset.page,
+              searchInput
+                ? searchInput.value
+                : "",
+              statusFilter
+                ? statusFilter.value
+                : ""
+            );
+
+            return;
+          }
+
+          const approveButton =
+            event.target.closest(
+              ".approve-suggestion-btn"
+            );
+
+          if (approveButton) {
+            event.preventDefault();
+
+            const suggestionId =
+              approveButton.getAttribute(
+                "data-suggestion-id"
+              );
+
+            if (!suggestionId) {
+              return;
+            }
+
+            setCommonModalValues(
+              "shiftSuggestionApprove",
+              approveButton
+            );
+
+            setText(
+              "shiftSuggestionApproveDefaultShift",
+              approveButton.getAttribute(
+                "data-default-shift"
+              )
+            );
+
+            if (approveForm) {
+              approveForm.action =
+                getActionUrl(
+                  "approve",
+                  suggestionId
+                );
+            }
+
+            openModal(
+              approveModal
+            );
+
+            return;
+          }
+
+          const rejectButton =
+            event.target.closest(
+              ".reject-suggestion-btn"
+            );
+
+          if (rejectButton) {
+            event.preventDefault();
+
+            const suggestionId =
+              rejectButton.getAttribute(
+                "data-suggestion-id"
+              );
+
+            if (!suggestionId) {
+              return;
+            }
+
+            setCommonModalValues(
+              "shiftSuggestionReject",
+              rejectButton
+            );
+
+            if (rejectForm) {
+              rejectForm.action =
+                getActionUrl(
+                  "reject",
+                  suggestionId
+                );
+            }
+
+            openModal(
+              rejectModal
+            );
+
+            return;
+          }
+
+          const deleteButton =
+            event.target.closest(
+              ".delete-suggestion-btn"
+            );
+
+          if (deleteButton) {
+            event.preventDefault();
+
+            const suggestionId =
+              deleteButton.getAttribute(
+                "data-suggestion-id"
+              );
+
+            if (!suggestionId) {
+              return;
+            }
+
+            setCommonModalValues(
+              "shiftSuggestionDelete",
+              deleteButton
+            );
+
+            if (deleteForm) {
+              deleteForm.action =
+                getActionUrl(
+                  "delete",
+                  suggestionId
+                );
+            }
+
+            openModal(
+              deleteModal
+            );
+          }
+        },
+        {
+          signal: signal
         }
       );
-    });
 
-    bindPagination();
-    bindActionButtons();
-  });
+      if (searchInput) {
+        searchInput.addEventListener(
+          "focus",
+          showSearchOptions,
+          {
+            signal: signal
+          }
+        );
+
+        searchInput.addEventListener(
+          "click",
+          function (event) {
+            event.stopPropagation();
+
+            showSearchOptions();
+          },
+          {
+            signal: signal
+          }
+        );
+
+        searchInput.addEventListener(
+          "input",
+          function () {
+            showSearchOptions();
+
+            window.clearTimeout(
+              debounceTimer
+            );
+
+            debounceTimer =
+              window.setTimeout(
+                function () {
+                  loadSuggestions(
+                    1,
+                    searchInput.value,
+                    statusFilter
+                      ? statusFilter.value
+                      : ""
+                  );
+                },
+                320
+              );
+          },
+          {
+            signal: signal
+          }
+        );
+
+        searchInput.addEventListener(
+          "search",
+          function () {
+            if (
+              !searchInput.value.trim()
+            ) {
+              hideSearchOptions();
+
+              loadSuggestions(
+                1,
+                "",
+                statusFilter
+                  ? statusFilter.value
+                  : ""
+              );
+            }
+          },
+          {
+            signal: signal
+          }
+        );
+      }
+
+      if (searchOptions) {
+        searchOptions.addEventListener(
+          "click",
+          function (event) {
+            const item =
+              event.target.closest(
+                ".shift-suggestion-search-option"
+              );
+
+            if (
+              !item ||
+              !searchInput
+            ) {
+              return;
+            }
+
+            searchInput.value =
+              item.dataset.value || "";
+
+            hideSearchOptions();
+
+            loadSuggestions(
+              1,
+              searchInput.value,
+              statusFilter
+                ? statusFilter.value
+                : ""
+            );
+          },
+          {
+            signal: signal
+          }
+        );
+      }
+
+      if (statusFilter) {
+        statusFilter.addEventListener(
+          "change",
+          function () {
+            loadSuggestions(
+              1,
+              searchInput
+                ? searchInput.value
+                : "",
+              statusFilter.value
+            );
+          },
+          {
+            signal: signal
+          }
+        );
+      }
+
+      if (searchForm) {
+        searchForm.addEventListener(
+          "submit",
+          function (event) {
+            event.preventDefault();
+
+            hideSearchOptions();
+
+            loadSuggestions(
+              1,
+              searchInput
+                ? searchInput.value
+                : "",
+              statusFilter
+                ? statusFilter.value
+                : ""
+            );
+          },
+          {
+            signal: signal
+          }
+        );
+      }
+
+      if (resetButton) {
+        resetButton.addEventListener(
+          "click",
+          function () {
+            if (searchInput) {
+              searchInput.value = "";
+            }
+
+            if (statusFilter) {
+              statusFilter.value =
+                "pending";
+            }
+
+            hideSearchOptions();
+
+            loadSuggestions(
+              1,
+              "",
+              "pending"
+            );
+          },
+          {
+            signal: signal
+          }
+        );
+      }
+
+      document.addEventListener(
+        "click",
+        function (event) {
+          if (
+            !event.target.closest(
+              ".shift-suggestion-filter-group"
+            )
+          ) {
+            hideSearchOptions();
+          }
+        },
+        {
+          signal: signal
+        }
+      );
+
+      document.addEventListener(
+        "keydown",
+        function (event) {
+          if (
+            event.key === "Escape"
+          ) {
+            hideSearchOptions();
+
+            closeModal(
+              approveModal
+            );
+
+            closeModal(
+              rejectModal
+            );
+
+            closeModal(
+              deleteModal
+            );
+          }
+        },
+        {
+          signal: signal
+        }
+      );
+
+      [
+        [
+          "[data-close-approve-modal]",
+          approveModal
+        ],
+        [
+          "[data-close-reject-modal]",
+          rejectModal
+        ],
+        [
+          "[data-close-delete-modal]",
+          deleteModal
+        ]
+      ].forEach(function (item) {
+        document
+          .querySelectorAll(
+            item[0]
+          )
+          .forEach(function (button) {
+            button.addEventListener(
+              "click",
+              function () {
+                closeModal(
+                  item[1]
+                );
+              },
+              {
+                signal: signal
+              }
+            );
+          });
+      });
+
+      [
+        [
+          approveForm,
+          approveSubmit,
+          "Approving..."
+        ],
+        [
+          rejectForm,
+          rejectSubmit,
+          "Rejecting..."
+        ],
+        [
+          deleteForm,
+          deleteSubmit,
+          "Deleting..."
+        ]
+      ].forEach(function (item) {
+        const formElement =
+          item[0];
+
+        const buttonElement =
+          item[1];
+
+        const loadingText =
+          item[2];
+
+        if (
+          !formElement ||
+          !buttonElement
+        ) {
+          return;
+        }
+
+        formElement.addEventListener(
+          "submit",
+          function (event) {
+            if (
+              formElement.dataset.submitting ===
+              "true"
+            ) {
+              event.preventDefault();
+              return;
+            }
+
+            formElement.dataset.submitting =
+              "true";
+
+            buttonElement.disabled =
+              true;
+
+            buttonElement.innerHTML = `
+              <span class="shift-suggestion-spinner"></span>
+              <span>${loadingText}</span>
+            `;
+          },
+          {
+            signal: signal
+          }
+        );
+      });
+
+      enhanceTable();
+    }
+
+    initializeShiftSuggestionPage();
+
+    if (
+      !window
+        .shiftSuggestionGlobalListenersBound
+    ) {
+      window
+        .shiftSuggestionGlobalListenersBound =
+        true;
+
+      document.addEventListener(
+        "DOMContentLoaded",
+        initializeShiftSuggestionPage
+      );
+
+      document.addEventListener(
+        "htmx:afterSwap",
+        function () {
+          const page =
+            document.querySelector(
+              PAGE_SELECTOR
+            );
+
+          if (page) {
+            page.dataset.initialized =
+              "false";
+          }
+
+          initializeShiftSuggestionPage();
+        }
+      );
+
+      document.addEventListener(
+        "master:page-loaded",
+        function () {
+          const page =
+            document.querySelector(
+              PAGE_SELECTOR
+            );
+
+          if (page) {
+            page.dataset.initialized =
+              "false";
+          }
+
+          initializeShiftSuggestionPage();
+        }
+      );
+    }
+  })();
 </script>
 {% endblock %}

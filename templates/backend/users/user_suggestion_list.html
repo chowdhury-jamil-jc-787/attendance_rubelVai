@@ -378,10 +378,8 @@
   .suggestion-page .sg-filter-grid {
     display: grid;
     grid-template-columns:
-      minmax(235px, 1.7fr)
-      minmax(110px, 0.7fr)
-      minmax(110px, 0.7fr)
-      minmax(125px, 0.82fr)
+      minmax(260px, 1fr)
+      minmax(150px, 220px)
       82px;
     gap: 7px;
     align-items: end;
@@ -1569,13 +1567,108 @@
     border: 1px solid var(--sg-danger-border);
   }
 
+
+  /* Modal select dropdown fix */
+  .suggestion-modal,
+  .suggestion-modal select,
+  .suggestion-modal option {
+    color-scheme: light !important;
+  }
+
+  .suggestion-modal .suggestion-form-control[type="text"],
+  .suggestion-modal select.suggestion-form-control {
+    color: var(--sg-text) !important;
+    background-color: #ffffff !important;
+    border: 1px solid var(--sg-border) !important;
+    border-radius: 11px !important;
+    box-shadow: none !important;
+  }
+
+  .suggestion-modal select.suggestion-form-control {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    padding-right: 38px !important;
+    background-image:
+      linear-gradient(45deg, transparent 50%, #64748b 50%),
+      linear-gradient(135deg, #64748b 50%, transparent 50%) !important;
+    background-position:
+      calc(100% - 17px) 50%,
+      calc(100% - 12px) 50% !important;
+    background-size: 5px 5px, 5px 5px !important;
+    background-repeat: no-repeat !important;
+    cursor: pointer !important;
+  }
+
+  .suggestion-modal select.suggestion-form-control:hover {
+    border-color: #9fb7d4 !important;
+  }
+
+  .suggestion-modal select.suggestion-form-control:focus {
+    border-color: var(--sg-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08) !important;
+  }
+
+  .suggestion-modal select.suggestion-form-control option {
+    color: #172033 !important;
+    background: #ffffff !important;
+    font-weight: 400 !important;
+  }
+
+  .suggestion-modal select.suggestion-form-control option:checked,
+  .suggestion-modal select.suggestion-form-control option:hover {
+    color: #1d4ed8 !important;
+    background: #eff6ff !important;
+  }
+
+
+  /* Modal dropdowns: render as custom menus directly below each field */
+  .suggestion-modal {
+    overflow: visible !important;
+  }
+
+  .suggestion-modal-body,
+  .suggestion-form-grid,
+  .suggestion-form-group {
+    overflow: visible !important;
+  }
+
+  .suggestion-form-group {
+    position: relative;
+  }
+
+  .suggestion-modal .sg-custom-select {
+    position: relative;
+    z-index: 20;
+  }
+
+  .suggestion-modal .sg-custom-select.open {
+    z-index: 40000;
+  }
+
+  .suggestion-modal .sg-select-trigger {
+    min-height: 42px;
+    height: 42px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    font-size: 0.71rem;
+  }
+
+  .suggestion-modal .sg-select-menu {
+    top: calc(100% + 6px);
+    bottom: auto;
+    left: 0;
+    right: 0;
+    z-index: 50000;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
   @media (max-width: 1100px) {
     .suggestion-page .sg-filter-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .suggestion-page .sg-filter-group.search {
-      grid-column: span 2;
+      grid-template-columns:
+        minmax(220px, 1fr)
+        minmax(140px, 200px)
+        82px;
     }
   }
 
@@ -1608,11 +1701,10 @@
     }
 
     .suggestion-page .sg-filter-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .suggestion-page .sg-filter-group.search {
-      grid-column: 1 / -1;
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(135px, 180px)
+        82px;
     }
 
     .suggestion-detail-box {
@@ -1750,111 +1842,477 @@
   .suggestion-form-label {
     font-weight: 700 !important;
   }
+
+
+  /* =========================================================
+     APPROVAL MODAL - MODERN CUSTOM SELECTS
+     The approval modal is outside .suggestion-page, therefore
+     these selectors must not be scoped by .suggestion-page.
+  ========================================================= */
+  .suggestion-modal .suggestion-form-grid {
+    position: relative;
+    overflow: visible;
+  }
+
+  .suggestion-modal .suggestion-form-group {
+    position: relative;
+    overflow: visible;
+  }
+
+  .suggestion-modal .sg-custom-select {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+  }
+
+  .suggestion-modal .sg-custom-select.open {
+    z-index: 600;
+  }
+
+  .suggestion-modal .sg-select-trigger {
+    width: 100%;
+    height: 42px;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    padding: 8px 10px 8px 12px;
+    color: var(--sg-text);
+    background: #ffffff;
+    border: 1px solid var(--sg-border);
+    border-radius: 11px;
+    outline: none;
+    cursor: pointer;
+    font-size: 0.71rem;
+    font-weight: 400;
+    line-height: 1;
+    text-align: left;
+    box-shadow: none;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .suggestion-modal .sg-select-trigger:hover {
+    border-color: #a9bdd7;
+    background: #fbfdff;
+  }
+
+  .suggestion-modal .sg-custom-select.open .sg-select-trigger,
+  .suggestion-modal .sg-select-trigger:focus-visible {
+    border-color: var(--sg-primary);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+  }
+
+  .suggestion-modal .sg-select-text {
+    min-width: 0;
+    flex: 1;
+    display: block;
+    overflow: hidden;
+    color: var(--sg-text);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .suggestion-modal .sg-select-chevron {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    flex: 0 0 18px;
+    color: #64748b;
+    transition: transform 170ms ease, color 170ms ease;
+  }
+
+  .suggestion-modal .sg-custom-select.open .sg-select-chevron {
+    color: var(--sg-primary);
+    transform: rotate(180deg);
+  }
+
+  .suggestion-modal .sg-select-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 1000;
+    display: none;
+    max-height: 210px;
+    overflow-y: auto;
+    padding: 6px;
+    color: var(--sg-text);
+    background: #ffffff;
+    border: 1px solid var(--sg-border);
+    border-radius: 11px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.20);
+    transform-origin: top center;
+  }
+
+  .suggestion-modal .sg-custom-select.open .sg-select-menu {
+    display: block;
+    animation: suggestionDropdownEnter 150ms ease both;
+  }
+
+  .suggestion-modal .sg-select-option {
+    width: 100%;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 2px;
+    padding: 8px 9px;
+    color: var(--sg-text-soft);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.68rem;
+    font-weight: 400;
+    line-height: 1.15;
+    text-align: left;
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      transform 140ms ease;
+  }
+
+  .suggestion-modal .sg-select-option:last-child {
+    margin-bottom: 0;
+  }
+
+  .suggestion-modal .sg-select-option:hover,
+  .suggestion-modal .sg-select-option.active {
+    color: var(--sg-primary-dark);
+    background: var(--sg-primary-soft);
+    transform: translateX(2px);
+  }
+
+  .suggestion-modal .sg-select-option.active::after {
+    content: "✓";
+    color: var(--sg-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* Facebook-style username availability feedback */
+  .suggestion-modal .suggestion-username-feedback {
+    min-height: 28px;
+    display: none;
+    align-items: center;
+    gap: 7px;
+    margin-top: 7px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    font-size: 0.62rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .suggestion-modal .suggestion-username-feedback::before {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 0.66rem;
+    font-weight: 700;
+  }
+
+  .suggestion-modal .suggestion-username-feedback.success {
+    display: flex;
+    color: #166534;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+  }
+
+  .suggestion-modal .suggestion-username-feedback.success::before {
+    content: "✓";
+    color: #ffffff;
+    background: #22c55e;
+  }
+
+  .suggestion-modal .suggestion-username-feedback.error {
+    display: flex;
+    color: #991b1b;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+  }
+
+  .suggestion-modal .suggestion-username-feedback.error::before {
+    content: "!";
+    color: #ffffff;
+    background: #ef4444;
+  }
+
+  .suggestion-modal .suggestion-username-feedback.checking {
+    display: flex;
+    color: #1e40af;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+  }
+
+  .suggestion-modal .suggestion-username-feedback.checking::before {
+    content: "";
+    border: 2px solid #bfdbfe;
+    border-top-color: #2563eb;
+    background: transparent;
+    animation: suggestionSpin 0.7s linear infinite;
+  }
+
+  @media (max-width: 575.98px) {
+    .suggestion-modal .sg-select-menu {
+      max-height: 180px;
+    }
+  }
+
+  /* Modal-local design tokens because the modal is outside .suggestion-page */
+  .suggestion-modal-backdrop {
+    --sg-primary: #2563eb;
+    --sg-primary-dark: #1d4ed8;
+    --sg-primary-soft: #eff6ff;
+    --sg-primary-border: #bfdbfe;
+    --sg-success: #15803d;
+    --sg-success-soft: #f0fdf4;
+    --sg-success-border: #bbf7d0;
+    --sg-danger: #dc2626;
+    --sg-danger-soft: #fff1f2;
+    --sg-danger-border: #fecdd3;
+    --sg-warning: #a16207;
+    --sg-warning-soft: #fffbeb;
+    --sg-warning-border: #fde68a;
+    --sg-text: #172033;
+    --sg-text-soft: #526078;
+    --sg-muted: #94a3b8;
+    --sg-border: #cfd9e7;
+  }
+
+  /* Gmail-style username field */
+  .suggestion-modal .suggestion-username-wrap {
+    position: relative;
+  }
+
+  .suggestion-modal #approveUsername {
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 10px 42px 10px 12px !important;
+    color: #172033 !important;
+    background: #ffffff !important;
+    border: 1px solid #cfd9e7 !important;
+    border-radius: 10px !important;
+    outline: none !important;
+    font-size: 0.75rem !important;
+    line-height: 1.2 !important;
+    box-shadow: none !important;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .suggestion-modal #approveUsername:hover {
+    border-color: #9fb2ca !important;
+  }
+
+  .suggestion-modal #approveUsername:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10) !important;
+  }
+
+  .suggestion-modal .suggestion-username-state-icon {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 22px;
+    height: 22px;
+    display: none;
+    place-items: center;
+    color: #ffffff;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .suggestion-modal .suggestion-username-state-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .suggestion-modal .suggestion-username-wrap.is-checking
+  .suggestion-username-state-icon {
+    display: grid;
+    background: transparent;
+    border: 2px solid #bfdbfe;
+    border-top-color: #2563eb;
+    animation: suggestionSpin 0.7s linear infinite;
+  }
+
+  .suggestion-modal .suggestion-username-wrap.is-available
+  .suggestion-username-state-icon {
+    display: grid;
+    background: #22c55e;
+  }
+
+  .suggestion-modal .suggestion-username-wrap.is-unavailable
+  .suggestion-username-state-icon {
+    display: grid;
+    background: #ef4444;
+  }
+
+  .suggestion-modal .suggestion-username-wrap.is-available
+  #approveUsername {
+    border-color: #22c55e !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.10) !important;
+  }
+
+  .suggestion-modal .suggestion-username-wrap.is-unavailable
+  #approveUsername {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.10) !important;
+  }
+
+  .suggestion-modal .suggestion-username-feedback {
+    min-height: 0;
+    display: none;
+    margin-top: 7px;
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    font-size: 0.64rem;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .suggestion-modal .suggestion-username-feedback.checking {
+    display: block;
+    color: #526078;
+    background: transparent;
+    border: 0;
+  }
+
+  .suggestion-modal .suggestion-username-feedback.success {
+    display: block;
+    color: #15803d;
+    background: transparent;
+    border: 0;
+  }
+
+  .suggestion-modal .suggestion-username-feedback.error {
+    display: block;
+    color: #dc2626;
+    background: transparent;
+    border: 0;
+  }
+
+  .suggestion-modal .suggestion-username-feedback .username-suggestion-link {
+    display: inline;
+    padding: 0;
+    color: #2563eb;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .suggestion-modal .suggestion-username-feedback .username-suggestion-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Strong modal dropdown border fix */
+  .suggestion-modal .sg-custom-select {
+    position: relative !important;
+    width: 100% !important;
+  }
+
+  .suggestion-modal .sg-select-trigger {
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 9px 11px 9px 12px !important;
+    color: #172033 !important;
+    background: #ffffff !important;
+    border: 1px solid #cfd9e7 !important;
+    border-radius: 10px !important;
+    outline: none !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    font-size: 0.72rem !important;
+    line-height: 1.2 !important;
+    text-align: left !important;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease !important;
+  }
+
+  .suggestion-modal .sg-select-trigger:hover {
+    background: #ffffff !important;
+    border-color: #9fb2ca !important;
+  }
+
+  .suggestion-modal .sg-custom-select.open .sg-select-trigger,
+  .suggestion-modal .sg-select-trigger:focus-visible {
+    background: #ffffff !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10) !important;
+  }
+
+  .suggestion-modal .sg-select-menu {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    right: 0 !important;
+    left: 0 !important;
+    bottom: auto !important;
+    z-index: 100000 !important;
+    display: none;
+    max-height: 190px !important;
+    overflow-y: auto !important;
+    padding: 6px !important;
+    color: #172033 !important;
+    background: #ffffff !important;
+    border: 1px solid #cfd9e7 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.18) !important;
+  }
+
+  .suggestion-modal .sg-custom-select.open .sg-select-menu {
+    display: block !important;
+  }
+
+  .suggestion-modal .sg-select-option {
+    width: 100% !important;
+    min-height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 9px !important;
+    color: #526078 !important;
+    background: #ffffff !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    font-size: 0.68rem !important;
+    text-align: left !important;
+  }
+
+  .suggestion-modal .sg-select-option:hover,
+  .suggestion-modal .sg-select-option.active {
+    color: #1d4ed8 !important;
+    background: #eff6ff !important;
+    transform: none !important;
+  }
+
 </style>
-
-{% if messages %}
-  <div
-    class="suggestion-toast-container"
-    id="suggestionToastContainer"
-  >
-    {% for message in messages %}
-      <div class="suggestion-toast {{ message.tags|default:'info' }}">
-        <div class="suggestion-toast-icon">
-          {% if message.tags == 'success' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M5 12L10 17L19 7"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M6 6L18 18M18 6L6 18"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-              />
-            </svg>
-          {% elif message.tags == 'warning' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 8V13"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-              />
-              <circle
-                cx="12"
-                cy="17"
-                r="1"
-                fill="currentColor"
-              />
-            </svg>
-          {% else %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle
-                cx="12"
-                cy="12"
-                r="9"
-                stroke="currentColor"
-                stroke-width="2"
-              />
-              <path
-                d="M12 11V17"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-              <circle
-                cx="12"
-                cy="7"
-                r="1"
-                fill="currentColor"
-              />
-            </svg>
-          {% endif %}
-        </div>
-
-        <div class="suggestion-toast-copy">
-          <div class="suggestion-toast-title">
-            {% if message.tags == 'success' %}
-              Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}
-              Error
-            {% elif message.tags == 'warning' %}
-              Warning
-            {% else %}
-              Notice
-            {% endif %}
-          </div>
-
-          <div class="suggestion-toast-message">
-            {{ message }}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          class="suggestion-toast-close"
-          aria-label="Close notification"
-        >
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M6 6L18 18M18 6L6 18"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
-          </svg>
-        </button>
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
 
 <div
   class="suggestion-page"
@@ -1911,6 +2369,7 @@
         <a
           href="{% url 'user_list' %}"
           class="sg-hero-button sg-back-button"
+          hx-boost="false"
         >
           <svg viewBox="0 0 24 24" fill="none">
             <path
@@ -2144,137 +2603,6 @@
               </div>
             </div>
           </div>
-
-          <div class="sg-filter-group">
-            <label class="sg-filter-label">
-              Shift
-            </label>
-
-            <input
-              type="hidden"
-              name="shift_category"
-              id="shiftCategoryFilter"
-              value="{{ shift_category }}"
-            >
-
-            <div
-              class="sg-custom-select"
-              data-custom-select
-              data-input="shiftCategoryFilter"
-            >
-              <button
-                type="button"
-                class="sg-select-trigger"
-                aria-expanded="false"
-              >
-                <span class="sg-select-text">
-                  All Shift
-                </span>
-
-                <svg
-                  class="sg-select-chevron"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
-                  <path
-                    d="M7 10L12 15L17 10"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </button>
-
-              <div class="sg-select-menu">
-                <button
-                  type="button"
-                  class="sg-select-option"
-                  data-value=""
-                  data-label="All Shift"
-                >
-                  All Shift
-                </button>
-
-                {% for value, label in shift_categories %}
-                  <button
-                    type="button"
-                    class="sg-select-option"
-                    data-value="{{ value }}"
-                    data-label="{{ label }}"
-                  >
-                    {{ label }}
-                  </button>
-                {% endfor %}
-              </div>
-            </div>
-          </div>
-
-          <div class="sg-filter-group">
-            <label class="sg-filter-label">
-              Factory
-            </label>
-
-            <input
-              type="hidden"
-              name="factory_category"
-              id="factoryCategoryFilter"
-              value="{{ factory_category }}"
-            >
-
-            <div
-              class="sg-custom-select"
-              data-custom-select
-              data-input="factoryCategoryFilter"
-            >
-              <button
-                type="button"
-                class="sg-select-trigger"
-                aria-expanded="false"
-              >
-                <span class="sg-select-text">
-                  All Factory
-                </span>
-
-                <svg
-                  class="sg-select-chevron"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
-                  <path
-                    d="M7 10L12 15L17 10"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </button>
-
-              <div class="sg-select-menu">
-                <button
-                  type="button"
-                  class="sg-select-option"
-                  data-value=""
-                  data-label="All Factory"
-                >
-                  All Factory
-                </button>
-
-                {% for value, label in factory_category_choices %}
-                  <button
-                    type="button"
-                    class="sg-select-option"
-                    data-value="{{ value }}"
-                    data-label="{{ label }}"
-                  >
-                    {{ label }}
-                  </button>
-                {% endfor %}
-              </div>
-            </div>
-          </div>
-
           <div class="sg-filter-group">
             <label
               class="sg-filter-label"
@@ -2458,6 +2786,7 @@
     <form
       method="post"
       id="approveSuggestionForm"
+      hx-boost="false"
     >
       {% csrf_token %}
 
@@ -2512,44 +2841,93 @@
               Username
             </label>
 
-            <input
-              type="text"
-              name="username"
-              id="approveUsername"
-              class="suggestion-form-control"
-              required
+            <div
+              class="suggestion-username-wrap"
+              id="approveUsernameWrap"
             >
+              <input
+                type="text"
+                name="username"
+                id="approveUsername"
+                class="suggestion-form-control"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              >
+
+              <span
+                class="suggestion-username-state-icon"
+                id="approveUsernameStateIcon"
+                aria-hidden="true"
+              >
+                <svg
+                  class="username-state-check"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <path
+                    d="M5 12L10 17L19 7"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
 
             <div
               id="usernameFeedback"
               class="suggestion-username-feedback"
+              aria-live="polite"
             ></div>
           </div>
 
           <div class="suggestion-form-group">
             <label
               class="suggestion-form-label"
-              for="approveShiftCategory"
+              for="approveShiftId"
             >
               Shift
             </label>
 
-            <select
-              name="shift_category"
-              id="approveShiftCategory"
-              class="suggestion-form-control"
-              required
+            <input
+              type="hidden"
+              name="shift_id"
+              id="approveShiftId"
+              value=""
             >
-              <option value="">
-                Select Shift
-              </option>
 
-              {% for value, label in shift_categories %}
-                <option value="{{ value }}">
-                  {{ label }}
-                </option>
-              {% endfor %}
-            </select>
+            <div
+              class="sg-custom-select"
+              data-custom-select
+              data-input="approveShiftId"
+            >
+              <button
+                type="button"
+                class="sg-select-trigger"
+                aria-expanded="false"
+              >
+                <span class="sg-select-text">Select Shift</span>
+                <svg class="sg-select-chevron" viewBox="0 0 24 24" fill="none">
+                  <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <div class="sg-select-menu">
+                <button type="button" class="sg-select-option" data-value="" data-label="Select Shift">Select Shift</button>
+                {% for shift in active_shifts %}
+                  <button
+                    type="button"
+                    class="sg-select-option"
+                    data-value="{{ shift.id }}"
+                    data-label="{{ shift.name }} - {{ shift.get_category_display }}"
+                  >
+                    {{ shift.name }} - {{ shift.get_category_display }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
           </div>
 
           <div class="suggestion-form-group">
@@ -2560,22 +2938,36 @@
               Factory
             </label>
 
-            <select
+            <input
+              type="hidden"
               name="factory_category"
               id="approveFactoryCategory"
-              class="suggestion-form-control"
-              required
+              value=""
             >
-              <option value="">
-                Select Factory
-              </option>
 
-              {% for value, label in factory_category_choices %}
-                <option value="{{ value }}">
-                  {{ label }}
-                </option>
-              {% endfor %}
-            </select>
+            <div
+              class="sg-custom-select"
+              data-custom-select
+              data-input="approveFactoryCategory"
+            >
+              <button
+                type="button"
+                class="sg-select-trigger"
+                aria-expanded="false"
+              >
+                <span class="sg-select-text">Select Factory</span>
+                <svg class="sg-select-chevron" viewBox="0 0 24 24" fill="none">
+                  <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <div class="sg-select-menu">
+                <button type="button" class="sg-select-option" data-value="" data-label="Select Factory">Select Factory</button>
+                {% for value, label in factory_category_choices %}
+                  <button type="button" class="sg-select-option" data-value="{{ value }}" data-label="{{ label }}">{{ label }}</button>
+                {% endfor %}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2687,6 +3079,8 @@
     <form
       method="post"
       id="removeSuggestionForm"
+      hx-boost="false"
+      hx-disable
     >
       {% csrf_token %}
 
@@ -2816,17 +3210,32 @@
 </div>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
+  (function () {
     "use strict";
 
-    const page =
-      document.querySelector(
-        ".suggestion-page"
-      );
+    function initializeSuggestionPage(root) {
+      const searchRoot =
+        root && typeof root.querySelector === "function"
+          ? root
+          : document;
 
-    if (!page) {
-      return;
-    }
+      const page =
+        searchRoot.matches &&
+        searchRoot.matches(".suggestion-page")
+          ? searchRoot
+          : searchRoot.querySelector(".suggestion-page") ||
+            document.querySelector(".suggestion-page");
+
+      if (!page) {
+        return;
+      }
+
+      if (page.dataset.javascriptInitialized === "true") {
+        return;
+      }
+
+      page.dataset.javascriptInitialized = "true";
+
 
     const listUrl =
       page.dataset.listUrl;
@@ -2859,17 +3268,6 @@
       document.getElementById(
         "statusFilter"
       );
-
-    const shiftCategoryFilter =
-      document.getElementById(
-        "shiftCategoryFilter"
-      );
-
-    const factoryCategoryFilter =
-      document.getElementById(
-        "factoryCategoryFilter"
-      );
-
     const clearFilterBtn =
       document.getElementById(
         "clearFilterBtn"
@@ -2965,9 +3363,19 @@
         "usernameFeedback"
       );
 
-    const approveShiftCategory =
+    const approveUsernameWrap =
       document.getElementById(
-        "approveShiftCategory"
+        "approveUsernameWrap"
+      );
+
+    const approveUsernameStateIcon =
+      document.getElementById(
+        "approveUsernameStateIcon"
+      );
+
+    const approveShiftId =
+      document.getElementById(
+        "approveShiftId"
       );
 
     const approveFactoryCategory =
@@ -3520,25 +3928,6 @@
           statusFilter.value
         );
       }
-
-      if (
-        shiftCategoryFilter.value
-      ) {
-        params.set(
-          "shift_category",
-          shiftCategoryFilter.value
-        );
-      }
-
-      if (
-        factoryCategoryFilter.value
-      ) {
-        params.set(
-          "factory_category",
-          factoryCategoryFilter.value
-        );
-      }
-
       params.set(
         "page",
         pageNumber || 1
@@ -4526,20 +4915,10 @@
         function () {
           searchInput.value = "";
           statusFilter.value = "";
-          shiftCategoryFilter.value = "";
-          factoryCategoryFilter.value = "";
           activeSummaryStatus = "";
 
           refreshCustomSelect(
             "statusFilter"
-          );
-
-          refreshCustomSelect(
-            "shiftCategoryFilter"
-          );
-
-          refreshCustomSelect(
-            "factoryCategoryFilter"
           );
 
           updateSummaryCardState();
@@ -4553,30 +4932,152 @@
       );
     }
 
-    function checkUsername(username) {
-      username =
-        String(username || "").trim();
+    function normalizeUsername(value) {
+      return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "_")
+        .replace(/[^a-z0-9._-]/g, "")
+        .replace(/_{2,}/g, "_")
+        .replace(/^[_\-.]+|[_\-.]+$/g, "");
+    }
 
-      if (!username) {
-        usernameFeedback.className =
-          "suggestion-username-feedback error";
+    function buildAvailableUsername(value) {
+      const base =
+        normalizeUsername(value) ||
+        "user";
 
-        usernameFeedback.textContent =
-          "Username is required.";
+      const randomNumber =
+        String(
+          Math.floor(
+            100 + Math.random() * 900
+          )
+        );
 
-        usernameAvailable = false;
+      return (
+        base.substring(0, 22) +
+        randomNumber
+      );
+    }
 
-        return;
+    function setUsernameState(
+      state,
+      message,
+      suggestedUsername
+    ) {
+      if (approveUsernameWrap) {
+        approveUsernameWrap.classList.remove(
+          "is-checking",
+          "is-available",
+          "is-unavailable"
+        );
+
+        if (state === "checking") {
+          approveUsernameWrap.classList.add(
+            "is-checking"
+          );
+        }
+
+        if (state === "available") {
+          approveUsernameWrap.classList.add(
+            "is-available"
+          );
+        }
+
+        if (state === "unavailable") {
+          approveUsernameWrap.classList.add(
+            "is-unavailable"
+          );
+        }
       }
 
       usernameFeedback.className =
         "suggestion-username-feedback";
 
-      usernameFeedback.style.display =
-        "block";
+      if (state === "checking") {
+        usernameFeedback.classList.add(
+          "checking"
+        );
+      }
+
+      if (state === "available") {
+        usernameFeedback.classList.add(
+          "success"
+        );
+      }
+
+      if (state === "unavailable") {
+        usernameFeedback.classList.add(
+          "error"
+        );
+      }
+
+      if (
+        state === "unavailable" &&
+        suggestedUsername
+      ) {
+        usernameFeedback.innerHTML =
+          escapeHtml(message) +
+          ' You can use <button type="button" class="username-suggestion-link">' +
+          escapeHtml(suggestedUsername) +
+          "</button>.";
+
+        const suggestionButton =
+          usernameFeedback.querySelector(
+            ".username-suggestion-link"
+          );
+
+        if (suggestionButton) {
+          suggestionButton.addEventListener(
+            "click",
+            function () {
+              approveUsername.value =
+                suggestedUsername;
+
+              approveUsername.focus();
+
+              checkUsername(
+                suggestedUsername
+              );
+            }
+          );
+        }
+
+        return;
+      }
 
       usernameFeedback.textContent =
-        "Checking username...";
+        message || "";
+    }
+
+    function checkUsername(username) {
+      username =
+        normalizeUsername(username);
+
+      if (!username) {
+        usernameAvailable = false;
+
+        setUsernameState(
+          "unavailable",
+          "Enter a username."
+        );
+
+        return;
+      }
+
+      if (
+        approveUsername.value !== username
+      ) {
+        approveUsername.value =
+          username;
+      }
+
+      usernameAvailable = false;
+
+      setUsernameState(
+        "checking",
+        "Checking availability..."
+      );
 
       fetch(
         checkUsernameUrl +
@@ -4603,27 +5104,34 @@
             Boolean(data.available);
 
           if (data.available) {
-            usernameFeedback.className =
-              "suggestion-username-feedback success";
+            setUsernameState(
+              "available",
+              "This username is available."
+            );
 
-            usernameFeedback.textContent =
-              "Username is available.";
-          } else {
-            usernameFeedback.className =
-              "suggestion-username-feedback error";
-
-            usernameFeedback.textContent =
-              "Username already exists. Please choose another username.";
+            return;
           }
+
+          const suggestedUsername =
+            data.suggested_username ||
+            data.suggestion ||
+            buildAvailableUsername(
+              username
+            );
+
+          setUsernameState(
+            "unavailable",
+            "This username is not available.",
+            suggestedUsername
+          );
         })
         .catch(function () {
           usernameAvailable = false;
 
-          usernameFeedback.className =
-            "suggestion-username-feedback error";
-
-          usernameFeedback.textContent =
-            "Could not check username.";
+          setUsernameState(
+            "unavailable",
+            "Could not check username right now."
+          );
         });
     }
 
@@ -4649,15 +5157,24 @@
       approveUsername.value =
         username || "";
 
-      approveShiftCategory.value = "";
+      approveShiftId.value = "";
       approveFactoryCategory.value = "";
+
+      refreshCustomSelect("approveShiftId");
+      refreshCustomSelect("approveFactoryCategory");
 
       usernameFeedback.className =
         "suggestion-username-feedback";
 
       usernameFeedback.textContent = "";
-      usernameFeedback.style.display =
-        "none";
+
+      if (approveUsernameWrap) {
+        approveUsernameWrap.classList.remove(
+          "is-checking",
+          "is-available",
+          "is-unavailable"
+        );
+      }
 
       usernameAvailable = false;
 
@@ -4691,8 +5208,23 @@
 
       approveForm.action = "";
       approveUsername.value = "";
-      approveShiftCategory.value = "";
+      approveShiftId.value = "";
       approveFactoryCategory.value = "";
+      refreshCustomSelect("approveShiftId");
+      refreshCustomSelect("approveFactoryCategory");
+
+      if (approveUsernameWrap) {
+        approveUsernameWrap.classList.remove(
+          "is-checking",
+          "is-available",
+          "is-unavailable"
+        );
+      }
+
+      usernameFeedback.className =
+        "suggestion-username-feedback";
+
+      usernameFeedback.textContent = "";
       usernameAvailable = false;
 
       approveSubmitBtn.disabled = false;
@@ -4708,8 +5240,36 @@
       actionUrl,
       machineName
     ) {
-      removeForm.action =
-        actionUrl;
+      if (
+        !removeForm ||
+        !actionUrl
+      ) {
+        createToast(
+          "danger",
+          "Remove Failed",
+          "Remove URL was not found."
+        );
+
+        return;
+      }
+
+      removeForm.setAttribute(
+        "action",
+        actionUrl
+      );
+
+      removeForm.setAttribute(
+        "hx-boost",
+        "false"
+      );
+
+      removeForm.setAttribute(
+        "hx-disable",
+        ""
+      );
+
+      removeForm.dataset.submitting =
+        "false";
 
       removeMachineName.textContent =
         machineName || "---";
@@ -4738,7 +5298,12 @@
         "true"
       );
 
-      removeForm.action = "";
+      removeForm.removeAttribute(
+        "action"
+      );
+
+      removeForm.dataset.submitting =
+        "false";
 
       removeMachineName.textContent =
         "---";
@@ -4771,6 +5336,19 @@
       approveForm.addEventListener(
         "submit",
         function (event) {
+          if (!approveUsername.value.trim()) {
+            event.preventDefault();
+
+            createToast(
+              "danger",
+              "Username Required",
+              "Please enter a username."
+            );
+
+            approveUsername.focus();
+            return;
+          }
+
           if (!usernameAvailable) {
             event.preventDefault();
 
@@ -4780,15 +5358,16 @@
 
             createToast(
               "danger",
-              "Username Error",
-              "Please use an available username."
+              "Username Unavailable",
+              "Use an available username before creating the user."
             );
 
+            approveUsername.focus();
             return;
           }
 
           if (
-            !approveShiftCategory.value
+            !approveShiftId.value
           ) {
             event.preventDefault();
 
@@ -4820,6 +5399,166 @@
           approveSubmitBtn.innerHTML =
             '<span class="sg-spinner"></span>' +
             "<span>Creating...</span>";
+        }
+      );
+    }
+
+    if (removeForm) {
+      removeForm.addEventListener(
+        "submit",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (
+            removeForm.dataset.submitting ===
+            "true"
+          ) {
+            return;
+          }
+
+          const actionUrl =
+            removeForm.getAttribute(
+              "action"
+            );
+
+          if (!actionUrl) {
+            createToast(
+              "danger",
+              "Remove Failed",
+              "Remove URL was not found."
+            );
+
+            return;
+          }
+
+          const submitButton =
+            removeForm.querySelector(
+              'button[type="submit"]'
+            );
+
+          const originalButtonHtml =
+            submitButton
+              ? submitButton.innerHTML
+              : "";
+
+          removeForm.dataset.submitting =
+            "true";
+
+          if (submitButton) {
+            submitButton.disabled = true;
+
+            submitButton.innerHTML =
+              '<span class="sg-spinner"></span>' +
+              "<span>Removing...</span>";
+          }
+
+          fetch(
+            actionUrl,
+            {
+              method: "POST",
+              headers: {
+                "X-CSRFToken":
+                  getCookie(
+                    "csrftoken"
+                  ),
+                "X-Requested-With":
+                  "XMLHttpRequest",
+                "Accept":
+                  "application/json"
+              },
+              credentials:
+                "same-origin",
+              body:
+                new FormData(
+                  removeForm
+                )
+            }
+          )
+            .then(function (response) {
+              return response
+                .json()
+                .catch(function () {
+                  return {
+                    success: false,
+                    message:
+                      "Invalid server response."
+                  };
+                })
+                .then(function (data) {
+                  return {
+                    ok: response.ok,
+                    data: data
+                  };
+                });
+            })
+            .then(function (result) {
+              if (
+                !result.ok ||
+                !result.data.success
+              ) {
+                throw new Error(
+                  result.data.message ||
+                  "Unable to remove suggestion."
+                );
+              }
+
+              closeRemoveModal();
+
+              createToast(
+                "success",
+                "Suggestion Removed",
+                result.data.message ||
+                "Suggestion removed successfully."
+              );
+
+              updateSummaryValues(
+                result.data
+              );
+
+              const visibleRows =
+                tableBody
+                  ? tableBody.querySelectorAll(
+                      "tr"
+                    ).length
+                  : 0;
+
+              let targetPage =
+                currentPage;
+
+              if (
+                visibleRows <= 1 &&
+                currentPage > 1
+              ) {
+                targetPage =
+                  currentPage - 1;
+              }
+
+              loadSuggestions(
+                targetPage,
+                false
+              );
+            })
+            .catch(function (error) {
+              createToast(
+                "danger",
+                "Remove Failed",
+                error.message ||
+                "Unable to remove suggestion."
+              );
+            })
+            .finally(function () {
+              removeForm.dataset.submitting =
+                "false";
+
+              if (submitButton) {
+                submitButton.disabled =
+                  false;
+
+                submitButton.innerHTML =
+                  originalButtonHtml;
+              }
+            });
         }
       );
     }
@@ -5188,6 +5927,54 @@
       1,
       false
     );
-  });
+    }
+
+    function bootSuggestionPage(root) {
+      window.requestAnimationFrame(function () {
+        initializeSuggestionPage(root || document);
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+          bootSuggestionPage(document);
+        },
+        { once: true }
+      );
+    } else {
+      bootSuggestionPage(document);
+    }
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      function (event) {
+        bootSuggestionPage(
+          event.detail && event.detail.target
+            ? event.detail.target
+            : document
+        );
+      }
+    );
+
+    document.addEventListener(
+      "htmx:historyRestore",
+      function () {
+        bootSuggestionPage(document);
+      }
+    );
+
+    document.addEventListener(
+      "htmx:load",
+      function (event) {
+        bootSuggestionPage(
+          event.detail && event.detail.elt
+            ? event.detail.elt
+            : document
+        );
+      }
+    );
+  })();
 </script>
 {% endblock %}

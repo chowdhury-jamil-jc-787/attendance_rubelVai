@@ -5,12 +5,6 @@
 
 {% block content %}
 <style>
-  html,
-  body {
-    overflow-x: hidden !important;
-    background: #f4f7fb !important;
-  }
-
   body.user-modal-open {
     overflow: hidden !important;
   }
@@ -18,17 +12,11 @@
   .user-management-page,
   .user-management-page *,
   .user-management-page *::before,
-  .user-management-page *::after,
-  .user-modal-backdrop,
-  .user-modal-backdrop *,
-  .user-toast-container,
-  .user-toast-container * {
+  .user-management-page *::after {
     box-sizing: border-box;
   }
 
-  .user-management-page,
-  .user-modal-backdrop,
-  .user-toast-container {
+  .user-management-page {
     --um-primary: #2563eb;
     --um-primary-dark: #1d4ed8;
     --um-primary-soft: #eff6ff;
@@ -50,57 +38,36 @@
     --um-purple-soft: #ede9fe;
     --um-purple-border: #ddd6fe;
 
-    --um-cyan: #0e7490;
-    --um-cyan-soft: #cffafe;
-
     --um-text: #172033;
     --um-text-soft: #526078;
     --um-muted: #94a3b8;
     --um-border: #dce4ef;
     --um-surface: #ffffff;
 
-    --um-shadow: 0 8px 22px rgba(15, 23, 42, 0.065);
-    --um-shadow-hover: 0 15px 34px rgba(37, 99, 235, 0.12);
-  }
-
-  .user-management-page {
     width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
     color: var(--um-text);
-    font-weight: 400;
-    animation: userPageEnter 240ms ease both;
   }
 
   .user-management-page button,
   .user-management-page input {
     font: inherit;
-    font-weight: 400;
   }
 
-  .user-management-page a {
-    color: inherit;
-    font-weight: 400;
-    text-decoration: none;
+  .user-management-page button {
+    cursor: pointer;
   }
 
   .user-management-page svg {
     display: block;
   }
 
-  /* =========================================================
-     HERO
-  ========================================================= */
-
-  .user-management-page .um-hero {
+  .um-hero {
     position: relative;
-    z-index: 20;
-    min-height: 74px;
+    min-height: 78px;
     display: flex;
     align-items: center;
-    margin-bottom: 9px;
-    padding: 12px 16px;
+    margin-bottom: 10px;
+    padding: 14px 17px;
     overflow: hidden;
     color: #ffffff;
     background:
@@ -111,35 +78,24 @@
         #25b5c5 100%
       );
     border-radius: 15px;
-    box-shadow: 0 12px 26px rgba(63, 119, 223, 0.19);
+    box-shadow:
+      0 12px 26px
+      rgba(63, 119, 223, 0.19);
   }
 
-  .user-management-page .um-hero::before,
-  .user-management-page .um-hero::after {
+  .um-hero::before {
     content: "";
     position: absolute;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.11);
-    pointer-events: none;
-  }
-
-  .user-management-page .um-hero::before {
-    top: -88px;
+    top: -85px;
     right: -45px;
     width: 180px;
     height: 180px;
-    animation: userFloatShape 7s ease-in-out infinite;
+    background:
+      rgba(255, 255, 255, 0.11);
+    border-radius: 50%;
   }
 
-  .user-management-page .um-hero::after {
-    right: 145px;
-    bottom: -62px;
-    width: 105px;
-    height: 105px;
-    animation: userFloatShape 8s ease-in-out infinite reverse;
-  }
-
-  .user-management-page .um-hero-content {
+  .um-hero-content {
     position: relative;
     z-index: 2;
     width: 100%;
@@ -149,44 +105,33 @@
     gap: 14px;
   }
 
-  .user-management-page .um-hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  .um-hero-eyebrow {
     margin-bottom: 3px;
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 0.58rem;
+    color:
+      rgba(255, 255, 255, 0.84);
+    font-size: 0.6rem;
     font-weight: 700;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  .user-management-page .um-hero-eyebrow::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    background: #bbf7d0;
-    border-radius: 50%;
-    box-shadow: 0 0 0 3px rgba(187, 247, 208, 0.16);
-  }
-
-  .user-management-page .um-hero-title {
+  .um-hero-title {
     margin: 0;
     color: #ffffff;
-    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
-    font-weight: 400;
+    font-size:
+      clamp(1.08rem, 1.8vw, 1.4rem);
+    font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.015em;
   }
 
-  .user-management-page .um-hero-description {
+  .um-hero-description {
     margin: 4px 0 0;
-    color: rgba(255, 255, 255, 0.84);
-    font-size: 0.64rem;
-    font-weight: 400;
+    color:
+      rgba(255, 255, 255, 0.84);
+    font-size: 0.67rem;
   }
 
-  .user-management-page .um-hero-actions {
+  .um-hero-actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -194,52 +139,95 @@
     gap: 7px;
   }
 
-  .user-management-page .um-hero-button {
-    min-height: 38px;
+  .user-management-page .um-hero-actions .um-hero-button {
+    min-height: 38px !important;
     display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
     padding: 8px 12px !important;
-    border: 0 !important;
+    margin: 0 !important;
     border-radius: 11px !important;
-    cursor: pointer;
-    font-size: 0.68rem !important;
-    font-weight: 400 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-decoration: none !important;
+    font-size: 0.69rem !important;
+    font-weight: 600 !important;
     line-height: 1 !important;
-    white-space: nowrap;
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13);
+    white-space: nowrap !important;
+    box-shadow:
+      0 8px 18px
+      rgba(15, 23, 42, 0.13) !important;
     transition:
       transform 150ms ease,
       box-shadow 150ms ease,
-      filter 150ms ease;
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease !important;
   }
 
-  .user-management-page .um-hero-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.19);
-    filter: brightness(1.02);
+  .user-management-page .um-hero-actions .um-hero-button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow:
+      0 12px 24px
+      rgba(15, 23, 42, 0.19) !important;
+    text-decoration: none !important;
   }
 
-  .user-management-page .um-hero-button svg {
+  .user-management-page .um-hero-actions .um-hero-button svg {
     width: 16px;
     height: 16px;
-    flex: 0 0 16px;
   }
 
-  .user-management-page .um-sync-button {
+  .user-management-page .um-hero-actions .um-sync-button,
+  .user-management-page .um-hero-actions button.um-sync-button {
     color: #1d4ed8 !important;
-    background: #eff6ff !important;
+    background-color: #eff6ff !important;
+    background-image: none !important;
+    border: 1px solid #bfdbfe !important;
   }
 
-  .user-management-page .um-suggestion-button {
+  .user-management-page .um-hero-actions .um-sync-button:hover,
+  .user-management-page .um-hero-actions button.um-sync-button:hover {
+    color: #1e40af !important;
+    background-color: #dbeafe !important;
+    border-color: #93c5fd !important;
+  }
+
+  .user-management-page .um-hero-actions .um-suggestion-button,
+  .user-management-page .um-hero-actions a.um-suggestion-button,
+  .user-management-page .um-hero-actions a.um-suggestion-button:link,
+  .user-management-page .um-hero-actions a.um-suggestion-button:visited {
     color: #9a6700 !important;
-    background: #fff4cf !important;
+    background-color: #fff4cf !important;
+    background-image: none !important;
+    border: 1px solid #fde68a !important;
   }
 
-  .user-management-page .um-create-button {
+  .user-management-page .um-hero-actions .um-suggestion-button:hover,
+  .user-management-page .um-hero-actions a.um-suggestion-button:hover,
+  .user-management-page .um-hero-actions a.um-suggestion-button:focus {
+    color: #854d0e !important;
+    background-color: #fef3c7 !important;
+    border-color: #facc15 !important;
+  }
+
+  .user-management-page .um-hero-actions .um-create-button,
+  .user-management-page .um-hero-actions a.um-create-button,
+  .user-management-page .um-hero-actions a.um-create-button:link,
+  .user-management-page .um-hero-actions a.um-create-button:visited {
     color: #0f766e !important;
-    background: #ecfeff !important;
+    background-color: #ecfeff !important;
+    background-image: none !important;
+    border: 1px solid #a5f3fc !important;
+  }
+
+  .user-management-page .um-hero-actions .um-create-button:hover,
+  .user-management-page .um-hero-actions a.um-create-button:hover,
+  .user-management-page .um-hero-actions a.um-create-button:focus {
+    color: #115e59 !important;
+    background-color: #cffafe !important;
+    border-color: #67e8f9 !important;
   }
 
   .user-management-page .um-suggestion-count {
@@ -248,367 +236,421 @@
     display: inline-grid;
     place-items: center;
     padding: 0 6px;
-    color: #dc2626;
-    background: #fee2e2;
-    border: 1px solid #fecaca;
+    color: #dc2626 !important;
+    background-color: #fee2e2 !important;
+    border: 1px solid #fecaca !important;
     border-radius: 999px;
     font-size: 0.62rem;
-    font-weight: 400;
+    font-weight: 600;
   }
 
-  /* =========================================================
-     SUMMARY CARDS
-  ========================================================= */
-
-  .user-management-page .um-stat-grid {
+  .um-stat-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
     gap: 8px;
-    margin-bottom: 9px;
+    margin-bottom: 10px;
   }
 
-  .user-management-page .um-stat-card {
+  .um-stat-card {
     position: relative;
-    min-height: 70px;
+    min-height: 72px;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 11px 13px;
     overflow: hidden;
     background: #ffffff;
-    border: 1px solid rgba(220, 228, 239, 0.9);
+    border:
+      1px solid
+      rgba(220, 228, 239, 0.9);
     border-radius: 14px;
     cursor: pointer;
-    box-shadow: var(--um-shadow);
+    box-shadow:
+      0 8px 22px
+      rgba(15, 23, 42, 0.065);
     transition:
       transform 160ms ease,
       border-color 160ms ease,
       box-shadow 160ms ease;
   }
 
-  .user-management-page .um-stat-card::after {
+  .um-stat-card::before {
     content: "";
     position: absolute;
-    right: -34px;
-    bottom: -38px;
-    width: 92px;
-    height: 92px;
-    background: #f2f6ff;
-    border-radius: 50%;
-  }
-
-  .user-management-page .um-stat-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0 auto 0 0;
     width: 4px;
-    height: 100%;
     background: transparent;
-    transition: background-color 160ms ease;
   }
 
-  .user-management-page .um-stat-card:hover,
-  .user-management-page .um-stat-card.active {
-    transform: translateY(-3px);
-    border-color: var(--um-primary-border);
-    box-shadow: var(--um-shadow-hover);
+  .um-stat-card:hover,
+  .um-stat-card.active {
+    transform: translateY(-2px);
+    border-color:
+      var(--um-primary-border);
+    box-shadow:
+      0 15px 34px
+      rgba(37, 99, 235, 0.12);
   }
 
-  .user-management-page .um-stat-card.active::before {
+  .um-stat-card.active::before {
     background: var(--um-primary);
   }
 
-  .user-management-page .um-stat-icon {
-    position: relative;
-    z-index: 2;
-    width: 39px;
-    height: 39px;
-    min-width: 39px;
+  .um-stat-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
     display: grid;
     place-items: center;
     border-radius: 12px;
-    transition: transform 160ms ease;
   }
 
-  .user-management-page .um-stat-card:hover .um-stat-icon {
-    transform: rotate(-5deg) scale(1.07);
-  }
-
-  .user-management-page .um-stat-icon svg {
+  .um-stat-icon svg {
     width: 19px;
     height: 19px;
   }
 
-  .user-management-page .um-stat-icon.blue {
+  .um-stat-icon.blue {
     color: var(--um-primary);
-    background: var(--um-primary-soft);
+    background:
+      var(--um-primary-soft);
   }
 
-  .user-management-page .um-stat-icon.green {
+  .um-stat-icon.green {
     color: var(--um-success);
-    background: var(--um-success-soft);
+    background:
+      var(--um-success-soft);
   }
 
-  .user-management-page .um-stat-icon.red {
+  .um-stat-icon.red {
     color: var(--um-danger);
-    background: var(--um-danger-soft);
+    background:
+      var(--um-danger-soft);
   }
 
-  .user-management-page .um-stat-copy {
-    position: relative;
-    z-index: 2;
-    min-width: 0;
-  }
-
-  .user-management-page .um-stat-label {
+  .um-stat-label {
     color: var(--um-text-soft);
-    font-size: 0.56rem;
+    font-size: 0.58rem;
     font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
   }
 
-  .user-management-page .um-stat-value {
+  .um-stat-value {
     margin: 4px 0 0;
     color: var(--um-text);
-    font-size: 1.25rem;
-    font-weight: 400;
+    font-size: 1.3rem;
+    font-weight: 600;
     line-height: 1;
   }
 
-  /* =========================================================
-     FILTERS
-  ========================================================= */
-
-  .user-management-page .um-filter-card {
-    position: relative;
-    z-index: 500;
-    margin-bottom: 9px;
-    overflow: visible;
+  .um-filter-card,
+  .um-list-card {
     background: #ffffff;
-    border: 1px solid rgba(220, 228, 239, 0.9);
+    border:
+      1px solid
+      rgba(220, 228, 239, 0.9);
     border-radius: 14px;
-    box-shadow: var(--um-shadow);
+    box-shadow:
+      0 8px 22px
+      rgba(15, 23, 42, 0.065);
   }
 
-  .user-management-page .um-filter-body {
+  .um-filter-card {
+    position: relative;
+    z-index: 500;
+    margin-bottom: 10px;
+    overflow: visible;
+  }
+
+  .um-filter-body {
     padding: 11px 12px;
     overflow: visible;
   }
 
-  .user-management-page .um-filter-grid {
+  .um-filter-grid {
     display: grid;
     grid-template-columns:
-      minmax(220px, 1.75fr)
-      minmax(105px, 0.7fr)
-      minmax(120px, 0.8fr)
-      minmax(120px, 0.8fr)
+      minmax(220px, 1.7fr)
+      minmax(110px, 0.75fr)
+      minmax(130px, 0.85fr)
+      minmax(150px, 0.95fr)
       82px;
-    gap: 7px;
+    gap: 8px;
     align-items: end;
     overflow: visible;
   }
 
-  .user-management-page .um-filter-group {
+  .um-filter-group {
     position: relative;
     min-width: 0;
     overflow: visible;
   }
 
-  .user-management-page .um-filter-label {
+  .um-filter-label {
     display: block;
     margin-bottom: 4px;
     color: var(--um-text);
     font-size: 0.57rem;
     font-weight: 700;
-    line-height: 1.2;
     text-transform: uppercase;
   }
 
-  .user-management-page .um-search-field {
-    position: relative;
-    z-index: 800;
-  }
-
-  .user-management-page .um-search-input {
+  .um-search-input {
     width: 100%;
     height: 40px;
-    min-height: 40px;
     padding: 8px 11px;
     color: var(--um-text);
     background: #ffffff;
-    border: 1px solid var(--um-border);
+    border:
+      1px solid
+      var(--um-border);
     border-radius: 11px;
     outline: none;
     font-size: 0.7rem;
-    font-weight: 400;
-    transition:
-      border-color 150ms ease,
-      box-shadow 150ms ease;
   }
 
-  .user-management-page .um-search-input:focus {
-    border-color: var(--um-primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  .um-search-input:focus {
+    border-color:
+      var(--um-primary);
+    box-shadow:
+      0 0 0 3px
+      rgba(37, 99, 235, 0.08);
   }
 
-  .user-management-page .um-search-suggestions {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    left: 0;
-    z-index: 10000;
-    display: none;
-    max-height: 250px;
-    overflow-y: auto;
-    padding: 6px;
-    color: var(--um-text);
-    background: #ffffff;
-    border: 1px solid var(--um-border);
-    border-radius: 12px;
-    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.19);
-  }
-
-  .user-management-page .um-search-suggestions.show {
-    display: block;
-    animation: userDropdownEnter 150ms ease both;
-  }
-
-  .user-management-page .um-suggestion-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 9px;
-    border-radius: 9px;
-    cursor: pointer;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      transform 150ms ease;
-  }
-
-  .user-management-page .um-suggestion-item:hover {
-    color: var(--um-primary-dark);
-    background: var(--um-primary-soft);
-    transform: translateX(2px);
-  }
-
-  .user-management-page .um-suggestion-avatar {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    display: grid;
-    place-items: center;
-    color: var(--um-primary);
-    background: var(--um-primary-soft);
-    border-radius: 8px;
-  }
-
-  .user-management-page .um-suggestion-avatar svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .user-management-page .um-suggestion-name,
-  .user-management-page .um-no-suggestion {
-    font-size: 0.68rem;
-    font-weight: 400;
-  }
-
-  .user-management-page .um-suggestion-name {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .user-management-page .um-no-suggestion {
-    display: none;
-    padding: 13px 9px;
-    color: var(--um-muted);
-    text-align: center;
-  }
-
-  .user-management-page .um-custom-select {
-    position: relative;
-    z-index: 700;
-  }
-
-  .user-management-page .um-custom-select.open {
-    z-index: 11000;
-  }
-
-  .user-management-page .um-select-trigger {
-    width: 100%;
-    height: 40px;
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 7px;
-    padding: 8px 9px;
-    color: var(--um-text);
-    background: #ffffff;
-    border: 1px solid var(--um-border);
-    border-radius: 11px;
-    cursor: pointer;
-    font-size: 0.7rem;
-    font-weight: 400;
-    text-align: left;
-    transition:
-      border-color 150ms ease,
-      box-shadow 150ms ease;
-  }
-
-  .user-management-page .um-select-trigger:hover,
-  .user-management-page .um-custom-select.open .um-select-trigger {
-    border-color: var(--um-primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
-  }
-
-  .user-management-page .um-select-text {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .user-management-page .um-select-chevron {
-    width: 14px;
-    height: 14px;
-    min-width: 14px;
-    color: var(--um-text-soft);
-    transition: transform 160ms ease;
-  }
-
-  .user-management-page .um-custom-select.open .um-select-chevron {
-    transform: rotate(180deg);
-  }
-
-  .user-management-page .um-select-menu {
+  .um-search-suggestions {
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
     left: 0;
     z-index: 12000;
     display: none;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 6px;
+    background: #ffffff;
+    border:
+      1px solid
+      var(--um-border);
+    border-radius: 11px;
+    box-shadow:
+      0 20px 44px
+      rgba(15, 23, 42, 0.19);
+  }
+
+  .um-search-suggestions.show {
+    display: block;
+  }
+
+  .um-suggestion-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  .um-suggestion-item:hover {
+    color:
+      var(--um-primary-dark);
+    background:
+      var(--um-primary-soft);
+  }
+
+  .um-suggestion-avatar {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    color: var(--um-primary);
+    background:
+      var(--um-primary-soft);
+    border-radius: 8px;
+  }
+
+  .um-suggestion-avatar svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .um-suggestion-name,
+  .um-no-suggestion {
+    font-size: 0.68rem;
+  }
+
+  .um-no-suggestion {
+    display: none;
+    padding: 13px 9px;
+    color: var(--um-muted);
+    text-align: center;
+  }
+
+  .um-custom-select {
+    position: relative;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .um-custom-select.open {
+    z-index: 13000;
+  }
+
+  .user-management-page .um-select-trigger {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 5px 6px 5px 10px !important;
+    margin: 0 !important;
+
+    color: var(--um-text) !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border: 1px solid var(--um-border) !important;
+    border-radius: 11px !important;
+    outline: none !important;
+    box-shadow: none !important;
+
+    font-size: 0.7rem !important;
+    font-weight: 400 !important;
+    line-height: 1 !important;
+    text-align: left !important;
+
+    cursor: pointer !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      background-color 160ms ease !important;
+  }
+
+  .user-management-page .um-select-trigger:hover,
+  .user-management-page .um-custom-select.open
+  .um-select-trigger {
+    color: var(--um-text) !important;
+    background-color: #ffffff !important;
+    border-color: var(--um-primary) !important;
+    box-shadow:
+      0 0 0 3px
+      rgba(37, 99, 235, 0.08) !important;
+  }
+
+  .user-management-page .um-select-trigger:focus,
+  .user-management-page .um-select-trigger:focus-visible {
+    color: var(--um-text) !important;
+    background-color: #ffffff !important;
+    border-color: var(--um-primary) !important;
+    outline: none !important;
+    box-shadow:
+      0 0 0 3px
+      rgba(37, 99, 235, 0.08) !important;
+  }
+
+  .user-management-page .um-select-text {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    display: block !important;
+    overflow: hidden !important;
+    color: var(--um-text) !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .user-management-page .um-select-chevron {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    flex: 0 0 28px !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    padding: 0 0 1px !important;
+    margin: 0 !important;
+
+    color: #526078 !important;
+    background-color: #eef3f9 !important;
+    background-image: none !important;
+    border: 1px solid #dbe5f1 !important;
+    border-radius: 50% !important;
+
+    font-size: 0.58rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 160ms ease,
+      box-shadow 160ms ease !important;
+  }
+
+  .user-management-page svg.um-select-chevron {
+    padding: 7px !important;
+  }
+
+  .user-management-page span.um-select-chevron {
+    padding-bottom: 1px !important;
+  }
+
+  .user-management-page
+  .um-select-trigger:hover
+  .um-select-chevron {
+    color: var(--um-primary) !important;
+    background-color:
+      var(--um-primary-soft) !important;
+    border-color:
+      var(--um-primary-border) !important;
+  }
+
+  .user-management-page
+  .um-custom-select.open
+  .um-select-chevron {
+    color: #ffffff !important;
+    background-color:
+      var(--um-primary) !important;
+    border-color:
+      var(--um-primary) !important;
+    transform: rotate(180deg) !important;
+    box-shadow:
+      0 5px 12px
+      rgba(37, 99, 235, 0.22) !important;
+  }
+
+  .um-select-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 14000;
+    display: none;
     max-height: 220px;
     overflow-y: auto;
     padding: 6px;
-    color: var(--um-text);
     background: #ffffff;
-    border: 1px solid var(--um-border);
+    border:
+      1px solid
+      var(--um-border);
     border-radius: 11px;
-    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.19);
+    box-shadow:
+      0 20px 44px
+      rgba(15, 23, 42, 0.19);
   }
 
-  .user-management-page .um-custom-select.open .um-select-menu {
+  .um-custom-select.open
+  .um-select-menu {
     display: block;
-    animation: userDropdownEnter 150ms ease both;
   }
 
-  .user-management-page .um-select-option {
+  .um-select-option {
     width: 100%;
     display: flex;
     align-items: center;
@@ -619,141 +661,127 @@
     background: transparent;
     border: 0;
     border-radius: 8px;
-    cursor: pointer;
     font-size: 0.68rem;
-    font-weight: 400;
     text-align: left;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      transform 150ms ease;
   }
 
-  .user-management-page .um-select-option:hover,
-  .user-management-page .um-select-option.active {
-    color: var(--um-primary-dark);
-    background: var(--um-primary-soft);
-    transform: translateX(2px);
+  .um-select-option:hover,
+  .um-select-option.active {
+    color:
+      var(--um-primary-dark);
+    background:
+      var(--um-primary-soft);
   }
 
-  .user-management-page .um-select-option.active::after {
+  .um-select-option.active::after {
     content: "✓";
-    color: var(--um-primary);
-    font-size: 0.72rem;
-    font-weight: 400;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    background:
+      var(--um-primary);
+    border-radius: 50%;
+    font-size: 0.62rem;
+    font-weight: 700;
   }
 
-  .user-management-page .um-clear-button {
+  .um-clear-button {
     width: 100%;
     height: 40px;
-    min-height: 40px;
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 8px !important;
-    color: var(--um-text-soft) !important;
-    background: #edf2f8 !important;
-    border: 0 !important;
-    border-radius: 11px !important;
-    cursor: pointer;
-    font-size: 0.68rem !important;
-    font-weight: 400 !important;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      transform 150ms ease;
+    padding: 8px;
+    color: var(--um-text-soft);
+    background: #edf2f8;
+    border: 0;
+    border-radius: 11px;
+    font-size: 0.68rem;
   }
 
-  .user-management-page .um-clear-button:hover {
-    color: var(--um-danger) !important;
-    background: var(--um-danger-soft) !important;
-    transform: translateY(-1px);
+  .um-clear-button:hover {
+    color: var(--um-danger);
+    background:
+      var(--um-danger-soft);
   }
 
-  .user-management-page .um-clear-button svg {
+  .um-clear-button svg {
     width: 14px;
     height: 14px;
   }
 
-  /* =========================================================
-     USER LIST
-  ========================================================= */
-
-  .user-management-page .um-list-card {
-    position: relative;
-    z-index: 1;
-    width: 100%;
+  .um-list-card {
     overflow: hidden;
     margin-bottom: 14px;
-    background: #ffffff;
-    border: 1px solid rgba(220, 228, 239, 0.9);
-    border-radius: 14px;
-    box-shadow: var(--um-shadow);
   }
 
-  .user-management-page .um-list-body {
-    width: 100%;
+  .um-list-body {
     padding: 8px;
   }
 
-  .user-management-page .um-table-loader,
-  .user-management-page .um-infinite-loader {
+  .um-table-loader,
+  .um-infinite-loader {
     display: none;
     padding: 10px;
     color: var(--um-primary);
     font-size: 0.68rem;
-    font-weight: 400;
     text-align: center;
   }
 
-  .user-management-page .um-table-loader.show,
-  .user-management-page .um-infinite-loader.show {
+  .um-table-loader.show,
+  .um-infinite-loader.show {
     display: block;
   }
 
-  .user-management-page .um-loader-content {
+  .um-loader-content {
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
 
-  .user-management-page .um-spinner {
+  .um-spinner {
     width: 15px;
     height: 15px;
-    border: 2px solid var(--um-primary-border);
-    border-top-color: var(--um-primary);
+    border:
+      2px solid
+      var(--um-primary-border);
+    border-top-color:
+      var(--um-primary);
     border-radius: 50%;
-    animation: userSpin 0.7s linear infinite;
+    animation:
+      um-spin 0.7s linear infinite;
   }
 
-  .user-management-page .um-table-wrap {
+  .um-table-wrap {
     width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-    border: 1px solid var(--um-border);
+    overflow-x: auto;
+    border:
+      1px solid
+      var(--um-border);
     border-radius: 11px;
   }
 
-  .user-management-page .um-table {
+  .um-table {
     width: 100%;
-    max-width: 100%;
+    min-width: 850px;
     table-layout: fixed;
     border-collapse: collapse;
-    margin: 0;
     background: #ffffff;
   }
 
-  .user-management-page .um-table th,
-  .user-management-page .um-table td {
-    min-width: 0;
+  .um-table th,
+  .um-table td {
     text-align: center;
     vertical-align: middle;
   }
 
-  .user-management-page .um-table thead th {
-    height: 34px;
-    padding: 5px 3px;
+  .um-table thead th {
+    height: 36px;
+    padding: 6px 4px;
     color: var(--um-text-soft);
     background:
       linear-gradient(
@@ -761,414 +789,378 @@
         #f8faff 0%,
         #eef3f9 100%
       );
-    border: 1px solid var(--um-border);
-    font-size: clamp(0.44rem, 0.52vw, 0.56rem);
+    border:
+      1px solid
+      var(--um-border);
+    font-size: 0.55rem;
     font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: 0.015em;
     text-transform: uppercase;
-    white-space: nowrap;
   }
 
-  .user-management-page .um-table tbody td {
-    height: 52px;
-    padding: 5px 4px;
+  .um-table tbody td {
+    height: 54px;
+    padding: 5px 5px;
     color: var(--um-text);
     background: #ffffff;
-    border: 1px solid #e4eaf2;
-    font-size: clamp(0.5rem, 0.58vw, 0.64rem);
-    font-weight: 400;
-    line-height: 1.1;
+    border:
+      1px solid
+      #e4eaf2;
+    font-size: 0.62rem;
   }
 
-  .user-management-page .um-table tbody tr:nth-child(even) td {
+  .um-table tbody tr:nth-child(even) td {
     background: #fbfcff;
   }
 
-  .user-management-page .um-table tbody tr:hover td {
-    background: var(--um-primary-soft);
+  .um-table tbody tr:hover td {
+    background:
+      var(--um-primary-soft);
   }
 
-  .user-management-page .um-col-user {
+  .um-col-user {
     width: 18%;
   }
 
-  .user-management-page .um-col-enroll {
-    width: 17%;
+  .um-col-enroll {
+    width: 20%;
   }
 
-  .user-management-page .um-col-role {
-    width: 14%;
+  .um-col-role {
+    width: 13%;
   }
 
-  .user-management-page .um-col-shift {
+  .um-col-shift {
     width: 11%;
   }
 
-  .user-management-page .um-col-factory {
+  .um-col-factory {
     width: 17%;
   }
 
-  .user-management-page .um-col-status {
+  .um-col-status {
     width: 10%;
   }
 
-  .user-management-page .um-col-action {
+  .um-col-action {
     width: 9%;
   }
 
-  .user-management-page .um-user-cell {
-    min-width: 0;
+  .um-user-cell {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 6px;
+    gap: 7px;
     text-align: left;
   }
 
-  .user-management-page .um-user-avatar {
-    width: 29px;
-    height: 29px;
-    min-width: 29px;
+  .um-user-avatar {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
     display: grid;
     place-items: center;
     color: var(--um-primary);
-    background: var(--um-primary-soft);
-    border: 1px solid var(--um-primary-border);
+    background:
+      var(--um-primary-soft);
+    border:
+      1px solid
+      var(--um-primary-border);
     border-radius: 9px;
-    font-size: 0.61rem;
-    font-weight: 400;
+    font-size: 0.62rem;
+    font-weight: 600;
     text-transform: uppercase;
   }
 
-  .user-management-page .um-user-copy {
+  .um-user-copy {
     min-width: 0;
-    width: 100%;
   }
 
-  .user-management-page .um-username {
-    width: 100%;
+  .um-username,
+  .um-fullname {
     overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .um-username {
     color: var(--um-text);
-    font-size: clamp(0.52rem, 0.62vw, 0.66rem);
-    font-weight: 400;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    font-size: 0.65rem;
   }
 
-  .user-management-page .um-fullname {
-    width: 100%;
+  .um-fullname {
     margin-top: 2px;
-    overflow: hidden;
     color: var(--um-muted);
-    font-size: clamp(0.44rem, 0.5vw, 0.54rem);
-    font-weight: 400;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    font-size: 0.53rem;
   }
 
-  .user-management-page .um-enroll-box {
+  .um-enroll-box {
     max-width: 100%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 5px 6px;
-    color: var(--um-text);
+    gap: 6px;
+    padding: 5px 8px;
     background: #f8faff;
-    border: 1px solid var(--um-border);
+    border:
+      1px solid
+      var(--um-border);
     border-radius: 9px;
   }
 
-  .user-management-page .um-enroll-icon {
-    width: 23px;
-    height: 23px;
-    min-width: 23px;
+  .um-enroll-icon {
+    width: 25px;
+    height: 25px;
+    min-width: 25px;
     display: grid;
     place-items: center;
-    color: var(--um-cyan);
-    background: var(--um-cyan-soft);
+    color: #0e7490;
+    background: #cffafe;
     border-radius: 7px;
   }
 
-  .user-management-page .um-enroll-icon svg {
+  .um-enroll-icon svg {
     width: 13px;
     height: 13px;
   }
 
-  .user-management-page .um-enroll-copy {
+  .um-enroll-copy {
     min-width: 0;
     text-align: left;
   }
 
-  .user-management-page .um-enroll-id {
+  .um-enroll-id {
     color: var(--um-text);
-    font-size: clamp(0.5rem, 0.58vw, 0.62rem);
-    font-weight: 400;
+    font-size: 0.63rem;
   }
 
-  .user-management-page .um-device-name {
-    max-width: 90px;
-    margin-top: 1px;
+  .um-device-name {
+    max-width: 145px;
+    margin-top: 2px;
     overflow: hidden;
     color: var(--um-muted);
-    font-size: clamp(0.42rem, 0.48vw, 0.51rem);
-    font-weight: 400;
+    font-size: 0.52rem;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .user-management-page .um-pill {
+  .um-pill {
     max-width: calc(100% - 2px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 4px 6px;
+    gap: 4px;
+    padding: 4px 7px;
     overflow: hidden;
-    border: 1px solid transparent;
+    border:
+      1px solid transparent;
     border-radius: 999px;
-    font-size: clamp(0.45rem, 0.52vw, 0.57rem);
-    font-weight: 400;
-    line-height: 1;
+    font-size: 0.56rem;
     white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
-  .user-management-page .um-pill svg {
+  .um-pill svg {
     width: 11px;
     height: 11px;
     flex: 0 0 11px;
   }
 
-  .user-management-page .um-pill-text {
+  .um-pill-text {
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .user-management-page .um-role-pill {
+  .um-role-pill {
     color: var(--um-purple);
-    background: var(--um-purple-soft);
-    border-color: var(--um-purple-border);
+    background:
+      var(--um-purple-soft);
+    border-color:
+      var(--um-purple-border);
   }
 
-  .user-management-page .um-shift-pill {
+  .um-shift-pill {
     color: var(--um-warning);
-    background: var(--um-warning-soft);
-    border-color: var(--um-warning-border);
+    background:
+      var(--um-warning-soft);
+    border-color:
+      var(--um-warning-border);
   }
 
-  .user-management-page .um-factory-pill {
+  .um-factory-pill,
+  .um-status-active {
     color: var(--um-success);
-    background: var(--um-success-soft);
-    border-color: var(--um-success-border);
+    background:
+      var(--um-success-soft);
+    border-color:
+      var(--um-success-border);
   }
 
-  .user-management-page .um-status-active {
-    color: var(--um-success);
-    background: var(--um-success-soft);
-    border-color: var(--um-success-border);
-  }
-
-  .user-management-page .um-status-inactive {
+  .um-status-inactive {
     color: var(--um-danger);
-    background: var(--um-danger-soft);
-    border-color: var(--um-danger-border);
+    background:
+      var(--um-danger-soft);
+    border-color:
+      var(--um-danger-border);
   }
 
-  .user-management-page .um-action-stack {
+  .um-action-stack {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
   }
 
-  .user-management-page .um-action-button {
-    width: 29px;
-    height: 29px;
-    min-width: 29px;
-    display: inline-grid !important;
+  .um-action-button {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    display: inline-grid;
     place-items: center;
-    padding: 0 !important;
-    border-radius: 8px !important;
-    cursor: pointer;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      border-color 150ms ease,
-      transform 150ms ease,
-      box-shadow 150ms ease;
+    padding: 0;
+    border-radius: 8px;
   }
 
-  .user-management-page .um-action-button svg {
+  .um-action-button svg {
     width: 14px;
     height: 14px;
   }
 
-  .user-management-page .um-edit-button {
-    color: var(--um-primary) !important;
-    background: var(--um-primary-soft) !important;
-    border: 1px solid var(--um-primary-border) !important;
+  .um-edit-button {
+    color: var(--um-primary);
+    background:
+      var(--um-primary-soft);
+    border:
+      1px solid
+      var(--um-primary-border);
   }
 
-  .user-management-page .um-edit-button:hover {
-    color: #ffffff !important;
-    background: var(--um-primary) !important;
-    border-color: var(--um-primary) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(37, 99, 235, 0.23);
+  .um-delete-button {
+    color: var(--um-danger);
+    background:
+      var(--um-danger-soft);
+    border:
+      1px solid
+      var(--um-danger-border);
   }
 
-  .user-management-page .um-delete-button {
-    color: var(--um-danger) !important;
-    background: var(--um-danger-soft) !important;
-    border: 1px solid var(--um-danger-border) !important;
+  .um-edit-button:hover {
+    color: #ffffff;
+    background: var(--um-primary);
   }
 
-  .user-management-page .um-delete-button:hover {
-    color: #ffffff !important;
-    background: var(--um-danger) !important;
-    border-color: var(--um-danger) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(220, 38, 38, 0.23);
+  .um-delete-button:hover {
+    color: #ffffff;
+    background: var(--um-danger);
   }
 
-  .user-management-page .um-no-action {
-    color: var(--um-muted);
-    font-size: 0.56rem;
-    font-weight: 400;
-  }
-
-  .user-management-page .um-empty-state {
+  .um-empty-state {
     padding: 28px 14px;
     color: var(--um-muted);
     text-align: center;
   }
 
-  .user-management-page .um-empty-icon {
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    margin: 0 auto 8px;
-    color: var(--um-primary);
-    background: var(--um-primary-soft);
-    border-radius: 13px;
-  }
-
-  .user-management-page .um-empty-icon svg {
-    width: 22px;
-    height: 22px;
-  }
-
-  .user-management-page .um-empty-title {
+  .um-empty-title {
     color: var(--um-text);
-    font-size: 0.73rem;
+    font-size: 0.74rem;
     font-weight: 700;
   }
 
-  .user-management-page .um-empty-text {
+  .um-empty-text {
     margin-top: 3px;
     font-size: 0.61rem;
-    font-weight: 400;
   }
 
-  /* =========================================================
-     MOBILE CARDS
-  ========================================================= */
-
-  .user-management-page .um-mobile-list {
+  .um-mobile-list {
     display: none;
   }
 
-  .user-management-page .um-mobile-card {
+  .um-mobile-card {
     margin-bottom: 9px;
     padding: 11px;
     background: #ffffff;
-    border: 1px solid var(--um-border);
+    border:
+      1px solid
+      var(--um-border);
     border-radius: 12px;
-    box-shadow: 0 6px 15px rgba(15, 23, 42, 0.05);
   }
 
-  .user-management-page .um-mobile-header {
+  .um-mobile-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 9px;
     margin-bottom: 9px;
     padding-bottom: 9px;
-    border-bottom: 1px solid #e9eef5;
+    border-bottom:
+      1px solid
+      #e9eef5;
   }
 
-  .user-management-page .um-mobile-user {
+  .um-mobile-user {
     min-width: 0;
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  .user-management-page .um-mobile-grid {
+  .um-mobile-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
 
-  .user-management-page .um-mobile-item {
+  .um-mobile-item {
     min-width: 0;
     padding: 8px;
     background: #f8faff;
-    border: 1px solid #e7edf5;
+    border:
+      1px solid
+      #e7edf5;
     border-radius: 9px;
   }
 
-  .user-management-page .um-mobile-label {
+  .um-mobile-label {
     color: var(--um-muted);
     font-size: 0.53rem;
     font-weight: 700;
     text-transform: uppercase;
   }
 
-  .user-management-page .um-mobile-value {
+  .um-mobile-value {
     margin-top: 3px;
     overflow-wrap: anywhere;
     color: var(--um-text);
     font-size: 0.64rem;
-    font-weight: 400;
   }
 
-  .user-management-page .um-mobile-actions {
+  .um-mobile-actions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
     gap: 6px;
     margin-top: 9px;
   }
 
-  .user-management-page .um-mobile-action {
+  .um-mobile-action {
     min-height: 37px;
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border-radius: 9px !important;
-    font-size: 0.66rem !important;
-    font-weight: 400 !important;
+    border-radius: 9px;
+    font-size: 0.66rem;
   }
 
-  .user-management-page .um-mobile-action svg {
+  .um-mobile-action svg {
     width: 14px;
     height: 14px;
   }
 
-  .user-management-page .um-infinite-sentinel {
+  .um-infinite-sentinel {
     width: 100%;
     height: 1px;
   }
-
-  /* =========================================================
-     TOASTS
-  ========================================================= */
 
   .user-toast-container {
     position: fixed;
@@ -1176,64 +1168,58 @@
     right: 16px;
     z-index: 20000;
     width: 330px;
-    max-width: calc(100% - 32px);
+    max-width:
+      calc(100% - 32px);
   }
 
   .user-toast {
-    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 9px;
     margin-bottom: 9px;
     padding: 11px 12px;
-    overflow: hidden;
     color: #ffffff;
     border-radius: 13px;
-    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
-    animation: userToastEnter 220ms ease both;
-  }
-
-  .user-toast::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.65);
-    animation: userToastProgress 4.5s linear forwards;
+    box-shadow:
+      0 14px 34px
+      rgba(15, 23, 42, 0.2);
   }
 
   .user-toast.success {
-    background: linear-gradient(135deg, #15803d, #22c55e);
+    background:
+      linear-gradient(
+        135deg,
+        #15803d,
+        #22c55e
+      );
   }
 
   .user-toast.error,
   .user-toast.danger {
-    background: linear-gradient(135deg, #dc2626, #ef4444);
+    background:
+      linear-gradient(
+        135deg,
+        #dc2626,
+        #ef4444
+      );
   }
 
   .user-toast.warning {
-    background: linear-gradient(135deg, #a16207, #eab308);
+    background:
+      linear-gradient(
+        135deg,
+        #a16207,
+        #eab308
+      );
   }
 
   .user-toast.info {
-    background: linear-gradient(135deg, #2563eb, #06b6d4);
-  }
-
-  .user-toast-icon {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    display: grid;
-    place-items: center;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 9px;
-  }
-
-  .user-toast-icon svg {
-    width: 15px;
-    height: 15px;
+    background:
+      linear-gradient(
+        135deg,
+        #2563eb,
+        #06b6d4
+      );
   }
 
   .user-toast-copy {
@@ -1249,8 +1235,6 @@
   .user-toast-message {
     margin-top: 2px;
     font-size: 0.66rem;
-    font-weight: 400;
-    line-height: 1.4;
   }
 
   .user-toast-close {
@@ -1262,18 +1246,7 @@
     color: #ffffff;
     background: transparent;
     border: 0;
-    border-radius: 7px;
-    cursor: pointer;
   }
-
-  .user-toast-close svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  /* =========================================================
-     MODALS
-  ========================================================= */
 
   .user-modal-backdrop {
     position: fixed;
@@ -1283,9 +1256,9 @@
     align-items: center;
     justify-content: center;
     padding: 18px;
-    background: rgba(15, 23, 42, 0.62);
+    background:
+      rgba(15, 23, 42, 0.62);
     backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
   }
 
   .user-modal-backdrop.show {
@@ -1296,12 +1269,14 @@
     position: relative;
     width: min(460px, 100%);
     overflow: hidden;
-    color: var(--um-text);
     background: #ffffff;
-    border: 1px solid var(--um-border);
+    border:
+      1px solid
+      var(--um-border);
     border-radius: 21px;
-    box-shadow: 0 30px 85px rgba(15, 23, 42, 0.35);
-    animation: userModalEnter 200ms ease both;
+    box-shadow:
+      0 30px 85px
+      rgba(15, 23, 42, 0.35);
   }
 
   .user-modal-close {
@@ -1318,33 +1293,11 @@
     background: #eef2f7;
     border: 0;
     border-radius: 50%;
-    cursor: pointer;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      transform 150ms ease;
-  }
-
-  .user-modal-close:hover {
-    color: var(--um-danger);
-    background: var(--um-danger-soft);
-    transform: rotate(90deg);
-  }
-
-  .user-modal-close svg {
-    width: 17px;
-    height: 17px;
   }
 
   .user-modal-header {
-    padding: 29px 22px 16px;
+    padding: 28px 22px 16px;
     text-align: center;
-    background:
-      radial-gradient(
-        circle at top right,
-        rgba(37, 99, 235, 0.11),
-        transparent 38%
-      );
   }
 
   .user-modal-icon {
@@ -1356,36 +1309,33 @@
     border-radius: 18px;
   }
 
-  .user-modal-icon svg {
-    width: 27px;
-    height: 27px;
-  }
-
   .user-modal-icon.danger {
     color: var(--um-danger);
-    background: var(--um-danger-soft);
-    border: 1px solid var(--um-danger-border);
+    background:
+      var(--um-danger-soft);
+    border:
+      1px solid
+      var(--um-danger-border);
   }
 
   .user-modal-icon.primary {
     color: var(--um-primary);
-    background: var(--um-primary-soft);
-    border: 1px solid var(--um-primary-border);
+    background:
+      var(--um-primary-soft);
+    border:
+      1px solid
+      var(--um-primary-border);
   }
 
   .user-modal-title {
     margin: 0;
-    color: var(--um-text);
     font-size: 1.03rem;
-    font-weight: 400;
   }
 
   .user-modal-description {
     margin: 7px 0 0;
     color: var(--um-text-soft);
     font-size: 0.72rem;
-    font-weight: 400;
-    line-height: 1.45;
   }
 
   .user-modal-body {
@@ -1395,7 +1345,9 @@
   .user-delete-info {
     padding: 11px 12px;
     background: #f8faff;
-    border: 1px solid var(--um-border);
+    border:
+      1px solid
+      var(--um-border);
     border-radius: 12px;
   }
 
@@ -1408,27 +1360,24 @@
 
   .user-delete-value {
     margin-top: 4px;
-    overflow-wrap: anywhere;
-    color: var(--um-text);
     font-size: 0.78rem;
-    font-weight: 400;
   }
 
   .user-modal-warning {
     margin-top: 11px;
     padding: 10px 11px;
     color: var(--um-warning);
-    background: var(--um-warning-soft);
-    border: 1px solid var(--um-warning-border);
+    background:
+      var(--um-warning-soft);
+    border:
+      1px solid
+      var(--um-warning-border);
     border-radius: 11px;
     font-size: 0.66rem;
-    font-weight: 400;
-    line-height: 1.4;
   }
 
   .user-modal-actions {
     display: flex;
-    align-items: center;
     justify-content: flex-end;
     gap: 9px;
     padding: 19px 22px 22px;
@@ -1436,46 +1385,39 @@
 
   .user-modal-button {
     min-width: 112px;
-    min-height: 45px;
-    display: inline-flex !important;
+    min-height: 44px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    padding: 10px 16px !important;
-    border: 0 !important;
-    border-radius: 12px !important;
-    cursor: pointer;
-    font-size: 0.76rem !important;
-    font-weight: 400 !important;
-    transition:
-      transform 150ms ease,
-      box-shadow 150ms ease;
-  }
-
-  .user-modal-button:hover {
-    transform: translateY(-1px);
-  }
-
-  .user-modal-button svg {
-    width: 16px;
-    height: 16px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 12px;
   }
 
   .user-modal-cancel {
-    color: var(--um-text-soft) !important;
-    background: #edf2f8 !important;
+    color: var(--um-text-soft);
+    background: #edf2f8;
   }
 
   .user-modal-danger {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #dc2626, #ef4444) !important;
-    box-shadow: 0 10px 22px rgba(220, 38, 38, 0.24);
+    color: #ffffff;
+    background:
+      linear-gradient(
+        135deg,
+        #dc2626,
+        #ef4444
+      );
   }
 
   .user-modal-primary {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
-    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.24);
+    color: #ffffff;
+    background:
+      linear-gradient(
+        135deg,
+        #2563eb,
+        #1d4ed8
+      );
   }
 
   .user-sync-progress {
@@ -1488,16 +1430,21 @@
   .user-sync-progress-bar {
     width: 0;
     height: 100%;
-    background: linear-gradient(90deg, #2563eb, #06b6d4);
+    background:
+      linear-gradient(
+        90deg,
+        #2563eb,
+        #06b6d4
+      );
     border-radius: inherit;
-    transition: width 350ms ease;
+    transition:
+      width 350ms ease;
   }
 
   .user-sync-status {
     margin-top: 10px;
     color: var(--um-text-soft);
     font-size: 0.72rem;
-    font-weight: 400;
   }
 
   .user-sync-message {
@@ -1506,85 +1453,84 @@
     padding: 10px 11px;
     border-radius: 11px;
     font-size: 0.67rem;
-    font-weight: 400;
-    line-height: 1.4;
   }
 
   .user-sync-message.success {
     color: var(--um-success);
-    background: var(--um-success-soft);
-    border: 1px solid var(--um-success-border);
+    background:
+      var(--um-success-soft);
   }
 
   .user-sync-message.error {
     color: var(--um-danger);
-    background: var(--um-danger-soft);
-    border: 1px solid var(--um-danger-border);
+    background:
+      var(--um-danger-soft);
   }
 
-  /* =========================================================
-     RESPONSIVE
-  ========================================================= */
+  @keyframes um-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 
   @media (max-width: 1100px) {
-    .user-management-page .um-filter-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .um-filter-grid {
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
     }
 
-    .user-management-page .um-filter-group.search {
+    .um-filter-group.search {
       grid-column: span 2;
     }
   }
 
   @media (max-width: 991.98px) {
-    .user-management-page .um-table-wrap {
+    .um-table-wrap {
       display: none;
     }
 
-    .user-management-page .um-mobile-list {
+    .um-mobile-list {
       display: block;
     }
   }
 
   @media (max-width: 767.98px) {
-    .user-management-page .um-hero-content {
+    .um-hero-content {
       align-items: stretch;
       flex-direction: column;
     }
 
-    .user-management-page .um-hero-actions {
+    .um-hero-actions {
       justify-content: stretch;
     }
 
-    .user-management-page .um-hero-button {
+    .um-hero-button {
       flex: 1;
     }
 
-    .user-management-page .um-stat-grid {
+    .um-stat-grid {
       grid-template-columns: 1fr;
     }
 
-    .user-management-page .um-filter-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .um-filter-grid {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
     }
 
-    .user-management-page .um-filter-group.search {
+    .um-filter-group.search {
       grid-column: 1 / -1;
     }
   }
 
   @media (max-width: 575.98px) {
-    .user-management-page .um-hero-actions {
+    .um-filter-grid,
+    .um-mobile-grid,
+    .um-mobile-actions {
+      grid-template-columns: 1fr;
+    }
+
+    .um-hero-actions {
       display: grid;
-      grid-template-columns: 1fr;
-    }
-
-    .user-management-page .um-filter-grid,
-    .user-management-page .um-mobile-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .user-management-page .um-mobile-actions {
       grid-template-columns: 1fr;
     }
 
@@ -1596,190 +1542,9 @@
       width: 100%;
     }
   }
-
-  @keyframes userPageEnter {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes userDropdownEnter {
-    from {
-      opacity: 0;
-      transform: translateY(-5px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes userFloatShape {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-
-    50% {
-      transform: translateY(12px);
-    }
-  }
-
-  @keyframes userSpin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes userModalEnter {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.97);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes userToastEnter {
-    from {
-      opacity: 0;
-      transform: translateX(24px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes userToastExit {
-    from {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    to {
-      opacity: 0;
-      transform: translateX(24px);
-    }
-  }
-
-  @keyframes userToastProgress {
-    from {
-      width: 100%;
-    }
-
-    to {
-      width: 0;
-    }
-  }
 </style>
 
-{% if messages %}
-  <div class="user-toast-container" id="userToastContainer">
-    {% for message in messages %}
-      <div class="user-toast {{ message.tags|default:'info' }}">
-        <div class="user-toast-icon">
-          {% if message.tags == 'success' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M5 12L10 17L19 7"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M6 6L18 18M18 6L6 18"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-              />
-            </svg>
-          {% elif message.tags == 'warning' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 8V13"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-              />
-              <circle cx="12" cy="17" r="1" fill="currentColor" />
-              <path
-                d="M10.2 4.8L3.2 17C2.4 18.4 3.4 20 5 20H19C20.6 20 21.6 18.4 20.8 17L13.8 4.8C13 3.4 11 3.4 10.2 4.8Z"
-                stroke="currentColor"
-                stroke-width="1.9"
-              />
-            </svg>
-          {% else %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle
-                cx="12"
-                cy="12"
-                r="9"
-                stroke="currentColor"
-                stroke-width="2"
-              />
-              <path
-                d="M12 11V17"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-              <circle cx="12" cy="7" r="1" fill="currentColor" />
-            </svg>
-          {% endif %}
-        </div>
 
-        <div class="user-toast-copy">
-          <div class="user-toast-title">
-            {% if message.tags == 'success' %}
-              Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}
-              Error
-            {% elif message.tags == 'warning' %}
-              Warning
-            {% else %}
-              Notice
-            {% endif %}
-          </div>
-
-          <div class="user-toast-message">
-            {{ message }}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          class="user-toast-close"
-          aria-label="Close notification"
-        >
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M6 6L18 18M18 6L6 18"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
-          </svg>
-        </button>
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
 
 <div
   class="user-management-page"
@@ -1812,24 +1577,7 @@
             id="syncUsersBtn"
             data-url="{% url 'sync_users_ajax' %}"
           >
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M20 7V12H15M4 17V12H9"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M6.1 9A7 7 0 0 1 18.7 7.7L20 12M4 12L5.3 16.3A7 7 0 0 0 17.9 15"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-
-            <span>Sync Suggestions</span>
+            Sync Suggestions
           </button>
         {% endif %}
 
@@ -1838,26 +1586,16 @@
             href="{% url 'user_suggestion_list' %}"
             class="um-hero-button um-suggestion-button"
             id="viewSuggestionsBtn"
-            {% if pending_suggestions_count <= 0 %}style="display:none;"{% endif %}
+            {% if pending_suggestions_count <= 0 %}
+              style="display:none;"
+            {% endif %}
           >
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M9 18H15M10 22H14"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-              <path
-                d="M8.5 15.5C6.9 14.4 6 12.5 6 10.5C6 7.2 8.7 4.5 12 4.5C15.3 4.5 18 7.2 18 10.5C18 12.5 17.1 14.4 15.5 15.5C15 15.9 14.7 16.4 14.6 17H9.4C9.3 16.4 9 15.9 8.5 15.5Z"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linejoin="round"
-              />
-            </svg>
+            View Suggestions
 
-            <span>View Suggestions</span>
-
-            <span class="um-suggestion-count" id="pendingSuggestionBadge">
+            <span
+              class="um-suggestion-count"
+              id="pendingSuggestionBadge"
+            >
               {{ pending_suggestions_count|default:0 }}
             </span>
           </a>
@@ -1868,29 +1606,7 @@
             href="{% url 'user_create' %}"
             class="um-hero-button um-create-button"
           >
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle
-                cx="9"
-                cy="7"
-                r="4"
-                stroke="currentColor"
-                stroke-width="2"
-              />
-              <path
-                d="M3 21V19C3 15.7 5.7 13 9 13C10.5 13 11.9 13.6 13 14.5"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-              <path
-                d="M18 13V21M14 17H22"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-            </svg>
-
-            <span>Create User</span>
+            Create User
           </a>
         {% endif %}
       </div>
@@ -1898,9 +1614,15 @@
   </section>
 
   <section class="um-stat-grid">
-    <article class="um-stat-card active" data-status="">
+    <article
+      class="um-stat-card active"
+      data-status=""
+    >
       <div class="um-stat-icon blue">
-        <svg viewBox="0 0 24 24" fill="none">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+        >
           <circle
             cx="9"
             cy="8"
@@ -1908,35 +1630,38 @@
             stroke="currentColor"
             stroke-width="1.9"
           />
+
           <path
             d="M3 21V19C3 15.7 5.7 13 9 13C12.3 13 15 15.7 15 19V21"
             stroke="currentColor"
             stroke-width="1.9"
-            stroke-linecap="round"
-          />
-          <path
-            d="M17 8C19.2 8.3 21 10.2 21 12.5"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
           />
         </svg>
       </div>
 
-      <div class="um-stat-copy">
+      <div>
         <div class="um-stat-label">
           Total Users
         </div>
 
-        <p class="um-stat-value" id="statTotalUsers">
+        <p
+          class="um-stat-value"
+          id="statTotalUsers"
+        >
           {{ total_users|default:0 }}
         </p>
       </div>
     </article>
 
-    <article class="um-stat-card" data-status="active">
+    <article
+      class="um-stat-card"
+      data-status="active"
+    >
       <div class="um-stat-icon green">
-        <svg viewBox="0 0 24 24" fill="none">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+        >
           <circle
             cx="9"
             cy="8"
@@ -1944,36 +1669,44 @@
             stroke="currentColor"
             stroke-width="1.9"
           />
+
           <path
             d="M3 21V19C3 15.7 5.7 13 9 13C12.3 13 15 15.7 15 19V21"
             stroke="currentColor"
             stroke-width="1.9"
-            stroke-linecap="round"
           />
+
           <path
             d="M16 12L18 14L22 9"
             stroke="currentColor"
             stroke-width="1.9"
-            stroke-linecap="round"
-            stroke-linejoin="round"
           />
         </svg>
       </div>
 
-      <div class="um-stat-copy">
+      <div>
         <div class="um-stat-label">
           Active Users
         </div>
 
-        <p class="um-stat-value" id="statActiveUsers">
+        <p
+          class="um-stat-value"
+          id="statActiveUsers"
+        >
           {{ active_users_count|default:0 }}
         </p>
       </div>
     </article>
 
-    <article class="um-stat-card" data-status="inactive">
+    <article
+      class="um-stat-card"
+      data-status="inactive"
+    >
       <div class="um-stat-icon red">
-        <svg viewBox="0 0 24 24" fill="none">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+        >
           <circle
             cx="9"
             cy="8"
@@ -1981,27 +1714,30 @@
             stroke="currentColor"
             stroke-width="1.9"
           />
+
           <path
             d="M3 21V19C3 15.7 5.7 13 9 13C12.3 13 15 15.7 15 19V21"
             stroke="currentColor"
             stroke-width="1.9"
-            stroke-linecap="round"
           />
+
           <path
             d="M17 10L22 15M22 10L17 15"
             stroke="currentColor"
             stroke-width="1.9"
-            stroke-linecap="round"
           />
         </svg>
       </div>
 
-      <div class="um-stat-copy">
+      <div>
         <div class="um-stat-label">
           Inactive Users
         </div>
 
-        <p class="um-stat-value" id="statInactiveUsers">
+        <p
+          class="um-stat-value"
+          id="statInactiveUsers"
+        >
           {{ inactive_users_count|default:0 }}
         </p>
       </div>
@@ -2010,47 +1746,41 @@
 
   <section class="um-filter-card">
     <div class="um-filter-body">
-      <form method="get" action="{% url 'user_list' %}" id="userFilterForm">
+      <form
+        method="get"
+        action="{% url 'user_list' %}"
+        id="userFilterForm"
+      >
         <div class="um-filter-grid">
           <div class="um-filter-group search">
-            <label class="um-filter-label" for="userSearchInput">
+            <label
+              class="um-filter-label"
+              for="userSearchInput"
+            >
               Search User
             </label>
 
-            <div class="um-search-field" id="userSearchField">
-              <input
-                type="search"
-                name="search"
-                id="userSearchInput"
-                value="{{ search }}"
-                class="um-search-input"
-                placeholder="Search username, name or enroll ID..."
-                autocomplete="off"
-              >
-            </div>
+            <input
+              type="search"
+              name="search"
+              id="userSearchInput"
+              value="{{ search }}"
+              class="um-search-input"
+              placeholder="Search username, name or enroll ID..."
+              autocomplete="off"
+            >
 
-            <div class="um-search-suggestions" id="userSuggestions">
+            <div
+              class="um-search-suggestions"
+              id="userSuggestions"
+            >
               {% for username in all_usernames %}
                 <div
                   class="um-suggestion-item user-suggestion-item"
                   data-value="{{ username }}"
                 >
                   <div class="um-suggestion-avatar">
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <circle
-                        cx="12"
-                        cy="8"
-                        r="4"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                      />
-                      <path
-                        d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                      />
-                    </svg>
+                    {{ username|slice:":1" }}
                   </div>
 
                   <div class="um-suggestion-name">
@@ -2059,7 +1789,10 @@
                 </div>
               {% endfor %}
 
-              <div class="um-no-suggestion" id="noSuggestion">
+              <div
+                class="um-no-suggestion"
+                id="noSuggestion"
+              >
                 No user found
               </div>
             </div>
@@ -2072,15 +1805,15 @@
 
             <input
               type="hidden"
-              name="shift_category"
-              id="shiftCategoryFilter"
-              value="{{ shift_category }}"
+              name="shift"
+              id="shiftFilter"
+              value="{{ shift_id }}"
             >
 
             <div
               class="um-custom-select"
               data-custom-select
-              data-input="shiftCategoryFilter"
+              data-input="shiftFilter"
             >
               <button
                 type="button"
@@ -2091,19 +1824,9 @@
                   All Shift
                 </span>
 
-                <svg
-                  class="um-select-chevron"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
-                  <path
-                    d="M7 10L12 15L17 10"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
+                <span class="um-select-chevron">
+                  ▼
+                </span>
               </button>
 
               <div class="um-select-menu">
@@ -2116,14 +1839,14 @@
                   All Shift
                 </button>
 
-                {% for value, label in shift_category_choices %}
+                {% for shift in active_shifts %}
                   <button
                     type="button"
                     class="um-select-option"
-                    data-value="{{ value }}"
-                    data-label="{{ label }}"
+                    data-value="{{ shift.id }}"
+                    data-label="{{ shift }}"
                   >
-                    {{ label }}
+                    {{ shift }}
                   </button>
                 {% endfor %}
               </div>
@@ -2156,19 +1879,9 @@
                   All Factory
                 </span>
 
-                <svg
-                  class="um-select-chevron"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
-                  <path
-                    d="M7 10L12 15L17 10"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
+                <span class="um-select-chevron">
+                  ▼
+                </span>
               </button>
 
               <div class="um-select-menu">
@@ -2221,19 +1934,9 @@
                   All Device
                 </span>
 
-                <svg
-                  class="um-select-chevron"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
-                  <path
-                    d="M7 10L12 15L17 10"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
+                <span class="um-select-chevron">
+                  ▼
+                </span>
               </button>
 
               <div class="um-select-menu">
@@ -2261,7 +1964,10 @@
           </div>
 
           <div class="um-filter-group">
-            <label class="um-filter-label" aria-hidden="true">
+            <label
+              class="um-filter-label"
+              aria-hidden="true"
+            >
               &nbsp;
             </label>
 
@@ -2270,16 +1976,7 @@
               class="um-clear-button"
               id="clearUserFilterBtn"
             >
-              <svg viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M6 6L18 18M18 6L6 18"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                />
-              </svg>
-
-              <span>Clear</span>
+              Clear
             </button>
           </div>
         </div>
@@ -2289,7 +1986,10 @@
 
   <section class="um-list-card">
     <div class="um-list-body">
-      <div class="um-table-loader" id="tableLoader">
+      <div
+        class="um-table-loader"
+        id="tableLoader"
+      >
         <span class="um-loader-content">
           <span class="um-spinner"></span>
           Loading users...
@@ -2297,16 +1997,39 @@
       </div>
 
       <div class="um-table-wrap">
-        <table class="um-table" id="userTable">
+        <table
+          class="um-table"
+          id="userTable"
+        >
           <thead>
             <tr>
-              <th class="um-col-user">User</th>
-              <th class="um-col-enroll">Enroll ID / Device</th>
-              <th class="um-col-role">Role</th>
-              <th class="um-col-shift">Shift</th>
-              <th class="um-col-factory">Factory</th>
-              <th class="um-col-status">Status</th>
-              <th class="um-col-action">Action</th>
+              <th class="um-col-user">
+                User
+              </th>
+
+              <th class="um-col-enroll">
+                Enroll ID / Device
+              </th>
+
+              <th class="um-col-role">
+                Role
+              </th>
+
+              <th class="um-col-shift">
+                Shift
+              </th>
+
+              <th class="um-col-factory">
+                Factory
+              </th>
+
+              <th class="um-col-status">
+                Status
+              </th>
+
+              <th class="um-col-action">
+                Action
+              </th>
             </tr>
           </thead>
 
@@ -2334,45 +2057,25 @@
                 <td class="um-col-enroll">
                   <div class="um-enroll-box">
                     <div class="um-enroll-icon">
-                      <svg viewBox="0 0 24 24" fill="none">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
                         <path
-                          d="M12 3C8.1 3 5 6.1 5 10V12"
+                          d="M12 3C8.1 3 5 6.1 5 10V12M19 12V10C19 6.1 15.9 3 12 3M8 11V13C8 15.2 9.8 17 12 17C14.2 17 16 15.2 16 13V10"
                           stroke="currentColor"
                           stroke-width="1.8"
-                          stroke-linecap="round"
-                        />
-                        <path
-                          d="M19 12V10C19 6.1 15.9 3 12 3"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                        />
-                        <path
-                          d="M8 11V13C8 15.2 9.8 17 12 17C14.2 17 16 15.2 16 13V10"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
                         />
                       </svg>
                     </div>
 
                     <div class="um-enroll-copy">
                       <div class="um-enroll-id">
-                        {% if user.attendance_map.enrollid %}
-                          {{ user.attendance_map.enrollid }}
-                        {% else %}
-                          -
-                        {% endif %}
+                        {{ user.attendance_map.enrollid|default:"-" }}
                       </div>
 
                       <div class="um-device-name">
-                        {% if user.attendance_map.machine_name %}
-                          {{ user.attendance_map.machine_name }}
-                        {% elif user.attendance_map.device_id %}
-                          {{ user.attendance_map.device_id }}
-                        {% else %}
-                          -
-                        {% endif %}
+                        {{ user.attendance_map.device_id|default:"-" }}
                       </div>
                     </div>
                   </div>
@@ -2380,15 +2083,6 @@
 
                 <td class="um-col-role">
                   <span class="um-pill um-role-pill">
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-
                     <span class="um-pill-text">
                       {% for group in user.groups.all %}
                         {{ group.name }}{% if not forloop.last %}, {% endif %}
@@ -2401,40 +2095,20 @@
 
                 <td class="um-col-shift">
                   <span class="um-pill um-shift-pill">
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r="9"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                      />
-                      <path
-                        d="M12 7V12L15 14"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-
                     <span class="um-pill-text">
-                      {{ user.profile.get_shift_category_display|default:"-" }}
+                      {% if user.profile.shift %}
+                        {{ user.profile.shift }}
+                      {% elif user.profile.shift_category %}
+                        {{ user.profile.get_shift_category_display }}
+                      {% else %}
+                        -
+                      {% endif %}
                     </span>
                   </span>
                 </td>
 
                 <td class="um-col-factory">
                   <span class="um-pill um-factory-pill">
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M4 21V10L10 13V10L16 13V5H20V21H4Z"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-
                     <span class="um-pill-text">
                       {{ user.profile.factory_display_name|default:"-" }}
                     </span>
@@ -2444,44 +2118,11 @@
                 <td class="um-col-status">
                   {% if user.is_active %}
                     <span class="um-pill um-status-active">
-                      <svg viewBox="0 0 24 24" fill="none">
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="9"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                        />
-                        <path
-                          d="M8 12L11 15L16 9"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-
-                      <span>Active</span>
+                      Active
                     </span>
                   {% else %}
                     <span class="um-pill um-status-inactive">
-                      <svg viewBox="0 0 24 24" fill="none">
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="9"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                        />
-                        <path
-                          d="M9 9L15 15M15 9L9 15"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                        />
-                      </svg>
-
-                      <span>Inactive</span>
+                      Inactive
                     </span>
                   {% endif %}
                 </td>
@@ -2494,20 +2135,9 @@
                         class="um-action-button um-edit-button"
                         title="Edit user"
                         aria-label="Edit user"
+                        hx-boost="false"
                       >
-                        <svg viewBox="0 0 24 24" fill="none">
-                          <path
-                            d="M4 20H8L19 9L15 5L4 16V20Z"
-                            stroke="currentColor"
-                            stroke-width="1.9"
-                            stroke-linejoin="round"
-                          />
-                          <path
-                            d="M13.5 6.5L17.5 10.5"
-                            stroke="currentColor"
-                            stroke-width="1.9"
-                          />
-                        </svg>
+                        ✎
                       </a>
                     {% endif %}
 
@@ -2521,29 +2151,9 @@
                           title="Delete user"
                           aria-label="Delete user"
                         >
-                          <svg viewBox="0 0 24 24" fill="none">
-                            <path
-                              d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
-                              stroke="currentColor"
-                              stroke-width="1.9"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            />
-                            <path
-                              d="M10 11V17M14 11V17"
-                              stroke="currentColor"
-                              stroke-width="1.9"
-                              stroke-linecap="round"
-                            />
-                          </svg>
+                          ×
                         </button>
                       {% endif %}
-                    {% endif %}
-
-                    {% if not request.user.is_superuser and not perms.auth.change_user and not perms.auth.delete_user %}
-                      <span class="um-no-action">
-                        No action
-                      </span>
                     {% endif %}
                   </div>
                 </td>
@@ -2552,17 +2162,6 @@
               <tr>
                 <td colspan="7">
                   <div class="um-empty-state">
-                    <div class="um-empty-icon">
-                      <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M4 7L12 3L20 7V17L12 21L4 17V7Z"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                    </div>
-
                     <div class="um-empty-title">
                       No users found
                     </div>
@@ -2578,9 +2177,15 @@
         </table>
       </div>
 
-      <div class="um-mobile-list" id="mobileUserList">
+      <div
+        class="um-mobile-list"
+        id="mobileUserList"
+      >
         {% for user in page_obj %}
-          <article class="um-mobile-card" data-user-id="{{ user.id }}">
+          <article
+            class="um-mobile-card"
+            data-user-id="{{ user.id }}"
+          >
             <div class="um-mobile-header">
               <div class="um-mobile-user">
                 <div class="um-user-avatar">
@@ -2616,11 +2221,7 @@
                 </div>
 
                 <div class="um-mobile-value">
-                  {% if user.attendance_map.enrollid %}
-                    {{ user.attendance_map.enrollid }}
-                  {% else %}
-                    -
-                  {% endif %}
+                  {{ user.attendance_map.enrollid|default:"-" }}
                 </div>
               </div>
 
@@ -2630,13 +2231,7 @@
                 </div>
 
                 <div class="um-mobile-value">
-                  {% if user.attendance_map.machine_name %}
-                    {{ user.attendance_map.machine_name }}
-                  {% elif user.attendance_map.device_id %}
-                    {{ user.attendance_map.device_id }}
-                  {% else %}
-                    -
-                  {% endif %}
+                  {{ user.attendance_map.device_id|default:"-" }}
                 </div>
               </div>
 
@@ -2660,7 +2255,13 @@
                 </div>
 
                 <div class="um-mobile-value">
-                  {{ user.profile.get_shift_category_display|default:"-" }}
+                  {% if user.profile.shift %}
+                    {{ user.profile.shift }}
+                  {% elif user.profile.shift_category %}
+                    {{ user.profile.get_shift_category_display }}
+                  {% else %}
+                    -
+                  {% endif %}
                 </div>
               </div>
 
@@ -2680,16 +2281,8 @@
                 <a
                   href="{% url 'user_update' user.id %}"
                   class="um-mobile-action um-edit-button"
+                  hx-boost="false"
                 >
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M4 20H8L19 9L15 5L4 16V20Z"
-                      stroke="currentColor"
-                      stroke-width="1.9"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-
                   Edit
                 </a>
               {% endif %}
@@ -2702,16 +2295,6 @@
                     data-action="{% url 'user_delete' user.id %}"
                     data-username="{{ user.username }}"
                   >
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
-                        stroke="currentColor"
-                        stroke-width="1.9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-
                     Delete
                   </button>
                 {% endif %}
@@ -2720,17 +2303,6 @@
           </article>
         {% empty %}
           <div class="um-empty-state">
-            <div class="um-empty-icon">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M4 7L12 3L20 7V17L12 21L4 17V7Z"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-
             <div class="um-empty-title">
               No users found
             </div>
@@ -2738,14 +2310,20 @@
         {% endfor %}
       </div>
 
-      <div class="um-infinite-loader" id="infiniteLoader">
+      <div
+        class="um-infinite-loader"
+        id="infiniteLoader"
+      >
         <span class="um-loader-content">
           <span class="um-spinner"></span>
           Loading more users...
         </span>
       </div>
 
-      <div class="um-infinite-sentinel" id="infiniteSentinel"></div>
+      <div
+        class="um-infinite-sentinel"
+        id="infiniteSentinel"
+      ></div>
     </div>
   </section>
 </div>
@@ -2753,8 +2331,6 @@
 <div
   class="user-modal-backdrop"
   id="deleteModalBackdrop"
-  role="dialog"
-  aria-modal="true"
   aria-hidden="true"
 >
   <div class="user-modal">
@@ -2762,35 +2338,13 @@
       type="button"
       class="user-modal-close"
       id="deleteModalClose"
-      aria-label="Close delete dialog"
     >
-      <svg viewBox="0 0 24 24" fill="none">
-        <path
-          d="M6 6L18 18M18 6L6 18"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-      </svg>
+      ×
     </button>
 
     <div class="user-modal-header">
       <div class="user-modal-icon danger">
-        <svg viewBox="0 0 24 24" fill="none">
-          <path
-            d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M10 11V17M14 11V17"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-          />
-        </svg>
+        !
       </div>
 
       <h2 class="user-modal-title">
@@ -2798,11 +2352,17 @@
       </h2>
 
       <p class="user-modal-description">
-        This account and its related user data will be permanently removed.
+        This account and related user data will be permanently removed.
       </p>
     </div>
 
-    <form method="post" id="deleteUserForm">
+    <form
+      method="post"
+      id="deleteUserForm"
+      action=""
+      hx-boost="false"
+      hx-disable
+    >
       {% csrf_token %}
 
       <div class="user-modal-body">
@@ -2811,7 +2371,10 @@
             Username
           </div>
 
-          <div class="user-delete-value" id="deleteUsername">
+          <div
+            class="user-delete-value"
+            id="deleteUsername"
+          >
             ---
           </div>
         </div>
@@ -2833,17 +2396,8 @@
         <button
           type="submit"
           class="user-modal-button user-modal-danger"
+          id="deleteUserSubmitButton"
         >
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-
           Delete User
         </button>
       </div>
@@ -2854,8 +2408,6 @@
 <div
   class="user-modal-backdrop"
   id="syncModalBackdrop"
-  role="dialog"
-  aria-modal="true"
   aria-hidden="true"
 >
   <div class="user-modal">
@@ -2863,37 +2415,14 @@
       type="button"
       class="user-modal-close"
       id="syncModalClose"
-      aria-label="Close sync dialog"
       style="display:none;"
     >
-      <svg viewBox="0 0 24 24" fill="none">
-        <path
-          d="M6 6L18 18M18 6L6 18"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-      </svg>
+      ×
     </button>
 
     <div class="user-modal-header">
       <div class="user-modal-icon primary">
-        <svg viewBox="0 0 24 24" fill="none">
-          <path
-            d="M20 7V12H15M4 17V12H9"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M6.1 9A7 7 0 0 1 18.7 7.7L20 12M4 12L5.3 16.3A7 7 0 0 0 17.9 15"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+        ↻
       </div>
 
       <h2 class="user-modal-title">
@@ -2901,20 +2430,29 @@
       </h2>
 
       <p class="user-modal-description">
-        Checking attendance-machine users and updating the suggestion list.
+        Checking attendance-machine users and updating suggestions.
       </p>
     </div>
 
     <div class="user-modal-body">
       <div class="user-sync-progress">
-        <div class="user-sync-progress-bar" id="syncProgressBar"></div>
+        <div
+          class="user-sync-progress-bar"
+          id="syncProgressBar"
+        ></div>
       </div>
 
-      <div class="user-sync-status" id="syncStatusText">
+      <div
+        class="user-sync-status"
+        id="syncStatusText"
+      >
         Preparing sync...
       </div>
 
-      <div class="user-sync-message" id="syncSuccessBox"></div>
+      <div
+        class="user-sync-message"
+        id="syncSuccessBox"
+      ></div>
     </div>
 
     <div
@@ -2934,72 +2472,249 @@
 </div>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
+  function initializeUserManagementPage() {
     "use strict";
 
-    const userPage = document.querySelector(".user-management-page");
+    const userPage =
+      document.querySelector(
+        ".user-management-page"
+      );
 
     if (!userPage) {
       return;
     }
 
-    const userListUrl = userPage.dataset.userListUrl;
-    const currentUserId = Number(userPage.dataset.currentUserId || 0);
+    if (
+      userPage.dataset.initialized ===
+      "true"
+    ) {
+      return;
+    }
 
-    const lastPermissions = {
-      can_edit: userPage.dataset.canEditUser === "true",
-      can_delete: userPage.dataset.canDeleteUser === "true"
+    userPage.dataset.initialized =
+      "true";
+
+    if (
+      window
+        .userManagementAbortController
+    ) {
+      window
+        .userManagementAbortController
+        .abort();
+    }
+
+    if (
+      window.userManagementObserver
+    ) {
+      window
+        .userManagementObserver
+        .disconnect();
+    }
+
+    const controller =
+      new AbortController();
+
+    const signal =
+      controller.signal;
+
+    window
+      .userManagementAbortController =
+      controller;
+
+    const userListUrl =
+      userPage.dataset.userListUrl;
+
+    const currentUserId =
+      Number(
+        userPage.dataset
+          .currentUserId || 0
+      );
+
+    const permissions = {
+      can_edit:
+        userPage.dataset
+          .canEditUser === "true",
+
+      can_delete:
+        userPage.dataset
+          .canDeleteUser === "true"
     };
 
-    const searchInput = document.getElementById("userSearchInput");
-    const shiftFilter = document.getElementById("shiftCategoryFilter");
-    const factoryFilter = document.getElementById("factoryCategoryFilter");
-    const deviceFilter = document.getElementById("deviceFilter");
-    const clearButton = document.getElementById("clearUserFilterBtn");
-    const statCards = document.querySelectorAll(".um-stat-card");
-    const suggestions = document.getElementById("userSuggestions");
-    const suggestionItems = document.querySelectorAll(".user-suggestion-item");
-    const noSuggestion = document.getElementById("noSuggestion");
-    const tableLoader = document.getElementById("tableLoader");
-    const infiniteLoader = document.getElementById("infiniteLoader");
-    const infiniteSentinel = document.getElementById("infiniteSentinel");
-    const tableBody = document.getElementById("userTableBody");
-    const mobileList = document.getElementById("mobileUserList");
-    const statTotalUsers = document.getElementById("statTotalUsers");
-    const statActiveUsers = document.getElementById("statActiveUsers");
-    const statInactiveUsers = document.getElementById("statInactiveUsers");
-    const deleteBackdrop = document.getElementById("deleteModalBackdrop");
-    const deleteForm = document.getElementById("deleteUserForm");
-    const deleteClose = document.getElementById("deleteModalClose");
-    const deleteCancel = document.getElementById("deleteCancelBtn");
-    const deleteUsername = document.getElementById("deleteUsername");
-    const syncButton = document.getElementById("syncUsersBtn");
-    const syncBackdrop = document.getElementById("syncModalBackdrop");
-    const syncClose = document.getElementById("syncModalClose");
-    const syncDoneButton = document.getElementById("syncDoneBtn");
-    const syncActions = document.getElementById("syncModalActions");
-    const syncProgressBar = document.getElementById("syncProgressBar");
-    const syncStatusText = document.getElementById("syncStatusText");
-    const syncSuccessBox = document.getElementById("syncSuccessBox");
-    const viewSuggestionsButton = document.getElementById("viewSuggestionsBtn");
-    const pendingSuggestionBadge = document.getElementById("pendingSuggestionBadge");
+    const searchInput =
+      document.getElementById(
+        "userSearchInput"
+      );
 
-    let debounceTimer = null;
+    const shiftFilter =
+      document.getElementById(
+        "shiftFilter"
+      );
+
+    const factoryFilter =
+      document.getElementById(
+        "factoryCategoryFilter"
+      );
+
+    const deviceFilter =
+      document.getElementById(
+        "deviceFilter"
+      );
+
+    const clearButton =
+      document.getElementById(
+        "clearUserFilterBtn"
+      );
+
+    const statCards =
+      userPage.querySelectorAll(
+        ".um-stat-card"
+      );
+
+    const suggestions =
+      document.getElementById(
+        "userSuggestions"
+      );
+
+    const suggestionItems =
+      userPage.querySelectorAll(
+        ".user-suggestion-item"
+      );
+
+    const noSuggestion =
+      document.getElementById(
+        "noSuggestion"
+      );
+
+    const tableLoader =
+      document.getElementById(
+        "tableLoader"
+      );
+
+    const infiniteLoader =
+      document.getElementById(
+        "infiniteLoader"
+      );
+
+    const infiniteSentinel =
+      document.getElementById(
+        "infiniteSentinel"
+      );
+
+    const tableBody =
+      document.getElementById(
+        "userTableBody"
+      );
+
+    const mobileList =
+      document.getElementById(
+        "mobileUserList"
+      );
+
+    const statTotal =
+      document.getElementById(
+        "statTotalUsers"
+      );
+
+    const statActive =
+      document.getElementById(
+        "statActiveUsers"
+      );
+
+    const statInactive =
+      document.getElementById(
+        "statInactiveUsers"
+      );
+
+    const deleteBackdrop =
+      document.getElementById(
+        "deleteModalBackdrop"
+      );
+
+    const deleteForm =
+      document.getElementById(
+        "deleteUserForm"
+      );
+
+    const deleteClose =
+      document.getElementById(
+        "deleteModalClose"
+      );
+
+    const deleteCancel =
+      document.getElementById(
+        "deleteCancelBtn"
+      );
+
+    const deleteUsername =
+      document.getElementById(
+        "deleteUsername"
+      );
+
+    const syncButton =
+      document.getElementById(
+        "syncUsersBtn"
+      );
+
+    const syncBackdrop =
+      document.getElementById(
+        "syncModalBackdrop"
+      );
+
+    const syncClose =
+      document.getElementById(
+        "syncModalClose"
+      );
+
+    const syncDone =
+      document.getElementById(
+        "syncDoneBtn"
+      );
+
+    const syncActions =
+      document.getElementById(
+        "syncModalActions"
+      );
+
+    const syncProgress =
+      document.getElementById(
+        "syncProgressBar"
+      );
+
+    const syncStatus =
+      document.getElementById(
+        "syncStatusText"
+      );
+
+    const syncMessage =
+      document.getElementById(
+        "syncSuccessBox"
+      );
+
+    const suggestionsButton =
+      document.getElementById(
+        "viewSuggestionsBtn"
+      );
+
+    const suggestionBadge =
+      document.getElementById(
+        "pendingSuggestionBadge"
+      );
+
     let currentPage = 1;
     let hasNextPage = false;
     let isLoading = false;
     let activeStatus = "";
+    let debounceTimer = null;
     let observerStarted = false;
 
     const pageSize = 20;
-    const loadedUserIds = new Set();
+    const loadedUserIds =
+      new Set();
 
     function escapeHtml(value) {
-      if (value === null || value === undefined) {
-        return "";
-      }
-
-      return String(value)
+      return String(
+        value ?? ""
+      )
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -3008,211 +2723,355 @@
     }
 
     function getInitial(value) {
-      const text = String(value || "").trim();
+      const text =
+        String(value || "").trim();
 
-      return text ? text.charAt(0).toUpperCase() : "?";
+      return text
+        ? text.charAt(0).toUpperCase()
+        : "?";
     }
 
-    function closeSearchSuggestions() {
+    function getCookie(name) {
+      const cookies =
+        document.cookie
+          .split(";")
+          .map(function (item) {
+            return item.trim();
+          });
+
+      for (
+        let index = 0;
+        index < cookies.length;
+        index += 1
+      ) {
+        const cookie =
+          cookies[index];
+
+        if (
+          cookie.startsWith(
+            name + "="
+          )
+        ) {
+          return decodeURIComponent(
+            cookie.substring(
+              name.length + 1
+            )
+          );
+        }
+      }
+
+      return "";
+    }
+
+    function closeSuggestions() {
       if (suggestions) {
-        suggestions.classList.remove("show");
+        suggestions.classList.remove(
+          "show"
+        );
       }
     }
 
-    function openSearchSuggestions() {
-      closeAllCustomSelects();
-
-      if (suggestions) {
-        suggestions.classList.add("show");
-      }
-    }
-
-    function closeAllCustomSelects(exception) {
-      document
-        .querySelectorAll("[data-custom-select].open")
-        .forEach(function (box) {
-          if (box === exception) {
+    function closeSelects(
+      exception
+    ) {
+      userPage
+        .querySelectorAll(
+          "[data-custom-select].open"
+        )
+        .forEach(function (select) {
+          if (select === exception) {
             return;
           }
 
-          box.classList.remove("open");
+          select.classList.remove(
+            "open"
+          );
 
-          const trigger = box.querySelector(".um-select-trigger");
+          const trigger =
+            select.querySelector(
+              ".um-select-trigger"
+            );
 
           if (trigger) {
-            trigger.setAttribute("aria-expanded", "false");
+            trigger.setAttribute(
+              "aria-expanded",
+              "false"
+            );
           }
         });
     }
 
-    function closeAllMenus() {
-      closeSearchSuggestions();
-      closeAllCustomSelects();
+    function closeMenus() {
+      closeSuggestions();
+      closeSelects();
     }
 
-    function filterSuggestions(value) {
-      const keyword = String(value || "").toLowerCase().trim();
-      let visibleCount = 0;
+    function filterSuggestions(
+      value
+    ) {
+      const keyword =
+        String(value || "")
+          .toLowerCase()
+          .trim();
 
-      suggestionItems.forEach(function (item) {
-        const itemValue = String(item.dataset.value || "").toLowerCase();
-        const matches = itemValue.includes(keyword);
+      let visible = 0;
 
-        item.style.display = matches ? "flex" : "none";
+      suggestionItems.forEach(
+        function (item) {
+          const matches =
+            String(
+              item.dataset.value || ""
+            )
+              .toLowerCase()
+              .includes(keyword);
 
-        if (matches) {
-          visibleCount += 1;
+          item.style.display =
+            matches ? "flex" : "none";
+
+          if (matches) {
+            visible += 1;
+          }
         }
-      });
-
-      if (noSuggestion) {
-        noSuggestion.style.display = visibleCount === 0 ? "block" : "none";
-      }
-    }
-
-    function refreshCustomSelect(inputId) {
-      const box = document.querySelector(
-        '[data-custom-select][data-input="' + inputId + '"]'
       );
 
-      const hiddenInput = document.getElementById(inputId);
-
-      if (!box || !hiddenInput) {
-        return;
-      }
-
-      const currentValue = hiddenInput.value || "";
-      const display = box.querySelector(".um-select-text");
-
-      let selectedOption = Array.from(
-        box.querySelectorAll(".um-select-option")
-      ).find(function (option) {
-        return String(option.dataset.value || "") === String(currentValue);
-      });
-
-      if (!selectedOption) {
-        selectedOption = box.querySelector('.um-select-option[data-value=""]');
-        hiddenInput.value = "";
-      }
-
-      box.querySelectorAll(".um-select-option").forEach(function (option) {
-        option.classList.remove("active");
-      });
-
-      if (selectedOption) {
-        selectedOption.classList.add("active");
-
-        if (display) {
-          display.textContent =
-            selectedOption.dataset.label ||
-            selectedOption.textContent.trim();
-        }
+      if (noSuggestion) {
+        noSuggestion.style.display =
+          visible === 0
+            ? "block"
+            : "none";
       }
     }
 
-    document.querySelectorAll("[data-custom-select]").forEach(function (box) {
-      const inputId = box.dataset.input;
-      const hiddenInput = document.getElementById(inputId);
-      const trigger = box.querySelector(".um-select-trigger");
+    function refreshSelect(
+      inputId
+    ) {
+      const box =
+        userPage.querySelector(
+          '[data-custom-select][data-input="' +
+          inputId +
+          '"]'
+        );
 
-      if (!hiddenInput || !trigger) {
+      const input =
+        document.getElementById(
+          inputId
+        );
+
+      if (!box || !input) {
         return;
       }
 
-      refreshCustomSelect(inputId);
+      const options =
+        box.querySelectorAll(
+          ".um-select-option"
+        );
 
-      trigger.addEventListener("click", function (event) {
-        event.preventDefault();
-        event.stopPropagation();
+      const display =
+        box.querySelector(
+          ".um-select-text"
+        );
 
-        closeSearchSuggestions();
+      let selected = null;
 
-        const shouldOpen = !box.classList.contains("open");
+      options.forEach(
+        function (option) {
+          const active =
+            String(
+              option.dataset.value || ""
+            ) ===
+            String(input.value || "");
 
-        closeAllCustomSelects(box);
-        box.classList.toggle("open", shouldOpen);
-        trigger.setAttribute("aria-expanded", String(shouldOpen));
+          option.classList.toggle(
+            "active",
+            active
+          );
+
+          if (active) {
+            selected = option;
+          }
+        }
+      );
+
+      if (!selected) {
+        selected =
+          box.querySelector(
+            '.um-select-option[data-value=""]'
+          );
+
+        input.value = "";
+      }
+
+      if (
+        selected &&
+        display
+      ) {
+        display.textContent =
+          selected.dataset.label ||
+          selected.textContent.trim();
+      }
+    }
+
+    userPage
+      .querySelectorAll(
+        "[data-custom-select]"
+      )
+      .forEach(function (box) {
+        const inputId =
+          box.dataset.input;
+
+        const input =
+          document.getElementById(
+            inputId
+          );
+
+        const trigger =
+          box.querySelector(
+            ".um-select-trigger"
+          );
+
+        if (!input || !trigger) {
+          return;
+        }
+
+        refreshSelect(inputId);
+
+        trigger.addEventListener(
+          "click",
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            closeSuggestions();
+
+            const open =
+              !box.classList.contains(
+                "open"
+              );
+
+            closeSelects(box);
+
+            box.classList.toggle(
+              "open",
+              open
+            );
+
+            trigger.setAttribute(
+              "aria-expanded",
+              String(open)
+            );
+          }
+        );
+
+        box
+          .querySelectorAll(
+            ".um-select-option"
+          )
+          .forEach(
+            function (option) {
+              option.addEventListener(
+                "click",
+                function (event) {
+                  event.preventDefault();
+                  event.stopPropagation();
+
+                  input.value =
+                    option.dataset.value ||
+                    "";
+
+                  refreshSelect(
+                    inputId
+                  );
+
+                  box.classList.remove(
+                    "open"
+                  );
+
+                  trigger.setAttribute(
+                    "aria-expanded",
+                    "false"
+                  );
+
+                  loadUsers(
+                    1,
+                    false
+                  );
+                }
+              );
+            }
+          );
       });
-
-      box.querySelectorAll(".um-select-option").forEach(function (option) {
-        option.addEventListener("click", function (event) {
-          event.preventDefault();
-          event.stopPropagation();
-
-          hiddenInput.value = option.dataset.value || "";
-
-          refreshCustomSelect(inputId);
-
-          box.classList.remove("open");
-          trigger.setAttribute("aria-expanded", "false");
-
-          loadUsers(1, false);
-        });
-      });
-    });
 
     function closeToast(toast) {
       if (!toast) {
         return;
       }
 
-      toast.style.animation = "userToastExit 220ms ease forwards";
-
-      window.setTimeout(function () {
-        toast.remove();
-      }, 220);
+      toast.remove();
     }
 
-    function createToastContainer() {
-      const container = document.createElement("div");
+    document
+      .querySelectorAll(
+        ".user-toast"
+      )
+      .forEach(function (toast) {
+        const closeButton =
+          toast.querySelector(
+            ".user-toast-close"
+          );
 
-      container.className = "user-toast-container";
-      container.id = "userToastContainer";
+        if (closeButton) {
+          closeButton.addEventListener(
+            "click",
+            function () {
+              closeToast(toast);
+            }
+          );
+        }
 
-      document.body.appendChild(container);
+        window.setTimeout(
+          function () {
+            closeToast(toast);
+          },
+          4500
+        );
+      });
 
-      return container;
-    }
+    function createToast(
+      type,
+      title,
+      message
+    ) {
+      let container =
+        document.getElementById(
+          "userToastContainer"
+        );
 
-    function toastIcon(type) {
-      if (type === "success") {
-        return (
-          '<svg viewBox="0 0 24 24" fill="none">' +
-            '<path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>' +
-          "</svg>"
+      if (!container) {
+        container =
+          document.createElement(
+            "div"
+          );
+
+        container.id =
+          "userToastContainer";
+
+        container.className =
+          "user-toast-container";
+
+        document.body.appendChild(
+          container
         );
       }
 
-      if (type === "danger" || type === "error") {
-        return (
-          '<svg viewBox="0 0 24 24" fill="none">' +
-            '<path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>' +
-          "</svg>"
+      const toast =
+        document.createElement(
+          "div"
         );
-      }
 
-      return (
-        '<svg viewBox="0 0 24 24" fill="none">' +
-          '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"></circle>' +
-          '<path d="M12 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>' +
-          '<circle cx="12" cy="7" r="1" fill="currentColor"></circle>' +
-        "</svg>"
-      );
-    }
-
-    function createToast(type, title, message) {
-      const container =
-        document.getElementById("userToastContainer") ||
-        createToastContainer();
-
-      const toast = document.createElement("div");
-
-      toast.className = "user-toast " + type;
+      toast.className =
+        "user-toast " + type;
 
       toast.innerHTML =
-        '<div class="user-toast-icon">' +
-          toastIcon(type) +
-        "</div>" +
         '<div class="user-toast-copy">' +
           '<div class="user-toast-title">' +
             escapeHtml(title) +
@@ -3221,302 +3080,292 @@
             escapeHtml(message) +
           "</div>" +
         "</div>" +
-        '<button type="button" class="user-toast-close">' +
-          '<svg viewBox="0 0 24 24" fill="none">' +
-            '<path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>' +
-          "</svg>" +
-        "</button>";
+        '<button type="button" class="user-toast-close">×</button>';
 
-      container.appendChild(toast);
+      container.appendChild(
+        toast
+      );
 
       toast
-        .querySelector(".user-toast-close")
-        .addEventListener("click", function () {
-          closeToast(toast);
-        });
-
-      window.setTimeout(function () {
-        closeToast(toast);
-      }, 4500);
-    }
-
-    document.querySelectorAll(".user-toast").forEach(function (toast) {
-      const closeButton = toast.querySelector(".user-toast-close");
-
-      if (closeButton) {
-        closeButton.addEventListener("click", function () {
-          closeToast(toast);
-        });
-      }
-
-      window.setTimeout(function () {
-        closeToast(toast);
-      }, 4500);
-    });
-
-    function getCookie(name) {
-      let cookieValue = null;
-
-      if (document.cookie && document.cookie !== "") {
-        const cookies = document.cookie.split(";");
-
-        for (let index = 0; index < cookies.length; index += 1) {
-          const cookie = cookies[index].trim();
-
-          if (
-            cookie.substring(0, name.length + 1) ===
-            name + "="
-          ) {
-            cookieValue = decodeURIComponent(
-              cookie.substring(name.length + 1)
-            );
-
-            break;
+        .querySelector(
+          ".user-toast-close"
+        )
+        .addEventListener(
+          "click",
+          function () {
+            toast.remove();
           }
-        }
-      }
+        );
 
-      return cookieValue;
+      window.setTimeout(
+        function () {
+          toast.remove();
+        },
+        4500
+      );
     }
 
-    function readInitialUserIds() {
+    function readUserIds() {
       loadedUserIds.clear();
 
-      document.querySelectorAll("[data-user-id]").forEach(function (item) {
-        const id = item.dataset.userId;
-
-        if (id) {
-          loadedUserIds.add(String(id));
-        }
-      });
+      userPage
+        .querySelectorAll(
+          "[data-user-id]"
+        )
+        .forEach(function (item) {
+          if (item.dataset.userId) {
+            loadedUserIds.add(
+              String(
+                item.dataset.userId
+              )
+            );
+          }
+        });
     }
 
-    readInitialUserIds();
+    readUserIds();
 
     if (searchInput) {
-      searchInput.addEventListener("focus", function () {
-        openSearchSuggestions();
-        filterSuggestions(searchInput.value);
-      });
+      searchInput.addEventListener(
+        "focus",
+        function () {
+          closeSelects();
 
-      searchInput.addEventListener("click", function (event) {
-        event.stopPropagation();
+          suggestions.classList.add(
+            "show"
+          );
 
-        openSearchSuggestions();
-        filterSuggestions(searchInput.value);
-      });
-
-      searchInput.addEventListener("input", function () {
-        openSearchSuggestions();
-        filterSuggestions(searchInput.value);
-
-        window.clearTimeout(debounceTimer);
-
-        debounceTimer = window.setTimeout(function () {
-          loadUsers(1, false);
-        }, 320);
-      });
-
-      searchInput.addEventListener("search", function () {
-        if (!searchInput.value.trim()) {
-          loadUsers(1, false);
+          filterSuggestions(
+            searchInput.value
+          );
         }
-      });
+      );
+
+      searchInput.addEventListener(
+        "input",
+        function () {
+          suggestions.classList.add(
+            "show"
+          );
+
+          filterSuggestions(
+            searchInput.value
+          );
+
+          window.clearTimeout(
+            debounceTimer
+          );
+
+          debounceTimer =
+            window.setTimeout(
+              function () {
+                loadUsers(
+                  1,
+                  false
+                );
+              },
+              320
+            );
+        }
+      );
     }
 
-    suggestionItems.forEach(function (item) {
-      item.addEventListener("click", function () {
-        searchInput.value = item.dataset.value || "";
+    suggestionItems.forEach(
+      function (item) {
+        item.addEventListener(
+          "click",
+          function () {
+            searchInput.value =
+              item.dataset.value ||
+              "";
 
-        closeSearchSuggestions();
-        loadUsers(1, false);
-      });
-    });
+            closeSuggestions();
 
-    statCards.forEach(function (card) {
-      card.addEventListener("click", function () {
-        activeStatus = card.dataset.status || "";
+            loadUsers(
+              1,
+              false
+            );
+          }
+        );
+      }
+    );
 
-        statCards.forEach(function (item) {
-          item.classList.remove("active");
-        });
+    statCards.forEach(
+      function (card) {
+        card.addEventListener(
+          "click",
+          function () {
+            activeStatus =
+              card.dataset.status ||
+              "";
 
-        card.classList.add("active");
+            statCards.forEach(
+              function (item) {
+                item.classList.remove(
+                  "active"
+                );
+              }
+            );
 
-        closeAllMenus();
-        loadUsers(1, false);
-      });
-    });
+            card.classList.add(
+              "active"
+            );
+
+            closeMenus();
+
+            loadUsers(
+              1,
+              false
+            );
+          }
+        );
+      }
+    );
 
     if (clearButton) {
-      clearButton.addEventListener("click", function () {
-        searchInput.value = "";
-        shiftFilter.value = "";
-        factoryFilter.value = "";
-        deviceFilter.value = "";
-        activeStatus = "";
+      clearButton.addEventListener(
+        "click",
+        function () {
+          searchInput.value = "";
+          shiftFilter.value = "";
+          factoryFilter.value = "";
+          deviceFilter.value = "";
+          activeStatus = "";
 
-        refreshCustomSelect("shiftCategoryFilter");
-        refreshCustomSelect("factoryCategoryFilter");
-        refreshCustomSelect("deviceFilter");
-
-        statCards.forEach(function (card) {
-          card.classList.toggle(
-            "active",
-            (card.dataset.status || "") === ""
+          refreshSelect(
+            "shiftFilter"
           );
-        });
 
-        closeAllMenus();
-        loadUsers(1, false);
-      });
+          refreshSelect(
+            "factoryCategoryFilter"
+          );
+
+          refreshSelect(
+            "deviceFilter"
+          );
+
+          statCards.forEach(
+            function (card) {
+              card.classList.toggle(
+                "active",
+                (
+                  card.dataset.status ||
+                  ""
+                ) === ""
+              );
+            }
+          );
+
+          closeMenus();
+
+          loadUsers(
+            1,
+            false
+          );
+        }
+      );
     }
 
-    function buildUrl(pageNumber) {
-      const params = new URLSearchParams();
+    function buildUrl(
+      pageNumber
+    ) {
+      const params =
+        new URLSearchParams();
 
-      if (searchInput.value.trim()) {
-        params.set("search", searchInput.value.trim());
-      }
-
-      if (shiftFilter.value) {
-        params.set("shift_category", shiftFilter.value);
-      }
-
-      if (factoryFilter.value) {
-        params.set("factory_category", factoryFilter.value);
-      }
-
-      if (deviceFilter.value) {
-        params.set("device", deviceFilter.value);
-      }
-
-      if (activeStatus) {
-        params.set("status", activeStatus);
-      }
-
-      params.set("page", pageNumber || 1);
-      params.set("page_size", pageSize);
-
-      return userListUrl + "?" + params.toString();
-    }
-
-    function renderStatus(user) {
-      if (user.is_active) {
-        return (
-          '<span class="um-pill um-status-active">' +
-            '<svg viewBox="0 0 24 24" fill="none">' +
-              '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"></circle>' +
-              '<path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>' +
-            "</svg>" +
-            "<span>Active</span>" +
-          "</span>"
+      if (
+        searchInput.value.trim()
+      ) {
+        params.set(
+          "search",
+          searchInput.value.trim()
         );
       }
 
+      if (shiftFilter.value) {
+        params.set(
+          "shift",
+          shiftFilter.value
+        );
+      }
+
+      if (factoryFilter.value) {
+        params.set(
+          "factory_category",
+          factoryFilter.value
+        );
+      }
+
+      if (deviceFilter.value) {
+        params.set(
+          "device",
+          deviceFilter.value
+        );
+      }
+
+      if (activeStatus) {
+        params.set(
+          "status",
+          activeStatus
+        );
+      }
+
+      params.set(
+        "page",
+        pageNumber || 1
+      );
+
+      params.set(
+        "page_size",
+        pageSize
+      );
+
       return (
-        '<span class="um-pill um-status-inactive">' +
-          '<svg viewBox="0 0 24 24" fill="none">' +
-            '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"></circle>' +
-            '<path d="M9 9L15 15M15 9L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>' +
-          "</svg>" +
-          "<span>Inactive</span>" +
-        "</span>"
+        userListUrl +
+        "?" +
+        params.toString()
       );
     }
 
-    function renderRolePill(value) {
-      return (
-        '<span class="um-pill um-role-pill">' +
-          '<svg viewBox="0 0 24 24" fill="none">' +
-            '<path d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>' +
-          "</svg>" +
-          '<span class="um-pill-text">' +
-            escapeHtml(value || "No Role") +
-          "</span>" +
-        "</span>"
-      );
+    function renderStatus(user) {
+      return user.is_active
+        ? '<span class="um-pill um-status-active">Active</span>'
+        : '<span class="um-pill um-status-inactive">Inactive</span>';
     }
 
-    function renderShiftPill(value) {
-      return (
-        '<span class="um-pill um-shift-pill">' +
-          '<svg viewBox="0 0 24 24" fill="none">' +
-            '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"></circle>' +
-            '<path d="M12 7V12L15 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>' +
-          "</svg>" +
-          '<span class="um-pill-text">' +
-            escapeHtml(value || "-") +
-          "</span>" +
-        "</span>"
-      );
-    }
+    function renderActions(
+      user,
+      userPermissions
+    ) {
+      let html =
+        '<div class="um-action-stack">';
 
-    function renderFactoryPill(value) {
-      return (
-        '<span class="um-pill um-factory-pill">' +
-          '<svg viewBox="0 0 24 24" fill="none">' +
-            '<path d="M4 21V10L10 13V10L16 13V5H20V21H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>' +
-          "</svg>" +
-          '<span class="um-pill-text">' +
-            escapeHtml(value || "-") +
-          "</span>" +
-        "</span>"
-      );
-    }
-
-    function editIcon() {
-      return (
-        '<svg viewBox="0 0 24 24" fill="none">' +
-          '<path d="M4 20H8L19 9L15 5L4 16V20Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>' +
-        "</svg>"
-      );
-    }
-
-    function deleteIcon() {
-      return (
-        '<svg viewBox="0 0 24 24" fill="none">' +
-          '<path d="M4 7H20M9 7V4H15V7M7 7L8 21H16L17 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path>' +
-        "</svg>"
-      );
-    }
-
-    function renderActions(user, permissions) {
-      let html = '<div class="um-action-stack">';
-
-      if (permissions.can_edit) {
+      if (
+        userPermissions.can_edit
+      ) {
         html +=
           '<a href="' +
-            escapeHtml(user.edit_url) +
-            '" class="um-action-button um-edit-button" title="Edit user">' +
-            editIcon() +
-          "</a>";
+          escapeHtml(
+            user.edit_url
+          ) +
+          '" class="um-action-button um-edit-button" title="Edit user" aria-label="Edit user" hx-boost="false">✎</a>';
       }
 
       if (
-        permissions.can_delete &&
+        userPermissions.can_delete &&
         !user.is_superuser &&
-        Number(user.id) !== currentUserId
+        Number(user.id) !==
+          currentUserId
       ) {
         html +=
           '<button type="button" class="um-action-button um-delete-button delete-user-btn" data-action="' +
-            escapeHtml(user.delete_url) +
-            '" data-username="' +
-            escapeHtml(user.username) +
-            '" title="Delete user">' +
-            deleteIcon() +
-          "</button>";
-      }
-
-      if (
-        !permissions.can_edit &&
-        !(
-          permissions.can_delete &&
-          !user.is_superuser &&
-          Number(user.id) !== currentUserId
-        )
-      ) {
-        html += '<span class="um-no-action">No action</span>';
+          escapeHtml(
+            user.delete_url
+          ) +
+          '" data-username="' +
+          escapeHtml(
+            user.username
+          ) +
+          '">×</button>';
       }
 
       html += "</div>";
@@ -3524,255 +3373,379 @@
       return html;
     }
 
-    function emptyTableHtml() {
-      return (
-        "<tr>" +
-          '<td colspan="7">' +
-            '<div class="um-empty-state">' +
-              '<div class="um-empty-icon">' +
-                '<svg viewBox="0 0 24 24" fill="none">' +
-                  '<path d="M4 7L12 3L20 7V17L12 21L4 17V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>' +
-                "</svg>" +
+    function renderRows(
+      users,
+      userPermissions
+    ) {
+      return users
+        .map(function (user) {
+          const deviceText =
+            user.device_id ||
+            user.deviceid ||
+            "-";
+
+          return (
+            '<tr data-user-id="' +
+            escapeHtml(user.id) +
+            '">' +
+              '<td class="um-col-user">' +
+                '<div class="um-user-cell">' +
+                  '<div class="um-user-avatar">' +
+                    escapeHtml(
+                      getInitial(
+                        user.username
+                      )
+                    ) +
+                  "</div>" +
+                  '<div class="um-user-copy">' +
+                    '<div class="um-username">' +
+                      escapeHtml(
+                        user.username
+                      ) +
+                    "</div>" +
+                    '<div class="um-fullname">' +
+                      escapeHtml(
+                        user.display_name ||
+                        "No Name"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+                "</div>" +
+              "</td>" +
+              '<td class="um-col-enroll">' +
+                '<div class="um-enroll-box">' +
+                  '<div class="um-enroll-icon">◎</div>' +
+                  '<div class="um-enroll-copy">' +
+                    '<div class="um-enroll-id">' +
+                      escapeHtml(
+                        user.enrollid ||
+                        "-"
+                      ) +
+                    "</div>" +
+                    '<div class="um-device-name">' +
+                      escapeHtml(
+                        deviceText
+                      ) +
+                    "</div>" +
+                  "</div>" +
+                "</div>" +
+              "</td>" +
+              '<td class="um-col-role">' +
+                '<span class="um-pill um-role-pill">' +
+                  '<span class="um-pill-text">' +
+                    escapeHtml(
+                      user.groups_text ||
+                      "No Role"
+                    ) +
+                  "</span>" +
+                "</span>" +
+              "</td>" +
+              '<td class="um-col-shift">' +
+                '<span class="um-pill um-shift-pill">' +
+                  escapeHtml(
+                    user.shift_display ||
+                    user.shift_category ||
+                    "-"
+                  ) +
+                "</span>" +
+              "</td>" +
+              '<td class="um-col-factory">' +
+                '<span class="um-pill um-factory-pill">' +
+                  escapeHtml(
+                    user.factory_display ||
+                    "-"
+                  ) +
+                "</span>" +
+              "</td>" +
+              '<td class="um-col-status">' +
+                renderStatus(user) +
+              "</td>" +
+              '<td class="um-col-action">' +
+                renderActions(
+                  user,
+                  userPermissions
+                ) +
+              "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+    }
+
+    function renderMobile(
+      users,
+      userPermissions
+    ) {
+      return users
+        .map(function (user) {
+          const deviceText =
+            user.device_id ||
+            user.deviceid ||
+            "-";
+
+          let actionHtml = "";
+
+          if (
+            userPermissions.can_edit
+          ) {
+            actionHtml +=
+              '<a href="' +
+              escapeHtml(
+                user.edit_url
+              ) +
+              '" class="um-mobile-action um-edit-button" hx-boost="false">Edit</a>';
+          }
+
+          if (
+            userPermissions.can_delete &&
+            !user.is_superuser &&
+            Number(user.id) !==
+              currentUserId
+          ) {
+            actionHtml +=
+              '<button type="button" class="um-mobile-action um-delete-button delete-user-btn" data-action="' +
+              escapeHtml(
+                user.delete_url
+              ) +
+              '" data-username="' +
+              escapeHtml(
+                user.username
+              ) +
+              '">Delete</button>';
+          }
+
+          return (
+            '<article class="um-mobile-card" data-user-id="' +
+            escapeHtml(user.id) +
+            '">' +
+              '<div class="um-mobile-header">' +
+                '<div class="um-mobile-user">' +
+                  '<div class="um-user-avatar">' +
+                    escapeHtml(
+                      getInitial(
+                        user.username
+                      )
+                    ) +
+                  "</div>" +
+                  '<div class="um-user-copy">' +
+                    '<div class="um-username">' +
+                      escapeHtml(
+                        user.username
+                      ) +
+                    "</div>" +
+                    '<div class="um-fullname">' +
+                      escapeHtml(
+                        user.display_name ||
+                        "No Name"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+                "</div>" +
+                renderStatus(user) +
               "</div>" +
-              '<div class="um-empty-title">No users found</div>' +
-              '<div class="um-empty-text">Try changing the search or filters.</div>' +
-            "</div>" +
-          "</td>" +
-        "</tr>"
+              '<div class="um-mobile-grid">' +
+                '<div class="um-mobile-item">' +
+                  '<div class="um-mobile-label">Enroll ID</div>' +
+                  '<div class="um-mobile-value">' +
+                    escapeHtml(
+                      user.enrollid ||
+                      "-"
+                    ) +
+                  "</div>" +
+                "</div>" +
+                '<div class="um-mobile-item">' +
+                  '<div class="um-mobile-label">Device</div>' +
+                  '<div class="um-mobile-value">' +
+                    escapeHtml(
+                      deviceText
+                    ) +
+                  "</div>" +
+                "</div>" +
+                '<div class="um-mobile-item">' +
+                  '<div class="um-mobile-label">Role</div>' +
+                  '<div class="um-mobile-value">' +
+                    escapeHtml(
+                      user.groups_text ||
+                      "No Role"
+                    ) +
+                  "</div>" +
+                "</div>" +
+                '<div class="um-mobile-item">' +
+                  '<div class="um-mobile-label">Shift</div>' +
+                  '<div class="um-mobile-value">' +
+                    escapeHtml(
+                      user.shift_category ||
+                      "-"
+                    ) +
+                  "</div>" +
+                "</div>" +
+                '<div class="um-mobile-item">' +
+                  '<div class="um-mobile-label">Factory</div>' +
+                  '<div class="um-mobile-value">' +
+                    escapeHtml(
+                      user.factory_display ||
+                      "-"
+                    ) +
+                  "</div>" +
+                "</div>" +
+              "</div>" +
+              (
+                actionHtml
+                  ? '<div class="um-mobile-actions">' +
+                    actionHtml +
+                    "</div>"
+                  : ""
+              ) +
+            "</article>"
+          );
+        })
+        .join("");
+    }
+
+    function closeDeleteModal() {
+      if (!deleteBackdrop) {
+        return;
+      }
+
+      deleteBackdrop.classList.remove(
+        "show"
+      );
+
+      deleteBackdrop.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      document.body.classList.remove(
+        "user-modal-open"
+      );
+
+      if (deleteForm) {
+        deleteForm.setAttribute(
+          "action",
+          ""
+        );
+      }
+
+      if (deleteUsername) {
+        deleteUsername.textContent =
+          "---";
+      }
+    }
+
+    if (deleteClose) {
+      deleteClose.addEventListener(
+        "click",
+        closeDeleteModal,
+        {
+          signal: signal
+        }
       );
     }
 
-    function emptyMobileHtml() {
-      return (
-        '<div class="um-empty-state">' +
-          '<div class="um-empty-icon">' +
-            '<svg viewBox="0 0 24 24" fill="none">' +
-              '<path d="M4 7L12 3L20 7V17L12 21L4 17V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>' +
-            "</svg>" +
-          "</div>" +
-          '<div class="um-empty-title">No users found</div>' +
-        "</div>"
+    if (deleteCancel) {
+      deleteCancel.addEventListener(
+        "click",
+        closeDeleteModal,
+        {
+          signal: signal
+        }
+      );
+    }
+
+    if (deleteBackdrop) {
+      deleteBackdrop.addEventListener(
+        "click",
+        function (event) {
+          if (
+            event.target ===
+            deleteBackdrop
+          ) {
+            closeDeleteModal();
+          }
+        },
+        {
+          signal: signal
+        }
       );
     }
 
     function filterNewUsers(users) {
-      if (!users || users.length === 0) {
-        return [];
-      }
+      return users.filter(
+        function (user) {
+          const id =
+            String(user.id);
 
-      return users.filter(function (user) {
-        const id = String(user.id);
+          if (
+            loadedUserIds.has(id)
+          ) {
+            return false;
+          }
 
-        if (loadedUserIds.has(id)) {
-          return false;
+          loadedUserIds.add(id);
+
+          return true;
         }
-
-        loadedUserIds.add(id);
-
-        return true;
-      });
-    }
-
-    function renderTableRows(users, permissions) {
-      if (!users || users.length === 0) {
-        return "";
-      }
-
-      return users.map(function (user) {
-        const deviceText =
-          user.device_name ||
-          user.device_id ||
-          "-";
-
-        return (
-          '<tr data-user-id="' +
-            escapeHtml(user.id) +
-          '">' +
-            '<td class="um-col-user">' +
-              '<div class="um-user-cell">' +
-                '<div class="um-user-avatar">' +
-                  escapeHtml(getInitial(user.username)) +
-                "</div>" +
-                '<div class="um-user-copy">' +
-                  '<div class="um-username">' +
-                    escapeHtml(user.username) +
-                  "</div>" +
-                  '<div class="um-fullname">' +
-                    escapeHtml(user.display_name || "No Name") +
-                  "</div>" +
-                "</div>" +
-              "</div>" +
-            "</td>" +
-            '<td class="um-col-enroll">' +
-              '<div class="um-enroll-box">' +
-                '<div class="um-enroll-icon">' +
-                  '<svg viewBox="0 0 24 24" fill="none">' +
-                    '<path d="M12 3C8.1 3 5 6.1 5 10V12M19 12V10C19 6.1 15.9 3 12 3M8 11V13C8 15.2 9.8 17 12 17C14.2 17 16 15.2 16 13V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>' +
-                  "</svg>" +
-                "</div>" +
-                '<div class="um-enroll-copy">' +
-                  '<div class="um-enroll-id">' +
-                    escapeHtml(user.enrollid || "-") +
-                  "</div>" +
-                  '<div class="um-device-name">' +
-                    escapeHtml(deviceText) +
-                  "</div>" +
-                "</div>" +
-              "</div>" +
-            "</td>" +
-            '<td class="um-col-role">' +
-              renderRolePill(user.groups_text) +
-            "</td>" +
-            '<td class="um-col-shift">' +
-              renderShiftPill(user.shift_category) +
-            "</td>" +
-            '<td class="um-col-factory">' +
-              renderFactoryPill(user.factory_display) +
-            "</td>" +
-            '<td class="um-col-status">' +
-              renderStatus(user) +
-            "</td>" +
-            '<td class="um-col-action">' +
-              renderActions(user, permissions) +
-            "</td>" +
-          "</tr>"
-        );
-      }).join("");
-    }
-
-    function renderMobileCards(users, permissions) {
-      if (!users || users.length === 0) {
-        return "";
-      }
-
-      return users.map(function (user) {
-        const deviceText =
-          user.device_name ||
-          user.device_id ||
-          "-";
-
-        let actions = "";
-
-        if (permissions.can_edit) {
-          actions +=
-            '<a href="' +
-              escapeHtml(user.edit_url) +
-              '" class="um-mobile-action um-edit-button">' +
-              editIcon() +
-              "Edit" +
-            "</a>";
-        }
-
-        if (
-          permissions.can_delete &&
-          !user.is_superuser &&
-          Number(user.id) !== currentUserId
-        ) {
-          actions +=
-            '<button type="button" class="um-mobile-action um-delete-button delete-user-btn" data-action="' +
-              escapeHtml(user.delete_url) +
-              '" data-username="' +
-              escapeHtml(user.username) +
-              '">' +
-              deleteIcon() +
-              "Delete" +
-            "</button>";
-        }
-
-        return (
-          '<article class="um-mobile-card" data-user-id="' +
-            escapeHtml(user.id) +
-          '">' +
-            '<div class="um-mobile-header">' +
-              '<div class="um-mobile-user">' +
-                '<div class="um-user-avatar">' +
-                  escapeHtml(getInitial(user.username)) +
-                "</div>" +
-                '<div class="um-user-copy">' +
-                  '<div class="um-username">' +
-                    escapeHtml(user.username) +
-                  "</div>" +
-                  '<div class="um-fullname">' +
-                    escapeHtml(user.display_name || "No Name") +
-                  "</div>" +
-                "</div>" +
-              "</div>" +
-              renderStatus(user) +
-            "</div>" +
-            '<div class="um-mobile-grid">' +
-              '<div class="um-mobile-item">' +
-                '<div class="um-mobile-label">Enroll ID</div>' +
-                '<div class="um-mobile-value">' +
-                  escapeHtml(user.enrollid || "-") +
-                "</div>" +
-              "</div>" +
-              '<div class="um-mobile-item">' +
-                '<div class="um-mobile-label">Device</div>' +
-                '<div class="um-mobile-value">' +
-                  escapeHtml(deviceText) +
-                "</div>" +
-              "</div>" +
-              '<div class="um-mobile-item">' +
-                '<div class="um-mobile-label">Role</div>' +
-                '<div class="um-mobile-value">' +
-                  escapeHtml(user.groups_text || "No Role") +
-                "</div>" +
-              "</div>" +
-              '<div class="um-mobile-item">' +
-                '<div class="um-mobile-label">Shift</div>' +
-                '<div class="um-mobile-value">' +
-                  escapeHtml(user.shift_category || "-") +
-                "</div>" +
-              "</div>" +
-              '<div class="um-mobile-item">' +
-                '<div class="um-mobile-label">Factory</div>' +
-                '<div class="um-mobile-value">' +
-                  escapeHtml(user.factory_display || "-") +
-                "</div>" +
-              "</div>" +
-            "</div>" +
-            (
-              actions
-                ? '<div class="um-mobile-actions">' + actions + "</div>"
-                : ""
-            ) +
-          "</article>"
-        );
-      }).join("");
+      );
     }
 
     function updateStats(data) {
-      statTotalUsers.textContent = data.total_users ?? 0;
-      statActiveUsers.textContent = data.active_users_count ?? 0;
-      statInactiveUsers.textContent = data.inactive_users_count ?? 0;
+      statTotal.textContent =
+        data.total_users ?? 0;
+
+      statActive.textContent =
+        data.active_users_count ?? 0;
+
+      statInactive.textContent =
+        data.inactive_users_count ?? 0;
     }
 
-    function loadUsers(pageNumber, append) {
-      if (isLoading) {
+    function loadUsers(
+      pageNumber,
+      append
+    ) {
+      if (
+        isLoading ||
+        !userListUrl
+      ) {
         return;
       }
 
       isLoading = true;
-      currentPage = Number(pageNumber) || 1;
+
+      currentPage =
+        Number(pageNumber) || 1;
 
       if (append) {
-        infiniteLoader.classList.add("show");
+        infiniteLoader.classList.add(
+          "show"
+        );
       } else {
-        tableLoader.classList.add("show");
+        tableLoader.classList.add(
+          "show"
+        );
+
         tableBody.innerHTML = "";
         mobileList.innerHTML = "";
+
         loadedUserIds.clear();
         hasNextPage = false;
       }
 
-      fetch(buildUrl(currentPage), {
-        headers: {
-          "X-Requested-With": "XMLHttpRequest"
+      fetch(
+        buildUrl(currentPage),
+        {
+          headers: {
+            "X-Requested-With":
+              "XMLHttpRequest"
+          }
         }
-      })
+      )
         .then(function (response) {
           if (!response.ok) {
-            throw new Error("Request failed");
+            throw new Error(
+              "Request failed"
+            );
           }
 
           return response.json();
@@ -3780,57 +3753,92 @@
         .then(function (data) {
           isLoading = false;
 
-          tableLoader.classList.remove("show");
-          infiniteLoader.classList.remove("show");
+          tableLoader.classList.remove(
+            "show"
+          );
+
+          infiniteLoader.classList.remove(
+            "show"
+          );
 
           if (!data.success) {
-            createToast(
-              "danger",
-              "Load Failed",
-              "Could not load users."
+            throw new Error(
+              "Could not load users"
+            );
+          }
+
+          const currentPermissions =
+            data.permissions ||
+            permissions;
+
+          const users =
+            filterNewUsers(
+              data.users || []
             );
 
-            return;
-          }
+          const rows =
+            renderRows(
+              users,
+              currentPermissions
+            );
 
-          const permissions = data.permissions || lastPermissions;
-          const usersToRender = filterNewUsers(data.users || []);
-
-          const tableRows = renderTableRows(
-            usersToRender,
-            permissions
-          );
-
-          const mobileCards = renderMobileCards(
-            usersToRender,
-            permissions
-          );
+          const cards =
+            renderMobile(
+              users,
+              currentPermissions
+            );
 
           if (append) {
-            if (tableRows) {
-              tableBody.insertAdjacentHTML("beforeend", tableRows);
-            }
+            tableBody.insertAdjacentHTML(
+              "beforeend",
+              rows
+            );
 
-            if (mobileCards) {
-              mobileList.insertAdjacentHTML("beforeend", mobileCards);
-            }
+            mobileList.insertAdjacentHTML(
+              "beforeend",
+              cards
+            );
           } else {
-            tableBody.innerHTML = tableRows || emptyTableHtml();
-            mobileList.innerHTML = mobileCards || emptyMobileHtml();
+            tableBody.innerHTML =
+              rows ||
+              '<tr><td colspan="7"><div class="um-empty-state"><div class="um-empty-title">No users found</div></div></td></tr>';
+
+            mobileList.innerHTML =
+              cards ||
+              '<div class="um-empty-state"><div class="um-empty-title">No users found</div></div>';
           }
 
-          hasNextPage = Boolean(data.has_next);
+          hasNextPage =
+            Boolean(data.has_next);
 
           updateStats(data);
-          bindDeleteButtons();
 
-          window.history.replaceState({}, "", buildUrl(1));
+          if (
+            window.htmx &&
+            typeof window.htmx.process ===
+              "function"
+          ) {
+            window.htmx.process(
+              userPage
+            );
+          }
+
+          window.history.replaceState(
+            {},
+            "",
+            buildUrl(1)
+          );
         })
         .catch(function () {
           isLoading = false;
 
-          tableLoader.classList.remove("show");
-          infiniteLoader.classList.remove("show");
+          tableLoader.classList.remove(
+            "show"
+          );
+
+          infiniteLoader.classList.remove(
+            "show"
+          );
 
           createToast(
             "danger",
@@ -3840,310 +3848,461 @@
         });
     }
 
-    const observer = new IntersectionObserver(
-      function (entries) {
-        const entry = entries[0];
+    const observer =
+      new IntersectionObserver(
+        function (entries) {
+          const entry =
+            entries[0];
 
-        if (!observerStarted) {
-          observerStarted = true;
-          return;
-        }
+          if (!observerStarted) {
+            observerStarted = true;
+            return;
+          }
 
-        if (
-          entry.isIntersecting &&
-          hasNextPage &&
-          !isLoading
-        ) {
-          loadUsers(currentPage + 1, true);
+          if (
+            entry.isIntersecting &&
+            hasNextPage &&
+            !isLoading
+          ) {
+            loadUsers(
+              currentPage + 1,
+              true
+            );
+          }
+        },
+        {
+          rootMargin: "140px"
         }
-      },
-      {
-        root: null,
-        rootMargin: "140px",
-        threshold: 0
-      }
-    );
+      );
+
+    window.userManagementObserver =
+      observer;
 
     if (infiniteSentinel) {
-      observer.observe(infiniteSentinel);
-    }
-
-    function openDeleteModal(actionUrl, username) {
-      deleteForm.action = actionUrl;
-      deleteUsername.textContent = username || "---";
-
-      deleteBackdrop.classList.add("show");
-      deleteBackdrop.setAttribute("aria-hidden", "false");
-
-      document.body.classList.add("user-modal-open");
-    }
-
-    function closeDeleteModal() {
-      deleteBackdrop.classList.remove("show");
-      deleteBackdrop.setAttribute("aria-hidden", "true");
-
-      document.body.classList.remove("user-modal-open");
-
-      deleteForm.action = "";
-      deleteUsername.textContent = "---";
-    }
-
-    function bindDeleteButtons() {
-      document.querySelectorAll(".delete-user-btn").forEach(function (button) {
-        if (button.dataset.bound === "true") {
-          return;
-        }
-
-        button.dataset.bound = "true";
-
-        button.addEventListener("click", function () {
-          openDeleteModal(
-            button.dataset.action,
-            button.dataset.username
-          );
-        });
-      });
-    }
-
-    bindDeleteButtons();
-
-    if (deleteClose) {
-      deleteClose.addEventListener("click", closeDeleteModal);
-    }
-
-    if (deleteCancel) {
-      deleteCancel.addEventListener("click", closeDeleteModal);
-    }
-
-    if (deleteBackdrop) {
-      deleteBackdrop.addEventListener("click", function (event) {
-        if (event.target === deleteBackdrop) {
-          closeDeleteModal();
-        }
-      });
-    }
-
-    function getSuggestionCount(data) {
-      const keys = [
-        "pending_suggestions_count",
-        "pending_count",
-        "suggestions_count",
-        "created_count",
-        "new_suggestions_count",
-        "total_suggestions"
-      ];
-
-      for (let index = 0; index < keys.length; index += 1) {
-        const value = data[keys[index]];
-
-        if (
-          value !== undefined &&
-          value !== null &&
-          value !== ""
-        ) {
-          const parsed = Number.parseInt(value, 10);
-
-          if (!Number.isNaN(parsed)) {
-            return parsed;
-          }
-        }
-      }
-
-      return null;
-    }
-
-    function updateSuggestionButton(count) {
-      if (!viewSuggestionsButton || !pendingSuggestionBadge) {
-        return;
-      }
-
-      if (count === null) {
-        const currentCount = Number.parseInt(
-          pendingSuggestionBadge.textContent || "0",
-          10
-        );
-
-        pendingSuggestionBadge.textContent =
-          Number.isNaN(currentCount) ||
-          currentCount < 1
-            ? "1"
-            : String(currentCount);
-
-        viewSuggestionsButton.style.display = "";
-
-        return;
-      }
-
-      pendingSuggestionBadge.textContent = String(count);
-      viewSuggestionsButton.style.display = count > 0 ? "" : "none";
-    }
-
-    function openSyncModal() {
-      closeAllMenus();
-
-      syncBackdrop.classList.add("show");
-      syncBackdrop.setAttribute("aria-hidden", "false");
-
-      document.body.classList.add("user-modal-open");
-
-      syncClose.style.display = "none";
-      syncActions.style.display = "none";
-      syncProgressBar.style.width = "15%";
-      syncStatusText.textContent = "Preparing sync...";
-      syncSuccessBox.style.display = "none";
-      syncSuccessBox.className = "user-sync-message";
-      syncSuccessBox.textContent = "";
+      observer.observe(
+        infiniteSentinel
+      );
     }
 
     function closeSyncModal() {
-      syncBackdrop.classList.remove("show");
-      syncBackdrop.setAttribute("aria-hidden", "true");
+      syncBackdrop.classList.remove(
+        "show"
+      );
 
-      document.body.classList.remove("user-modal-open");
+      document.body.classList.remove(
+        "user-modal-open"
+      );
     }
 
     if (syncButton) {
-      syncButton.addEventListener("click", function () {
-        const url = syncButton.dataset.url;
-        const originalHtml = syncButton.innerHTML;
+      syncButton.addEventListener(
+        "click",
+        function () {
+          const originalText =
+            syncButton.textContent;
 
-        openSyncModal();
+          syncBackdrop.classList.add(
+            "show"
+          );
 
-        syncButton.disabled = true;
-        syncButton.innerHTML =
-          '<span class="um-spinner"></span>' +
-          "<span>Syncing...</span>";
+          document.body.classList.add(
+            "user-modal-open"
+          );
 
-        window.setTimeout(function () {
-          syncProgressBar.style.width = "45%";
-          syncStatusText.textContent =
+          syncButton.disabled = true;
+          syncButton.textContent =
+            "Syncing...";
+
+          syncProgress.style.width =
+            "35%";
+
+          syncStatus.textContent =
             "Checking attendance-machine users...";
-        }, 350);
 
-        fetch(url, {
-          method: "POST",
-          headers: {
-            "X-CSRFToken": getCookie("csrftoken"),
-            "X-Requested-With": "XMLHttpRequest"
-          }
-        })
-          .then(function (response) {
-            if (!response.ok) {
-              throw new Error("Request failed");
+          fetch(
+            syncButton.dataset.url,
+            {
+              method: "POST",
+              headers: {
+                "X-CSRFToken":
+                  getCookie(
+                    "csrftoken"
+                  ),
+
+                "X-Requested-With":
+                  "XMLHttpRequest"
+              }
             }
+          )
+            .then(function (response) {
+              if (!response.ok) {
+                throw new Error(
+                  "Request failed"
+                );
+              }
 
-            return response.json();
-          })
-          .then(function (data) {
-            syncButton.disabled = false;
-            syncButton.innerHTML = originalHtml;
+              return response.json();
+            })
+            .then(function (data) {
+              syncButton.disabled =
+                false;
 
-            syncProgressBar.style.width = "100%";
-            syncClose.style.display = "grid";
-            syncActions.style.display = "flex";
-            syncSuccessBox.style.display = "block";
+              syncButton.textContent =
+                originalText;
 
-            if (data.success) {
-              syncStatusText.textContent = "Sync completed.";
-              syncSuccessBox.className = "user-sync-message success";
-              syncSuccessBox.textContent =
-                data.message ||
-                "User suggestions synced successfully.";
+              syncProgress.style.width =
+                "100%";
 
-              createToast(
-                "success",
-                "Sync Complete",
-                data.message ||
-                "User suggestions synced successfully."
-              );
+              syncClose.style.display =
+                "grid";
 
-              updateSuggestionButton(getSuggestionCount(data));
-              loadUsers(1, false);
-            } else {
-              syncStatusText.textContent = "Sync failed.";
-              syncSuccessBox.className = "user-sync-message error";
-              syncSuccessBox.textContent =
-                data.message ||
-                "Something went wrong.";
+              syncActions.style.display =
+                "flex";
 
-              createToast(
-                "danger",
-                "Sync Failed",
-                data.message ||
-                "Something went wrong."
-              );
-            }
-          })
-          .catch(function () {
-            syncButton.disabled = false;
-            syncButton.innerHTML = originalHtml;
+              syncMessage.style.display =
+                "block";
 
-            syncProgressBar.style.width = "100%";
-            syncStatusText.textContent = "Sync failed.";
-            syncSuccessBox.style.display = "block";
-            syncSuccessBox.className = "user-sync-message error";
-            syncSuccessBox.textContent =
-              "Server error while syncing users.";
+              if (data.success) {
+                syncStatus.textContent =
+                  "Sync completed.";
 
-            syncClose.style.display = "grid";
-            syncActions.style.display = "flex";
+                syncMessage.className =
+                  "user-sync-message success";
 
-            createToast(
-              "danger",
-              "Sync Failed",
-              "Server error while syncing users."
-            );
-          });
-      });
+                syncMessage.textContent =
+                  data.message ||
+                  "Suggestions synced successfully.";
+
+                const count =
+                  Number(
+                    data
+                      .pending_suggestions_count ||
+                    0
+                  );
+
+                if (
+                  suggestionsButton &&
+                  suggestionBadge
+                ) {
+                  suggestionBadge.textContent =
+                    String(count);
+
+                  suggestionsButton.style.display =
+                    count > 0
+                      ? ""
+                      : "none";
+                }
+
+                createToast(
+                  "success",
+                  "Sync Complete",
+                  syncMessage.textContent
+                );
+
+                loadUsers(
+                  1,
+                  false
+                );
+              } else {
+                throw new Error(
+                  data.message ||
+                  "Sync failed"
+                );
+              }
+            })
+            .catch(function (error) {
+              syncButton.disabled =
+                false;
+
+              syncButton.textContent =
+                originalText;
+
+              syncProgress.style.width =
+                "100%";
+
+              syncStatus.textContent =
+                "Sync failed.";
+
+              syncMessage.style.display =
+                "block";
+
+              syncMessage.className =
+                "user-sync-message error";
+
+              syncMessage.textContent =
+                error.message ||
+                "Server error while syncing users.";
+
+              syncClose.style.display =
+                "grid";
+
+              syncActions.style.display =
+                "flex";
+            });
+        }
+      );
     }
 
     if (syncClose) {
-      syncClose.addEventListener("click", closeSyncModal);
+      syncClose.addEventListener(
+        "click",
+        closeSyncModal
+      );
     }
 
-    if (syncDoneButton) {
-      syncDoneButton.addEventListener("click", closeSyncModal);
+    if (syncDone) {
+      syncDone.addEventListener(
+        "click",
+        closeSyncModal
+      );
     }
 
-    if (syncBackdrop) {
-      syncBackdrop.addEventListener("click", function (event) {
+    document.addEventListener(
+      "click",
+      function (event) {
         if (
-          event.target === syncBackdrop &&
-          syncClose.style.display !== "none"
+          !event.target.closest(
+            "[data-custom-select]"
+          )
+        ) {
+          closeSelects();
+        }
+
+        if (
+          !event.target.closest(
+            ".um-filter-group.search"
+          )
+        ) {
+          closeSuggestions();
+        }
+      },
+      {
+        signal: signal
+      }
+    );
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (event.key !== "Escape") {
+          return;
+        }
+
+        closeMenus();
+
+        if (
+          deleteBackdrop.classList
+            .contains("show")
+        ) {
+          closeDeleteModal();
+        }
+
+        if (
+          syncBackdrop.classList
+            .contains("show") &&
+          syncClose.style.display !==
+            "none"
         ) {
           closeSyncModal();
         }
-      });
+      },
+      {
+        signal: signal
+      }
+    );
+  }
+
+  function bindPersistentUserDeleteHandler() {
+    if (
+      window
+        .userManagementDeleteHandlerBound
+    ) {
+      return;
     }
 
-    document.addEventListener("click", function (event) {
-      if (!event.target.closest("[data-custom-select]")) {
-        closeAllCustomSelects();
-      }
+    window
+      .userManagementDeleteHandlerBound =
+      true;
 
-      if (!event.target.closest(".um-filter-group.search")) {
-        closeSearchSuggestions();
-      }
-    });
+    document.addEventListener(
+      "click",
+      function (event) {
+        const deleteButton =
+          event.target.closest(
+            ".delete-user-btn"
+          );
 
-    document.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") {
-        return;
-      }
+        if (!deleteButton) {
+          return;
+        }
 
-      closeAllMenus();
+        event.preventDefault();
+        event.stopPropagation();
 
-      if (deleteBackdrop.classList.contains("show")) {
-        closeDeleteModal();
-      }
+        const deleteUrl =
+          deleteButton.getAttribute(
+            "data-action"
+          );
 
-      if (
-        syncBackdrop.classList.contains("show") &&
-        syncClose.style.display !== "none"
-      ) {
-        closeSyncModal();
-      }
-    });
-  });
+        const username =
+          deleteButton.getAttribute(
+            "data-username"
+          ) || "---";
+
+        const deleteBackdrop =
+          document.getElementById(
+            "deleteModalBackdrop"
+          );
+
+        const deleteForm =
+          document.getElementById(
+            "deleteUserForm"
+          );
+
+        const deleteUsername =
+          document.getElementById(
+            "deleteUsername"
+          );
+
+        if (!deleteUrl) {
+          window.alert(
+            "Delete URL was not found."
+          );
+
+          return;
+        }
+
+        if (
+          !deleteBackdrop ||
+          !deleteForm
+        ) {
+          window.alert(
+            "Delete confirmation modal was not found."
+          );
+
+          return;
+        }
+
+        deleteForm.setAttribute(
+          "action",
+          deleteUrl
+        );
+
+        deleteForm.action =
+          deleteUrl;
+
+        deleteForm.setAttribute(
+          "hx-boost",
+          "false"
+        );
+
+        deleteForm.setAttribute(
+          "hx-disable",
+          ""
+        );
+
+        deleteForm.removeAttribute(
+          "hx-post"
+        );
+
+        deleteForm.removeAttribute(
+          "data-hx-post"
+        );
+
+        if (deleteUsername) {
+          deleteUsername.textContent =
+            username;
+        }
+
+        deleteBackdrop.classList.add(
+          "show"
+        );
+
+        deleteBackdrop.setAttribute(
+          "aria-hidden",
+          "false"
+        );
+
+        document.body.classList.add(
+          "user-modal-open"
+        );
+      },
+      true
+    );
+
+    document.addEventListener(
+      "submit",
+      function (event) {
+        const form =
+          event.target.closest(
+            "#deleteUserForm"
+          );
+
+        if (!form) {
+          return;
+        }
+
+        const deleteUrl =
+          form.getAttribute(
+            "action"
+          );
+
+        if (!deleteUrl) {
+          event.preventDefault();
+
+          window.alert(
+            "Delete URL was not set. Please close the dialog and try again."
+          );
+
+          return;
+        }
+
+        event.stopPropagation();
+
+        form.setAttribute(
+          "hx-boost",
+          "false"
+        );
+
+        form.setAttribute(
+          "hx-disable",
+          ""
+        );
+
+        const submitButton =
+          form.querySelector(
+            "#deleteUserSubmitButton"
+          );
+
+        if (submitButton) {
+          submitButton.disabled =
+            true;
+
+          submitButton.innerHTML =
+            '<span class="um-spinner"></span>' +
+            "<span>Deleting...</span>";
+        }
+      },
+      true
+    );
+  }
+
+  bindPersistentUserDeleteHandler();
+
+  initializeUserManagementPage();
+
+  if (
+    !window
+      .userManagementListenerBound
+  ) {
+    window
+      .userManagementListenerBound =
+      true;
+
+    document.addEventListener(
+      "master:page-loaded",
+      initializeUserManagementPage
+    );
+  }
 </script>
 {% endblock %}

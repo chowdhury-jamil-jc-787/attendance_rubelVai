@@ -1374,6 +1374,7 @@
       <a
         href="{% url 'shift_list' %}"
         class="shift_update_back_button"
+        hx-boost="false"
       >
         <svg viewBox="0 0 24 24" fill="none">
           <path
@@ -1444,6 +1445,7 @@
       <form
         method="post"
         id="shiftUpdateForm"
+        hx-boost="false"
         novalidate
       >
         {% csrf_token %}
@@ -1780,6 +1782,7 @@
           <a
             href="{% url 'shift_list' %}"
             class="shift_update_cancel_button"
+            hx-boost="false"
           >
             <svg viewBox="0 0 24 24" fill="none">
               <path
@@ -1829,521 +1832,813 @@
 <br>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+(function () {
   "use strict";
 
-  const form = document.getElementById("shiftUpdateForm");
-  const saveButton = document.getElementById("shiftUpdateSaveButton");
+  function initializeShiftUpdatePage(root) {
+    const searchRoot =
+      root &&
+      typeof root.querySelector === "function"
+        ? root
+        : document;
 
-  const categorySelect = document.getElementById(
-    "{{ form.category.id_for_label }}"
-  );
+    const page =
+      searchRoot.matches &&
+      searchRoot.matches(".shift_update_page")
+        ? searchRoot
+        : (
+            searchRoot.querySelector(".shift_update_page") ||
+            document.querySelector(".shift_update_page")
+          );
 
-  const customSelect = document.getElementById(
-    "shiftUpdateCategoryCustomSelect"
-  );
-
-  const categoryTrigger = document.getElementById(
-    "shiftUpdateCategoryTrigger"
-  );
-
-  const categoryText = document.getElementById(
-    "shiftUpdateCategoryText"
-  );
-
-  const selectedCategoryIcon = document.getElementById(
-    "shiftUpdateSelectedCategoryIcon"
-  );
-
-  const categoryDropdown = document.getElementById(
-    "shiftUpdateCategoryDropdown"
-  );
-
-  let categoryOptions = [];
-  let activeCategoryIndex = -1;
-  let resizeTimer = null;
-
-  function closeToast(toast) {
-    if (!toast) {
+    if (!page) {
       return;
     }
 
-    toast.style.animation =
-      "shiftUpdateToastExit 0.22s ease forwards";
-
-    window.setTimeout(function () {
-      toast.remove();
-    }, 220);
-  }
-
-  document
-    .querySelectorAll(".shift_update_toast")
-    .forEach(function (toast) {
-      const closeButton = toast.querySelector(
-        ".shift_update_toast_close"
-      );
-
-      if (closeButton) {
-        closeButton.addEventListener("click", function () {
-          closeToast(toast);
-        });
-      }
-
-      window.setTimeout(function () {
-        closeToast(toast);
-      }, 4200);
-    });
-
-  function getCategoryIcon(value) {
-    const normalizedValue =
-      String(value || "").toLowerCase();
-
-    if (normalizedValue === "regular") {
-      return `
-        <svg viewBox="0 0 24 24" fill="none">
-          <circle
-            cx="12"
-            cy="12"
-            r="9"
-            stroke="currentColor"
-            stroke-width="1.9"
-          />
-          <path
-            d="M8 12L11 15L16 9"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      `;
-    }
-
-    if (normalizedValue === "special") {
-      return `
-        <svg viewBox="0 0 24 24" fill="none">
-          <path
-            d="M12 3L14.7 8.5L21 9.4L16.5 13.8L17.6 20L12 17.1L6.4 20L7.5 13.8L3 9.4L9.3 8.5L12 3Z"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-          />
-        </svg>
-      `;
-    }
-
-    return `
-      <svg viewBox="0 0 24 24" fill="none">
-        <path
-          d="M4 6H20M7 12H17M10 18H14"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-      </svg>
-    `;
-  }
-
-  function getSelectedOption() {
-    if (!categorySelect) {
-      return null;
-    }
-
-    return categorySelect.options[
-      categorySelect.selectedIndex
-    ] || null;
-  }
-
-  function refreshCategoryDisplay() {
-    const selectedOption = getSelectedOption();
-
-    if (!selectedOption) {
-      categoryText.textContent = "Select Category";
-      selectedCategoryIcon.innerHTML = getCategoryIcon("");
-      return;
-    }
-
-    categoryText.textContent =
-      selectedOption.textContent.trim() ||
-      "Select Category";
-
-    selectedCategoryIcon.innerHTML =
-      getCategoryIcon(selectedOption.value);
-  }
-
-  function positionDropdown() {
     if (
-      !categoryTrigger ||
-      !categoryDropdown ||
-      !categoryDropdown.classList.contains("show")
+      page.dataset.javascriptInitialized === "true"
     ) {
       return;
     }
 
-    const rect = categoryTrigger.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
-    const gap = 6;
+    page.dataset.javascriptInitialized = "true";
 
-    const dropdownHeight = Math.min(
-      categoryDropdown.scrollHeight || 220,
-      240
-    );
+    const form =
+      page.querySelector("#shiftUpdateForm");
 
-    const spaceBelow = viewportHeight - rect.bottom;
-    const spaceAbove = rect.top;
+    const saveButton =
+      page.querySelector(
+        "#shiftUpdateSaveButton"
+      );
 
-    const openUp =
-      spaceBelow < dropdownHeight + gap &&
-      spaceAbove > spaceBelow;
+    const categorySelect =
+      page.querySelector(
+        '[name="category"]'
+      );
 
-    let left = rect.left;
-    const width = rect.width;
+    const customSelect =
+      page.querySelector(
+        "#shiftUpdateCategoryCustomSelect"
+      );
 
-    if (left + width > viewportWidth - 8) {
-      left = Math.max(8, viewportWidth - width - 8);
-    }
+    const categoryTrigger =
+      page.querySelector(
+        "#shiftUpdateCategoryTrigger"
+      );
 
-    categoryDropdown.style.left =
-      Math.round(left) + "px";
+    const categoryText =
+      page.querySelector(
+        "#shiftUpdateCategoryText"
+      );
 
-    categoryDropdown.style.width =
-      Math.round(width) + "px";
+    const selectedCategoryIcon =
+      page.querySelector(
+        "#shiftUpdateSelectedCategoryIcon"
+      );
 
-    categoryDropdown.style.maxWidth =
-      Math.round(width) + "px";
+    const categoryDropdown =
+      document.getElementById(
+        "shiftUpdateCategoryDropdown"
+      );
 
-    categoryDropdown.classList.toggle(
-      "open_up",
-      openUp
-    );
+    let categoryOptions = [];
+    let activeCategoryIndex = -1;
+    let resizeTimer = null;
 
-    if (openUp) {
-      categoryDropdown.style.top = "auto";
+    function closeToast(toast) {
+      if (!toast) {
+        return;
+      }
 
-      categoryDropdown.style.bottom =
-        Math.round(
-          viewportHeight - rect.top + gap
-        ) + "px";
-    } else {
-      categoryDropdown.style.bottom = "auto";
+      toast.style.animation =
+        "shiftUpdateToastExit 0.22s ease forwards";
 
-      categoryDropdown.style.top =
-        Math.round(rect.bottom + gap) + "px";
-    }
-  }
-
-  function clearCategoryHighlight() {
-    categoryOptions.forEach(function (option) {
-      option.classList.remove("highlighted");
-    });
-
-    activeCategoryIndex = -1;
-  }
-
-  function highlightCategoryOption(index) {
-    categoryOptions.forEach(function (option) {
-      option.classList.remove("highlighted");
-    });
-
-    if (!categoryOptions.length) {
-      activeCategoryIndex = -1;
-      return;
-    }
-
-    if (index < 0) {
-      index = categoryOptions.length - 1;
-    }
-
-    if (index >= categoryOptions.length) {
-      index = 0;
-    }
-
-    activeCategoryIndex = index;
-
-    categoryOptions[index].classList.add(
-      "highlighted"
-    );
-
-    categoryOptions[index].scrollIntoView({
-      block: "nearest"
-    });
-  }
-
-  function closeCategoryDropdown() {
-    if (!customSelect || !categoryDropdown) {
-      return;
-    }
-
-    customSelect.classList.remove("open");
-    categoryDropdown.classList.remove("show");
-
-    if (categoryTrigger) {
-      categoryTrigger.setAttribute(
-        "aria-expanded",
-        "false"
+      window.setTimeout(
+        function () {
+          toast.remove();
+        },
+        220
       );
     }
 
-    clearCategoryHighlight();
-  }
-
-  function selectCategoryOption(button) {
-    if (!button || !categorySelect) {
-      return;
-    }
-
-    categorySelect.value =
-      button.dataset.value || "";
-
-    categorySelect.dispatchEvent(
-      new Event("change", {
-        bubbles: true
-      })
-    );
-
-    refreshCategoryDisplay();
-    renderCategoryDropdown();
-    closeCategoryDropdown();
-
-    if (categoryTrigger) {
-      categoryTrigger.focus();
-    }
-  }
-
-  function renderCategoryDropdown() {
-    if (!categorySelect || !categoryDropdown) {
-      return;
-    }
-
-    categoryDropdown.innerHTML = "";
-
-    Array
-      .from(categorySelect.options)
-      .forEach(function (option) {
-        const button =
-          document.createElement("button");
-
-        button.type = "button";
-
-        button.className =
-          "shift_update_dropdown_option";
-
-        button.dataset.value = option.value;
-
+    document
+      .querySelectorAll(
+        ".shift_update_toast"
+      )
+      .forEach(function (toast) {
         if (
-          String(option.value) ===
-          String(categorySelect.value)
+          toast.dataset.toastInitialized ===
+          "true"
         ) {
-          button.classList.add("selected");
+          return;
         }
 
-        button.innerHTML = `
-          <span class="shift_update_dropdown_option_icon">
-            ${getCategoryIcon(option.value)}
-          </span>
+        toast.dataset.toastInitialized =
+          "true";
 
-          <span>${option.textContent.trim()}</span>
+        const closeButton =
+          toast.querySelector(
+            ".shift_update_toast_close"
+          );
 
-          <svg
-            class="shift_update_dropdown_option_check"
-            viewBox="0 0 24 24"
-            fill="none"
-          >
-            <path
-              d="M5 12L10 17L19 7"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        `;
+        if (closeButton) {
+          closeButton.addEventListener(
+            "click",
+            function () {
+              closeToast(toast);
+            }
+          );
+        }
 
-        button.addEventListener("click", function () {
-          selectCategoryOption(button);
-        });
-
-        categoryDropdown.appendChild(button);
+        window.setTimeout(
+          function () {
+            closeToast(toast);
+          },
+          4200
+        );
       });
 
-    categoryOptions = Array.from(
-      categoryDropdown.querySelectorAll(
-        ".shift_update_dropdown_option"
-      )
-    );
-  }
+    function getCategoryIcon(value) {
+      const normalizedValue =
+        String(value || "")
+          .toLowerCase();
 
-  function openCategoryDropdown() {
-    if (
-      !categorySelect ||
-      !customSelect ||
-      !categoryDropdown
-    ) {
-      return;
+      if (
+        normalizedValue === "regular"
+      ) {
+        return (
+          '<svg viewBox="0 0 24 24" fill="none">' +
+            '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"></circle>' +
+            '<path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path>' +
+          "</svg>"
+        );
+      }
+
+      if (
+        normalizedValue === "special"
+      ) {
+        return (
+          '<svg viewBox="0 0 24 24" fill="none">' +
+            '<path d="M12 3L14.7 8.5L21 9.4L16.5 13.8L17.6 20L12 17.1L6.4 20L7.5 13.8L3 9.4L9.3 8.5L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>' +
+          "</svg>"
+        );
+      }
+
+      return (
+        '<svg viewBox="0 0 24 24" fill="none">' +
+          '<path d="M4 6H20M7 12H17M10 18H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>' +
+        "</svg>"
+      );
     }
 
-    renderCategoryDropdown();
-
-    customSelect.classList.add("open");
-    categoryDropdown.classList.add("show");
-
-    categoryTrigger.setAttribute(
-      "aria-expanded",
-      "true"
-    );
-
-    clearCategoryHighlight();
-
-    window.requestAnimationFrame(function () {
-      positionDropdown();
-    });
-  }
-
-  if (categorySelect) {
-    categorySelect.classList.add(
-      "shift_update_native_select"
-    );
-
-    categorySelect.addEventListener(
-      "change",
-      refreshCategoryDisplay
-    );
-
-    refreshCategoryDisplay();
-    renderCategoryDropdown();
-  }
-
-  if (categoryTrigger) {
-    categoryTrigger.addEventListener(
-      "click",
-      function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-
-        if (
-          categoryDropdown.classList.contains("show")
-        ) {
-          closeCategoryDropdown();
-        } else {
-          openCategoryDropdown();
-        }
+    function getSelectedOption() {
+      if (!categorySelect) {
+        return null;
       }
-    );
 
-    categoryTrigger.addEventListener(
-      "keydown",
-      function (event) {
-        if (event.key === "ArrowDown") {
-          event.preventDefault();
+      return (
+        categorySelect.options[
+          categorySelect.selectedIndex
+        ] || null
+      );
+    }
 
-          if (
-            !categoryDropdown.classList.contains("show")
-          ) {
-            openCategoryDropdown();
-          }
+    function refreshCategoryDisplay() {
+      const selectedOption =
+        getSelectedOption();
 
-          highlightCategoryOption(
-            activeCategoryIndex + 1
+      if (categoryText) {
+        categoryText.textContent =
+          selectedOption
+            ? (
+                selectedOption.textContent.trim() ||
+                "Select Category"
+              )
+            : "Select Category";
+      }
+
+      if (selectedCategoryIcon) {
+        selectedCategoryIcon.innerHTML =
+          getCategoryIcon(
+            selectedOption
+              ? selectedOption.value
+              : ""
+          );
+      }
+    }
+
+    function positionDropdown() {
+      if (
+        !categoryTrigger ||
+        !categoryDropdown ||
+        !categoryDropdown.classList
+          .contains("show") ||
+        !document.body.contains(page)
+      ) {
+        return;
+      }
+
+      const rect =
+        categoryTrigger.getBoundingClientRect();
+
+      const viewportHeight =
+        window.innerHeight;
+
+      const viewportWidth =
+        window.innerWidth;
+
+      const gap = 6;
+
+      const dropdownHeight =
+        Math.min(
+          categoryDropdown.scrollHeight ||
+          220,
+          240
+        );
+
+      const spaceBelow =
+        viewportHeight - rect.bottom;
+
+      const spaceAbove =
+        rect.top;
+
+      const openUp =
+        spaceBelow <
+          dropdownHeight + gap &&
+        spaceAbove > spaceBelow;
+
+      let left = rect.left;
+      const width = rect.width;
+
+      if (
+        left + width >
+        viewportWidth - 8
+      ) {
+        left =
+          Math.max(
+            8,
+            viewportWidth -
+            width -
+            8
+          );
+      }
+
+      categoryDropdown.style.left =
+        Math.round(left) + "px";
+
+      categoryDropdown.style.width =
+        Math.round(width) + "px";
+
+      categoryDropdown.style.maxWidth =
+        Math.round(width) + "px";
+
+      categoryDropdown.classList.toggle(
+        "open_up",
+        openUp
+      );
+
+      if (openUp) {
+        categoryDropdown.style.top =
+          "auto";
+
+        categoryDropdown.style.bottom =
+          Math.round(
+            viewportHeight -
+            rect.top +
+            gap
+          ) + "px";
+      } else {
+        categoryDropdown.style.bottom =
+          "auto";
+
+        categoryDropdown.style.top =
+          Math.round(
+            rect.bottom + gap
+          ) + "px";
+      }
+    }
+
+    function clearCategoryHighlight() {
+      categoryOptions.forEach(
+        function (option) {
+          option.classList.remove(
+            "highlighted"
           );
         }
+      );
 
-        if (event.key === "ArrowUp") {
-          event.preventDefault();
+      activeCategoryIndex = -1;
+    }
 
-          if (
-            !categoryDropdown.classList.contains("show")
-          ) {
-            openCategoryDropdown();
-          }
-
-          highlightCategoryOption(
-            activeCategoryIndex - 1
+    function highlightCategoryOption(index) {
+      categoryOptions.forEach(
+        function (option) {
+          option.classList.remove(
+            "highlighted"
           );
         }
+      );
 
-        if (
-          event.key === "Enter" ||
-          event.key === " "
-        ) {
-          event.preventDefault();
+      if (!categoryOptions.length) {
+        activeCategoryIndex = -1;
+        return;
+      }
 
-          if (
-            categoryDropdown.classList.contains("show") &&
-            activeCategoryIndex >= 0
-          ) {
-            selectCategoryOption(
-              categoryOptions[activeCategoryIndex]
+      if (index < 0) {
+        index =
+          categoryOptions.length - 1;
+      }
+
+      if (
+        index >= categoryOptions.length
+      ) {
+        index = 0;
+      }
+
+      activeCategoryIndex = index;
+
+      categoryOptions[index]
+        .classList.add("highlighted");
+
+      categoryOptions[index]
+        .scrollIntoView({
+          block: "nearest"
+        });
+    }
+
+    function closeCategoryDropdown() {
+      if (customSelect) {
+        customSelect.classList.remove(
+          "open"
+        );
+      }
+
+      if (categoryDropdown) {
+        categoryDropdown.classList.remove(
+          "show"
+        );
+      }
+
+      if (categoryTrigger) {
+        categoryTrigger.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+      }
+
+      clearCategoryHighlight();
+    }
+
+    function selectCategoryOption(
+      button
+    ) {
+      if (
+        !button ||
+        !categorySelect
+      ) {
+        return;
+      }
+
+      categorySelect.value =
+        button.dataset.value || "";
+
+      categorySelect.dispatchEvent(
+        new Event("change", {
+          bubbles: true
+        })
+      );
+
+      refreshCategoryDisplay();
+      renderCategoryDropdown();
+      closeCategoryDropdown();
+
+      if (categoryTrigger) {
+        categoryTrigger.focus();
+      }
+    }
+
+    function renderCategoryDropdown() {
+      if (
+        !categorySelect ||
+        !categoryDropdown
+      ) {
+        return;
+      }
+
+      categoryDropdown.innerHTML = "";
+
+      Array
+        .from(categorySelect.options)
+        .forEach(function (option) {
+          const button =
+            document.createElement(
+              "button"
             );
-          } else if (
-            categoryDropdown.classList.contains("show")
+
+          button.type = "button";
+
+          button.className =
+            "shift_update_dropdown_option";
+
+          button.dataset.value =
+            option.value;
+
+          if (
+            String(option.value) ===
+            String(categorySelect.value)
+          ) {
+            button.classList.add(
+              "selected"
+            );
+          }
+
+          button.innerHTML =
+            '<span class="shift_update_dropdown_option_icon">' +
+              getCategoryIcon(
+                option.value
+              ) +
+            "</span>" +
+
+            "<span>" +
+              option.textContent.trim() +
+            "</span>" +
+
+            '<svg class="shift_update_dropdown_option_check" viewBox="0 0 24 24" fill="none">' +
+              '<path d="M5 12L10 17L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>' +
+            "</svg>";
+
+          button.addEventListener(
+            "click",
+            function () {
+              selectCategoryOption(
+                button
+              );
+            }
+          );
+
+          categoryDropdown.appendChild(
+            button
+          );
+        });
+
+      categoryOptions =
+        Array.from(
+          categoryDropdown.querySelectorAll(
+            ".shift_update_dropdown_option"
+          )
+        );
+    }
+
+    function openCategoryDropdown() {
+      if (
+        !categorySelect ||
+        !customSelect ||
+        !categoryDropdown ||
+        !categoryTrigger
+      ) {
+        return;
+      }
+
+      renderCategoryDropdown();
+
+      customSelect.classList.add(
+        "open"
+      );
+
+      categoryDropdown.classList.add(
+        "show"
+      );
+
+      categoryTrigger.setAttribute(
+        "aria-expanded",
+        "true"
+      );
+
+      clearCategoryHighlight();
+
+      window.requestAnimationFrame(
+        function () {
+          positionDropdown();
+        }
+      );
+    }
+
+    if (categorySelect) {
+      categorySelect.classList.add(
+        "shift_update_native_select"
+      );
+
+      categorySelect.addEventListener(
+        "change",
+        refreshCategoryDisplay
+      );
+
+      refreshCategoryDisplay();
+      renderCategoryDropdown();
+    }
+
+    if (categoryTrigger) {
+      categoryTrigger.addEventListener(
+        "click",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (
+            categoryDropdown &&
+            categoryDropdown.classList
+              .contains("show")
           ) {
             closeCategoryDropdown();
           } else {
             openCategoryDropdown();
           }
         }
+      );
 
-        if (event.key === "Escape") {
-          closeCategoryDropdown();
+      categoryTrigger.addEventListener(
+        "keydown",
+        function (event) {
+          if (
+            event.key === "ArrowDown"
+          ) {
+            event.preventDefault();
+
+            if (
+              !categoryDropdown ||
+              !categoryDropdown.classList
+                .contains("show")
+            ) {
+              openCategoryDropdown();
+            }
+
+            highlightCategoryOption(
+              activeCategoryIndex + 1
+            );
+          }
+
+          if (
+            event.key === "ArrowUp"
+          ) {
+            event.preventDefault();
+
+            if (
+              !categoryDropdown ||
+              !categoryDropdown.classList
+                .contains("show")
+            ) {
+              openCategoryDropdown();
+            }
+
+            highlightCategoryOption(
+              activeCategoryIndex - 1
+            );
+          }
+
+          if (
+            event.key === "Enter" ||
+            event.key === " "
+          ) {
+            event.preventDefault();
+
+            if (
+              categoryDropdown &&
+              categoryDropdown.classList
+                .contains("show") &&
+              activeCategoryIndex >= 0
+            ) {
+              selectCategoryOption(
+                categoryOptions[
+                  activeCategoryIndex
+                ]
+              );
+            } else if (
+              categoryDropdown &&
+              categoryDropdown.classList
+                .contains("show")
+            ) {
+              closeCategoryDropdown();
+            } else {
+              openCategoryDropdown();
+            }
+          }
+
+          if (
+            event.key === "Escape"
+          ) {
+            closeCategoryDropdown();
+          }
         }
+      );
+    }
+
+    function handleDocumentClick(event) {
+      if (
+        !document.body.contains(page)
+      ) {
+        document.removeEventListener(
+          "click",
+          handleDocumentClick
+        );
+
+        return;
+      }
+
+      if (
+        !event.target.closest(
+          "#shiftUpdateCategoryCustomSelect"
+        ) &&
+        !event.target.closest(
+          "#shiftUpdateCategoryDropdown"
+        )
+      ) {
+        closeCategoryDropdown();
+      }
+    }
+
+    function handleDocumentKeydown(event) {
+      if (
+        !document.body.contains(page)
+      ) {
+        document.removeEventListener(
+          "keydown",
+          handleDocumentKeydown
+        );
+
+        return;
+      }
+
+      if (
+        event.key === "Escape"
+      ) {
+        closeCategoryDropdown();
+      }
+    }
+
+    function handleWindowScroll() {
+      if (
+        !document.body.contains(page)
+      ) {
+        window.removeEventListener(
+          "scroll",
+          handleWindowScroll,
+          true
+        );
+
+        return;
+      }
+
+      if (
+        categoryDropdown &&
+        categoryDropdown.classList
+          .contains("show")
+      ) {
+        positionDropdown();
+      }
+    }
+
+    function handleWindowResize() {
+      if (
+        !document.body.contains(page)
+      ) {
+        window.removeEventListener(
+          "resize",
+          handleWindowResize
+        );
+
+        return;
+      }
+
+      window.clearTimeout(
+        resizeTimer
+      );
+
+      resizeTimer =
+        window.setTimeout(
+          function () {
+            if (
+              categoryDropdown &&
+              categoryDropdown.classList
+                .contains("show")
+            ) {
+              positionDropdown();
+            }
+          },
+          80
+        );
+    }
+
+    document.addEventListener(
+      "click",
+      handleDocumentClick
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleDocumentKeydown
+    );
+
+    window.addEventListener(
+      "scroll",
+      handleWindowScroll,
+      true
+    );
+
+    window.addEventListener(
+      "resize",
+      handleWindowResize
+    );
+
+    if (
+      form &&
+      saveButton &&
+      form.dataset.submitInitialized !==
+        "true"
+    ) {
+      form.dataset.submitInitialized =
+        "true";
+
+      form.addEventListener(
+        "submit",
+        function () {
+          saveButton.disabled = true;
+
+          saveButton.innerHTML =
+            '<span class="shift_update_spinner"></span>' +
+            "<span>Updating...</span>";
+        }
+      );
+    }
+  }
+
+  function bootShiftUpdatePage(root) {
+    window.requestAnimationFrame(
+      function () {
+        initializeShiftUpdatePage(
+          root || document
+        );
       }
     );
   }
 
-  document.addEventListener("click", function (event) {
-    if (
-      !event.target.closest(
-        "#shiftUpdateCategoryCustomSelect"
-      ) &&
-      !event.target.closest(
-        "#shiftUpdateCategoryDropdown"
-      )
-    ) {
-      closeCategoryDropdown();
-    }
-  });
+  window.initializeShiftUpdatePage =
+    initializeShiftUpdatePage;
 
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-      closeCategoryDropdown();
-    }
-  });
-
-  window.addEventListener(
-    "scroll",
-    function () {
-      if (
-        categoryDropdown.classList.contains("show")
-      ) {
-        positionDropdown();
-      }
-    },
-    true
-  );
-
-  window.addEventListener("resize", function () {
-    window.clearTimeout(resizeTimer);
-
-    resizeTimer = window.setTimeout(function () {
-      if (
-        categoryDropdown.classList.contains("show")
-      ) {
-        positionDropdown();
-      }
-    }, 80);
-  });
-
-  if (form && saveButton) {
-    form.addEventListener("submit", function () {
-      saveButton.disabled = true;
-
-      saveButton.innerHTML = `
-        <span class="shift_update_spinner"></span>
-        <span>Updating...</span>
-      `;
-    });
+  if (
+    document.readyState === "loading"
+  ) {
+    document.addEventListener(
+      "DOMContentLoaded",
+      function () {
+        bootShiftUpdatePage(
+          document
+        );
+      },
+      { once: true }
+    );
+  } else {
+    bootShiftUpdatePage(document);
   }
-});
+
+  if (
+    !window.shiftUpdateHtmxEventsBound
+  ) {
+    window.shiftUpdateHtmxEventsBound =
+      true;
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      function (event) {
+        bootShiftUpdatePage(
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : document
+        );
+      }
+    );
+
+    document.addEventListener(
+      "htmx:load",
+      function (event) {
+        bootShiftUpdatePage(
+          event.detail &&
+          event.detail.elt
+            ? event.detail.elt
+            : document
+        );
+      }
+    );
+
+    document.addEventListener(
+      "htmx:historyRestore",
+      function () {
+        bootShiftUpdatePage(
+          document
+        );
+      }
+    );
+  }
+})();
 </script>
 {% endblock %}

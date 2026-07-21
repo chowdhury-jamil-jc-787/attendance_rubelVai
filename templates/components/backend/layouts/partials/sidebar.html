@@ -1288,7 +1288,13 @@
       aria-label="Admin Panel dashboard"
     >
       <span class="sidebar-brand-title">
-        Admin Panel
+        {% if request.user.is_superuser %}
+          Super Admin Panel
+        {% elif request.user.groups.all.0 %}
+          {{ request.user.groups.all.0.name }} Panel
+        {% else %}
+          User Panel
+        {% endif %}
       </span>
 
       <span class="sidebar-brand-subtitle">
@@ -1332,37 +1338,39 @@
       </div>
 
       <ul class="sidebar-menu">
-        <li
-          class="sidebar-item{% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %} active{% endif %}"
-        >
-          <a
-            href="{% url 'dashboard' %}"
-            class="sidebar-link"
-            title="Dashboard"
-            {% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %}
-              aria-current="page"
-            {% endif %}
+        {% if request.user.is_superuser or perms.accounts.view_admin_dashboard or perms.accounts.view_hr_dashboard or perms.accounts.view_manager_dashboard or perms.accounts.view_employee_dashboard %}
+          <li
+            class="sidebar-item{% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %} active{% endif %}"
           >
-            <span class="sidebar-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4 13H10V20H4V13ZM14 4H20V20H14V4ZM4 4H10V9H4V4Z"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </span>
+            <a
+              href="{% url 'dashboard' %}"
+              class="sidebar-link"
+              title="Dashboard"
+              {% if current_url == 'dashboard' or current_url == 'admin_dashboard' or current_url == 'hr_dashboard' or current_url == 'manager_dashboard' or current_url == 'employee_dashboard' %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span class="sidebar-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 13H10V20H4V13ZM14 4H20V20H14V4ZM4 4H10V9H4V4Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
 
-            <span class="sidebar-text">
-              Dashboard
-            </span>
-          </a>
-        </li>
+              <span class="sidebar-text">
+                Dashboard
+              </span>
+            </a>
+          </li>
+        {% endif %}
       </ul>
     </div>
 
@@ -1374,16 +1382,16 @@
 
       <ul class="sidebar-menu">
 
-        {% if request.user.is_superuser or perms.shifts.view_shift or perms.shifts.add_shift or perms.shifts.change_shift or perms.shift_assignment.view_shiftassignment or perms.shift_assignment.add_shiftassignment or perms.shift_assignment.change_shiftassignment or perms.shift_assignment.view_shiftassignmentsuggestion or perms.shift_assignment.change_shiftassignmentsuggestion %}
+        {% if request.user.is_superuser or perms.shifts.view_shift or perms.shifts.add_shift or perms.shifts.change_shift or perms.shift_assignment.view_shiftassignment or perms.shift_assignment.add_shiftassignment or perms.shift_assignment.change_shiftassignment %}
           <li
-            class="sidebar-item{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %} active{% endif %}"
+            class="sidebar-item{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %} active{% endif %}"
           >
             <button
               type="button"
               class="sidebar-link"
               data-submenu-toggle="#shiftSubmenu"
               aria-controls="shiftSubmenu"
-              aria-expanded="{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}true{% else %}false{% endif %}"
+              aria-expanded="{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}true{% else %}false{% endif %}"
               title="Shifts"
             >
               <span class="sidebar-icon">
@@ -1433,7 +1441,7 @@
 
             <div
               id="shiftSubmenu"
-              class="sidebar-submenu{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %} is-open{% endif %}"
+              class="sidebar-submenu{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %} is-open{% endif %}"
             >
               <div class="sidebar-submenu-inner">
                 <ul class="sidebar-submenu-list">
@@ -1462,20 +1470,6 @@
                         {% endif %}
                       >
                         Shift Assignment
-                      </a>
-                    </li>
-                  {% endif %}
-
-                  {% if request.user.is_superuser or perms.shift_assignment.view_shiftassignmentsuggestion %}
-                    <li>
-                      <a
-                        href="{% url 'shift_suggestion_list' %}"
-                        class="sidebar-submenu-link{% if current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %} active{% endif %}"
-                        {% if current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}
-                          aria-current="page"
-                        {% endif %}
-                      >
-                        Shift Suggestions
                       </a>
                     </li>
                   {% endif %}
@@ -1742,12 +1736,13 @@
     </div>
 
 
-    <div class="sidebar-section">
-      <div class="sidebar-label">
-        Authentication
-      </div>
+    {% if request.user.is_superuser or perms.auth.view_user or perms.accounts.view_role_management %}
+      <div class="sidebar-section">
+        <div class="sidebar-label">
+          Authentication
+        </div>
 
-      <ul class="sidebar-menu">
+        <ul class="sidebar-menu">
 
         {% if request.user.is_superuser or perms.auth.view_user %}
           <li
@@ -1797,48 +1792,6 @@
         {% endif %}
 
 
-        {% if request.user.is_superuser or perms.accounts.view_user_suggestions %}
-          <li
-            class="sidebar-item{% if current_url == 'user_suggestion_list' %} active{% endif %}"
-          >
-            <a
-              href="{% url 'user_suggestion_list' %}"
-              class="sidebar-link"
-              title="User Suggestions"
-              {% if current_url == 'user_suggestion_list' %}
-                aria-current="page"
-              {% endif %}
-            >
-              <span class="sidebar-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M12 3C16.9706 3 21 6.58172 21 11C21 15.4183 16.9706 19 12 19C11.102 19 10.2347 18.8831 9.416 18.665L4 21L5.515 16.845C3.951 15.39 3 13.353 3 11C3 6.58172 7.02944 3 12 3Z"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                    stroke-linejoin="round"
-                  />
-
-                  <path
-                    d="M8 11H8.01M12 11H12.01M16 11H16.01"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    stroke-linecap="round"
-                  />
-                </svg>
-              </span>
-
-              <span class="sidebar-text">
-                User Suggestions
-              </span>
-            </a>
-          </li>
-        {% endif %}
-
-
         {% if request.user.is_superuser or perms.accounts.view_role_management %}
           <li
             class="sidebar-item{% if current_url == 'role_list' or current_url == 'role_create' or current_url == 'role_update' %} active{% endif %}"
@@ -1881,8 +1834,9 @@
           </li>
         {% endif %}
 
-      </ul>
-    </div>
+        </ul>
+      </div>
+    {% endif %}
 
   </nav>
 

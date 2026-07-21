@@ -34,15 +34,24 @@ class Department(models.Model):
         ('inactive', 'Inactive'),
     ]
 
-    department_name = models.CharField(max_length=150, unique=True)
+    department_name = models.CharField(
+        max_length=150,
+        unique=True
+    )
+
     department_status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
         default='active'
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     class Meta:
         db_table = 'department'
@@ -81,19 +90,62 @@ class Profile(models.Model):
         related_name='profile'
     )
 
-    enrollid = models.IntegerField(unique=True)
-    machine_name = models.CharField(max_length=255, blank=True, null=True)
+    enrollid = models.IntegerField(
+        unique=True
+    )
 
-    father_name = models.CharField(max_length=255, blank=True, null=True)
-    father_mobile_no = models.CharField(max_length=20, blank=True, null=True)
-    father_nid = models.CharField(max_length=50, blank=True, null=True)
+    machine_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
 
-    address = models.TextField(blank=True, null=True)
-    mobile_no = models.CharField(max_length=20, blank=True, null=True)
+    father_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
 
-    nid_number = models.CharField(max_length=50, blank=True, null=True)
-    nid_pic = models.ImageField(upload_to='profiles/nid/', blank=True, null=True)
-    profile_pic = models.ImageField(upload_to='profiles/profile/', blank=True, null=True)
+    father_mobile_no = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True
+    )
+
+    father_nid = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True
+    )
+
+    address = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    mobile_no = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True
+    )
+
+    nid_number = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True
+    )
+
+    nid_pic = models.ImageField(
+        upload_to='profiles/nid/',
+        blank=True,
+        null=True
+    )
+
+    profile_pic = models.ImageField(
+        upload_to='profiles/profile/',
+        blank=True,
+        null=True
+    )
 
     factory = models.ForeignKey(
         Factory,
@@ -105,6 +157,14 @@ class Profile(models.Model):
 
     department = models.ForeignKey(
         Department,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='profiles'
+    )
+
+    shift = models.ForeignKey(
+        'shifts.Shift',
         on_delete=models.SET_NULL,
         blank=True,
         null=True,
@@ -125,18 +185,55 @@ class Profile(models.Model):
         null=True
     )
 
-    designation = models.CharField(max_length=150, blank=True, null=True)
-    birthday = models.DateField(blank=True, null=True)
-    joining_date = models.DateField(blank=True, null=True)
+    designation = models.CharField(
+        max_length=150,
+        blank=True,
+        null=True
+    )
 
-    bank_account_no = models.CharField(max_length=100, blank=True, null=True)
-    nominee_name = models.CharField(max_length=255, blank=True, null=True)
-    nominee_phone_no = models.CharField(max_length=20, blank=True, null=True)
+    birthday = models.DateField(
+        blank=True,
+        null=True
+    )
 
-    emergency_contact_name = models.CharField(max_length=255, blank=True, null=True)
-    emergency_contact_no = models.CharField(max_length=20, blank=True, null=True)
+    joining_date = models.DateField(
+        blank=True,
+        null=True
+    )
 
-    is_active = models.BooleanField(default=True)
+    bank_account_no = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    nominee_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    nominee_phone_no = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True
+    )
+
+    emergency_contact_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    emergency_contact_no = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
 
     gender = models.CharField(
         max_length=20,
@@ -145,14 +242,22 @@ class Profile(models.Model):
         null=True
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     class Meta:
         ordering = ['enrollid']
 
     def __str__(self):
-        return f"{self.user.username} - {self.enrollid}"
+        return (
+            f"{self.user.username} - "
+            f"{self.enrollid}"
+        )
 
     @property
     def factory_display_name(self):
@@ -164,6 +269,8 @@ class Profile(models.Model):
     @property
     def department_display_name(self):
         if self.department:
-            return self.department.department_name
+            return (
+                self.department.department_name
+            )
 
         return ''

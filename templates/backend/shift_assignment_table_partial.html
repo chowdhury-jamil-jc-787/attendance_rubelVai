@@ -1,7 +1,9 @@
-<div class="mb-3 d-flex justify-content-between align-items-center flex-wrap">
+<div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
   <div>
-    <strong>{{ page_obj.paginator.count }}</strong> assignment{{ page_obj.paginator.count|pluralize }} found
+    <strong>{{ page_obj.paginator.count }}</strong>
+    one-day assignment{{ page_obj.paginator.count|pluralize }} found
   </div>
+
   <div class="text-muted small">
     Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
   </div>
@@ -9,94 +11,292 @@
 
 <div class="table-responsive">
   <table class="table table-hover table-bordered mb-0">
-    <thead class="thead-light">
+    <thead>
       <tr>
         <th>#</th>
         <th>Employee</th>
         <th>Enroll ID</th>
-        <th>Shift</th>
-        <th>Shift Date</th>
+        <th>Default Shift</th>
+        <th>Assigned Shift</th>
+        <th>Assignment Date</th>
         <th>Assigned By</th>
         <th>Status</th>
         <th>Notes</th>
         <th>Action</th>
       </tr>
     </thead>
+
     <tbody>
       {% for item in page_obj %}
-      <tr class="table-row-animate">
-        <td>{{ forloop.counter }}</td>
-        <td>{{ item.employee.machine_name|default:item.employee.user.username }}</td>
-        <td>{{ item.employee.enrollid }}</td>
-        <td>{{ item.shift.name }}</td>
-        <td>{{ item.shift_date }}</td>
-        <td>{{ item.assigned_by.username|default:"-" }}</td>
-        <td>
-          {% if item.is_active %}
-            <span class="status-pill status-active">Active</span>
-          {% else %}
-            <span class="status-pill status-inactive">Inactive</span>
-          {% endif %}
-        </td>
-        <td>{{ item.notes|default:"-" }}</td>
-        <td>
-          <div class="action-stack">
-            <a href="{% url 'shift_assignment_update' item.id %}" class="btn btn-info btn-sm action-btn" title="Edit">
-              <i class="fas fa-pen"></i>
-            </a>
+        <tr>
+          <td>
+            {{ page_obj.start_index|add:forloop.counter0 }}
+          </td>
 
-            <button
-              type="button"
-              class="btn btn-danger btn-sm action-btn delete-assignment-btn"
-              data-toggle="modal"
-              data-target="#deleteAssignmentModal"
-              data-assignment-id="{{ item.id }}"
-              data-employee-name="{{ item.employee.machine_name|default:item.employee.user.username }}"
-              data-shift-name="{{ item.shift.name }}"
-              data-shift-date="{{ item.shift_date }}"
-            >
-              <i class="fas fa-trash"></i>
-            </button>
-          </div>
-        </td>
-      </tr>
+          <td>
+            <div>
+              <strong>
+                {% if item.employee.user %}
+                  {{ item.employee.user.get_full_name|default:item.employee.machine_name|default:item.employee.user.username }}
+                {% else %}
+                  {{ item.employee.machine_name|default:"Unknown employee" }}
+                {% endif %}
+              </strong>
+
+              {% if item.employee.user and item.employee.user.username %}
+                <div class="text-muted small">
+                  {{ item.employee.user.username }}
+                </div>
+              {% endif %}
+            </div>
+          </td>
+
+          <td>
+            {{ item.employee.enrollid|default:"-" }}
+          </td>
+
+          <td>
+            {% if item.employee.user and item.employee.user.profile.shift %}
+              <div>
+                <strong>
+                  {{ item.employee.user.profile.shift.name }}
+                </strong>
+
+                <div class="text-muted small">
+                  {{ item.employee.user.profile.shift }}
+                </div>
+              </div>
+            {% elif item.employee.user and item.employee.user.profile.shift_category %}
+              {{ item.employee.user.profile.get_shift_category_display }}
+            {% else %}
+              <span class="text-muted">
+                Not assigned
+              </span>
+            {% endif %}
+          </td>
+
+          <td>
+            <div>
+              <strong>
+                {{ item.shift.name }}
+              </strong>
+
+              <div class="text-muted small">
+                {{ item.shift }}
+              </div>
+            </div>
+          </td>
+
+          <td>
+            {{ item.shift_date|date:"d M Y" }}
+          </td>
+
+          <td>
+            {% if item.assigned_by %}
+              {{ item.assigned_by.get_full_name|default:item.assigned_by.username }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+
+          <td>
+            {% if item.is_active %}
+              <span class="status-pill status-active">
+                Active
+              </span>
+            {% else %}
+              <span class="status-pill status-inactive">
+                Inactive
+              </span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if item.notes %}
+              <span title="{{ item.notes }}">
+                {{ item.notes|truncatechars:80 }}
+              </span>
+            {% else %}
+              <span class="text-muted">
+                -
+              </span>
+            {% endif %}
+          </td>
+
+          <td>
+            <div class="action-stack">
+              <a
+                href="{% url 'shift_assignment_update' item.id %}"
+                class="btn btn-warning btn-sm action-btn edit-assignment-btn"
+                title="Edit assignment"
+                aria-label="Edit assignment"
+                hx-boost="false"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linejoin="round"
+                  />
+
+                  <path
+                    d="M13.5 6.5L17.5 10.5"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
+                </svg>
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-danger btn-sm action-btn delete-assignment-btn"
+                title="Delete assignment"
+                aria-label="Delete assignment"
+                data-assignment-id="{{ item.id }}"
+                data-delete-url="{% url 'shift_assignment_delete' item.id %}"
+                data-employee-name="{% if item.employee.user %}{{ item.employee.user.get_full_name|default:item.employee.machine_name|default:item.employee.user.username }}{% else %}{{ item.employee.machine_name|default:'Unknown employee' }}{% endif %}"
+                data-shift-name="{{ item.shift.name }}"
+                data-shift-date="{{ item.shift_date|date:'d M Y' }}"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 7H20M10 11V17M14 11V17M6 7L7 21H17L18 7M9 7V4H15V7"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
       {% empty %}
-      <tr>
-        <td colspan="9" class="text-center text-muted">No assignments found.</td>
-      </tr>
+        <tr>
+          <td colspan="10">
+            <div class="shift-assignment-empty">
+              <div class="shift-assignment-empty-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="4"
+                    y="5"
+                    width="16"
+                    height="15"
+                    rx="3"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
+
+                  <path
+                    d="M8 3V7M16 3V7M4 10H20"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+
+                  <path
+                    d="M9 15H15"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+
+              <strong>No one-day Shift assignments found.</strong>
+
+              <div class="mt-1">
+                Create an assignment or adjust your search.
+              </div>
+            </div>
+          </td>
+        </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 
 {% if page_obj.has_other_pages %}
-<nav class="mt-4">
-  <ul class="pagination justify-content-center flex-wrap">
-    {% if page_obj.has_previous %}
-      <li class="page-item">
-        <a class="page-link ajax-page-link" href="#" data-page="1">First</a>
-      </li>
-      <li class="page-item">
-        <a class="page-link ajax-page-link" href="#" data-page="{{ page_obj.previous_page_number }}">Prev</a>
-      </li>
-    {% endif %}
+  <nav
+    class="mt-4"
+    aria-label="Shift assignment pagination"
+  >
+    <ul class="pagination justify-content-center flex-wrap">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a
+            class="page-link ajax-page-link"
+            href="?page=1{% if search %}&search={{ search|urlencode }}{% endif %}"
+            data-page="1"
+          >
+            First
+          </a>
+        </li>
 
-    {% for num in page_obj.paginator.page_range %}
-      {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
-        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-          <a class="page-link ajax-page-link" href="#" data-page="{{ num }}">{{ num }}</a>
+        <li class="page-item">
+          <a
+            class="page-link ajax-page-link"
+            href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}"
+            data-page="{{ page_obj.previous_page_number }}"
+          >
+            Previous
+          </a>
         </li>
       {% endif %}
-    {% endfor %}
 
-    {% if page_obj.has_next %}
-      <li class="page-item">
-        <a class="page-link ajax-page-link" href="#" data-page="{{ page_obj.next_page_number }}">Next</a>
-      </li>
-      <li class="page-item">
-        <a class="page-link ajax-page-link" href="#" data-page="{{ page_obj.paginator.num_pages }}">Last</a>
-      </li>
-    {% endif %}
-  </ul>
-</nav>
+      {% for num in page_obj.paginator.page_range %}
+        {% if num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+          <li
+            class="page-item {% if page_obj.number == num %}active{% endif %}"
+          >
+            <a
+              class="page-link ajax-page-link"
+              href="?page={{ num }}{% if search %}&search={{ search|urlencode }}{% endif %}"
+              data-page="{{ num }}"
+              {% if page_obj.number == num %}
+                aria-current="page"
+              {% endif %}
+            >
+              {{ num }}
+            </a>
+          </li>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a
+            class="page-link ajax-page-link"
+            href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}"
+            data-page="{{ page_obj.next_page_number }}"
+          >
+            Next
+          </a>
+        </li>
+
+        <li class="page-item">
+          <a
+            class="page-link ajax-page-link"
+            href="?page={{ page_obj.paginator.num_pages }}{% if search %}&search={{ search|urlencode }}{% endif %}"
+            data-page="{{ page_obj.paginator.num_pages }}"
+          >
+            Last
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
 {% endif %}

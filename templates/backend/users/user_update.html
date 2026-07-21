@@ -4,11 +4,44 @@
 {% block title %}Update User{% endblock %}
 
 {% block content %}
+{% if request.META.HTTP_HX_REQUEST %}
+<script>
+  window.location.replace(window.location.href);
+</script>
+{% endif %}
 <style>
+  :root {
+    --ux-primary: #4f46e5;
+    --ux-primary-strong: #3730a3;
+    --ux-primary-soft: #eef2ff;
+    --ux-blue: #2563eb;
+    --ux-cyan: #06b6d4;
+    --ux-green: #16a34a;
+    --ux-green-soft: #ecfdf3;
+    --ux-amber: #d97706;
+    --ux-amber-soft: #fff7ed;
+    --ux-red: #dc2626;
+    --ux-red-soft: #fff1f2;
+    --ux-purple: #7c3aed;
+    --ux-purple-soft: #f5f3ff;
+    --ux-text: #172033;
+    --ux-text-soft: #5b687d;
+    --ux-muted: #94a3b8;
+    --ux-border: #dbe4f0;
+    --ux-border-strong: #c9d6e6;
+    --ux-bg: #f3f6fb;
+    --ux-surface: rgba(255, 255, 255, .92);
+    --ux-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    --ux-shadow-hover: 0 18px 42px rgba(79, 70, 229, .16);
+  }
+
   html,
   body {
     overflow-x: hidden !important;
-    background: #f4f7fb !important;
+    background:
+      radial-gradient(circle at 0 0, rgba(79, 70, 229, .07), transparent 26%),
+      radial-gradient(circle at 100% 0, rgba(6, 182, 212, .06), transparent 24%),
+      var(--ux-bg) !important;
   }
 
   body.user-update-modal-open {
@@ -17,6 +50,8 @@
 
   .user-update-page,
   .user-update-page *,
+  .user-update-page *::before,
+  .user-update-page *::after,
   .user-update-modal-backdrop,
   .user-update-modal-backdrop *,
   .user-update-toast-container,
@@ -25,31 +60,21 @@
   }
 
   .user-update-page {
-    --uu-primary: #2563eb;
-    --uu-primary-dark: #1d4ed8;
-    --uu-primary-soft: #eff6ff;
-    --uu-primary-border: #bfdbfe;
-    --uu-success: #15803d;
-    --uu-success-soft: #dcfce7;
-    --uu-warning: #a16207;
-    --uu-warning-soft: #fef3c7;
-    --uu-danger: #dc2626;
-    --uu-danger-soft: #fee2e2;
-    --uu-purple: #7c3aed;
-    --uu-purple-soft: #ede9fe;
-    --uu-text: #172033;
-    --uu-text-soft: #526078;
-    --uu-muted: #94a3b8;
-    --uu-border: #dce4ef;
     width: 100%;
-    max-width: 100%;
-    color: var(--uu-text);
-    animation: userUpdatePageIn 0.22s ease both;
+    color: var(--ux-text);
+    animation: uxPageIn .38s cubic-bezier(.2,.8,.2,1) both;
   }
 
   .user-update-page a {
     color: inherit;
     text-decoration: none;
+  }
+
+  .user-update-page button,
+  .user-update-page input,
+  .user-update-page select,
+  .user-update-page textarea {
+    font: inherit;
   }
 
   .user-update-page svg,
@@ -58,43 +83,50 @@
     display: block;
   }
 
+  /* HERO */
   .user-update-hero {
     position: relative;
-    min-height: 76px;
-    display: flex;
+    min-height: 74px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 9px;
-    padding: 12px 16px;
+    gap: 16px;
+    margin-bottom: 10px;
+    padding: 14px 16px;
     overflow: hidden;
     color: #fff;
-    background: linear-gradient(120deg, #5267ef 0%, #377edb 52%, #24b5c5 100%);
-    border-radius: 15px;
-    box-shadow: 0 12px 28px rgba(63, 119, 223, 0.2);
+    background:
+      linear-gradient(118deg, #4338ca 0%, #2563eb 48%, #0891b2 100%);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 18px;
+    box-shadow: 0 18px 38px rgba(37, 99, 235, .22);
+    isolation: isolate;
   }
 
   .user-update-hero::before,
   .user-update-hero::after {
     content: "";
     position: absolute;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.11);
     pointer-events: none;
+    border-radius: 999px;
+    background: rgba(255,255,255,.10);
+    filter: blur(.2px);
   }
 
   .user-update-hero::before {
-    top: -85px;
-    right: -40px;
-    width: 175px;
-    height: 175px;
+    width: 210px;
+    height: 210px;
+    top: -112px;
+    right: -24px;
+    animation: uxFloat 8s ease-in-out infinite;
   }
 
   .user-update-hero::after {
-    right: 165px;
-    bottom: -65px;
-    width: 105px;
-    height: 105px;
+    width: 120px;
+    height: 120px;
+    right: 250px;
+    bottom: -72px;
+    animation: uxFloat 9s ease-in-out infinite reverse;
   }
 
   .user-update-hero-content,
@@ -106,37 +138,39 @@
   .user-update-hero-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 3px;
-    color: rgba(255, 255, 255, 0.84);
-    font-size: 0.57rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
+    gap: 7px;
+    margin-bottom: 4px;
+    color: rgba(255,255,255,.82);
+    font-size: .56rem;
+    font-weight: 800;
+    letter-spacing: .10em;
     text-transform: uppercase;
   }
 
   .user-update-hero-label::before {
     content: "";
-    width: 6px;
-    height: 6px;
-    background: #bbf7d0;
+    width: 7px;
+    height: 7px;
+    background: #86efac;
     border-radius: 50%;
-    box-shadow: 0 0 0 3px rgba(187, 247, 208, 0.16);
+    box-shadow: 0 0 0 4px rgba(134,239,172,.16);
+    animation: uxPulse 1.8s ease-in-out infinite;
   }
 
   .user-update-hero h1 {
     margin: 0;
     color: #fff;
-    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
-    font-weight: 950;
-    line-height: 1.1;
+    font-size: clamp(1.22rem, 1.8vw, 1.62rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.025em;
   }
 
   .user-update-hero p {
-    margin: 4px 0 0;
-    color: rgba(255, 255, 255, 0.84);
-    font-size: 0.63rem;
-    font-weight: 700;
+    margin: 5px 0 0;
+    color: rgba(255,255,255,.82);
+    font-size: .63rem;
+    line-height: 1.35;
   }
 
   .user-update-hero-actions {
@@ -148,133 +182,154 @@
   }
 
   .user-update-hero-button {
-    min-height: 37px;
+    min-height: 36px;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 6px !important;
-    padding: 8px 11px !important;
+    padding: 7px 11px !important;
     margin: 0 !important;
-    border: 0 !important;
+    border: 1px solid transparent !important;
     border-radius: 10px !important;
     cursor: pointer;
-    font-size: 0.65rem !important;
-    font-weight: 900 !important;
+    font-size: .61rem !important;
+    font-weight: 700 !important;
     line-height: 1 !important;
     white-space: nowrap;
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13);
-    transition: 0.15s ease;
+    box-shadow: 0 8px 18px rgba(15,23,42,.14);
+    transition:
+      transform .18s cubic-bezier(.2,.8,.2,1),
+      box-shadow .18s ease,
+      filter .18s ease;
   }
 
   .user-update-hero-button:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 14px 28px rgba(15,23,42,.22);
+    filter: brightness(1.02);
+  }
+
+  .user-update-hero-button:active {
+    transform: translateY(-1px) scale(.99);
   }
 
   .user-update-hero-button svg {
-    width: 15px !important;
-    height: 15px !important;
-    min-width: 15px;
+    width: 14px !important;
+    height: 14px !important;
+    transition: transform .18s ease;
+  }
+
+  .user-update-hero-button:hover svg {
+    transform: rotate(-5deg) scale(1.08);
   }
 
   .user-update-factory-button {
-    color: var(--uu-success) !important;
-    background: #ecfdf3 !important;
+    color: #166534 !important;
+    background: #f0fdf4 !important;
+    border-color: #bbf7d0 !important;
   }
 
   .user-update-department-button {
-    color: var(--uu-primary-dark) !important;
-    background: var(--uu-primary-soft) !important;
+    color: #1d4ed8 !important;
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
   }
 
   .user-update-password-button {
-    color: var(--uu-warning) !important;
-    background: #fff7dc !important;
+    color: #92400e !important;
+    background: #fffbeb !important;
+    border-color: #fde68a !important;
   }
 
-  .user-update-back-button {
-    color: var(--uu-text-soft) !important;
+  .user-update-back-button,
+  .user-update-back-button:link,
+  .user-update-back-button:visited {
+    color: #334155 !important;
     background: #fff !important;
+    border-color: rgba(255,255,255,.88) !important;
   }
 
+  /* SUMMARY */
   .user-update-summary-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
-    margin-bottom: 9px;
+    margin-bottom: 10px;
   }
 
   .user-update-summary-card {
     position: relative;
-    min-height: 68px;
+    min-height: 62px;
     display: flex;
     align-items: center;
     gap: 9px;
     padding: 9px 10px;
     overflow: hidden;
-    background: #fff;
-    border: 1px solid var(--uu-border);
+    background: var(--ux-surface);
+    border: 1px solid rgba(219,228,240,.95);
     border-radius: 13px;
-    box-shadow: 0 7px 20px rgba(15, 23, 42, 0.055);
-    transition: 0.15s ease;
-  }
-
-  .user-update-summary-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--uu-primary-border);
-    box-shadow: 0 12px 27px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 6px 16px rgba(15,23,42,.05);
+    backdrop-filter: blur(12px);
+    animation: uxCardIn .42s ease both;
+    transition:
+      transform .2s cubic-bezier(.2,.8,.2,1),
+      border-color .2s ease,
+      box-shadow .2s ease;
   }
 
   .user-update-summary-card::after {
     content: "";
     position: absolute;
     right: -30px;
-    bottom: -35px;
-    width: 82px;
-    height: 82px;
-    background: #f2f6ff;
+    bottom: -38px;
+    width: 86px;
+    height: 86px;
+    background: linear-gradient(135deg,#f8fbff,#edf4ff);
     border-radius: 50%;
+    transition: transform .28s ease;
   }
+
+  .user-update-summary-card:hover {
+    transform: translateY(-4px);
+    border-color: #c7d2fe;
+    box-shadow: var(--ux-shadow-hover);
+  }
+
+  .user-update-summary-card:hover::after {
+    transform: scale(1.22);
+  }
+
+  .user-update-summary-card:nth-child(2) { animation-delay: .04s; }
+  .user-update-summary-card:nth-child(3) { animation-delay: .08s; }
+  .user-update-summary-card:nth-child(4) { animation-delay: .12s; }
+  .user-update-summary-card:nth-child(5) { animation-delay: .16s; }
 
   .user-update-summary-icon {
     position: relative;
     z-index: 2;
-    width: 37px;
-    height: 37px;
-    min-width: 37px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
     display: grid;
     place-items: center;
-    border-radius: 11px;
+    border-radius: 10px;
+    transition: transform .18s ease;
+  }
+
+  .user-update-summary-card:hover .user-update-summary-icon {
+    transform: rotate(-7deg) scale(1.08);
   }
 
   .user-update-summary-icon svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
   }
 
-  .user-update-summary-icon.blue {
-    color: var(--uu-primary);
-    background: var(--uu-primary-soft);
-  }
-
-  .user-update-summary-icon.green {
-    color: var(--uu-success);
-    background: var(--uu-success-soft);
-  }
-
-  .user-update-summary-icon.yellow {
-    color: var(--uu-warning);
-    background: var(--uu-warning-soft);
-  }
-
-  .user-update-summary-icon.purple {
-    color: var(--uu-purple);
-    background: var(--uu-purple-soft);
-  }
-
-  .user-update-summary-icon.red {
-    color: var(--uu-danger);
-    background: var(--uu-danger-soft);
-  }
+  .user-update-summary-icon.blue { color: var(--ux-blue); background: var(--ux-primary-soft); }
+  .user-update-summary-icon.green { color: var(--ux-green); background: var(--ux-green-soft); }
+  .user-update-summary-icon.yellow { color: var(--ux-amber); background: var(--ux-amber-soft); }
+  .user-update-summary-icon.purple { color: var(--ux-purple); background: var(--ux-purple-soft); }
+  .user-update-summary-icon.red { color: var(--ux-red); background: var(--ux-red-soft); }
 
   .user-update-summary-content {
     position: relative;
@@ -283,31 +338,34 @@
   }
 
   .user-update-summary-label {
-    color: var(--uu-text-soft);
-    font-size: 0.51rem;
-    font-weight: 950;
+    color: var(--ux-muted);
+    font-size: .47rem;
+    font-weight: 800;
+    letter-spacing: .04em;
     text-transform: uppercase;
   }
 
   .user-update-summary-value {
     width: 100%;
-    margin: 4px 0 0;
+    margin: 3px 0 0;
     overflow: hidden;
-    color: var(--uu-text);
-    font-size: 0.72rem;
-    font-weight: 950;
+    color: var(--ux-text);
+    font-size: .66rem;
+    font-weight: 750;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
+  /* FORM SHELL */
   .user-update-form-shell {
     width: 100%;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     overflow: visible;
-    background: #fff;
-    border: 1px solid var(--uu-border);
-    border-radius: 15px;
-    box-shadow: 0 9px 25px rgba(15, 23, 42, 0.065);
+    background: rgba(255,255,255,.94);
+    border: 1px solid rgba(219,228,240,.96);
+    border-radius: 16px;
+    box-shadow: var(--ux-shadow);
+    backdrop-filter: blur(14px);
   }
 
   .user-update-form-header {
@@ -316,22 +374,23 @@
     justify-content: space-between;
     gap: 12px;
     padding: 11px 13px;
-    border-bottom: 1px solid var(--uu-border);
-    border-radius: 15px 15px 0 0;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,250,252,.92));
+    border-bottom: 1px solid var(--ux-border);
+    border-radius: 16px 16px 0 0;
   }
 
   .user-update-form-header h5 {
     margin: 0;
-    color: var(--uu-text);
-    font-size: 0.78rem;
-    font-weight: 950;
+    color: var(--ux-text);
+    font-size: .8rem;
+    font-weight: 800;
   }
 
   .user-update-form-header p {
     margin: 3px 0 0;
-    color: var(--uu-muted);
-    font-size: 0.57rem;
-    font-weight: 700;
+    color: var(--ux-muted);
+    font-size: .52rem;
   }
 
   .user-update-user-badge {
@@ -339,21 +398,27 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 10px;
+    padding: 6px 9px;
     overflow: hidden;
-    color: var(--uu-primary);
-    background: var(--uu-primary-soft);
-    border: 1px solid var(--uu-primary-border);
+    color: var(--ux-primary-strong);
+    background: var(--ux-primary-soft);
+    border: 1px solid #c7d2fe;
     border-radius: 999px;
-    font-size: 0.62rem;
-    font-weight: 950;
+    font-size: .56rem;
+    font-weight: 750;
     white-space: nowrap;
     text-overflow: ellipsis;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+
+  .user-update-user-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(79,70,229,.14);
   }
 
   .user-update-user-badge svg {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
   }
 
   .user-update-form-body {
@@ -361,7 +426,15 @@
     overflow: visible;
   }
 
-  #userUpdateForm,
+  #userUpdateForm {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
   #factoryQuickCreateForm,
   #departmentQuickCreateForm,
   #passwordChangeForm {
@@ -370,42 +443,111 @@
     background: transparent !important;
   }
 
-  .user-update-section {
-    position: relative;
-    margin-bottom: 8px;
-    padding: 9px;
-    overflow: visible;
-    background: #f8faff;
-    border: 1px solid #e7edf5;
-    border-radius: 11px;
-    transition: 0.15s ease;
+  #userUpdateForm > .user-update-non-field-error,
+  #userUpdateForm > .user-update-actions {
+    grid-column: 1 / -1;
   }
 
+  /* Reordered compact dashboard-like form layout */
+  #userUpdateForm > .user-update-section:nth-of-type(1) {
+    grid-column: span 7;
+    order: 1;
+  }
+
+  #userUpdateForm > .user-update-section:nth-of-type(2) {
+    grid-column: span 5;
+    order: 2;
+  }
+
+  #userUpdateForm > .user-update-section:nth-of-type(4) {
+    grid-column: span 8;
+    order: 3;
+  }
+
+  #userUpdateForm > .user-update-section:nth-of-type(6) {
+    grid-column: span 4;
+    order: 4;
+  }
+
+  #userUpdateForm > .user-update-section:nth-of-type(3) {
+    grid-column: span 4;
+    order: 5;
+  }
+
+  #userUpdateForm > .user-update-section:nth-of-type(5) {
+    grid-column: span 4;
+    order: 6;
+  }
+
+  #userUpdateForm > .user-update-section:nth-of-type(7) {
+    grid-column: span 4;
+    order: 7;
+  }
+
+  #userUpdateForm > .user-update-section:nth-of-type(8) {
+    grid-column: 1 / -1;
+    order: 8;
+  }
+
+  #userUpdateForm > .user-update-actions {
+    order: 99;
+  }
+
+  .user-update-section {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    padding: 10px;
+    overflow: visible;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,250,252,.94));
+    border: 1px solid var(--ux-border);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(15,23,42,.035);
+    animation: uxSectionIn .42s ease both;
+    transition:
+      transform .2s cubic-bezier(.2,.8,.2,1),
+      border-color .2s ease,
+      box-shadow .2s ease,
+      background-color .2s ease;
+  }
+
+  .user-update-section:nth-of-type(2) { animation-delay: .04s; }
+  .user-update-section:nth-of-type(3) { animation-delay: .08s; }
+  .user-update-section:nth-of-type(4) { animation-delay: .12s; }
+  .user-update-section:nth-of-type(5) { animation-delay: .16s; }
+  .user-update-section:nth-of-type(6) { animation-delay: .20s; }
+  .user-update-section:nth-of-type(7) { animation-delay: .24s; }
+  .user-update-section:nth-of-type(8) { animation-delay: .28s; }
+
   .user-update-section:hover {
+    transform: translateY(-3px);
     background: #fff;
-    border-color: #d7e2ff;
-    box-shadow: 0 9px 20px rgba(37, 99, 235, 0.055);
+    border-color: #c7d2fe;
+    box-shadow: var(--ux-shadow-hover);
   }
 
   .user-update-section.select-open {
-    z-index: 10000;
+    z-index: 20000;
   }
 
   .user-update-section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 9px;
+    gap: 8px;
     margin-bottom: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--ux-border);
   }
 
   .user-update-section-title {
     display: flex;
     align-items: center;
     gap: 7px;
-    color: var(--uu-text);
-    font-size: 0.68rem;
-    font-weight: 950;
+    color: var(--ux-text);
+    font-size: .63rem;
+    font-weight: 800;
   }
 
   .user-update-section-icon {
@@ -414,69 +556,70 @@
     min-width: 26px;
     display: grid;
     place-items: center;
-    color: var(--uu-primary);
-    background: var(--uu-primary-soft);
+    color: var(--ux-primary);
+    background: var(--ux-primary-soft);
+    border: 1px solid #dbeafe;
     border-radius: 8px;
+    transition:
+      transform .18s ease,
+      color .18s ease,
+      background-color .18s ease;
+  }
+
+  .user-update-section:hover .user-update-section-icon {
+    color: #fff;
+    background: var(--ux-primary);
+    transform: rotate(-7deg) scale(1.08);
   }
 
   .user-update-section-icon svg {
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
   }
 
   .user-update-section-actions {
     display: flex;
-    gap: 6px;
+    align-items: center;
+    gap: 5px;
   }
 
   .user-update-section-button {
-    min-height: 28px;
+    min-height: 26px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     padding: 5px 8px;
-    color: var(--uu-primary);
-    background: var(--uu-primary-soft);
-    border: 1px solid var(--uu-primary-border);
+    color: var(--ux-primary-strong);
+    background: var(--ux-primary-soft);
+    border: 1px solid #c7d2fe;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 0.55rem;
-    font-weight: 900;
+    font-size: .5rem;
+    font-weight: 750;
+    transition:
+      transform .16s ease,
+      color .16s ease,
+      background-color .16s ease;
   }
 
   .user-update-section-button:hover {
     color: #fff;
-    background: var(--uu-primary);
-  }
-
-  .user-update-section-button svg {
-    width: 12px;
-    height: 12px;
+    background: var(--ux-primary);
+    transform: translateY(-2px);
   }
 
   .user-update-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 8px;
+    gap: 7px;
     overflow: visible;
   }
 
-  .user-update-col-12 {
-    grid-column: span 12;
-  }
-
-  .user-update-col-6 {
-    grid-column: span 6;
-  }
-
-  .user-update-col-4 {
-    grid-column: span 4;
-  }
-
-  .user-update-col-3 {
-    grid-column: span 3;
-  }
+  .user-update-col-12 { grid-column: span 12; }
+  .user-update-col-6 { grid-column: span 6; }
+  .user-update-col-4 { grid-column: span 4; }
+  .user-update-col-3 { grid-column: span 3; }
 
   .user-update-field {
     position: relative;
@@ -487,9 +630,9 @@
   .user-update-field label {
     display: block;
     margin: 0 0 4px !important;
-    color: var(--uu-text-soft);
-    font-size: 0.55rem !important;
-    font-weight: 950 !important;
+    color: var(--ux-text-soft);
+    font-size: .5rem !important;
+    font-weight: 750 !important;
   }
 
   .user-update-field input,
@@ -497,111 +640,169 @@
   .user-update-field textarea,
   .user-update-field .form-control {
     width: 100% !important;
-    min-height: 37px !important;
-    padding: 7px 9px !important;
+    min-height: 34px !important;
+    padding: 6px 8px !important;
     margin: 0 !important;
-    color: var(--uu-text) !important;
+    color: var(--ux-text) !important;
     background: #fff !important;
-    border: 1px solid var(--uu-border) !important;
-    border-radius: 9px !important;
+    border: 1px solid var(--ux-border-strong) !important;
+    border-radius: 8px !important;
     outline: none !important;
-    font-size: 0.65rem !important;
-    font-weight: 700 !important;
+    font-size: .58rem !important;
+    font-weight: 400 !important;
     box-shadow: none !important;
+    transition:
+      transform .15s ease,
+      border-color .15s ease,
+      box-shadow .15s ease,
+      background-color .15s ease;
   }
 
   .user-update-field textarea {
-    min-height: 62px !important;
+    min-height: 54px !important;
     resize: vertical;
+  }
+
+  .user-update-field input:hover,
+  .user-update-field select:hover,
+  .user-update-field textarea:hover {
+    transform: translateY(-1px);
+    border-color: #aebfd5 !important;
   }
 
   .user-update-field input:focus,
   .user-update-field select:focus,
   .user-update-field textarea:focus {
-    border-color: var(--uu-primary) !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08) !important;
+    transform: translateY(-1px);
+    border-color: var(--ux-primary) !important;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.08) !important;
   }
 
-  .user-update-field input[readonly] {
-    color: var(--uu-text-soft) !important;
-    background: #edf2f7 !important;
+  .user-update-field input[readonly],
+  .user-update-field input:disabled,
+  .user-update-field select:disabled,
+  .user-update-field textarea:disabled {
+    color: #64748b !important;
+    background: #f1f5f9 !important;
+    transform: none;
   }
 
   .user-update-help {
-    margin-top: 4px;
-    color: var(--uu-muted);
-    font-size: 0.49rem;
-    font-weight: 700;
+    margin-top: 3px;
+    color: var(--ux-muted);
+    font-size: .43rem;
+    line-height: 1.35;
+  }
+
+  .user-update-error,
+  .user-update-non-field-error {
+    color: var(--ux-red);
+    background: var(--ux-red-soft);
+    border: 1px solid #fecdd3;
+    border-radius: 7px;
+    font-size: .5rem;
   }
 
   .user-update-error {
-    margin-top: 5px;
-    padding: 6px 8px;
-    color: var(--uu-danger);
-    background: var(--uu-danger-soft);
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    font-size: 0.58rem;
-    font-weight: 800;
+    margin-top: 4px;
+    padding: 5px 7px;
   }
 
   .user-update-non-field-error {
-    margin-bottom: 8px;
+    margin-bottom: 7px;
     padding: 7px 9px;
-    color: var(--uu-danger);
-    background: var(--uu-danger-soft);
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    font-size: 0.6rem;
-    font-weight: 800;
   }
 
+  /* CUSTOM SELECTS */
   .native-select-hidden {
     display: none !important;
   }
 
+  .user-update-select-mount,
   .user-update-custom-select {
     position: relative;
-    z-index: 300;
+    width: 100%;
   }
 
   .user-update-custom-select.open {
-    z-index: 20000;
+    z-index: 25000;
   }
 
   .user-update-custom-select-button {
-    position: relative;
-    width: 100%;
-    min-height: 37px;
-    padding: 7px 32px 7px 9px;
-    overflow: hidden;
-    color: var(--uu-text);
-    background: #fff;
-    border: 1px solid var(--uu-border);
-    border-radius: 9px;
+    width: 100% !important;
+    min-height: 34px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 7px !important;
+    padding: 5px 6px 5px 8px !important;
+    color: var(--ux-text) !important;
+    background: #fff !important;
+    border: 1px solid var(--ux-border-strong) !important;
+    border-radius: 8px !important;
     cursor: pointer;
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-align: left;
+    font-size: .58rem !important;
+    text-align: left !important;
+    box-shadow: none !important;
+    transition:
+      transform .15s ease,
+      border-color .15s ease,
+      box-shadow .15s ease;
+  }
+
+  .user-update-custom-select-button::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  .user-update-custom-select-button:hover {
+    transform: translateY(-1px);
+    border-color: #aebfd5 !important;
+  }
+
+  .user-update-custom-select.open .user-update-custom-select-button {
+    border-color: var(--ux-primary) !important;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.08) !important;
+  }
+
+  .user-update-custom-select-value {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    color: var(--ux-text) !important;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .user-update-custom-select-button::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 11px;
-    width: 7px;
-    height: 7px;
-    border-right: 2px solid var(--uu-text-soft);
-    border-bottom: 2px solid var(--uu-text-soft);
-    transform: translateY(-65%) rotate(45deg);
+  .user-update-custom-select-chevron {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    flex: 0 0 22px;
+    display: grid !important;
+    place-items: center !important;
+    padding: 5px;
+    color: var(--ux-text-soft);
+    background: #eef3f8;
+    border: 1px solid #d7e1ed;
+    border-radius: 50%;
+    transition:
+      transform .18s ease,
+      color .18s ease,
+      background-color .18s ease;
   }
 
-  .user-update-custom-select.open .user-update-custom-select-button {
-    border-color: var(--uu-primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  .user-update-custom-select-chevron svg,
+  .user-update-custom-select-check svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .user-update-custom-select.open .user-update-custom-select-chevron {
+    color: #fff;
+    background: var(--ux-primary);
+    border-color: var(--ux-primary);
+    transform: rotate(180deg);
   }
 
   .user-update-custom-select-menu {
@@ -611,48 +812,57 @@
     max-height: 220px;
     overflow-y: auto;
     padding: 6px;
-    background: rgba(255, 255, 255, 0.98);
-    border: 1px solid var(--uu-border);
-    border-radius: 12px;
-    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
+    background: rgba(255,255,255,.99);
+    border: 1px solid var(--ux-border);
+    border-radius: 11px;
+    box-shadow: 0 22px 52px rgba(15,23,42,.22);
     backdrop-filter: blur(12px);
-    transform-origin: top center;
   }
 
   .user-update-custom-select-menu.portal-open {
     display: block;
-    animation: userUpdateDropdownIn 0.16s ease both;
+    animation: uxDropdownIn .16s ease both;
   }
 
   .user-update-custom-select-option {
     width: 100%;
+    min-height: 32px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 6px;
-    padding: 7px 8px;
-    color: var(--uu-text-soft);
+    padding: 6px 8px;
+    color: var(--ux-text-soft);
     background: transparent;
     border: 0;
     border-radius: 7px;
     cursor: pointer;
-    font-size: 0.62rem;
-    font-weight: 800;
+    font-size: .56rem;
     text-align: left;
+    transition:
+      transform .14s ease,
+      color .14s ease,
+      background-color .14s ease;
   }
 
-  .user-update-custom-select-option:hover {
-    color: var(--uu-primary-dark);
-    background: var(--uu-primary-soft);
-  }
-
+  .user-update-custom-select-option:hover,
+  .user-update-custom-select-option.highlighted,
   .user-update-custom-select-option.selected {
-    color: #fff;
-    background: var(--uu-primary);
+    color: var(--ux-primary-strong);
+    background: var(--ux-primary-soft);
+    transform: translateX(3px);
   }
 
+  .user-update-custom-select-check {
+    width: 13px;
+    height: 13px;
+    color: var(--ux-primary);
+  }
+
+  /* ACCESS */
   .user-update-access-grid {
     display: grid;
-    grid-template-columns: 1.35fr 0.65fr;
+    grid-template-columns: minmax(0,1fr) 185px;
     gap: 8px;
   }
 
@@ -660,20 +870,26 @@
     min-width: 0;
     padding: 8px;
     background: #fff;
-    border: 1px solid var(--uu-border);
+    border: 1px solid var(--ux-border);
     border-radius: 9px;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+
+  .user-update-access-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(79,70,229,.10);
   }
 
   .user-update-access-title {
     margin-bottom: 7px;
-    color: var(--uu-text);
-    font-size: 0.61rem;
-    font-weight: 950;
+    color: var(--ux-text);
+    font-size: .56rem;
+    font-weight: 800;
   }
 
   .user-update-role-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
     gap: 6px;
   }
 
@@ -690,72 +906,100 @@
   }
 
   .user-update-role-box {
-    min-height: 38px;
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px;
-    color: var(--uu-text-soft);
-    background: #fafcff;
-    border: 1px solid var(--uu-border);
+    padding: 6px 8px;
+    overflow: hidden;
+    color: var(--ux-text-soft);
+    background: #f8fafc;
+    border: 1px solid var(--ux-border);
     border-radius: 8px;
     cursor: pointer;
-    font-size: 0.57rem;
-    font-weight: 900;
+    font-size: .5rem;
+    transition:
+      transform .16s ease,
+      border-color .16s ease,
+      background-color .16s ease;
+  }
+
+  .user-update-role-name {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .user-update-role-box:hover {
+    transform: translateY(-2px);
+    border-color: #c7d2fe;
+    background: #f8fbff;
   }
 
   .user-update-role input:checked + .user-update-role-box {
-    color: var(--uu-primary);
-    background: var(--uu-primary-soft);
-    border-color: var(--uu-primary);
+    color: var(--ux-primary-strong);
+    background: var(--ux-primary-soft);
+    border-color: var(--ux-primary);
+    box-shadow: 0 0 0 2px rgba(79,70,229,.07);
   }
 
   .user-update-role-icon {
-    width: 22px;
-    height: 22px;
-    min-width: 22px;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
     display: grid;
     place-items: center;
-    color: var(--uu-primary);
-    background: var(--uu-primary-soft);
+    color: var(--ux-primary);
+    background: #fff;
     border-radius: 6px;
   }
 
   .user-update-role-icon svg {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
   }
 
   .user-update-switch {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
+    gap: 7px;
+    margin-bottom: 5px;
     padding: 7px;
-    background: #fafcff;
-    border: 1px solid var(--uu-border);
+    background: #f8fafc;
+    border: 1px solid var(--ux-border);
     border-radius: 8px;
+    transition: transform .16s ease, background-color .16s ease;
+  }
+
+  .user-update-switch:hover {
+    transform: translateX(2px);
+    background: var(--ux-primary-soft);
+  }
+
+  .user-update-switch:last-child {
+    margin-bottom: 0;
   }
 
   .user-update-switch-title {
-    color: var(--uu-text);
-    font-size: 0.58rem;
-    font-weight: 950;
+    font-size: .52rem;
+    font-weight: 800;
   }
 
   .user-update-switch-text {
     margin-top: 2px;
-    color: var(--uu-muted);
-    font-size: 0.48rem;
-    font-weight: 700;
+    color: var(--ux-muted);
+    font-size: .42rem;
   }
 
   .user-update-toggle {
     position: relative;
-    width: 40px;
-    height: 22px;
-    min-width: 40px;
+    width: 36px;
+    height: 20px;
+    min-width: 36px;
     margin: 0;
   }
 
@@ -772,6 +1016,7 @@
     background: #cbd5e1;
     border-radius: 999px;
     cursor: pointer;
+    transition: background-color .18s ease, box-shadow .18s ease;
   }
 
   .user-update-toggle-ui::before {
@@ -779,76 +1024,104 @@
     position: absolute;
     top: 3px;
     left: 3px;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     background: #fff;
     border-radius: 50%;
-    transition: 0.17s ease;
+    box-shadow: 0 2px 5px rgba(15,23,42,.2);
+    transition: transform .2s cubic-bezier(.2,.8,.2,1);
   }
 
   .user-update-toggle input:checked + .user-update-toggle-ui {
-    background: var(--uu-primary);
+    background: var(--ux-primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,.08);
   }
 
   .user-update-toggle input:checked + .user-update-toggle-ui::before {
-    transform: translateX(18px);
+    transform: translateX(16px);
   }
 
+  /* UPLOAD */
   .user-update-upload-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0,1fr));
     gap: 8px;
   }
 
   .user-update-upload-card {
     padding: 8px;
     background: #fff;
-    border: 1px solid var(--uu-border);
+    border: 1px solid var(--ux-border);
     border-radius: 9px;
+    transition:
+      transform .18s ease,
+      border-color .18s ease,
+      box-shadow .18s ease;
+  }
+
+  .user-update-upload-card:hover {
+    transform: translateY(-3px);
+    border-color: #c7d2fe;
+    box-shadow: 0 12px 26px rgba(79,70,229,.11);
   }
 
   .user-update-upload-preview {
-    height: 108px;
+    height: 74px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 7px;
+    margin-bottom: 6px;
     overflow: hidden;
-    color: var(--uu-muted);
-    background: #f8faff;
-    border: 1px dashed #cbd5e1;
-    border-radius: 9px;
+    color: var(--ux-muted);
+    background: linear-gradient(135deg,#f8fafc,#f1f5f9);
+    border: 1px dashed #b9c7d8;
+    border-radius: 8px;
   }
 
   .user-update-upload-preview img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    background: #fff;
+    transition: transform .22s ease;
+  }
+
+  .user-update-upload-card:hover .user-update-upload-preview img {
+    transform: scale(1.04);
   }
 
   .user-update-upload-empty {
     text-align: center;
-    font-size: 0.55rem;
-    font-weight: 800;
+    font-size: .49rem;
   }
 
   .user-update-upload-empty svg {
-    width: 27px;
-    height: 27px;
-    margin: 0 auto 5px;
+    width: 24px;
+    height: 24px;
+    margin: 0 auto 4px;
   }
 
   .user-update-upload-control {
     position: relative;
-    min-height: 42px;
+    min-height: 36px;
     display: flex;
     align-items: center;
-    padding: 7px;
+    padding: 6px;
     overflow: hidden;
-    background: #fafcff;
-    border: 1px solid var(--uu-border);
+    background: #f8fafc;
+    border: 1px solid var(--ux-border);
     border-radius: 8px;
     cursor: pointer;
+    transition:
+      transform .16s ease,
+      background-color .16s ease,
+      border-color .16s ease;
+  }
+
+  .user-update-upload-control:hover {
+    transform: translateY(-1px);
+    background: var(--ux-primary-soft);
+    border-color: #c7d2fe;
   }
 
   .user-update-upload-control input[type="file"] {
@@ -859,47 +1132,101 @@
     cursor: pointer;
   }
 
+  .user-update-upload-control input[type="checkbox"] {
+    display: none !important;
+  }
+
+  .user-update-upload-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .user-update-upload-toolbar .user-update-upload-control {
+    flex: 1 1 auto;
+    margin: 0;
+  }
+
+  .user-update-remove-file {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 9px;
+    color: var(--ux-red);
+    background: var(--ux-red-soft);
+    border: 1px solid #fecdd3;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .5rem;
+    font-weight: 800;
+    white-space: nowrap;
+    transition:
+      transform .16s ease,
+      color .16s ease,
+      background-color .16s ease,
+      border-color .16s ease,
+      box-shadow .16s ease;
+  }
+
+  .user-update-remove-file:hover {
+    color: #fff;
+    background: var(--ux-red);
+    border-color: var(--ux-red);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(220, 38, 38, .18);
+  }
+
+  .user-update-remove-file svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .user-update-remove-file[hidden] {
+    display: none !important;
+  }
+
   .user-update-upload-content {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     pointer-events: none;
   }
 
   .user-update-upload-icon {
-    width: 27px;
-    height: 27px;
+    width: 24px;
+    height: 24px;
     display: grid;
     place-items: center;
-    color: var(--uu-primary);
-    background: var(--uu-primary-soft);
+    color: var(--ux-primary);
+    background: #fff;
     border-radius: 7px;
   }
 
   .user-update-upload-icon svg {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
   }
 
   .user-update-upload-title {
-    color: var(--uu-text);
-    font-size: 0.59rem;
-    font-weight: 950;
+    font-size: .5rem;
+    font-weight: 800;
   }
 
   .user-update-upload-subtitle {
-    color: var(--uu-muted);
-    font-size: 0.48rem;
-    font-weight: 700;
+    color: var(--ux-muted);
+    font-size: .41rem;
   }
 
   .user-update-file-name {
-    margin-top: 5px;
-    color: var(--uu-primary);
-    font-size: 0.53rem;
-    font-weight: 900;
+    margin-top: 4px;
+    color: var(--ux-primary);
+    font-size: .44rem;
   }
 
+  /* ACTIONS */
   .user-update-actions {
     position: sticky;
     bottom: 0;
@@ -907,47 +1234,59 @@
     display: flex;
     justify-content: flex-end;
     gap: 7px;
-    margin: 9px -9px -9px;
+    margin: 0 -9px -9px;
     padding: 9px;
-    background: rgba(255, 255, 255, 0.95);
-    border-top: 1px solid var(--uu-border);
-    border-radius: 0 0 15px 15px;
-    backdrop-filter: blur(9px);
+    background: rgba(255,255,255,.96);
+    border-top: 1px solid var(--ux-border);
+    border-radius: 0 0 16px 16px;
+    backdrop-filter: blur(12px);
   }
 
   .user-update-cancel-button,
   .user-update-save-button {
-    min-height: 37px;
+    min-height: 35px;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 6px !important;
-    padding: 8px 12px !important;
+    padding: 7px 12px !important;
     margin: 0 !important;
-    border: 0 !important;
     border-radius: 9px !important;
-    font-size: 0.64rem !important;
-    font-weight: 950 !important;
+    font-size: .59rem !important;
+    font-weight: 750 !important;
+    transition:
+      transform .18s ease,
+      box-shadow .18s ease,
+      filter .18s ease;
   }
 
   .user-update-cancel-button {
-    color: var(--uu-text-soft) !important;
-    background: #edf2f7 !important;
+    color: #475569 !important;
+    background: #eef2f7 !important;
+    border: 1px solid #e2e8f0 !important;
   }
 
   .user-update-save-button {
     color: #fff !important;
-    background: linear-gradient(135deg, var(--uu-primary), var(--uu-primary-dark)) !important;
-    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2) !important;
+    background: linear-gradient(135deg,var(--ux-primary),var(--ux-primary-strong)) !important;
+    border: 1px solid var(--ux-primary) !important;
+    box-shadow: 0 8px 18px rgba(79,70,229,.22);
+  }
+
+  .user-update-cancel-button:hover,
+  .user-update-save-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(79,70,229,.18);
+    filter: brightness(1.02);
   }
 
   .user-update-cancel-button svg,
   .user-update-save-button svg {
-    width: 14px !important;
-    height: 14px !important;
+    width: 12px !important;
+    height: 12px !important;
   }
 
-  /* Modal styles are intentionally not scoped under .user-update-page */
+  /* MODALS */
   .user-update-modal-backdrop {
     position: fixed !important;
     inset: 0 !important;
@@ -955,224 +1294,166 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 18px;
-    background: rgba(15, 23, 42, 0.62) !important;
-    backdrop-filter: blur(7px);
+    padding: 16px;
+    background: rgba(15,23,42,.62) !important;
+    backdrop-filter: blur(8px);
   }
 
   .user-update-modal-backdrop.show {
     display: flex !important;
+    animation: uxFadeIn .18s ease both;
   }
 
   .user-update-modal {
     position: relative;
-    width: min(440px, 100%);
-    max-height: calc(100vh - 36px);
+    width: min(440px,100%);
+    max-height: calc(100vh - 32px);
     overflow-y: auto;
-    color: #172033;
+    color: var(--ux-text);
     background: #fff;
-    border: 1px solid #dce4ef;
-    border-radius: 17px;
-    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.34);
-    animation: userUpdateModalIn 0.18s ease both;
+    border: 1px solid var(--ux-border);
+    border-radius: 16px;
+    box-shadow: 0 28px 76px rgba(15,23,42,.36);
+    animation: uxModalIn .22s cubic-bezier(.2,.8,.2,1) both;
   }
 
   .user-update-modal-close {
     position: absolute !important;
-    top: 11px !important;
-    right: 11px !important;
+    top: 10px !important;
+    right: 10px !important;
     z-index: 5;
-    width: 31px !important;
-    height: 31px !important;
-    min-width: 31px !important;
-    min-height: 31px !important;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
     display: grid !important;
     place-items: center !important;
     padding: 0 !important;
-    margin: 0 !important;
-    color: #526078 !important;
+    color: var(--ux-text-soft) !important;
     background: #eef2f7 !important;
     border: 0 !important;
     border-radius: 50% !important;
     cursor: pointer;
-    line-height: 1 !important;
-    box-shadow: none !important;
+    transition:
+      transform .2s ease,
+      color .2s ease,
+      background-color .2s ease;
   }
 
   .user-update-modal-close:hover {
-    color: #dc2626 !important;
-    background: #fee2e2 !important;
+    color: var(--ux-red) !important;
+    background: var(--ux-red-soft) !important;
+    transform: rotate(90deg) scale(1.08);
   }
 
   .user-update-modal-close svg {
-    width: 15px !important;
-    height: 15px !important;
+    width: 13px !important;
+    height: 13px !important;
   }
 
   .user-update-modal-header {
-    padding: 23px 18px 13px;
+    padding: 20px 18px 11px;
     text-align: center;
-    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.11), transparent 38%);
+    background:
+      radial-gradient(circle at top right,rgba(79,70,229,.11),transparent 42%);
   }
 
   .user-update-modal-icon {
-    width: 50px;
-    height: 50px;
+    width: 44px;
+    height: 44px;
     display: grid;
     place-items: center;
-    margin: 0 auto 9px;
-    color: #2563eb;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-radius: 15px;
+    margin: 0 auto 8px;
+    color: var(--ux-primary);
+    background: var(--ux-primary-soft);
+    border-radius: 13px;
+    animation: uxIconFloat 2.6s ease-in-out infinite;
   }
 
   .user-update-modal-icon svg {
-    width: 24px !important;
-    height: 24px !important;
+    width: 20px !important;
+    height: 20px !important;
   }
 
   .user-update-modal-title {
-    color: #172033;
-    font-size: 0.9rem;
-    font-weight: 950;
+    font-size: .8rem;
+    font-weight: 800;
   }
 
   .user-update-modal-text {
     margin: 5px 0 0;
-    color: #526078;
-    font-size: 0.64rem;
-    line-height: 1.4;
+    color: var(--ux-text-soft);
+    font-size: .56rem;
   }
 
   .user-update-modal-body {
-    padding: 10px 18px 0;
-  }
-
-  .user-update-modal-body .user-update-field label {
-    display: block !important;
-    margin: 0 0 5px !important;
-    color: #526078 !important;
-    font-size: 0.62rem !important;
-    font-weight: 950 !important;
+    padding: 9px 18px 0;
   }
 
   .user-update-modal-body .user-update-field input,
   .user-update-modal-body .user-update-field select,
   .user-update-modal-body .user-update-field textarea,
   .user-update-modal-body .user-update-field .form-control {
-    width: 100% !important;
-    height: 40px !important;
-    min-height: 40px !important;
-    padding: 8px 10px !important;
-    margin: 0 !important;
-    color: #172033 !important;
-    background: #fff !important;
-    border: 1px solid #dce4ef !important;
-    border-radius: 10px !important;
-    outline: 0 !important;
-    font-size: 0.7rem !important;
-    font-weight: 700 !important;
-    line-height: 1.2 !important;
-    box-shadow: none !important;
-  }
-
-  .user-update-modal-body .user-update-field input:focus {
-    border-color: #2563eb !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08) !important;
+    height: 37px !important;
+    min-height: 37px !important;
+    font-size: .62rem !important;
   }
 
   .user-update-modal-actions {
     display: flex !important;
-    align-items: center !important;
     justify-content: flex-end !important;
-    gap: 8px !important;
-    padding: 16px 18px 18px !important;
-    margin: 0 !important;
+    gap: 7px !important;
+    padding: 13px 18px 18px !important;
   }
 
   .user-update-modal-button {
-    width: auto !important;
-    height: 38px !important;
-    min-width: 104px !important;
-    min-height: 38px !important;
-    max-width: none !important;
+    height: 36px !important;
+    min-width: 100px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 6px !important;
-    padding: 8px 13px !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-    border: 0 !important;
+    padding: 7px 11px !important;
     border-radius: 9px !important;
-    cursor: pointer;
-    font-size: 0.66rem !important;
-    font-weight: 950 !important;
-    line-height: 1 !important;
-    white-space: nowrap !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    box-shadow: none !important;
+    font-size: .59rem !important;
+    font-weight: 750 !important;
+    transition: transform .18s ease, box-shadow .18s ease;
   }
 
-  .user-update-modal-button svg {
-    width: 14px !important;
-    height: 14px !important;
-    min-width: 14px !important;
-    max-width: 14px !important;
-    min-height: 14px !important;
-    max-height: 14px !important;
-    flex: 0 0 14px !important;
-    margin: 0 !important;
+  .user-update-modal-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(79,70,229,.16);
   }
 
   .user-update-modal-cancel {
-    color: #526078 !important;
-    background: #edf2f7 !important;
+    color: #475569 !important;
+    background: #eef2f7 !important;
     border: 1px solid #e2e8f0 !important;
-  }
-
-  .user-update-modal-cancel:hover {
-    color: #172033 !important;
-    background: #e2e8f0 !important;
   }
 
   .user-update-modal-save {
     color: #fff !important;
-    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
-    border: 1px solid #2563eb !important;
-    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2) !important;
-  }
-
-  .user-update-modal-save:hover {
-    color: #fff !important;
-    background: linear-gradient(135deg, #1d4ed8, #1e40af) !important;
-    transform: translateY(-1px);
-  }
-
-  .user-update-modal-button:disabled {
-    opacity: 0.7 !important;
-    cursor: not-allowed !important;
+    background: linear-gradient(135deg,var(--ux-primary),var(--ux-primary-strong)) !important;
+    border: 1px solid var(--ux-primary) !important;
   }
 
   .user-update-spinner {
-    width: 14px !important;
-    height: 14px !important;
-    min-width: 14px !important;
-    border: 2px solid rgba(255, 255, 255, 0.42) !important;
+    width: 12px !important;
+    height: 12px !important;
+    border: 2px solid rgba(255,255,255,.42) !important;
     border-top-color: #fff !important;
     border-radius: 50% !important;
-    animation: userUpdateSpin 0.7s linear infinite;
+    animation: uxSpin .7s linear infinite;
   }
 
+  /* TOASTS */
   .user-update-toast-container {
     position: fixed;
-    top: 76px;
-    right: 16px;
+    top: 72px;
+    right: 14px;
     z-index: 1000000;
-    width: 320px;
-    max-width: calc(100% - 32px);
+    width: 310px;
+    max-width: calc(100% - 28px);
   }
 
   .user-update-toast {
@@ -1180,38 +1461,31 @@
     align-items: flex-start;
     gap: 8px;
     margin-bottom: 8px;
-    padding: 10px 11px;
+    padding: 10px;
     color: #fff;
     border-radius: 11px;
-    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
+    box-shadow: 0 14px 32px rgba(15,23,42,.22);
+    animation: uxToastIn .24s ease both;
   }
 
-  .user-update-toast.success {
-    background: linear-gradient(135deg, #15803d, #22c55e);
-  }
-
+  .user-update-toast.success { background: linear-gradient(135deg,#15803d,#22c55e); }
   .user-update-toast.error,
-  .user-update-toast.danger {
-    background: linear-gradient(135deg, #dc2626, #ef4444);
-  }
-
-  .user-update-toast.info {
-    background: linear-gradient(135deg, #2563eb, #06b6d4);
-  }
+  .user-update-toast.danger { background: linear-gradient(135deg,#dc2626,#ef4444); }
+  .user-update-toast.info { background: linear-gradient(135deg,#2563eb,#06b6d4); }
 
   .user-update-toast-icon {
-    width: 27px;
-    height: 27px;
-    min-width: 27px;
+    width: 25px;
+    height: 25px;
+    min-width: 25px;
     display: grid;
     place-items: center;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255,255,255,.20);
     border-radius: 8px;
   }
 
   .user-update-toast-icon svg {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
   }
 
   .user-update-toast-content {
@@ -1220,294 +1494,177 @@
   }
 
   .user-update-toast-title {
-    font-size: 0.67rem;
-    font-weight: 950;
+    font-size: .6rem;
+    font-weight: 800;
   }
 
   .user-update-toast-message {
     margin-top: 2px;
-    font-size: 0.61rem;
+    font-size: .53rem;
+    line-height: 1.35;
   }
 
   .user-update-toast-close {
-    width: 23px !important;
-    height: 23px !important;
-    min-width: 23px !important;
+    position: relative !important;
+    z-index: 3 !important;
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    display: grid !important;
+    place-items: center !important;
     padding: 0 !important;
     color: #fff !important;
     background: transparent !important;
     border: 0 !important;
-    font-size: 15px !important;
-    line-height: 1 !important;
+    border-radius: 7px !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    transition: transform .18s ease, background-color .18s ease;
   }
 
-
-  .user-update-page::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(circle at 12% 8%, rgba(37, 99, 235, .07), transparent 26%),
-      radial-gradient(circle at 92% 18%, rgba(6, 182, 212, .06), transparent 24%);
+  .user-update-toast-close:hover {
+    transform: rotate(90deg);
+    background: rgba(255,255,255,.14) !important;
   }
 
-  .user-update-hero-button,
-  .user-update-section-button,
-  .user-update-save-button,
-  .user-update-cancel-button {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .user-update-hero-button::after,
-  .user-update-section-button::after,
-  .user-update-save-button::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.5) 50%, transparent 75%);
-    transform: translateX(-140%);
-    transition: transform .55s ease;
-  }
-
-  .user-update-hero-button:hover::after,
-  .user-update-section-button:hover::after,
-  .user-update-save-button:hover::after {
-    transform: translateX(140%);
-  }
-
-  .user-update-section {
-    animation: userUpdateSectionIn .38s ease both;
-  }
-
-  .user-update-section:nth-of-type(2) { animation-delay: .03s; }
-  .user-update-section:nth-of-type(3) { animation-delay: .06s; }
-  .user-update-section:nth-of-type(4) { animation-delay: .09s; }
-  .user-update-section:nth-of-type(5) { animation-delay: .12s; }
-  .user-update-section:nth-of-type(6) { animation-delay: .15s; }
-  .user-update-section:nth-of-type(7) { animation-delay: .18s; }
-  .user-update-section:nth-of-type(8) { animation-delay: .21s; }
-
-  .user-update-summary-card {
-    animation: userUpdateCardIn .34s ease both;
-  }
-
-  .user-update-summary-card:nth-child(2) { animation-delay: .04s; }
-  .user-update-summary-card:nth-child(3) { animation-delay: .08s; }
-  .user-update-summary-card:nth-child(4) { animation-delay: .12s; }
-  .user-update-summary-card:nth-child(5) { animation-delay: .16s; }
-
-
-  .user-update-select-mount {
-    position: relative;
-    width: 100%;
-  }
-
-  .user-update-custom-select-button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, background-color 160ms ease;
-  }
-
-  .user-update-custom-select-button:hover {
-    border-color: var(--uu-primary-border);
-    background: #fbfdff;
-    transform: translateY(-1px);
-    box-shadow: 0 7px 18px rgba(37, 99, 235, 0.08);
-  }
-
-  .user-update-custom-select-button.has-value .user-update-custom-select-value {
-    color: var(--uu-text);
-  }
-
-  .user-update-custom-select-value {
-    min-width: 0;
-    overflow: hidden;
-    color: #64748b;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .user-update-custom-select-chevron {
-    width: 16px;
-    height: 16px;
-    min-width: 16px;
-    color: var(--uu-text-soft);
-    transition: transform 180ms ease, color 180ms ease;
-  }
-
-  .user-update-custom-select-chevron svg,
-  .user-update-custom-select-check svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  .user-update-custom-select.open .user-update-custom-select-chevron {
-    color: var(--uu-primary);
-    transform: rotate(180deg);
-  }
-
-  .user-update-custom-select-menu {
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #bfd0ee transparent;
-  }
-
-  .user-update-custom-select-menu::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .user-update-custom-select-menu::-webkit-scrollbar-thumb {
-    background: #bfd0ee;
-    border-radius: 999px;
-  }
-
-  .user-update-custom-select-option {
-    justify-content: space-between;
-    min-height: 36px;
-    margin-bottom: 2px;
-    transition: color 140ms ease, background-color 140ms ease, transform 140ms ease;
-  }
-
-  .user-update-custom-select-option:last-child {
-    margin-bottom: 0;
-  }
-
-  .user-update-custom-select-option:hover,
-  .user-update-custom-select-option.highlighted {
-    color: var(--uu-primary-dark);
-    background: var(--uu-primary-soft);
-    transform: translateX(2px);
-  }
-
-  .user-update-custom-select-option.selected {
-    color: var(--uu-primary-dark);
-    background: linear-gradient(135deg, #e9f1ff, #f2f8ff);
-    box-shadow: inset 0 0 0 1px var(--uu-primary-border);
-  }
-
-  .user-update-custom-select-option:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    transform: none !important;
-  }
-
-  .user-update-custom-select-option-text {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .user-update-custom-select-check {
-    width: 15px;
-    height: 15px;
-    min-width: 15px;
-    color: var(--uu-primary);
-  }
-
-  .user-update-custom-select-empty {
-    padding: 14px 10px;
-    color: var(--uu-muted);
-    font-size: 0.62rem;
-    font-weight: 800;
-    text-align: center;
-  }
-
-  .user-update-section {
-    animation: userUpdateSectionIn 420ms ease both;
-  }
-
-  .user-update-section:nth-of-type(2) { animation-delay: 35ms; }
-  .user-update-section:nth-of-type(3) { animation-delay: 70ms; }
-  .user-update-section:nth-of-type(4) { animation-delay: 105ms; }
-  .user-update-section:nth-of-type(5) { animation-delay: 140ms; }
-  .user-update-section:nth-of-type(6) { animation-delay: 175ms; }
-  .user-update-section:nth-of-type(7) { animation-delay: 210ms; }
-  .user-update-section:nth-of-type(8) { animation-delay: 245ms; }
-
-  .user-update-section-icon,
-  .user-update-summary-icon,
-  .user-update-modal-icon {
-    transition: transform 180ms ease, box-shadow 180ms ease;
-  }
-
-  .user-update-section:hover .user-update-section-icon,
-  .user-update-summary-card:hover .user-update-summary-icon {
-    transform: translateY(-2px) rotate(-4deg) scale(1.06);
-    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.14);
-  }
-
-  .user-update-modal-icon {
-    animation: userUpdateIconPulse 2.2s ease-in-out infinite;
-  }
-
-  @keyframes userUpdateDropdownIn {
-    from { opacity: 0; transform: translateY(-6px) scale(0.985); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes userUpdateSectionIn {
+  @keyframes uxPageIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  @keyframes userUpdateIconPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
-    50% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.06); }
+  @keyframes uxCardIn {
+    from { opacity: 0; transform: translateY(10px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  @media (max-width: 1200px) {
-    .user-update-summary-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  @keyframes uxSectionIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-    .user-update-access-grid {
-      grid-template-columns: 1fr;
-    }
+  @keyframes uxDropdownIn {
+    from { opacity: 0; transform: translateY(-6px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
 
-    .user-update-role-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @keyframes uxModalIn {
+    from { opacity: 0; transform: translateY(16px) scale(.965); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes uxToastIn {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes uxFloat {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(12px) scale(1.05); }
+  }
+
+  @keyframes uxPulse {
+    0%,100% { box-shadow: 0 0 0 4px rgba(134,239,172,.16); }
+    50% { box-shadow: 0 0 0 8px rgba(134,239,172,.04); }
+  }
+
+  @keyframes uxFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes uxIconFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  @keyframes uxSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .user-update-page *,
+    .user-update-page *::before,
+    .user-update-page *::after,
+    .user-update-modal-backdrop *,
+    .user-update-toast-container * {
+      animation: none !important;
+      transition-duration: .01ms !important;
     }
   }
 
-  @media (max-width: 991px) {
-    .user-update-hero {
-      align-items: stretch;
-      flex-direction: column;
-    }
-
-    .user-update-hero-button {
-      flex: 1;
-    }
-
-    .user-update-col-6,
-    .user-update-col-4,
-    .user-update-col-3 {
+  @media (max-width: 1280px) {
+    #userUpdateForm > .user-update-section:nth-of-type(1),
+    #userUpdateForm > .user-update-section:nth-of-type(2),
+    #userUpdateForm > .user-update-section:nth-of-type(4),
+    #userUpdateForm > .user-update-section:nth-of-type(6) {
       grid-column: span 6;
     }
+
+    #userUpdateForm > .user-update-section:nth-of-type(3),
+    #userUpdateForm > .user-update-section:nth-of-type(5),
+    #userUpdateForm > .user-update-section:nth-of-type(7) {
+      grid-column: span 4;
+    }
+
+    #userUpdateForm > .user-update-section:nth-of-type(8) {
+      grid-column: 1 / -1;
+    }
   }
 
-  @media (max-width: 767px) {
-    .user-update-summary-grid,
-    .user-update-upload-grid,
-    .user-update-role-grid {
+  @media (max-width: 980px) {
+    .user-update-hero {
       grid-template-columns: 1fr;
     }
 
     .user-update-hero-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      justify-content: flex-start;
+    }
+
+    .user-update-summary-grid {
+      grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+
+    #userUpdateForm > .user-update-section {
+      grid-column: span 6 !important;
+    }
+
+    #userUpdateForm > .user-update-section:nth-of-type(8) {
+      grid-column: 1 / -1 !important;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .user-update-summary-grid {
+      grid-template-columns: 1fr;
+    }
+
+    #userUpdateForm {
+      grid-template-columns: 1fr;
+    }
+
+    #userUpdateForm > .user-update-section {
+      grid-column: 1 / -1 !important;
+    }
+
+    .user-update-access-grid,
+    .user-update-upload-grid,
+    .user-update-role-grid {
+      grid-template-columns: 1fr;
     }
 
     .user-update-form-header,
     .user-update-section-header {
       align-items: stretch;
       flex-direction: column;
+    }
+
+    .user-update-hero-actions {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .user-update-hero-button {
+      width: 100%;
     }
 
     .user-update-col-6,
@@ -1529,108 +1686,11 @@
     }
   }
 
-  @keyframes userUpdatePageIn {
-    from {
-      opacity: 0;
-      transform: translateY(7px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
+  @media (max-width: 420px) {
+    .user-update-hero-actions {
+      grid-template-columns: 1fr;
     }
   }
-
-  @keyframes userUpdateModalIn {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.97);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes userUpdateSpin {
-    to { transform: rotate(360deg); }
-  }
-
-  @keyframes userUpdateDropdownIn {
-    from { opacity: 0; transform: translateY(-6px) scale(.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes userUpdateSectionIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes userUpdateCardIn {
-    from { opacity: 0; transform: translateY(10px) scale(.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  /* Final dropdown and close-button fixes */
-  .user-update-custom-select-button::after {
-    content: none !important;
-    display: none !important;
-  }
-
-  .user-update-custom-select-chevron {
-    display: grid !important;
-    place-items: center !important;
-    flex: 0 0 16px !important;
-  }
-
-  .user-update-modal-close {
-    transition: color 180ms ease, background-color 180ms ease, transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease !important;
-  }
-
-  .user-update-modal-close:hover {
-    transform: rotate(90deg) scale(1.08) !important;
-    box-shadow: 0 8px 18px rgba(220, 38, 38, 0.18) !important;
-  }
-
-  .user-update-modal-close:active {
-    transform: rotate(90deg) scale(.92) !important;
-  }
-
-  .user-update-toast-close {
-    transition: transform 200ms cubic-bezier(.2,.8,.2,1), background-color 160ms ease !important;
-    border-radius: 7px !important;
-  }
-
-  .user-update-toast-close:hover {
-    transform: rotate(90deg) scale(1.08) !important;
-    background: rgba(255,255,255,.16) !important;
-  }
-
-  /* =========================================================
-     FINAL TYPOGRAPHY OVERRIDE
-     Normal text everywhere; only labels and section labels bold
-  ========================================================= */
-  .user-update-page,
-  .user-update-page *,
-  .user-update-modal-backdrop,
-  .user-update-modal-backdrop *,
-  .user-update-toast-container,
-  .user-update-toast-container * {
-    font-weight: 400 !important;
-  }
-
-  .user-update-hero-label,
-  .user-update-summary-label,
-  .user-update-section-title,
-  .user-update-field label,
-  .user-update-access-title,
-  .user-update-switch-title,
-  .user-update-upload-title,
-  .user-update-modal-body .user-update-field label {
-    font-weight: 700 !important;
-  }
-
 </style>
 
 {% if messages %}
@@ -1656,7 +1716,7 @@
           <div class="user-update-toast-message">{{ message }}</div>
         </div>
 
-        <button type="button" class="user-update-toast-close">&times;</button>
+        <button type="button" class="user-update-toast-close" onclick="this.closest('.user-update-toast').remove()" aria-label="Close notification">&times;</button>
       </div>
     {% endfor %}
   </div>
@@ -1695,7 +1755,7 @@
         Password
       </button>
 
-      <a href="{% url 'user_list' %}" class="user-update-hero-button user-update-back-button">
+      <a href="{% url 'user_list' %}" class="user-update-hero-button user-update-back-button" hx-boost="false">
         <svg viewBox="0 0 24 24" fill="none">
           <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -2005,11 +2065,11 @@
               </div>
             {% endif %}
 
-            {% if profile_form.shift_category %}
+            {% if profile_form.shift %}
               <div class="user-update-field user-update-col-3">
-                <label for="{{ profile_form.shift_category.id_for_label }}">Shift Category</label>
-                {{ profile_form.shift_category }}
-                {% if profile_form.shift_category.errors %}<div class="user-update-error">{{ profile_form.shift_category.errors }}</div>{% endif %}
+                <label for="{{ profile_form.shift.id_for_label }}">Shift</label>
+                {{ profile_form.shift }}
+                {% if profile_form.shift.errors %}<div class="user-update-error">{{ profile_form.shift.errors }}</div>{% endif %}
               </div>
             {% endif %}
 
@@ -2097,7 +2157,7 @@
                             <path d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z" stroke="currentColor" stroke-width="1.8"/>
                           </svg>
                         </span>
-                        {{ checkbox.choice_label }}
+                        <span class="user-update-role-name">{{ checkbox.choice_label }}</span>
                       </span>
                     </label>
                   {% endfor %}
@@ -2131,19 +2191,6 @@
                   </div>
                   <label class="user-update-toggle" for="{{ form.is_staff.id_for_label }}">
                     {{ form.is_staff }}
-                    <span class="user-update-toggle-ui"></span>
-                  </label>
-                </div>
-              {% endif %}
-
-              {% if profile_form.is_active %}
-                <div class="user-update-switch">
-                  <div>
-                    <div class="user-update-switch-title">Profile Active</div>
-                    <div class="user-update-switch-text">Employee profile status.</div>
-                  </div>
-                  <label class="user-update-toggle" for="{{ profile_form.is_active.id_for_label }}">
-                    {{ profile_form.is_active }}
                     <span class="user-update-toggle-ui"></span>
                   </label>
                 </div>
@@ -2212,20 +2259,50 @@
                   {% endif %}
                 </div>
 
-                <div class="user-update-upload-control">
-                  {{ profile_form.profile_pic }}
-                  <div class="user-update-upload-content">
-                    <div class="user-update-upload-icon">
+                <div class="user-update-upload-toolbar">
+                  <label class="user-update-upload-control" for="{{ profile_form.profile_pic.id_for_label }}">
+                    <input
+                      type="file"
+                      name="{{ profile_form.profile_pic.html_name }}"
+                      id="{{ profile_form.profile_pic.id_for_label }}"
+                      accept="image/*"
+                    >
+                    <div class="user-update-upload-content">
+                      <div class="user-update-upload-icon">
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                          <circle cx="8" cy="9" r="2" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <div class="user-update-upload-title">Profile Picture</div>
+                        <div class="user-update-upload-subtitle">Choose a new image</div>
+                      </div>
+                    </div>
+                  </label>
+
+                  {% if profile_obj.profile_pic %}
+                    <input
+                      type="checkbox"
+                      name="{{ profile_form.profile_pic.html_name }}-clear"
+                      id="{{ profile_form.profile_pic.id_for_label }}_clear"
+                      hidden
+                    >
+                    <button
+                      type="button"
+                      class="user-update-remove-file"
+                      id="clearProfilePicBtn"
+                      data-clear-input="{{ profile_form.profile_pic.id_for_label }}_clear"
+                      data-file-input="{{ profile_form.profile_pic.id_for_label }}"
+                      data-preview="profilePicPreview"
+                      data-file-name="profilePicFileName"
+                    >
                       <svg viewBox="0 0 24 24" fill="none">
-                        <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
-                        <circle cx="8" cy="9" r="2" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M5 7H19M10 11V17M14 11V17M8 7L9 4H15L16 7M7 7L8 20H16L17 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                       </svg>
-                    </div>
-                    <div>
-                      <div class="user-update-upload-title">Profile Picture</div>
-                      <div class="user-update-upload-subtitle">Click to upload</div>
-                    </div>
-                  </div>
+                      Remove
+                    </button>
+                  {% endif %}
                 </div>
 
                 <div class="user-update-file-name" id="profilePicFileName"></div>
@@ -2249,19 +2326,49 @@
                   {% endif %}
                 </div>
 
-                <div class="user-update-upload-control">
-                  {{ profile_form.nid_pic }}
-                  <div class="user-update-upload-content">
-                    <div class="user-update-upload-icon">
+                <div class="user-update-upload-toolbar">
+                  <label class="user-update-upload-control" for="{{ profile_form.nid_pic.id_for_label }}">
+                    <input
+                      type="file"
+                      name="{{ profile_form.nid_pic.html_name }}"
+                      id="{{ profile_form.nid_pic.id_for_label }}"
+                      accept="image/*"
+                    >
+                    <div class="user-update-upload-content">
+                      <div class="user-update-upload-icon">
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <div class="user-update-upload-title">NID Picture</div>
+                        <div class="user-update-upload-subtitle">Choose a new image</div>
+                      </div>
+                    </div>
+                  </label>
+
+                  {% if profile_obj.nid_pic %}
+                    <input
+                      type="checkbox"
+                      name="{{ profile_form.nid_pic.html_name }}-clear"
+                      id="{{ profile_form.nid_pic.id_for_label }}_clear"
+                      hidden
+                    >
+                    <button
+                      type="button"
+                      class="user-update-remove-file"
+                      id="clearNidPicBtn"
+                      data-clear-input="{{ profile_form.nid_pic.id_for_label }}_clear"
+                      data-file-input="{{ profile_form.nid_pic.id_for_label }}"
+                      data-preview="nidPicPreview"
+                      data-file-name="nidPicFileName"
+                    >
                       <svg viewBox="0 0 24 24" fill="none">
-                        <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M5 7H19M10 11V17M14 11V17M8 7L9 4H15L16 7M7 7L8 20H16L17 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                       </svg>
-                    </div>
-                    <div>
-                      <div class="user-update-upload-title">NID Picture</div>
-                      <div class="user-update-upload-subtitle">Click to upload</div>
-                    </div>
-                  </div>
+                      Remove
+                    </button>
+                  {% endif %}
                 </div>
 
                 <div class="user-update-file-name" id="nidPicFileName"></div>
@@ -2272,7 +2379,7 @@
         </div>
 
         <div class="user-update-actions">
-          <a href="{% url 'user_list' %}" class="user-update-cancel-button">Cancel</a>
+          <a href="{% url 'user_list' %}" class="user-update-cancel-button" hx-boost="false">Cancel</a>
 
           <button type="submit" class="user-update-save-button" id="saveUserBtn">
             <svg viewBox="0 0 24 24" fill="none">
@@ -2444,6 +2551,20 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
+  document.addEventListener("click", function (event) {
+    const toastCloseButton = event.target.closest(".user-update-toast-close");
+    if (!toastCloseButton) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const toast = toastCloseButton.closest(".user-update-toast");
+    if (toast) {
+      toast.remove();
+    }
+  });
+
   "use strict";
 
   const updateForm = document.getElementById("userUpdateForm");
@@ -2529,7 +2650,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <div class="user-update-toast-title">${type === "success" ? "Success" : "Error"}</div>
         <div class="user-update-toast-message">${escapeHtml(message)}</div>
       </div>
-      <button type="button" class="user-update-toast-close">&times;</button>
+      <button type="button" class="user-update-toast-close" onclick="this.closest('.user-update-toast').remove()" aria-label="Close notification">&times;</button>
     `;
 
     container.appendChild(toast);
@@ -3104,6 +3225,54 @@ document.addEventListener("DOMContentLoaded", function () {
 
   bindImagePreview(profilePicInput, "profilePicPreview", "profilePicFileName");
   bindImagePreview(nidPicInput, "nidPicPreview", "nidPicFileName");
+
+  document.querySelectorAll(".user-update-remove-file").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const clearInput = document.getElementById(button.dataset.clearInput);
+      const fileInput = document.getElementById(button.dataset.fileInput);
+      const preview = document.getElementById(button.dataset.preview);
+      const fileName = document.getElementById(button.dataset.fileName);
+
+      if (clearInput) {
+        clearInput.checked = true;
+      }
+
+      if (fileInput) {
+        fileInput.value = "";
+      }
+
+      if (fileName) {
+        fileName.textContent = "Image will be removed after saving.";
+      }
+
+      if (preview) {
+        preview.innerHTML = `
+          <div class="user-update-upload-empty">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M7 15L10 12L13 15L16 11L20 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Image marked for removal
+          </div>
+        `;
+      }
+
+      button.hidden = true;
+    });
+  });
+
+  [profilePicInput, nidPicInput].forEach(function (input) {
+    if (!input) return;
+
+    input.addEventListener("change", function () {
+      const clearInputId = input.id + "_clear";
+      const clearInput = document.getElementById(clearInputId);
+
+      if (clearInput && input.files && input.files.length) {
+        clearInput.checked = false;
+      }
+    });
+  });
 
   if (updateForm && saveUserBtn) {
     updateForm.addEventListener("submit", function () {

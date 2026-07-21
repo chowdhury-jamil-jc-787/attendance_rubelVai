@@ -709,12 +709,13 @@
 
   .attendance-page .attendance-table-wrap {
     width: 100%;
-    overflow-x: auto;
+    max-width: 100%;
+    overflow-x: hidden;
   }
 
   .attendance-page .attendance-table {
     width: 100%;
-    min-width: 1000px;
+    min-width: 0;
     table-layout: fixed;
     border-collapse: collapse;
     margin: 0;
@@ -729,8 +730,8 @@
   }
 
   .attendance-page .attendance-table thead th {
-    height: 34px;
-    padding: 5px 2px;
+    height: 31px;
+    padding: 3px 1px;
     color: var(--attendance-soft-text);
     background:
       linear-gradient(
@@ -739,7 +740,7 @@
         #f0f4fa 100%
       );
     border: 1px solid var(--attendance-border);
-    font-size: clamp(0.47rem, 0.54vw, 0.62rem);
+    font-size: clamp(0.39rem, 0.44vw, 0.52rem);
     font-weight: 400 !important;
     line-height: 1.05;
     letter-spacing: 0.01em;
@@ -748,12 +749,12 @@
   }
 
   .attendance-page .attendance-table tbody td {
-    height: 48px;
-    padding: 4px 2px;
+    height: 42px;
+    padding: 2px 1px;
     color: var(--attendance-text);
     background: #ffffff;
     border: 1px solid #e6ebf3;
-    font-size: clamp(0.52rem, 0.59vw, 0.68rem);
+    font-size: clamp(0.43rem, 0.48vw, 0.57rem);
     font-weight: 400 !important;
     line-height: 1.1;
   }
@@ -767,40 +768,44 @@
   }
 
   .attendance-page .attendance-table .col-enroll-device {
-    width: 10%;
+    width: 8.5%;
   }
 
   .attendance-page .attendance-table .col-machine {
-    width: 11%;
+    width: 9.5%;
   }
 
-  .attendance-page .attendance-table .col-factory {
-    width: 11%;
-  }
-
-  .attendance-page .attendance-table .col-shift {
-    width: 11%;
-  }
-
-  .attendance-page .attendance-table .col-time {
+  .attendance-page .attendance-table .col-date {
     width: 7.5%;
   }
 
+  .attendance-page .attendance-table .col-factory {
+    width: 9%;
+  }
+
+  .attendance-page .attendance-table .col-shift {
+    width: 9%;
+  }
+
+  .attendance-page .attendance-table .col-time {
+    width: 6.5%;
+  }
+
   .attendance-page .attendance-table .col-duration {
-    width: 8%;
+    width: 7.5%;
   }
 
   .attendance-page .attendance-table .col-late,
   .attendance-page .attendance-table .col-early {
-    width: 6.5%;
+    width: 5.5%;
   }
 
   .attendance-page .attendance-table .col-status {
-    width: 8%;
+    width: 7%;
   }
 
   .attendance-page .attendance-table .col-action {
-    width: 6%;
+    width: 5.5%;
   }
 
   .attendance-page .attendance-truncate {
@@ -838,11 +843,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 3px 5px;
+    gap: 1px;
+    padding: 2px 3px;
     overflow: hidden;
     border-radius: 999px;
-    font-size: clamp(0.46rem, 0.52vw, 0.59rem);
+    font-size: clamp(0.38rem, 0.43vw, 0.5rem);
     font-weight: 400 !important;
     line-height: 1;
     white-space: nowrap;
@@ -1332,6 +1337,31 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  .attendance-page .attendance-table th,
+  .attendance-page .attendance-table td {
+    overflow: hidden;
+  }
+
+  .attendance-page .attendance-table .col-date .attendance-pill {
+    width: 100%;
+    max-width: 100%;
+    padding-right: 1px;
+    padding-left: 1px;
+  }
+
+  @media (min-width: 992px) {
+    .attendance-page .attendance-table-wrap {
+      overflow-x: hidden !important;
+    }
+
+    .attendance-page .attendance-table {
+      width: 100% !important;
+      min-width: 0 !important;
+      table-layout: fixed !important;
+    }
+  }
+
 </style>
 
 <div
@@ -2040,6 +2070,7 @@
             <tr>
               <th class="col-enroll-device">Enroll / Device</th>
               <th class="col-machine">Machine</th>
+              <th class="col-date">Date</th>
               <th class="col-factory">Factory</th>
               <th class="col-shift">Shift</th>
               <th class="col-time">Login</th>
@@ -2065,6 +2096,12 @@
                 <td class="col-machine">
                   <span class="attendance-truncate">
                     {{ row.machine_name|default:"-" }}
+                  </span>
+                </td>
+
+                <td class="col-date">
+                  <span class="attendance-pill time">
+                    {{ row.date|date:"d M y"|default:"-" }}
                   </span>
                 </td>
 
@@ -2134,6 +2171,7 @@
                   <a
                     href="{% url 'employee_attendance_detail' row.enrollid %}?device_id={{ row.device_id|urlencode }}"
                     class="attendance-view-button"
+                    hx-boost="false"
                     title="View Details"
                     aria-label="View attendance details"
                   >
@@ -2157,7 +2195,7 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="11">
+                <td colspan="12">
                   <div class="attendance-empty">
                     No present or pending attendance records found.
                   </div>
@@ -2245,6 +2283,7 @@
               <a
                 href="{% url 'employee_attendance_detail' row.enrollid %}?device_id={{ row.device_id|urlencode }}"
                 class="attendance-mobile-view"
+                hx-boost="false"
               >
                 View Details
               </a>
@@ -2449,969 +2488,1538 @@
 </div>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
+  (function () {
     "use strict";
 
-    const page = document.querySelector(".attendance-page");
+    function initializeAttendancePage(root) {
+      const searchRoot =
+        root &&
+        typeof root.querySelector === "function"
+          ? root
+          : document;
 
-    if (!page) {
-      return;
-    }
+      const page =
+        searchRoot.matches &&
+        searchRoot.matches(".attendance-page")
+          ? searchRoot
+          : (
+              searchRoot.querySelector(".attendance-page") ||
+              document.querySelector(".attendance-page")
+            );
 
-    const listUrl = page.dataset.listUrl;
-    const excelUrl = page.dataset.excelUrl;
-    const pdfUrl = page.dataset.pdfUrl;
-    const detailUrlTemplate = page.dataset.detailUrlTemplate;
-
-    const employeeInput = document.getElementById("employeeSearchInput");
-    const employeeHidden = document.getElementById("employeeFilterValue");
-    const employeeDropdown = document.getElementById("employeeDropdown");
-    const employeeOptions = document.querySelectorAll(".employee-option");
-    const noEmployeeFound = document.getElementById("noEmployeeFound");
-
-    const quickHidden = document.getElementById("quickFilterValue");
-    const quickButtons = document.querySelectorAll(".attendance-quick-button");
-    const monthFilter = document.getElementById("monthFilter");
-    const yearFilter = document.getElementById("yearFilter");
-    const shiftFilter = document.getElementById("shiftCategoryFilter");
-    const factoryFilter = document.getElementById("factoryFilter");
-    const clearFilterBtn = document.getElementById("clearFilterBtn");
-
-    const tableLoader = document.getElementById("tableLoader");
-    const tableBody = document.getElementById("attendanceTableBody");
-    const mobileList = document.getElementById("mobileAttendanceList");
-    const paginationWrap = document.getElementById("paginationWrap");
-    const resultCount = document.getElementById("resultCount");
-    const resultPlural = document.getElementById("resultPlural");
-    const dateRangeLabel = document.getElementById("dateRangeLabel");
-
-    const statTotalEmployee = document.getElementById("statTotalEmployee");
-    const statTotalPresent = document.getElementById("statTotalPresent");
-    const statTotalRecords = document.getElementById("statTotalRecords");
-    const statPendingLogout = document.getElementById("statPendingLogout");
-
-    const exportExcelBtn = document.getElementById("exportExcelBtn");
-    const exportPdfBtn = document.getElementById("exportPdfBtn");
-    const exportModalBackdrop = document.getElementById("exportModalBackdrop");
-    const exportModalClose = document.getElementById("exportModalClose");
-    const exportCancelBtn = document.getElementById("exportCancelBtn");
-    const exportDownloadBtn = document.getElementById("exportDownloadBtn");
-    const exportStartDate = document.getElementById("exportStartDate");
-    const exportEndDate = document.getElementById("exportEndDate");
-    const exportModalTitle = document.getElementById("exportModalTitle");
-
-    let debounceTimer = null;
-    let currentPage = 1;
-    let exportType = "excel";
-
-    function escapeHtml(value) {
-      if (value === null || value === undefined) {
-        return "";
+      if (!page) {
+        return;
       }
 
-      return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    function getShiftDisplay(row) {
-      return (
-        row.shift_category_display ||
-        row.shift_category ||
-        "-"
-      );
-    }
-
-    function eyeIcon() {
-      return (
-        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-          '<path d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>' +
-          '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"></circle>' +
-        "</svg>"
-      );
-    }
-
-    function buildEmployeeDetailUrl(row) {
-      const path = detailUrlTemplate.replace(
-        "999999999",
-        encodeURIComponent(row.enrollid || "")
-      );
-
-      const params = new URLSearchParams();
-
-      if (row.device_id) {
-        params.set("device_id", row.device_id);
+      if (
+        page.dataset.javascriptInitialized === "true"
+      ) {
+        return;
       }
 
-      return path + "?" + params.toString();
-    }
+      page.dataset.javascriptInitialized = "true";
 
-    function renderStatusPill(status) {
-      if (status === "Pending") {
-        return '<span class="attendance-pill warning">Pending</span>';
+      const listUrl = page.dataset.listUrl;
+      const excelUrl = page.dataset.excelUrl;
+      const pdfUrl = page.dataset.pdfUrl;
+      const detailUrlTemplate =
+        page.dataset.detailUrlTemplate;
+
+      const employeeInput =
+        page.querySelector("#employeeSearchInput");
+
+      const employeeHidden =
+        page.querySelector("#employeeFilterValue");
+
+      const employeeDropdown =
+        page.querySelector("#employeeDropdown");
+
+      const employeeOptions =
+        page.querySelectorAll(".employee-option");
+
+      const noEmployeeFound =
+        page.querySelector("#noEmployeeFound");
+
+      const quickHidden =
+        page.querySelector("#quickFilterValue");
+
+      const quickButtons =
+        page.querySelectorAll(
+          ".attendance-quick-button"
+        );
+
+      const monthFilter =
+        page.querySelector("#monthFilter");
+
+      const yearFilter =
+        page.querySelector("#yearFilter");
+
+      const shiftFilter =
+        page.querySelector("#shiftCategoryFilter");
+
+      const factoryFilter =
+        page.querySelector("#factoryFilter");
+
+      const clearFilterBtn =
+        page.querySelector("#clearFilterBtn");
+
+      const tableLoader =
+        page.querySelector("#tableLoader");
+
+      const tableBody =
+        page.querySelector("#attendanceTableBody");
+
+      const mobileList =
+        page.querySelector("#mobileAttendanceList");
+
+      const paginationWrap =
+        page.querySelector("#paginationWrap");
+
+      const resultCount =
+        page.querySelector("#resultCount");
+
+      const resultPlural =
+        page.querySelector("#resultPlural");
+
+      const dateRangeLabel =
+        page.querySelector("#dateRangeLabel");
+
+      const statTotalEmployee =
+        page.querySelector("#statTotalEmployee");
+
+      const statTotalPresent =
+        page.querySelector("#statTotalPresent");
+
+      const statTotalRecords =
+        page.querySelector("#statTotalRecords");
+
+      const statPendingLogout =
+        page.querySelector("#statPendingLogout");
+
+      const exportExcelBtn =
+        page.querySelector("#exportExcelBtn");
+
+      const exportPdfBtn =
+        page.querySelector("#exportPdfBtn");
+
+      const exportModalBackdrop =
+        document.getElementById(
+          "exportModalBackdrop"
+        );
+
+      const exportModalClose =
+        document.getElementById(
+          "exportModalClose"
+        );
+
+      const exportCancelBtn =
+        document.getElementById(
+          "exportCancelBtn"
+        );
+
+      const exportDownloadBtn =
+        document.getElementById(
+          "exportDownloadBtn"
+        );
+
+      const exportStartDate =
+        document.getElementById(
+          "exportStartDate"
+        );
+
+      const exportEndDate =
+        document.getElementById(
+          "exportEndDate"
+        );
+
+      const exportModalTitle =
+        document.getElementById(
+          "exportModalTitle"
+        );
+
+      if (
+        !listUrl ||
+        !employeeInput ||
+        !employeeHidden ||
+        !quickHidden ||
+        !monthFilter ||
+        !yearFilter ||
+        !shiftFilter ||
+        !factoryFilter ||
+        !tableLoader ||
+        !tableBody ||
+        !mobileList
+      ) {
+        return;
       }
 
-      return '<span class="attendance-pill success">Present</span>';
-    }
+      let debounceTimer = null;
+      let currentPage = 1;
+      let exportType = "excel";
 
-    function renderWarningPill(value) {
-      if (value && value !== "-") {
+      function escapeHtml(value) {
+        if (
+          value === null ||
+          value === undefined
+        ) {
+          return "";
+        }
+
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function getShiftDisplay(row) {
         return (
-          '<span class="attendance-pill warning">' +
-            escapeHtml(value) +
+          row.shift_category_display ||
+          row.shift_category ||
+          "-"
+        );
+      }
+
+      function eyeIcon() {
+        return (
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<path d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>' +
+            '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"></circle>' +
+          "</svg>"
+        );
+      }
+
+      function buildEmployeeDetailUrl(row) {
+        const path =
+          detailUrlTemplate.replace(
+            "999999999",
+            encodeURIComponent(
+              row.enrollid || ""
+            )
+          );
+
+        const params =
+          new URLSearchParams();
+
+        if (row.device_id) {
+          params.set(
+            "device_id",
+            row.device_id
+          );
+        }
+
+        return (
+          path +
+          (
+            params.toString()
+              ? "?" + params.toString()
+              : ""
+          )
+        );
+      }
+
+      function renderStatusPill(status) {
+        if (status === "Pending") {
+          return (
+            '<span class="attendance-pill warning">' +
+              "Pending" +
+            "</span>"
+          );
+        }
+
+        return (
+          '<span class="attendance-pill success">' +
+            "Present" +
           "</span>"
         );
       }
 
-      return '<span class="attendance-pill success">-</span>';
-    }
+      function renderWarningPill(value) {
+        if (
+          value &&
+          value !== "-"
+        ) {
+          return (
+            '<span class="attendance-pill warning">' +
+              escapeHtml(value) +
+            "</span>"
+          );
+        }
 
-    function renderShiftPill(row) {
-      return (
-        '<span class="attendance-pill shift">' +
-          '<span class="attendance-truncate">' +
-            escapeHtml(getShiftDisplay(row)) +
-          "</span>" +
-        "</span>"
-      );
-    }
+        return (
+          '<span class="attendance-pill success">' +
+            "-" +
+          "</span>"
+        );
+      }
 
-    function closeAllCustomSelects(exception) {
-      document
-        .querySelectorAll("[data-custom-select].is-open")
+      function renderShiftPill(row) {
+        return (
+          '<span class="attendance-pill shift">' +
+            '<span class="attendance-truncate">' +
+              escapeHtml(
+                getShiftDisplay(row)
+              ) +
+            "</span>" +
+          "</span>"
+        );
+      }
+
+      function closeAllCustomSelects(
+        exception
+      ) {
+        page
+          .querySelectorAll(
+            "[data-custom-select].is-open"
+          )
+          .forEach(function (customSelect) {
+            if (
+              customSelect === exception
+            ) {
+              return;
+            }
+
+            customSelect.classList.remove(
+              "is-open"
+            );
+
+            const trigger =
+              customSelect.querySelector(
+                ".attendance-select-trigger"
+              );
+
+            if (trigger) {
+              trigger.setAttribute(
+                "aria-expanded",
+                "false"
+              );
+            }
+          });
+      }
+
+      function hideEmployeeDropdown() {
+        if (employeeDropdown) {
+          employeeDropdown.classList.remove(
+            "is-open"
+          );
+        }
+      }
+
+      function showEmployeeDropdown() {
+        closeAllCustomSelects();
+
+        if (employeeDropdown) {
+          employeeDropdown.classList.add(
+            "is-open"
+          );
+        }
+      }
+
+      page
+        .querySelectorAll(
+          "[data-custom-select]"
+        )
         .forEach(function (customSelect) {
-          if (customSelect === exception) {
+          const trigger =
+            customSelect.querySelector(
+              ".attendance-select-trigger"
+            );
+
+          const display =
+            customSelect.querySelector(
+              ".attendance-select-value"
+            );
+
+          const inputSelector =
+            customSelect.dataset.input;
+
+          const hiddenInput =
+            inputSelector
+              ? page.querySelector(inputSelector)
+              : null;
+
+          if (
+            !trigger ||
+            !display ||
+            !hiddenInput
+          ) {
             return;
           }
 
-          customSelect.classList.remove("is-open");
-
-          const trigger = customSelect.querySelector(
-            ".attendance-select-trigger"
-          );
-
-          if (trigger) {
-            trigger.setAttribute("aria-expanded", "false");
-          }
-        });
-    }
-
-    function hideEmployeeDropdown() {
-      if (employeeDropdown) {
-        employeeDropdown.classList.remove("is-open");
-      }
-    }
-
-    function showEmployeeDropdown() {
-      closeAllCustomSelects();
-
-      if (employeeDropdown) {
-        employeeDropdown.classList.add("is-open");
-      }
-    }
-
-    document
-      .querySelectorAll("[data-custom-select]")
-      .forEach(function (customSelect) {
-        const trigger = customSelect.querySelector(
-          ".attendance-select-trigger"
-        );
-
-        const display = customSelect.querySelector(
-          ".attendance-select-value"
-        );
-
-        const hiddenInput = document.querySelector(
-          customSelect.dataset.input
-        );
-
-        if (!trigger || !display || !hiddenInput) {
-          return;
-        }
-
-        trigger.addEventListener("click", function (event) {
-          event.preventDefault();
-          event.stopPropagation();
-
-          hideEmployeeDropdown();
-
-          const shouldOpen = !customSelect.classList.contains("is-open");
-
-          closeAllCustomSelects(customSelect);
-          customSelect.classList.toggle("is-open", shouldOpen);
-
-          trigger.setAttribute(
-            "aria-expanded",
-            String(shouldOpen)
-          );
-        });
-
-        customSelect
-          .querySelectorAll(".attendance-select-option")
-          .forEach(function (option) {
-            option.addEventListener("click", function (event) {
+          trigger.addEventListener(
+            "click",
+            function (event) {
               event.preventDefault();
               event.stopPropagation();
 
-              hiddenInput.value = option.dataset.value || "";
-              display.textContent =
-                option.dataset.label ||
-                option.textContent.trim();
+              hideEmployeeDropdown();
 
-              customSelect
-                .querySelectorAll(".attendance-select-option")
-                .forEach(function (item) {
-                  item.classList.remove("is-selected");
-                });
+              const shouldOpen =
+                !customSelect.classList
+                  .contains("is-open");
 
-              option.classList.add("is-selected");
-              customSelect.classList.remove("is-open");
+              closeAllCustomSelects(
+                customSelect
+              );
 
-              trigger.setAttribute("aria-expanded", "false");
+              customSelect.classList.toggle(
+                "is-open",
+                shouldOpen
+              );
 
-              if (
-                hiddenInput === monthFilter ||
-                hiddenInput === yearFilter
-              ) {
-                quickHidden.value = "";
+              trigger.setAttribute(
+                "aria-expanded",
+                String(shouldOpen)
+              );
+            }
+          );
 
-                quickButtons.forEach(function (button) {
-                  button.classList.remove("active");
-                });
-              }
+          customSelect
+            .querySelectorAll(
+              ".attendance-select-option"
+            )
+            .forEach(function (option) {
+              option.addEventListener(
+                "click",
+                function (event) {
+                  event.preventDefault();
+                  event.stopPropagation();
 
-              loadAttendance(1);
+                  hiddenInput.value =
+                    option.dataset.value || "";
+
+                  display.textContent =
+                    option.dataset.label ||
+                    option.textContent.trim();
+
+                  customSelect
+                    .querySelectorAll(
+                      ".attendance-select-option"
+                    )
+                    .forEach(function (item) {
+                      item.classList.remove(
+                        "is-selected"
+                      );
+                    });
+
+                  option.classList.add(
+                    "is-selected"
+                  );
+
+                  customSelect.classList.remove(
+                    "is-open"
+                  );
+
+                  trigger.setAttribute(
+                    "aria-expanded",
+                    "false"
+                  );
+
+                  if (
+                    hiddenInput === monthFilter ||
+                    hiddenInput === yearFilter
+                  ) {
+                    quickHidden.value = "";
+
+                    quickButtons.forEach(
+                      function (button) {
+                        button.classList.remove(
+                          "active"
+                        );
+                      }
+                    );
+                  }
+
+                  loadAttendance(1);
+                }
+              );
             });
-          });
-      });
+        });
 
-    function filterEmployeeDropdown(value) {
-      const keyword = String(value || "")
-        .toLowerCase()
-        .trim();
+      function filterEmployeeDropdown(value) {
+        const keyword =
+          String(value || "")
+            .toLowerCase()
+            .trim();
 
-      let visibleCount = 0;
+        let visibleCount = 0;
 
-      employeeOptions.forEach(function (item) {
-        const searchText = String(
-          item.dataset.search || ""
-        ).toLowerCase();
+        employeeOptions.forEach(
+          function (item) {
+            const searchText =
+              String(
+                item.dataset.search || ""
+              ).toLowerCase();
 
-        const matches = searchText.includes(keyword);
+            const matches =
+              searchText.includes(keyword);
 
-        item.style.display = matches ? "flex" : "none";
+            item.style.display =
+              matches
+                ? "flex"
+                : "none";
 
-        if (matches) {
-          visibleCount += 1;
+            if (matches) {
+              visibleCount += 1;
+            }
+          }
+        );
+
+        if (noEmployeeFound) {
+          noEmployeeFound.style.display =
+            visibleCount === 0
+              ? "block"
+              : "none";
         }
-      });
-
-      if (noEmployeeFound) {
-        noEmployeeFound.style.display =
-          visibleCount === 0 ? "block" : "none";
-      }
-    }
-
-    function buildUrl(pageNumber) {
-      const params = new URLSearchParams();
-
-      if (employeeInput && employeeInput.value.trim()) {
-        params.set("search", employeeInput.value.trim());
       }
 
-      if (employeeHidden && employeeHidden.value) {
-        params.set("employee", employeeHidden.value);
+      function buildUrl(pageNumber) {
+        const params =
+          new URLSearchParams();
+
+        if (
+          employeeInput.value.trim()
+        ) {
+          params.set(
+            "search",
+            employeeInput.value.trim()
+          );
+        }
+
+        if (employeeHidden.value) {
+          params.set(
+            "employee",
+            employeeHidden.value
+          );
+        }
+
+        if (quickHidden.value) {
+          params.set(
+            "quick",
+            quickHidden.value
+          );
+        }
+
+        if (monthFilter.value) {
+          params.set(
+            "month",
+            monthFilter.value
+          );
+        }
+
+        if (yearFilter.value) {
+          params.set(
+            "year",
+            yearFilter.value
+          );
+        }
+
+        if (shiftFilter.value) {
+          params.set(
+            "shift_category",
+            shiftFilter.value
+          );
+        }
+
+        if (factoryFilter.value) {
+          params.set(
+            "factory",
+            factoryFilter.value
+          );
+        }
+
+        params.set(
+          "page",
+          pageNumber || 1
+        );
+
+        return (
+          listUrl +
+          "?" +
+          params.toString()
+        );
       }
 
-      if (quickHidden && quickHidden.value) {
-        params.set("quick", quickHidden.value);
-      }
+      function renderTable(rows) {
+        if (
+          !rows ||
+          rows.length === 0
+        ) {
+          tableBody.innerHTML =
+            "<tr>" +
+              '<td colspan="12">' +
+                '<div class="attendance-empty">' +
+                  "No present or pending attendance records found." +
+                "</div>" +
+              "</td>" +
+            "</tr>";
 
-      if (monthFilter && monthFilter.value) {
-        params.set("month", monthFilter.value);
-      }
+          return;
+        }
 
-      if (yearFilter && yearFilter.value) {
-        params.set("year", yearFilter.value);
-      }
-
-      if (shiftFilter && shiftFilter.value) {
-        params.set("shift_category", shiftFilter.value);
-      }
-
-      if (factoryFilter && factoryFilter.value) {
-        params.set("factory", factoryFilter.value);
-      }
-
-      params.set("page", pageNumber || 1);
-
-      return listUrl + "?" + params.toString();
-    }
-
-    function renderTable(rows) {
-      if (!rows || rows.length === 0) {
         tableBody.innerHTML =
-          "<tr>" +
-            '<td colspan="11">' +
-              '<div class="attendance-empty">' +
-                "No present or pending attendance records found." +
-              "</div>" +
-            "</td>" +
-          "</tr>";
+          rows.map(function (row) {
+            return (
+              "<tr>" +
+                '<td class="col-enroll-device">' +
+                  '<div class="attendance-enroll-cell">' +
+                    "<span>#" +
+                      escapeHtml(
+                        row.enrollid
+                      ) +
+                    "</span>" +
+                    "<small>" +
+                      escapeHtml(
+                        row.device_id || "-"
+                      ) +
+                    "</small>" +
+                  "</div>" +
+                "</td>" +
 
-        return;
+                '<td class="col-machine">' +
+                  '<span class="attendance-truncate">' +
+                    escapeHtml(
+                      row.machine_name || "-"
+                    ) +
+                  "</span>" +
+                "</td>" +
+
+                '<td class="col-date">' +
+                  '<span class="attendance-pill time">' +
+                    escapeHtml(
+                      row.date_display ||
+                      row.date ||
+                      "-"
+                    ) +
+                  "</span>" +
+                "</td>" +
+
+                '<td class="col-factory">' +
+                  '<span class="attendance-pill factory">' +
+                    '<span class="attendance-truncate">' +
+                      escapeHtml(
+                        row.factory_display ||
+                        row.factory_name ||
+                        "-"
+                      ) +
+                    "</span>" +
+                  "</span>" +
+                "</td>" +
+
+                '<td class="col-shift">' +
+                  renderShiftPill(row) +
+                "</td>" +
+
+                '<td class="col-time">' +
+                  '<span class="attendance-pill time">' +
+                    escapeHtml(
+                      row.login_time || "-"
+                    ) +
+                  "</span>" +
+                "</td>" +
+
+                '<td class="col-time">' +
+                  '<span class="attendance-pill time">' +
+                    escapeHtml(
+                      row.logout_time || "-"
+                    ) +
+                  "</span>" +
+                "</td>" +
+
+                '<td class="col-duration">' +
+                  '<span class="attendance-pill duration">' +
+                    escapeHtml(
+                      row.duration || "-"
+                    ) +
+                  "</span>" +
+                "</td>" +
+
+                '<td class="col-late">' +
+                  renderWarningPill(
+                    row.late || "-"
+                  ) +
+                "</td>" +
+
+                '<td class="col-early">' +
+                  renderWarningPill(
+                    row.early_out || "-"
+                  ) +
+                "</td>" +
+
+                '<td class="col-status">' +
+                  renderStatusPill(
+                    row.status
+                  ) +
+                "</td>" +
+
+                '<td class="col-action">' +
+                  '<a href="' +
+                    buildEmployeeDetailUrl(row) +
+                    '" class="attendance-view-button" hx-boost="false" title="View Details" aria-label="View attendance details">' +
+                    eyeIcon() +
+                  "</a>" +
+                "</td>" +
+              "</tr>"
+            );
+          }).join("");
       }
 
-      tableBody.innerHTML = rows.map(function (row) {
-        return (
-          "<tr>" +
-            '<td class="col-enroll-device">' +
-              '<div class="attendance-enroll-cell">' +
-                "<span>#" +
-                  escapeHtml(row.enrollid) +
-                "</span>" +
-                "<small>" +
-                  escapeHtml(row.device_id || "-") +
-                "</small>" +
-              "</div>" +
-            "</td>" +
+      function renderMobile(rows) {
+        if (
+          !rows ||
+          rows.length === 0
+        ) {
+          mobileList.innerHTML =
+            '<div class="attendance-empty">' +
+              "No present or pending attendance records found." +
+            "</div>";
 
-            '<td class="col-machine">' +
-              '<span class="attendance-truncate">' +
-                escapeHtml(row.machine_name || "-") +
-              "</span>" +
-            "</td>" +
+          return;
+        }
 
-            '<td class="col-factory">' +
-              '<span class="attendance-pill factory">' +
-                '<span class="attendance-truncate">' +
-                  escapeHtml(
-                    row.factory_display ||
-                    row.factory_name ||
-                    "-"
-                  ) +
-                "</span>" +
-              "</span>" +
-            "</td>" +
-
-            '<td class="col-shift">' +
-              renderShiftPill(row) +
-            "</td>" +
-
-            '<td class="col-time">' +
-              '<span class="attendance-pill time">' +
-                escapeHtml(row.login_time || "-") +
-              "</span>" +
-            "</td>" +
-
-            '<td class="col-time">' +
-              '<span class="attendance-pill time">' +
-                escapeHtml(row.logout_time || "-") +
-              "</span>" +
-            "</td>" +
-
-            '<td class="col-duration">' +
-              '<span class="attendance-pill duration">' +
-                escapeHtml(row.duration || "-") +
-              "</span>" +
-            "</td>" +
-
-            '<td class="col-late">' +
-              renderWarningPill(row.late || "-") +
-            "</td>" +
-
-            '<td class="col-early">' +
-              renderWarningPill(row.early_out || "-") +
-            "</td>" +
-
-            '<td class="col-status">' +
-              renderStatusPill(row.status) +
-            "</td>" +
-
-            '<td class="col-action">' +
-              '<a href="' +
-                buildEmployeeDetailUrl(row) +
-                '" class="attendance-view-button" title="View Details" aria-label="View attendance details">' +
-                eyeIcon() +
-              "</a>" +
-            "</td>" +
-          "</tr>"
-        );
-      }).join("");
-    }
-
-    function renderMobile(rows) {
-      if (!rows || rows.length === 0) {
         mobileList.innerHTML =
-          '<div class="attendance-empty">' +
-            "No present or pending attendance records found." +
-          "</div>";
+          rows.map(function (row) {
+            return (
+              '<article class="attendance-mobile-card">' +
+                '<div class="attendance-mobile-top">' +
+                  "<div>" +
+                    '<div class="attendance-mobile-name">' +
+                      escapeHtml(
+                        row.machine_name || "-"
+                      ) +
+                    "</div>" +
 
-        return;
-      }
+                    '<div class="attendance-mobile-meta">' +
+                      "#" +
+                      escapeHtml(
+                        row.enrollid
+                      ) +
+                      " / " +
+                      escapeHtml(
+                        row.device_id || "-"
+                      ) +
+                      " · " +
+                      escapeHtml(
+                        row.date_display || ""
+                      ) +
+                    "</div>" +
+                  "</div>" +
 
-      mobileList.innerHTML = rows.map(function (row) {
-        return (
-          '<article class="attendance-mobile-card">' +
-            '<div class="attendance-mobile-top">' +
-              "<div>" +
-                '<div class="attendance-mobile-name">' +
-                  escapeHtml(row.machine_name || "-") +
-                "</div>" +
-
-                '<div class="attendance-mobile-meta">' +
-                  "#" +
-                  escapeHtml(row.enrollid) +
-                  " / " +
-                  escapeHtml(row.device_id || "-") +
-                  " · " +
-                  escapeHtml(row.date_display || "") +
-                "</div>" +
-              "</div>" +
-
-              renderStatusPill(row.status) +
-            "</div>" +
-
-            '<div class="attendance-mobile-grid">' +
-              '<div class="attendance-mobile-info">' +
-                '<div class="attendance-mobile-label">Factory</div>' +
-                '<div class="attendance-mobile-value">' +
-                  escapeHtml(
-                    row.factory_display ||
-                    row.factory_name ||
-                    "-"
+                  renderStatusPill(
+                    row.status
                   ) +
                 "</div>" +
-              "</div>" +
 
-              '<div class="attendance-mobile-info">' +
-                '<div class="attendance-mobile-label">Shift</div>' +
-                '<div class="attendance-mobile-value">' +
-                  escapeHtml(getShiftDisplay(row)) +
+                '<div class="attendance-mobile-grid">' +
+                  '<div class="attendance-mobile-info">' +
+                    '<div class="attendance-mobile-label">Factory</div>' +
+                    '<div class="attendance-mobile-value">' +
+                      escapeHtml(
+                        row.factory_display ||
+                        row.factory_name ||
+                        "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="attendance-mobile-info">' +
+                    '<div class="attendance-mobile-label">Shift</div>' +
+                    '<div class="attendance-mobile-value">' +
+                      escapeHtml(
+                        getShiftDisplay(row)
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="attendance-mobile-info">' +
+                    '<div class="attendance-mobile-label">Login</div>' +
+                    '<div class="attendance-mobile-value">' +
+                      escapeHtml(
+                        row.login_time || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="attendance-mobile-info">' +
+                    '<div class="attendance-mobile-label">Logout</div>' +
+                    '<div class="attendance-mobile-value">' +
+                      escapeHtml(
+                        row.logout_time || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="attendance-mobile-info">' +
+                    '<div class="attendance-mobile-label">Duration</div>' +
+                    '<div class="attendance-mobile-value">' +
+                      escapeHtml(
+                        row.duration || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="attendance-mobile-info">' +
+                    '<div class="attendance-mobile-label">Late / Early</div>' +
+                    '<div class="attendance-mobile-value">' +
+                      escapeHtml(
+                        row.late || "-"
+                      ) +
+                      " / " +
+                      escapeHtml(
+                        row.early_out || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
                 "</div>" +
-              "</div>" +
 
-              '<div class="attendance-mobile-info">' +
-                '<div class="attendance-mobile-label">Login</div>' +
-                '<div class="attendance-mobile-value">' +
-                  escapeHtml(row.login_time || "-") +
+                '<div class="attendance-mobile-action">' +
+                  '<a href="' +
+                    buildEmployeeDetailUrl(row) +
+                    '" class="attendance-mobile-view" hx-boost="false">' +
+                    "View Details" +
+                  "</a>" +
                 "</div>" +
-              "</div>" +
+              "</article>"
+            );
+          }).join("");
+      }
 
-              '<div class="attendance-mobile-info">' +
-                '<div class="attendance-mobile-label">Logout</div>' +
-                '<div class="attendance-mobile-value">' +
-                  escapeHtml(row.logout_time || "-") +
-                "</div>" +
-              "</div>" +
+      function renderPagination(data) {
+        if (!paginationWrap) {
+          return;
+        }
 
-              '<div class="attendance-mobile-info">' +
-                '<div class="attendance-mobile-label">Duration</div>' +
-                '<div class="attendance-mobile-value">' +
-                  escapeHtml(row.duration || "-") +
-                "</div>" +
-              "</div>" +
+        if (
+          !data.total_pages ||
+          data.total_pages <= 1
+        ) {
+          paginationWrap.innerHTML = "";
+          return;
+        }
 
-              '<div class="attendance-mobile-info">' +
-                '<div class="attendance-mobile-label">Late / Early</div>' +
-                '<div class="attendance-mobile-value">' +
-                  escapeHtml(row.late || "-") +
-                  " / " +
-                  escapeHtml(row.early_out || "-") +
-                "</div>" +
-              "</div>" +
-            "</div>" +
+        let html =
+          '<nav aria-label="Attendance pagination">' +
+            '<ul class="pagination">';
 
-            '<div class="attendance-mobile-action">' +
-              '<a href="' +
-                buildEmployeeDetailUrl(row) +
-                '" class="attendance-mobile-view">' +
-                "View Details" +
+        if (data.has_previous) {
+          html +=
+            '<li class="page-item">' +
+              '<a class="page-link ajax-page-link" data-page="1">First</a>' +
+            "</li>" +
+
+            '<li class="page-item">' +
+              '<a class="page-link ajax-page-link" data-page="' +
+                data.previous_page_number +
+              '">Prev</a>' +
+            "</li>";
+        }
+
+        const start =
+          Math.max(
+            1,
+            data.current_page - 3
+          );
+
+        const end =
+          Math.min(
+            data.total_pages,
+            data.current_page + 3
+          );
+
+        for (
+          let pageNumber = start;
+          pageNumber <= end;
+          pageNumber += 1
+        ) {
+          html +=
+            '<li class="page-item' +
+              (
+                data.current_page ===
+                pageNumber
+                  ? " active"
+                  : ""
+              ) +
+            '">' +
+
+              '<a class="page-link ajax-page-link" data-page="' +
+                pageNumber +
+              '">' +
+                pageNumber +
               "</a>" +
-            "</div>" +
-          "</article>"
-        );
-      }).join("");
-    }
 
-    function renderPagination(data) {
-      if (!paginationWrap) {
-        return;
-      }
+            "</li>";
+        }
 
-      if (!data.total_pages || data.total_pages <= 1) {
-        paginationWrap.innerHTML = "";
-        return;
-      }
+        if (data.has_next) {
+          html +=
+            '<li class="page-item">' +
+              '<a class="page-link ajax-page-link" data-page="' +
+                data.next_page_number +
+              '">Next</a>' +
+            "</li>" +
 
-      let html =
-        '<nav aria-label="Attendance pagination">' +
-          '<ul class="pagination">';
+            '<li class="page-item">' +
+              '<a class="page-link ajax-page-link" data-page="' +
+                data.total_pages +
+              '">Last</a>' +
+            "</li>";
+        }
 
-      if (data.has_previous) {
         html +=
-          '<li class="page-item">' +
-            '<a class="page-link ajax-page-link" data-page="1">First</a>' +
-          "</li>" +
-          '<li class="page-item">' +
-            '<a class="page-link ajax-page-link" data-page="' +
-              data.previous_page_number +
-            '">Prev</a>' +
-          "</li>";
+            "</ul>" +
+          "</nav>";
+
+        paginationWrap.innerHTML =
+          html;
       }
 
-      const start = Math.max(1, data.current_page - 3);
-      const end = Math.min(
-        data.total_pages,
-        data.current_page + 3
+      function updateStats(data) {
+        if (statTotalEmployee) {
+          statTotalEmployee.textContent =
+            data.total_employee ??
+            data.total_employees ??
+            0;
+        }
+
+        if (statTotalPresent) {
+          statTotalPresent.textContent =
+            data.total_present ?? 0;
+        }
+
+        if (statTotalRecords) {
+          statTotalRecords.textContent =
+            data.total_records ?? 0;
+        }
+
+        if (statPendingLogout) {
+          statPendingLogout.textContent =
+            data.pending_logout ??
+            data.total_pending ??
+            0;
+        }
+
+        if (resultCount) {
+          resultCount.textContent =
+            data.total_records ?? 0;
+        }
+
+        if (resultPlural) {
+          resultPlural.textContent =
+            Number(
+              data.total_records
+            ) === 1
+              ? ""
+              : "s";
+        }
+
+        if (
+          data.date_range_label &&
+          dateRangeLabel
+        ) {
+          dateRangeLabel.textContent =
+            data.date_range_label;
+        }
+      }
+
+      function loadAttendance(pageNumber) {
+        currentPage =
+          Number(pageNumber) || 1;
+
+        tableLoader.classList.add(
+          "show"
+        );
+
+        fetch(
+          buildUrl(currentPage),
+          {
+            headers: {
+              "X-Requested-With":
+                "XMLHttpRequest"
+            }
+          }
+        )
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error(
+                "Request failed"
+              );
+            }
+
+            return response.json();
+          })
+          .then(function (data) {
+            tableLoader.classList.remove(
+              "show"
+            );
+
+            if (!data.success) {
+              return;
+            }
+
+            renderTable(data.rows);
+            renderMobile(data.rows);
+            renderPagination(data);
+            updateStats(data);
+
+            window.history.replaceState(
+              {},
+              "",
+              buildUrl(currentPage)
+            );
+          })
+          .catch(function () {
+            tableLoader.classList.remove(
+              "show"
+            );
+
+            window.alert(
+              "Server error while loading attendance."
+            );
+          });
+      }
+
+      function triggerAutoLoad() {
+        window.clearTimeout(
+          debounceTimer
+        );
+
+        debounceTimer =
+          window.setTimeout(
+            function () {
+              employeeHidden.value = "";
+              loadAttendance(1);
+            },
+            280
+          );
+      }
+
+      if (employeeInput) {
+        employeeInput.addEventListener(
+          "focus",
+          function () {
+            showEmployeeDropdown();
+
+            filterEmployeeDropdown(
+              employeeInput.value
+            );
+          }
+        );
+
+        employeeInput.addEventListener(
+          "click",
+          function (event) {
+            event.stopPropagation();
+
+            showEmployeeDropdown();
+
+            filterEmployeeDropdown(
+              employeeInput.value
+            );
+          }
+        );
+
+        employeeInput.addEventListener(
+          "input",
+          function () {
+            showEmployeeDropdown();
+
+            filterEmployeeDropdown(
+              employeeInput.value
+            );
+
+            triggerAutoLoad();
+          }
+        );
+
+        employeeInput.addEventListener(
+          "search",
+          function () {
+            if (
+              !employeeInput.value.trim()
+            ) {
+              employeeHidden.value = "";
+              loadAttendance(1);
+            }
+          }
+        );
+      }
+
+      employeeOptions.forEach(
+        function (item) {
+          item.addEventListener(
+            "click",
+            function () {
+              employeeHidden.value =
+                item.dataset.value || "";
+
+              employeeInput.value =
+                item.dataset.name || "";
+
+              hideEmployeeDropdown();
+              loadAttendance(1);
+            }
+          );
+        }
       );
 
-      for (
-        let pageNumber = start;
-        pageNumber <= end;
-        pageNumber += 1
-      ) {
-        html +=
-          '<li class="page-item' +
-            (
-              data.current_page === pageNumber
-                ? " active"
-                : ""
-            ) +
-          '">' +
-            '<a class="page-link ajax-page-link" data-page="' +
-              pageNumber +
-            '">' +
-              pageNumber +
-            "</a>" +
-          "</li>";
-      }
+      quickButtons.forEach(
+        function (button) {
+          button.addEventListener(
+            "click",
+            function () {
+              quickHidden.value =
+                button.dataset.quick || "";
 
-      if (data.has_next) {
-        html +=
-          '<li class="page-item">' +
-            '<a class="page-link ajax-page-link" data-page="' +
-              data.next_page_number +
-            '">Next</a>' +
-          "</li>" +
-          '<li class="page-item">' +
-            '<a class="page-link ajax-page-link" data-page="' +
-              data.total_pages +
-            '">Last</a>' +
-          "</li>";
-      }
+              quickButtons.forEach(
+                function (item) {
+                  item.classList.remove(
+                    "active"
+                  );
+                }
+              );
 
-      html +=
-          "</ul>" +
-        "</nav>";
+              button.classList.add(
+                "active"
+              );
 
-      paginationWrap.innerHTML = html;
-      bindPagination();
-    }
-
-    function updateStats(data) {
-      statTotalEmployee.textContent =
-        data.total_employee ??
-        data.total_employees ??
-        0;
-
-      statTotalPresent.textContent =
-        data.total_present ?? 0;
-
-      statTotalRecords.textContent =
-        data.total_records ?? 0;
-
-      statPendingLogout.textContent =
-        data.pending_logout ??
-        data.total_pending ??
-        0;
-
-      resultCount.textContent =
-        data.total_records ?? 0;
-
-      resultPlural.textContent =
-        Number(data.total_records) === 1
-          ? ""
-          : "s";
-
-      if (data.date_range_label && dateRangeLabel) {
-        dateRangeLabel.textContent =
-          data.date_range_label;
-      }
-    }
-
-    function loadAttendance(pageNumber) {
-      currentPage = Number(pageNumber) || 1;
-      tableLoader.classList.add("show");
-
-      fetch(buildUrl(currentPage), {
-        headers: {
-          "X-Requested-With": "XMLHttpRequest"
+              loadAttendance(1);
+            }
+          );
         }
-      })
-        .then(function (response) {
-          if (!response.ok) {
-            throw new Error("Request failed");
+      );
+
+      function resetCustomSelect(
+        inputSelector,
+        value,
+        label
+      ) {
+        const customSelect =
+          page.querySelector(
+            '[data-input="' +
+            inputSelector +
+            '"]'
+          );
+
+        const input =
+          page.querySelector(
+            inputSelector
+          );
+
+        if (
+          !customSelect ||
+          !input
+        ) {
+          return;
+        }
+
+        input.value = value;
+
+        const display =
+          customSelect.querySelector(
+            ".attendance-select-value"
+          );
+
+        if (display) {
+          display.textContent = label;
+        }
+
+        customSelect
+          .querySelectorAll(
+            ".attendance-select-option"
+          )
+          .forEach(function (option) {
+            option.classList.toggle(
+              "is-selected",
+              option.dataset.value ===
+                String(value)
+            );
+          });
+      }
+
+      if (clearFilterBtn) {
+        clearFilterBtn.addEventListener(
+          "click",
+          function () {
+            employeeInput.value = "";
+            employeeHidden.value = "";
+            quickHidden.value = "today";
+
+            resetCustomSelect(
+              "#monthFilter",
+              "",
+              "All Month"
+            );
+
+            resetCustomSelect(
+              "#shiftCategoryFilter",
+              "",
+              "All Shift"
+            );
+
+            resetCustomSelect(
+              "#factoryFilter",
+              "",
+              "All Factory"
+            );
+
+            quickButtons.forEach(
+              function (button) {
+                button.classList.toggle(
+                  "active",
+                  button.dataset.quick ===
+                    "today"
+                );
+              }
+            );
+
+            closeAllCustomSelects();
+            hideEmployeeDropdown();
+            loadAttendance(1);
           }
+        );
+      }
 
-          return response.json();
-        })
-        .then(function (data) {
-          tableLoader.classList.remove("show");
+      function openExportModal(type) {
+        exportType = type;
 
-          if (!data.success) {
+        if (exportModalTitle) {
+          exportModalTitle.textContent =
+            type === "pdf"
+              ? "Download PDF Report"
+              : "Download Excel Report";
+        }
+
+        if (exportModalBackdrop) {
+          exportModalBackdrop.classList.add(
+            "show"
+          );
+
+          exportModalBackdrop.setAttribute(
+            "aria-hidden",
+            "false"
+          );
+        }
+
+        document.body.classList.add(
+          "attendance-modal-open"
+        );
+      }
+
+      function closeExportModal() {
+        if (exportModalBackdrop) {
+          exportModalBackdrop.classList.remove(
+            "show"
+          );
+
+          exportModalBackdrop.setAttribute(
+            "aria-hidden",
+            "true"
+          );
+        }
+
+        document.body.classList.remove(
+          "attendance-modal-open"
+        );
+      }
+
+      function buildExportUrl() {
+        const baseUrl =
+          exportType === "pdf"
+            ? pdfUrl
+            : excelUrl;
+
+        const params =
+          new URLSearchParams();
+
+        if (
+          employeeInput.value.trim()
+        ) {
+          params.set(
+            "search",
+            employeeInput.value.trim()
+          );
+        }
+
+        if (employeeHidden.value) {
+          params.set(
+            "employee",
+            employeeHidden.value
+          );
+        }
+
+        if (quickHidden.value) {
+          params.set(
+            "quick",
+            quickHidden.value
+          );
+        }
+
+        if (monthFilter.value) {
+          params.set(
+            "month",
+            monthFilter.value
+          );
+        }
+
+        if (yearFilter.value) {
+          params.set(
+            "year",
+            yearFilter.value
+          );
+        }
+
+        if (shiftFilter.value) {
+          params.set(
+            "shift_category",
+            shiftFilter.value
+          );
+        }
+
+        if (factoryFilter.value) {
+          params.set(
+            "factory",
+            factoryFilter.value
+          );
+        }
+
+        if (
+          exportStartDate &&
+          exportStartDate.value
+        ) {
+          params.set(
+            "start_date",
+            exportStartDate.value
+          );
+        }
+
+        if (
+          exportEndDate &&
+          exportEndDate.value
+        ) {
+          params.set(
+            "end_date",
+            exportEndDate.value
+          );
+        }
+
+        return (
+          baseUrl +
+          "?" +
+          params.toString()
+        );
+      }
+
+      if (exportExcelBtn) {
+        exportExcelBtn.addEventListener(
+          "click",
+          function () {
+            openExportModal("excel");
+          }
+        );
+      }
+
+      if (exportPdfBtn) {
+        exportPdfBtn.addEventListener(
+          "click",
+          function () {
+            openExportModal("pdf");
+          }
+        );
+      }
+
+      if (exportModalClose) {
+        exportModalClose.addEventListener(
+          "click",
+          closeExportModal
+        );
+      }
+
+      if (exportCancelBtn) {
+        exportCancelBtn.addEventListener(
+          "click",
+          closeExportModal
+        );
+      }
+
+      if (exportModalBackdrop) {
+        exportModalBackdrop.addEventListener(
+          "click",
+          function (event) {
+            if (
+              event.target ===
+              exportModalBackdrop
+            ) {
+              closeExportModal();
+            }
+          }
+        );
+      }
+
+      if (exportDownloadBtn) {
+        exportDownloadBtn.addEventListener(
+          "click",
+          function () {
+            window.location.href =
+              buildExportUrl();
+
+            closeExportModal();
+          }
+        );
+      }
+
+      page.addEventListener(
+        "click",
+        function (event) {
+          const pageLink =
+            event.target.closest(
+              ".ajax-page-link"
+            );
+
+          if (pageLink) {
+            event.preventDefault();
+
+            loadAttendance(
+              pageLink.dataset.page
+            );
+          }
+        }
+      );
+
+      document.addEventListener(
+        "click",
+        function attendanceDocumentClick(
+          event
+        ) {
+          if (
+            !document.body.contains(page)
+          ) {
+            document.removeEventListener(
+              "click",
+              attendanceDocumentClick
+            );
+
             return;
           }
 
-          renderTable(data.rows);
-          renderMobile(data.rows);
-          renderPagination(data);
-          updateStats(data);
+          if (
+            !event.target.closest(
+              "[data-custom-select]"
+            )
+          ) {
+            closeAllCustomSelects();
+          }
 
-          window.history.replaceState(
-            {},
-            "",
-            buildUrl(currentPage)
-          );
-        })
-        .catch(function () {
-          tableLoader.classList.remove("show");
-
-          window.alert(
-            "Server error while loading attendance."
-          );
-        });
-    }
-
-    function bindPagination() {
-      document
-        .querySelectorAll(".ajax-page-link")
-        .forEach(function (link) {
-          link.addEventListener("click", function () {
-            loadAttendance(this.dataset.page);
-          });
-        });
-    }
-
-    function triggerAutoLoad() {
-      window.clearTimeout(debounceTimer);
-
-      debounceTimer = window.setTimeout(function () {
-        employeeHidden.value = "";
-        loadAttendance(1);
-      }, 280);
-    }
-
-    if (employeeInput) {
-      employeeInput.addEventListener("focus", function () {
-        showEmployeeDropdown();
-        filterEmployeeDropdown(employeeInput.value);
-      });
-
-      employeeInput.addEventListener("click", function () {
-        showEmployeeDropdown();
-        filterEmployeeDropdown(employeeInput.value);
-      });
-
-      employeeInput.addEventListener("input", function () {
-        showEmployeeDropdown();
-        filterEmployeeDropdown(employeeInput.value);
-        triggerAutoLoad();
-      });
-
-      employeeInput.addEventListener("search", function () {
-        if (!employeeInput.value.trim()) {
-          employeeHidden.value = "";
-          loadAttendance(1);
+          if (
+            !event.target.closest(
+              ".attendance-search-wrap"
+            )
+          ) {
+            hideEmployeeDropdown();
+          }
         }
-      });
-    }
-
-    employeeOptions.forEach(function (item) {
-      item.addEventListener("click", function () {
-        employeeHidden.value =
-          item.dataset.value || "";
-
-        employeeInput.value =
-          item.dataset.name || "";
-
-        hideEmployeeDropdown();
-        loadAttendance(1);
-      });
-    });
-
-    quickButtons.forEach(function (button) {
-      button.addEventListener("click", function () {
-        quickHidden.value =
-          button.dataset.quick || "";
-
-        quickButtons.forEach(function (item) {
-          item.classList.remove("active");
-        });
-
-        button.classList.add("active");
-        loadAttendance(1);
-      });
-    });
-
-    function resetCustomSelect(
-      inputSelector,
-      value,
-      label
-    ) {
-      const customSelect = document.querySelector(
-        '[data-input="' + inputSelector + '"]'
       );
 
-      const input = document.querySelector(
-        inputSelector
-      );
+      document.addEventListener(
+        "keydown",
+        function attendanceDocumentKeydown(
+          event
+        ) {
+          if (
+            !document.body.contains(page)
+          ) {
+            document.removeEventListener(
+              "keydown",
+              attendanceDocumentKeydown
+            );
 
-      if (!customSelect || !input) {
-        return;
-      }
+            return;
+          }
 
-      input.value = value;
+          if (
+            event.key !== "Escape"
+          ) {
+            return;
+          }
 
-      const display = customSelect.querySelector(
-        ".attendance-select-value"
-      );
+          closeAllCustomSelects();
+          hideEmployeeDropdown();
 
-      if (display) {
-        display.textContent = label;
-      }
-
-      customSelect
-        .querySelectorAll(".attendance-select-option")
-        .forEach(function (option) {
-          option.classList.toggle(
-            "is-selected",
-            option.dataset.value === String(value)
-          );
-        });
-    }
-
-    if (clearFilterBtn) {
-      clearFilterBtn.addEventListener("click", function () {
-        employeeInput.value = "";
-        employeeHidden.value = "";
-        quickHidden.value = "today";
-
-        resetCustomSelect(
-          "#monthFilter",
-          "",
-          "All Month"
-        );
-
-        resetCustomSelect(
-          "#shiftCategoryFilter",
-          "",
-          "All Shift"
-        );
-
-        resetCustomSelect(
-          "#factoryFilter",
-          "",
-          "All Factory"
-        );
-
-        quickButtons.forEach(function (button) {
-          button.classList.toggle(
-            "active",
-            button.dataset.quick === "today"
-          );
-        });
-
-        closeAllCustomSelects();
-        hideEmployeeDropdown();
-        loadAttendance(1);
-      });
-    }
-
-    function openExportModal(type) {
-      exportType = type;
-
-      exportModalTitle.textContent =
-        type === "pdf"
-          ? "Download PDF Report"
-          : "Download Excel Report";
-
-      exportModalBackdrop.classList.add("show");
-
-      exportModalBackdrop.setAttribute(
-        "aria-hidden",
-        "false"
-      );
-
-      document.body.classList.add(
-        "attendance-modal-open"
-      );
-    }
-
-    function closeExportModal() {
-      exportModalBackdrop.classList.remove("show");
-
-      exportModalBackdrop.setAttribute(
-        "aria-hidden",
-        "true"
-      );
-
-      document.body.classList.remove(
-        "attendance-modal-open"
-      );
-    }
-
-    function buildExportUrl() {
-      const baseUrl =
-        exportType === "pdf"
-          ? pdfUrl
-          : excelUrl;
-
-      const params = new URLSearchParams();
-
-      if (employeeInput.value.trim()) {
-        params.set(
-          "search",
-          employeeInput.value.trim()
-        );
-      }
-
-      if (employeeHidden.value) {
-        params.set(
-          "employee",
-          employeeHidden.value
-        );
-      }
-
-      if (quickHidden.value) {
-        params.set(
-          "quick",
-          quickHidden.value
-        );
-      }
-
-      if (monthFilter.value) {
-        params.set(
-          "month",
-          monthFilter.value
-        );
-      }
-
-      if (yearFilter.value) {
-        params.set(
-          "year",
-          yearFilter.value
-        );
-      }
-
-      if (shiftFilter.value) {
-        params.set(
-          "shift_category",
-          shiftFilter.value
-        );
-      }
-
-      if (factoryFilter.value) {
-        params.set(
-          "factory",
-          factoryFilter.value
-        );
-      }
-
-      if (exportStartDate.value) {
-        params.set(
-          "start_date",
-          exportStartDate.value
-        );
-      }
-
-      if (exportEndDate.value) {
-        params.set(
-          "end_date",
-          exportEndDate.value
-        );
-      }
-
-      return baseUrl + "?" + params.toString();
-    }
-
-    if (exportExcelBtn) {
-      exportExcelBtn.addEventListener("click", function () {
-        openExportModal("excel");
-      });
-    }
-
-    if (exportPdfBtn) {
-      exportPdfBtn.addEventListener("click", function () {
-        openExportModal("pdf");
-      });
-    }
-
-    if (exportModalClose) {
-      exportModalClose.addEventListener(
-        "click",
-        closeExportModal
-      );
-    }
-
-    if (exportCancelBtn) {
-      exportCancelBtn.addEventListener(
-        "click",
-        closeExportModal
-      );
-    }
-
-    if (exportModalBackdrop) {
-      exportModalBackdrop.addEventListener(
-        "click",
-        function (event) {
-          if (event.target === exportModalBackdrop) {
+          if (
+            exportModalBackdrop &&
+            exportModalBackdrop.classList
+              .contains("show")
+          ) {
             closeExportModal();
           }
         }
       );
     }
 
-    if (exportDownloadBtn) {
-      exportDownloadBtn.addEventListener(
-        "click",
+    function bootAttendancePage(root) {
+      window.requestAnimationFrame(
         function () {
-          window.location.href = buildExportUrl();
-          closeExportModal();
+          initializeAttendancePage(
+            root || document
+          );
         }
       );
     }
 
-    document.addEventListener("click", function (event) {
-      if (!event.target.closest("[data-custom-select]")) {
-        closeAllCustomSelects();
-      }
+    window.initializeAttendancePage =
+      initializeAttendancePage;
 
-      if (!event.target.closest(".attendance-search-wrap")) {
-        hideEmployeeDropdown();
-      }
-    });
+    if (
+      document.readyState === "loading"
+    ) {
+      document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+          bootAttendancePage(document);
+        },
+        { once: true }
+      );
+    } else {
+      bootAttendancePage(document);
+    }
 
-    document.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") {
-        return;
-      }
+    if (
+      !window.attendanceHtmxEventsBound
+    ) {
+      window.attendanceHtmxEventsBound =
+        true;
 
-      closeAllCustomSelects();
-      hideEmployeeDropdown();
+      document.addEventListener(
+        "htmx:afterSwap",
+        function (event) {
+          bootAttendancePage(
+            event.detail &&
+            event.detail.target
+              ? event.detail.target
+              : document
+          );
+        }
+      );
 
-      if (
-        exportModalBackdrop &&
-        exportModalBackdrop.classList.contains("show")
-      ) {
-        closeExportModal();
-      }
-    });
+      document.addEventListener(
+        "htmx:load",
+        function (event) {
+          bootAttendancePage(
+            event.detail &&
+            event.detail.elt
+              ? event.detail.elt
+              : document
+          );
+        }
+      );
 
-    bindPagination();
-  });
+      document.addEventListener(
+        "htmx:historyRestore",
+        function () {
+          bootAttendancePage(document);
+        }
+      );
+    }
+  })();
 </script>
 {% endblock %}

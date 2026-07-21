@@ -337,7 +337,12 @@
 
   .leave-list-p-filter-grid {
     display: grid;
-    grid-template-columns: minmax(280px, 1fr) 108px 108px;
+    grid-template-columns:
+      minmax(240px, 1.4fr)
+      minmax(170px, 0.7fr)
+      minmax(280px, 1fr)
+      108px
+      108px;
     gap: 9px;
     align-items: end;
   }
@@ -374,6 +379,85 @@
   .leave-list-p-search-input:focus {
     border-color: var(--llp-primary) !important;
     box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+  }
+
+  .leave-list-p-filter-select,
+  .leave-list-p-date-input {
+    width: 100% !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 9px 11px !important;
+    margin: 0 !important;
+    color: var(--llp-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--llp-border) !important;
+    border-radius: 11px !important;
+    outline: none !important;
+    font-size: 0.68rem !important;
+    box-shadow: none !important;
+  }
+
+  .leave-list-p-filter-select:focus,
+  .leave-list-p-date-input:focus {
+    border-color: var(--llp-primary) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+  }
+
+  .leave-list-p-date-range {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .leave-list-p-date-range.show {
+    display: grid;
+  }
+
+  .leave-list-p-filter-error {
+    margin-top: 8px;
+    padding: 8px 10px;
+    color: var(--llp-danger);
+    background: var(--llp-danger-soft);
+    border: 1px solid var(--llp-danger-border);
+    border-radius: 9px;
+    font-size: 0.61rem;
+  }
+
+  .leave-list-p-loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000020;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(244, 247, 251, 0.72);
+    backdrop-filter: blur(2px);
+  }
+
+  .leave-list-p-loading-overlay.show {
+    display: flex;
+  }
+
+  .leave-list-p-loading-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    color: var(--llp-primary);
+    background: #ffffff;
+    border: 1px solid var(--llp-primary-border);
+    border-radius: 13px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
+    font-size: 0.68rem;
+  }
+
+  .leave-list-p-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--llp-primary-border);
+    border-top-color: var(--llp-primary);
+    border-radius: 50%;
+    animation: leaveListSpin 0.7s linear infinite;
   }
 
   .leave-list-p-filter-button,
@@ -1443,6 +1527,12 @@
     }
   }
 
+  @keyframes leaveListSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   @keyframes leaveListModalEnter {
     from {
       opacity: 0;
@@ -1713,7 +1803,13 @@
   </section>
 
   <section class="leave-list-p-filter">
-    <form method="get" action="{% url 'leave_list' %}">
+    <form
+      method="get"
+      action="{% url 'leave_list' %}"
+      id="leaveListFilterForm"
+      hx-boost="false"
+      hx-disable
+    >
       <div class="leave-list-p-filter-grid">
         <div class="leave-list-p-filter-group">
           <label
@@ -1736,6 +1832,76 @@
 
         <div class="leave-list-p-filter-group">
           <label
+            class="leave-list-p-filter-label"
+            for="leaveListDateFilter"
+          >
+            Date Filter
+          </label>
+
+          <select
+            name="date_filter"
+            id="leaveListDateFilter"
+            class="leave-list-p-filter-select"
+          >
+            <option value="" {% if not date_filter %}selected{% endif %}>
+              All Dates
+            </option>
+            <option value="today" {% if date_filter == 'today' %}selected{% endif %}>
+              Today
+            </option>
+            <option value="this_month" {% if date_filter == 'this_month' %}selected{% endif %}>
+              This Month
+            </option>
+            <option value="this_year" {% if date_filter == 'this_year' %}selected{% endif %}>
+              This Year
+            </option>
+            <option value="date_range" {% if date_filter == 'date_range' %}selected{% endif %}>
+              Date Range
+            </option>
+          </select>
+        </div>
+
+        <div
+          class="leave-list-p-date-range {% if date_filter == 'date_range' %}show{% endif %}"
+          id="leaveListDateRange"
+        >
+          <div class="leave-list-p-filter-group">
+            <label
+              class="leave-list-p-filter-label"
+              for="leaveListStartDate"
+            >
+              Start Date
+            </label>
+
+            <input
+              type="date"
+              name="start_date"
+              id="leaveListStartDate"
+              value="{{ start_date }}"
+              class="leave-list-p-date-input"
+            >
+          </div>
+
+          <div class="leave-list-p-filter-group">
+            <label
+              class="leave-list-p-filter-label"
+              for="leaveListEndDate"
+            >
+              End Date
+            </label>
+
+            <input
+              type="date"
+              name="end_date"
+              id="leaveListEndDate"
+              value="{{ end_date }}"
+              class="leave-list-p-date-input"
+            >
+          </div>
+        </div>
+
+        <div class="leave-list-p-filter-group">
+          <label
             class="leave-list-p-filter-label placeholder"
             aria-hidden="true"
           >
@@ -1745,6 +1911,7 @@
           <button
             type="submit"
             class="leave-list-p-filter-button"
+            id="leaveListFilterButton"
           >
             <svg viewBox="0 0 24 24" fill="none">
               <path
@@ -1770,6 +1937,8 @@
           <a
             href="{% url 'leave_list' %}"
             class="leave-list-p-reset-button"
+            id="leaveListResetButton"
+            hx-boost="false"
           >
             <svg viewBox="0 0 24 24" fill="none">
               <path
@@ -1791,6 +1960,12 @@
           </a>
         </div>
       </div>
+
+      {% if date_filter_error %}
+        <div class="leave-list-p-filter-error">
+          {{ date_filter_error }}
+        </div>
+      {% endif %}
     </form>
   </section>
 
@@ -2290,7 +2465,8 @@
               <li class="page-item">
                 <a
                   class="page-link"
-                  href="?search={{ search }}&page=1"
+                  hx-boost="false"
+                  href="?{% if query_string %}{{ query_string }}&{% endif %}page=1"
                 >
                   First
                 </a>
@@ -2299,7 +2475,8 @@
               <li class="page-item">
                 <a
                   class="page-link"
-                  href="?search={{ search }}&page={{ page_obj.previous_page_number }}"
+                  hx-boost="false"
+                  href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}"
                 >
                   Prev
                 </a>
@@ -2311,7 +2488,7 @@
                 <li class="page-item {% if page_obj.number == num %}active{% endif %}">
                   <a
                     class="page-link"
-                    href="?search={{ search }}&page={{ num }}"
+                    href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ num }}"
                   >
                     {{ num }}
                   </a>
@@ -2323,7 +2500,8 @@
               <li class="page-item">
                 <a
                   class="page-link"
-                  href="?search={{ search }}&page={{ page_obj.next_page_number }}"
+                  hx-boost="false"
+                  href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}"
                 >
                   Next
                 </a>
@@ -2332,7 +2510,8 @@
               <li class="page-item">
                 <a
                   class="page-link"
-                  href="?search={{ search }}&page={{ page_obj.paginator.num_pages }}"
+                  hx-boost="false"
+                  href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.paginator.num_pages }}"
                 >
                   Last
                 </a>
@@ -2343,6 +2522,17 @@
       </div>
     {% endif %}
   </section>
+</div>
+
+<div
+  class="leave-list-p-loading-overlay"
+  id="leaveListLoadingOverlay"
+  aria-hidden="true"
+>
+  <div class="leave-list-p-loading-box">
+    <span class="leave-list-p-spinner"></span>
+    <span>Loading leave records...</span>
+  </div>
 </div>
 
 <div
@@ -2431,6 +2621,8 @@
     <form
       method="post"
       id="leaveListDeleteForm"
+      hx-boost="false"
+      hx-disable
     >
       {% csrf_token %}
 
@@ -2465,201 +2657,520 @@
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+(function () {
   "use strict";
 
-  const deleteBackdrop = document.getElementById(
-    "leaveListDeleteBackdrop"
-  );
+  const PAGE_SELECTOR = ".leave-list-p";
 
-  const deleteForm = document.getElementById(
-    "leaveListDeleteForm"
-  );
+  function initializeLeaveListPage() {
+    const page = document.querySelector(PAGE_SELECTOR);
 
-  const deleteClose = document.getElementById(
-    "leaveListDeleteClose"
-  );
-
-  const deleteCancel = document.getElementById(
-    "leaveListDeleteCancel"
-  );
-
-  const deleteEmployee = document.getElementById(
-    "leaveListDeleteEmployee"
-  );
-
-  const deleteDates = document.getElementById(
-    "leaveListDeleteDates"
-  );
-
-  const deleteButtons = document.querySelectorAll(
-    ".leave-list-p-delete-button"
-  );
-
-  const toastQueue = Array.from(
-    document.querySelectorAll(".leave-list-p-toast")
-  );
-
-  let activeToast = null;
-  let activeToastTimer = null;
-  let toastClosing = false;
-
-  function showNextToast() {
-    if (activeToast || toastQueue.length === 0) {
+    if (!page) {
       return;
     }
 
-    activeToast = toastQueue.shift();
-    toastClosing = false;
-
-    activeToast.classList.add("show");
-
-    activeToastTimer = window.setTimeout(function () {
-      closeActiveToast();
-    }, 4200);
-  }
-
-  function closeActiveToast() {
-    if (!activeToast || toastClosing) {
+    if (page.dataset.leaveListInitialized === "true") {
       return;
     }
 
-    toastClosing = true;
+    page.dataset.leaveListInitialized = "true";
 
-    if (activeToastTimer) {
-      window.clearTimeout(activeToastTimer);
-      activeToastTimer = null;
+    if (window.leaveListPageController) {
+      window.leaveListPageController.abort();
     }
 
-    const toastToRemove = activeToast;
+    const controller = new AbortController();
+    const signal = controller.signal;
 
-    toastToRemove.style.animation =
-      "leaveListToastExit 0.22s ease forwards";
+    window.leaveListPageController = controller;
 
-    window.setTimeout(function () {
-      toastToRemove.remove();
-
-      activeToast = null;
-      toastClosing = false;
-
-      showNextToast();
-    }, 220);
-  }
-
-  toastQueue.forEach(function (toast) {
-    const closeButton = toast.querySelector(
-      ".leave-list-p-toast-close"
+    const filterForm = document.getElementById(
+      "leaveListFilterForm"
     );
 
-    if (closeButton) {
-      closeButton.addEventListener("click", function () {
-        if (toast === activeToast) {
-          closeActiveToast();
-          return;
-        }
+    const dateFilter = document.getElementById(
+      "leaveListDateFilter"
+    );
 
-        const queuedToastIndex = toastQueue.indexOf(toast);
+    const dateRange = document.getElementById(
+      "leaveListDateRange"
+    );
 
-        if (queuedToastIndex !== -1) {
-          toastQueue.splice(queuedToastIndex, 1);
-          toast.remove();
-        }
+    const startDate = document.getElementById(
+      "leaveListStartDate"
+    );
+
+    const endDate = document.getElementById(
+      "leaveListEndDate"
+    );
+
+    const loadingOverlay = document.getElementById(
+      "leaveListLoadingOverlay"
+    );
+
+    const filterButton = document.getElementById(
+      "leaveListFilterButton"
+    );
+
+    const resetButton = document.getElementById(
+      "leaveListResetButton"
+    );
+
+    const deleteBackdrop = document.getElementById(
+      "leaveListDeleteBackdrop"
+    );
+
+    const deleteForm = document.getElementById(
+      "leaveListDeleteForm"
+    );
+
+    const deleteClose = document.getElementById(
+      "leaveListDeleteClose"
+    );
+
+    const deleteCancel = document.getElementById(
+      "leaveListDeleteCancel"
+    );
+
+    const deleteEmployee = document.getElementById(
+      "leaveListDeleteEmployee"
+    );
+
+    const deleteDates = document.getElementById(
+      "leaveListDeleteDates"
+    );
+
+    const deleteButtons = page.querySelectorAll(
+      ".leave-list-p-delete-button"
+    );
+
+    const toastQueue = Array.from(
+      document.querySelectorAll(
+        ".leave-list-p-toast"
+      )
+    );
+
+    const originalFilterButtonHtml = filterButton
+      ? filterButton.innerHTML
+      : "";
+
+    let activeToast = null;
+    let activeToastTimer = null;
+    let toastClosing = false;
+    let navigationStarted = false;
+
+    function hideLoading() {
+      navigationStarted = false;
+
+      if (loadingOverlay) {
+        loadingOverlay.classList.remove("show");
+        loadingOverlay.setAttribute(
+          "aria-hidden",
+          "true"
+        );
+      }
+
+      if (filterButton) {
+        filterButton.disabled = false;
+        filterButton.innerHTML =
+          originalFilterButtonHtml;
+      }
+    }
+
+    function showLoading() {
+      if (navigationStarted) {
+        return;
+      }
+
+      navigationStarted = true;
+
+      if (loadingOverlay) {
+        loadingOverlay.classList.add("show");
+        loadingOverlay.setAttribute(
+          "aria-hidden",
+          "false"
+        );
+      }
+
+      if (filterButton) {
+        filterButton.disabled = true;
+        filterButton.innerHTML =
+          '<span class="leave-list-p-spinner"></span>' +
+          '<span>Loading...</span>';
+      }
+    }
+
+    function navigateAfterPaint(url) {
+      showLoading();
+
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          window.setTimeout(function () {
+            window.location.assign(url);
+          }, 40);
+        });
       });
     }
-  });
 
-  showNextToast();
+    function submitFilterAfterPaint() {
+      showLoading();
 
-  function openDeleteModal(actionUrl, employeeName, leaveDates) {
-    if (!deleteBackdrop || !deleteForm) {
-      return;
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          window.setTimeout(function () {
+            HTMLFormElement.prototype.submit.call(
+              filterForm
+            );
+          }, 40);
+        });
+      });
     }
 
-    deleteForm.action = actionUrl || "";
+    function toggleDateRange() {
+      if (!dateFilter || !dateRange) {
+        return;
+      }
 
-    if (deleteEmployee) {
-      deleteEmployee.textContent =
-        employeeName || "---";
-    }
+      const isRange =
+        dateFilter.value === "date_range";
 
-    if (deleteDates) {
-      deleteDates.textContent =
-        leaveDates || "---";
-    }
-
-    deleteBackdrop.classList.add("show");
-
-    document.body.classList.add(
-      "leave-list-p-modal-open"
-    );
-  }
-
-  function closeDeleteModal() {
-    if (!deleteBackdrop || !deleteForm) {
-      return;
-    }
-
-    deleteBackdrop.classList.remove("show");
-
-    document.body.classList.remove(
-      "leave-list-p-modal-open"
-    );
-
-    deleteForm.action = "";
-
-    if (deleteEmployee) {
-      deleteEmployee.textContent = "---";
-    }
-
-    if (deleteDates) {
-      deleteDates.textContent = "---";
-    }
-  }
-
-  deleteButtons.forEach(function (button) {
-    button.addEventListener("click", function () {
-      openDeleteModal(
-        button.dataset.action,
-        button.dataset.employee,
-        button.dataset.dates
+      dateRange.classList.toggle(
+        "show",
+        isRange
       );
-    });
-  });
 
-  if (deleteClose) {
-    deleteClose.addEventListener(
-      "click",
-      closeDeleteModal
-    );
-  }
+      if (!isRange) {
+        if (startDate) {
+          startDate.value = "";
+        }
 
-  if (deleteCancel) {
-    deleteCancel.addEventListener(
-      "click",
-      closeDeleteModal
-    );
-  }
-
-  if (deleteBackdrop) {
-    deleteBackdrop.addEventListener(
-      "click",
-      function (event) {
-        if (event.target === deleteBackdrop) {
-          closeDeleteModal();
+        if (endDate) {
+          endDate.value = "";
         }
       }
+    }
+
+    function validateDateRange() {
+      if (
+        !dateFilter ||
+        dateFilter.value !== "date_range"
+      ) {
+        return true;
+      }
+
+      if (
+        !startDate ||
+        !startDate.value ||
+        !endDate ||
+        !endDate.value
+      ) {
+        window.alert(
+          "Please select both start date and end date."
+        );
+
+        return false;
+      }
+
+      if (startDate.value > endDate.value) {
+        window.alert(
+          "Start date cannot be later than end date."
+        );
+
+        return false;
+      }
+
+      return true;
+    }
+
+    function showNextToast() {
+      if (
+        activeToast ||
+        toastQueue.length === 0
+      ) {
+        return;
+      }
+
+      activeToast = toastQueue.shift();
+      toastClosing = false;
+
+      activeToast.classList.add("show");
+
+      activeToastTimer = window.setTimeout(
+        function () {
+          closeActiveToast();
+        },
+        4200
+      );
+    }
+
+    function closeActiveToast() {
+      if (!activeToast || toastClosing) {
+        return;
+      }
+
+      toastClosing = true;
+
+      if (activeToastTimer) {
+        window.clearTimeout(activeToastTimer);
+        activeToastTimer = null;
+      }
+
+      const toastToRemove = activeToast;
+
+      toastToRemove.style.animation =
+        "leaveListToastExit 0.22s ease forwards";
+
+      window.setTimeout(function () {
+        toastToRemove.remove();
+        activeToast = null;
+        toastClosing = false;
+        showNextToast();
+      }, 220);
+    }
+
+    toastQueue.forEach(function (toast) {
+      const closeButton = toast.querySelector(
+        ".leave-list-p-toast-close"
+      );
+
+      if (!closeButton) {
+        return;
+      }
+
+      closeButton.addEventListener(
+        "click",
+        function () {
+          if (toast === activeToast) {
+            closeActiveToast();
+            return;
+          }
+
+          const queuedToastIndex =
+            toastQueue.indexOf(toast);
+
+          if (queuedToastIndex !== -1) {
+            toastQueue.splice(
+              queuedToastIndex,
+              1
+            );
+
+            toast.remove();
+          }
+        },
+        { signal: signal }
+      );
+    });
+
+    showNextToast();
+    hideLoading();
+    toggleDateRange();
+
+    if (dateFilter) {
+      dateFilter.addEventListener(
+        "change",
+        toggleDateRange,
+        { signal: signal }
+      );
+    }
+
+    if (filterForm) {
+      filterForm.addEventListener(
+        "submit",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (!validateDateRange()) {
+            hideLoading();
+            return;
+          }
+
+          submitFilterAfterPaint();
+        },
+        { signal: signal }
+      );
+    }
+
+    if (resetButton) {
+      resetButton.addEventListener(
+        "click",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          navigateAfterPaint(
+            resetButton.href
+          );
+        },
+        { signal: signal }
+      );
+    }
+
+    page
+      .querySelectorAll(
+        ".leave-list-p-pagination .page-link"
+      )
+      .forEach(function (link) {
+        link.addEventListener(
+          "click",
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            navigateAfterPaint(link.href);
+          },
+          { signal: signal }
+        );
+      });
+
+    function openDeleteModal(
+      actionUrl,
+      employeeName,
+      leaveDates
+    ) {
+      if (!deleteBackdrop || !deleteForm) {
+        return;
+      }
+
+      deleteForm.action = actionUrl || "";
+
+      if (deleteEmployee) {
+        deleteEmployee.textContent =
+          employeeName || "---";
+      }
+
+      if (deleteDates) {
+        deleteDates.textContent =
+          leaveDates || "---";
+      }
+
+      deleteBackdrop.classList.add("show");
+
+      document.body.classList.add(
+        "leave-list-p-modal-open"
+      );
+    }
+
+    function closeDeleteModal() {
+      if (!deleteBackdrop || !deleteForm) {
+        return;
+      }
+
+      deleteBackdrop.classList.remove("show");
+
+      document.body.classList.remove(
+        "leave-list-p-modal-open"
+      );
+
+      deleteForm.action = "";
+
+      if (deleteEmployee) {
+        deleteEmployee.textContent = "---";
+      }
+
+      if (deleteDates) {
+        deleteDates.textContent = "---";
+      }
+    }
+
+    deleteButtons.forEach(function (button) {
+      button.addEventListener(
+        "click",
+        function () {
+          openDeleteModal(
+            button.dataset.action,
+            button.dataset.employee,
+            button.dataset.dates
+          );
+        },
+        { signal: signal }
+      );
+    });
+
+    if (deleteClose) {
+      deleteClose.addEventListener(
+        "click",
+        closeDeleteModal,
+        { signal: signal }
+      );
+    }
+
+    if (deleteCancel) {
+      deleteCancel.addEventListener(
+        "click",
+        closeDeleteModal,
+        { signal: signal }
+      );
+    }
+
+    if (deleteBackdrop) {
+      deleteBackdrop.addEventListener(
+        "click",
+        function (event) {
+          if (event.target === deleteBackdrop) {
+            closeDeleteModal();
+          }
+        },
+        { signal: signal }
+      );
+    }
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (
+          event.key === "Escape" &&
+          deleteBackdrop &&
+          deleteBackdrop.classList.contains(
+            "show"
+          )
+        ) {
+          closeDeleteModal();
+        }
+      },
+      { signal: signal }
+    );
+
+    window.addEventListener(
+      "pageshow",
+      hideLoading,
+      { signal: signal }
     );
   }
 
-  document.addEventListener("keydown", function (event) {
-    if (
-      event.key === "Escape" &&
-      deleteBackdrop &&
-      deleteBackdrop.classList.contains("show")
-    ) {
-      closeDeleteModal();
+  function reinitializeLeaveListPage() {
+    const page = document.querySelector(
+      PAGE_SELECTOR
+    );
+
+    if (page) {
+      page.dataset.leaveListInitialized =
+        "false";
     }
-  });
-});
+
+    initializeLeaveListPage();
+  }
+
+  initializeLeaveListPage();
+
+  if (!window.leaveListGlobalListenersBound) {
+    window.leaveListGlobalListenersBound = true;
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeLeaveListPage
+    );
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      reinitializeLeaveListPage
+    );
+
+    document.addEventListener(
+      "master:page-loaded",
+      reinitializeLeaveListPage
+    );
+  }
+})();
 </script>
 {% endblock %}
