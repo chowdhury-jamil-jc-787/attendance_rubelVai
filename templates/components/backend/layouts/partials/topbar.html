@@ -1134,6 +1134,17 @@
     color: var(--danger);
   }
 
+  .modern-topbar .topbar-logout-form {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .modern-topbar .topbar-logout-form .logout-item {
+    width: 100%;
+  }
+
+
 
   /* =========================================================
      LOGOUT MODAL
@@ -1181,6 +1192,56 @@
     font-size: 0.84rem;
     font-weight: 400 !important;
     text-align: center;
+  }
+
+  #logoutModal {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  #logoutModal.show {
+    display: flex;
+  }
+
+  #logoutModal .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+  }
+
+  #logoutModal .modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(440px, 100%);
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.34);
+  }
+
+  #logoutModal .modal-body {
+    padding: 26px 22px 14px;
+  }
+
+  #logoutModal .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 15px 20px 20px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  body.modal-open {
+    overflow: hidden !important;
   }
 
 
@@ -2180,33 +2241,43 @@
 
         <div class="dropdown-divider"></div>
 
-        <button
-          type="button"
-          class="dropdown-item logout-item"
-          data-modal-open="#logoutModal"
+        <form
+          method="post"
+          action="{% url 'logout' %}"
+          class="topbar-logout-form"
+          hx-boost="false"
+          hx-disable
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
+          {% csrf_token %}
+
+          <button
+            type="submit"
+            class="dropdown-item logout-item"
           >
-            <path
-              d="M10 17L15 12L10 7M15 12H3"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 17L15 12L10 7M15 12H3"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
 
-            <path
-              d="M15 5V4C15 2.9 15.9 2 17 2H20C21.1 2 22 2.9 22 4V20C22 21.1 21.1 22 20 22H17C15.9 22 15 21.1 15 20V19"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-            />
-          </svg>
+              <path
+                d="M15 5V4C15 2.9 15.9 2 17 2H20C21.1 2 22 2.9 22 4V20C22 21.1 21.1 22 20 22H17C15.9 22 15 21.1 15 20V19"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
 
-          Logout
-        </button>
+            <span>Logout</span>
+          </button>
+        </form>
       </div>
     </div>
   </div>
@@ -2318,11 +2389,13 @@
 
     if (
       !topbar ||
-      !topbarArea ||
       !pageBody
     ) {
       return;
     }
+
+    const topbarMeasurementTarget =
+      topbarArea || topbar;
 
     const searchMenu =
       topbar.querySelector(
@@ -2347,7 +2420,7 @@
     function updateFixedTopbarHeight() {
       const topbarHeight =
         Math.ceil(
-          topbarArea
+          topbarMeasurementTarget
             .getBoundingClientRect()
             .height
         );
@@ -2396,7 +2469,7 @@
         );
 
       topbarResizeObserver.observe(
-        topbarArea
+        topbarMeasurementTarget
       );
     }
 
@@ -2719,6 +2792,83 @@
         passive: true
       }
     );
+
+
+    /* =========================================================
+       LOGOUT MODAL CONTROLS
+    ========================================================= */
+
+    const logoutModal = document.getElementById("logoutModal");
+    const logoutOpenButtons = document.querySelectorAll(
+      '[data-modal-open="#logoutModal"]'
+    );
+
+    function openLogoutModal() {
+      if (!logoutModal) {
+        return;
+      }
+
+      closeAllTopbarDropdowns();
+
+      logoutModal.classList.add("show");
+      logoutModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+
+      const cancelButton = logoutModal.querySelector(
+        "[data-modal-close]"
+      );
+
+      window.setTimeout(function () {
+        if (cancelButton) {
+          cancelButton.focus();
+        }
+      }, 50);
+    }
+
+    function closeLogoutModal() {
+      if (!logoutModal) {
+        return;
+      }
+
+      logoutModal.classList.remove("show");
+      logoutModal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    logoutOpenButtons.forEach(function (button) {
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openLogoutModal();
+      });
+    });
+
+    if (logoutModal) {
+      logoutModal
+        .querySelectorAll("[data-modal-close]")
+        .forEach(function (button) {
+          button.addEventListener("click", function (event) {
+            event.preventDefault();
+            closeLogoutModal();
+          });
+        });
+
+      logoutModal.addEventListener("click", function (event) {
+        if (event.target === logoutModal) {
+          closeLogoutModal();
+        }
+      });
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (
+        event.key === "Escape" &&
+        logoutModal &&
+        logoutModal.classList.contains("show")
+      ) {
+        closeLogoutModal();
+      }
+    });
 
 
     window.addEventListener(

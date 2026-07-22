@@ -381,7 +381,6 @@
     box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.09) !important;
   }
 
-  .leave-list-p-filter-select,
   .leave-list-p-date-input {
     width: 100% !important;
     height: 42px !important;
@@ -397,10 +396,159 @@
     box-shadow: none !important;
   }
 
-  .leave-list-p-filter-select:focus,
   .leave-list-p-date-input:focus {
     border-color: var(--llp-primary) !important;
     box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+  }
+
+  .leave-list-p-date-select {
+    position: relative;
+    width: 100%;
+  }
+
+  .leave-list-p-date-select.open {
+    z-index: 1000;
+  }
+
+  .leave-list-p-date-select-input {
+    display: none !important;
+  }
+
+  .leave-list-p-date-select-trigger {
+    width: 100% !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 9px !important;
+    padding: 6px 7px 6px 11px !important;
+    margin: 0 !important;
+    color: var(--llp-text) !important;
+    background: #ffffff !important;
+    border: 1px solid var(--llp-border) !important;
+    border-radius: 11px !important;
+    outline: none !important;
+    cursor: pointer !important;
+    font-size: 0.68rem !important;
+    text-align: left !important;
+    box-shadow: none !important;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease !important;
+  }
+
+  .leave-list-p-date-select-trigger::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  .leave-list-p-date-select-trigger:hover,
+  .leave-list-p-date-select.open .leave-list-p-date-select-trigger,
+  .leave-list-p-date-select-trigger:focus-visible {
+    border-color: var(--llp-primary) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+  }
+
+  .leave-list-p-date-select-value {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leave-list-p-date-select-chevron {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    color: var(--llp-text-soft);
+    background: #eef3f9;
+    border: 1px solid #dbe5f1;
+    border-radius: 50%;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 180ms ease;
+  }
+
+  .leave-list-p-date-select-chevron svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .leave-list-p-date-select.open .leave-list-p-date-select-chevron {
+    color: #ffffff;
+    background: var(--llp-primary);
+    border-color: var(--llp-primary);
+    transform: rotate(180deg);
+  }
+
+  .leave-list-p-date-select-menu {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    left: 0;
+    z-index: 1001;
+    display: none;
+    padding: 6px;
+    overflow: hidden;
+    color: var(--llp-text);
+    background: #ffffff;
+    border: 1px solid var(--llp-border);
+    border-radius: 12px;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.20);
+    animation: leaveListDropdownEnter 0.16s ease both;
+  }
+
+  .leave-list-p-date-select.open .leave-list-p-date-select-menu {
+    display: block;
+  }
+
+  .leave-list-p-date-select-option {
+    width: 100% !important;
+    min-height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 8px 9px !important;
+    margin: 0 !important;
+    color: var(--llp-text-soft) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    font-size: 0.65rem !important;
+    text-align: left !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .leave-list-p-date-select-option:hover,
+  .leave-list-p-date-select-option.active {
+    color: var(--llp-primary-dark) !important;
+    background: var(--llp-primary-soft) !important;
+    transform: translateX(2px);
+  }
+
+  .leave-list-p-date-select-option.active::after {
+    content: "✓";
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    background: var(--llp-primary);
+    border-radius: 50%;
+    font-size: 0.58rem;
   }
 
   .leave-list-p-date-range {
@@ -1436,6 +1584,18 @@
      ANIMATIONS
   ========================================================= */
 
+  @keyframes leaveListDropdownEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
   @keyframes leaveListPageEnter {
     from {
       opacity: 0;
@@ -1838,27 +1998,112 @@
             Date Filter
           </label>
 
-          <select
-            name="date_filter"
-            id="leaveListDateFilter"
-            class="leave-list-p-filter-select"
+          <div
+            class="leave-list-p-date-select"
+            id="leaveListDateSelect"
           >
-            <option value="" {% if not date_filter %}selected{% endif %}>
-              All Dates
-            </option>
-            <option value="today" {% if date_filter == 'today' %}selected{% endif %}>
-              Today
-            </option>
-            <option value="this_month" {% if date_filter == 'this_month' %}selected{% endif %}>
-              This Month
-            </option>
-            <option value="this_year" {% if date_filter == 'this_year' %}selected{% endif %}>
-              This Year
-            </option>
-            <option value="date_range" {% if date_filter == 'date_range' %}selected{% endif %}>
-              Date Range
-            </option>
-          </select>
+            <input
+              type="hidden"
+              name="date_filter"
+              id="leaveListDateFilter"
+              class="leave-list-p-date-select-input"
+              value="{{ date_filter }}"
+            >
+
+            <button
+              type="button"
+              class="leave-list-p-date-select-trigger"
+              id="leaveListDateSelectTrigger"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+            >
+              <span
+                class="leave-list-p-date-select-value"
+                id="leaveListDateSelectValue"
+              >
+                {% if date_filter == 'today' %}
+                  Today
+                {% elif date_filter == 'this_month' %}
+                  This Month
+                {% elif date_filter == 'this_year' %}
+                  This Year
+                {% elif date_filter == 'date_range' %}
+                  Date Range
+                {% else %}
+                  All Dates
+                {% endif %}
+              </span>
+
+              <span class="leave-list-p-date-select-chevron">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M7 10L12 15L17 10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </button>
+
+            <div
+              class="leave-list-p-date-select-menu"
+              id="leaveListDateSelectMenu"
+              role="listbox"
+              aria-labelledby="leaveListDateSelectTrigger"
+            >
+              <button
+                type="button"
+                class="leave-list-p-date-select-option {% if not date_filter %}active{% endif %}"
+                data-value=""
+                data-label="All Dates"
+                role="option"
+              >
+                All Dates
+              </button>
+
+              <button
+                type="button"
+                class="leave-list-p-date-select-option {% if date_filter == 'today' %}active{% endif %}"
+                data-value="today"
+                data-label="Today"
+                role="option"
+              >
+                Today
+              </button>
+
+              <button
+                type="button"
+                class="leave-list-p-date-select-option {% if date_filter == 'this_month' %}active{% endif %}"
+                data-value="this_month"
+                data-label="This Month"
+                role="option"
+              >
+                This Month
+              </button>
+
+              <button
+                type="button"
+                class="leave-list-p-date-select-option {% if date_filter == 'this_year' %}active{% endif %}"
+                data-value="this_year"
+                data-label="This Year"
+                role="option"
+              >
+                This Year
+              </button>
+
+              <button
+                type="button"
+                class="leave-list-p-date-select-option {% if date_filter == 'date_range' %}active{% endif %}"
+                data-value="date_range"
+                data-label="Date Range"
+                role="option"
+              >
+                Date Range
+              </button>
+            </div>
+          </div>
         </div>
 
         <div
@@ -2692,6 +2937,26 @@
       "leaveListDateFilter"
     );
 
+    const dateSelect = document.getElementById(
+      "leaveListDateSelect"
+    );
+
+    const dateSelectTrigger = document.getElementById(
+      "leaveListDateSelectTrigger"
+    );
+
+    const dateSelectValue = document.getElementById(
+      "leaveListDateSelectValue"
+    );
+
+    const dateSelectOptions = dateSelect
+      ? Array.from(
+          dateSelect.querySelectorAll(
+            ".leave-list-p-date-select-option"
+          )
+        )
+      : [];
+
     const dateRange = document.getElementById(
       "leaveListDateRange"
     );
@@ -2965,13 +3230,101 @@
     hideLoading();
     toggleDateRange();
 
-    if (dateFilter) {
-      dateFilter.addEventListener(
-        "change",
-        toggleDateRange,
+    function closeDateSelect() {
+      if (!dateSelect || !dateSelectTrigger) {
+        return;
+      }
+
+      dateSelect.classList.remove("open");
+      dateSelectTrigger.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+    }
+
+    function openDateSelect() {
+      if (!dateSelect || !dateSelectTrigger) {
+        return;
+      }
+
+      dateSelect.classList.add("open");
+      dateSelectTrigger.setAttribute(
+        "aria-expanded",
+        "true"
+      );
+    }
+
+    function toggleDateSelect() {
+      if (!dateSelect) {
+        return;
+      }
+
+      if (dateSelect.classList.contains("open")) {
+        closeDateSelect();
+      } else {
+        openDateSelect();
+      }
+    }
+
+    function selectDateFilter(option) {
+      if (!option || !dateFilter) {
+        return;
+      }
+
+      const value = option.dataset.value || "";
+      const label = option.dataset.label || "All Dates";
+
+      dateFilter.value = value;
+
+      if (dateSelectValue) {
+        dateSelectValue.textContent = label;
+      }
+
+      dateSelectOptions.forEach(function (item) {
+        item.classList.toggle(
+          "active",
+          item === option
+        );
+      });
+
+      closeDateSelect();
+      toggleDateRange();
+    }
+
+    if (dateSelectTrigger) {
+      dateSelectTrigger.addEventListener(
+        "click",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          toggleDateSelect();
+        },
         { signal: signal }
       );
     }
+
+    dateSelectOptions.forEach(function (option) {
+      option.addEventListener(
+        "click",
+        function () {
+          selectDateFilter(option);
+        },
+        { signal: signal }
+      );
+    });
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (
+          dateSelect &&
+          !dateSelect.contains(event.target)
+        ) {
+          closeDateSelect();
+        }
+      },
+      { signal: signal }
+    );
 
     if (filterForm) {
       filterForm.addEventListener(
@@ -3118,8 +3471,13 @@
     document.addEventListener(
       "keydown",
       function (event) {
+        if (event.key !== "Escape") {
+          return;
+        }
+
+        closeDateSelect();
+
         if (
-          event.key === "Escape" &&
           deleteBackdrop &&
           deleteBackdrop.classList.contains(
             "show"
