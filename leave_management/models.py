@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 
 class LeaveApplication(models.Model):
@@ -50,6 +51,37 @@ class LeaveApplication(models.Model):
         null=True
     )
 
+    is_locked = models.BooleanField(
+        default=False,
+        db_index=True
+    )
+
+    locked_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='locked_leave_applications'
+    )
+
+    locked_at = models.DateTimeField(
+        blank=True,
+        null=True
+    )
+
+    unlocked_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='unlocked_leave_applications'
+    )
+
+    unlocked_at = models.DateTimeField(
+        blank=True,
+        null=True
+    )
+
     created_by = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -58,8 +90,13 @@ class LeaveApplication(models.Model):
         related_name='created_leave_applications'
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     class Meta:
         ordering = ['-created_at']
@@ -70,6 +107,7 @@ class LeaveApplication(models.Model):
             ('delete_leave', 'Can delete leave'),
             ('approve_leave', 'Can approve leave'),
             ('reject_leave', 'Can reject leave'),
+            ('unlock_leave', 'Can unlock finalized leave'),
         ]
 
     def __str__(self):
@@ -98,6 +136,18 @@ class LeaveApplication(models.Model):
         ).count()
 
     @property
+    def is_finalized(self):
+        return self.status in {
+            self.STATUS_APPROVED,
+            self.STATUS_REJECTED,
+            self.STATUS_PARTIALLY_APPROVED,
+        }
+
+    @property
+    def can_be_edited(self):
+        return not self.is_locked
+
+    @property
     def date_list(self):
         return ", ".join([
             item.leave_date.strftime("%Y-%m-%d")
@@ -122,28 +172,125 @@ class LeaveApplication(models.Model):
             ).order_by('leave_date')
         ])
 
-    def update_status_from_dates(self):
+    def lock(self, user=None):
+        """
+        Lock the leave application after any approval or rejection action.
+
+        A locked leave cannot be edited or reviewed again until an
+        administrator explicitly unlocks it.
+        """
+        current_time = timezone.now()
+
+        self.is_locked = True
+        self.locked_at = current_time
+        self.locked_by = user if user and user.is_authenticated else None
+
+        self.unlocked_at = None
+        self.unlocked_by = None
+
+        self.save(
+            update_fields=[
+                'is_locked',
+                'locked_at',
+                'locked_by',
+                'unlocked_at',
+                'unlocked_by',
+                'updated_at',
+            ]
+        )
+
+    def unlock(self, user):
+        """
+        Unlock the leave application.
+
+        The view must ensure that only an administrator or a user with
+        the unlock_leave permission can call this method.
+        """
+        if not user or not user.is_authenticated:
+            raise ValueError(
+                'An authenticated administrator is required to unlock leave.'
+            )
+
+        current_time = timezone.now()
+
+        self.is_locked = False
+        self.unlocked_at = current_time
+        self.unlocked_by = user
+
+        self.save(
+            update_fields=[
+                'is_locked',
+                'unlocked_at',
+                'unlocked_by',
+                'updated_at',
+            ]
+        )
+
+    def update_status_from_dates(self, reviewed_by=None, lock_after_review=False):
         total = self.leave_dates.count()
+
         approved = self.leave_dates.filter(
             status=LeaveApplicationDate.STATUS_APPROVED
         ).count()
+
         rejected = self.leave_dates.filter(
             status=LeaveApplicationDate.STATUS_REJECTED
         ).count()
+
         pending = self.leave_dates.filter(
             status=LeaveApplicationDate.STATUS_PENDING
         ).count()
 
         if total == 0 or pending == total:
-            self.status = self.STATUS_PENDING
+            new_status = self.STATUS_PENDING
         elif approved == total:
-            self.status = self.STATUS_APPROVED
+            new_status = self.STATUS_APPROVED
         elif rejected == total:
-            self.status = self.STATUS_REJECTED
+            new_status = self.STATUS_REJECTED
         else:
-            self.status = self.STATUS_PARTIALLY_APPROVED
+            new_status = self.STATUS_PARTIALLY_APPROVED
 
-        self.save(update_fields=['status', 'updated_at'])
+        current_time = timezone.now()
+
+        self.status = new_status
+
+        update_fields = [
+            'status',
+            'updated_at',
+        ]
+
+        if reviewed_by and reviewed_by.is_authenticated:
+            self.reviewed_by = reviewed_by
+            self.reviewed_at = current_time
+
+            update_fields.extend([
+                'reviewed_by',
+                'reviewed_at',
+            ])
+
+        if lock_after_review and new_status != self.STATUS_PENDING:
+            self.is_locked = True
+            self.locked_at = current_time
+            self.locked_by = (
+                reviewed_by
+                if reviewed_by and reviewed_by.is_authenticated
+                else None
+            )
+
+            self.unlocked_at = None
+            self.unlocked_by = None
+
+            update_fields.extend([
+                'is_locked',
+                'locked_at',
+                'locked_by',
+                'unlocked_at',
+                'unlocked_by',
+            ])
+
+        self.save(
+            update_fields=list(dict.fromkeys(update_fields))
+        )
 
 
 class LeaveApplicationDate(models.Model):
@@ -176,11 +323,24 @@ class LeaveApplicationDate(models.Model):
         null=True
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
     class Meta:
         ordering = ['leave_date']
-        unique_together = ('leave_application', 'leave_date')
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    'leave_application',
+                    'leave_date',
+                ],
+                name='unique_leave_application_date'
+            )
+        ]
 
     def __str__(self):
-        return f"{self.leave_application.employee.username} - {self.leave_date} - {self.status}"
+        return (
+            f"{self.leave_application.employee.username} - "
+            f"{self.leave_date} - {self.status}"
+        )

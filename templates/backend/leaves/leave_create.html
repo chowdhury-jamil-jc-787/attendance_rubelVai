@@ -1,40 +1,49 @@
 {% extends 'components/backend/layouts/master.html' %}
 {% load static %}
 
-<!-- Source: :contentReference[oaicite:0]{index=0} -->
-
 {% block title %}Create Leave{% endblock %}
 
 {% block content %}
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
->
-
 <style>
   html,
   body {
     overflow-x: hidden !important;
-    background: #f5f7fb !important;
+    background:
+      radial-gradient(
+        circle at 8% 8%,
+        rgba(79, 70, 229, 0.07),
+        transparent 28%
+      ),
+      radial-gradient(
+        circle at 92% 88%,
+        rgba(6, 182, 212, 0.07),
+        transparent 30%
+      ),
+      #f4f7fb !important;
   }
 
-  .leave-create-p,
-  .leave-create-p *,
-  .leave-create-p *::before,
-  .leave-create-p *::after,
-  .leave-create-p-employee-dropdown,
-  .leave-create-p-employee-dropdown *,
-  .leave-create-p-toast-container,
-  .leave-create-p-toast-container * {
+  .leave-create-page,
+  .leave-create-page *,
+  .leave-create-page *::before,
+  .leave-create-page *::after,
+  .leave-create-dropdown,
+  .leave-create-dropdown *,
+  .flatpickr-calendar,
+  .flatpickr-calendar * {
     box-sizing: border-box !important;
-    font-weight: 400 !important;
   }
 
-  .leave-create-p {
-    --leave-primary: #2563eb;
-    --leave-primary-dark: #1d4ed8;
-    --leave-primary-soft: #eff6ff;
-    --leave-primary-border: #bfdbfe;
+  .leave-create-page,
+  .leave-create-dropdown {
+    --leave-primary: #4f46e5;
+    --leave-primary-dark: #3730a3;
+    --leave-primary-light: #6366f1;
+    --leave-primary-soft: #eef2ff;
+    --leave-primary-border: #c7d2fe;
+
+    --leave-cyan: #0891b2;
+    --leave-cyan-soft: #ecfeff;
+    --leave-cyan-border: #a5f3fc;
 
     --leave-success: #15803d;
     --leave-success-soft: #dcfce7;
@@ -45,36 +54,42 @@
     --leave-warning-border: #fde68a;
 
     --leave-danger: #dc2626;
+    --leave-danger-dark: #b91c1c;
     --leave-danger-soft: #fee2e2;
     --leave-danger-border: #fecaca;
 
     --leave-text: #172033;
-    --leave-soft: #58667c;
+    --leave-soft: #536176;
     --leave-muted: #8a98ad;
-    --leave-border: #dce4ef;
+    --leave-border: #dce5ef;
     --leave-surface: #ffffff;
-
-    width: 100%;
-    max-width: 100%;
-    padding: 0 !important;
-    color: var(--leave-text);
   }
 
-  .leave-create-p a {
+  .leave-create-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 0 22px !important;
+    color: var(--leave-text);
+    animation: leaveCreatePageEnter 0.45s
+      cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .leave-create-page a {
     color: inherit;
     text-decoration: none !important;
   }
 
-  .leave-create-p button,
-  .leave-create-p input,
-  .leave-create-p select,
-  .leave-create-p textarea {
+  .leave-create-page button,
+  .leave-create-page input,
+  .leave-create-page textarea,
+  .leave-create-page select {
     font: inherit !important;
   }
 
-  .leave-create-p svg,
-  .leave-create-p-employee-dropdown svg,
-  .leave-create-p-toast-container svg {
+  .leave-create-page svg,
+  .leave-create-dropdown svg {
     display: block !important;
   }
 
@@ -82,709 +97,836 @@
      HERO
   ========================================================= */
 
-  .leave-create-p-hero {
+  .leave-create-hero {
     position: relative;
-
-    min-height: 110px;
-
+    min-height: 132px;
     display: flex;
     align-items: center;
-
-    margin-bottom: 14px;
-    padding: 20px 22px;
-
+    margin-bottom: 18px;
+    padding: 24px 28px;
     overflow: hidden;
-
     color: #ffffff;
-
     background:
       radial-gradient(
-        circle at 88% 16%,
-        rgba(255, 255, 255, 0.2),
+        circle at 84% 16%,
+        rgba(255, 255, 255, 0.23),
         transparent 30%
       ),
       linear-gradient(
-        120deg,
-        #4338ca 0%,
-        #2563eb 52%,
+        118deg,
+        #312e81 0%,
+        #4f46e5 46%,
         #0891b2 100%
       );
-
-    border-radius: 20px;
-
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
     box-shadow:
-      0 18px 42px rgba(37, 99, 235, 0.2);
+      0 22px 52px rgba(79, 70, 229, 0.23),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    isolation: isolate;
   }
 
-  .leave-create-p-hero::before,
-  .leave-create-p-hero::after {
+  .leave-create-hero::before,
+  .leave-create-hero::after {
     content: "";
-
     position: absolute;
-
-    background: rgba(255, 255, 255, 0.09);
-
-    border-radius: 50%;
-
     pointer-events: none;
+    background: rgba(255, 255, 255, 0.09);
+    border-radius: 50%;
   }
 
-  .leave-create-p-hero::before {
-    top: -120px;
-    right: 120px;
+  .leave-create-hero::before {
+    top: -135px;
+    right: 155px;
+    width: 260px;
+    height: 260px;
+    animation: leaveCreateOrbOne 8s ease-in-out infinite;
+  }
 
+  .leave-create-hero::after {
+    right: -64px;
+    bottom: -120px;
     width: 220px;
     height: 220px;
+    animation: leaveCreateOrbTwo 7s ease-in-out infinite;
   }
 
-  .leave-create-p-hero::after {
-    right: -48px;
-    bottom: -78px;
-
-    width: 155px;
-    height: 155px;
+  .leave-create-hero-shimmer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        95deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.09) 47%,
+        transparent 57%
+      );
+    background-size: 230% 100%;
+    animation: leaveCreateShimmer 7s linear infinite;
   }
 
-  .leave-create-p-hero-inner {
+  .leave-create-hero-inner {
     position: relative;
     z-index: 2;
-
     width: 100%;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 24px;
   }
 
-  .leave-create-p-eyebrow {
+  .leave-create-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-
-    margin-bottom: 6px;
-
-    color: rgba(255, 255, 255, 0.84);
-
-    font-size: 0.61rem;
-    letter-spacing: 0.08em;
+    gap: 8px;
+    margin-bottom: 7px;
+    color: rgba(255, 255, 255, 0.83);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
-  .leave-create-p-eyebrow::before {
-    content: "";
-
-    width: 7px;
-    height: 7px;
-
-    background: #bbf7d0;
-
+  .leave-create-live-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    background: #86efac;
     border-radius: 50%;
-
-    box-shadow:
-      0 0 0 4px rgba(187, 247, 208, 0.15);
+    box-shadow: 0 0 0 5px rgba(134, 239, 172, 0.14);
   }
 
-  .leave-create-p-title {
+  .leave-create-live-dot::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border: 1px solid rgba(134, 239, 172, 0.65);
+    border-radius: 50%;
+    animation: leaveCreatePulseRing 1.8s ease-out infinite;
+  }
+
+  .leave-create-title {
     margin: 0 !important;
-
     color: #ffffff !important;
-
-    font-size:
-      clamp(1.28rem, 2vw, 1.72rem) !important;
-
-    line-height: 1.15 !important;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.55rem, 2.7vw, 2.25rem) !important;
+    font-weight: 600 !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.04em;
   }
 
-  .leave-create-p-description {
-    max-width: 650px;
-
-    margin: 7px 0 0 !important;
-
+  .leave-create-description {
+    max-width: 760px;
+    margin: 9px 0 0 !important;
     color: rgba(255, 255, 255, 0.84) !important;
-
-    font-size: 0.72rem !important;
-    line-height: 1.45;
+    font-size: 0.78rem !important;
+    line-height: 1.55;
   }
 
-  .leave-create-p-back {
-    min-height: 42px;
-
+  .leave-create-back {
+    min-height: 46px;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
-
-    padding: 9px 14px !important;
-
+    padding: 10px 16px !important;
+    margin: 0 !important;
     color: var(--leave-primary-dark) !important;
-    background: #ffffff !important;
-
-    border:
-      1px solid rgba(255, 255, 255, 0.75) !important;
-
-    border-radius: 12px !important;
-
-    font-size: 0.68rem !important;
-    line-height: 1 !important;
-
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    border-radius: 13px !important;
+    cursor: pointer !important;
+    font-size: 0.72rem !important;
     white-space: nowrap;
-
-    box-shadow:
-      0 10px 24px rgba(15, 23, 42, 0.17);
-
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
+    backdrop-filter: blur(12px);
     transition:
-      transform 160ms ease,
-      box-shadow 160ms ease !important;
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease !important;
   }
 
-  .leave-create-p-back svg {
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 16px !important;
+  .leave-create-back svg {
+    width: 17px !important;
+    height: 17px !important;
+    transition: transform 180ms ease;
   }
 
-  .leave-create-p-back:hover {
-    transform: translateY(-2px);
+  .leave-create-back:hover {
+    color: var(--leave-primary) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 17px 35px rgba(15, 23, 42, 0.25);
+  }
 
-    box-shadow:
-      0 14px 30px rgba(15, 23, 42, 0.22);
+  .leave-create-back:hover svg {
+    transform: translateX(-4px);
   }
 
   /* =========================================================
-     PAGE LAYOUT
+     STEPS
   ========================================================= */
 
-  .leave-create-p-layout {
+  .leave-create-steps {
     display: grid;
-
-    grid-template-columns:
-      minmax(0, 1.65fr)
-      minmax(260px, 0.7fr);
-
-    gap: 14px;
-    align-items: start;
-
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
     margin-bottom: 18px;
   }
 
-  .leave-create-p-card,
-  .leave-create-p-side-card {
-    background: var(--leave-surface);
-
+  .leave-create-step {
+    position: relative;
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.94);
     border: 1px solid var(--leave-border);
     border-radius: 17px;
-
-    box-shadow:
-      0 12px 32px rgba(15, 23, 42, 0.07);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    transition:
+      border-color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease;
   }
 
-  .leave-create-p-card {
-    overflow: visible;
+  .leave-create-step::after {
+    content: "";
+    position: absolute;
+    right: -36px;
+    bottom: -48px;
+    width: 110px;
+    height: 110px;
+    background: var(--leave-primary-soft);
+    border-radius: 50%;
+    opacity: 0.75;
+    transition: transform 220ms ease;
   }
 
-  .leave-create-p-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-
-    padding: 14px 15px;
-
-    background:
-      radial-gradient(
-        circle at top right,
-        rgba(37, 99, 235, 0.07),
-        transparent 35%
-      ),
-      #ffffff;
-
-    border-bottom: 1px solid var(--leave-border);
-    border-radius: 17px 17px 0 0;
+  .leave-create-step:hover {
+    border-color: var(--leave-primary-border);
+    transform: translateY(-5px);
+    box-shadow: 0 18px 38px rgba(79, 70, 229, 0.11);
   }
 
-  .leave-create-p-heading {
-    min-width: 0;
-
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  .leave-create-step:hover::after {
+    transform: scale(1.25);
   }
 
-  .leave-create-p-heading-icon {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
+  .leave-create-step-icon,
+  .leave-create-step-copy {
+    position: relative;
+    z-index: 2;
+  }
 
+  .leave-create-step-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
     display: grid;
     place-items: center;
-
     color: var(--leave-primary);
     background: var(--leave-primary-soft);
-
     border: 1px solid var(--leave-primary-border);
-    border-radius: 11px;
+    border-radius: 14px;
+    transition:
+      color 180ms ease,
+      background 180ms ease,
+      transform 180ms ease;
   }
 
-  .leave-create-p-heading-icon svg {
-    width: 18px !important;
-    height: 18px !important;
+  .leave-create-step:hover .leave-create-step-icon {
+    color: #ffffff;
+    background: linear-gradient(
+      145deg,
+      var(--leave-primary),
+      var(--leave-cyan)
+    );
+    transform: rotate(-6deg) scale(1.07);
   }
 
-  .leave-create-p-heading-title {
-    margin: 0 !important;
-
-    color: var(--leave-text) !important;
-
-    font-size: 0.8rem !important;
-    line-height: 1.3;
+  .leave-create-step-icon svg {
+    width: 22px !important;
+    height: 22px !important;
   }
 
-  .leave-create-p-heading-description {
-    margin: 3px 0 0 !important;
+  .leave-create-step-number {
+    margin-bottom: 4px;
+    color: var(--leave-primary);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
 
-    color: var(--leave-muted) !important;
+  .leave-create-step-title {
+    color: var(--leave-text);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
 
-    font-size: 0.57rem !important;
+  .leave-create-step-text {
+    margin-top: 4px;
+    color: var(--leave-muted);
+    font-size: 0.62rem;
     line-height: 1.4;
   }
 
-  .leave-create-p-badge {
+  /* =========================================================
+     MAIN LAYOUT
+  ========================================================= */
+
+  .leave-create-layout {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.65fr)
+      minmax(300px, 0.68fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .leave-create-card,
+  .leave-create-side-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--leave-border);
+    border-radius: 20px;
+    box-shadow: 0 15px 42px rgba(15, 23, 42, 0.075);
+    backdrop-filter: blur(16px);
+  }
+
+  .leave-create-card {
+    overflow: visible;
+    animation: leaveCreateCardEnter 0.5s 0.08s
+      cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .leave-create-card-header {
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 17px;
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(79, 70, 229, 0.08),
+        transparent 38%
+      ),
+      #ffffff;
+    border-bottom: 1px solid var(--leave-border);
+    border-radius: 20px 20px 0 0;
+  }
+
+  .leave-create-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .leave-create-card-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    background: linear-gradient(
+      145deg,
+      var(--leave-primary),
+      var(--leave-cyan)
+    );
+    border-radius: 13px;
+    box-shadow: 0 9px 21px rgba(79, 70, 229, 0.23);
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .leave-create-card:hover .leave-create-card-icon {
+    transform: rotate(-5deg) scale(1.06);
+    box-shadow: 0 13px 28px rgba(79, 70, 229, 0.29);
+  }
+
+  .leave-create-card-icon svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .leave-create-card-title {
+    margin: 0 !important;
+    color: var(--leave-text) !important;
+    font-size: 0.94rem !important;
+    font-weight: 600 !important;
+  }
+
+  .leave-create-card-subtitle {
+    margin: 4px 0 0 !important;
+    color: var(--leave-muted) !important;
+    font-size: 0.61rem !important;
+  }
+
+  .leave-create-card-badge {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-
-    padding: 6px 9px;
-
+    gap: 7px;
+    padding: 7px 11px;
     color: var(--leave-success);
     background: var(--leave-success-soft);
-
     border: 1px solid var(--leave-success-border);
     border-radius: 999px;
-
-    font-size: 0.57rem;
-
+    font-size: 0.59rem;
     white-space: nowrap;
   }
 
-  .leave-create-p-badge::before {
+  .leave-create-card-badge::before {
     content: "";
-
-    width: 6px;
-    height: 6px;
-
+    width: 7px;
+    height: 7px;
     background: currentColor;
-
     border-radius: 50%;
+    animation: leaveCreateSoftPulse 1.8s ease-in-out infinite;
   }
 
-  .leave-create-p-card-body {
-    padding: 13px;
+  .leave-create-card-body {
+    padding: 16px;
   }
 
-  .leave-create-p #leaveCreateForm {
+  #leaveCreateForm {
     margin: 0 !important;
+  }
+
+  .leave-create-native-employee {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
   }
 
   /* =========================================================
      FORM SECTIONS
   ========================================================= */
 
-  .leave-create-p-native-employee {
-    position: absolute !important;
-
-    width: 1px !important;
-    height: 1px !important;
-
-    padding: 0 !important;
-
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-
-  .leave-create-p-section {
+  .leave-create-section {
     position: relative;
-
-    margin-bottom: 11px;
-    padding: 13px;
-
+    margin-bottom: 14px;
+    padding: 15px;
     overflow: visible;
-
-    background: #f8faff;
-
+    background:
+      linear-gradient(
+        145deg,
+        rgba(248, 250, 255, 0.98),
+        rgba(255, 255, 255, 0.94)
+      );
     border: 1px solid #e6edf6;
-    border-radius: 13px;
+    border-radius: 15px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.035);
+    transition:
+      border-color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease;
   }
 
-  .leave-create-p-section:last-of-type {
+  .leave-create-section:last-of-type {
     margin-bottom: 0;
   }
 
-  .leave-create-p-section-header {
+  .leave-create-section:hover {
+    z-index: 3;
+    border-color: var(--leave-primary-border);
+    transform: translateY(-3px);
+    box-shadow:
+      0 15px 31px rgba(79, 70, 229, 0.08),
+      0 0 0 3px rgba(79, 70, 229, 0.035);
+  }
+
+  .leave-create-section-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-
-    margin-bottom: 11px;
-
-    color: var(--leave-text);
-
-    font-size: 0.68rem;
+    gap: 10px;
+    margin-bottom: 13px;
   }
 
-  .leave-create-p-section-icon {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-
+  .leave-create-section-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
     display: grid;
     place-items: center;
-
     color: var(--leave-primary);
     background: var(--leave-primary-soft);
+    border: 1px solid var(--leave-primary-border);
+    border-radius: 10px;
+    transition:
+      color 180ms ease,
+      background 180ms ease,
+      transform 180ms ease;
+  }
 
+  .leave-create-section:hover .leave-create-section-icon {
+    color: #ffffff;
+    background: linear-gradient(
+      145deg,
+      var(--leave-primary),
+      var(--leave-cyan)
+    );
+    transform: rotate(-5deg) scale(1.06);
+  }
+
+  .leave-create-section-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .leave-create-section-copy {
+    min-width: 0;
+  }
+
+  .leave-create-section-title {
+    color: var(--leave-text);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .leave-create-section-description {
+    margin-top: 3px;
+    color: var(--leave-muted);
+    font-size: 0.54rem;
+  }
+
+  .leave-create-section-number {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    color: var(--leave-primary);
+    background: #ffffff;
     border: 1px solid var(--leave-primary-border);
     border-radius: 9px;
+    font-size: 0.53rem;
+    box-shadow: 0 5px 12px rgba(79, 70, 229, 0.08);
   }
 
-  .leave-create-p-section-icon svg {
-    width: 15px !important;
-    height: 15px !important;
-  }
+  /* =========================================================
+     FIELDS
+  ========================================================= */
 
-  .leave-create-p-grid {
-    display: grid;
-
-    grid-template-columns:
-      repeat(12, minmax(0, 1fr));
-
-    gap: 10px;
-  }
-
-  .leave-create-p-col-12 {
-    grid-column: span 12;
-  }
-
-  .leave-create-p-field {
+  .leave-create-field {
     position: relative;
     min-width: 0;
   }
 
-  .leave-create-p-field label {
+  .leave-create-field label {
     display: block !important;
-
-    margin: 0 0 5px !important;
-
+    margin: 0 0 6px !important;
     color: var(--leave-soft) !important;
-
-    font-size: 0.57rem !important;
+    font-size: 0.62rem !important;
+    font-weight: 500 !important;
   }
 
-  .leave-create-p-field input,
-  .leave-create-p-field select,
-  .leave-create-p-field textarea,
-  .leave-create-p-field .form-control {
+  .leave-create-field input,
+  .leave-create-field textarea,
+  .leave-create-field select,
+  .leave-create-field .form-control {
     width: 100% !important;
-    min-height: 42px !important;
-
-    padding: 9px 11px !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 10px 12px !important;
     margin: 0 !important;
-
     color: var(--leave-text) !important;
-    background: #ffffff !important;
-
+    background: rgba(255, 255, 255, 0.98) !important;
     border: 1px solid var(--leave-border) !important;
-    border-radius: 10px !important;
-
+    border-radius: 11px !important;
     outline: none !important;
-
-    font-size: 0.68rem !important;
-    line-height: 1.35 !important;
-
-    box-shadow: none !important;
-
+    font-size: 0.72rem !important;
+    line-height: 1.4 !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.025) !important;
     transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease !important;
+      background-color 170ms ease,
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease !important;
   }
 
-  .leave-create-p-field textarea {
-    min-height: 94px !important;
-    resize: vertical;
+  .leave-create-field textarea {
+    min-height: 108px !important;
+    max-height: 180px !important;
+    resize: vertical !important;
   }
 
-  .leave-create-p-field input:hover,
-  .leave-create-p-field select:hover,
-  .leave-create-p-field textarea:hover {
-    border-color:
-      var(--leave-primary-border) !important;
+  .leave-create-field input:hover,
+  .leave-create-field textarea:hover,
+  .leave-create-field select:hover {
+    border-color: var(--leave-primary-border) !important;
+    transform: translateY(-1px);
   }
 
-  .leave-create-p-field input:focus,
-  .leave-create-p-field select:focus,
-  .leave-create-p-field textarea:focus {
-    border-color:
-      var(--leave-primary) !important;
-
+  .leave-create-field input:focus,
+  .leave-create-field textarea:focus,
+  .leave-create-field select:focus {
+    background: #ffffff !important;
+    border-color: var(--leave-primary) !important;
     box-shadow:
-      0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+      0 0 0 4px rgba(79, 70, 229, 0.09),
+      0 10px 22px rgba(79, 70, 229, 0.07) !important;
+    transform: translateY(-1px);
   }
 
-  .leave-create-p-help {
-    margin-top: 5px;
-
-    color: var(--leave-muted);
-
-    font-size: 0.53rem;
-    line-height: 1.4;
-  }
-
-  .leave-create-p-error,
-  .leave-create-p-form-error {
+  .leave-create-help {
     margin-top: 6px;
-    padding: 7px 9px;
+    color: var(--leave-muted);
+    font-size: 0.54rem;
+    line-height: 1.45;
+  }
 
+  .leave-create-error,
+  .leave-create-form-error {
+    margin-top: 7px;
+    padding: 8px 10px;
     color: var(--leave-danger);
     background: var(--leave-danger-soft);
-
     border: 1px solid var(--leave-danger-border);
     border-radius: 9px;
-
     font-size: 0.57rem;
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
-  .leave-create-p-form-error {
-    margin: 0 0 11px;
+  .leave-create-form-error {
+    margin: 0 0 12px;
   }
 
   /* =========================================================
      EMPLOYEE SEARCH
   ========================================================= */
 
-  .leave-create-p-employee-search-wrap {
+  .leave-create-search-wrap {
     position: relative;
   }
 
-  .leave-create-p-employee-search {
-    padding-right: 42px !important;
+  .leave-create-employee-search {
+    padding-right: 44px !important;
   }
 
-  .leave-create-p-employee-clear {
+  .leave-create-employee-clear {
     position: absolute;
     top: 50%;
-    right: 7px;
-
-    width: 28px !important;
-    height: 28px !important;
-    min-width: 28px !important;
-
-    display: none;
-    place-items: center;
-
+    right: 8px;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    display: none !important;
+    place-items: center !important;
     padding: 0 !important;
-
     color: var(--leave-soft) !important;
-    background: #edf2f7 !important;
-
+    background: #eef2f7 !important;
     border: 0 !important;
     border-radius: 8px !important;
-
+    cursor: pointer !important;
     transform: translateY(-50%);
-
-    cursor: pointer;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease !important;
   }
 
-  .leave-create-p-employee-clear.show {
-    display: grid;
+  .leave-create-employee-clear.show {
+    display: grid !important;
   }
 
-  .leave-create-p-employee-clear:hover {
-    color: var(--leave-danger) !important;
-    background: var(--leave-danger-soft) !important;
+  .leave-create-employee-clear:hover {
+    color: #ffffff !important;
+    background: var(--leave-danger) !important;
+    transform: translateY(-50%) rotate(8deg) scale(1.06);
   }
 
-  .leave-create-p-employee-clear svg {
+  .leave-create-employee-clear svg {
     width: 14px !important;
     height: 14px !important;
   }
 
-  .leave-create-p-selected-employee {
+  .leave-create-selected {
     display: none;
     align-items: center;
-    gap: 9px;
-
-    margin-top: 8px;
-    padding: 9px 10px;
-
-    color: var(--leave-primary);
-    background: var(--leave-primary-soft);
-
+    gap: 10px;
+    margin-top: 9px;
+    padding: 10px 11px;
+    background:
+      linear-gradient(
+        135deg,
+        var(--leave-primary-soft),
+        var(--leave-cyan-soft)
+      );
     border: 1px solid var(--leave-primary-border);
-    border-radius: 10px;
+    border-radius: 11px;
+    animation: leaveCreateSelectedEnter 0.25s ease both;
   }
 
-  .leave-create-p-selected-employee.show {
+  .leave-create-selected.show {
     display: flex;
   }
 
-  .leave-create-p-selected-icon {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-
+  .leave-create-selected-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
     display: grid;
     place-items: center;
-
     color: #ffffff;
-    background: var(--leave-primary);
-
-    border-radius: 10px;
+    background: linear-gradient(
+      145deg,
+      var(--leave-primary),
+      var(--leave-cyan)
+    );
+    border-radius: 11px;
+    box-shadow: 0 7px 16px rgba(79, 70, 229, 0.2);
   }
 
-  .leave-create-p-selected-icon svg {
-    width: 17px !important;
-    height: 17px !important;
+  .leave-create-selected-icon svg {
+    width: 18px !important;
+    height: 18px !important;
   }
 
-  .leave-create-p-selected-copy {
+  .leave-create-selected-copy {
     min-width: 0;
   }
 
-  .leave-create-p-selected-name {
+  .leave-create-selected-name {
     overflow: hidden;
-
-    font-size: 0.63rem;
-
+    color: var(--leave-primary-dark);
+    font-size: 0.66rem;
+    font-weight: 600;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .leave-create-p-selected-meta {
-    margin-top: 2px;
-
+  .leave-create-selected-meta {
+    margin-top: 3px;
     overflow: hidden;
-
     color: var(--leave-soft);
-
-    font-size: 0.52rem;
-
+    font-size: 0.53rem;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .leave-create-p-employee-dropdown {
+  .leave-create-dropdown {
     position: fixed !important;
-    z-index: 9999999 !important;
-
+    z-index: 10000050 !important;
     display: none;
-
-    max-height: 260px;
+    max-height: 280px;
     overflow-y: auto;
-
-    padding: 6px;
-
+    padding: 7px;
     color: var(--leave-text);
-    background: #ffffff !important;
-
+    background: rgba(255, 255, 255, 0.98) !important;
     border: 1px solid var(--leave-border) !important;
-    border-radius: 11px !important;
-
+    border-radius: 13px !important;
     box-shadow:
-      0 20px 46px rgba(15, 23, 42, 0.22) !important;
+      0 25px 65px rgba(15, 23, 42, 0.23),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    backdrop-filter: blur(18px);
+    animation: leaveCreateDropdownEnter 0.18s ease both;
   }
 
-  .leave-create-p-employee-dropdown.show {
+  .leave-create-dropdown.show {
     display: block !important;
   }
 
-  .leave-create-p-employee-option {
+  .leave-create-employee-option {
     width: 100% !important;
-    min-height: 44px;
-
+    min-height: 49px;
     display: flex !important;
     align-items: center !important;
-    gap: 9px !important;
-
-    padding: 7px 8px !important;
+    gap: 10px !important;
+    padding: 8px 9px !important;
     margin: 0 !important;
-
     color: var(--leave-soft) !important;
     background: transparent !important;
-
     border: 0 !important;
-    border-radius: 8px !important;
-
+    border-radius: 10px !important;
     cursor: pointer !important;
-
     text-align: left !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease !important;
   }
 
-  .leave-create-p-employee-option:hover,
-  .leave-create-p-employee-option.highlighted {
+  .leave-create-employee-option:hover,
+  .leave-create-employee-option.highlighted {
     color: var(--leave-primary-dark) !important;
-    background: var(--leave-primary-soft) !important;
+    background: linear-gradient(
+      135deg,
+      var(--leave-primary-soft),
+      var(--leave-cyan-soft)
+    ) !important;
+    transform: translateX(4px);
   }
 
-  .leave-create-p-employee-avatar {
-    width: 31px;
-    height: 31px;
-    min-width: 31px;
-
+  .leave-create-employee-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
     display: grid;
     place-items: center;
-
     color: var(--leave-primary);
     background: var(--leave-primary-soft);
-
     border: 1px solid var(--leave-primary-border);
-    border-radius: 9px;
-
-    font-size: 0.58rem;
+    border-radius: 10px;
+    font-size: 0.57rem;
     text-transform: uppercase;
+    transition:
+      color 150ms ease,
+      background 150ms ease,
+      transform 150ms ease;
   }
 
-  .leave-create-p-employee-copy {
+  .leave-create-employee-option:hover
+    .leave-create-employee-avatar,
+  .leave-create-employee-option.highlighted
+    .leave-create-employee-avatar {
+    color: #ffffff;
+    background: linear-gradient(
+      145deg,
+      var(--leave-primary),
+      var(--leave-cyan)
+    );
+    transform: rotate(-5deg) scale(1.05);
+  }
+
+  .leave-create-employee-copy {
     min-width: 0;
     flex: 1;
   }
 
-  .leave-create-p-employee-name {
+  .leave-create-employee-name {
     display: block;
-
     overflow: hidden;
-
     color: var(--leave-text);
-
-    font-size: 0.62rem;
-
+    font-size: 0.64rem;
+    font-weight: 500;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .leave-create-p-employee-meta {
+  .leave-create-employee-meta {
     display: block;
-
-    margin-top: 2px;
-
+    margin-top: 3px;
     overflow: hidden;
-
     color: var(--leave-muted);
-
-    font-size: 0.5rem;
-
+    font-size: 0.51rem;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .leave-create-p-employee-state {
-    padding: 15px 10px;
-
+  .leave-create-employee-state {
+    padding: 18px 12px;
     color: var(--leave-muted);
-
-    font-size: 0.59rem;
+    font-size: 0.62rem;
     text-align: center;
   }
 
@@ -792,33 +934,40 @@
      DATE CHIPS
   ========================================================= */
 
-  .leave-create-p-date-preview {
+  .leave-create-date-preview {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-
-    margin-top: 8px;
+    gap: 6px;
+    margin-top: 9px;
   }
 
-  .leave-create-p-date-chip {
-    min-height: 27px;
+  .leave-create-date-preview:empty {
+    display: none;
+  }
 
+  .leave-create-date-chip {
+    min-height: 29px;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-
-    padding: 4px 8px;
-
+    padding: 5px 9px;
     color: var(--leave-success);
     background: var(--leave-success-soft);
-
     border: 1px solid var(--leave-success-border);
     border-radius: 999px;
-
-    font-size: 0.53rem;
+    font-size: 0.52rem;
+    animation: leaveCreateChipEnter 0.22s ease both;
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease;
   }
 
-  .leave-create-p-date-chip svg {
+  .leave-create-date-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 15px rgba(21, 128, 61, 0.11);
+  }
+
+  .leave-create-date-chip svg {
     width: 12px !important;
     height: 12px !important;
   }
@@ -827,834 +976,563 @@
      ACTIONS
   ========================================================= */
 
-  .leave-create-p-actions {
+  .leave-create-actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
-
-    margin-top: 13px;
-    padding-top: 13px;
-
+    gap: 9px;
+    margin-top: 16px;
+    padding-top: 16px;
     border-top: 1px solid var(--leave-border);
   }
 
-  .leave-create-p-cancel,
-  .leave-create-p-submit {
-    min-height: 41px;
-
+  .leave-create-cancel,
+  .leave-create-submit {
+    min-height: 44px;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 7px !important;
-
-    padding: 9px 14px !important;
+    padding: 9px 15px !important;
     margin: 0 !important;
-
-    border-radius: 10px !important;
-
-    font-size: 0.67rem !important;
+    border-radius: 11px !important;
+    cursor: pointer !important;
+    font-size: 0.68rem !important;
     line-height: 1 !important;
-
+    white-space: nowrap;
     transition:
-      transform 160ms ease,
-      box-shadow 160ms ease !important;
+      color 170ms ease,
+      background-color 170ms ease,
+      border-color 170ms ease,
+      transform 170ms ease,
+      box-shadow 170ms ease !important;
   }
 
-  .leave-create-p-cancel svg,
-  .leave-create-p-submit svg {
-    width: 15px !important;
-    height: 15px !important;
+  .leave-create-cancel svg,
+  .leave-create-submit svg {
+    width: 16px !important;
+    height: 16px !important;
   }
 
-  .leave-create-p-cancel {
+  .leave-create-cancel {
     color: var(--leave-soft) !important;
-    background: #edf2f7 !important;
-
-    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    border: 1px solid var(--leave-border) !important;
+    box-shadow: 0 5px 12px rgba(15, 23, 42, 0.045);
   }
 
-  .leave-create-p-cancel:hover {
+  .leave-create-cancel:hover {
     color: var(--leave-danger) !important;
     background: var(--leave-danger-soft) !important;
-
     border-color: var(--leave-danger-border) !important;
-
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 21px rgba(220, 38, 38, 0.1);
   }
 
-  .leave-create-p-submit {
+  .leave-create-submit {
+    position: relative;
+    overflow: hidden;
     color: #ffffff !important;
-
-    background:
-      linear-gradient(
-        135deg,
-        var(--leave-primary),
-        var(--leave-primary-dark)
-      ) !important;
-
+    background: linear-gradient(
+      135deg,
+      var(--leave-primary),
+      var(--leave-primary-dark)
+    ) !important;
     border: 1px solid var(--leave-primary) !important;
-
-    box-shadow:
-      0 8px 19px rgba(37, 99, 235, 0.22) !important;
+    box-shadow: 0 10px 23px rgba(79, 70, 229, 0.25) !important;
   }
 
-  .leave-create-p-submit:hover {
-    transform: translateY(-2px);
-
-    box-shadow:
-      0 12px 25px rgba(37, 99, 235, 0.29) !important;
+  .leave-create-submit::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 70%;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.32),
+      transparent
+    );
+    transform: skewX(-22deg);
+    transition: left 480ms ease;
   }
 
-  .leave-create-p-submit:disabled {
-    opacity: 0.72;
-    cursor: not-allowed;
+  .leave-create-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 31px rgba(79, 70, 229, 0.33) !important;
+  }
+
+  .leave-create-submit:hover::before {
+    left: 150%;
+  }
+
+  .leave-create-submit:disabled {
+    cursor: wait !important;
+    opacity: 0.73;
     transform: none !important;
   }
 
-  .leave-create-p-spinner {
+  .leave-create-spinner {
     width: 14px;
     height: 14px;
     min-width: 14px;
-
-    border:
-      2px solid rgba(255, 255, 255, 0.42);
-
+    border: 2px solid rgba(255, 255, 255, 0.42);
     border-top-color: #ffffff;
     border-radius: 50%;
-
-    animation:
-      leaveCreatePSpin 0.7s linear infinite;
+    animation: leaveCreateSpin 0.7s linear infinite;
   }
 
   /* =========================================================
-     SIDE CARDS
+     SIDE PANEL
   ========================================================= */
 
-  .leave-create-p-side {
+  .leave-create-side {
     position: sticky;
-    top: 16px;
-
+    top: 18px;
     display: grid;
-    gap: 12px;
+    gap: 14px;
+    animation: leaveCreateSideEnter 0.52s 0.12s
+      cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .leave-create-p-side-card {
-    padding: 14px;
+  .leave-create-side-card {
+    padding: 17px;
+    transition:
+      border-color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease;
   }
 
-  .leave-create-p-side-title {
+  .leave-create-side-card:hover {
+    border-color: var(--leave-primary-border);
+    transform: translateY(-4px);
+    box-shadow: 0 19px 39px rgba(79, 70, 229, 0.1);
+  }
+
+  .leave-create-side-title {
     display: flex;
     align-items: center;
-    gap: 8px;
-
-    margin-bottom: 10px;
-
+    gap: 9px;
+    margin-bottom: 13px;
     color: var(--leave-text);
-
-    font-size: 0.68rem;
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 
-  .leave-create-p-side-title svg {
-    width: 16px !important;
-    height: 16px !important;
-
-    color: var(--leave-primary);
-  }
-
-  .leave-create-p-checklist {
-    display: grid;
-    gap: 8px;
-  }
-
-  .leave-create-p-check {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-
-    color: var(--leave-soft);
-
-    font-size: 0.58rem;
-    line-height: 1.45;
-  }
-
-  .leave-create-p-check-icon {
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
-
+  .leave-create-side-title-icon {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
     display: grid;
     place-items: center;
-
-    color: var(--leave-success);
-    background: var(--leave-success-soft);
-
-    border: 1px solid var(--leave-success-border);
-    border-radius: 7px;
+    color: var(--leave-primary);
+    background: var(--leave-primary-soft);
+    border: 1px solid var(--leave-primary-border);
+    border-radius: 9px;
+    transition:
+      color 180ms ease,
+      background 180ms ease,
+      transform 180ms ease;
   }
 
-  .leave-create-p-check-icon svg {
-    width: 11px !important;
-    height: 11px !important;
+  .leave-create-side-card:hover
+    .leave-create-side-title-icon {
+    color: #ffffff;
+    background: linear-gradient(
+      145deg,
+      var(--leave-primary),
+      var(--leave-cyan)
+    );
+    transform: rotate(-5deg) scale(1.05);
   }
 
-  .leave-create-p-information {
-    padding: 10px;
-
-    color: var(--leave-warning);
-    background: var(--leave-warning-soft);
-
-    border: 1px solid var(--leave-warning-border);
-    border-radius: 10px;
-
-    font-size: 0.57rem;
-    line-height: 1.45;
+  .leave-create-side-title-icon svg {
+    width: 15px !important;
+    height: 15px !important;
   }
 
-  /* =========================================================
-     TOAST QUEUE
-  ========================================================= */
-
-  .leave-create-p-toast-container {
-    position: fixed;
-    top: 80px;
-    right: 16px;
-    z-index: 10000001;
-
-    width: 330px;
-    max-width: calc(100% - 32px);
-
-    pointer-events: none;
+  .leave-create-checklist {
+    display: grid;
+    gap: 11px;
   }
 
-  .leave-create-p-toast {
-    position: relative;
-
-    display: none;
+  .leave-create-check {
+    display: flex;
     align-items: flex-start;
     gap: 9px;
-
-    padding: 11px 12px;
-
-    overflow: hidden;
-
-    color: #ffffff;
-
-    border-radius: 12px;
-
-    box-shadow:
-      0 14px 34px rgba(15, 23, 42, 0.2);
-
-    pointer-events: auto;
+    color: var(--leave-soft);
+    font-size: 0.62rem;
+    line-height: 1.5;
   }
 
-  .leave-create-p-toast.is-visible {
-    display: flex;
-
-    animation:
-      leaveCreatePToastEnter 0.22s ease both;
-  }
-
-  .leave-create-p-toast.is-leaving {
-    display: flex;
-
-    animation:
-      leaveCreatePToastExit 0.22s ease forwards;
-  }
-
-  .leave-create-p-toast::after {
-    content: "";
-
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-
-    height: 3px;
-
-    background: rgba(255, 255, 255, 0.65);
-  }
-
-  .leave-create-p-toast.is-visible::after {
-    animation:
-      leaveCreatePToastProgress 4.2s linear forwards;
-  }
-
-  .leave-create-p-toast.success {
-    background:
-      linear-gradient(
-        135deg,
-        #15803d,
-        #22c55e
-      );
-  }
-
-  .leave-create-p-toast.error,
-  .leave-create-p-toast.danger {
-    background:
-      linear-gradient(
-        135deg,
-        #dc2626,
-        #ef4444
-      );
-  }
-
-  .leave-create-p-toast.warning {
-    background:
-      linear-gradient(
-        135deg,
-        #a16207,
-        #eab308
-      );
-  }
-
-  .leave-create-p-toast.info {
-    background:
-      linear-gradient(
-        135deg,
-        #2563eb,
-        #06b6d4
-      );
-  }
-
-  .leave-create-p-toast-icon {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-
+  .leave-create-check-icon {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
     display: grid;
     place-items: center;
-
-    background:
-      rgba(255, 255, 255, 0.2);
-
-    border-radius: 8px;
+    color: var(--leave-success);
+    background: var(--leave-success-soft);
+    border: 1px solid var(--leave-success-border);
+    border-radius: 7px;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
   }
 
-  .leave-create-p-toast-icon svg {
-    width: 15px !important;
-    height: 15px !important;
+  .leave-create-check:hover
+    .leave-create-check-icon {
+    color: #ffffff;
+    background: var(--leave-success);
+    transform: rotate(-5deg) scale(1.06);
   }
 
-  .leave-create-p-toast-copy {
-    min-width: 0;
-    flex: 1;
+  .leave-create-check-icon svg {
+    width: 12px !important;
+    height: 12px !important;
   }
 
-  .leave-create-p-toast-title {
-    font-size: 0.68rem;
-  }
-
-  .leave-create-p-toast-message {
-    margin-top: 2px;
-
+  .leave-create-info {
+    padding: 12px;
+    color: var(--leave-warning);
+    background: var(--leave-warning-soft);
+    border: 1px solid var(--leave-warning-border);
+    border-radius: 11px;
     font-size: 0.61rem;
-    line-height: 1.4;
+    line-height: 1.55;
   }
 
-  .leave-create-p-toast-close {
-    width: 25px !important;
-    height: 25px !important;
-    min-width: 25px !important;
-
-    display: grid !important;
-    place-items: center !important;
-
-    padding: 0 !important;
-
-    color: #ffffff !important;
-    background: transparent !important;
-
-    border: 0 !important;
-    border-radius: 7px !important;
-
-    cursor: pointer;
+  .leave-create-status-list {
+    display: grid;
+    gap: 8px;
   }
 
-  .leave-create-p-toast-close:hover {
-    background:
-      rgba(255, 255, 255, 0.18) !important;
+  .leave-create-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    padding: 9px 10px;
+    background: #f8fafc;
+    border: 1px solid #e7edf5;
+    border-radius: 9px;
+    font-size: 0.58rem;
+    transition:
+      border-color 160ms ease,
+      transform 160ms ease;
   }
 
-  .leave-create-p-toast-close svg {
-    width: 15px !important;
-    height: 15px !important;
+  .leave-create-status:hover {
+    border-color: var(--leave-primary-border);
+    transform: translateX(3px);
+  }
+
+  .leave-create-status-label {
+    color: var(--leave-soft);
+  }
+
+  .leave-create-status-value {
+    color: var(--leave-primary);
+    font-weight: 600;
   }
 
   /* =========================================================
-     FLATPICKR FIX
-     Keeps month, year and all date cells inside the calendar.
+     FLATPICKR
   ========================================================= */
 
   body .flatpickr-calendar {
     width: 308px !important;
     min-width: 308px !important;
     max-width: 308px !important;
-
     padding: 0 !important;
     overflow: hidden !important;
-
     color: #172033 !important;
-    background: #ffffff !important;
-
-    border: 1px solid #dce4ef !important;
-    border-radius: 14px !important;
-
+    background: rgba(255, 255, 255, 0.99) !important;
+    border: 1px solid #dce5ef !important;
+    border-radius: 15px !important;
     box-shadow:
-      0 22px 52px rgba(15, 23, 42, 0.22) !important;
-
+      0 25px 65px rgba(15, 23, 42, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
     font-family: inherit !important;
-    font-size: 14px !important;
+    backdrop-filter: blur(18px);
   }
 
-  body .flatpickr-calendar,
-  body .flatpickr-calendar *,
-  body .flatpickr-calendar *::before,
-  body .flatpickr-calendar *::after {
-    box-sizing: border-box !important;
-    font-weight: 400 !important;
-  }
-
-  body .flatpickr-calendar.arrowTop::before,
-  body .flatpickr-calendar.arrowTop::after,
-  body .flatpickr-calendar.arrowBottom::before,
-  body .flatpickr-calendar.arrowBottom::after {
-    left: 24px !important;
+  body .flatpickr-calendar.open {
+    animation: leaveCreateCalendarEnter 0.2s ease both !important;
   }
 
   body .flatpickr-months {
     position: relative !important;
-
     width: 100% !important;
     height: 46px !important;
     min-height: 46px !important;
-
-    display: flex !important;
-    align-items: center !important;
-
     padding: 5px 36px !important;
-
-    background: #f8faff !important;
-
+    background: linear-gradient(
+      135deg,
+      #f8faff,
+      #eef2ff
+    ) !important;
     border-bottom: 1px solid #e7edf5 !important;
   }
 
-  body .flatpickr-months .flatpickr-month {
-    width: 100% !important;
+  body .flatpickr-month {
     height: 36px !important;
-
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-
     overflow: visible !important;
-
-    color: #172033 !important;
-    background: transparent !important;
   }
 
-  body .flatpickr-months .flatpickr-prev-month,
-  body .flatpickr-months .flatpickr-next-month {
-    position: absolute !important;
+  body .flatpickr-prev-month,
+  body .flatpickr-next-month {
     top: 7px !important;
-
     width: 32px !important;
     height: 32px !important;
-
     display: grid !important;
     place-items: center !important;
-
     padding: 0 !important;
-
-    color: #58667c !important;
-    fill: #58667c !important;
-
     border-radius: 9px !important;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      transform 150ms ease !important;
   }
 
-  body .flatpickr-months .flatpickr-prev-month {
+  body .flatpickr-prev-month {
     left: 7px !important;
   }
 
-  body .flatpickr-months .flatpickr-next-month {
+  body .flatpickr-next-month {
     right: 7px !important;
   }
 
-  body .flatpickr-months .flatpickr-prev-month:hover,
-  body .flatpickr-months .flatpickr-next-month:hover {
-    color: #2563eb !important;
-    fill: #2563eb !important;
-    background: #eff6ff !important;
-  }
-
-  body .flatpickr-months .flatpickr-prev-month svg,
-  body .flatpickr-months .flatpickr-next-month svg {
-    width: 13px !important;
-    height: 13px !important;
+  body .flatpickr-prev-month:hover,
+  body .flatpickr-next-month:hover {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    background: #4f46e5 !important;
+    transform: scale(1.05);
   }
 
   body .flatpickr-current-month {
-    position: relative !important;
-    top: 0 !important;
-    left: 0 !important;
-
+    top: 5px !important;
     width: 100% !important;
-    height: 36px !important;
-
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 7px !important;
-
+    height: 32px !important;
     padding: 0 !important;
-
-    color: #172033 !important;
-
-    font-size: 14px !important;
-    line-height: 1 !important;
-
-    transform: none !important;
+    font-size: 13px !important;
   }
 
-  body .flatpickr-current-month .flatpickr-monthDropdown-months {
-    width: 105px !important;
-    min-width: 105px !important;
-    max-width: 105px !important;
-    height: 32px !important;
-
-    display: inline-block !important;
-
-    padding: 0 24px 0 9px !important;
-    margin: 0 !important;
-
+  body .flatpickr-current-month
+    .flatpickr-monthDropdown-months {
+    height: 31px !important;
+    padding: 0 8px !important;
     color: #172033 !important;
-    background-color: #ffffff !important;
-
-    border: 1px solid #dce4ef !important;
-    border-radius: 9px !important;
-
-    outline: none !important;
-
-    font-family: inherit !important;
-    font-size: 14px !important;
-    line-height: 30px !important;
-
-    box-shadow: none !important;
-
-    appearance: auto !important;
-    -webkit-appearance: menulist !important;
+    background: #ffffff !important;
+    border: 1px solid #dce5ef !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
   }
 
   body .flatpickr-current-month .numInputWrapper {
-    width: 76px !important;
-    min-width: 76px !important;
-    max-width: 76px !important;
-    height: 32px !important;
-
-    display: inline-block !important;
-
-    margin: 0 !important;
-    padding: 0 !important;
+    width: 74px !important;
+    height: 31px !important;
   }
 
   body .flatpickr-current-month input.cur-year {
-    width: 76px !important;
-    min-width: 76px !important;
-    max-width: 76px !important;
-    height: 32px !important;
-
-    padding: 0 20px 0 9px !important;
-    margin: 0 !important;
-
+    width: 74px !important;
+    height: 31px !important;
+    padding: 0 18px 0 8px !important;
     color: #172033 !important;
     background: #ffffff !important;
-
-    border: 1px solid #dce4ef !important;
-    border-radius: 9px !important;
-
-    outline: none !important;
-
-    font-family: inherit !important;
-    font-size: 14px !important;
-    line-height: 30px !important;
-
-    box-shadow: none !important;
-  }
-
-  body .flatpickr-current-month .numInputWrapper span {
-    right: 2px !important;
-
-    width: 18px !important;
-    height: 15px !important;
-
-    padding: 0 !important;
-
-    border-left: 1px solid #e2e8f0 !important;
-  }
-
-  body .flatpickr-current-month .numInputWrapper span.arrowUp {
-    top: 1px !important;
-  }
-
-  body .flatpickr-current-month .numInputWrapper span.arrowDown {
-    top: 16px !important;
-  }
-
-  body .flatpickr-innerContainer {
-    width: 308px !important;
-    min-width: 308px !important;
-    max-width: 308px !important;
-
-    display: block !important;
-
-    padding: 0 !important;
-    overflow: hidden !important;
-  }
-
-  body .flatpickr-rContainer {
-    width: 308px !important;
-    min-width: 308px !important;
-    max-width: 308px !important;
-
-    display: block !important;
-
-    padding: 0 !important;
-  }
-
-  body .flatpickr-weekdays {
-    width: 308px !important;
-    min-width: 308px !important;
-    max-width: 308px !important;
-    height: 36px !important;
-
-    display: flex !important;
-
-    padding: 0 7px !important;
-
-    background: #ffffff !important;
-  }
-
-  body .flatpickr-weekdays .flatpickr-weekdaycontainer {
-    width: 294px !important;
-    min-width: 294px !important;
-    max-width: 294px !important;
-
-    display: grid !important;
-    grid-template-columns:
-      repeat(7, minmax(0, 1fr)) !important;
-  }
-
-  body span.flatpickr-weekday {
-    width: auto !important;
-    max-width: none !important;
-
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-
-    color: #7b8798 !important;
-
-    font-family: inherit !important;
+    border: 1px solid #dce5ef !important;
+    border-radius: 8px !important;
     font-size: 12px !important;
-    line-height: 1 !important;
   }
 
+  body .flatpickr-innerContainer,
+  body .flatpickr-rContainer,
+  body .flatpickr-weekdays,
   body .flatpickr-days {
     width: 308px !important;
     min-width: 308px !important;
     max-width: 308px !important;
+  }
 
+  body .flatpickr-weekdays {
+    height: 35px !important;
+    padding: 0 7px !important;
+  }
+
+  body .flatpickr-weekdaycontainer {
+    width: 294px !important;
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  }
+
+  body span.flatpickr-weekday {
+    color: #7b8798 !important;
+    font-size: 10px !important;
+  }
+
+  body .flatpickr-days {
     padding: 5px 7px 9px !important;
-
-    overflow: hidden !important;
   }
 
   body .flatpickr-days .dayContainer {
     width: 294px !important;
     min-width: 294px !important;
     max-width: 294px !important;
-
     display: grid !important;
-    grid-template-columns:
-      repeat(7, 42px) !important;
-    grid-auto-rows: 38px !important;
-
+    grid-template-columns: repeat(7, 42px) !important;
+    grid-auto-rows: 37px !important;
     justify-content: center !important;
-
     padding: 0 !important;
     margin: 0 !important;
   }
 
   body .flatpickr-day {
-    width: 38px !important;
-    min-width: 38px !important;
-    max-width: 38px !important;
-    height: 38px !important;
-
+    width: 35px !important;
+    min-width: 35px !important;
+    max-width: 35px !important;
+    height: 35px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-
     padding: 0 !important;
     margin: 0 auto !important;
-
     color: #172033 !important;
     background: transparent !important;
-
-    border: 1px solid transparent !important;
     border-radius: 9px !important;
-
-    font-family: inherit !important;
-    font-size: 13px !important;
-    line-height: 36px !important;
-
-    flex-basis: auto !important;
+    font-size: 11px !important;
+    line-height: 33px !important;
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease,
+      transform 140ms ease,
+      box-shadow 140ms ease !important;
   }
 
   body .flatpickr-day:hover {
-    color: #1d4ed8 !important;
-    background: #eff6ff !important;
-
-    border-color: #bfdbfe !important;
+    color: #3730a3 !important;
+    background: #eef2ff !important;
+    border-color: #c7d2fe !important;
+    transform: translateY(-2px) scale(1.04);
   }
 
   body .flatpickr-day.today {
-    color: #2563eb !important;
-
+    color: #4f46e5 !important;
     border-color: #93c5fd !important;
   }
 
-  body .flatpickr-day.today:hover {
-    color: #ffffff !important;
-    background: #2563eb !important;
-
-    border-color: #2563eb !important;
-  }
-
   body .flatpickr-day.selected,
-  body .flatpickr-day.selected:hover,
-  body .flatpickr-day.startRange,
-  body .flatpickr-day.endRange {
+  body .flatpickr-day.selected:hover {
     color: #ffffff !important;
-    background: #2563eb !important;
-
-    border-color: #2563eb !important;
-
-    box-shadow:
-      0 5px 12px rgba(37, 99, 235, 0.2) !important;
-  }
-
-  body .flatpickr-day.prevMonthDay,
-  body .flatpickr-day.nextMonthDay,
-  body .flatpickr-day.flatpickr-disabled {
-    color: #c4cad4 !important;
-  }
-
-  body .flatpickr-day.prevMonthDay:hover,
-  body .flatpickr-day.nextMonthDay:hover,
-  body .flatpickr-day.flatpickr-disabled:hover {
-    color: #c4cad4 !important;
-    background: transparent !important;
-
-    border-color: transparent !important;
-  }
-
-  body .flatpickr-calendar.hasTime .flatpickr-time {
-    width: 100% !important;
+    background: linear-gradient(
+      145deg,
+      #4f46e5,
+      #0891b2
+    ) !important;
+    border-color: #4f46e5 !important;
+    box-shadow: 0 7px 16px rgba(79, 70, 229, 0.26) !important;
+    transform: scale(1.06);
   }
 
   /* =========================================================
      RESPONSIVE
   ========================================================= */
 
-  @media (max-width: 991px) {
-    .leave-create-p-layout {
+  @media (max-width: 1100px) {
+    .leave-create-layout {
+      grid-template-columns:
+        minmax(0, 1.4fr)
+        minmax(260px, 0.62fr);
+    }
+  }
+
+  @media (max-width: 920px) {
+    .leave-create-layout {
       grid-template-columns: 1fr;
     }
 
-    .leave-create-p-side {
+    .leave-create-side {
       position: static;
-
-      grid-template-columns:
-        repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 767px) {
-    .leave-create-p-hero-inner,
-    .leave-create-p-card-header {
+    .leave-create-hero-inner {
       align-items: stretch;
       flex-direction: column;
     }
 
-    .leave-create-p-back,
-    .leave-create-p-badge {
+    .leave-create-back {
+      width: 100%;
+    }
+
+    .leave-create-steps {
+      grid-template-columns: 1fr;
+    }
+
+    .leave-create-side {
+      grid-template-columns: 1fr;
+    }
+
+    .leave-create-card-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .leave-create-card-badge {
       width: 100%;
       justify-content: center;
     }
 
-    .leave-create-p-side {
-      grid-template-columns: 1fr;
+    .leave-create-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
     }
 
-    .leave-create-p-actions {
-      align-items: stretch;
-      flex-direction: column-reverse;
-    }
-
-    .leave-create-p-cancel,
-    .leave-create-p-submit {
+    .leave-create-cancel,
+    .leave-create-submit {
       width: 100%;
-    }
-
-    .leave-create-p-toast-container {
-      top: 76px;
-      right: 12px;
-      left: 12px;
-
-      width: auto;
-      max-width: none;
     }
   }
 
-  @media (max-width: 360px) {
-    body .flatpickr-calendar {
-      width: 292px !important;
-      min-width: 292px !important;
-      max-width: 292px !important;
+  @media (max-width: 420px) {
+    .leave-create-hero {
+      padding: 20px 17px;
     }
 
+    .leave-create-title {
+      font-size: 1.35rem !important;
+    }
+
+    .leave-create-actions {
+      grid-template-columns: 1fr;
+    }
+
+    body .flatpickr-calendar,
     body .flatpickr-innerContainer,
     body .flatpickr-rContainer,
     body .flatpickr-weekdays,
     body .flatpickr-days {
-      width: 292px !important;
-      min-width: 292px !important;
-      max-width: 292px !important;
+      width: 286px !important;
+      min-width: 286px !important;
+      max-width: 286px !important;
     }
 
-    body .flatpickr-weekdays {
-      padding-right: 6px !important;
-      padding-left: 6px !important;
-    }
-
-    body .flatpickr-weekdays .flatpickr-weekdaycontainer,
+    body .flatpickr-weekdaycontainer,
     body .flatpickr-days .dayContainer {
-      width: 280px !important;
-      min-width: 280px !important;
-      max-width: 280px !important;
+      width: 272px !important;
+      min-width: 272px !important;
+      max-width: 272px !important;
     }
 
     body .flatpickr-days .dayContainer {
-      grid-template-columns:
-        repeat(7, 40px) !important;
-    }
-
-    body .flatpickr-day {
-      width: 36px !important;
-      min-width: 36px !important;
-      max-width: 36px !important;
-      height: 36px !important;
+      grid-template-columns: repeat(7, 38px) !important;
     }
   }
 
@@ -1662,10 +1540,34 @@
      ANIMATIONS
   ========================================================= */
 
-  @keyframes leaveCreatePToastEnter {
+  @keyframes leaveCreatePageEnter {
     from {
       opacity: 0;
-      transform: translateX(24px);
+      transform: translateY(16px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes leaveCreateCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreateSideEnter {
+    from {
+      opacity: 0;
+      transform: translateX(18px);
     }
 
     to {
@@ -1674,165 +1576,144 @@
     }
   }
 
-  @keyframes leaveCreatePToastExit {
+  @keyframes leaveCreateSelectedEnter {
     from {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    to {
       opacity: 0;
-      transform: translateX(24px);
-    }
-  }
-
-  @keyframes leaveCreatePToastProgress {
-    from {
-      width: 100%;
+      transform: translateY(-6px) scale(0.98);
     }
 
     to {
-      width: 0;
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
   }
 
-  @keyframes leaveCreatePSpin {
+  @keyframes leaveCreateChipEnter {
+    from {
+      opacity: 0;
+      transform: translateY(5px) scale(0.92);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreateDropdownEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-7px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreateCalendarEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-7px) scale(0.97);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes leaveCreatePulseRing {
+    0% {
+      opacity: 0.75;
+      transform: scale(0.65);
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  @keyframes leaveCreateSoftPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.55;
+      transform: scale(1.22);
+    }
+  }
+
+  @keyframes leaveCreateOrbOne {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(20px);
+    }
+  }
+
+  @keyframes leaveCreateOrbTwo {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+
+    50% {
+      transform: translateY(-14px) scale(1.07);
+    }
+  }
+
+  @keyframes leaveCreateShimmer {
+    from {
+      background-position: 150% 0;
+    }
+
+    to {
+      background-position: -150% 0;
+    }
+  }
+
+  @keyframes leaveCreateSpin {
     to {
       transform: rotate(360deg);
     }
   }
 </style>
 
-{% if messages %}
-  <div
-    class="leave-create-p-toast-container"
-    id="leaveCreateToastContainer"
-  >
-    {% for message in messages %}
-      <div
-        class="leave-create-p-toast {{ message.tags|default:'info' }}"
-      >
-        <div class="leave-create-p-toast-icon">
-          {% if message.tags == 'success' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M5 12L10 17L19 7"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M6 6L18 18M18 6L6 18"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-              />
-            </svg>
-          {% elif message.tags == 'warning' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 8V13"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-              />
+<div class="container-fluid leave-create-page">
+  <section class="leave-create-hero">
+    <div class="leave-create-hero-shimmer"></div>
 
-              <circle
-                cx="12"
-                cy="17"
-                r="1"
-                fill="currentColor"
-              />
-            </svg>
-          {% else %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle
-                cx="12"
-                cy="12"
-                r="9"
-                stroke="currentColor"
-                stroke-width="2"
-              />
-
-              <path
-                d="M12 11V17"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-
-              <circle
-                cx="12"
-                cy="7"
-                r="1"
-                fill="currentColor"
-              />
-            </svg>
-          {% endif %}
-        </div>
-
-        <div class="leave-create-p-toast-copy">
-          <div class="leave-create-p-toast-title">
-            {% if message.tags == 'success' %}
-              Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}
-              Error
-            {% elif message.tags == 'warning' %}
-              Warning
-            {% else %}
-              Notice
-            {% endif %}
-          </div>
-
-          <div class="leave-create-p-toast-message">
-            {{ message }}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          class="leave-create-p-toast-close"
-          aria-label="Close notification"
-        >
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M6 6L18 18M18 6L6 18"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
-          </svg>
-        </button>
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
-
-<div class="container-fluid leave-create-p">
-  <section class="leave-create-p-hero">
-    <div class="leave-create-p-hero-inner">
+    <div class="leave-create-hero-inner">
       <div>
-        <div class="leave-create-p-eyebrow">
+        <div class="leave-create-eyebrow">
+          <span class="leave-create-live-dot"></span>
           Attendance Administration
         </div>
 
-        <h1 class="leave-create-p-title">
-          Create Leave
+        <h1 class="leave-create-title">
+          Create Leave Request
         </h1>
 
-        <p class="leave-create-p-description">
-          Select an employee, choose one or multiple leave dates
-          and add an optional reason or supporting note.
+        <p class="leave-create-description">
+          Create a new employee leave request by selecting the employee,
+          choosing one or multiple leave dates and providing an optional
+          supporting reason.
         </p>
       </div>
 
       <a
         href="{% url 'leave_list' %}"
-        class="leave-create-p-back"
+        class="leave-create-back"
+        hx-boost="false"
       >
         <svg viewBox="0 0 24 24" fill="none">
           <path
@@ -1844,16 +1725,121 @@
           />
         </svg>
 
-        <span>Back to Leaves</span>
+        <span>Back to Leave List</span>
       </a>
     </div>
   </section>
 
-  <div class="leave-create-p-layout">
-    <section class="leave-create-p-card">
-      <header class="leave-create-p-card-header">
-        <div class="leave-create-p-heading">
-          <div class="leave-create-p-heading-icon">
+  <section class="leave-create-steps">
+    <article class="leave-create-step">
+      <div class="leave-create-step-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="8"
+            r="4"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="leave-create-step-copy">
+        <div class="leave-create-step-number">
+          Step 01
+        </div>
+
+        <div class="leave-create-step-title">
+          Select Employee
+        </div>
+
+        <div class="leave-create-step-text">
+          Search by employee name, username or email.
+        </div>
+      </div>
+    </article>
+
+    <article class="leave-create-step">
+      <div class="leave-create-step-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect
+            x="4"
+            y="5"
+            width="16"
+            height="15"
+            rx="2"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M8 3V7M16 3V7M4 10H20"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="leave-create-step-copy">
+        <div class="leave-create-step-number">
+          Step 02
+        </div>
+
+        <div class="leave-create-step-title">
+          Choose Leave Dates
+        </div>
+
+        <div class="leave-create-step-text">
+          Select one date or multiple dates from the calendar.
+        </div>
+      </div>
+    </article>
+
+    <article class="leave-create-step">
+      <div class="leave-create-step-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M5 5H19V16H9L5 20V5Z"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M8 9H16M8 13H13"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="leave-create-step-copy">
+        <div class="leave-create-step-number">
+          Step 03
+        </div>
+
+        <div class="leave-create-step-title">
+          Add Supporting Reason
+        </div>
+
+        <div class="leave-create-step-text">
+          Provide an optional explanation for the request.
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <div class="leave-create-layout">
+    <section class="leave-create-card">
+      <header class="leave-create-card-header">
+        <div class="leave-create-card-heading">
+          <div class="leave-create-card-icon">
             <svg viewBox="0 0 24 24" fill="none">
               <rect
                 x="4"
@@ -1864,16 +1850,8 @@
                 stroke="currentColor"
                 stroke-width="1.9"
               />
-
               <path
-                d="M8 3V7M16 3V7M4 10H20"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-              />
-
-              <path
-                d="M12 13V18M9.5 15.5H14.5"
+                d="M8 3V7M16 3V7M4 10H20M12 13V18M9.5 15.5H14.5"
                 stroke="currentColor"
                 stroke-width="1.9"
                 stroke-linecap="round"
@@ -1882,42 +1860,45 @@
           </div>
 
           <div>
-            <h2 class="leave-create-p-heading-title">
+            <h2 class="leave-create-card-title">
               New Leave Information
             </h2>
 
-            <p class="leave-create-p-heading-description">
-              Complete the employee, date and reason fields.
+            <p class="leave-create-card-subtitle">
+              Complete all required information before creating the leave.
             </p>
           </div>
         </div>
 
-        <div class="leave-create-p-badge">
-          New Leave
-        </div>
+        <span class="leave-create-card-badge">
+          Ready for input
+        </span>
       </header>
 
-      <div class="leave-create-p-card-body">
+      <div class="leave-create-card-body">
         <form
           method="post"
+          action="{% url 'leave_create' %}"
           id="leaveCreateForm"
           novalidate
+          hx-boost="false"
+          hx-disable
         >
           {% csrf_token %}
 
           {% if form.non_field_errors %}
-            <div class="leave-create-p-form-error">
+            <div class="leave-create-form-error">
               {{ form.non_field_errors }}
             </div>
           {% endif %}
 
-          <div class="leave-create-p-native-employee">
+          <div class="leave-create-native-employee">
             {{ form.employee }}
           </div>
 
-          <section class="leave-create-p-section">
-            <div class="leave-create-p-section-header">
-              <span class="leave-create-p-section-icon">
+          <section class="leave-create-section">
+            <div class="leave-create-section-header">
+              <span class="leave-create-section-icon">
                 <svg viewBox="0 0 24 24" fill="none">
                   <circle
                     cx="12"
@@ -1926,7 +1907,6 @@
                     stroke="currentColor"
                     stroke-width="1.9"
                   />
-
                   <path
                     d="M5 21V19C5 15.7 7.7 13 11 13H13C16.3 13 19 15.7 19 19V21"
                     stroke="currentColor"
@@ -1936,103 +1916,105 @@
                 </svg>
               </span>
 
-              Employee Selection
+              <div class="leave-create-section-copy">
+                <div class="leave-create-section-title">
+                  Employee Selection
+                </div>
+
+                <div class="leave-create-section-description">
+                  Search and select the employee receiving the leave.
+                </div>
+              </div>
+
+              <span class="leave-create-section-number">
+                1
+              </span>
             </div>
 
-            <div class="leave-create-p-grid">
-              <div class="leave-create-p-field leave-create-p-col-12">
-                <label for="leaveCreateEmployeeSearch">
-                  Employee / User
-                </label>
+            <div class="leave-create-field">
+              <label for="leaveCreateEmployeeSearch">
+                Employee / User
+              </label>
 
-                <div class="leave-create-p-employee-search-wrap">
-                  <input
-                    type="text"
-                    id="leaveCreateEmployeeSearch"
-                    class="leave-create-p-employee-search"
-                    placeholder="Search employee name, username or email..."
-                    autocomplete="off"
-                  >
-
-                  <button
-                    type="button"
-                    class="leave-create-p-employee-clear"
-                    id="leaveCreateEmployeeClear"
-                    aria-label="Clear selected employee"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M6 6L18 18M18 6L6 18"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
-
-                <div
-                  class="leave-create-p-selected-employee"
-                  id="leaveCreateSelectedEmployee"
+              <div class="leave-create-search-wrap">
+                <input
+                  type="text"
+                  id="leaveCreateEmployeeSearch"
+                  class="leave-create-employee-search"
+                  placeholder="Search employee name, username or email..."
+                  autocomplete="off"
                 >
-                  <div class="leave-create-p-selected-icon">
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <circle
-                        cx="9"
-                        cy="8"
-                        r="3"
-                        stroke="currentColor"
-                        stroke-width="1.9"
-                      />
 
-                      <path
-                        d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
-                        stroke="currentColor"
-                        stroke-width="1.9"
-                        stroke-linecap="round"
-                      />
-
-                      <path
-                        d="M15 12L17 14L21 9"
-                        stroke="currentColor"
-                        stroke-width="1.9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                  </div>
-
-                  <div class="leave-create-p-selected-copy">
-                    <div
-                      class="leave-create-p-selected-name"
-                      id="leaveCreateSelectedName"
-                    >
-                      No employee selected
-                    </div>
-
-                    <div
-                      class="leave-create-p-selected-meta"
-                      id="leaveCreateSelectedMeta"
-                    ></div>
-                  </div>
-                </div>
-
-                {% if form.employee.errors %}
-                  <div class="leave-create-p-error">
-                    {{ form.employee.errors }}
-                  </div>
-                {% else %}
-                  <div class="leave-create-p-help">
-                    Select one employee from the search result.
-                  </div>
-                {% endif %}
+                <button
+                  type="button"
+                  class="leave-create-employee-clear"
+                  id="leaveCreateEmployeeClear"
+                  aria-label="Clear selected employee"
+                >
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M6 6L18 18M18 6L6 18"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
               </div>
+
+              <div
+                class="leave-create-selected"
+                id="leaveCreateSelectedEmployee"
+              >
+                <span class="leave-create-selected-icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle
+                      cx="9"
+                      cy="8"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                    />
+                    <path
+                      d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20M15 12L17 14L21 9"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+
+                <div class="leave-create-selected-copy">
+                  <div
+                    class="leave-create-selected-name"
+                    id="leaveCreateSelectedName"
+                  >
+                    No employee selected
+                  </div>
+
+                  <div
+                    class="leave-create-selected-meta"
+                    id="leaveCreateSelectedMeta"
+                  ></div>
+                </div>
+              </div>
+
+              {% if form.employee.errors %}
+                <div class="leave-create-error">
+                  {{ form.employee.errors }}
+                </div>
+              {% else %}
+                <div class="leave-create-help">
+                  Select one employee from the displayed search results.
+                </div>
+              {% endif %}
             </div>
           </section>
 
-          <section class="leave-create-p-section">
-            <div class="leave-create-p-section-header">
-              <span class="leave-create-p-section-icon">
+          <section class="leave-create-section">
+            <div class="leave-create-section-header">
+              <span class="leave-create-section-icon">
                 <svg viewBox="0 0 24 24" fill="none">
                   <rect
                     x="4"
@@ -2043,7 +2025,6 @@
                     stroke="currentColor"
                     stroke-width="1.9"
                   />
-
                   <path
                     d="M8 3V7M16 3V7M4 10H20"
                     stroke="currentColor"
@@ -2053,38 +2034,48 @@
                 </svg>
               </span>
 
-              Leave Dates
+              <div class="leave-create-section-copy">
+                <div class="leave-create-section-title">
+                  Leave Dates
+                </div>
+
+                <div class="leave-create-section-description">
+                  Select one or multiple dates for the leave request.
+                </div>
+              </div>
+
+              <span class="leave-create-section-number">
+                2
+              </span>
             </div>
 
-            <div class="leave-create-p-grid">
-              <div class="leave-create-p-field leave-create-p-col-12">
-                <label for="{{ form.leave_dates.id_for_label }}">
-                  Select Date / Multiple Dates
-                </label>
+            <div class="leave-create-field">
+              <label for="{{ form.leave_dates.id_for_label }}">
+                Select Date / Multiple Dates
+              </label>
 
-                {{ form.leave_dates }}
+              {{ form.leave_dates }}
 
-                <div
-                  class="leave-create-p-date-preview"
-                  id="leaveCreateDatePreview"
-                ></div>
+              <div
+                class="leave-create-date-preview"
+                id="leaveCreateDatePreview"
+              ></div>
 
-                {% if form.leave_dates.errors %}
-                  <div class="leave-create-p-error">
-                    {{ form.leave_dates.errors }}
-                  </div>
-                {% else %}
-                  <div class="leave-create-p-help">
-                    Select one or multiple dates from the calendar.
-                  </div>
-                {% endif %}
-              </div>
+              {% if form.leave_dates.errors %}
+                <div class="leave-create-error">
+                  {{ form.leave_dates.errors }}
+                </div>
+              {% else %}
+                <div class="leave-create-help">
+                  Selected dates will appear below the date input.
+                </div>
+              {% endif %}
             </div>
           </section>
 
-          <section class="leave-create-p-section">
-            <div class="leave-create-p-section-header">
-              <span class="leave-create-p-section-icon">
+          <section class="leave-create-section">
+            <div class="leave-create-section-header">
+              <span class="leave-create-section-icon">
                 <svg viewBox="0 0 24 24" fill="none">
                   <path
                     d="M5 5H19V16H9L5 20V5Z"
@@ -2092,7 +2083,6 @@
                     stroke-width="1.9"
                     stroke-linejoin="round"
                   />
-
                   <path
                     d="M8 9H16M8 13H13"
                     stroke="currentColor"
@@ -2102,34 +2092,45 @@
                 </svg>
               </span>
 
-              Leave Reason
+              <div class="leave-create-section-copy">
+                <div class="leave-create-section-title">
+                  Leave Reason
+                </div>
+
+                <div class="leave-create-section-description">
+                  Add an optional note or explanation for the leave.
+                </div>
+              </div>
+
+              <span class="leave-create-section-number">
+                3
+              </span>
             </div>
 
-            <div class="leave-create-p-grid">
-              <div class="leave-create-p-field leave-create-p-col-12">
-                <label for="{{ form.reason.id_for_label }}">
-                  Reason / Note
-                </label>
+            <div class="leave-create-field">
+              <label for="{{ form.reason.id_for_label }}">
+                Reason / Supporting Note
+              </label>
 
-                {{ form.reason }}
+              {{ form.reason }}
 
-                {% if form.reason.errors %}
-                  <div class="leave-create-p-error">
-                    {{ form.reason.errors }}
-                  </div>
-                {% else %}
-                  <div class="leave-create-p-help">
-                    Add an optional leave reason or supporting note.
-                  </div>
-                {% endif %}
-              </div>
+              {% if form.reason.errors %}
+                <div class="leave-create-error">
+                  {{ form.reason.errors }}
+                </div>
+              {% else %}
+                <div class="leave-create-help">
+                  Include any information needed by the approving administrator.
+                </div>
+              {% endif %}
             </div>
           </section>
 
-          <div class="leave-create-p-actions">
+          <div class="leave-create-actions">
             <a
               href="{% url 'leave_list' %}"
-              class="leave-create-p-cancel"
+              class="leave-create-cancel"
+              hx-boost="false"
             >
               <svg viewBox="0 0 24 24" fill="none">
                 <path
@@ -2145,7 +2146,7 @@
 
             <button
               type="submit"
-              class="leave-create-p-submit"
+              class="leave-create-submit"
               id="leaveCreateSaveButton"
             >
               <svg viewBox="0 0 24 24" fill="none">
@@ -2155,7 +2156,6 @@
                   stroke-width="1.9"
                   stroke-linejoin="round"
                 />
-
                 <path
                   d="M8 4V10H16V4M9 20V14H16V20"
                   stroke="currentColor"
@@ -2171,25 +2171,27 @@
       </div>
     </section>
 
-    <aside class="leave-create-p-side">
-      <section class="leave-create-p-side-card">
-        <div class="leave-create-p-side-title">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M5 12L10 17L19 7"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+    <aside class="leave-create-side">
+      <section class="leave-create-side-card">
+        <div class="leave-create-side-title">
+          <span class="leave-create-side-title-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12L10 17L19 7"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
 
           Before You Submit
         </div>
 
-        <div class="leave-create-p-checklist">
-          <div class="leave-create-p-check">
-            <span class="leave-create-p-check-icon">
+        <div class="leave-create-checklist">
+          <div class="leave-create-check">
+            <span class="leave-create-check-icon">
               <svg viewBox="0 0 24 24" fill="none">
                 <path
                   d="M6 12L10 16L18 8"
@@ -2202,12 +2204,12 @@
             </span>
 
             <span>
-              Select the correct employee from the search result.
+              Confirm that the correct employee has been selected.
             </span>
           </div>
 
-          <div class="leave-create-p-check">
-            <span class="leave-create-p-check-icon">
+          <div class="leave-create-check">
+            <span class="leave-create-check-icon">
               <svg viewBox="0 0 24 24" fill="none">
                 <path
                   d="M6 12L10 16L18 8"
@@ -2220,12 +2222,12 @@
             </span>
 
             <span>
-              Choose every required leave date from the calendar.
+              Review every selected date before submitting the request.
             </span>
           </div>
 
-          <div class="leave-create-p-check">
-            <span class="leave-create-p-check-icon">
+          <div class="leave-create-check">
+            <span class="leave-create-check-icon">
               <svg viewBox="0 0 24 24" fill="none">
                 <path
                   d="M6 12L10 16L18 8"
@@ -2238,44 +2240,99 @@
             </span>
 
             <span>
-              Add a clear reason when additional context is needed.
+              Add a clear supporting reason when additional context is needed.
             </span>
           </div>
         </div>
       </section>
 
-      <section class="leave-create-p-side-card">
-        <div class="leave-create-p-side-title">
-          <svg viewBox="0 0 24 24" fill="none">
-            <circle
-              cx="12"
-              cy="12"
-              r="9"
-              stroke="currentColor"
-              stroke-width="1.9"
-            />
+      <section class="leave-create-side-card">
+        <div class="leave-create-side-title">
+          <span class="leave-create-side-title-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+              <path
+                d="M12 11V17"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="7"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
 
-            <path
-              d="M12 11V17"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-            />
-
-            <circle
-              cx="12"
-              cy="7"
-              r="1"
-              fill="currentColor"
-            />
-          </svg>
-
-          Information
+          Request Information
         </div>
 
-        <div class="leave-create-p-information">
-          Multiple dates can be selected in one request. Review
-          the selected date chips before creating the leave.
+        <div class="leave-create-info">
+          Multiple dates can be selected in one request. After the leave is
+          created successfully, the application redirects back to the Leave
+          List page.
+        </div>
+      </section>
+
+      <section class="leave-create-side-card">
+        <div class="leave-create-side-title">
+          <span class="leave-create-side-title-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 5H20V19H4V5Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M4 9H20M9 9V19"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+            </svg>
+          </span>
+
+          Form Requirements
+        </div>
+
+        <div class="leave-create-status-list">
+          <div class="leave-create-status">
+            <span class="leave-create-status-label">
+              Employee
+            </span>
+
+            <span class="leave-create-status-value">
+              Required
+            </span>
+          </div>
+
+          <div class="leave-create-status">
+            <span class="leave-create-status-label">
+              Leave Dates
+            </span>
+
+            <span class="leave-create-status-value">
+              Required
+            </span>
+          </div>
+
+          <div class="leave-create-status">
+            <span class="leave-create-status-label">
+              Reason
+            </span>
+
+            <span class="leave-create-status-value">
+              Optional
+            </span>
+          </div>
         </div>
       </section>
     </aside>
@@ -2283,1094 +2340,1255 @@
 </div>
 
 <div
-  class="leave-create-p-employee-dropdown"
+  class="leave-create-dropdown"
   id="leaveCreateEmployeeDropdown"
 >
-  <div class="leave-create-p-employee-state">
+  <div class="leave-create-employee-state">
     Search employees
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+(function () {
   "use strict";
 
-  const form =
-    document.getElementById(
-      "leaveCreateForm"
-    );
+  const PAGE_SELECTOR =
+    ".leave-create-page";
 
-  const saveButton =
-    document.getElementById(
-      "leaveCreateSaveButton"
-    );
+  const FLATPICKR_CSS_ID =
+    "leaveCreateFlatpickrCss";
 
-  const employeeHiddenInput =
-    document.getElementById(
-      "{{ form.employee.id_for_label }}"
-    );
+  const FLATPICKR_JS_ID =
+    "leaveCreateFlatpickrJs";
 
-  const employeeSearchInput =
-    document.getElementById(
-      "leaveCreateEmployeeSearch"
-    );
+  function loadFlatpickr(callback) {
+    if (window.flatpickr) {
+      callback();
+      return;
+    }
 
-  const employeeDropdown =
-    document.getElementById(
-      "leaveCreateEmployeeDropdown"
-    );
-
-  const employeeClearButton =
-    document.getElementById(
-      "leaveCreateEmployeeClear"
-    );
-
-  const selectedEmployeeCard =
-    document.getElementById(
-      "leaveCreateSelectedEmployee"
-    );
-
-  const selectedEmployeeName =
-    document.getElementById(
-      "leaveCreateSelectedName"
-    );
-
-  const selectedEmployeeMeta =
-    document.getElementById(
-      "leaveCreateSelectedMeta"
-    );
-
-  const leaveDatesInput =
-    document.getElementById(
-      "{{ form.leave_dates.id_for_label }}"
-    );
-
-  const datePreview =
-    document.getElementById(
-      "leaveCreateDatePreview"
-    );
-
-  let employeeSearchTimer = null;
-  let employeeRequestController = null;
-  let employeeOptions = [];
-  let activeEmployeeIndex = -1;
-  let resizeTimer = null;
-
-  /* =========================================================
-     TOAST QUEUE
-  ========================================================= */
-
-  const toastQueue =
-    Array.from(
-      document.querySelectorAll(
-        ".leave-create-p-toast"
+    if (
+      !document.getElementById(
+        FLATPICKR_CSS_ID
       )
-    );
-
-  let activeToast = null;
-  let toastTimer = null;
-  let toastClosing = false;
-
-  function showNextToast() {
-    if (
-      activeToast ||
-      toastQueue.length === 0
     ) {
+      const css =
+        document.createElement(
+          "link"
+        );
+
+      css.id =
+        FLATPICKR_CSS_ID;
+
+      css.rel =
+        "stylesheet";
+
+      css.href =
+        "https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css";
+
+      document.head.appendChild(css);
+    }
+
+    let script =
+      document.getElementById(
+        FLATPICKR_JS_ID
+      );
+
+    if (!script) {
+      script =
+        document.createElement(
+          "script"
+        );
+
+      script.id =
+        FLATPICKR_JS_ID;
+
+      script.src =
+        "https://cdn.jsdelivr.net/npm/flatpickr";
+
+      script.async =
+        true;
+
+      document.body.appendChild(
+        script
+      );
+    }
+
+    if (
+      script.dataset.loaded ===
+      "true"
+    ) {
+      callback();
       return;
     }
 
-    activeToast =
-      toastQueue.shift();
-
-    toastClosing = false;
-
-    activeToast.classList.remove(
-      "is-leaving"
-    );
-
-    activeToast.classList.add(
-      "is-visible"
-    );
-
-    const closeButton =
-      activeToast.querySelector(
-        ".leave-create-p-toast-close"
-      );
-
-    if (closeButton) {
-      closeButton.onclick =
-        closeActiveToast;
-    }
-
-    toastTimer =
-      window.setTimeout(
-        closeActiveToast,
-        4200
-      );
-  }
-
-  function closeActiveToast() {
-    if (
-      !activeToast ||
-      toastClosing
-    ) {
-      return;
-    }
-
-    toastClosing = true;
-
-    if (toastTimer) {
-      window.clearTimeout(
-        toastTimer
-      );
-
-      toastTimer = null;
-    }
-
-    activeToast.classList.remove(
-      "is-visible"
-    );
-
-    activeToast.classList.add(
-      "is-leaving"
-    );
-
-    const toastToRemove =
-      activeToast;
-
-    window.setTimeout(
+    script.addEventListener(
+      "load",
       function () {
-        toastToRemove.remove();
+        script.dataset.loaded =
+          "true";
 
-        activeToast = null;
-        toastClosing = false;
-
-        showNextToast();
+        callback();
       },
-      220
-    );
-  }
-
-  showNextToast();
-
-  /* =========================================================
-     HELPERS
-  ========================================================= */
-
-  function escapeHtml(value) {
-    return String(value || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  }
-
-  function getInitials(
-    name,
-    username
-  ) {
-    const source =
-      String(
-        name ||
-        username ||
-        "?"
-      ).trim();
-
-    if (!source) {
-      return "?";
-    }
-
-    const parts =
-      source
-        .split(/\s+/)
-        .filter(Boolean);
-
-    if (parts.length >= 2) {
-      return (
-        parts[0].charAt(0) +
-        parts[1].charAt(0)
-      ).toUpperCase();
-    }
-
-    return source
-      .slice(0, 2)
-      .toUpperCase();
-  }
-
-  /* =========================================================
-     EMPLOYEE DROPDOWN
-  ========================================================= */
-
-  function positionEmployeeDropdown() {
-    if (
-      !employeeSearchInput ||
-      !employeeDropdown ||
-      !employeeDropdown
-        .classList
-        .contains("show")
-    ) {
-      return;
-    }
-
-    const rect =
-      employeeSearchInput
-        .getBoundingClientRect();
-
-    const viewportHeight =
-      window.innerHeight;
-
-    const viewportWidth =
-      window.innerWidth;
-
-    const gap = 6;
-
-    const dropdownHeight =
-      Math.min(
-        employeeDropdown.scrollHeight ||
-        240,
-        260
-      );
-
-    const spaceBelow =
-      viewportHeight -
-      rect.bottom;
-
-    const spaceAbove =
-      rect.top;
-
-    const openUp =
-      spaceBelow <
-        dropdownHeight + gap &&
-      spaceAbove >
-        spaceBelow;
-
-    let left =
-      rect.left;
-
-    const width =
-      rect.width;
-
-    if (
-      left + width >
-      viewportWidth - 8
-    ) {
-      left =
-        Math.max(
-          8,
-          viewportWidth -
-          width -
-          8
-        );
-    }
-
-    employeeDropdown.style.left =
-      Math.round(left) + "px";
-
-    employeeDropdown.style.width =
-      Math.round(width) + "px";
-
-    employeeDropdown.style.maxWidth =
-      Math.round(width) + "px";
-
-    if (openUp) {
-      employeeDropdown.style.top =
-        "auto";
-
-      employeeDropdown.style.bottom =
-        Math.round(
-          viewportHeight -
-          rect.top +
-          gap
-        ) + "px";
-    } else {
-      employeeDropdown.style.bottom =
-        "auto";
-
-      employeeDropdown.style.top =
-        Math.round(
-          rect.bottom +
-          gap
-        ) + "px";
-    }
-  }
-
-  function openEmployeeDropdown() {
-    if (!employeeDropdown) {
-      return;
-    }
-
-    employeeDropdown.classList.add(
-      "show"
-    );
-
-    window.requestAnimationFrame(
-      positionEmployeeDropdown
-    );
-  }
-
-  function closeEmployeeDropdown() {
-    if (!employeeDropdown) {
-      return;
-    }
-
-    employeeDropdown.classList.remove(
-      "show"
-    );
-
-    clearEmployeeHighlight();
-  }
-
-  function clearEmployeeHighlight() {
-    employeeOptions.forEach(
-      function (option) {
-        option.classList.remove(
-          "highlighted"
-        );
+      {
+        once: true
       }
     );
 
-    activeEmployeeIndex = -1;
-  }
-
-  function highlightEmployeeOption(
-    index
-  ) {
-    employeeOptions.forEach(
-      function (option) {
-        option.classList.remove(
-          "highlighted"
+    script.addEventListener(
+      "error",
+      function () {
+        console.error(
+          "Flatpickr could not be loaded."
         );
+      },
+      {
+        once: true
       }
     );
+  }
 
-    if (!employeeOptions.length) {
-      activeEmployeeIndex = -1;
+  function initializeLeaveCreatePage() {
+    const page =
+      document.querySelector(
+        PAGE_SELECTOR
+      );
+
+    if (!page) {
       return;
-    }
-
-    if (index < 0) {
-      index =
-        employeeOptions.length - 1;
     }
 
     if (
-      index >=
-      employeeOptions.length
+      page.dataset.leaveCreateInitialized ===
+      "true"
     ) {
-      index = 0;
-    }
-
-    activeEmployeeIndex =
-      index;
-
-    employeeOptions[index]
-      .classList.add(
-        "highlighted"
-      );
-
-    employeeOptions[index]
-      .scrollIntoView({
-        block: "nearest"
-      });
-  }
-
-  function renderEmployeeState(
-    title,
-    subtitle
-  ) {
-    if (!employeeDropdown) {
       return;
     }
 
-    employeeDropdown.innerHTML = `
-      <div class="leave-create-p-employee-state">
-        <div>
-          ${escapeHtml(title)}
-        </div>
-
-        ${
-          subtitle
-            ? `
-              <div style="margin-top:3px;font-size:.49rem;">
-                ${escapeHtml(subtitle)}
-              </div>
-            `
-            : ""
-        }
-      </div>
-    `;
-
-    employeeOptions = [];
-    activeEmployeeIndex = -1;
-
-    openEmployeeDropdown();
-  }
-
-  function renderEmployees(users) {
-    if (!employeeDropdown) {
-      return;
-    }
-
-    employeeDropdown.innerHTML =
-      "";
+    page.dataset.leaveCreateInitialized =
+      "true";
 
     if (
-      !Array.isArray(users) ||
-      users.length === 0
+      window.leaveCreatePageController
     ) {
-      renderEmployeeState(
-        "No employee found",
-        "Try another keyword"
-      );
-
-      return;
+      window.leaveCreatePageController
+        .abort();
     }
 
-    users.forEach(
-      function (user) {
-        const option =
-          document.createElement(
-            "button"
-          );
-
-        option.type =
-          "button";
-
-        option.className =
-          "leave-create-p-employee-option";
-
-        const employeeName =
-          user.name ||
-          user.label ||
-          user.username ||
-          "Employee";
-
-        const employeeLabel =
-          user.label ||
-          employeeName;
-
-        const metaParts = [];
-
-        if (user.username) {
-          metaParts.push(
-            "@" + user.username
-          );
-        }
-
-        if (user.email) {
-          metaParts.push(
-            user.email
-          );
-        }
-
-        option.innerHTML = `
-          <span class="leave-create-p-employee-avatar">
-            ${escapeHtml(
-              getInitials(
-                employeeName,
-                user.username
-              )
-            )}
-          </span>
-
-          <span class="leave-create-p-employee-copy">
-            <span class="leave-create-p-employee-name">
-              ${escapeHtml(
-                employeeName
-              )}
-            </span>
-
-            <span class="leave-create-p-employee-meta">
-              ${escapeHtml(
-                metaParts.join(" · ")
-              )}
-            </span>
-          </span>
-        `;
-
-        option.addEventListener(
-          "click",
-          function () {
-            selectEmployee({
-              id: user.id,
-              name: employeeName,
-              label: employeeLabel,
-              username:
-                user.username || "",
-              email:
-                user.email || ""
-            });
-          }
-        );
-
-        employeeDropdown.appendChild(
-          option
-        );
-      }
-    );
-
-    employeeOptions =
-      Array.from(
-        employeeDropdown
-          .querySelectorAll(
-            ".leave-create-p-employee-option"
-          )
-      );
-
-    clearEmployeeHighlight();
-    openEmployeeDropdown();
-  }
-
-  function searchEmployees(query) {
-    if (
-      employeeRequestController
-    ) {
-      employeeRequestController.abort();
-    }
-
-    employeeRequestController =
+    const controller =
       new AbortController();
 
-    renderEmployeeState(
-      "Searching employees...",
-      "Please wait"
-    );
+    const signal =
+      controller.signal;
 
-    fetch(
-      "{% url 'leave_user_search_ajax' %}?q=" +
-      encodeURIComponent(
-        query || ""
-      ),
-      {
-        headers: {
-          "X-Requested-With":
-            "XMLHttpRequest"
-        },
-        signal:
-          employeeRequestController.signal
-      }
-    )
-      .then(function (response) {
-        if (!response.ok) {
-          throw new Error(
-            "Unable to load employees"
-          );
-        }
+    window.leaveCreatePageController =
+      controller;
 
-        return response.json();
-      })
-      .then(function (data) {
-        if (
-          data &&
-          data.success
-        ) {
-          renderEmployees(
-            data.users || []
-          );
-        } else {
-          renderEmployees([]);
-        }
-      })
-      .catch(function (error) {
-        if (
-          error.name ===
-          "AbortError"
-        ) {
-          return;
-        }
+    const form =
+      document.getElementById(
+        "leaveCreateForm"
+      );
 
-        renderEmployeeState(
-          "Could not load employees",
-          "Please try again"
-        );
-      });
-  }
+    const saveButton =
+      document.getElementById(
+        "leaveCreateSaveButton"
+      );
 
-  function selectEmployee(user) {
-    if (
-      !user ||
-      !employeeHiddenInput
+    const employeeHiddenInput =
+      document.getElementById(
+        "{{ form.employee.id_for_label }}"
+      );
+
+    const employeeSearchInput =
+      document.getElementById(
+        "leaveCreateEmployeeSearch"
+      );
+
+    const employeeDropdown =
+      document.getElementById(
+        "leaveCreateEmployeeDropdown"
+      );
+
+    const employeeClearButton =
+      document.getElementById(
+        "leaveCreateEmployeeClear"
+      );
+
+    const selectedEmployee =
+      document.getElementById(
+        "leaveCreateSelectedEmployee"
+      );
+
+    const selectedEmployeeName =
+      document.getElementById(
+        "leaveCreateSelectedName"
+      );
+
+    const selectedEmployeeMeta =
+      document.getElementById(
+        "leaveCreateSelectedMeta"
+      );
+
+    const leaveDatesInput =
+      document.getElementById(
+        "{{ form.leave_dates.id_for_label }}"
+      );
+
+    const datePreview =
+      document.getElementById(
+        "leaveCreateDatePreview"
+      );
+
+    let employeeSearchTimer =
+      null;
+
+    let employeeRequest =
+      null;
+
+    let employeeOptions =
+      [];
+
+    let activeEmployeeIndex =
+      -1;
+
+    let resizeTimer =
+      null;
+
+    let submitting =
+      false;
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getInitials(
+      name,
+      username
     ) {
-      return;
-    }
+      const source =
+        String(
+          name ||
+          username ||
+          "?"
+        ).trim();
 
-    employeeHiddenInput.value =
-      user.id || "";
+      const parts =
+        source
+          .split(/\s+/)
+          .filter(Boolean);
 
-    employeeSearchInput.value =
-      user.label ||
-      user.name ||
-      user.username ||
-      "";
-
-    selectedEmployeeName.textContent =
-      user.name ||
-      user.label ||
-      user.username ||
-      "Selected Employee";
-
-    const metaParts = [];
-
-    if (user.username) {
-      metaParts.push(
-        "@" + user.username
-      );
-    }
-
-    if (user.email) {
-      metaParts.push(
-        user.email
-      );
-    }
-
-    selectedEmployeeMeta.textContent =
-      metaParts.join(" · ");
-
-    selectedEmployeeCard
-      .classList.add("show");
-
-    employeeClearButton
-      .classList.add("show");
-
-    closeEmployeeDropdown();
-  }
-
-  function clearEmployee() {
-    if (employeeHiddenInput) {
-      employeeHiddenInput.value =
-        "";
-    }
-
-    employeeSearchInput.value =
-      "";
-
-    selectedEmployeeName.textContent =
-      "No employee selected";
-
-    selectedEmployeeMeta.textContent =
-      "";
-
-    selectedEmployeeCard
-      .classList.remove("show");
-
-    employeeClearButton
-      .classList.remove("show");
-
-    employeeSearchInput.focus();
-
-    searchEmployees("");
-  }
-
-  /* =========================================================
-     DATE PICKER
-  ========================================================= */
-
-  function renderDatePreview(value) {
-    if (!datePreview) {
-      return;
-    }
-
-    datePreview.innerHTML =
-      "";
-
-    const dates =
-      String(value || "")
-        .split(",")
-        .map(function (item) {
-          return item.trim();
-        })
-        .filter(Boolean);
-
-    dates.forEach(
-      function (date) {
-        const chip =
-          document.createElement(
-            "span"
-          );
-
-        chip.className =
-          "leave-create-p-date-chip";
-
-        chip.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="none">
-            <rect
-              x="4"
-              y="5"
-              width="16"
-              height="15"
-              rx="2"
-              stroke="currentColor"
-              stroke-width="1.9"
-            />
-
-            <path
-              d="M8 3V7M16 3V7M4 10H20"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-            />
-
-            <path
-              d="M9 15L11 17L15 13"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-
-          <span>
-            ${escapeHtml(date)}
-          </span>
-        `;
-
-        datePreview.appendChild(
-          chip
-        );
+      if (parts.length >= 2) {
+        return (
+          parts[0].charAt(0) +
+          parts[1].charAt(0)
+        ).toUpperCase();
       }
-    );
-  }
 
-  if (
-    leaveDatesInput &&
-    window.flatpickr
-  ) {
-    flatpickr(
-      leaveDatesInput,
-      {
-        mode: "multiple",
-        dateFormat: "Y-m-d",
-        conjunction: ",",
-        allowInput: true,
-        disableMobile: true,
-        animate: false,
-        static: false,
-        appendTo:
-          document.body,
-        positionElement:
-          leaveDatesInput,
-        position:
-          "auto left",
+      return source
+        .slice(0, 2)
+        .toUpperCase();
+    }
 
-        onChange: function (
-          selectedDates,
-          dateString
-        ) {
-          renderDatePreview(
-            dateString
+    function positionEmployeeDropdown() {
+      if (
+        !employeeSearchInput ||
+        !employeeDropdown ||
+        !employeeDropdown
+          .classList
+          .contains("show")
+      ) {
+        return;
+      }
+
+      const rect =
+        employeeSearchInput
+          .getBoundingClientRect();
+
+      const viewportWidth =
+        window.innerWidth;
+
+      const viewportHeight =
+        window.innerHeight;
+
+      const width =
+        Math.min(
+          rect.width,
+          viewportWidth - 16
+        );
+
+      const dropdownHeight =
+        Math.min(
+          employeeDropdown.scrollHeight ||
+          280,
+          280
+        );
+
+      const availableBelow =
+        viewportHeight -
+        rect.bottom;
+
+      const availableAbove =
+        rect.top;
+
+      const openAbove =
+        availableBelow <
+          dropdownHeight + 8 &&
+        availableAbove >
+          availableBelow;
+
+      let left =
+        Math.max(
+          8,
+          rect.left
+        );
+
+      if (
+        left + width >
+        viewportWidth - 8
+      ) {
+        left =
+          viewportWidth -
+          width -
+          8;
+      }
+
+      employeeDropdown.style.left =
+        Math.round(left) + "px";
+
+      employeeDropdown.style.width =
+        Math.round(width) + "px";
+
+      employeeDropdown.style.maxWidth =
+        Math.round(width) + "px";
+
+      if (openAbove) {
+        employeeDropdown.style.top =
+          "auto";
+
+        employeeDropdown.style.bottom =
+          Math.round(
+            viewportHeight -
+            rect.top +
+            7
+          ) + "px";
+      } else {
+        employeeDropdown.style.bottom =
+          "auto";
+
+        employeeDropdown.style.top =
+          Math.round(
+            rect.bottom + 7
+          ) + "px";
+      }
+    }
+
+    function openEmployeeDropdown() {
+      if (!employeeDropdown) {
+        return;
+      }
+
+      employeeDropdown
+        .classList
+        .add("show");
+
+      window.requestAnimationFrame(
+        positionEmployeeDropdown
+      );
+    }
+
+    function clearEmployeeHighlight() {
+      employeeOptions.forEach(
+        function (option) {
+          option.classList.remove(
+            "highlighted"
           );
-        },
+        }
+      );
 
-        onReady: function (
-          selectedDates,
-          dateString,
-          instance
-        ) {
-          renderDatePreview(
-            dateString
+      activeEmployeeIndex =
+        -1;
+    }
+
+    function closeEmployeeDropdown() {
+      if (!employeeDropdown) {
+        return;
+      }
+
+      employeeDropdown
+        .classList
+        .remove("show");
+
+      clearEmployeeHighlight();
+    }
+
+    function highlightEmployeeOption(
+      index
+    ) {
+      employeeOptions.forEach(
+        function (option) {
+          option.classList.remove(
+            "highlighted"
           );
+        }
+      );
 
-          if (
-            instance &&
-            instance.calendarContainer
-          ) {
-            instance
-              .calendarContainer
-              .classList.add(
-                "leave-create-p-calendar"
-              );
+      if (!employeeOptions.length) {
+        activeEmployeeIndex =
+          -1;
+
+        return;
+      }
+
+      if (index < 0) {
+        index =
+          employeeOptions.length - 1;
+      }
+
+      if (
+        index >=
+        employeeOptions.length
+      ) {
+        index = 0;
+      }
+
+      activeEmployeeIndex =
+        index;
+
+      employeeOptions[index]
+        .classList
+        .add("highlighted");
+
+      employeeOptions[index]
+        .scrollIntoView({
+          block: "nearest"
+        });
+    }
+
+    function renderEmployeeState(
+      title,
+      subtitle
+    ) {
+      if (!employeeDropdown) {
+        return;
+      }
+
+      employeeDropdown.innerHTML = `
+        <div class="leave-create-employee-state">
+          <div>
+            ${escapeHtml(title)}
+          </div>
+
+          ${
+            subtitle
+              ? `
+                <div style="margin-top:4px;font-size:.5rem;">
+                  ${escapeHtml(subtitle)}
+                </div>
+              `
+              : ""
           }
-        },
+        </div>
+      `;
 
-        onValueUpdate: function (
-          selectedDates,
-          dateString
-        ) {
-          renderDatePreview(
-            dateString
-          );
-        }
+      employeeOptions =
+        [];
+
+      activeEmployeeIndex =
+        -1;
+
+      openEmployeeDropdown();
+    }
+
+    function selectEmployee(user) {
+      if (
+        !user ||
+        !employeeHiddenInput
+      ) {
+        return;
       }
-    );
-  }
 
-  /* =========================================================
-     EVENTS
-  ========================================================= */
+      employeeHiddenInput.value =
+        user.id || "";
 
-  if (employeeSearchInput) {
-    employeeSearchInput.addEventListener(
-      "focus",
-      function () {
-        searchEmployees(
-          employeeSearchInput.value
+      employeeSearchInput.value =
+        user.label ||
+        user.name ||
+        user.username ||
+        "";
+
+      selectedEmployeeName.textContent =
+        user.name ||
+        user.label ||
+        user.username ||
+        "Selected Employee";
+
+      const metadata =
+        [];
+
+      if (user.username) {
+        metadata.push(
+          "@" + user.username
         );
       }
-    );
 
-    employeeSearchInput.addEventListener(
-      "click",
-      function () {
-        if (
-          !employeeDropdown
-            .classList
-            .contains("show")
-        ) {
-          searchEmployees(
-            employeeSearchInput.value
-          );
-        }
+      if (user.email) {
+        metadata.push(
+          user.email
+        );
       }
-    );
 
-    employeeSearchInput.addEventListener(
-      "input",
-      function () {
-        window.clearTimeout(
-          employeeSearchTimer
+      selectedEmployeeMeta.textContent =
+        metadata.join(" · ");
+
+      selectedEmployee
+        .classList
+        .add("show");
+
+      employeeClearButton
+        .classList
+        .add("show");
+
+      closeEmployeeDropdown();
+    }
+
+    function renderEmployees(users) {
+      if (!employeeDropdown) {
+        return;
+      }
+
+      employeeDropdown.innerHTML =
+        "";
+
+      if (
+        !Array.isArray(users) ||
+        !users.length
+      ) {
+        renderEmployeeState(
+          "No employee found",
+          "Try another keyword"
         );
 
-        if (employeeHiddenInput) {
-          employeeHiddenInput.value =
-            "";
-        }
+        return;
+      }
 
-        selectedEmployeeCard
-          .classList.remove("show");
+      users.forEach(
+        function (user) {
+          const option =
+            document.createElement(
+              "button"
+            );
 
-        employeeClearButton
-          .classList.toggle(
-            "show",
-            Boolean(
-              employeeSearchInput.value
-            )
-          );
+          option.type =
+            "button";
 
-        employeeSearchTimer =
-          window.setTimeout(
+          option.className =
+            "leave-create-employee-option";
+
+          const employeeName =
+            user.name ||
+            user.label ||
+            user.username ||
+            "Employee";
+
+          const metadata =
+            [];
+
+          if (user.username) {
+            metadata.push(
+              "@" + user.username
+            );
+          }
+
+          if (user.email) {
+            metadata.push(
+              user.email
+            );
+          }
+
+          option.innerHTML = `
+            <span class="leave-create-employee-avatar">
+              ${escapeHtml(
+                getInitials(
+                  employeeName,
+                  user.username
+                )
+              )}
+            </span>
+
+            <span class="leave-create-employee-copy">
+              <span class="leave-create-employee-name">
+                ${escapeHtml(
+                  employeeName
+                )}
+              </span>
+
+              <span class="leave-create-employee-meta">
+                ${escapeHtml(
+                  metadata.join(" · ")
+                )}
+              </span>
+            </span>
+          `;
+
+          option.addEventListener(
+            "click",
             function () {
+              selectEmployee({
+                id:
+                  user.id,
+
+                name:
+                  employeeName,
+
+                label:
+                  user.label ||
+                  employeeName,
+
+                username:
+                  user.username || "",
+
+                email:
+                  user.email || ""
+              });
+            },
+            {
+              signal: signal
+            }
+          );
+
+          employeeDropdown
+            .appendChild(option);
+        }
+      );
+
+      employeeOptions =
+        Array.from(
+          employeeDropdown
+            .querySelectorAll(
+              ".leave-create-employee-option"
+            )
+        );
+
+      openEmployeeDropdown();
+    }
+
+    function searchEmployees(query) {
+      if (employeeRequest) {
+        employeeRequest.abort();
+      }
+
+      employeeRequest =
+        new AbortController();
+
+      renderEmployeeState(
+        "Searching employees...",
+        "Please wait"
+      );
+
+      fetch(
+        "{% url 'leave_user_search_ajax' %}?q=" +
+        encodeURIComponent(
+          query || ""
+        ),
+        {
+          headers: {
+            "X-Requested-With":
+              "XMLHttpRequest"
+          },
+
+          signal:
+            employeeRequest.signal
+        }
+      )
+        .then(
+          function (response) {
+            if (!response.ok) {
+              throw new Error(
+                "Unable to load employees"
+              );
+            }
+
+            return response.json();
+          }
+        )
+        .then(
+          function (data) {
+            renderEmployees(
+              data &&
+              data.success
+                ? data.users || []
+                : []
+            );
+          }
+        )
+        .catch(
+          function (error) {
+            if (
+              error.name ===
+              "AbortError"
+            ) {
+              return;
+            }
+
+            renderEmployeeState(
+              "Could not load employees",
+              "Please try again"
+            );
+          }
+        );
+    }
+
+    function clearEmployee() {
+      if (employeeHiddenInput) {
+        employeeHiddenInput.value =
+          "";
+      }
+
+      employeeSearchInput.value =
+        "";
+
+      selectedEmployeeName.textContent =
+        "No employee selected";
+
+      selectedEmployeeMeta.textContent =
+        "";
+
+      selectedEmployee
+        .classList
+        .remove("show");
+
+      employeeClearButton
+        .classList
+        .remove("show");
+
+      employeeSearchInput.focus();
+
+      searchEmployees("");
+    }
+
+    function renderDatePreview(value) {
+      if (!datePreview) {
+        return;
+      }
+
+      datePreview.innerHTML =
+        "";
+
+      const dates =
+        String(value || "")
+          .split(",")
+          .map(
+            function (date) {
+              return date.trim();
+            }
+          )
+          .filter(Boolean);
+
+      dates.forEach(
+        function (date, index) {
+          const chip =
+            document.createElement(
+              "span"
+            );
+
+          chip.className =
+            "leave-create-date-chip";
+
+          chip.style.animationDelay =
+            Math.min(
+              index * 0.035,
+              0.24
+            ) + "s";
+
+          chip.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect
+                x="4"
+                y="5"
+                width="16"
+                height="15"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+              <path
+                d="M8 3V7M16 3V7M4 10H20"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <span>
+              ${escapeHtml(date)}
+            </span>
+          `;
+
+          datePreview.appendChild(
+            chip
+          );
+        }
+      );
+    }
+
+    function initializeDatePicker() {
+      if (
+        !leaveDatesInput ||
+        !window.flatpickr
+      ) {
+        return;
+      }
+
+      if (
+        leaveDatesInput._flatpickr
+      ) {
+        renderDatePreview(
+          leaveDatesInput.value
+        );
+
+        return;
+      }
+
+      window.flatpickr(
+        leaveDatesInput,
+        {
+          mode:
+            "multiple",
+
+          dateFormat:
+            "Y-m-d",
+
+          conjunction:
+            ",",
+
+          allowInput:
+            true,
+
+          disableMobile:
+            true,
+
+          animate:
+            false,
+
+          appendTo:
+            document.body,
+
+          positionElement:
+            leaveDatesInput,
+
+          position:
+            "auto left",
+
+          onChange:
+            function (
+              selectedDates,
+              dateString
+            ) {
+              renderDatePreview(
+                dateString
+              );
+            },
+
+          onReady:
+            function (
+              selectedDates,
+              dateString
+            ) {
+              renderDatePreview(
+                dateString
+              );
+            },
+
+          onValueUpdate:
+            function (
+              selectedDates,
+              dateString
+            ) {
+              renderDatePreview(
+                dateString
+              );
+            }
+        }
+      );
+    }
+
+    loadFlatpickr(
+      initializeDatePicker
+    );
+
+    if (employeeSearchInput) {
+      employeeSearchInput
+        .addEventListener(
+          "focus",
+          function () {
+            searchEmployees(
+              employeeSearchInput.value
+            );
+          },
+          {
+            signal: signal
+          }
+        );
+
+      employeeSearchInput
+        .addEventListener(
+          "click",
+          function () {
+            if (
+              !employeeDropdown
+                .classList
+                .contains("show")
+            ) {
               searchEmployees(
                 employeeSearchInput.value
               );
-            },
-            250
-          );
+            }
+          },
+          {
+            signal: signal
+          }
+        );
+
+      employeeSearchInput
+        .addEventListener(
+          "input",
+          function () {
+            window.clearTimeout(
+              employeeSearchTimer
+            );
+
+            if (
+              employeeHiddenInput
+            ) {
+              employeeHiddenInput.value =
+                "";
+            }
+
+            selectedEmployee
+              .classList
+              .remove("show");
+
+            employeeClearButton
+              .classList
+              .toggle(
+                "show",
+                Boolean(
+                  employeeSearchInput.value
+                )
+              );
+
+            employeeSearchTimer =
+              window.setTimeout(
+                function () {
+                  searchEmployees(
+                    employeeSearchInput.value
+                  );
+                },
+                240
+              );
+          },
+          {
+            signal: signal
+          }
+        );
+
+      employeeSearchInput
+        .addEventListener(
+          "keydown",
+          function (event) {
+            if (
+              event.key ===
+              "ArrowDown"
+            ) {
+              event.preventDefault();
+
+              highlightEmployeeOption(
+                activeEmployeeIndex + 1
+              );
+            }
+
+            if (
+              event.key ===
+              "ArrowUp"
+            ) {
+              event.preventDefault();
+
+              highlightEmployeeOption(
+                activeEmployeeIndex - 1
+              );
+            }
+
+            if (
+              event.key ===
+                "Enter" &&
+              activeEmployeeIndex >= 0 &&
+              employeeOptions[
+                activeEmployeeIndex
+              ]
+            ) {
+              event.preventDefault();
+
+              employeeOptions[
+                activeEmployeeIndex
+              ].click();
+            }
+
+            if (
+              event.key ===
+              "Escape"
+            ) {
+              closeEmployeeDropdown();
+            }
+          },
+          {
+            signal: signal
+          }
+        );
+    }
+
+    if (employeeClearButton) {
+      employeeClearButton
+        .addEventListener(
+          "click",
+          clearEmployee,
+          {
+            signal: signal
+          }
+        );
+    }
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (
+          !event.target.closest(
+            "#leaveCreateEmployeeSearch"
+          ) &&
+          !event.target.closest(
+            "#leaveCreateEmployeeDropdown"
+          ) &&
+          !event.target.closest(
+            "#leaveCreateEmployeeClear"
+          )
+        ) {
+          closeEmployeeDropdown();
+        }
+      },
+      {
+        signal: signal
       }
     );
 
-    employeeSearchInput.addEventListener(
+    document.addEventListener(
       "keydown",
       function (event) {
-        if (
-          event.key ===
-          "ArrowDown"
-        ) {
-          event.preventDefault();
-
-          if (
-            !employeeDropdown
-              .classList
-              .contains("show")
-          ) {
-            searchEmployees(
-              employeeSearchInput.value
-            );
-          }
-
-          highlightEmployeeOption(
-            activeEmployeeIndex + 1
-          );
-        }
-
-        if (
-          event.key ===
-          "ArrowUp"
-        ) {
-          event.preventDefault();
-
-          if (
-            !employeeDropdown
-              .classList
-              .contains("show")
-          ) {
-            searchEmployees(
-              employeeSearchInput.value
-            );
-          }
-
-          highlightEmployeeOption(
-            activeEmployeeIndex - 1
-          );
-        }
-
-        if (
-          event.key === "Enter" &&
-          activeEmployeeIndex >= 0 &&
-          employeeOptions[
-            activeEmployeeIndex
-          ]
-        ) {
-          event.preventDefault();
-
-          employeeOptions[
-            activeEmployeeIndex
-          ].click();
-        }
-
         if (
           event.key ===
           "Escape"
         ) {
           closeEmployeeDropdown();
         }
+      },
+      {
+        signal: signal
       }
     );
-  }
 
-  if (employeeClearButton) {
-    employeeClearButton.addEventListener(
-      "click",
-      clearEmployee
-    );
-  }
-
-  document.addEventListener(
-    "click",
-    function (event) {
-      if (
-        !event.target.closest(
-          "#leaveCreateEmployeeSearch"
-        ) &&
-        !event.target.closest(
-          "#leaveCreateEmployeeDropdown"
-        ) &&
-        !event.target.closest(
-          "#leaveCreateEmployeeClear"
-        )
-      ) {
-        closeEmployeeDropdown();
-      }
-    }
-  );
-
-  document.addEventListener(
-    "keydown",
-    function (event) {
-      if (
-        event.key ===
-        "Escape"
-      ) {
-        closeEmployeeDropdown();
-      }
-    }
-  );
-
-  window.addEventListener(
-    "scroll",
-    function () {
-      if (
-        employeeDropdown &&
-        employeeDropdown
-          .classList
-          .contains("show")
-      ) {
-        positionEmployeeDropdown();
-      }
-    },
-    true
-  );
-
-  window.addEventListener(
-    "resize",
-    function () {
-      window.clearTimeout(
-        resizeTimer
-      );
-
-      resizeTimer =
-        window.setTimeout(
-          function () {
-            if (
-              employeeDropdown &&
-              employeeDropdown
-                .classList
-                .contains("show")
-            ) {
-              positionEmployeeDropdown();
-            }
-          },
-          80
-        );
-    }
-  );
-
-  if (
-    employeeHiddenInput &&
-    employeeHiddenInput.value
-  ) {
-    employeeClearButton
-      .classList.add("show");
-  }
-
-  /* =========================================================
-     FORM SUBMISSION
-  ========================================================= */
-
-  if (
-    form &&
-    saveButton
-  ) {
-    form.addEventListener(
-      "submit",
-      function (event) {
+    window.addEventListener(
+      "scroll",
+      function () {
         if (
-          !employeeHiddenInput ||
-          !employeeHiddenInput.value
+          employeeDropdown &&
+          employeeDropdown
+            .classList
+            .contains("show")
         ) {
-          event.preventDefault();
-
-          employeeSearchInput.focus();
-
-          searchEmployees(
-            employeeSearchInput.value
-          );
-
-          return;
+          positionEmployeeDropdown();
         }
+      },
+      {
+        capture: true,
+        signal: signal
+      }
+    );
 
-        if (
-          !leaveDatesInput ||
-          !leaveDatesInput
-            .value
-            .trim()
-        ) {
-          event.preventDefault();
+    window.addEventListener(
+      "resize",
+      function () {
+        window.clearTimeout(
+          resizeTimer
+        );
 
-          if (
-            leaveDatesInput &&
-            leaveDatesInput._flatpickr
-          ) {
-            leaveDatesInput
-              ._flatpickr
-              .open();
+        resizeTimer =
+          window.setTimeout(
+            function () {
+              if (
+                employeeDropdown &&
+                employeeDropdown
+                  .classList
+                  .contains("show")
+              ) {
+                positionEmployeeDropdown();
+              }
+            },
+            80
+          );
+      },
+      {
+        signal: signal
+      }
+    );
+
+    if (
+      employeeHiddenInput &&
+      employeeHiddenInput.value
+    ) {
+      employeeClearButton
+        .classList
+        .add("show");
+    }
+
+    if (
+      form &&
+      saveButton
+    ) {
+      form.addEventListener(
+        "submit",
+        function (event) {
+          if (submitting) {
+            event.preventDefault();
+            return;
           }
 
-          return;
+          if (
+            !employeeHiddenInput ||
+            !employeeHiddenInput.value
+          ) {
+            event.preventDefault();
+
+            employeeSearchInput.focus();
+
+            searchEmployees(
+              employeeSearchInput.value
+            );
+
+            return;
+          }
+
+          if (
+            !leaveDatesInput ||
+            !leaveDatesInput
+              .value
+              .trim()
+          ) {
+            event.preventDefault();
+
+            if (
+              leaveDatesInput &&
+              leaveDatesInput._flatpickr
+            ) {
+              leaveDatesInput
+                ._flatpickr
+                .open();
+            }
+
+            return;
+          }
+
+          submitting =
+            true;
+
+          saveButton.disabled =
+            true;
+
+          saveButton.innerHTML = `
+            <span class="leave-create-spinner"></span>
+            <span>Creating Leave...</span>
+          `;
+
+          /*
+           * Normal Django POST submission.
+           * No AJAX and no HTMX interception.
+           * The leave_create backend view redirects
+           * to leave_list after a successful save.
+           */
+        },
+        {
+          signal: signal
         }
+      );
+    }
+  }
 
-        saveButton.disabled =
-          true;
+  function reinitializeLeaveCreatePage() {
+    const page =
+      document.querySelector(
+        PAGE_SELECTOR
+      );
 
-        saveButton.innerHTML = `
-          <span class="leave-create-p-spinner"></span>
-          <span>Creating...</span>
-        `;
+    if (page) {
+      page.dataset.leaveCreateInitialized =
+        "false";
+    }
+
+    initializeLeaveCreatePage();
+  }
+
+  /*
+   * Run immediately so JavaScript also works when the page
+   * content is inserted after DOMContentLoaded.
+   */
+  initializeLeaveCreatePage();
+
+  if (
+    document.readyState ===
+    "loading"
+  ) {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeLeaveCreatePage,
+      {
+        once: true
       }
     );
   }
-});
+
+  if (
+    !window.leaveCreateGlobalEventsBound
+  ) {
+    window.leaveCreateGlobalEventsBound =
+      true;
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      reinitializeLeaveCreatePage
+    );
+
+    document.addEventListener(
+      "htmx:historyRestore",
+      reinitializeLeaveCreatePage
+    );
+
+    document.addEventListener(
+      "master:page-loaded",
+      reinitializeLeaveCreatePage
+    );
+
+    document.addEventListener(
+      "turbo:load",
+      reinitializeLeaveCreatePage
+    );
+
+    window.addEventListener(
+      "pageshow",
+      reinitializeLeaveCreatePage
+    );
+  }
+})();
 </script>
 {% endblock %}
