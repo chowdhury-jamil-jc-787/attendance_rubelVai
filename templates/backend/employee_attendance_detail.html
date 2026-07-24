@@ -1687,88 +1687,43 @@
   }
 
   /* =========================================================
-     PAGINATION
+     INFINITE SCROLL
   ========================================================= */
 
-  .employee_details .employee_pagination_wrap {
-    padding:
-      0
-      6px
-      9px;
-  }
-
-  .employee_details .employee_pagination {
+  .employee_details .employee_infinite_sentinel {
+    min-height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
-
-    gap: 3px;
-
-    margin: 0;
-    padding: 0;
-
-    list-style: none;
+    padding: 8px 10px 12px;
+    color: var(--employee-muted);
+    font-size: 0.56rem;
+    text-align: center;
   }
 
-  .employee_details
-  .employee_pagination
-  .page-link {
-    min-width: 27px;
-    min-height: 27px;
-
+  .employee_details .employee_infinite_content {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-
-    margin: 0 !important;
-    padding:
-      4px
-      7px;
-
-    color:
-      var(--employee-primary);
-
-    background:
-      #ffffff;
-
-    border:
-      1px solid
-      var(--employee-border) !important;
-
-    border-radius:
-      7px !important;
-
-    cursor: pointer;
-
-    font-size: 0.52rem;
-    font-weight: 900;
-
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      border-color 150ms ease,
-      transform 150ms ease;
+    gap: 7px;
   }
 
-  .employee_details
-  .employee_pagination
-  .page-link:hover,
-  .employee_details
-  .employee_pagination
-  .page-item.active
-  .page-link {
-    color:
-      #ffffff;
+  .employee_details .employee_infinite_spinner {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    border: 2px solid var(--employee-primary-soft);
+    border-top-color: var(--employee-primary);
+    border-radius: 50%;
+    animation: employeeInfiniteSpin 0.7s linear infinite;
+  }
 
-    background:
-      var(--employee-primary);
+  .employee_details .employee_infinite_sentinel.is-complete
+  .employee_infinite_spinner {
+    display: none;
+  }
 
-    border-color:
-      var(--employee-primary) !important;
-
-    transform:
-      translateY(-1px);
+  .employee_details .employee_infinite_sentinel.is-error {
+    color: var(--employee-danger);
   }
 
   /* =========================================================
@@ -2114,7 +2069,7 @@
           <span class="employee_hero_chip">
             <i class="fas fa-business-time"></i>
 
-            {{ shift_category }}
+            {% firstof shift_name effective_shift_name shift_category "Not assigned" %}
           </span>
 
         </div>
@@ -2976,6 +2931,11 @@
                       Present
                     </span>
 
+                  {% elif row.dashboard_status == "Pending" %}
+                    <span class="employee_badge warning">
+                      Pending
+                    </span>
+
                   {% elif row.dashboard_status == "Leave" %}
                     <span class="employee_badge primary">
                       Leave
@@ -2986,9 +2946,14 @@
                       Absent
                     </span>
 
-                  {% else %}
+                  {% elif row.dashboard_status == "Upcoming" %}
                     <span class="employee_badge muted">
                       Upcoming
+                    </span>
+
+                  {% else %}
+                    <span class="employee_badge muted">
+                      {{ row.dashboard_status|default:"-" }}
                     </span>
                   {% endif %}
                 </td>
@@ -3056,6 +3021,11 @@
                   Present
                 </span>
 
+              {% elif row.dashboard_status == "Pending" %}
+                <span class="employee_badge warning">
+                  Pending
+                </span>
+
               {% elif row.dashboard_status == "Leave" %}
                 <span class="employee_badge primary">
                   Leave
@@ -3066,9 +3036,14 @@
                   Absent
                 </span>
 
-              {% else %}
+              {% elif row.dashboard_status == "Upcoming" %}
                 <span class="employee_badge muted">
                   Upcoming
+                </span>
+
+              {% else %}
+                <span class="employee_badge muted">
+                  {{ row.dashboard_status|default:"-" }}
                 </span>
               {% endif %}
             </div>
@@ -3193,57 +3168,24 @@
     </div>
 
 
-    <!-- Pagination -->
     <div
-      class="employee_pagination_wrap"
-      id="paginationWrap"
+      class="employee_infinite_sentinel{% if not page_obj.has_next %} is-complete{% endif %}"
+      id="employeeInfiniteSentinel"
+      data-current-page="{{ page_obj.number|default:1 }}"
+      data-has-next="{{ page_obj.has_next|yesno:'true,false' }}"
+      aria-live="polite"
     >
-      {% if page_obj.has_other_pages %}
-        <nav aria-label="Employee attendance pagination">
-          <ul class="employee_pagination">
+      <span class="employee_infinite_content">
+        <span class="employee_infinite_spinner"></span>
 
-            {% if page_obj.has_previous %}
-              <li class="page-item">
-                <a
-                  class="page-link ajax-page-link"
-                  data-page="{{ page_obj.previous_page_number }}"
-                >
-                  Prev
-                </a>
-              </li>
-            {% endif %}
-
-
-            {% for num in page_obj.paginator.page_range %}
-              {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
-                <li
-                  class="page-item{% if page_obj.number == num %} active{% endif %}"
-                >
-                  <a
-                    class="page-link ajax-page-link"
-                    data-page="{{ num }}"
-                  >
-                    {{ num }}
-                  </a>
-                </li>
-              {% endif %}
-            {% endfor %}
-
-
-            {% if page_obj.has_next %}
-              <li class="page-item">
-                <a
-                  class="page-link ajax-page-link"
-                  data-page="{{ page_obj.next_page_number }}"
-                >
-                  Next
-                </a>
-              </li>
-            {% endif %}
-
-          </ul>
-        </nav>
-      {% endif %}
+        <span id="employeeInfiniteText">
+          {% if page_obj.has_next %}
+            Scroll to load more attendance
+          {% else %}
+            All attendance loaded
+          {% endif %}
+        </span>
+      </span>
     </div>
 
   </section>
@@ -3308,9 +3250,14 @@
           "detailMobileList"
         );
 
-      const paginationWrap =
+      const infiniteSentinel =
         document.getElementById(
-          "paginationWrap"
+          "employeeInfiniteSentinel"
+        );
+
+      const infiniteText =
+        document.getElementById(
+          "employeeInfiniteText"
         );
 
       const resultCount =
@@ -3358,7 +3305,21 @@
           "statTotalDuration"
         );
 
-      let currentPage = 1;
+      let currentPage =
+        Number(
+          infiniteSentinel &&
+          infiniteSentinel.dataset.currentPage
+        ) || 1;
+
+      let hasNextPage =
+        Boolean(
+          infiniteSentinel &&
+          infiniteSentinel.dataset.hasNext === "true"
+        );
+
+      let attendanceLoading = false;
+      let requestController = null;
+      let infiniteObserver = null;
 
 
       function escapeHtml(value) {
@@ -3469,6 +3430,14 @@
           );
         }
 
+        if (status === "Pending") {
+          return (
+            '<span class="employee_badge warning">' +
+              "Pending" +
+            "</span>"
+          );
+        }
+
         if (status === "Leave") {
           return (
             '<span class="employee_badge primary">' +
@@ -3485,9 +3454,17 @@
           );
         }
 
+        if (status === "Upcoming") {
+          return (
+            '<span class="employee_badge muted">' +
+              "Upcoming" +
+            "</span>"
+          );
+        }
+
         return (
           '<span class="employee_badge muted">' +
-            "Upcoming" +
+            escapeHtml(status || "-") +
           "</span>"
         );
       }
@@ -3506,6 +3483,231 @@
             ) +
           "</span>"
         );
+      }
+
+
+      function renderTableRows(rows) {
+        return rows.map(
+          function (row) {
+            const shift =
+              getShiftDisplay(row);
+
+            const shiftSecondary =
+              shift.secondary
+                ? (
+                  '<span class="employee_secondary_text">' +
+                    escapeHtml(
+                      shift.secondary
+                    ) +
+                  "</span>"
+                )
+                : "";
+
+            const logoutSecondary =
+              row.logout_date &&
+              row.logout_date !== row.date_display
+                ? (
+                  '<span class="employee_secondary_text">' +
+                    escapeHtml(
+                      row.logout_date
+                    ) +
+                  "</span>"
+                )
+                : "";
+
+            return (
+              "<tr>" +
+                '<td class="col_date">' +
+                  '<span class="employee_badge date">' +
+                    escapeHtml(
+                      row.date_display || "-"
+                    ) +
+                  "</span>" +
+                "</td>" +
+
+                '<td class="col_day">' +
+                  '<span class="employee_primary_text">' +
+                    escapeHtml(
+                      row.day_name || "-"
+                    ) +
+                  "</span>" +
+                "</td>" +
+
+                '<td class="col_shift">' +
+                  '<span class="employee_badge shift">' +
+                    '<span class="employee_truncate">' +
+                      escapeHtml(
+                        shift.main
+                      ) +
+                    "</span>" +
+                  "</span>" +
+                  shiftSecondary +
+                "</td>" +
+
+                '<td class="col_time">' +
+                  standardBadge(
+                    row.login_time || "-",
+                    row.login_time
+                      ? "time"
+                      : "muted"
+                  ) +
+                "</td>" +
+
+                '<td class="col_time">' +
+                  standardBadge(
+                    row.logout_time || "-",
+                    row.logout_time
+                      ? "time"
+                      : "muted"
+                  ) +
+                  logoutSecondary +
+                "</td>" +
+
+                '<td class="col_duration">' +
+                  standardBadge(
+                    row.duration || "-",
+                    "duration"
+                  ) +
+                "</td>" +
+
+                '<td class="col_late">' +
+                  (
+                    row.late &&
+                    row.late !== "-"
+                      ? standardBadge(
+                          row.late,
+                          "danger"
+                        )
+                      : standardBadge(
+                          "-",
+                          "success"
+                        )
+                  ) +
+                "</td>" +
+
+                '<td class="col_early">' +
+                  (
+                    row.early_out &&
+                    row.early_out !== "-"
+                      ? standardBadge(
+                          row.early_out,
+                          "warning"
+                        )
+                      : standardBadge(
+                          "-",
+                          "success"
+                        )
+                  ) +
+                "</td>" +
+
+                '<td class="col_status">' +
+                  remarkBadge(
+                    row.dashboard_status ||
+                    "-"
+                  ) +
+                "</td>" +
+              "</tr>"
+            );
+          }
+        ).join("");
+      }
+
+
+      function renderMobileCards(rows) {
+        return rows.map(
+          function (row) {
+            const shift =
+              getShiftDisplay(row);
+
+            return (
+              '<article class="employee_mobile_card">' +
+                '<div class="employee_mobile_top">' +
+                  "<div>" +
+                    '<div class="employee_mobile_date">' +
+                      escapeHtml(
+                        row.date_display || "-"
+                      ) +
+                    "</div>" +
+                    '<div class="employee_mobile_day">' +
+                      escapeHtml(
+                        row.day_name || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+                  remarkBadge(
+                    row.dashboard_status ||
+                    "-"
+                  ) +
+                "</div>" +
+
+                '<div class="employee_mobile_grid">' +
+                  '<div class="employee_mobile_info">' +
+                    '<div class="employee_mobile_label">Shift</div>' +
+                    '<div class="employee_mobile_value">' +
+                      escapeHtml(
+                        shift.main
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="employee_mobile_info">' +
+                    '<div class="employee_mobile_label">Login</div>' +
+                    '<div class="employee_mobile_value">' +
+                      escapeHtml(
+                        row.login_time || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="employee_mobile_info">' +
+                    '<div class="employee_mobile_label">Logout</div>' +
+                    '<div class="employee_mobile_value">' +
+                      escapeHtml(
+                        row.logout_time || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="employee_mobile_info">' +
+                    '<div class="employee_mobile_label">Duration</div>' +
+                    '<div class="employee_mobile_value">' +
+                      escapeHtml(
+                        row.duration || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="employee_mobile_info">' +
+                    '<div class="employee_mobile_label">Late</div>' +
+                    '<div class="employee_mobile_value">' +
+                      escapeHtml(
+                        row.late || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="employee_mobile_info">' +
+                    '<div class="employee_mobile_label">Early Out</div>' +
+                    '<div class="employee_mobile_value">' +
+                      escapeHtml(
+                        row.early_out || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="employee_mobile_info">' +
+                    '<div class="employee_mobile_label">Remarks</div>' +
+                    '<div class="employee_mobile_value">' +
+                      escapeHtml(
+                        row.dashboard_status || "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+                "</div>" +
+              "</article>"
+            );
+          }
+        ).join("");
       }
 
 
@@ -3537,130 +3739,7 @@
         }
 
         tableBody.innerHTML =
-          rows.map(
-            function (row) {
-              const shift =
-                getShiftDisplay(row);
-
-              const shiftSecondary =
-                shift.secondary
-                  ? (
-                    '<span class="employee_secondary_text">' +
-                      escapeHtml(
-                        shift.secondary
-                      ) +
-                    "</span>"
-                  )
-                  : "";
-
-              const logoutSecondary =
-                row.logout_date
-                  ? (
-                    '<span class="employee_secondary_text">' +
-                      escapeHtml(
-                        row.logout_date
-                      ) +
-                    "</span>"
-                  )
-                  : "";
-
-              return (
-                "<tr>" +
-
-                  '<td class="col_date">' +
-                    '<span class="employee_badge date">' +
-                      escapeHtml(
-                        row.date_display || "-"
-                      ) +
-                    "</span>" +
-                  "</td>" +
-
-                  '<td class="col_day">' +
-                    '<span class="employee_primary_text">' +
-                      escapeHtml(
-                        row.day_name || "-"
-                      ) +
-                    "</span>" +
-                  "</td>" +
-
-                  '<td class="col_shift">' +
-                    '<span class="employee_badge shift">' +
-                      '<span class="employee_truncate">' +
-                        escapeHtml(
-                          shift.main
-                        ) +
-                      "</span>" +
-                    "</span>" +
-                    shiftSecondary +
-                  "</td>" +
-
-                  '<td class="col_time">' +
-                    standardBadge(
-                      row.login_time || "-",
-                      row.login_time
-                        ? "time"
-                        : "muted"
-                    ) +
-                  "</td>" +
-
-                  '<td class="col_time">' +
-                    standardBadge(
-                      row.logout_time || "-",
-                      row.logout_time
-                        ? "time"
-                        : "muted"
-                    ) +
-                    logoutSecondary +
-                  "</td>" +
-
-                  '<td class="col_duration">' +
-                    standardBadge(
-                      row.duration || "-",
-                      "duration"
-                    ) +
-                  "</td>" +
-
-                  '<td class="col_late">' +
-                    (
-                      row.late &&
-                      row.late !== "-"
-                        ? standardBadge(
-                            row.late,
-                            "danger"
-                          )
-                        : standardBadge(
-                            "-",
-                            "success"
-                          )
-                    ) +
-                  "</td>" +
-
-                  '<td class="col_early">' +
-                    (
-                      row.early_out &&
-                      row.early_out !== "-"
-                        ? standardBadge(
-                            row.early_out,
-                            "warning"
-                          )
-                        : standardBadge(
-                            "-",
-                            "success"
-                          )
-                    ) +
-                  "</td>" +
-
-                  '<td class="col_status">' +
-                    remarkBadge(
-                      row.dashboard_status ||
-                      "-"
-                    ) +
-                  "</td>" +
-
-                "</tr>"
-              );
-            }
-          ).join("");
+          renderTableRows(rows);
       }
 
 
@@ -3688,207 +3767,52 @@
         }
 
         mobileList.innerHTML =
-          rows.map(
-            function (row) {
-              const shift =
-                getShiftDisplay(row);
-
-              return (
-                '<article class="employee_mobile_card">' +
-
-                  '<div class="employee_mobile_top">' +
-                    "<div>" +
-                      '<div class="employee_mobile_date">' +
-                        escapeHtml(
-                          row.date_display || "-"
-                        ) +
-                      "</div>" +
-                      '<div class="employee_mobile_day">' +
-                        escapeHtml(
-                          row.day_name || "-"
-                        ) +
-                      "</div>" +
-                    "</div>" +
-
-                    remarkBadge(
-                      row.dashboard_status ||
-                      "-"
-                    ) +
-                  "</div>" +
-
-                  '<div class="employee_mobile_grid">' +
-
-                    '<div class="employee_mobile_info">' +
-                      '<div class="employee_mobile_label">' +
-                        "Shift" +
-                      "</div>" +
-                      '<div class="employee_mobile_value">' +
-                        escapeHtml(
-                          shift.main
-                        ) +
-                      "</div>" +
-                    "</div>" +
-
-                    '<div class="employee_mobile_info">' +
-                      '<div class="employee_mobile_label">' +
-                        "Login" +
-                      "</div>" +
-                      '<div class="employee_mobile_value">' +
-                        escapeHtml(
-                          row.login_time || "-"
-                        ) +
-                      "</div>" +
-                    "</div>" +
-
-                    '<div class="employee_mobile_info">' +
-                      '<div class="employee_mobile_label">' +
-                        "Logout" +
-                      "</div>" +
-                      '<div class="employee_mobile_value">' +
-                        escapeHtml(
-                          row.logout_time || "-"
-                        ) +
-                      "</div>" +
-                    "</div>" +
-
-                    '<div class="employee_mobile_info">' +
-                      '<div class="employee_mobile_label">' +
-                        "Duration" +
-                      "</div>" +
-                      '<div class="employee_mobile_value">' +
-                        escapeHtml(
-                          row.duration || "-"
-                        ) +
-                      "</div>" +
-                    "</div>" +
-
-                    '<div class="employee_mobile_info">' +
-                      '<div class="employee_mobile_label">' +
-                        "Late" +
-                      "</div>" +
-                      '<div class="employee_mobile_value">' +
-                        escapeHtml(
-                          row.late || "-"
-                        ) +
-                      "</div>" +
-                    "</div>" +
-
-                    '<div class="employee_mobile_info">' +
-                      '<div class="employee_mobile_label">' +
-                        "Early Out" +
-                      "</div>" +
-                      '<div class="employee_mobile_value">' +
-                        escapeHtml(
-                          row.early_out || "-"
-                        ) +
-                      "</div>" +
-                    "</div>" +
-
-                    '<div class="employee_mobile_info">' +
-                      '<div class="employee_mobile_label">' +
-                        "Remarks" +
-                      "</div>" +
-                      '<div class="employee_mobile_value">' +
-                        escapeHtml(
-                          row.dashboard_status || "-"
-                        ) +
-                      "</div>" +
-                    "</div>" +
-
-                  "</div>" +
-                "</article>"
-              );
-            }
-          ).join("");
+          renderMobileCards(rows);
       }
 
 
-      function renderPagination(data) {
-        if (!paginationWrap) {
+      function updateInfiniteState() {
+        if (!infiniteSentinel || !infiniteText) {
           return;
         }
 
-        if (
-          !data.total_pages ||
-          data.total_pages <= 1
-        ) {
-          paginationWrap.innerHTML =
-            "";
+        infiniteSentinel.dataset.currentPage =
+          String(currentPage);
 
+        infiniteSentinel.dataset.hasNext =
+          String(hasNextPage);
+
+        infiniteSentinel.classList.toggle(
+          "is-complete",
+          !hasNextPage
+        );
+
+        infiniteSentinel.classList.remove(
+          "is-error"
+        );
+
+        infiniteText.textContent =
+          attendanceLoading
+            ? "Loading more attendance..."
+            : hasNextPage
+              ? "Scroll to load more attendance"
+              : "All attendance loaded";
+      }
+
+
+      function showInfiniteError(message) {
+        if (!infiniteSentinel || !infiniteText) {
           return;
         }
 
-        let html =
-          '<nav aria-label="Employee attendance pagination">' +
-            '<ul class="employee_pagination">';
+        infiniteSentinel.classList.add(
+          "is-error",
+          "is-complete"
+        );
 
-        if (data.has_previous) {
-          html +=
-            '<li class="page-item">' +
-              '<a class="page-link ajax-page-link" ' +
-                'data-page="' +
-                data.previous_page_number +
-              '">' +
-                "Prev" +
-              "</a>" +
-            "</li>";
-        }
-
-        const start =
-          Math.max(
-            1,
-            data.current_page - 2
-          );
-
-        const end =
-          Math.min(
-            data.total_pages,
-            data.current_page + 2
-          );
-
-        for (
-          let pageNumber = start;
-          pageNumber <= end;
-          pageNumber += 1
-        ) {
-          html +=
-            '<li class="page-item' +
-              (
-                pageNumber ===
-                data.current_page
-                  ? " active"
-                  : ""
-              ) +
-            '">' +
-              '<a class="page-link ajax-page-link" ' +
-                'data-page="' +
-                pageNumber +
-              '">' +
-                pageNumber +
-              "</a>" +
-            "</li>";
-        }
-
-        if (data.has_next) {
-          html +=
-            '<li class="page-item">' +
-              '<a class="page-link ajax-page-link" ' +
-                'data-page="' +
-                data.next_page_number +
-              '">' +
-                "Next" +
-              "</a>" +
-            "</li>";
-        }
-
-        html +=
-            "</ul>" +
-          "</nav>";
-
-        paginationWrap.innerHTML =
-          html;
-
-        bindPagination();
+        infiniteText.textContent =
+          message ||
+          "Unable to load more attendance.";
       }
 
 
@@ -4031,19 +3955,40 @@
       }
 
 
-      function loadDetail(pageNumber) {
-        currentPage =
+      function loadDetail(
+        pageNumber,
+        appendMode
+      ) {
+        if (attendanceLoading) {
+          return;
+        }
+
+        const requestedPage =
           Number(pageNumber) || 1;
 
-        setLoading(true);
+        if (requestController) {
+          requestController.abort();
+        }
+
+        requestController =
+          new AbortController();
+
+        attendanceLoading = true;
+
+        if (!appendMode) {
+          setLoading(true);
+        }
+
+        updateInfiniteState();
 
         fetch(
-          buildUrl(currentPage),
+          buildUrl(requestedPage),
           {
             headers: {
               "X-Requested-With":
                 "XMLHttpRequest"
-            }
+            },
+            signal: requestController.signal
           }
         )
           .then(
@@ -4059,70 +4004,115 @@
           )
           .then(
             function (data) {
-              setLoading(false);
-
               if (!data.success) {
-                alert(
+                throw new Error(
+                  data.message ||
                   "Could not load employee attendance."
                 );
-
-                return;
               }
 
-              renderTable(
-                data.rows
-              );
+              const rows =
+                data.rows || [];
 
-              renderMobile(
-                data.rows
-              );
+              if (appendMode) {
+                tableBody.insertAdjacentHTML(
+                  "beforeend",
+                  renderTableRows(rows)
+                );
 
-              renderPagination(
-                data
-              );
+                mobileList.insertAdjacentHTML(
+                  "beforeend",
+                  renderMobileCards(rows)
+                );
+              } else {
+                renderTable(rows);
+                renderMobile(rows);
+              }
 
-              updateStats(
-                data
-              );
+              currentPage =
+                Number(
+                  data.current_page ||
+                  requestedPage
+                ) || requestedPage;
+
+              hasNextPage =
+                Boolean(data.has_next);
+
+              updateStats(data);
 
               window.history.replaceState(
                 {},
                 "",
-                buildUrl(currentPage)
+                buildUrl(1).replace(
+                  /([?&])page=1(&|$)/,
+                  function (
+                    match,
+                    prefix,
+                    suffix
+                  ) {
+                    return suffix === "&"
+                      ? prefix
+                      : "";
+                  }
+                )
               );
             }
           )
           .catch(
-            function () {
-              setLoading(false);
+            function (error) {
+              if (
+                error.name ===
+                "AbortError"
+              ) {
+                return;
+              }
 
-              alert(
-                "Server error while loading employee attendance."
-              );
+              if (appendMode) {
+                hasNextPage = false;
+                showInfiniteError(
+                  error.message
+                );
+              } else {
+                alert(
+                  error.message ||
+                  "Server error while loading employee attendance."
+                );
+              }
+            }
+          )
+          .finally(
+            function () {
+              attendanceLoading = false;
+              setLoading(false);
+              updateInfiniteState();
             }
           );
       }
 
 
-      function bindPagination() {
-        document
-          .querySelectorAll(
-            ".ajax-page-link"
-          )
-          .forEach(
-            function (link) {
-              link.addEventListener(
-                "click",
-                function () {
-                  loadDetail(
-                    this.getAttribute(
-                      "data-page"
-                    )
-                  );
-                }
-              );
-            }
-          );
+      function resetAndLoadDetail() {
+        currentPage = 1;
+        hasNextPage = true;
+
+        loadDetail(
+          1,
+          false
+        );
+      }
+
+
+      function loadNextDetailPage() {
+        if (
+          attendanceLoading ||
+          !hasNextPage
+        ) {
+          return;
+        }
+
+        loadDetail(
+          currentPage + 1,
+          true
+        );
       }
 
 
@@ -4132,7 +4122,7 @@
           function (event) {
             event.preventDefault();
 
-            loadDetail(1);
+            resetAndLoadDetail();
           }
         );
       }
@@ -4166,7 +4156,7 @@
         dayFilter.addEventListener(
           "change",
           function () {
-            loadDetail(1);
+            resetAndLoadDetail();
           }
         );
       }
@@ -4183,7 +4173,36 @@
       }
 
 
-      bindPagination();
+      if (
+        infiniteSentinel &&
+        "IntersectionObserver" in window
+      ) {
+        infiniteObserver =
+          new IntersectionObserver(
+            function (entries) {
+              entries.forEach(
+                function (entry) {
+                  if (entry.isIntersecting) {
+                    loadNextDetailPage();
+                  }
+                }
+              );
+            },
+            {
+              root: null,
+              rootMargin: "260px 0px",
+              threshold: 0.01
+            }
+          );
+
+        infiniteObserver.observe(
+          infiniteSentinel
+        );
+      }
+
+      updateInfiniteState();
+
+
     }
   );
 </script>

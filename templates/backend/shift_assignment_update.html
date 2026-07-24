@@ -1,6 +1,6 @@
 {% extends 'components/backend/layouts/master.html' %}
 
-{% block title %}Edit Shift Assignment{% endblock %}
+{% block title %}Update Shift Assignment{% endblock %}
 
 {% block content %}
 <style>
@@ -1066,18 +1066,20 @@
         </div>
 
         <h1 class="shift-assign-edit-p-title">
-          Edit Shift Assignment
+          Update Shift Assignment
         </h1>
 
         <p class="shift-assign-edit-p-description">
-          Update the employee, assigned shift, working date,
-          notes and assignment availability.
+          Update this one-day Shift override. The employee's permanent
+          default Shift is not changed, and an active assignment makes
+          suggestion sync skip this employee and date.
         </p>
       </div>
 
       <a
         href="{% url 'shift_assignment_list' %}"
         class="shift-assign-edit-p-back-button"
+        hx-boost="false"
       >
         <svg
           viewBox="0 0 24 24"
@@ -1168,7 +1170,7 @@
           </h2>
 
           <p class="shift-assign-edit-p-card-subtitle">
-            Review and update the selected shift assignment.
+            Review the permanent Shift and update the date-specific override.
           </p>
         </div>
       </div>
@@ -1214,6 +1216,82 @@
             {{ form.non_field_errors }}
           </div>
         {% endif %}
+
+        <section class="shift-assign-edit-p-section">
+          <div class="shift-assign-edit-p-section-header">
+            <span class="shift-assign-edit-p-section-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <path
+                  d="M12 11V17"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+
+                <circle
+                  cx="12"
+                  cy="7"
+                  r="1"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+
+            Assignment Priority
+          </div>
+
+          <div class="shift-assign-edit-p-status-card">
+            <div class="shift-assign-edit-p-status-copy">
+              <div class="shift-assign-edit-p-status-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3L19 6V11C19 15.42 16.01 19.45 12 21C7.99 19.45 5 15.42 5 11V6L12 3Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linejoin="round"
+                  />
+
+                  <path
+                    d="M9 12L11 14L15 10"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+
+              <div>
+                <div class="shift-assign-edit-p-status-title">
+                  Date-Specific Override
+                </div>
+
+                <p class="shift-assign-edit-p-status-description">
+                  Permanent/default Shift:
+                  <strong>{{ employee_default_shift|default:"Not assigned" }}</strong>.
+                  When this assignment is active, attendance suggestion sync
+                  will skip this employee and date.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section class="shift-assign-edit-p-section">
           <div class="shift-assign-edit-p-section-header">
@@ -1375,7 +1453,9 @@
                 </div>
 
                 <p class="shift-assign-edit-p-status-description">
-                  Active assignments are available for attendance processing.
+                  Active assignments override the permanent Shift for this
+                  date and prevent sync from creating or refreshing a Shift
+                  suggestion for the same employee and date.
                 </p>
 
                 {% if form.is_active.errors %}
@@ -1401,6 +1481,7 @@
           <a
             href="{% url 'shift_assignment_list' %}"
             class="shift-assign-edit-p-cancel-button"
+            hx-boost="false"
           >
             <svg
               viewBox="0 0 24 24"

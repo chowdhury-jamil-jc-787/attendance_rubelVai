@@ -21,6 +21,7 @@
         <th>Shift Date</th>
         <th>First Punch</th>
         <th>Last Punch</th>
+        <th>Match Type</th>
         <th>Confidence</th>
         <th>Reason</th>
         <th>Status</th>
@@ -31,7 +32,15 @@
 
     <tbody>
       {% for item in page_obj %}
-        <tr class="{% if item.has_conflict %}table-warning{% endif %}">
+        <tr
+          class="
+            {% if item.has_conflict %}
+              table-warning
+            {% elif item.status == 'obsolete' %}
+              shift-suggestion-obsolete-row
+            {% endif %}
+          "
+        >
           <td>
             {{ page_obj.start_index|add:forloop.counter0 }}
           </td>
@@ -134,8 +143,26 @@
                 </div>
               </div>
             {% else %}
-              <span class="text-muted">
-                -
+              <span
+                class="status-pill status-pending"
+                title="The Shift was detected using the first punch only."
+              >
+                Not available
+              </span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if item.last_punch_date and item.last_punch_time %}
+              <span class="status-pill status-approved">
+                First + Last
+              </span>
+            {% else %}
+              <span
+                class="status-pill status-pending"
+                title="The suggestion was generated from the first punch only."
+              >
+                First Punch Only
               </span>
             {% endif %}
           </td>
@@ -159,7 +186,7 @@
           <td>
             {% if item.detection_note %}
               <span title="{{ item.detection_note }}">
-                {{ item.detection_note|truncatechars:120 }}
+                {{ item.detection_note|truncatechars:140 }}
               </span>
             {% else %}
               <span class="text-muted">
@@ -180,6 +207,13 @@
             {% elif item.status == 'rejected' %}
               <span class="status-pill status-rejected">
                 Rejected
+              </span>
+            {% elif item.status == 'obsolete' %}
+              <span
+                class="status-pill status-obsolete"
+                title="This suggestion is no longer applicable because a one-day Shift assignment exists or the suggestion was replaced."
+              >
+                Obsolete
               </span>
             {% else %}
               <span class="status-pill">
@@ -206,7 +240,23 @@
           </td>
 
           <td>
-            {% if item.has_conflict %}
+            {% if item.status == 'obsolete' %}
+              <span
+                class="status-pill status-obsolete"
+                title="{{ item.conflict_reason|default:'This suggestion is no longer applicable.' }}"
+              >
+                Closed
+              </span>
+
+              {% if item.conflict_reason %}
+                <div
+                  class="small text-muted mt-1"
+                  title="{{ item.conflict_reason }}"
+                >
+                  {{ item.conflict_reason|truncatechars:90 }}
+                </div>
+              {% endif %}
+            {% elif item.has_conflict %}
               <span
                 class="status-pill status-rejected"
                 title="{{ item.conflict_reason|default:'Conflict detected' }}"
@@ -219,7 +269,7 @@
                   class="small text-danger mt-1"
                   title="{{ item.conflict_reason }}"
                 >
-                  {{ item.conflict_reason|truncatechars:80 }}
+                  {{ item.conflict_reason|truncatechars:90 }}
                 </div>
               {% endif %}
             {% else %}
@@ -234,8 +284,8 @@
               <a
                 href="{% url 'shift_suggestion_update' item.id %}"
                 class="btn btn-info btn-sm action-btn edit-suggestion-btn"
-                title="Edit suggestion"
-                aria-label="Edit suggestion"
+                title="View or edit suggestion"
+                aria-label="View or edit suggestion"
                 hx-boost="false"
               >
                 <svg
@@ -262,14 +312,15 @@
                 <button
                   type="button"
                   class="btn btn-success btn-sm action-btn approve-suggestion-btn"
-                  title="Approve suggestion"
+                  title="Approve suggestion and create a one-day Shift assignment"
                   aria-label="Approve suggestion"
                   data-suggestion-id="{{ item.id }}"
                   data-approve-url="{% url 'shift_suggestion_approve' item.id %}"
                   data-employee-name="{% if item.employee.user and item.employee.user.get_full_name %}{{ item.employee.user.get_full_name }}{% elif item.employee.machine_name %}{{ item.employee.machine_name }}{% elif item.employee.user %}{{ item.employee.user.username }}{% else %}Unknown employee{% endif %}"
-                  data-default-shift="{% if item.employee.user and item.employee.user.profile.shift %}{{ item.employee.user.profile.shift }}{% elif item.employee.user and item.employee.user.profile.shift_category %}{{ item.employee.user.profile.get_shift_category_display }}{% else %}Not assigned{% endif %}"
-                  data-shift-name="{{ item.shift }}"
+                  data-default-shift="{% if item.employee.user and item.employee.user.profile.shift %}{{ item.employee.user.profile.shift.name }}{% elif item.employee.user and item.employee.user.profile.shift_category %}{{ item.employee.user.profile.get_shift_category_display }}{% else %}Not assigned{% endif %}"
+                  data-shift-name="{{ item.shift.name }}"
                   data-shift-date="{{ item.shift_date|date:'d M Y' }}"
+                  data-match-type="{% if item.last_punch_date and item.last_punch_time %}First and last punch{% else %}First punch only{% endif %}"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -302,9 +353,10 @@
                   data-suggestion-id="{{ item.id }}"
                   data-reject-url="{% url 'shift_suggestion_reject' item.id %}"
                   data-employee-name="{% if item.employee.user and item.employee.user.get_full_name %}{{ item.employee.user.get_full_name }}{% elif item.employee.machine_name %}{{ item.employee.machine_name }}{% elif item.employee.user %}{{ item.employee.user.username }}{% else %}Unknown employee{% endif %}"
-                  data-default-shift="{% if item.employee.user and item.employee.user.profile.shift %}{{ item.employee.user.profile.shift }}{% elif item.employee.user and item.employee.user.profile.shift_category %}{{ item.employee.user.profile.get_shift_category_display }}{% else %}Not assigned{% endif %}"
-                  data-shift-name="{{ item.shift }}"
+                  data-default-shift="{% if item.employee.user and item.employee.user.profile.shift %}{{ item.employee.user.profile.shift.name }}{% elif item.employee.user and item.employee.user.profile.shift_category %}{{ item.employee.user.profile.get_shift_category_display }}{% else %}Not assigned{% endif %}"
+                  data-shift-name="{{ item.shift.name }}"
                   data-shift-date="{{ item.shift_date|date:'d M Y' }}"
+                  data-match-type="{% if item.last_punch_date and item.last_punch_time %}First and last punch{% else %}First punch only{% endif %}"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -337,9 +389,10 @@
                 data-suggestion-id="{{ item.id }}"
                 data-delete-url="{% url 'shift_suggestion_delete' item.id %}"
                 data-employee-name="{% if item.employee.user and item.employee.user.get_full_name %}{{ item.employee.user.get_full_name }}{% elif item.employee.machine_name %}{{ item.employee.machine_name }}{% elif item.employee.user %}{{ item.employee.user.username }}{% else %}Unknown employee{% endif %}"
-                data-default-shift="{% if item.employee.user and item.employee.user.profile.shift %}{{ item.employee.user.profile.shift }}{% elif item.employee.user and item.employee.user.profile.shift_category %}{{ item.employee.user.profile.get_shift_category_display }}{% else %}Not assigned{% endif %}"
-                data-shift-name="{{ item.shift }}"
+                data-default-shift="{% if item.employee.user and item.employee.user.profile.shift %}{{ item.employee.user.profile.shift.name }}{% elif item.employee.user and item.employee.user.profile.shift_category %}{{ item.employee.user.profile.get_shift_category_display }}{% else %}Not assigned{% endif %}"
+                data-shift-name="{{ item.shift.name }}"
                 data-shift-date="{{ item.shift_date|date:'d M Y' }}"
+                data-match-type="{% if item.last_punch_date and item.last_punch_time %}First and last punch{% else %}First punch only{% endif %}"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -360,7 +413,7 @@
         </tr>
       {% empty %}
         <tr>
-          <td colspan="13">
+          <td colspan="14">
             <div class="shift-suggestion-empty">
               <div class="shift-suggestion-empty-icon">
                 <svg
@@ -384,10 +437,14 @@
                 </svg>
               </div>
 
-              <strong>No Shift suggestions found.</strong>
+              <strong class="shift-suggestion-empty-title">
+                No Shift suggestions found.
+              </strong>
 
-              <div class="mt-1 text-muted">
+              <div class="shift-suggestion-empty-description">
                 Run Sync Suggestions or adjust the current filters.
+                Suggestions may be generated from the first punch alone
+                when it clearly matches another active Shift.
               </div>
             </div>
           </td>

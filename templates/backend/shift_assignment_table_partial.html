@@ -16,10 +16,11 @@
         <th>#</th>
         <th>Employee</th>
         <th>Enroll ID</th>
-        <th>Default Shift</th>
+        <th>Permanent Shift</th>
         <th>Assigned Shift</th>
         <th>Assignment Date</th>
         <th>Assigned By</th>
+        <th>Priority</th>
         <th>Status</th>
         <th>Notes</th>
         <th>Action</th>
@@ -37,9 +38,17 @@
             <div>
               <strong>
                 {% if item.employee.user %}
-                  {{ item.employee.user.get_full_name|default:item.employee.machine_name|default:item.employee.user.username }}
+                  {% if item.employee.user.get_full_name %}
+                    {{ item.employee.user.get_full_name }}
+                  {% elif item.employee.machine_name %}
+                    {{ item.employee.machine_name }}
+                  {% else %}
+                    {{ item.employee.user.username }}
+                  {% endif %}
+                {% elif item.employee.machine_name %}
+                  {{ item.employee.machine_name }}
                 {% else %}
-                  {{ item.employee.machine_name|default:"Unknown employee" }}
+                  Unknown employee
                 {% endif %}
               </strong>
 
@@ -67,7 +76,9 @@
                 </div>
               </div>
             {% elif item.employee.user and item.employee.user.profile.shift_category %}
-              {{ item.employee.user.profile.get_shift_category_display }}
+              <span>
+                {{ item.employee.user.profile.get_shift_category_display }}
+              </span>
             {% else %}
               <span class="text-muted">
                 Not assigned
@@ -88,14 +99,64 @@
           </td>
 
           <td>
-            {{ item.shift_date|date:"d M Y" }}
+            <div>
+              <strong>
+                {{ item.shift_date|date:"d M Y" }}
+              </strong>
+
+              <div class="text-muted small">
+                One-day override
+              </div>
+            </div>
           </td>
 
           <td>
             {% if item.assigned_by %}
-              {{ item.assigned_by.get_full_name|default:item.assigned_by.username }}
+              <div>
+                <strong>
+                  {% if item.assigned_by.get_full_name %}
+                    {{ item.assigned_by.get_full_name }}
+                  {% else %}
+                    {{ item.assigned_by.username }}
+                  {% endif %}
+                </strong>
+
+                {% if item.created_at %}
+                  <div class="text-muted small">
+                    {{ item.created_at|date:"d M Y, h:i A" }}
+                  </div>
+                {% endif %}
+              </div>
             {% else %}
-              -
+              <span class="text-muted">
+                System / Unknown
+              </span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if item.is_active %}
+              <span
+                class="status-pill status-active"
+                title="This date-specific assignment has priority over the employee's permanent Shift and attendance suggestions."
+              >
+                Final Override
+              </span>
+
+              <div class="text-muted small mt-1">
+                Sync will skip this date
+              </div>
+            {% else %}
+              <span
+                class="status-pill status-inactive"
+                title="This inactive assignment will not override the employee's permanent Shift."
+              >
+                No Override
+              </span>
+
+              <div class="text-muted small mt-1">
+                Sync may check this date
+              </div>
             {% endif %}
           </td>
 
@@ -114,7 +175,7 @@
           <td>
             {% if item.notes %}
               <span title="{{ item.notes }}">
-                {{ item.notes|truncatechars:80 }}
+                {{ item.notes|truncatechars:110 }}
               </span>
             {% else %}
               <span class="text-muted">
@@ -128,8 +189,8 @@
               <a
                 href="{% url 'shift_assignment_update' item.id %}"
                 class="btn btn-warning btn-sm action-btn edit-assignment-btn"
-                title="Edit assignment"
-                aria-label="Edit assignment"
+                title="Edit one-day Shift assignment"
+                aria-label="Edit one-day Shift assignment"
                 hx-boost="false"
               >
                 <svg
@@ -155,11 +216,11 @@
               <button
                 type="button"
                 class="btn btn-danger btn-sm action-btn delete-assignment-btn"
-                title="Delete assignment"
-                aria-label="Delete assignment"
+                title="Delete one-day Shift assignment"
+                aria-label="Delete one-day Shift assignment"
                 data-assignment-id="{{ item.id }}"
                 data-delete-url="{% url 'shift_assignment_delete' item.id %}"
-                data-employee-name="{% if item.employee.user %}{{ item.employee.user.get_full_name|default:item.employee.machine_name|default:item.employee.user.username }}{% else %}{{ item.employee.machine_name|default:'Unknown employee' }}{% endif %}"
+                data-employee-name="{% if item.employee.user and item.employee.user.get_full_name %}{{ item.employee.user.get_full_name }}{% elif item.employee.machine_name %}{{ item.employee.machine_name }}{% elif item.employee.user %}{{ item.employee.user.username }}{% else %}Unknown employee{% endif %}"
                 data-shift-name="{{ item.shift.name }}"
                 data-shift-date="{{ item.shift_date|date:'d M Y' }}"
               >
@@ -182,7 +243,7 @@
         </tr>
       {% empty %}
         <tr>
-          <td colspan="10">
+          <td colspan="11">
             <div class="shift-assignment-empty">
               <div class="shift-assignment-empty-icon">
                 <svg
@@ -216,10 +277,13 @@
                 </svg>
               </div>
 
-              <strong>No one-day Shift assignments found.</strong>
+              <strong>
+                No one-day Shift assignments found.
+              </strong>
 
               <div class="mt-1">
-                Create an assignment or adjust your search.
+                Create an assignment manually or approve an
+                attendance-based Shift suggestion.
               </div>
             </div>
           </td>

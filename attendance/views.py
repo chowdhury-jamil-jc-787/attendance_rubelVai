@@ -16,6 +16,7 @@ from openpyxl.utils import get_column_letter
 
 from accounts.models import AttendanceUserMap
 from profiles.models import Profile, Factory
+from shifts.models import Shift
 from shift_assignment.models import ShiftAssignment
 from leave_management.models import LeaveApplicationDate
 
@@ -429,6 +430,7 @@ def get_auth_employee_maps():
             "user",
             "user__profile",
             "user__profile__factory",
+            "user__profile__shift",
         )
         .filter(user__isnull=False)
         .order_by(
@@ -481,8 +483,13 @@ def get_employee_options():
             "factory_name": (
                 get_factory_display(profile)
             ),
-            "shift_category": (
-                get_shift_category_display(profile)
+            "shift_name": (
+                profile.shift.name
+                if (
+                    profile
+                    and getattr(profile, "shift", None)
+                )
+                else get_shift_category_display(profile)
             ),
             "enroll_device_text": (
                 f"{employee_map.enrollid}"
@@ -537,9 +544,12 @@ def get_request_filters(request):
         "",
     ).strip()
 
-    shift_category = request.GET.get(
-        "shift_category",
-        "",
+    shift_id = request.GET.get(
+        "shift",
+        request.GET.get(
+            "shift_category",
+            "",
+        ),
     ).strip()
 
     factory_id = request.GET.get(
@@ -699,7 +709,7 @@ def get_request_filters(request):
         "quick": quick,
         "month": selected_month,
         "year": selected_year,
-        "shift_category": shift_category,
+        "shift": shift_id,
         "factory": factory_id,
         "factory_category": factory_category,
         "factory_no": factory_no,
@@ -725,8 +735,8 @@ def filter_employee_maps(filters):
         "",
     )
 
-    shift_category = filters.get(
-        "shift_category",
+    shift_id = filters.get(
+        "shift",
         "",
     )
 
@@ -791,13 +801,6 @@ def filter_employee_maps(filters):
             )
             | Q(
                 enrollid__icontains=search
-            )
-        )
-
-    if shift_category:
-        employee_maps = employee_maps.filter(
-            user__profile__shift_category=(
-                shift_category
             )
         )
 
@@ -1133,6 +1136,7 @@ def get_leave_date_map(
             leave_application__employee_id__in=(
                 user_ids
             ),
+            status=LeaveApplicationDate.STATUS_APPROVED,
             leave_date__gte=start_date,
             leave_date__lte=end_date,
         )
@@ -1372,11 +1376,49 @@ def build_grouped_rows(filters):
                 )
             )
 
+            default_shift = (
+                getattr(
+                    profile,
+                    "shift",
+                    None,
+                )
+                if profile
+                else None
+            )
+
             shift = (
                 assignment.shift
                 if assignment
-                else None
+                else default_shift
             )
+
+            if (
+                shift
+                and not getattr(
+                    shift,
+                    "is_active",
+                    True,
+                )
+                and not assignment
+            ):
+                shift = None
+
+            selected_shift_id = parse_int_value(
+                filters.get(
+                    "shift",
+                    "",
+                ),
+                None,
+            )
+
+            if (
+                selected_shift_id
+                and (
+                    not shift
+                    or shift.id != selected_shift_id
+                )
+            ):
+                continue
 
             shift_name = (
                 shift.name
@@ -1611,7 +1653,13 @@ def build_grouped_rows(filters):
                 "shift_category_display": (
                     shift_category_display
                 ),
+                "shift_id": (
+                    shift.id
+                    if shift
+                    else None
+                ),
                 "shift_name": shift_name,
+                "effective_shift_name": shift_name,
                 "login_time": login_time,
                 "logout_time": (
                     actual_logout_time
@@ -1684,7 +1732,14 @@ def serialize_attendance_row(row):
             "shift_category_display",
             "-",
         ),
+        "shift_id": row.get(
+            "shift_id",
+        ),
         "shift_name": row.get(
+            "shift_name",
+            "-",
+        ),
+        "effective_shift_name": row.get(
             "shift_name",
             "-",
         ),
@@ -1868,9 +1923,7 @@ def attendance_list(request):
         "date_range_label": (
             filters["date_range_label"]
         ),
-        "shift_category": (
-            filters["shift_category"]
-        ),
+        "shift": filters["shift"],
         "factory": filters["factory"],
         "factory_category": (
             filters["factory_category"]
@@ -1879,8 +1932,13 @@ def attendance_list(request):
         "employee_options": (
             get_employee_options()
         ),
-        "shift_category_choices": (
-            Profile.SHIFT_CATEGORY_CHOICES
+        "shift_choices": (
+            Shift.objects
+            .filter(is_active=True)
+            .order_by(
+                "name",
+                "category",
+            )
         ),
         "factory_choices": factory_choices,
         "factory_category_choices": [
@@ -2010,6 +2068,14 @@ def get_export_shift_display(row):
 
     return (
         row.get(
+            "shift_name",
+            "",
+        )
+        or row.get(
+            "effective_shift_name",
+            "",
+        )
+        or row.get(
             "shift_category_display",
             "",
         )
@@ -2448,6 +2514,7 @@ def build_employee_calendar_rows(
         LeaveApplicationDate.objects
         .filter(
             leave_application__employee=user,
+            status=LeaveApplicationDate.STATUS_APPROVED,
             leave_date__gte=start_date,
             leave_date__lte=end_date,
         )
@@ -2497,11 +2564,32 @@ def build_employee_calendar_rows(
             )
         )
 
+        default_shift = (
+            getattr(
+                profile,
+                "shift",
+                None,
+            )
+            if profile
+            else None
+        )
+
         shift = (
             assignment.shift
             if assignment
-            else None
+            else default_shift
         )
+
+        if (
+            shift
+            and not getattr(
+                shift,
+                "is_active",
+                True,
+            )
+            and not assignment
+        ):
+            shift = None
 
         is_leave = current_day in leave_dates
         is_future = current_day > today
@@ -2852,6 +2940,7 @@ def employee_attendance_detail(
             "user",
             "user__profile",
             "user__profile__factory",
+            "user__profile__shift",
         )
         .filter(
             enrollid=enrollid,
@@ -2966,7 +3055,7 @@ def employee_attendance_detail(
         "quick": "",
         "month": selected_month,
         "year": selected_year,
-        "shift_category": "",
+        "shift": "",
         "factory": "",
         "factory_category": "",
         "factory_no": "",
@@ -3050,11 +3139,70 @@ def employee_attendance_detail(
         for index in range(1, 13)
     ]
 
-    latest_leave_applications = (
-        user.leave_applications
-        .prefetch_related("leave_dates")
-        .order_by("-created_at")[:5]
+    approved_leave_dates = (
+        LeaveApplicationDate.objects
+        .select_related("leave_application")
+        .filter(
+            leave_application__employee=user,
+            status=LeaveApplicationDate.STATUS_APPROVED,
+        )
+        .order_by(
+            "-leave_application__created_at",
+            "leave_date",
+        )
     )
+
+    latest_leave_applications = []
+    approved_leave_groups = {}
+
+    for approved_leave_date in approved_leave_dates:
+        leave_application = (
+            approved_leave_date.leave_application
+        )
+
+        if (
+            leave_application.id
+            not in approved_leave_groups
+        ):
+            if len(latest_leave_applications) >= 5:
+                continue
+
+            leave_summary = {
+                "id": leave_application.id,
+                "total_days": 0,
+                "date_list": "",
+                "_dates": [],
+            }
+
+            approved_leave_groups[
+                leave_application.id
+            ] = leave_summary
+
+            latest_leave_applications.append(
+                leave_summary
+            )
+
+        leave_summary = approved_leave_groups[
+            leave_application.id
+        ]
+
+        leave_summary["_dates"].append(
+            approved_leave_date.leave_date
+        )
+
+    for leave_summary in latest_leave_applications:
+        approved_dates = leave_summary.pop(
+            "_dates"
+        )
+
+        leave_summary["total_days"] = len(
+            approved_dates
+        )
+
+        leave_summary["date_list"] = ", ".join(
+            item.strftime("%Y-%m-%d")
+            for item in approved_dates
+        )
 
     context = {
         "page_obj": page_obj,

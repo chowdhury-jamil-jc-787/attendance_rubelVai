@@ -12,47 +12,46 @@ from accounts.models import (
 
 def normalize_device_id(device_id):
     """
-    Convert a NULL or empty device ID to UNKNOWN_DEVICE_ID.
+    Convert a null, empty, or whitespace-only device ID to
+    UNKNOWN_DEVICE_ID.
 
-    The unique attendance employee identity is:
+    Attendance-machine employee identity:
 
         device_id + enrollid
     """
     if device_id is None:
         return UNKNOWN_DEVICE_ID
 
-    device_id = str(device_id).strip()
+    normalized_device_id = str(
+        device_id
+    ).strip()
 
-    if not device_id:
-        return UNKNOWN_DEVICE_ID
-
-    return device_id
+    return (
+        normalized_device_id
+        or UNKNOWN_DEVICE_ID
+    )
 
 
 def make_username_from_machine_name(
     machine_name,
     enrollid,
-    device_id=None
+    device_id=None,
 ):
     """
     Create a safe suggested username from the attendance-machine name.
 
-    The device ID is appended because the same enroll ID or employee name
+    The device ID is appended because the same employee name or enroll ID
     can exist on multiple attendance devices.
     """
-    username = (
-        machine_name.strip().lower()
-        if machine_name
-        else ""
-    )
+    username = str(
+        machine_name or ""
+    ).strip().lower()
 
     username = re.sub(
         r"[^a-z0-9]+",
         "_",
-        username
-    )
-
-    username = username.strip("_")
+        username,
+    ).strip("_")
 
     if not username:
         username = f"emp_{enrollid}"
@@ -63,21 +62,13 @@ def make_username_from_machine_name(
 
     if (
         normalized_device_id
-        and normalized_device_id != UNKNOWN_DEVICE_ID
+        != UNKNOWN_DEVICE_ID
     ):
-        safe_device = (
-            str(normalized_device_id)
-            .strip()
-            .lower()
-        )
-
         safe_device = re.sub(
             r"[^a-z0-9]+",
             "_",
-            safe_device
-        )
-
-        safe_device = safe_device.strip("_")
+            normalized_device_id.lower(),
+        ).strip("_")
 
         if (
             safe_device
@@ -89,12 +80,15 @@ def make_username_from_machine_name(
                 f"{username}_{safe_device}"
             )
 
-    return username
+    return username[:150]
 
 
 def get_attendance_table_name():
     """
-    Return the actual attendance database table name.
+    Return the existing unmanaged attendance database table name.
+
+    The Attendance model must remain unchanged because its database table
+    is managed outside Django.
     """
     return Attendance._meta.db_table
 
@@ -105,13 +99,9 @@ def fetch_attendance_users_grouped_by_device_and_enrollid():
 
         normalized device_id + enrollid
 
-    Enroll ID alone is not unique because different attendance devices
-    can contain the same enroll ID.
-
-    NULL or empty device IDs are converted to UNKNOWN_DEVICE_ID.
-
-    Raw SQL is used because deviceid may exist in the database table
-    without being declared as a field in the Attendance Django model.
+    Raw SQL is required because the existing attendance table contains
+    deviceid, while the unmanaged Attendance model intentionally does not
+    declare that field.
     """
     table_name = get_attendance_table_name()
 
@@ -150,20 +140,27 @@ def fetch_attendance_users_grouped_by_device_and_enrollid():
             [
                 UNKNOWN_DEVICE_ID,
                 UNKNOWN_DEVICE_ID,
-            ]
+            ],
         )
 
         rows = cursor.fetchall()
 
     attendance_users = []
 
-    for row in rows:
+    for (
+        raw_device_id,
+        enrollid,
+        first_id,
+    ) in rows:
+        if enrollid is None:
+            continue
+
         attendance_users.append({
             "device_id": normalize_device_id(
-                row[0]
+                raw_device_id
             ),
-            "enrollid": row[1],
-            "first_id": row[2],
+            "enrollid": enrollid,
+            "first_id": first_id,
         })
 
     return attendance_users
@@ -171,7 +168,7 @@ def fetch_attendance_users_grouped_by_device_and_enrollid():
 
 def get_attendance_row_by_id(row_id):
     """
-    Return one attendance row by its database ID.
+    Return one row from the unmanaged attendance table.
     """
     if not row_id:
         return None
@@ -183,38 +180,162 @@ def get_attendance_row_by_id(row_id):
     )
 
 
+def get_machine_name(
+    attendance_row,
+    enrollid,
+):
+    """
+    Resolve a usable machine/employee name from an attendance row.
+    """
+    if (
+        attendance_row
+        and attendance_row.name
+    ):
+        machine_name = str(
+            attendance_row.name
+        ).strip()
+
+        if machine_name:
+            return machine_name
+
+    return f"emp_{enrollid}"
+
+
+def restore_suggestion_to_pending(
+    suggestion,
+    device_id,
+    machine_name,
+    suggested_username,
+):
+    """
+    Restore an existing user suggestion to pending when no mapped user
+    currently exists.
+
+    The selected Shift is not removed. This allows an earlier selected
+    default Shift to remain available for review, while the approval view
+    still requires the administrator to submit a valid active Shift.
+    """
+    update_fields = []
+
+    if (
+        suggestion.device_id
+        != device_id
+    ):
+        suggestion.device_id = device_id
+        update_fields.append(
+            "device_id"
+        )
+
+    if (
+        suggestion.machine_name
+        != machine_name
+    ):
+        suggestion.machine_name = (
+            machine_name
+        )
+
+        update_fields.append(
+            "machine_name"
+        )
+
+    if (
+        not suggestion.suggested_username
+        or suggestion.suggested_username
+        != suggested_username
+        or suggestion.status
+        != AttendanceUserSuggestion.STATUS_PENDING
+    ):
+        suggestion.suggested_username = (
+            suggested_username
+        )
+
+        update_fields.append(
+            "suggested_username"
+        )
+
+    if (
+        suggestion.status
+        != AttendanceUserSuggestion.STATUS_PENDING
+    ):
+        suggestion.status = (
+            AttendanceUserSuggestion.STATUS_PENDING
+        )
+
+        update_fields.append(
+            "status"
+        )
+
+    if (
+        suggestion.created_user_id
+        is not None
+    ):
+        suggestion.created_user = None
+
+        update_fields.append(
+            "created_user"
+        )
+
+    if (
+        suggestion.reviewed_by_id
+        is not None
+    ):
+        suggestion.reviewed_by = None
+
+        update_fields.append(
+            "reviewed_by"
+        )
+
+    if (
+        suggestion.reviewed_at
+        is not None
+    ):
+        suggestion.reviewed_at = None
+
+        update_fields.append(
+            "reviewed_at"
+        )
+
+    update_fields = list(
+        dict.fromkeys(
+            update_fields
+        )
+    )
+
+    if update_fields:
+        suggestion.save(
+            update_fields=update_fields
+        )
+
+        return True
+
+    return False
+
+
 def sync_attendance_user_suggestions_from_db():
     """
-    Synchronize attendance employees into user suggestions.
+    Synchronize attendance-machine employees into user suggestions.
 
     This function does not create Django users directly.
 
     Unique attendance employee identity:
 
-        device_id + enrollid
+        normalized device_id + enrollid
 
-    Behaviour:
+    Workflow:
 
-    1. If a current AttendanceUserMap exists for the same device ID and
-       enroll ID, the attendance employee is skipped.
+    1. Skip the attendance employee when a matching AttendanceUserMap
+       already exists.
 
-    2. If no mapped user and no suggestion exist, a new pending suggestion
-       is created.
+    2. Create a pending AttendanceUserSuggestion when no mapped user and
+       no suggestion exist.
 
-    3. If no mapped user exists but an old suggestion exists with status
-       approved, removed, rejected, or another non-pending status, that
-       suggestion is restored to pending.
+    3. Restore an old approved or removed suggestion to pending when its
+       mapped user no longer exists.
 
-    4. Old approval and review references are cleared when the suggestion
-       is restored.
+    4. Clear old user/reviewer references when restoring to pending.
 
-    Required workflow:
-
-        pending
-           -> remove
-        removed
-           -> sync
-        pending
+    5. Preserve an existing exact suggestion.shift value. Approval still
+       validates that the submitted Shift is active.
     """
     attendance_users = (
         fetch_attendance_users_grouped_by_device_and_enrollid()
@@ -235,43 +356,30 @@ def sync_attendance_user_suggestions_from_db():
         first_id = item["first_id"]
 
         with transaction.atomic():
-            first_row = get_attendance_row_by_id(
-                first_id
-            )
-
-            machine_name = (
-                first_row.name.strip()
-                if (
-                    first_row
-                    and first_row.name
-                    and first_row.name.strip()
+            first_row = (
+                get_attendance_row_by_id(
+                    first_id
                 )
-                else f"emp_{enrollid}"
             )
 
-            already_user = (
+            machine_name = get_machine_name(
+                attendance_row=first_row,
+                enrollid=enrollid,
+            )
+
+            mapped_user_exists = (
                 AttendanceUserMap.objects
                 .filter(
                     device_id=device_id,
-                    enrollid=enrollid
+                    enrollid=enrollid,
                 )
                 .exists()
             )
 
-            if already_user:
+            if mapped_user_exists:
                 existing_user_count += 1
                 skipped_count += 1
                 continue
-
-            existing_suggestion = (
-                AttendanceUserSuggestion.objects
-                .filter(
-                    device_id=device_id,
-                    enrollid=enrollid
-                )
-                .order_by("-id")
-                .first()
-            )
 
             suggested_username = (
                 make_username_from_machine_name(
@@ -281,110 +389,36 @@ def sync_attendance_user_suggestions_from_db():
                 )
             )
 
+            existing_suggestion = (
+                AttendanceUserSuggestion.objects
+                .select_related(
+                    "shift",
+                    "created_user",
+                    "reviewed_by",
+                )
+                .filter(
+                    device_id=device_id,
+                    enrollid=enrollid,
+                )
+                .order_by("-id")
+                .first()
+            )
+
             if existing_suggestion:
-                update_fields = []
-
-                if (
-                    existing_suggestion.device_id
-                    != device_id
-                ):
-                    existing_suggestion.device_id = (
-                        device_id
-                    )
-
-                    update_fields.append(
-                        "device_id"
-                    )
-
-                if (
-                    existing_suggestion.machine_name
-                    != machine_name
-                ):
-                    existing_suggestion.machine_name = (
-                        machine_name
-                    )
-
-                    update_fields.append(
-                        "machine_name"
-                    )
-
-                if (
-                    not existing_suggestion.suggested_username
-                    or existing_suggestion.status
-                    != "pending"
-                ):
-                    existing_suggestion.suggested_username = (
-                        suggested_username
-                    )
-
-                    update_fields.append(
-                        "suggested_username"
-                    )
-
-                # No mapped user currently exists for this attendance
-                # employee. Restore removed, approved, rejected, or any
-                # other non-pending suggestion to pending.
-                if (
-                    existing_suggestion.status
-                    != "pending"
-                ):
-                    existing_suggestion.status = (
-                        "pending"
-                    )
-
-                    update_fields.append(
-                        "status"
-                    )
-
-                # Clear the previously created user relationship.
-                if (
-                    existing_suggestion.created_user_id
-                    is not None
-                ):
-                    existing_suggestion.created_user = (
-                        None
-                    )
-
-                    update_fields.append(
-                        "created_user"
-                    )
-
-                # Clear old review information when restoring to pending.
-                if (
-                    existing_suggestion.reviewed_by_id
-                    is not None
-                ):
-                    existing_suggestion.reviewed_by = (
-                        None
-                    )
-
-                    update_fields.append(
-                        "reviewed_by"
-                    )
-
-                if (
-                    existing_suggestion.reviewed_at
-                    is not None
-                ):
-                    existing_suggestion.reviewed_at = (
-                        None
-                    )
-
-                    update_fields.append(
-                        "reviewed_at"
-                    )
-
-                update_fields = list(
-                    dict.fromkeys(
-                        update_fields
+                was_repaired = (
+                    restore_suggestion_to_pending(
+                        suggestion=(
+                            existing_suggestion
+                        ),
+                        device_id=device_id,
+                        machine_name=machine_name,
+                        suggested_username=(
+                            suggested_username
+                        ),
                     )
                 )
 
-                if update_fields:
-                    existing_suggestion.save(
-                        update_fields=update_fields
-                    )
-
+                if was_repaired:
                     repaired_count += 1
                 else:
                     existing_suggestion_count += 1
@@ -399,7 +433,12 @@ def sync_attendance_user_suggestions_from_db():
                 suggested_username=(
                     suggested_username
                 ),
-                status="pending",
+                status=(
+                    AttendanceUserSuggestion
+                    .STATUS_PENDING
+                ),
+                shift=None,
+                shift_category=None,
             )
 
             created_count += 1
@@ -419,12 +458,10 @@ def sync_attendance_user_suggestions_from_db():
 
 def sync_attendance_users_from_db():
     """
-    Backward-compatible function name.
+    Backward-compatible service name.
 
-    Existing views may still call sync_attendance_users_from_db().
-
-    It now creates or restores user suggestions instead of directly
-    creating Django users.
+    Existing views may continue calling this function. It creates or
+    restores pending user suggestions instead of directly creating users.
     """
     return (
         sync_attendance_user_suggestions_from_db()

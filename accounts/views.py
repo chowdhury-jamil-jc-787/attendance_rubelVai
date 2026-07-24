@@ -672,8 +672,26 @@ def serialize_suggestion(suggestion):
         'status_display': (
             suggestion.get_status_display()
         ),
+        'shift_id': (
+            suggestion.shift_id or ''
+        ),
+        'shift_name': (
+            suggestion.shift.name
+            if suggestion.shift
+            else ''
+        ),
+        'shift_display': (
+            suggestion.shift_display_name
+        ),
+
+        # Backward-compatible category value.
         'shift_category': (
-            suggestion.shift_category or ''
+            suggestion.shift.category
+            if suggestion.shift
+            else (
+                suggestion.shift_category
+                or ''
+            )
         ),
 
         'factory_category': (
@@ -752,7 +770,8 @@ def get_fresh_suggestions_for_ajax(
         AttendanceUserSuggestion.objects
         .select_related(
             'created_user',
-            'reviewed_by'
+            'reviewed_by',
+            'shift',
         )
         .all()
     )
@@ -2204,10 +2223,20 @@ def user_suggestion_list(request):
         'pending'
     ).strip()
 
-    shift_category = request.GET.get(
-        'shift_category',
-        ''
-    ).strip()
+    shift_id = (
+        request.GET.get(
+            'shift',
+            ''
+        ).strip()
+        or request.GET.get(
+            'shift_id',
+            ''
+        ).strip()
+        or request.GET.get(
+            'shift_category',
+            ''
+        ).strip()
+    )
 
     factory_category = request.GET.get(
         'factory_category',
@@ -2223,7 +2252,8 @@ def user_suggestion_list(request):
         AttendanceUserSuggestion.objects
         .select_related(
             'created_user',
-            'reviewed_by'
+            'reviewed_by',
+            'shift',
         )
         .all()
     )
@@ -2254,10 +2284,17 @@ def user_suggestion_list(request):
             status=status
         )
 
-    if shift_category:
-        suggestions = suggestions.filter(
-            shift_category=shift_category
-        )
+    if shift_id:
+        if str(shift_id).isdigit():
+            suggestions = suggestions.filter(
+                shift_id=int(shift_id)
+            )
+        else:
+            suggestions = suggestions.filter(
+                Q(shift__name__icontains=shift_id)
+                | Q(shift__category__iexact=shift_id)
+                | Q(shift_category__iexact=shift_id)
+            )
 
     if factory_category:
         if str(factory_category).isdigit():
@@ -2359,7 +2396,11 @@ def user_suggestion_list(request):
         'page_obj': page_obj,
         'search': search,
         'status': status,
-        'shift_category': shift_category,
+        'shift': shift_id,
+        'shift_id': shift_id,
+
+        # Backward-compatible key for older templates.
+        'shift_category': shift_id,
         'factory_category': factory_category,
         'factory_no': '',
 
@@ -2371,6 +2412,14 @@ def user_suggestion_list(request):
         'shift_categories': (
             Shift.SHIFT_CATEGORY_CHOICES
         ),
+
+        'shift_choices': [
+            (
+                shift.id,
+                shift.name,
+            )
+            for shift in active_shifts
+        ],
 
         # Actual active shift records used by the approval popup.
         # The template can display:
@@ -2762,6 +2811,8 @@ def user_suggestion_approve(
             suggestion.suggested_username = (
                 username
             )
+
+            suggestion.shift = selected_shift
 
             suggestion.shift_category = (
                 selected_shift.category

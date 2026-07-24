@@ -1,6 +1,6 @@
 {% extends 'components/backend/layouts/master.html' %}
 
-{% block title %}Edit Shift Suggestion{% endblock %}
+{% block title %}Update Shift Suggestion{% endblock %}
 
 {% block content %}
 <style>
@@ -10,90 +10,105 @@
 
   body {
     overflow-x: hidden;
-    background: #f4f7fb !important;
+    background:
+      radial-gradient(
+        circle at 10% 10%,
+        rgba(37, 99, 235, 0.04),
+        transparent 28%
+      ),
+      #f4f7fb !important;
   }
 
-  .shift-suggest-edit-p,
-  .shift-suggest-edit-p *,
-  .shift-suggest-edit-p *::before,
-  .shift-suggest-edit-p *::after {
+  .shift-suggestion-edit,
+  .shift-suggestion-edit *,
+  .shift-suggestion-edit *::before,
+  .shift-suggestion-edit *::after {
     box-sizing: border-box;
-    font-weight: 400 !important;
   }
 
-  .shift-suggest-edit-p {
-    --sse-primary: #2563eb;
-    --sse-primary-dark: #1d4ed8;
-    --sse-primary-soft: #eff6ff;
-    --sse-primary-border: #bfdbfe;
+  .shift-suggestion-edit {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #60a5fa;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
 
-    --sse-success: #15803d;
-    --sse-success-soft: #dcfce7;
-    --sse-success-border: #bbf7d0;
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --success-border: #bbf7d0;
 
-    --sse-warning: #a16207;
-    --sse-warning-soft: #fef3c7;
-    --sse-warning-border: #fde68a;
+    --warning: #a16207;
+    --warning-soft: #fef3c7;
+    --warning-border: #fde68a;
 
-    --sse-danger: #dc2626;
-    --sse-danger-soft: #fee2e2;
-    --sse-danger-border: #fecaca;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --danger-border: #fecaca;
 
-    --sse-cyan: #0e7490;
-    --sse-cyan-soft: #cffafe;
-    --sse-cyan-border: #a5f3fc;
+    --cyan: #0e7490;
+    --cyan-soft: #cffafe;
+    --cyan-border: #a5f3fc;
 
-    --sse-purple: #7c3aed;
-    --sse-purple-soft: #ede9fe;
-    --sse-purple-border: #ddd6fe;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --purple-border: #ddd6fe;
 
-    --sse-text: #172033;
-    --sse-text-soft: #526078;
-    --sse-muted: #94a3b8;
-    --sse-border: #dce4ef;
-    --sse-surface: #ffffff;
+    --text: #172033;
+    --text-soft: #526078;
+    --muted: #8291aa;
+    --border: #dce4ef;
+    --surface: #ffffff;
 
-    --sse-shadow:
-      0 10px 30px rgba(15, 23, 42, 0.07);
+    --shadow-sm:
+      0 5px 16px rgba(15, 23, 42, 0.05);
 
-    --sse-shadow-hover:
-      0 18px 42px rgba(37, 99, 235, 0.13);
+    --shadow:
+      0 12px 34px rgba(15, 23, 42, 0.08);
+
+    --shadow-hover:
+      0 20px 48px rgba(37, 99, 235, 0.15);
 
     width: 100%;
     max-width: 100%;
+
     padding: 0;
-    color: var(--sse-text);
+
+    color: var(--text);
 
     animation:
-      shiftSuggestEditPageEnter 0.35s ease both;
+      shiftSuggestionPageEnter 420ms ease both;
   }
 
-  .shift-suggest-edit-p a {
+  .shift-suggestion-edit a {
     color: inherit;
     text-decoration: none !important;
   }
 
-  .shift-suggest-edit-p button,
-  .shift-suggest-edit-p input,
-  .shift-suggest-edit-p select,
-  .shift-suggest-edit-p textarea {
+  .shift-suggestion-edit button,
+  .shift-suggestion-edit input,
+  .shift-suggestion-edit textarea,
+  .shift-suggestion-edit select {
     font: inherit !important;
   }
 
-  .shift-suggest-edit-p svg {
+  .shift-suggestion-edit svg {
     display: block;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-hero {
+  /* =========================================================
+     HERO
+  ========================================================= */
+
+  .shift-suggestion-edit-hero {
     position: relative;
 
-    min-height: 118px;
+    min-height: 124px;
 
     display: flex;
     align-items: center;
 
     margin-bottom: 14px;
-    padding: 20px 22px;
+    padding: 21px 23px;
 
     overflow: hidden;
 
@@ -101,9 +116,9 @@
 
     background:
       radial-gradient(
-        circle at 85% 15%,
-        rgba(255, 255, 255, 0.18),
-        transparent 30%
+        circle at 83% 10%,
+        rgba(255, 255, 255, 0.21),
+        transparent 31%
       ),
       linear-gradient(
         120deg,
@@ -112,14 +127,18 @@
         #06b6d4 100%
       );
 
-    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 21px;
 
     box-shadow:
-      0 18px 42px rgba(37, 99, 235, 0.22);
+      0 20px 48px rgba(37, 99, 235, 0.24);
+
+    animation:
+      shiftSuggestionHeroEnter 480ms ease both;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-hero::before,
-  .shift-suggest-edit-p .shift-suggest-edit-p-hero::after {
+  .shift-suggestion-edit-hero::before,
+  .shift-suggestion-edit-hero::after {
     content: "";
 
     position: absolute;
@@ -132,29 +151,29 @@
     pointer-events: none;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-hero::before {
-    top: -118px;
-    right: 120px;
+  .shift-suggestion-edit-hero::before {
+    top: -130px;
+    right: 110px;
 
-    width: 220px;
-    height: 220px;
-
-    animation:
-      shiftSuggestEditFloatOne 8s ease-in-out infinite;
-  }
-
-  .shift-suggest-edit-p .shift-suggest-edit-p-hero::after {
-    right: -45px;
-    bottom: -75px;
-
-    width: 150px;
-    height: 150px;
+    width: 240px;
+    height: 240px;
 
     animation:
-      shiftSuggestEditFloatTwo 7s ease-in-out infinite;
+      shiftSuggestionFloatOne 8s ease-in-out infinite;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-hero-inner {
+  .shift-suggestion-edit-hero::after {
+    right: -55px;
+    bottom: -85px;
+
+    width: 175px;
+    height: 175px;
+
+    animation:
+      shiftSuggestionFloatTwo 7s ease-in-out infinite;
+  }
+
+  .shift-suggestion-edit-hero-inner {
     position: relative;
     z-index: 2;
 
@@ -163,186 +182,203 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 22px;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-hero-copy {
+  .shift-suggestion-edit-hero-copy {
     min-width: 0;
+    flex: 1;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-eyebrow {
+  .shift-suggestion-edit-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
 
-    margin-bottom: 6px;
+    margin-bottom: 7px;
 
     color:
-      rgba(255, 255, 255, 0.86);
+      rgba(255, 255, 255, 0.88);
 
     font-size: 0.61rem;
     font-weight: 700 !important;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-eyebrow::before {
+  .shift-suggestion-edit-eyebrow::before {
     content: "";
 
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
 
     background: #bbf7d0;
 
     border-radius: 50%;
 
     box-shadow:
-      0 0 0 4px rgba(187, 247, 208, 0.15);
+      0 0 0 4px rgba(187, 247, 208, 0.16);
 
     animation:
-      shiftSuggestEditPulse 1.8s ease-in-out infinite;
+      shiftSuggestionPulse 1.8s ease-in-out infinite;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-title {
+  .shift-suggestion-edit-title {
     margin: 0 !important;
 
     color: #ffffff !important;
 
     font-size:
-      clamp(1.3rem, 2.2vw, 1.8rem) !important;
+      clamp(1.35rem, 2.3vw, 1.9rem) !important;
 
-    line-height: 1.15;
-    letter-spacing: -0.035em;
+    font-weight: 700 !important;
+    line-height: 1.12;
+    letter-spacing: -0.04em;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-description {
-    max-width: 660px;
+  .shift-suggestion-edit-description {
+    max-width: 720px;
 
-    margin: 7px 0 0 !important;
+    margin: 8px 0 0 !important;
 
     color:
-      rgba(255, 255, 255, 0.85) !important;
+      rgba(255, 255, 255, 0.86) !important;
 
     font-size: 0.74rem !important;
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-back-button {
-    min-height: 42px;
+  .shift-suggestion-edit-back {
+    min-height: 43px;
 
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
 
-    padding: 9px 14px !important;
+    flex: 0 0 auto;
 
-    color: var(--sse-primary-dark) !important;
-    background: #ffffff !important;
+    padding: 9px 15px !important;
+    margin: 0 !important;
+
+    color: var(--primary-dark) !important;
+    background:
+      rgba(255, 255, 255, 0.96) !important;
 
     border: 1px solid #ffffff !important;
     border-radius: 12px !important;
 
     font-size: 0.68rem !important;
+    font-weight: 600 !important;
     line-height: 1 !important;
 
     white-space: nowrap;
 
     box-shadow:
-      0 10px 24px rgba(15, 23, 42, 0.17);
+      0 10px 25px rgba(15, 23, 42, 0.18);
 
     transition:
-      color 160ms ease,
-      box-shadow 160ms ease,
-      transform 160ms ease !important;
+      color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-back-button svg {
+  .shift-suggestion-edit-back svg {
     width: 16px;
     height: 16px;
-    min-width: 16px;
 
     transition:
-      transform 160ms ease;
+      transform 180ms ease;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-back-button:hover {
-    color: var(--sse-primary) !important;
+  .shift-suggestion-edit-back:hover {
+    color: var(--primary) !important;
+    background: #ffffff !important;
 
-    transform: translateY(-2px);
+    transform:
+      translateY(-2px);
 
     box-shadow:
-      0 14px 30px rgba(15, 23, 42, 0.23);
+      0 15px 32px rgba(15, 23, 42, 0.24);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-back-button:hover svg {
-    transform: translateX(-3px);
+  .shift-suggestion-edit-back:hover svg {
+    transform:
+      translateX(-3px);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-message {
-    display: flex;
-    align-items: center;
-    gap: 9px;
+  /* =========================================================
+     MESSAGES AND ALERTS
+  ========================================================= */
 
-    margin-bottom: 12px;
-    padding: 11px 13px;
-
-    color: var(--sse-text);
-    background: #ffffff;
-
-    border: 1px solid var(--sse-border);
-    border-radius: 13px;
-
-    box-shadow: var(--sse-shadow);
-
-    font-size: 0.7rem;
-  }
-
-  .shift-suggest-edit-p .shift-suggest-edit-p-message-icon {
-    width: 29px;
-    height: 29px;
-    min-width: 29px;
-
-    display: grid;
-    place-items: center;
-
-    color: var(--sse-primary);
-    background: var(--sse-primary-soft);
-
-    border-radius: 9px;
-  }
-
-  .shift-suggest-edit-p .shift-suggest-edit-p-message-icon svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .shift-suggest-edit-p .shift-suggest-edit-p-alert {
+  .shift-suggestion-edit-message,
+  .shift-suggestion-edit-alert {
     display: flex;
     align-items: flex-start;
     gap: 11px;
 
     margin-bottom: 12px;
-    padding: 12px 13px;
+    padding: 12px 14px;
 
-    border-radius: 13px;
+    border-radius: 14px;
+
+    font-size: 0.68rem;
+    line-height: 1.45;
+
+    box-shadow: var(--shadow-sm);
+
+    animation:
+      shiftSuggestionAlertEnter 350ms ease both;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-alert.conflict {
-    color: var(--sse-warning);
-    background: var(--sse-warning-soft);
+  .shift-suggestion-edit-message {
+    color: var(--text);
+    background: #ffffff;
 
-    border: 1px solid var(--sse-warning-border);
+    border: 1px solid var(--border);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-alert.note {
-    color: var(--sse-cyan);
-    background: var(--sse-cyan-soft);
+  .shift-suggestion-edit-message.alert-success {
+    color: var(--success);
+    background: var(--success-soft);
 
-    border: 1px solid var(--sse-cyan-border);
+    border-color: var(--success-border);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-alert-icon {
+  .shift-suggestion-edit-message.alert-error,
+  .shift-suggestion-edit-message.alert-danger {
+    color: var(--danger);
+    background: var(--danger-soft);
+
+    border-color: var(--danger-border);
+  }
+
+  .shift-suggestion-edit-alert.conflict {
+    color: var(--warning);
+    background:
+      linear-gradient(
+        135deg,
+        var(--warning-soft),
+        #fffdf5
+      );
+
+    border: 1px solid var(--warning-border);
+  }
+
+  .shift-suggestion-edit-alert.note {
+    color: var(--cyan);
+    background:
+      linear-gradient(
+        135deg,
+        var(--cyan-soft),
+        #f0fdff
+      );
+
+    border: 1px solid var(--cyan-border);
+  }
+
+  .shift-suggestion-edit-alert-icon {
     width: 34px;
     height: 34px;
     min-width: 34px;
@@ -351,70 +387,128 @@
     place-items: center;
 
     color: currentColor;
-    background: rgba(255, 255, 255, 0.55);
+    background:
+      rgba(255, 255, 255, 0.65);
 
+    border: 1px solid rgba(255, 255, 255, 0.75);
     border-radius: 10px;
+
+    transition:
+      transform 180ms ease;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-alert-icon svg {
+  .shift-suggestion-edit-alert:hover
+  .shift-suggestion-edit-alert-icon {
+    transform:
+      rotate(-5deg)
+      scale(1.06);
+  }
+
+  .shift-suggestion-edit-alert-icon svg {
     width: 17px;
     height: 17px;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-alert-copy {
+  .shift-suggestion-edit-alert-copy {
     min-width: 0;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-alert-title {
+  .shift-suggestion-edit-alert-title {
     margin-bottom: 3px;
 
     font-size: 0.66rem;
     font-weight: 700 !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-alert-text {
+  .shift-suggestion-edit-alert-text {
     margin: 0 !important;
 
     color: inherit;
 
     font-size: 0.62rem;
-    line-height: 1.45;
+    line-height: 1.48;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-card {
+  /* =========================================================
+     MAIN CARD
+  ========================================================= */
+
+  .shift-suggestion-edit-card {
+    position: relative;
+
     overflow: visible;
 
-    background: var(--sse-surface);
+    background:
+      rgba(255, 255, 255, 0.98);
 
-    border: 1px solid var(--sse-border);
-    border-radius: 18px;
+    border: 1px solid var(--border);
+    border-radius: 19px;
 
-    box-shadow: var(--sse-shadow);
+    box-shadow: var(--shadow);
 
     transition:
-      border-color 180ms ease,
-      box-shadow 180ms ease;
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+
+    animation:
+      shiftSuggestionCardEnter 430ms ease both;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-card:hover {
-    border-color: var(--sse-primary-border);
+  .shift-suggestion-edit-card:hover {
+    border-color: var(--primary-border);
 
-    box-shadow: var(--sse-shadow-hover);
+    box-shadow: var(--shadow-hover);
+
+    transform:
+      translateY(-1px);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-card-header {
+  .shift-suggestion-edit-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    right: 22px;
+    left: 22px;
+
+    height: 3px;
+
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        var(--primary),
+        #06b6d4,
+        transparent
+      );
+
+    border-radius:
+      0 0 999px 999px;
+
+    opacity: 0;
+
+    transition:
+      opacity 200ms ease;
+  }
+
+  .shift-suggestion-edit-card:hover::before {
+    opacity: 1;
+  }
+
+  .shift-suggestion-edit-card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
 
-    padding: 14px 16px;
+    padding: 15px 17px;
 
     background:
       radial-gradient(
         circle at top right,
-        rgba(37, 99, 235, 0.07),
-        transparent 35%
+        rgba(37, 99, 235, 0.08),
+        transparent 36%
       ),
       linear-gradient(
         180deg,
@@ -422,89 +516,112 @@
         #fbfdff
       );
 
-    border-bottom: 1px solid var(--sse-border);
-    border-radius: 18px 18px 0 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 19px 19px 0 0;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-card-heading {
+  .shift-suggestion-edit-card-heading {
     min-width: 0;
 
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-card-icon {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
+  .shift-suggestion-edit-card-icon {
+    width: 41px;
+    height: 41px;
+    min-width: 41px;
 
     display: grid;
     place-items: center;
 
-    color: var(--sse-primary);
-    background: var(--sse-primary-soft);
+    color: var(--primary);
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary-soft),
+        #ffffff
+      );
 
-    border: 1px solid var(--sse-primary-border);
+    border: 1px solid var(--primary-border);
     border-radius: 12px;
 
+    box-shadow:
+      0 6px 15px rgba(37, 99, 235, 0.09);
+
     transition:
-      color 170ms ease,
-      background-color 170ms ease,
-      transform 170ms ease;
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-card-icon svg {
+  .shift-suggestion-edit-card:hover
+  .shift-suggestion-edit-card-icon {
+    color: #ffffff;
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+      );
+
+    border-color: var(--primary);
+
+    box-shadow:
+      0 10px 22px rgba(37, 99, 235, 0.25);
+
+    transform:
+      rotate(-5deg)
+      scale(1.06);
+  }
+
+  .shift-suggestion-edit-card-icon svg {
     width: 19px;
     height: 19px;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-card:hover
-  .shift-suggest-edit-p-card-icon {
-    color: #ffffff;
-    background: var(--sse-primary);
-
-    transform:
-      rotate(-5deg)
-      scale(1.05);
-  }
-
-  .shift-suggest-edit-p .shift-suggest-edit-p-card-title {
+  .shift-suggestion-edit-card-title {
     margin: 0 !important;
 
-    color: var(--sse-text) !important;
+    color: var(--text) !important;
 
-    font-size: 0.84rem !important;
+    font-size: 0.86rem !important;
     font-weight: 700 !important;
     line-height: 1.25;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-card-subtitle {
+  .shift-suggestion-edit-card-subtitle {
     margin: 3px 0 0 !important;
 
-    color: var(--sse-muted);
+    color: var(--muted) !important;
 
-    font-size: 0.59rem;
+    font-size: 0.59rem !important;
     line-height: 1.4;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-status-badge {
+  .shift-suggestion-edit-status {
     display: inline-flex;
     align-items: center;
     gap: 6px;
 
     padding: 7px 11px;
 
-    color: var(--sse-warning);
-    background: var(--sse-warning-soft);
+    color: var(--warning);
+    background: var(--warning-soft);
 
-    border: 1px solid var(--sse-warning-border);
+    border: 1px solid var(--warning-border);
     border-radius: 999px;
 
     font-size: 0.61rem;
+
+    box-shadow:
+      0 5px 13px rgba(161, 98, 7, 0.08);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-status-badge::before {
+  .shift-suggestion-edit-status::before {
     content: "";
 
     width: 7px;
@@ -513,41 +630,83 @@
     background: currentColor;
 
     border-radius: 50%;
+
+    animation:
+      shiftSuggestionStatusPulse 1.8s ease-in-out infinite;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-card-body {
+  .shift-suggestion-edit-status.approved {
+    color: var(--success);
+    background: var(--success-soft);
+    border-color: var(--success-border);
+  }
+
+  .shift-suggestion-edit-status.rejected {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+  }
+
+  .shift-suggestion-edit-status.obsolete {
+    color: #475569;
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  .shift-suggestion-edit-card-body {
     padding: 14px;
+
+    overflow: visible;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-summary {
-    margin-bottom: 12px;
+  /* =========================================================
+     SUMMARY
+  ========================================================= */
+
+  .shift-suggestion-edit-summary {
+    margin-bottom: 13px;
     padding: 13px;
 
     background:
       linear-gradient(
         135deg,
-        #f8faff,
+        #f7faff,
         #ffffff
       );
 
-    border: 1px solid var(--sse-border);
-    border-radius: 13px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-summary-header {
+  .shift-suggestion-edit-summary:hover {
+    border-color: var(--primary-border);
+
+    box-shadow:
+      0 10px 25px rgba(37, 99, 235, 0.07);
+
+    transform:
+      translateY(-1px);
+  }
+
+  .shift-suggestion-edit-summary-header {
     display: flex;
     align-items: center;
     gap: 8px;
 
     margin-bottom: 11px;
 
-    color: var(--sse-text);
+    color: var(--text);
 
     font-size: 0.69rem;
     font-weight: 700 !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-summary-icon {
+  .shift-suggestion-edit-summary-icon {
     width: 30px;
     height: 30px;
     min-width: 30px;
@@ -555,41 +714,74 @@
     display: grid;
     place-items: center;
 
-    color: var(--sse-purple);
-    background: var(--sse-purple-soft);
+    color: var(--purple);
+    background: var(--purple-soft);
 
-    border: 1px solid var(--sse-purple-border);
+    border: 1px solid var(--purple-border);
     border-radius: 9px;
+
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-summary-icon svg {
+  .shift-suggestion-edit-summary:hover
+  .shift-suggestion-edit-summary-icon {
+    color: #ffffff;
+    background: var(--purple);
+
+    transform:
+      rotate(-4deg)
+      scale(1.05);
+  }
+
+  .shift-suggestion-edit-summary-icon svg {
     width: 15px;
     height: 15px;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-summary-grid {
+  .shift-suggestion-edit-summary-grid {
     display: grid;
     grid-template-columns:
-      repeat(5, minmax(0, 1fr));
+      repeat(6, minmax(0, 1fr));
 
     gap: 8px;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-summary-item {
+  .shift-suggestion-edit-summary-item {
     min-width: 0;
 
     padding: 10px;
 
     background: #ffffff;
 
-    border: 1px solid var(--sse-border);
+    border: 1px solid var(--border);
     border-radius: 10px;
+
+    box-shadow:
+      0 3px 9px rgba(15, 23, 42, 0.025);
+
+    transition:
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-summary-label {
+  .shift-suggestion-edit-summary-item:hover {
+    border-color: var(--primary-border);
+
+    box-shadow:
+      0 8px 17px rgba(37, 99, 235, 0.09);
+
+    transform:
+      translateY(-2px);
+  }
+
+  .shift-suggestion-edit-summary-label {
     margin-bottom: 4px;
 
-    color: var(--sse-muted);
+    color: var(--muted);
 
     font-size: 0.53rem;
     font-weight: 700 !important;
@@ -597,10 +789,10 @@
     text-transform: uppercase;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-summary-value {
+  .shift-suggestion-edit-summary-value {
     overflow: hidden;
 
-    color: var(--sse-text);
+    color: var(--text);
 
     font-size: 0.63rem;
     line-height: 1.4;
@@ -608,50 +800,65 @@
     text-overflow: ellipsis;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-section {
+  /* =========================================================
+     FORM SECTIONS
+  ========================================================= */
+
+  .shift-suggestion-edit-section {
+    position: relative;
+
     margin-bottom: 12px;
     padding: 13px;
 
-    background: #f8faff;
+    overflow: visible;
 
-    border: 1px solid #e7edf5;
-    border-radius: 13px;
+    background:
+      linear-gradient(
+        135deg,
+        #f8faff,
+        #fbfdff
+      );
+
+    border: 1px solid #e5ecf5;
+    border-radius: 14px;
 
     transition:
-      background-color 170ms ease,
-      border-color 170ms ease,
-      box-shadow 170ms ease,
-      transform 170ms ease;
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-section:hover {
+  .shift-suggestion-edit-section:hover {
     background: #ffffff;
-    border-color: var(--sse-primary-border);
+
+    border-color: var(--primary-border);
 
     box-shadow:
-      0 9px 21px rgba(37, 99, 235, 0.06);
+      0 12px 26px rgba(37, 99, 235, 0.075);
 
-    transform: translateY(-1px);
+    transform:
+      translateY(-2px);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-section:last-of-type {
+  .shift-suggestion-edit-section:last-of-type {
     margin-bottom: 0;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-section-header {
+  .shift-suggestion-edit-section-header {
     display: flex;
     align-items: center;
     gap: 8px;
 
     margin-bottom: 12px;
 
-    color: var(--sse-text);
+    color: var(--text);
 
     font-size: 0.7rem;
     font-weight: 700 !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-section-icon {
+  .shift-suggestion-edit-section-icon {
     width: 30px;
     height: 30px;
     min-width: 30px;
@@ -659,34 +866,40 @@
     display: grid;
     place-items: center;
 
-    color: var(--sse-primary);
-    background: var(--sse-primary-soft);
+    color: var(--primary);
+    background: var(--primary-soft);
 
-    border: 1px solid var(--sse-primary-border);
+    border: 1px solid var(--primary-border);
     border-radius: 9px;
 
     transition:
-      color 170ms ease,
-      background-color 170ms ease,
-      transform 170ms ease;
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-section-icon svg {
+  .shift-suggestion-edit-section:hover
+  .shift-suggestion-edit-section-icon {
+    color: #ffffff;
+    background: var(--primary);
+    border-color: var(--primary);
+
+    box-shadow:
+      0 8px 18px rgba(37, 99, 235, 0.22);
+
+    transform:
+      rotate(-5deg)
+      scale(1.06);
+  }
+
+  .shift-suggestion-edit-section-icon svg {
     width: 15px;
     height: 15px;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-section:hover
-  .shift-suggest-edit-p-section-icon {
-    color: #ffffff;
-    background: var(--sse-primary);
-
-    transform:
-      rotate(-5deg)
-      scale(1.05);
-  }
-
-  .shift-suggest-edit-p .shift-suggest-edit-p-grid {
+  .shift-suggestion-edit-grid {
     display: grid;
     grid-template-columns:
       repeat(12, minmax(0, 1fr));
@@ -694,48 +907,51 @@
     gap: 11px;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-col-12 {
+  .shift-suggestion-edit-col-12 {
     grid-column: span 12;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-col-6 {
+  .shift-suggestion-edit-col-6 {
     grid-column: span 6;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-col-4 {
+  .shift-suggestion-edit-col-4 {
     grid-column: span 4;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-field {
+  .shift-suggestion-edit-field {
+    position: relative;
+
     min-width: 0;
+
+    overflow: visible;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-field label {
+  .shift-suggestion-edit-field label {
     display: block !important;
 
     margin: 0 0 5px !important;
 
-    color: var(--sse-text-soft) !important;
+    color: var(--text-soft) !important;
 
     font-size: 0.59rem !important;
     font-weight: 700 !important;
     line-height: 1.25;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-field input,
-  .shift-suggest-edit-p .shift-suggest-edit-p-field select,
-  .shift-suggest-edit-p .shift-suggest-edit-p-field textarea,
-  .shift-suggest-edit-p .shift-suggest-edit-p-field .form-control {
+  .shift-suggestion-edit-field input,
+  .shift-suggestion-edit-field textarea,
+  .shift-suggestion-edit-field .form-control {
     width: 100% !important;
     min-height: 43px !important;
 
     padding: 9px 11px !important;
     margin: 0 !important;
 
-    color: var(--sse-text) !important;
+    color: var(--text) !important;
     background: #ffffff !important;
 
-    border: 1px solid var(--sse-border) !important;
+    border: 1px solid var(--border) !important;
     border-radius: 11px !important;
 
     outline: none !important;
@@ -743,56 +959,459 @@
     font-size: 0.69rem !important;
     line-height: 1.35 !important;
 
-    box-shadow: none !important;
+    box-shadow:
+      0 2px 6px rgba(15, 23, 42, 0.02) !important;
 
     transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease,
-      transform 160ms ease !important;
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-field textarea {
-    min-height: 100px !important;
+  .shift-suggestion-edit-field textarea {
+    min-height: 105px !important;
     resize: vertical;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-field input:hover,
-  .shift-suggest-edit-p .shift-suggest-edit-p-field select:hover,
-  .shift-suggest-edit-p .shift-suggest-edit-p-field textarea:hover {
-    border-color: var(--sse-primary-border) !important;
+  .shift-suggestion-edit-field input:hover,
+  .shift-suggestion-edit-field textarea:hover {
+    border-color: var(--primary-border) !important;
+
+    box-shadow:
+      0 6px 15px rgba(37, 99, 235, 0.06) !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-field input:focus,
-  .shift-suggest-edit-p .shift-suggest-edit-p-field select:focus,
-  .shift-suggest-edit-p .shift-suggest-edit-p-field textarea:focus {
-    border-color: var(--sse-primary) !important;
+  .shift-suggestion-edit-field input:focus,
+  .shift-suggestion-edit-field textarea:focus {
+    border-color: var(--primary) !important;
 
     box-shadow:
       0 0 0 4px rgba(37, 99, 235, 0.09) !important;
 
-    transform: translateY(-1px);
+    transform:
+      translateY(-1px);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-error,
-  .shift-suggest-edit-p .shift-suggest-edit-p-form-error {
+  .shift-suggestion-edit-readonly {
+    min-height: 43px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 9px 11px;
+
+    color: var(--text);
+    background:
+      linear-gradient(
+        135deg,
+        #eef3f9,
+        #f8fafc
+      );
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    font-size: 0.69rem;
+    line-height: 1.35;
+
+    cursor: not-allowed;
+
+    box-shadow:
+      inset 0 1px 2px rgba(15, 23, 42, 0.025);
+
+    transition:
+      border-color 170ms ease,
+      box-shadow 170ms ease;
+  }
+
+  .shift-suggestion-edit-readonly:hover {
+    border-color: #cbd5e1;
+
+    box-shadow:
+      inset 0 1px 2px rgba(15, 23, 42, 0.03),
+      0 5px 12px rgba(15, 23, 42, 0.04);
+  }
+
+  .shift-suggestion-edit-help {
+    margin: 5px 0 0;
+
+    color: var(--muted);
+
+    font-size: 0.56rem;
+    line-height: 1.4;
+  }
+
+  .shift-suggestion-edit-error,
+  .shift-suggestion-edit-form-error {
     margin-top: 6px;
     padding: 7px 9px;
 
-    color: var(--sse-danger);
-    background: var(--sse-danger-soft);
+    color: var(--danger);
+    background: var(--danger-soft);
 
-    border: 1px solid var(--sse-danger-border);
+    border: 1px solid var(--danger-border);
     border-radius: 9px;
 
     font-size: 0.58rem;
     line-height: 1.4;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-form-error {
+  .shift-suggestion-edit-form-error {
     margin: 0 0 12px;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-actions {
+  /* =========================================================
+     HIDDEN NATIVE SELECT
+  ========================================================= */
+
+  .shift-suggestion-edit-native {
+    position: absolute !important;
+
+    width: 1px !important;
+    height: 1px !important;
+
+    overflow: hidden !important;
+
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+
+    white-space: nowrap !important;
+
+    opacity: 0 !important;
+
+    pointer-events: none !important;
+  }
+
+  /* =========================================================
+     CUSTOM SELECT
+  ========================================================= */
+
+  .shift-suggestion-custom-select {
+    position: relative;
+
+    width: 100%;
+
+    z-index: 1;
+  }
+
+  .shift-suggestion-custom-select.is-open {
+    z-index: 10000;
+  }
+
+  .shift-suggestion-custom-trigger {
+    width: 100% !important;
+    min-height: 43px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+
+    padding: 7px 7px 7px 11px !important;
+    margin: 0 !important;
+
+    color: var(--text) !important;
+    background: #ffffff !important;
+
+    border: 1px solid var(--border) !important;
+    border-radius: 11px !important;
+
+    outline: none !important;
+
+    font-size: 0.69rem !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+
+    cursor: pointer !important;
+
+    box-shadow:
+      0 2px 6px rgba(15, 23, 42, 0.02) !important;
+
+    transition:
+      border-color 170ms ease,
+      box-shadow 170ms ease,
+      transform 170ms ease !important;
+  }
+
+  .shift-suggestion-custom-trigger:hover {
+    border-color: var(--primary-border) !important;
+
+    box-shadow:
+      0 7px 16px rgba(37, 99, 235, 0.07) !important;
+
+    transform:
+      translateY(-1px);
+  }
+
+  .shift-suggestion-custom-select.is-open
+  .shift-suggestion-custom-trigger,
+  .shift-suggestion-custom-trigger:focus-visible {
+    border-color: var(--primary) !important;
+
+    box-shadow:
+      0 0 0 4px rgba(37, 99, 235, 0.09) !important;
+  }
+
+  .shift-suggestion-custom-value {
+    min-width: 0;
+    flex: 1;
+
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shift-suggestion-custom-chevron {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--primary);
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary-soft),
+        #ffffff
+      );
+
+    border: 1px solid var(--primary-border);
+    border-radius: 50%;
+
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .shift-suggestion-custom-chevron svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .shift-suggestion-custom-trigger:hover
+  .shift-suggestion-custom-chevron {
+    box-shadow:
+      0 6px 14px rgba(37, 99, 235, 0.12);
+
+    transform:
+      scale(1.05);
+  }
+
+  .shift-suggestion-custom-select.is-open
+  .shift-suggestion-custom-chevron {
+    color: #ffffff;
+    background: var(--primary);
+    border-color: var(--primary);
+
+    box-shadow:
+      0 7px 17px rgba(37, 99, 235, 0.24);
+
+    transform:
+      rotate(180deg);
+  }
+
+  .shift-suggestion-custom-menu {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    left: 0;
+    z-index: 10001;
+
+    display: none;
+
+    min-width: 100%;
+    max-height: 300px;
+
+    padding: 7px;
+
+    overflow: hidden;
+
+    background:
+      rgba(255, 255, 255, 0.99);
+
+    border: 1px solid var(--primary-border);
+    border-radius: 13px;
+
+    box-shadow:
+      0 22px 52px rgba(15, 23, 42, 0.24);
+
+    backdrop-filter:
+      blur(8px);
+
+    transform-origin:
+      top center;
+
+    animation:
+      shiftSuggestionMenuEnter 170ms ease both;
+  }
+
+  .shift-suggestion-custom-select.is-open
+  .shift-suggestion-custom-menu {
+    display: block;
+  }
+
+  .shift-suggestion-custom-select.open-up
+  .shift-suggestion-custom-menu {
+    top: auto;
+    bottom: calc(100% + 7px);
+
+    transform-origin:
+      bottom center;
+  }
+
+  .shift-suggestion-custom-search {
+    width: 100% !important;
+    min-height: 38px !important;
+
+    padding: 8px 10px !important;
+    margin: 0 0 6px !important;
+
+    color: var(--text) !important;
+    background: #f8faff !important;
+
+    border: 1px solid var(--border) !important;
+    border-radius: 9px !important;
+
+    outline: none !important;
+
+    font-size: 0.65rem !important;
+
+    box-shadow: none !important;
+  }
+
+  .shift-suggestion-custom-search:focus {
+    border-color: var(--primary) !important;
+
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.08) !important;
+  }
+
+  .shift-suggestion-custom-options {
+    max-height: 225px;
+
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+      var(--primary-border)
+      transparent;
+  }
+
+  .shift-suggestion-custom-options::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .shift-suggestion-custom-options::-webkit-scrollbar-thumb {
+    background: var(--primary-border);
+
+    border-radius: 999px;
+  }
+
+  .shift-suggestion-custom-option {
+    width: 100% !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+
+    padding: 9px 10px !important;
+    margin: 0 !important;
+
+    color: var(--text-soft) !important;
+    background: transparent !important;
+
+    border: 0 !important;
+    border-radius: 9px !important;
+
+    font-size: 0.65rem !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+
+    cursor: pointer !important;
+
+    box-shadow: none !important;
+
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      padding-left 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .shift-suggestion-custom-option:hover {
+    color: var(--primary-dark) !important;
+    background: var(--primary-soft) !important;
+
+    padding-left: 13px !important;
+
+    transform:
+      translateX(1px);
+  }
+
+  .shift-suggestion-custom-option.is-selected {
+    color: var(--primary-dark) !important;
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary-soft),
+        #f8fbff
+      ) !important;
+
+    font-weight: 600 !important;
+  }
+
+  .shift-suggestion-custom-option.is-selected::after {
+    content: "✓";
+
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+
+    display: grid;
+    place-items: center;
+
+    color: #ffffff;
+    background:
+      linear-gradient(
+        135deg,
+        var(--primary),
+        var(--primary-dark)
+      );
+
+    border-radius: 50%;
+
+    font-size: 0.56rem;
+    font-weight: 700;
+
+    box-shadow:
+      0 5px 11px rgba(37, 99, 235, 0.2);
+  }
+
+  .shift-suggestion-custom-empty {
+    display: none;
+
+    padding: 13px 9px;
+
+    color: var(--muted);
+
+    font-size: 0.62rem;
+    text-align: center;
+  }
+
+  /* =========================================================
+     ACTIONS
+  ========================================================= */
+
+  .shift-suggestion-edit-actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -802,11 +1421,11 @@
     margin-top: 14px;
     padding-top: 14px;
 
-    border-top: 1px solid var(--sse-border);
+    border-top: 1px solid var(--border);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button {
-    min-height: 42px;
+  .shift-suggestion-edit-action {
+    min-height: 43px;
 
     display: inline-flex !important;
     align-items: center !important;
@@ -819,94 +1438,112 @@
     border-radius: 11px !important;
 
     font-size: 0.68rem !important;
+    font-weight: 600 !important;
     line-height: 1 !important;
 
     transition:
-      color 160ms ease,
-      background-color 160ms ease,
-      border-color 160ms ease,
-      box-shadow 160ms ease,
-      transform 160ms ease !important;
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button svg {
+  .shift-suggestion-edit-action svg {
     width: 16px;
     height: 16px;
-    min-width: 16px;
+
+    transition:
+      transform 180ms ease;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.cancel {
-    color: var(--sse-text-soft) !important;
-    background: #eef2f7 !important;
+  .shift-suggestion-edit-action.cancel {
+    color: var(--text-soft) !important;
+    background:
+      linear-gradient(
+        135deg,
+        #eef2f7,
+        #f8fafc
+      ) !important;
 
     border: 1px solid #e2e8f0 !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.cancel:hover {
-    color: var(--sse-danger) !important;
-    background: var(--sse-danger-soft) !important;
+  .shift-suggestion-edit-action.cancel:hover {
+    color: var(--danger) !important;
+    background: var(--danger-soft) !important;
 
-    border-color: var(--sse-danger-border) !important;
+    border-color: var(--danger-border) !important;
 
-    transform: translateY(-2px);
+    box-shadow:
+      0 9px 19px rgba(220, 38, 38, 0.1);
+
+    transform:
+      translateY(-2px);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.update {
+  .shift-suggestion-edit-action.cancel:hover svg {
+    transform:
+      rotate(90deg);
+  }
+
+  .shift-suggestion-edit-action.update {
     color: #ffffff !important;
 
     background:
       linear-gradient(
         135deg,
-        var(--sse-primary),
-        var(--sse-primary-dark)
+        var(--primary),
+        var(--primary-dark)
       ) !important;
 
-    border: 1px solid var(--sse-primary) !important;
+    border: 1px solid var(--primary) !important;
 
     box-shadow:
-      0 8px 19px rgba(37, 99, 235, 0.22) !important;
+      0 9px 20px rgba(37, 99, 235, 0.23) !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.approve {
-    color: #ffffff !important;
-
+  .shift-suggestion-edit-action.update:hover {
     background:
       linear-gradient(
         135deg,
-        #16a34a,
-        #15803d
+        var(--primary-light),
+        var(--primary)
       ) !important;
 
-    border: 1px solid var(--sse-success) !important;
+    border-color: var(--primary-dark) !important;
 
     box-shadow:
-      0 8px 19px rgba(21, 128, 61, 0.2) !important;
+      0 14px 28px rgba(37, 99, 235, 0.31) !important;
+
+    transform:
+      translateY(-2px);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.update:hover,
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.approve:hover {
-    transform: translateY(-2px);
+  .shift-suggestion-edit-action.update:hover svg {
+    transform:
+      scale(1.08)
+      rotate(-4deg);
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.update:hover {
-    box-shadow:
-      0 12px 25px rgba(37, 99, 235, 0.29) !important;
+  .shift-suggestion-edit-action:active {
+    transform:
+      translateY(0)
+      scale(0.98) !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button.approve:hover {
-    box-shadow:
-      0 12px 25px rgba(21, 128, 61, 0.28) !important;
-  }
+  .shift-suggestion-edit-action:disabled {
+    opacity: 0.68;
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-action-button:disabled {
-    opacity: 0.72;
     cursor: not-allowed;
+
     transform: none !important;
   }
 
-  .shift-suggest-edit-p .shift-suggest-edit-p-spinner {
+  .shift-suggestion-edit-spinner {
     width: 15px;
     height: 15px;
+    min-width: 15px;
 
     border:
       2px solid rgba(255, 255, 255, 0.42);
@@ -915,89 +1552,98 @@
     border-radius: 50%;
 
     animation:
-      shiftSuggestEditSpin 0.7s linear infinite;
+      shiftSuggestionSpin 0.7s linear infinite;
   }
 
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
+
   @media (max-width: 1199px) {
-    .shift-suggest-edit-p .shift-suggest-edit-p-summary-grid {
+    .shift-suggestion-edit-summary-grid {
       grid-template-columns:
         repeat(3, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 991px) {
-    .shift-suggest-edit-p .shift-suggest-edit-p-hero-inner {
+    .shift-suggestion-edit-hero-inner {
       align-items: stretch;
       flex-direction: column;
     }
 
-    .shift-suggest-edit-p .shift-suggest-edit-p-back-button {
+    .shift-suggestion-edit-back {
       align-self: flex-start;
     }
 
-    .shift-suggest-edit-p .shift-suggest-edit-p-col-4 {
+    .shift-suggestion-edit-col-4 {
       grid-column: span 6;
     }
   }
 
   @media (max-width: 767px) {
-    .shift-suggest-edit-p .shift-suggest-edit-p-hero {
+    .shift-suggestion-edit-hero {
       padding: 18px;
     }
 
-    .shift-suggest-edit-p .shift-suggest-edit-p-back-button {
+    .shift-suggestion-edit-back {
       width: 100%;
     }
 
-    .shift-suggest-edit-p .shift-suggest-edit-p-card-header {
+    .shift-suggestion-edit-card-header {
       align-items: flex-start;
       flex-direction: column;
     }
 
-    .shift-suggest-edit-p .shift-suggest-edit-p-status-badge {
+    .shift-suggestion-edit-status {
       width: 100%;
       justify-content: center;
     }
 
-    .shift-suggest-edit-p .shift-suggest-edit-p-summary-grid {
+    .shift-suggestion-edit-summary-grid {
       grid-template-columns:
         repeat(2, minmax(0, 1fr));
     }
 
-    .shift-suggest-edit-p .shift-suggest-edit-p-col-4,
-    .shift-suggest-edit-p .shift-suggest-edit-p-col-6,
-    .shift-suggest-edit-p .shift-suggest-edit-p-col-12 {
+    .shift-suggestion-edit-col-4,
+    .shift-suggestion-edit-col-6,
+    .shift-suggestion-edit-col-12 {
       grid-column: span 12;
     }
 
-    .shift-suggest-edit-p .shift-suggest-edit-p-actions {
+    .shift-suggestion-edit-actions {
       align-items: stretch;
       flex-direction: column-reverse;
     }
 
-    .shift-suggest-edit-p .shift-suggest-edit-p-action-button {
+    .shift-suggestion-edit-action {
       width: 100%;
     }
   }
 
   @media (max-width: 480px) {
-    .shift-suggest-edit-p .shift-suggest-edit-p-summary-grid {
+    .shift-suggestion-edit-summary-grid {
       grid-template-columns: 1fr;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .shift-suggest-edit-p,
-    .shift-suggest-edit-p *,
-    .shift-suggest-edit-p *::before,
-    .shift-suggest-edit-p *::after {
+    .shift-suggestion-edit,
+    .shift-suggestion-edit *,
+    .shift-suggestion-edit *::before,
+    .shift-suggestion-edit *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
       transition-duration: 0.01ms !important;
     }
   }
 
-  @keyframes shiftSuggestEditPageEnter {
+  /* =========================================================
+     ANIMATIONS
+  ========================================================= */
+
+  @keyframes shiftSuggestionPageEnter {
     from {
       opacity: 0;
       transform: translateY(10px);
@@ -1009,7 +1655,67 @@
     }
   }
 
-  @keyframes shiftSuggestEditPulse {
+  @keyframes shiftSuggestionHeroEnter {
+    from {
+      opacity: 0;
+      transform:
+        translateY(-8px)
+        scale(0.99);
+    }
+
+    to {
+      opacity: 1;
+      transform:
+        translateY(0)
+        scale(1);
+    }
+  }
+
+  @keyframes shiftSuggestionCardEnter {
+    from {
+      opacity: 0;
+      transform:
+        translateY(12px)
+        scale(0.995);
+    }
+
+    to {
+      opacity: 1;
+      transform:
+        translateY(0)
+        scale(1);
+    }
+  }
+
+  @keyframes shiftSuggestionAlertEnter {
+    from {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes shiftSuggestionMenuEnter {
+    from {
+      opacity: 0;
+      transform:
+        translateY(-4px)
+        scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform:
+        translateY(0)
+        scale(1);
+    }
+  }
+
+  @keyframes shiftSuggestionPulse {
     0%,
     100% {
       opacity: 1;
@@ -1022,7 +1728,20 @@
     }
   }
 
-  @keyframes shiftSuggestEditFloatOne {
+  @keyframes shiftSuggestionStatusPulse {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 0 currentColor;
+    }
+
+    50% {
+      box-shadow:
+        0 0 0 4px transparent;
+    }
+  }
+
+  @keyframes shiftSuggestionFloatOne {
     0%,
     100% {
       transform: translateY(0);
@@ -1033,45 +1752,51 @@
     }
   }
 
-  @keyframes shiftSuggestEditFloatTwo {
+  @keyframes shiftSuggestionFloatTwo {
     0%,
     100% {
-      transform: translateY(0) scale(1);
+      transform:
+        translateY(0)
+        scale(1);
     }
 
     50% {
-      transform: translateY(-12px) scale(1.05);
+      transform:
+        translateY(-12px)
+        scale(1.05);
     }
   }
 
-  @keyframes shiftSuggestEditSpin {
+  @keyframes shiftSuggestionSpin {
     to {
       transform: rotate(360deg);
     }
   }
 </style>
 
-<div class="container-fluid shift-suggest-edit-p">
-  <section class="shift-suggest-edit-p-hero">
-    <div class="shift-suggest-edit-p-hero-inner">
-      <div class="shift-suggest-edit-p-hero-copy">
-        <div class="shift-suggest-edit-p-eyebrow">
+<div class="container-fluid shift-suggestion-edit">
+  <section class="shift-suggestion-edit-hero">
+    <div class="shift-suggestion-edit-hero-inner">
+      <div class="shift-suggestion-edit-hero-copy">
+        <div class="shift-suggestion-edit-eyebrow">
           Attendance Intelligence
         </div>
 
-        <h1 class="shift-suggest-edit-p-title">
-          Edit Shift Suggestion
+        <h1 class="shift-suggestion-edit-title">
+          Update Shift Suggestion
         </h1>
 
-        <p class="shift-suggest-edit-p-description">
-          Review attendance detection details, resolve possible conflicts
-          and update the suggestion before approval.
+        <p class="shift-suggestion-edit-description">
+          Review the detected Shift, confidence, attendance punches and
+          detection details. The employee is permanently linked to this
+          suggestion and cannot be changed.
         </p>
       </div>
 
       <a
         href="{% url 'shift_suggestion_list' %}"
-        class="shift-suggest-edit-p-back-button"
+        class="shift-suggestion-edit-back"
+        hx-boost="false"
       >
         <svg
           viewBox="0 0 24 24"
@@ -1095,46 +1820,59 @@
   {% if messages %}
     {% for message in messages %}
       <div
-        class="shift-suggest-edit-p-message alert-{{ message.tags|default:'info' }}"
+        class="shift-suggestion-edit-message alert-{{ message.tags|default:'info' }}"
       >
-        <span class="shift-suggest-edit-p-message-icon">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle
-              cx="12"
-              cy="12"
-              r="9"
-              stroke="currentColor"
-              stroke-width="2"
-            />
-
-            <path
-              d="M12 11V17"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
-
-            <circle
-              cx="12"
-              cy="7"
-              r="1"
-              fill="currentColor"
-            />
-          </svg>
-        </span>
-
         <span>{{ message }}</span>
       </div>
     {% endfor %}
   {% endif %}
 
-  {% if suggestion.has_conflict %}
-    <div class="shift-suggest-edit-p-alert conflict">
-      <div class="shift-suggest-edit-p-alert-icon">
+  {% if suggestion.status == 'obsolete' %}
+    <div class="shift-suggestion-edit-alert note">
+      <div class="shift-suggestion-edit-alert-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+
+          <path
+            d="M8 12H16"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="shift-suggestion-edit-alert-copy">
+        <div class="shift-suggestion-edit-alert-title">
+          Suggestion is obsolete
+        </div>
+
+        <p class="shift-suggestion-edit-alert-text">
+          This suggestion is no longer applicable because a
+          date-specific Shift assignment exists or the suggestion has
+          been replaced.
+
+          {% if suggestion.conflict_reason %}
+            {{ suggestion.conflict_reason }}
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if suggestion.has_conflict and suggestion.status != 'obsolete' %}
+    <div class="shift-suggestion-edit-alert conflict">
+      <div class="shift-suggestion-edit-alert-icon">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -1163,21 +1901,21 @@
         </svg>
       </div>
 
-      <div class="shift-suggest-edit-p-alert-copy">
-        <div class="shift-suggest-edit-p-alert-title">
-          Conflict detected
+      <div class="shift-suggestion-edit-alert-copy">
+        <div class="shift-suggestion-edit-alert-title">
+          Manual review required
         </div>
 
-        <p class="shift-suggest-edit-p-alert-text">
-          {{ suggestion.conflict_reason|default:"This suggestion has a potential conflict." }}
+        <p class="shift-suggestion-edit-alert-text">
+          {{ suggestion.conflict_reason|default:"This suggestion has a possible Shift matching conflict." }}
         </p>
       </div>
     </div>
   {% endif %}
 
   {% if suggestion.detection_note %}
-    <div class="shift-suggest-edit-p-alert note">
-      <div class="shift-suggest-edit-p-alert-icon">
+    <div class="shift-suggestion-edit-alert note">
+      <div class="shift-suggestion-edit-alert-icon">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -1207,22 +1945,22 @@
         </svg>
       </div>
 
-      <div class="shift-suggest-edit-p-alert-copy">
-        <div class="shift-suggest-edit-p-alert-title">
+      <div class="shift-suggestion-edit-alert-copy">
+        <div class="shift-suggestion-edit-alert-title">
           Detection Note
         </div>
 
-        <p class="shift-suggest-edit-p-alert-text">
+        <p class="shift-suggestion-edit-alert-text">
           {{ suggestion.detection_note }}
         </p>
       </div>
     </div>
   {% endif %}
 
-  <section class="shift-suggest-edit-p-card">
-    <header class="shift-suggest-edit-p-card-header">
-      <div class="shift-suggest-edit-p-card-heading">
-        <div class="shift-suggest-edit-p-card-icon">
+  <section class="shift-suggestion-edit-card">
+    <header class="shift-suggestion-edit-card-header">
+      <div class="shift-suggestion-edit-card-heading">
+        <div class="shift-suggestion-edit-card-icon">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -1244,25 +1982,26 @@
         </div>
 
         <div>
-          <h2 class="shift-suggest-edit-p-card-title">
+          <h2 class="shift-suggestion-edit-card-title">
             Suggestion Information
           </h2>
 
-          <p class="shift-suggest-edit-p-card-subtitle">
-            Review the detected information and update required fields.
+          <p class="shift-suggestion-edit-card-subtitle">
+            Update the suggested Shift, confidence, status, punch
+            information and review note.
           </p>
         </div>
       </div>
 
-      <div class="shift-suggest-edit-p-status-badge">
+      <div class="shift-suggestion-edit-status {{ suggestion.status }}">
         {{ suggestion.get_status_display }}
       </div>
     </header>
 
-    <div class="shift-suggest-edit-p-card-body">
-      <section class="shift-suggest-edit-p-summary">
-        <div class="shift-suggest-edit-p-summary-header">
-          <span class="shift-suggest-edit-p-summary-icon">
+    <div class="shift-suggestion-edit-card-body">
+      <section class="shift-suggestion-edit-summary">
+        <div class="shift-suggestion-edit-summary-header">
+          <span class="shift-suggestion-edit-summary-icon">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -1280,53 +2019,63 @@
           Current Suggestion Summary
         </div>
 
-        <div class="shift-suggest-edit-p-summary-grid">
-          <div class="shift-suggest-edit-p-summary-item">
-            <div class="shift-suggest-edit-p-summary-label">
+        <div class="shift-suggestion-edit-summary-grid">
+          <div class="shift-suggestion-edit-summary-item">
+            <div class="shift-suggestion-edit-summary-label">
               Employee
             </div>
 
-            <div class="shift-suggest-edit-p-summary-value">
+            <div class="shift-suggestion-edit-summary-value">
               {{ suggestion.employee.machine_name|default:suggestion.employee.user.username }}
             </div>
           </div>
 
-          <div class="shift-suggest-edit-p-summary-item">
-            <div class="shift-suggest-edit-p-summary-label">
+          <div class="shift-suggestion-edit-summary-item">
+            <div class="shift-suggestion-edit-summary-label">
               Enroll ID
             </div>
 
-            <div class="shift-suggest-edit-p-summary-value">
+            <div class="shift-suggestion-edit-summary-value">
               {{ suggestion.employee.enrollid }}
             </div>
           </div>
 
-          <div class="shift-suggest-edit-p-summary-item">
-            <div class="shift-suggest-edit-p-summary-label">
+          <div class="shift-suggestion-edit-summary-item">
+            <div class="shift-suggestion-edit-summary-label">
+              Permanent Shift
+            </div>
+
+            <div class="shift-suggestion-edit-summary-value">
+              {{ default_shift.name|default:"Not assigned" }}
+            </div>
+          </div>
+
+          <div class="shift-suggestion-edit-summary-item">
+            <div class="shift-suggestion-edit-summary-label">
               Suggested Shift
             </div>
 
-            <div class="shift-suggest-edit-p-summary-value">
+            <div class="shift-suggestion-edit-summary-value">
               {{ suggestion.shift.name }}
             </div>
           </div>
 
-          <div class="shift-suggest-edit-p-summary-item">
-            <div class="shift-suggest-edit-p-summary-label">
+          <div class="shift-suggestion-edit-summary-item">
+            <div class="shift-suggestion-edit-summary-label">
               Status
             </div>
 
-            <div class="shift-suggest-edit-p-summary-value">
+            <div class="shift-suggestion-edit-summary-value">
               {{ suggestion.get_status_display }}
             </div>
           </div>
 
-          <div class="shift-suggest-edit-p-summary-item">
-            <div class="shift-suggest-edit-p-summary-label">
+          <div class="shift-suggestion-edit-summary-item">
+            <div class="shift-suggestion-edit-summary-label">
               Confidence
             </div>
 
-            <div class="shift-suggest-edit-p-summary-value">
+            <div class="shift-suggestion-edit-summary-value">
               {{ suggestion.get_confidence_display }}
             </div>
           </div>
@@ -1335,22 +2084,22 @@
 
       <form
         method="post"
-        id="shiftSuggestEditForm"
+        id="shiftSuggestionEditForm"
         novalidate
       >
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-          <div class="shift-suggest-edit-p-form-error">
+          <div class="shift-suggestion-edit-form-error">
             {% for error in form.non_field_errors %}
               <div>{{ error }}</div>
             {% endfor %}
           </div>
         {% endif %}
 
-        <section class="shift-suggest-edit-p-section">
-          <div class="shift-suggest-edit-p-section-header">
-            <span class="shift-suggest-edit-p-section-icon">
+        <section class="shift-suggestion-edit-section">
+          <div class="shift-suggestion-edit-section-header">
+            <span class="shift-suggestion-edit-section-icon">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -1378,54 +2127,117 @@
                   stroke="currentColor"
                   stroke-width="1.9"
                 />
-
-                <path
-                  d="M18 10V12L19.5 13"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
               </svg>
             </span>
 
             Suggestion Details
           </div>
 
-          <div class="shift-suggest-edit-p-grid">
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
-              <label for="{{ form.employee.id_for_label }}">
+          <div class="shift-suggestion-edit-grid">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-6">
+              <label>
                 Employee
               </label>
 
-              {{ form.employee }}
+              <div class="shift-suggestion-edit-native">
+                {{ form.employee }}
+              </div>
+
+              <div
+                class="shift-suggestion-edit-readonly"
+                title="The employee cannot be changed for an existing suggestion."
+              >
+                {{ suggestion.employee.machine_name|default:suggestion.employee.user.username }}
+                &nbsp;(Enroll ID: {{ suggestion.employee.enrollid }})
+                &nbsp;— Default:
+                {{ default_shift.name|default:"Not assigned" }}
+              </div>
+
+              <p class="shift-suggestion-edit-help">
+                The employee is locked because the suggestion was
+                created from this employee’s attendance record.
+              </p>
 
               {% if form.employee.errors %}
                 {% for error in form.employee.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
               {% endif %}
             </div>
 
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-6">
               <label for="{{ form.shift.id_for_label }}">
-                Shift
+                Suggested Shift
               </label>
 
-              {{ form.shift }}
+              <div class="shift-suggestion-edit-native">
+                {{ form.shift }}
+              </div>
+
+              <div
+                class="shift-suggestion-custom-select"
+                data-custom-select
+                data-native-select-id="{{ form.shift.id_for_label }}"
+                data-placeholder="Select Shift"
+              >
+                <button
+                  type="button"
+                  class="shift-suggestion-custom-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span class="shift-suggestion-custom-value">
+                    Select Shift
+                  </span>
+
+                  <span class="shift-suggestion-custom-chevron">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M7 10L12 15L17 10"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+
+                <div class="shift-suggestion-custom-menu">
+                  <input
+                    type="search"
+                    class="shift-suggestion-custom-search"
+                    placeholder="Search Shift..."
+                    autocomplete="off"
+                  >
+
+                  <div
+                    class="shift-suggestion-custom-options"
+                    role="listbox"
+                  ></div>
+
+                  <div class="shift-suggestion-custom-empty">
+                    No Shift found
+                  </div>
+                </div>
+              </div>
 
               {% if form.shift.errors %}
                 {% for error in form.shift.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
               {% endif %}
             </div>
 
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-4">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-4">
               <label for="{{ form.shift_date.id_for_label }}">
                 Shift Date
               </label>
@@ -1434,39 +2246,147 @@
 
               {% if form.shift_date.errors %}
                 {% for error in form.shift_date.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
               {% endif %}
             </div>
 
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-4">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-4">
               <label for="{{ form.confidence.id_for_label }}">
                 Confidence
               </label>
 
-              {{ form.confidence }}
+              <div class="shift-suggestion-edit-native">
+                {{ form.confidence }}
+              </div>
+
+              <div
+                class="shift-suggestion-custom-select"
+                data-custom-select
+                data-native-select-id="{{ form.confidence.id_for_label }}"
+                data-placeholder="Select confidence"
+              >
+                <button
+                  type="button"
+                  class="shift-suggestion-custom-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span class="shift-suggestion-custom-value">
+                    Select confidence
+                  </span>
+
+                  <span class="shift-suggestion-custom-chevron">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M7 10L12 15L17 10"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+
+                <div class="shift-suggestion-custom-menu">
+                  <input
+                    type="search"
+                    class="shift-suggestion-custom-search"
+                    placeholder="Search confidence..."
+                    autocomplete="off"
+                  >
+
+                  <div
+                    class="shift-suggestion-custom-options"
+                    role="listbox"
+                  ></div>
+
+                  <div class="shift-suggestion-custom-empty">
+                    No confidence option found
+                  </div>
+                </div>
+              </div>
 
               {% if form.confidence.errors %}
                 {% for error in form.confidence.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
               {% endif %}
             </div>
 
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-4">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-4">
               <label for="{{ form.status.id_for_label }}">
                 Status
               </label>
 
-              {{ form.status }}
+              <div class="shift-suggestion-edit-native">
+                {{ form.status }}
+              </div>
+
+              <div
+                class="shift-suggestion-custom-select"
+                data-custom-select
+                data-native-select-id="{{ form.status.id_for_label }}"
+                data-placeholder="Select status"
+              >
+                <button
+                  type="button"
+                  class="shift-suggestion-custom-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span class="shift-suggestion-custom-value">
+                    Select status
+                  </span>
+
+                  <span class="shift-suggestion-custom-chevron">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M7 10L12 15L17 10"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+
+                <div class="shift-suggestion-custom-menu">
+                  <input
+                    type="search"
+                    class="shift-suggestion-custom-search"
+                    placeholder="Search status..."
+                    autocomplete="off"
+                  >
+
+                  <div
+                    class="shift-suggestion-custom-options"
+                    role="listbox"
+                  ></div>
+
+                  <div class="shift-suggestion-custom-empty">
+                    No status option found
+                  </div>
+                </div>
+              </div>
 
               {% if form.status.errors %}
                 {% for error in form.status.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
@@ -1475,9 +2395,9 @@
           </div>
         </section>
 
-        <section class="shift-suggest-edit-p-section">
-          <div class="shift-suggest-edit-p-section-header">
-            <span class="shift-suggest-edit-p-section-icon">
+        <section class="shift-suggestion-edit-section">
+          <div class="shift-suggestion-edit-section-header">
+            <span class="shift-suggestion-edit-section-icon">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -1504,8 +2424,14 @@
             Attendance Punch Information
           </div>
 
-          <div class="shift-suggest-edit-p-grid">
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+          <p class="shift-suggestion-edit-card-subtitle">
+            The first punch is required and drives the Shift match.
+            Last-punch date and time are optional but must be entered
+            together when available.
+          </p>
+
+          <div class="shift-suggestion-edit-grid">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-6">
               <label for="{{ form.first_punch_date.id_for_label }}">
                 First Punch Date
               </label>
@@ -1514,14 +2440,14 @@
 
               {% if form.first_punch_date.errors %}
                 {% for error in form.first_punch_date.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
               {% endif %}
             </div>
 
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-6">
               <label for="{{ form.first_punch_time.id_for_label }}">
                 First Punch Time
               </label>
@@ -1530,39 +2456,39 @@
 
               {% if form.first_punch_time.errors %}
                 {% for error in form.first_punch_time.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
               {% endif %}
             </div>
 
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-6">
               <label for="{{ form.last_punch_date.id_for_label }}">
-                Last Punch Date
+                Last Punch Date (Optional)
               </label>
 
               {{ form.last_punch_date }}
 
               {% if form.last_punch_date.errors %}
                 {% for error in form.last_punch_date.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
               {% endif %}
             </div>
 
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-6">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-6">
               <label for="{{ form.last_punch_time.id_for_label }}">
-                Last Punch Time
+                Last Punch Time (Optional)
               </label>
 
               {{ form.last_punch_time }}
 
               {% if form.last_punch_time.errors %}
                 {% for error in form.last_punch_time.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
@@ -1571,9 +2497,9 @@
           </div>
         </section>
 
-        <section class="shift-suggest-edit-p-section">
-          <div class="shift-suggest-edit-p-section-header">
-            <span class="shift-suggest-edit-p-section-icon">
+        <section class="shift-suggestion-edit-section">
+          <div class="shift-suggestion-edit-section-header">
+            <span class="shift-suggestion-edit-section-icon">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -1591,8 +2517,8 @@
             Detection Note
           </div>
 
-          <div class="shift-suggest-edit-p-grid">
-            <div class="shift-suggest-edit-p-field shift-suggest-edit-p-col-12">
+          <div class="shift-suggestion-edit-grid">
+            <div class="shift-suggestion-edit-field shift-suggestion-edit-col-12">
               <label for="{{ form.detection_note.id_for_label }}">
                 Detection Note
               </label>
@@ -1601,7 +2527,7 @@
 
               {% if form.detection_note.errors %}
                 {% for error in form.detection_note.errors %}
-                  <div class="shift-suggest-edit-p-error">
+                  <div class="shift-suggestion-edit-error">
                     {{ error }}
                   </div>
                 {% endfor %}
@@ -1610,10 +2536,11 @@
           </div>
         </section>
 
-        <div class="shift-suggest-edit-p-actions">
+        <div class="shift-suggestion-edit-actions">
           <a
             href="{% url 'shift_suggestion_list' %}"
-            class="shift-suggest-edit-p-action-button cancel"
+            class="shift-suggestion-edit-action cancel"
+            hx-boost="false"
           >
             <svg
               viewBox="0 0 24 24"
@@ -1631,44 +2558,10 @@
             <span>Cancel</span>
           </a>
 
-          {% if suggestion.status == 'pending' %}
-            <button
-              type="submit"
-              formaction="{% url 'shift_suggestion_approve' suggestion.id %}"
-              formmethod="post"
-              class="shift-suggest-edit-p-action-button approve"
-              id="shiftSuggestApproveButton"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="9"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                />
-
-                <path
-                  d="M8 12L11 15L16 9"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-
-              <span>Approve Now</span>
-            </button>
-          {% endif %}
-
           <button
             type="submit"
-            class="shift-suggest-edit-p-action-button update"
-            id="shiftSuggestUpdateButton"
+            class="shift-suggestion-edit-action update"
+            id="shiftSuggestionUpdateButton"
           >
             <svg
               viewBox="0 0 24 24"
@@ -1701,92 +2594,610 @@
 <br>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
+  function initializeShiftSuggestionEditPage() {
     "use strict";
+
+    const page =
+      document.querySelector(
+        ".shift-suggestion-edit"
+      );
+
+    if (
+      !page ||
+      page.dataset.initialized ===
+        "true"
+    ) {
+      return;
+    }
+
+    page.dataset.initialized =
+      "true";
+
+    if (
+      window
+        .shiftSuggestionEditAbortController
+    ) {
+      window
+        .shiftSuggestionEditAbortController
+        .abort();
+    }
+
+    const controller =
+      new AbortController();
+
+    const signal =
+      controller.signal;
+
+    window
+      .shiftSuggestionEditAbortController =
+      controller;
 
     const form =
       document.getElementById(
-        "shiftSuggestEditForm"
+        "shiftSuggestionEditForm"
       );
 
     const updateButton =
       document.getElementById(
-        "shiftSuggestUpdateButton"
+        "shiftSuggestionUpdateButton"
       );
 
-    const approveButton =
-      document.getElementById(
-        "shiftSuggestApproveButton"
+    const customSelects =
+      page.querySelectorAll(
+        "[data-custom-select]"
       );
 
-    const fieldIds = [
-      "{{ form.employee.id_for_label }}",
-      "{{ form.shift.id_for_label }}",
+    const regularFieldIds = [
       "{{ form.shift_date.id_for_label }}",
-      "{{ form.confidence.id_for_label }}",
       "{{ form.first_punch_date.id_for_label }}",
       "{{ form.first_punch_time.id_for_label }}",
       "{{ form.last_punch_date.id_for_label }}",
       "{{ form.last_punch_time.id_for_label }}",
-      "{{ form.status.id_for_label }}",
       "{{ form.detection_note.id_for_label }}"
     ];
 
-    fieldIds.forEach(function (fieldId) {
-      const field =
-        document.getElementById(fieldId);
+    regularFieldIds.forEach(
+      function (fieldId) {
+        const field =
+          document.getElementById(
+            fieldId
+          );
 
-      if (!field) {
+        if (field) {
+          field.classList.add(
+            "form-control"
+          );
+        }
+      }
+    );
+
+    function closeAllSelects(
+      exception
+    ) {
+      customSelects.forEach(
+        function (customSelect) {
+          if (
+            exception &&
+            customSelect === exception
+          ) {
+            return;
+          }
+
+          customSelect.classList.remove(
+            "is-open",
+            "open-up"
+          );
+
+          const trigger =
+            customSelect.querySelector(
+              ".shift-suggestion-custom-trigger"
+            );
+
+          if (trigger) {
+            trigger.setAttribute(
+              "aria-expanded",
+              "false"
+            );
+          }
+        }
+      );
+    }
+
+    function initializeCustomSelect(
+      customSelect
+    ) {
+      const nativeSelectId =
+        customSelect.dataset
+          .nativeSelectId;
+
+      const placeholder =
+        customSelect.dataset
+          .placeholder ||
+        "Select an option";
+
+      const nativeSelect =
+        document.getElementById(
+          nativeSelectId
+        );
+
+      const trigger =
+        customSelect.querySelector(
+          ".shift-suggestion-custom-trigger"
+        );
+
+      const selectedValue =
+        customSelect.querySelector(
+          ".shift-suggestion-custom-value"
+        );
+
+      const menu =
+        customSelect.querySelector(
+          ".shift-suggestion-custom-menu"
+        );
+
+      const searchInput =
+        customSelect.querySelector(
+          ".shift-suggestion-custom-search"
+        );
+
+      const optionsContainer =
+        customSelect.querySelector(
+          ".shift-suggestion-custom-options"
+        );
+
+      const emptyState =
+        customSelect.querySelector(
+          ".shift-suggestion-custom-empty"
+        );
+
+      if (
+        !nativeSelect ||
+        !trigger ||
+        !selectedValue ||
+        !menu ||
+        !optionsContainer
+      ) {
         return;
       }
 
-      field.classList.add("form-control");
-    });
+      function getNativeOptions() {
+        return Array.from(
+          nativeSelect.options
+        );
+      }
+
+      function updateSelectedValue() {
+        const selectedOption =
+          getNativeOptions().find(
+            function (option) {
+              return option.selected;
+            }
+          );
+
+        selectedValue.textContent =
+          selectedOption &&
+          selectedOption.value
+            ? selectedOption
+                .textContent
+                .trim()
+            : placeholder;
+      }
+
+      function renderOptions(
+        searchValue
+      ) {
+        const keyword =
+          String(searchValue || "")
+            .trim()
+            .toLowerCase();
+
+        optionsContainer.innerHTML =
+          "";
+
+        let visibleCount = 0;
+
+        getNativeOptions().forEach(
+          function (nativeOption) {
+            if (!nativeOption.value) {
+              return;
+            }
+
+            const label =
+              nativeOption
+                .textContent
+                .trim();
+
+            if (
+              keyword &&
+              !label
+                .toLowerCase()
+                .includes(keyword)
+            ) {
+              return;
+            }
+
+            visibleCount += 1;
+
+            const optionButton =
+              document.createElement(
+                "button"
+              );
+
+            optionButton.type =
+              "button";
+
+            optionButton.className =
+              "shift-suggestion-custom-option";
+
+            optionButton.textContent =
+              label;
+
+            optionButton.dataset.value =
+              nativeOption.value;
+
+            optionButton.setAttribute(
+              "role",
+              "option"
+            );
+
+            const isSelected =
+              String(
+                nativeSelect.value
+              ) ===
+              String(
+                nativeOption.value
+              );
+
+            optionButton.classList.toggle(
+              "is-selected",
+              isSelected
+            );
+
+            optionButton.setAttribute(
+              "aria-selected",
+              String(isSelected)
+            );
+
+            optionButton.addEventListener(
+              "click",
+              function () {
+                nativeSelect.value =
+                  nativeOption.value;
+
+                nativeSelect.dispatchEvent(
+                  new Event(
+                    "change",
+                    {
+                      bubbles: true
+                    }
+                  )
+                );
+
+                updateSelectedValue();
+
+                if (searchInput) {
+                  searchInput.value =
+                    "";
+                }
+
+                renderOptions("");
+
+                customSelect.classList.remove(
+                  "is-open",
+                  "open-up"
+                );
+
+                trigger.setAttribute(
+                  "aria-expanded",
+                  "false"
+                );
+
+                trigger.focus();
+              },
+              {
+                signal: signal
+              }
+            );
+
+            optionsContainer.appendChild(
+              optionButton
+            );
+          }
+        );
+
+        if (emptyState) {
+          emptyState.style.display =
+            visibleCount === 0
+              ? "block"
+              : "none";
+        }
+      }
+
+      function setMenuDirection() {
+        customSelect.classList.remove(
+          "open-up"
+        );
+
+        const triggerRect =
+          trigger.getBoundingClientRect();
+
+        const availableBelow =
+          window.innerHeight -
+          triggerRect.bottom;
+
+        const availableAbove =
+          triggerRect.top;
+
+        const estimatedMenuHeight =
+          Math.min(
+            300,
+            window.innerHeight * 0.48
+          );
+
+        if (
+          availableBelow <
+            estimatedMenuHeight &&
+          availableAbove >
+            availableBelow
+        ) {
+          customSelect.classList.add(
+            "open-up"
+          );
+        }
+      }
+
+      function openSelect() {
+        closeAllSelects(
+          customSelect
+        );
+
+        setMenuDirection();
+
+        customSelect.classList.add(
+          "is-open"
+        );
+
+        trigger.setAttribute(
+          "aria-expanded",
+          "true"
+        );
+
+        renderOptions(
+          searchInput
+            ? searchInput.value
+            : ""
+        );
+
+        window.requestAnimationFrame(
+          function () {
+            if (searchInput) {
+              searchInput.focus();
+              searchInput.select();
+            }
+          }
+        );
+      }
+
+      function closeSelect() {
+        customSelect.classList.remove(
+          "is-open",
+          "open-up"
+        );
+
+        trigger.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+      }
+
+      updateSelectedValue();
+      renderOptions("");
+
+      trigger.addEventListener(
+        "click",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (
+            customSelect.classList
+              .contains("is-open")
+          ) {
+            closeSelect();
+          } else {
+            openSelect();
+          }
+        },
+        {
+          signal: signal
+        }
+      );
+
+      menu.addEventListener(
+        "click",
+        function (event) {
+          event.stopPropagation();
+        },
+        {
+          signal: signal
+        }
+      );
+
+      if (searchInput) {
+        searchInput.addEventListener(
+          "input",
+          function () {
+            renderOptions(
+              searchInput.value
+            );
+          },
+          {
+            signal: signal
+          }
+        );
+
+        searchInput.addEventListener(
+          "keydown",
+          function (event) {
+            if (
+              event.key ===
+              "Escape"
+            ) {
+              closeSelect();
+              trigger.focus();
+            }
+          },
+          {
+            signal: signal
+          }
+        );
+      }
+
+      nativeSelect.addEventListener(
+        "change",
+        function () {
+          updateSelectedValue();
+
+          renderOptions(
+            searchInput
+              ? searchInput.value
+              : ""
+          );
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+    customSelects.forEach(
+      initializeCustomSelect
+    );
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (
+          !event.target.closest(
+            "[data-custom-select]"
+          )
+        ) {
+          closeAllSelects();
+        }
+      },
+      {
+        signal: signal
+      }
+    );
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (
+          event.key ===
+          "Escape"
+        ) {
+          closeAllSelects();
+        }
+      },
+      {
+        signal: signal
+      }
+    );
+
+    window.addEventListener(
+      "resize",
+      function () {
+        closeAllSelects();
+      },
+      {
+        passive: true,
+        signal: signal
+      }
+    );
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        closeAllSelects();
+      },
+      {
+        passive: true,
+        signal: signal
+      }
+    );
 
     if (form) {
       form.addEventListener(
         "submit",
-        function (event) {
-          const clickedButton =
-            event.submitter;
-
-          if (
-            clickedButton ===
-            approveButton
-          ) {
-            approveButton.disabled =
-              true;
-
-            approveButton.innerHTML = `
-              <span class="shift-suggest-edit-p-spinner"></span>
-              <span>Approving...</span>
-            `;
-
-            if (updateButton) {
-              updateButton.disabled =
-                true;
-            }
-
-            return;
-          }
+        function () {
+          closeAllSelects();
 
           if (updateButton) {
             updateButton.disabled =
               true;
 
             updateButton.innerHTML = `
-              <span class="shift-suggest-edit-p-spinner"></span>
+              <span class="shift-suggestion-edit-spinner"></span>
               <span>Updating...</span>
             `;
           }
-
-          if (approveButton) {
-            approveButton.disabled =
-              true;
-          }
+        },
+        {
+          signal: signal
         }
       );
     }
-  });
+  }
+
+  initializeShiftSuggestionEditPage();
+
+  if (
+    !window
+      .shiftSuggestionEditListenersBound
+  ) {
+    window
+      .shiftSuggestionEditListenersBound =
+      true;
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeShiftSuggestionEditPage
+    );
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      function () {
+        const page =
+          document.querySelector(
+            ".shift-suggestion-edit"
+          );
+
+        if (page) {
+          page.dataset.initialized =
+            "false";
+        }
+
+        initializeShiftSuggestionEditPage();
+      }
+    );
+
+    document.addEventListener(
+      "master:page-loaded",
+      function () {
+        const page =
+          document.querySelector(
+            ".shift-suggestion-edit"
+          );
+
+        if (page) {
+          page.dataset.initialized =
+            "false";
+        }
+
+        initializeShiftSuggestionEditPage();
+      }
+    );
+  }
 </script>
 {% endblock %}
