@@ -8,6 +8,7 @@ from django.contrib.auth.password_validation import (
     validate_password,
 )
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 
 from profiles.models import (
     Profile,
@@ -646,10 +647,10 @@ class ProfileUpdateForm(forms.ModelForm):
             active_shifts = (
                 Shift.objects
                 .filter(
-                    forms.models.Q(
+                    Q(
                         is_active=True
                     )
-                    | forms.models.Q(
+                    | Q(
                         pk=self.instance.shift_id
                     )
                 )
