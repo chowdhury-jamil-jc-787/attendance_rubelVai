@@ -2818,13 +2818,12 @@ def user_suggestion_approve(
                 selected_shift.category
             )
 
-            suggestion.factory_category = (
-                str(factory_obj.id)
-            )
-
-            suggestion.factory_no = (
-                factory_obj.factory_no or ''
-            )
+            # The selected Factory is stored in Profile.factory.
+            # These legacy suggestion fields must not store the
+            # Factory database ID because factory_category only accepts
+            # the old rice_factory / oil_factory choice values.
+            suggestion.factory_category = None
+            suggestion.factory_no = None
 
             suggestion.created_user = user
             suggestion.status = 'approved'

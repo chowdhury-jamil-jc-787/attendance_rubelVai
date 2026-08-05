@@ -1,0 +1,4021 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Factory Management{% endblock %}
+
+{% block content %}
+<style>
+  body.factory-modal-open {
+    overflow: hidden !important;
+  }
+
+  .factory-management-page,
+  .factory-management-page *,
+  .factory-management-page *::before,
+  .factory-management-page *::after {
+    box-sizing: border-box;
+  }
+
+  .factory-management-page {
+    --fm-primary: #2563eb;
+    --fm-primary-dark: #1d4ed8;
+    --fm-primary-soft: #eff6ff;
+    --fm-primary-border: #bfdbfe;
+
+    --fm-success: #15803d;
+    --fm-success-soft: #dcfce7;
+    --fm-success-border: #bbf7d0;
+
+    --fm-danger: #dc2626;
+    --fm-danger-soft: #fee2e2;
+    --fm-danger-border: #fecaca;
+
+    --fm-warning: #a16207;
+    --fm-warning-soft: #fef3c7;
+    --fm-warning-border: #fde68a;
+
+    --fm-purple: #7c3aed;
+    --fm-purple-soft: #ede9fe;
+    --fm-purple-border: #ddd6fe;
+
+    --fm-cyan: #0e7490;
+    --fm-cyan-soft: #cffafe;
+    --fm-cyan-border: #a5f3fc;
+
+    --fm-text: #172033;
+    --fm-text-soft: #526078;
+    --fm-muted: #94a3b8;
+    --fm-border: #dce4ef;
+
+    width: 100%;
+    color: var(--fm-text);
+  }
+
+  .factory-management-page button,
+  .factory-management-page input {
+    font: inherit;
+  }
+
+  .factory-management-page button {
+    cursor: pointer;
+  }
+
+  .factory-management-page a {
+    text-decoration: none !important;
+  }
+
+  .factory-management-page svg {
+    display: block;
+  }
+
+  /* =========================
+     Hero
+     ========================= */
+
+  .fm-hero {
+    position: relative;
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 14px 17px;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+      linear-gradient(
+        120deg,
+        #5267ef 0%,
+        #367edb 52%,
+        #25b5c5 100%
+      );
+    border-radius: 15px;
+    box-shadow:
+      0 12px 26px
+      rgba(63, 119, 223, 0.19);
+  }
+
+  .fm-hero::before {
+    content: "";
+    position: absolute;
+    top: -85px;
+    right: -45px;
+    width: 180px;
+    height: 180px;
+    background:
+      rgba(255, 255, 255, 0.11);
+    border-radius: 50%;
+  }
+
+  .fm-hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .fm-hero-eyebrow {
+    margin-bottom: 3px;
+    color:
+      rgba(255, 255, 255, 0.84);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .fm-hero-title {
+    margin: 0;
+    color: #ffffff;
+    font-size:
+      clamp(1.08rem, 1.8vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .fm-hero-description {
+    margin: 4px 0 0;
+    color:
+      rgba(255, 255, 255, 0.84);
+    font-size: 0.67rem;
+  }
+
+  .fm-hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .factory-management-page
+  .fm-create-button {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    color: #0f766e;
+    background: #ecfeff;
+    border: 1px solid #a5f3fc;
+    border-radius: 11px;
+    font-size: 0.69rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow:
+      0 8px 18px
+      rgba(15, 23, 42, 0.13);
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .factory-management-page
+  .fm-create-button:hover {
+    color: #115e59;
+    background: #cffafe;
+    border-color: #67e8f9;
+    transform: translateY(-2px);
+    box-shadow:
+      0 12px 24px
+      rgba(15, 23, 42, 0.19);
+  }
+
+  .fm-create-button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* =========================
+     KPI cards
+     ========================= */
+
+  .fm-stat-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .fm-stat-card {
+    position: relative;
+    width: 100%;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    overflow: hidden;
+    color: inherit;
+    background: #ffffff;
+    border:
+      1px solid
+      rgba(220, 228, 239, 0.9);
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: left;
+    box-shadow:
+      0 8px 22px
+      rgba(15, 23, 42, 0.065);
+    transition:
+      transform 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .fm-stat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: transparent;
+  }
+
+  .fm-stat-card:hover,
+  .fm-stat-card.active {
+    border-color:
+      var(--fm-primary-border);
+    transform: translateY(-2px);
+    box-shadow:
+      0 15px 34px
+      rgba(37, 99, 235, 0.12);
+  }
+
+  .fm-stat-card.active::before {
+    background: var(--fm-primary);
+  }
+
+  .fm-stat-card:focus-visible {
+    outline: none;
+    border-color: var(--fm-primary);
+    box-shadow:
+      0 0 0 4px
+      rgba(37, 99, 235, 0.12);
+  }
+
+  .fm-stat-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+  }
+
+  .fm-stat-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .fm-stat-icon.blue {
+    color: var(--fm-primary);
+    background:
+      var(--fm-primary-soft);
+  }
+
+  .fm-stat-icon.green {
+    color: var(--fm-success);
+    background:
+      var(--fm-success-soft);
+  }
+
+  .fm-stat-icon.red {
+    color: var(--fm-danger);
+    background:
+      var(--fm-danger-soft);
+  }
+
+  .fm-stat-label {
+    color: var(--fm-text-soft);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .fm-stat-value {
+    margin: 4px 0 0;
+    color: var(--fm-text);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* =========================
+     Filters
+     ========================= */
+
+  .fm-filter-card,
+  .fm-list-card {
+    background: #ffffff;
+    border:
+      1px solid
+      rgba(220, 228, 239, 0.9);
+    border-radius: 14px;
+    box-shadow:
+      0 8px 22px
+      rgba(15, 23, 42, 0.065);
+  }
+
+  .fm-filter-card {
+    position: relative;
+    z-index: 500;
+    margin-bottom: 10px;
+    overflow: visible;
+  }
+
+  .fm-filter-body {
+    padding: 11px 12px;
+    overflow: visible;
+  }
+
+  .fm-filter-grid {
+    display: grid;
+    grid-template-columns:
+      minmax(240px, 1fr)
+      minmax(160px, 0.38fr)
+      82px;
+    gap: 8px;
+    align-items: end;
+    overflow: visible;
+  }
+
+  .fm-filter-group {
+    position: relative;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .fm-filter-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--fm-text);
+    font-size: 0.57rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  /* =========================
+     Search
+     ========================= */
+
+  .fm-search-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .fm-search-input {
+    width: 100%;
+    height: 40px;
+    padding:
+      8px
+      70px
+      8px
+      11px;
+    color: var(--fm-text);
+    background: #ffffff;
+    border:
+      1px solid
+      var(--fm-border);
+    border-radius: 11px;
+    outline: none;
+    font-size: 0.72rem;
+  }
+
+  .fm-search-input:focus {
+    border-color:
+      var(--fm-primary);
+    box-shadow:
+      0 0 0 3px
+      rgba(37, 99, 235, 0.08);
+  }
+
+  .fm-search-input::-webkit-search-cancel-button,
+  .fm-search-input::-webkit-search-decoration {
+    display: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .fm-search-input::-ms-clear,
+  .fm-search-input::-ms-reveal {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .fm-search-icon {
+    position: absolute;
+    top: 50%;
+    right: 40px;
+    z-index: 2;
+    width: 15px;
+    height: 15px;
+    color: var(--fm-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .fm-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    z-index: 3;
+    width: 27px;
+    height: 27px;
+    display: none;
+    place-items: center;
+    padding: 0;
+    color: var(--fm-text-soft);
+    background: #eef3f9;
+    border:
+      1px solid
+      #dbe5f1;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .fm-search-clear.show {
+    display: grid;
+  }
+
+  .fm-search-clear:hover {
+    color: var(--fm-danger);
+    background:
+      var(--fm-danger-soft);
+    border-color:
+      var(--fm-danger-border);
+  }
+
+  .fm-search-clear svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .fm-search-suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 15000;
+    display: none;
+    max-height: 290px;
+    overflow-y: auto;
+    padding: 6px;
+    background: #ffffff;
+    border:
+      1px solid
+      var(--fm-border);
+    border-radius: 12px;
+    box-shadow:
+      0 20px 48px
+      rgba(15, 23, 42, 0.2);
+  }
+
+  .fm-search-suggestions.show {
+    display: block;
+  }
+
+  .fm-suggestion-header {
+    padding: 6px 8px 7px;
+    color: var(--fm-muted);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom:
+      1px solid
+      #e8edf4;
+  }
+
+  .fm-suggestion-loader {
+    display: none;
+    padding: 13px;
+    color: var(--fm-primary);
+    font-size: 0.68rem;
+    text-align: center;
+  }
+
+  .fm-suggestion-loader.show {
+    display: block;
+  }
+
+  .fm-suggestion-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 9px;
+    color: var(--fm-text);
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    text-align: left;
+  }
+
+  .fm-suggestion-item:hover,
+  .fm-suggestion-item.active {
+    color: var(--fm-primary-dark);
+    background:
+      var(--fm-primary-soft);
+  }
+
+  .fm-suggestion-icon {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+    display: grid;
+    place-items: center;
+    color: var(--fm-primary);
+    background:
+      var(--fm-primary-soft);
+    border:
+      1px solid
+      var(--fm-primary-border);
+    border-radius: 9px;
+  }
+
+  .fm-suggestion-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .fm-suggestion-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .fm-suggestion-name {
+    display: block;
+    overflow: hidden;
+    color: var(--fm-text);
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .fm-suggestion-number {
+    display: block;
+    margin-top: 2px;
+    color: var(--fm-muted);
+    font-size: 0.63rem;
+  }
+
+  .fm-suggestion-status {
+    padding: 3px 6px;
+    border:
+      1px solid
+      transparent;
+    border-radius: 999px;
+    font-size: 0.58rem;
+  }
+
+  .fm-suggestion-status.active {
+    color: var(--fm-success);
+    background:
+      var(--fm-success-soft);
+    border-color:
+      var(--fm-success-border);
+  }
+
+  .fm-suggestion-status.inactive {
+    color: var(--fm-danger);
+    background:
+      var(--fm-danger-soft);
+    border-color:
+      var(--fm-danger-border);
+  }
+
+  .fm-no-suggestion {
+    padding: 16px 10px;
+    color: var(--fm-muted);
+    font-size: 0.68rem;
+    text-align: center;
+  }
+
+  /* =========================
+     Status dropdown
+     ========================= */
+
+  .fm-custom-select {
+    position: relative;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .fm-custom-select.open {
+    z-index: 13000;
+  }
+
+  .factory-management-page
+  .fm-select-trigger {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 6px 5px 10px;
+    margin: 0;
+    color: var(--fm-text);
+    background: #ffffff;
+    border:
+      1px solid
+      var(--fm-border);
+    border-radius: 11px;
+    outline: none;
+    box-shadow: none;
+    font-size: 0.72rem;
+    text-align: left;
+  }
+
+  .factory-management-page
+  .fm-select-trigger:hover,
+  .factory-management-page
+  .fm-custom-select.open
+  .fm-select-trigger {
+    border-color:
+      var(--fm-primary);
+    box-shadow:
+      0 0 0 3px
+      rgba(37, 99, 235, 0.08);
+  }
+
+  .fm-select-text {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .fm-select-chevron {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: inline-grid;
+    place-items: center;
+    color: #526078;
+    background: #eef3f9;
+    border:
+      1px solid
+      #dbe5f1;
+    border-radius: 50%;
+    font-size: 0.58rem;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .fm-custom-select.open
+  .fm-select-chevron {
+    color: #ffffff;
+    background:
+      var(--fm-primary);
+    border-color:
+      var(--fm-primary);
+    transform: rotate(180deg);
+  }
+
+  .fm-select-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 14000;
+    display: none;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 6px;
+    background: #ffffff;
+    border:
+      1px solid
+      var(--fm-border);
+    border-radius: 11px;
+    box-shadow:
+      0 20px 44px
+      rgba(15, 23, 42, 0.19);
+  }
+
+  .fm-custom-select.open
+  .fm-select-menu {
+    display: block;
+  }
+
+  .fm-select-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    padding: 8px 9px;
+    color: var(--fm-text-soft);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    text-align: left;
+  }
+
+  .fm-select-option:hover,
+  .fm-select-option.active {
+    color:
+      var(--fm-primary-dark);
+    background:
+      var(--fm-primary-soft);
+  }
+
+  .fm-select-option.active::after {
+    content: "✓";
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    background:
+      var(--fm-primary);
+    border-radius: 50%;
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .fm-clear-button {
+    width: 100%;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    color: var(--fm-text-soft);
+    background: #edf2f8;
+    border: 0;
+    border-radius: 11px;
+    font-size: 0.7rem;
+  }
+
+  .fm-clear-button:hover {
+    color: var(--fm-danger);
+    background:
+      var(--fm-danger-soft);
+  }
+
+  /* =========================
+     Table
+     ========================= */
+
+  .fm-list-card {
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .fm-list-body {
+    padding: 8px;
+  }
+
+  .fm-table-loader,
+  .fm-infinite-loader {
+    display: none;
+    padding: 10px;
+    color: var(--fm-primary);
+    font-size: 0.7rem;
+    text-align: center;
+  }
+
+  .fm-table-loader.show,
+  .fm-infinite-loader.show {
+    display: block;
+  }
+
+  .fm-loader-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fm-spinner {
+    width: 15px;
+    height: 15px;
+    border:
+      2px solid
+      var(--fm-primary-border);
+    border-top-color:
+      var(--fm-primary);
+    border-radius: 50%;
+    animation:
+      fm-spin 0.7s linear infinite;
+  }
+
+  .fm-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border:
+      1px solid
+      var(--fm-border);
+    border-radius: 11px;
+  }
+
+  .fm-table {
+    width: 100%;
+    min-width: 760px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: #ffffff;
+  }
+
+  .fm-table th,
+  .fm-table td {
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .fm-table thead th {
+    height: 38px;
+    padding: 6px 5px;
+    color: var(--fm-text-soft);
+    background:
+      linear-gradient(
+        180deg,
+        #f8faff 0%,
+        #eef3f9 100%
+      );
+    border:
+      1px solid
+      var(--fm-border);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .fm-table tbody td {
+    height: 56px;
+    padding: 6px;
+    color: var(--fm-text);
+    background: #ffffff;
+    border:
+      1px solid
+      #e4eaf2;
+    font-size: 0.74rem;
+  }
+
+  .fm-table tbody tr:nth-child(even) td {
+    background: #fbfcff;
+  }
+
+  .fm-table tbody tr:hover td {
+    background:
+      var(--fm-primary-soft);
+  }
+
+  .fm-col-name {
+    width: 25%;
+  }
+
+  .fm-col-number {
+    width: 16%;
+  }
+
+  .fm-col-employees {
+    width: 14%;
+  }
+
+  .fm-col-created {
+    width: 18%;
+  }
+
+  .fm-col-status {
+    width: 12%;
+  }
+
+  .fm-col-action {
+    width: 15%;
+  }
+
+  .fm-factory-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .fm-factory-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    display: grid;
+    place-items: center;
+    color: var(--fm-primary);
+    background:
+      var(--fm-primary-soft);
+    border:
+      1px solid
+      var(--fm-primary-border);
+    border-radius: 9px;
+  }
+
+  .fm-factory-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .fm-factory-copy {
+    min-width: 0;
+  }
+
+  .fm-factory-name {
+    overflow: hidden;
+    color: var(--fm-text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .fm-factory-subtitle {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--fm-muted);
+    font-size: 0.65rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .fm-number-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 9px;
+    color: var(--fm-cyan);
+    background:
+      var(--fm-cyan-soft);
+    border:
+      1px solid
+      var(--fm-cyan-border);
+    border-radius: 9px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .fm-pill {
+    max-width: calc(100% - 2px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 8px;
+    border:
+      1px solid
+      transparent;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .fm-employee-pill {
+    color: var(--fm-purple);
+    background:
+      var(--fm-purple-soft);
+    border-color:
+      var(--fm-purple-border);
+  }
+
+  .fm-status-active {
+    color: var(--fm-success);
+    background:
+      var(--fm-success-soft);
+    border-color:
+      var(--fm-success-border);
+  }
+
+  .fm-status-inactive {
+    color: var(--fm-danger);
+    background:
+      var(--fm-danger-soft);
+    border-color:
+      var(--fm-danger-border);
+  }
+
+  .fm-date-text {
+    color: var(--fm-text-soft);
+    font-size: 0.7rem;
+  }
+
+  .fm-action-stack {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .fm-action-button {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 8px;
+    font-size: 0.83rem;
+  }
+
+  .fm-edit-button {
+    color: var(--fm-primary);
+    background:
+      var(--fm-primary-soft);
+    border:
+      1px solid
+      var(--fm-primary-border);
+  }
+
+  .fm-delete-button {
+    color: var(--fm-danger);
+    background:
+      var(--fm-danger-soft);
+    border:
+      1px solid
+      var(--fm-danger-border);
+  }
+
+  .fm-edit-button:hover {
+    color: #ffffff;
+    background:
+      var(--fm-primary);
+  }
+
+  .fm-delete-button:hover {
+    color: #ffffff;
+    background:
+      var(--fm-danger);
+  }
+
+  .fm-empty-state {
+    padding: 30px 14px;
+    color: var(--fm-muted);
+    text-align: center;
+  }
+
+  .fm-empty-title {
+    color: var(--fm-text);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .fm-empty-text {
+    margin-top: 3px;
+    font-size: 0.66rem;
+  }
+
+  /* =========================
+     Mobile
+     ========================= */
+
+  .fm-mobile-list {
+    display: none;
+  }
+
+  .fm-mobile-card {
+    margin-bottom: 9px;
+    padding: 11px;
+    background: #ffffff;
+    border:
+      1px solid
+      var(--fm-border);
+    border-radius: 12px;
+  }
+
+  .fm-mobile-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 9px;
+    margin-bottom: 9px;
+    padding-bottom: 9px;
+    border-bottom:
+      1px solid
+      #e9eef5;
+  }
+
+  .fm-mobile-factory {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fm-mobile-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .fm-mobile-item {
+    min-width: 0;
+    padding: 8px;
+    background: #f8faff;
+    border:
+      1px solid
+      #e7edf5;
+    border-radius: 9px;
+  }
+
+  .fm-mobile-label {
+    color: var(--fm-muted);
+    font-size: 0.56rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .fm-mobile-value {
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+    color: var(--fm-text);
+    font-size: 0.7rem;
+  }
+
+  .fm-mobile-actions {
+    display: grid;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  .fm-mobile-action {
+    min-height: 37px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 0.7rem;
+  }
+
+  .fm-infinite-sentinel {
+    width: 100%;
+    height: 2px;
+  }
+
+  /* =========================
+     Delete modal
+     ========================= */
+
+  .factory-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 19000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background:
+      rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(7px);
+  }
+
+  .factory-modal-backdrop.show {
+    display: flex;
+  }
+
+  .factory-modal {
+    position: relative;
+    width: min(460px, 100%);
+    overflow: hidden;
+    background: #ffffff;
+    border:
+      1px solid
+      var(--fm-border);
+    border-radius: 21px;
+    box-shadow:
+      0 30px 85px
+      rgba(15, 23, 42, 0.35);
+  }
+
+  .factory-modal-close {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    z-index: 3;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: var(--fm-text-soft);
+    background: #eef2f7;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .factory-modal-header {
+    padding: 28px 22px 16px;
+    text-align: center;
+  }
+
+  .factory-modal-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+    color: var(--fm-danger);
+    background:
+      var(--fm-danger-soft);
+    border:
+      1px solid
+      var(--fm-danger-border);
+    border-radius: 18px;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .factory-modal-title {
+    margin: 0;
+    color: var(--fm-text);
+    font-size: 1.03rem;
+  }
+
+  .factory-modal-description {
+    margin: 7px 0 0;
+    color: var(--fm-text-soft);
+    font-size: 0.72rem;
+  }
+
+  .factory-modal-body {
+    padding: 8px 22px 0;
+  }
+
+  .factory-delete-info {
+    padding: 11px 12px;
+    background: #f8faff;
+    border:
+      1px solid
+      var(--fm-border);
+    border-radius: 12px;
+  }
+
+  .factory-delete-label {
+    color: var(--fm-muted);
+    font-size: 0.61rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .factory-delete-value {
+    margin-top: 4px;
+    color: var(--fm-text);
+    font-size: 0.78rem;
+  }
+
+  .factory-modal-warning {
+    margin-top: 11px;
+    padding: 10px 11px;
+    color: var(--fm-warning);
+    background:
+      var(--fm-warning-soft);
+    border:
+      1px solid
+      var(--fm-warning-border);
+    border-radius: 11px;
+    font-size: 0.68rem;
+  }
+
+  .factory-modal-warning.danger {
+    color: var(--fm-danger);
+    background:
+      var(--fm-danger-soft);
+    border-color:
+      var(--fm-danger-border);
+  }
+
+  .factory-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 19px 22px 22px;
+  }
+
+  .factory-modal-button {
+    min-width: 112px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 0.74rem;
+  }
+
+  .factory-modal-cancel {
+    color: var(--fm-text-soft);
+    background: #edf2f8;
+  }
+
+  .factory-modal-danger {
+    color: #ffffff;
+    background:
+      linear-gradient(
+        135deg,
+        #dc2626,
+        #ef4444
+      );
+  }
+
+  .factory-modal-danger:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  @keyframes fm-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    .fm-table-wrap {
+      display: none;
+    }
+
+    .fm-mobile-list {
+      display: block;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .fm-hero-content {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .fm-create-button {
+      width: 100%;
+    }
+
+    .fm-stat-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .fm-filter-grid {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    }
+
+    .fm-filter-group.search {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .fm-filter-grid,
+    .fm-mobile-grid,
+    .fm-mobile-actions {
+      grid-template-columns: 1fr;
+    }
+
+    .factory-modal-actions {
+      flex-direction: column-reverse;
+    }
+
+    .factory-modal-button {
+      width: 100%;
+    }
+  }
+</style>
+
+<div
+  class="factory-management-page"
+  data-factory-list-url="{% url 'factory_list' %}"
+  data-factory-edit-template="{% url 'factory_update' 0 %}"
+  data-factory-delete-template="{% url 'factory_delete' 0 %}"
+  data-can-edit="{% if request.user.is_superuser or perms.profiles.change_factory %}true{% else %}false{% endif %}"
+  data-can-delete="{% if request.user.is_superuser or perms.profiles.delete_factory %}true{% else %}false{% endif %}"
+>
+  <section class="fm-hero">
+    <div class="fm-hero-content">
+      <div>
+        <div class="fm-hero-eyebrow">
+          Administration
+        </div>
+
+        <h1 class="fm-hero-title">
+          Factory Management
+        </h1>
+
+        <p class="fm-hero-description">
+          Manage factories, factory numbers, status and assigned employees.
+        </p>
+      </div>
+
+      <div class="fm-hero-actions">
+        {% if request.user.is_superuser or perms.profiles.add_factory %}
+          <a
+            href="{% url 'factory_create' %}"
+            class="fm-create-button"
+            hx-boost="false"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 5V19M5 12H19"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            Create Factory
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="fm-stat-grid">
+    <button
+      type="button"
+      class="fm-stat-card {% if not status %}active{% endif %}"
+      data-status=""
+      aria-label="Show all factories"
+    >
+      <div class="fm-stat-icon blue">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 21V8L12 3L20 8V21"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+
+          <path
+            d="M8 21V13H16V21"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <div class="fm-stat-label">
+          Total Factories
+        </div>
+
+        <p
+          class="fm-stat-value"
+          id="statTotalFactories"
+        >
+          {{ total_factories|default:0 }}
+        </p>
+      </div>
+    </button>
+
+    <button
+      type="button"
+      class="fm-stat-card {% if status == 'active' %}active{% endif %}"
+      data-status="active"
+      aria-label="Show active factories"
+    >
+      <div class="fm-stat-icon green">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 21V8L12 3L20 8V21"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+
+          <path
+            d="M8 21V13H16V21M15 8L17 10L21 6"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <div class="fm-stat-label">
+          Active Factories
+        </div>
+
+        <p
+          class="fm-stat-value"
+          id="statActiveFactories"
+        >
+          {{ active_factories|default:0 }}
+        </p>
+      </div>
+    </button>
+
+    <button
+      type="button"
+      class="fm-stat-card {% if status == 'inactive' %}active{% endif %}"
+      data-status="inactive"
+      aria-label="Show inactive factories"
+    >
+      <div class="fm-stat-icon red">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 21V8L12 3L20 8V21"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+
+          <path
+            d="M8 21V13H16V21M16 7L21 12M21 7L16 12"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <div class="fm-stat-label">
+          Inactive Factories
+        </div>
+
+        <p
+          class="fm-stat-value"
+          id="statInactiveFactories"
+        >
+          {{ inactive_factories|default:0 }}
+        </p>
+      </div>
+    </button>
+  </section>
+
+  <section class="fm-filter-card">
+    <div class="fm-filter-body">
+      <form
+        method="get"
+        action="{% url 'factory_list' %}"
+        id="factoryFilterForm"
+      >
+        <div class="fm-filter-grid">
+          <div class="fm-filter-group search">
+            <label
+              class="fm-filter-label"
+              for="factorySearchInput"
+            >
+              Search Factory
+            </label>
+
+            <div class="fm-search-wrap">
+              <input
+                type="search"
+                name="search"
+                id="factorySearchInput"
+                value="{{ search }}"
+                class="fm-search-input"
+                placeholder="Search factory name or factory number..."
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="factorySearchSuggestions"
+                aria-expanded="false"
+              >
+
+              <svg
+                class="fm-search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="7"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+
+                <path
+                  d="M16.5 16.5L21 21"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+
+              <button
+                type="button"
+                class="fm-search-clear"
+                id="factorySearchClearButton"
+                aria-label="Clear factory search"
+                title="Clear search"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 6L18 18M18 6L6 18"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+
+              <div
+                class="fm-search-suggestions"
+                id="factorySearchSuggestions"
+                role="listbox"
+              >
+                <div
+                  class="fm-suggestion-header"
+                  id="factorySuggestionHeader"
+                >
+                  Factory Suggestions
+                </div>
+
+                <div
+                  class="fm-suggestion-loader"
+                  id="factorySuggestionLoader"
+                >
+                  <span class="fm-loader-content">
+                    <span class="fm-spinner"></span>
+                    Loading suggestions...
+                  </span>
+                </div>
+
+                <div id="factorySuggestionResults"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fm-filter-group">
+            <label class="fm-filter-label">
+              Status
+            </label>
+
+            <input
+              type="hidden"
+              name="status"
+              id="factoryStatusFilter"
+              value="{{ status }}"
+            >
+
+            <div
+              class="fm-custom-select"
+              data-custom-select
+            >
+              <button
+                type="button"
+                class="fm-select-trigger"
+                aria-expanded="false"
+              >
+                <span class="fm-select-text">
+                  All Status
+                </span>
+
+                <span class="fm-select-chevron">
+                  ▼
+                </span>
+              </button>
+
+              <div class="fm-select-menu">
+                <button
+                  type="button"
+                  class="fm-select-option"
+                  data-value=""
+                  data-label="All Status"
+                >
+                  All Status
+                </button>
+
+                {% for value, label in status_choices %}
+                  <button
+                    type="button"
+                    class="fm-select-option"
+                    data-value="{{ value }}"
+                    data-label="{{ label }}"
+                  >
+                    {{ label }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="fm-filter-group">
+            <label
+              class="fm-filter-label"
+              aria-hidden="true"
+            >
+              &nbsp;
+            </label>
+
+            <button
+              type="button"
+              class="fm-clear-button"
+              id="clearFactoryFilterBtn"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="fm-list-card">
+    <div class="fm-list-body">
+      <div
+        class="fm-table-loader"
+        id="factoryTableLoader"
+      >
+        <span class="fm-loader-content">
+          <span class="fm-spinner"></span>
+          Loading factories...
+        </span>
+      </div>
+
+      <div class="fm-table-wrap">
+        <table class="fm-table">
+          <thead>
+            <tr>
+              <th class="fm-col-name">
+                Factory
+              </th>
+
+              <th class="fm-col-number">
+                Factory Number
+              </th>
+
+              <th class="fm-col-employees">
+                Employees
+              </th>
+
+              <th class="fm-col-created">
+                Created
+              </th>
+
+              <th class="fm-col-status">
+                Status
+              </th>
+
+              <th class="fm-col-action">
+                Action
+              </th>
+            </tr>
+          </thead>
+
+          <tbody id="factoryTableBody">
+            {% for factory in page_obj %}
+              <tr data-factory-id="{{ factory.id }}">
+                <td>
+                  <div class="fm-factory-cell">
+                    <div class="fm-factory-icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4 21V8L12 3L20 8V21"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linejoin="round"
+                        />
+
+                        <path
+                          d="M8 21V13H16V21"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                        />
+                      </svg>
+                    </div>
+
+                    <div class="fm-factory-copy">
+                      <div class="fm-factory-name">
+                        {{ factory.factory_name }}
+                      </div>
+
+                      <div class="fm-factory-subtitle">
+                        Factory ID: {{ factory.id }}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="fm-number-box">
+                    {{ factory.factory_no }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="fm-pill fm-employee-pill">
+                    {{ factory.profiles.count }}
+                    employee{{ factory.profiles.count|pluralize }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="fm-date-text">
+                    {{ factory.created_at|date:"d M Y, h:i A" }}
+                  </span>
+                </td>
+
+                <td>
+                  {% if factory.factory_status == "active" %}
+                    <span class="fm-pill fm-status-active">
+                      Active
+                    </span>
+                  {% else %}
+                    <span class="fm-pill fm-status-inactive">
+                      Inactive
+                    </span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  <div class="fm-action-stack">
+                    {% if request.user.is_superuser or perms.profiles.change_factory %}
+                      <a
+                        href="{% url 'factory_update' factory.id %}"
+                        class="fm-action-button fm-edit-button"
+                        title="Edit factory"
+                        hx-boost="false"
+                      >
+                        ✎
+                      </a>
+                    {% endif %}
+
+                    {% if request.user.is_superuser or perms.profiles.delete_factory %}
+                      <button
+                        type="button"
+                        class="fm-action-button fm-delete-button delete-factory-btn"
+                        data-action="{% url 'factory_delete' factory.id %}"
+                        data-factory-name="{{ factory.factory_name }}"
+                        data-factory-number="{{ factory.factory_no }}"
+                        data-employee-count="{{ factory.profiles.count }}"
+                        title="Delete factory"
+                      >
+                        ×
+                      </button>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6">
+                  <div class="fm-empty-state">
+                    <div class="fm-empty-title">
+                      No factories found
+                    </div>
+
+                    <div class="fm-empty-text">
+                      Try changing the search or status filter.
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        class="fm-mobile-list"
+        id="factoryMobileList"
+      >
+        {% for factory in page_obj %}
+          <article
+            class="fm-mobile-card"
+            data-factory-id="{{ factory.id }}"
+          >
+            <div class="fm-mobile-header">
+              <div class="fm-mobile-factory">
+                <div class="fm-factory-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 21V8L12 3L20 8V21"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    />
+
+                    <path
+                      d="M8 21V13H16V21"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                  </svg>
+                </div>
+
+                <div class="fm-factory-copy">
+                  <div class="fm-factory-name">
+                    {{ factory.factory_name }}
+                  </div>
+
+                  <div class="fm-factory-subtitle">
+                    {{ factory.factory_no }}
+                  </div>
+                </div>
+              </div>
+
+              {% if factory.factory_status == "active" %}
+                <span class="fm-pill fm-status-active">
+                  Active
+                </span>
+              {% else %}
+                <span class="fm-pill fm-status-inactive">
+                  Inactive
+                </span>
+              {% endif %}
+            </div>
+
+            <div class="fm-mobile-grid">
+              <div class="fm-mobile-item">
+                <div class="fm-mobile-label">
+                  Factory Number
+                </div>
+
+                <div class="fm-mobile-value">
+                  {{ factory.factory_no }}
+                </div>
+              </div>
+
+              <div class="fm-mobile-item">
+                <div class="fm-mobile-label">
+                  Employees
+                </div>
+
+                <div class="fm-mobile-value">
+                  {{ factory.profiles.count }}
+                </div>
+              </div>
+
+              <div class="fm-mobile-item">
+                <div class="fm-mobile-label">
+                  Created
+                </div>
+
+                <div class="fm-mobile-value">
+                  {{ factory.created_at|date:"d M Y" }}
+                </div>
+              </div>
+
+              <div class="fm-mobile-item">
+                <div class="fm-mobile-label">
+                  Updated
+                </div>
+
+                <div class="fm-mobile-value">
+                  {{ factory.updated_at|date:"d M Y" }}
+                </div>
+              </div>
+            </div>
+
+            <div class="fm-mobile-actions">
+              {% if request.user.is_superuser or perms.profiles.change_factory %}
+                <a
+                  href="{% url 'factory_update' factory.id %}"
+                  class="fm-mobile-action fm-edit-button"
+                  hx-boost="false"
+                >
+                  Edit
+                </a>
+              {% endif %}
+
+              {% if request.user.is_superuser or perms.profiles.delete_factory %}
+                <button
+                  type="button"
+                  class="fm-mobile-action fm-delete-button delete-factory-btn"
+                  data-action="{% url 'factory_delete' factory.id %}"
+                  data-factory-name="{{ factory.factory_name }}"
+                  data-factory-number="{{ factory.factory_no }}"
+                  data-employee-count="{{ factory.profiles.count }}"
+                >
+                  Delete
+                </button>
+              {% endif %}
+            </div>
+          </article>
+        {% empty %}
+          <div class="fm-empty-state">
+            <div class="fm-empty-title">
+              No factories found
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div
+        class="fm-infinite-loader"
+        id="factoryInfiniteLoader"
+      >
+        <span class="fm-loader-content">
+          <span class="fm-spinner"></span>
+          Loading more factories...
+        </span>
+      </div>
+
+      <div
+        class="fm-infinite-sentinel"
+        id="factoryInfiniteSentinel"
+      ></div>
+    </div>
+  </section>
+</div>
+
+<div
+  class="factory-modal-backdrop"
+  id="factoryDeleteModalBackdrop"
+  aria-hidden="true"
+>
+  <div class="factory-modal">
+    <button
+      type="button"
+      class="factory-modal-close"
+      id="factoryDeleteModalClose"
+      aria-label="Close"
+    >
+      ×
+    </button>
+
+    <div class="factory-modal-header">
+      <div class="factory-modal-icon">
+        !
+      </div>
+
+      <h2 class="factory-modal-title">
+        Delete Factory?
+      </h2>
+
+      <p class="factory-modal-description">
+        The factory will be permanently removed.
+      </p>
+    </div>
+
+    <form
+      method="post"
+      id="factoryDeleteForm"
+      action=""
+      hx-boost="false"
+      hx-disable
+    >
+      {% csrf_token %}
+
+      <div class="factory-modal-body">
+        <div class="factory-delete-info">
+          <div class="factory-delete-label">
+            Factory
+          </div>
+
+          <div
+            class="factory-delete-value"
+            id="factoryDeleteName"
+          >
+            ---
+          </div>
+        </div>
+
+        <div
+          class="factory-modal-warning"
+          id="factoryDeleteWarning"
+        >
+          This action cannot be undone.
+        </div>
+      </div>
+
+      <div class="factory-modal-actions">
+        <button
+          type="button"
+          class="factory-modal-button factory-modal-cancel"
+          id="factoryDeleteCancelBtn"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="factory-modal-button factory-modal-danger"
+          id="factoryDeleteSubmitBtn"
+        >
+          Delete Factory
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function initializeFactoryManagementPage() {
+    const page = document.querySelector(
+      ".factory-management-page"
+    );
+
+    if (!page) {
+      return;
+    }
+
+    if (page.dataset.initialized === "true") {
+      return;
+    }
+
+    page.dataset.initialized = "true";
+
+    if (window.factoryManagementAbortController) {
+      window.factoryManagementAbortController.abort();
+    }
+
+    if (window.factoryManagementObserver) {
+      window.factoryManagementObserver.disconnect();
+    }
+
+    if (window.factoryManagementRequestController) {
+      window.factoryManagementRequestController.abort();
+    }
+
+    if (window.factorySuggestionRequestController) {
+      window.factorySuggestionRequestController.abort();
+    }
+
+    const controller = new AbortController();
+    const signal = controller.signal;
+
+    window.factoryManagementAbortController =
+      controller;
+
+    const listUrl =
+      page.dataset.factoryListUrl;
+
+    const editTemplate =
+      page.dataset.factoryEditTemplate;
+
+    const deleteTemplate =
+      page.dataset.factoryDeleteTemplate;
+
+    const permissions = {
+      canEdit:
+        page.dataset.canEdit === "true",
+
+      canDelete:
+        page.dataset.canDelete === "true"
+    };
+
+    const searchInput = document.getElementById(
+      "factorySearchInput"
+    );
+
+    const searchClearButton = document.getElementById(
+      "factorySearchClearButton"
+    );
+
+    const suggestionBox = document.getElementById(
+      "factorySearchSuggestions"
+    );
+
+    const suggestionHeader = document.getElementById(
+      "factorySuggestionHeader"
+    );
+
+    const suggestionResults = document.getElementById(
+      "factorySuggestionResults"
+    );
+
+    const suggestionLoader = document.getElementById(
+      "factorySuggestionLoader"
+    );
+
+    const statusInput = document.getElementById(
+      "factoryStatusFilter"
+    );
+
+    const clearButton = document.getElementById(
+      "clearFactoryFilterBtn"
+    );
+
+    const tableBody = document.getElementById(
+      "factoryTableBody"
+    );
+
+    const mobileList = document.getElementById(
+      "factoryMobileList"
+    );
+
+    const tableLoader = document.getElementById(
+      "factoryTableLoader"
+    );
+
+    const infiniteLoader = document.getElementById(
+      "factoryInfiniteLoader"
+    );
+
+    const sentinel = document.getElementById(
+      "factoryInfiniteSentinel"
+    );
+
+    const statCards = Array.from(
+      page.querySelectorAll(
+        ".fm-stat-card"
+      )
+    );
+
+    const statTotal = document.getElementById(
+      "statTotalFactories"
+    );
+
+    const statActive = document.getElementById(
+      "statActiveFactories"
+    );
+
+    const statInactive = document.getElementById(
+      "statInactiveFactories"
+    );
+
+    const deleteBackdrop = document.getElementById(
+      "factoryDeleteModalBackdrop"
+    );
+
+    const deleteForm = document.getElementById(
+      "factoryDeleteForm"
+    );
+
+    const deleteName = document.getElementById(
+      "factoryDeleteName"
+    );
+
+    const deleteWarning = document.getElementById(
+      "factoryDeleteWarning"
+    );
+
+    const deleteSubmit = document.getElementById(
+      "factoryDeleteSubmitBtn"
+    );
+
+    const deleteClose = document.getElementById(
+      "factoryDeleteModalClose"
+    );
+
+    const deleteCancel = document.getElementById(
+      "factoryDeleteCancelBtn"
+    );
+
+    const pageSize = 20;
+    const suggestionPageSize = 10;
+    const autoLoadMargin = 300;
+
+    let currentPage = 1;
+    let hasNextPage = false;
+    let isLoading = false;
+    let debounceTimer = null;
+    let suggestionTimer = null;
+    let requestController = null;
+    let suggestionController = null;
+    let requestSequence = 0;
+    let suggestionSequence = 0;
+    let autoLoadTimer = null;
+    let activeSuggestionIndex = -1;
+
+    const loadedFactoryIds = new Set();
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function buildRecordUrl(template, id) {
+      return String(template || "")
+        .replace(
+          /\/0\//,
+          "/" + String(id) + "/"
+        );
+    }
+
+    function getFactoryIcon() {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+          '<path d="M4 21V8L12 3L20 8V21" ' +
+          'stroke="currentColor" stroke-width="1.8" ' +
+          'stroke-linejoin="round"></path>' +
+          '<path d="M8 21V13H16V21" ' +
+          'stroke="currentColor" stroke-width="1.8"></path>' +
+        "</svg>"
+      );
+    }
+
+    function renderStatus(factory) {
+      if (
+        factory.factory_status ===
+        "active"
+      ) {
+        return (
+          '<span class="fm-pill fm-status-active">' +
+          "Active" +
+          "</span>"
+        );
+      }
+
+      return (
+        '<span class="fm-pill fm-status-inactive">' +
+        "Inactive" +
+        "</span>"
+      );
+    }
+
+    function renderActions(factory) {
+      let html =
+        '<div class="fm-action-stack">';
+
+      if (permissions.canEdit) {
+        html +=
+          '<a href="' +
+          escapeHtml(
+            buildRecordUrl(
+              editTemplate,
+              factory.id
+            )
+          ) +
+          '" class="fm-action-button fm-edit-button" ' +
+          'title="Edit factory" hx-boost="false">✎</a>';
+      }
+
+      if (permissions.canDelete) {
+        html +=
+          '<button type="button" ' +
+          'class="fm-action-button fm-delete-button delete-factory-btn" ' +
+          'data-action="' +
+          escapeHtml(
+            buildRecordUrl(
+              deleteTemplate,
+              factory.id
+            )
+          ) +
+          '" data-factory-name="' +
+          escapeHtml(factory.factory_name) +
+          '" data-factory-number="' +
+          escapeHtml(factory.factory_no) +
+          '" data-employee-count="' +
+          escapeHtml(factory.employee_count) +
+          '" title="Delete factory">×</button>';
+      }
+
+      html += "</div>";
+
+      return html;
+    }
+
+    function renderRows(factories) {
+      return factories
+        .map(function (factory) {
+          const employeeText =
+            Number(factory.employee_count) === 1
+              ? " employee"
+              : " employees";
+
+          return (
+            '<tr data-factory-id="' +
+            escapeHtml(factory.id) +
+            '">' +
+              "<td>" +
+                '<div class="fm-factory-cell">' +
+                  '<div class="fm-factory-icon">' +
+                    getFactoryIcon() +
+                  "</div>" +
+                  '<div class="fm-factory-copy">' +
+                    '<div class="fm-factory-name">' +
+                      escapeHtml(
+                        factory.factory_name
+                      ) +
+                    "</div>" +
+                    '<div class="fm-factory-subtitle">' +
+                      "Factory ID: " +
+                      escapeHtml(factory.id) +
+                    "</div>" +
+                  "</div>" +
+                "</div>" +
+              "</td>" +
+              "<td>" +
+                '<span class="fm-number-box">' +
+                  escapeHtml(
+                    factory.factory_no
+                  ) +
+                "</span>" +
+              "</td>" +
+              "<td>" +
+                '<span class="fm-pill fm-employee-pill">' +
+                  escapeHtml(
+                    factory.employee_count
+                  ) +
+                  employeeText +
+                "</span>" +
+              "</td>" +
+              "<td>" +
+                '<span class="fm-date-text">' +
+                  escapeHtml(
+                    factory.created_at
+                  ) +
+                "</span>" +
+              "</td>" +
+              "<td>" +
+                renderStatus(factory) +
+              "</td>" +
+              "<td>" +
+                renderActions(factory) +
+              "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+    }
+
+    function renderMobile(factories) {
+      return factories
+        .map(function (factory) {
+          let actions = "";
+
+          if (permissions.canEdit) {
+            actions +=
+              '<a href="' +
+              escapeHtml(
+                buildRecordUrl(
+                  editTemplate,
+                  factory.id
+                )
+              ) +
+              '" class="fm-mobile-action fm-edit-button" ' +
+              'hx-boost="false">Edit</a>';
+          }
+
+          if (permissions.canDelete) {
+            actions +=
+              '<button type="button" ' +
+              'class="fm-mobile-action fm-delete-button delete-factory-btn" ' +
+              'data-action="' +
+              escapeHtml(
+                buildRecordUrl(
+                  deleteTemplate,
+                  factory.id
+                )
+              ) +
+              '" data-factory-name="' +
+              escapeHtml(factory.factory_name) +
+              '" data-factory-number="' +
+              escapeHtml(factory.factory_no) +
+              '" data-employee-count="' +
+              escapeHtml(factory.employee_count) +
+              '">Delete</button>';
+          }
+
+          return (
+            '<article class="fm-mobile-card" data-factory-id="' +
+            escapeHtml(factory.id) +
+            '">' +
+              '<div class="fm-mobile-header">' +
+                '<div class="fm-mobile-factory">' +
+                  '<div class="fm-factory-icon">' +
+                    getFactoryIcon() +
+                  "</div>" +
+                  '<div class="fm-factory-copy">' +
+                    '<div class="fm-factory-name">' +
+                      escapeHtml(
+                        factory.factory_name
+                      ) +
+                    "</div>" +
+                    '<div class="fm-factory-subtitle">' +
+                      escapeHtml(
+                        factory.factory_no
+                      ) +
+                    "</div>" +
+                  "</div>" +
+                "</div>" +
+                renderStatus(factory) +
+              "</div>" +
+              '<div class="fm-mobile-grid">' +
+                '<div class="fm-mobile-item">' +
+                  '<div class="fm-mobile-label">Factory Number</div>' +
+                  '<div class="fm-mobile-value">' +
+                    escapeHtml(
+                      factory.factory_no
+                    ) +
+                  "</div>" +
+                "</div>" +
+                '<div class="fm-mobile-item">' +
+                  '<div class="fm-mobile-label">Employees</div>' +
+                  '<div class="fm-mobile-value">' +
+                    escapeHtml(
+                      factory.employee_count
+                    ) +
+                  "</div>" +
+                "</div>" +
+                '<div class="fm-mobile-item">' +
+                  '<div class="fm-mobile-label">Created</div>' +
+                  '<div class="fm-mobile-value">' +
+                    escapeHtml(
+                      factory.created_at
+                    ) +
+                  "</div>" +
+                "</div>" +
+                '<div class="fm-mobile-item">' +
+                  '<div class="fm-mobile-label">Updated</div>' +
+                  '<div class="fm-mobile-value">' +
+                    escapeHtml(
+                      factory.updated_at
+                    ) +
+                  "</div>" +
+                "</div>" +
+              "</div>" +
+              (
+                actions
+                  ? '<div class="fm-mobile-actions">' +
+                    actions +
+                    "</div>"
+                  : ""
+              ) +
+            "</article>"
+          );
+        })
+        .join("");
+    }
+
+    function renderEmptyState() {
+      if (tableBody) {
+        tableBody.innerHTML =
+          '<tr>' +
+            '<td colspan="6">' +
+              '<div class="fm-empty-state">' +
+                '<div class="fm-empty-title">No factories found</div>' +
+                '<div class="fm-empty-text">' +
+                  "Try changing the search or status filter." +
+                "</div>" +
+              "</div>" +
+            "</td>" +
+          "</tr>";
+      }
+
+      if (mobileList) {
+        mobileList.innerHTML =
+          '<div class="fm-empty-state">' +
+            '<div class="fm-empty-title">No factories found</div>' +
+            '<div class="fm-empty-text">' +
+              "Try changing the search or status filter." +
+            "</div>" +
+          "</div>";
+      }
+    }
+
+    function updateStats(data) {
+      if (statTotal) {
+        statTotal.textContent =
+          data.total_factories ?? 0;
+      }
+
+      if (statActive) {
+        statActive.textContent =
+          data.active_factories ?? 0;
+      }
+
+      if (statInactive) {
+        statInactive.textContent =
+          data.inactive_factories ?? 0;
+      }
+    }
+
+    function updateSearchClearButton() {
+      if (
+        !searchInput ||
+        !searchClearButton
+      ) {
+        return;
+      }
+
+      searchClearButton.classList.toggle(
+        "show",
+        searchInput.value.length > 0
+      );
+    }
+
+    function refreshStatusSelect() {
+      const box = page.querySelector(
+        "[data-custom-select]"
+      );
+
+      if (!box || !statusInput) {
+        return;
+      }
+
+      const text = box.querySelector(
+        ".fm-select-text"
+      );
+
+      let selectedOption = null;
+
+      box
+        .querySelectorAll(
+          ".fm-select-option"
+        )
+        .forEach(function (option) {
+          const selected =
+            String(
+              option.dataset.value || ""
+            ) ===
+            String(
+              statusInput.value || ""
+            );
+
+          option.classList.toggle(
+            "active",
+            selected
+          );
+
+          if (selected) {
+            selectedOption = option;
+          }
+        });
+
+      if (!selectedOption) {
+        selectedOption =
+          box.querySelector(
+            '.fm-select-option[data-value=""]'
+          );
+
+        statusInput.value = "";
+      }
+
+      if (selectedOption && text) {
+        text.textContent =
+          selectedOption.dataset.label ||
+          selectedOption.textContent.trim();
+      }
+    }
+
+    function closeStatusSelect() {
+      const box = page.querySelector(
+        "[data-custom-select]"
+      );
+
+      if (!box) {
+        return;
+      }
+
+      box.classList.remove("open");
+
+      const trigger = box.querySelector(
+        ".fm-select-trigger"
+      );
+
+      if (trigger) {
+        trigger.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+      }
+    }
+
+    function closeSuggestions() {
+      if (!suggestionBox) {
+        return;
+      }
+
+      suggestionBox.classList.remove(
+        "show"
+      );
+
+      activeSuggestionIndex = -1;
+
+      if (searchInput) {
+        searchInput.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+      }
+    }
+
+    function showSuggestions() {
+      if (!suggestionBox) {
+        return;
+      }
+
+      suggestionBox.classList.add(
+        "show"
+      );
+
+      if (searchInput) {
+        searchInput.setAttribute(
+          "aria-expanded",
+          "true"
+        );
+      }
+    }
+
+    function renderSuggestions(
+      factories,
+      keyword
+    ) {
+      if (!suggestionResults) {
+        return;
+      }
+
+      activeSuggestionIndex = -1;
+
+      if (suggestionHeader) {
+        suggestionHeader.textContent =
+          keyword
+            ? "Matching Factories"
+            : "Factory Suggestions";
+      }
+
+      if (!factories.length) {
+        suggestionResults.innerHTML =
+          '<div class="fm-no-suggestion">' +
+            "No matching factory found." +
+          "</div>";
+
+        showSuggestions();
+        return;
+      }
+
+      suggestionResults.innerHTML =
+        factories
+          .map(function (factory) {
+            const statusClass =
+              factory.factory_status ===
+                "active"
+                ? "active"
+                : "inactive";
+
+            const statusLabel =
+              factory.factory_status_display ||
+              (
+                factory.factory_status ===
+                  "active"
+                  ? "Active"
+                  : "Inactive"
+              );
+
+            return (
+              '<button type="button" ' +
+              'class="fm-suggestion-item" ' +
+              'data-name="' +
+              escapeHtml(factory.factory_name) +
+              '" data-number="' +
+              escapeHtml(factory.factory_no) +
+              '" role="option">' +
+                '<span class="fm-suggestion-icon">' +
+                  getFactoryIcon() +
+                "</span>" +
+                '<span class="fm-suggestion-copy">' +
+                  '<span class="fm-suggestion-name">' +
+                    escapeHtml(
+                      factory.factory_name
+                    ) +
+                  "</span>" +
+                  '<span class="fm-suggestion-number">' +
+                    escapeHtml(
+                      factory.factory_no
+                    ) +
+                  "</span>" +
+                "</span>" +
+                '<span class="fm-suggestion-status ' +
+                  statusClass +
+                '">' +
+                  escapeHtml(statusLabel) +
+                "</span>" +
+              "</button>"
+            );
+          })
+          .join("");
+
+      showSuggestions();
+    }
+
+    function loadSuggestions(keyword) {
+      const cleanKeyword =
+        String(keyword || "").trim();
+
+      if (suggestionController) {
+        suggestionController.abort();
+      }
+
+      suggestionController =
+        new AbortController();
+
+      window.factorySuggestionRequestController =
+        suggestionController;
+
+      suggestionSequence += 1;
+
+      const currentSuggestionSequence =
+        suggestionSequence;
+
+      if (suggestionLoader) {
+        suggestionLoader.classList.add(
+          "show"
+        );
+      }
+
+      if (suggestionResults) {
+        suggestionResults.innerHTML = "";
+      }
+
+      showSuggestions();
+
+      const params =
+        new URLSearchParams();
+
+      if (cleanKeyword) {
+        params.set(
+          "search",
+          cleanKeyword
+        );
+      }
+
+      if (
+        statusInput &&
+        statusInput.value
+      ) {
+        params.set(
+          "status",
+          statusInput.value
+        );
+      }
+
+      params.set(
+        "page",
+        "1"
+      );
+
+      params.set(
+        "page_size",
+        String(suggestionPageSize)
+      );
+
+      fetch(
+        listUrl + "?" + params.toString(),
+        {
+          headers: {
+            "X-Requested-With":
+              "XMLHttpRequest"
+          },
+          signal:
+            suggestionController.signal
+        }
+      )
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error(
+              "Suggestion request failed."
+            );
+          }
+
+          return response.json();
+        })
+        .then(function (data) {
+          if (
+            currentSuggestionSequence !==
+            suggestionSequence
+          ) {
+            return;
+          }
+
+          renderSuggestions(
+            Array.isArray(data.factories)
+              ? data.factories
+              : [],
+            cleanKeyword
+          );
+        })
+        .catch(function (error) {
+          if (error.name === "AbortError") {
+            return;
+          }
+
+          if (
+            currentSuggestionSequence !==
+            suggestionSequence
+          ) {
+            return;
+          }
+
+          if (suggestionResults) {
+            suggestionResults.innerHTML =
+              '<div class="fm-no-suggestion">' +
+                "Could not load suggestions." +
+              "</div>";
+          }
+
+          showSuggestions();
+        })
+        .finally(function () {
+          if (
+            currentSuggestionSequence !==
+            suggestionSequence
+          ) {
+            return;
+          }
+
+          if (suggestionLoader) {
+            suggestionLoader.classList.remove(
+              "show"
+            );
+          }
+        });
+    }
+
+    function updateActiveStatCard() {
+      const selectedStatus =
+        statusInput
+          ? statusInput.value
+          : "";
+
+      statCards.forEach(function (card) {
+        card.classList.toggle(
+          "active",
+          (
+            card.dataset.status || ""
+          ) === selectedStatus
+        );
+      });
+    }
+
+    function buildListUrl(pageNumber) {
+      const params =
+        new URLSearchParams();
+
+      if (
+        searchInput &&
+        searchInput.value.trim()
+      ) {
+        params.set(
+          "search",
+          searchInput.value.trim()
+        );
+      }
+
+      if (
+        statusInput &&
+        statusInput.value
+      ) {
+        params.set(
+          "status",
+          statusInput.value
+        );
+      }
+
+      params.set(
+        "page",
+        String(pageNumber || 1)
+      );
+
+      params.set(
+        "page_size",
+        String(pageSize)
+      );
+
+      return (
+        listUrl +
+        "?" +
+        params.toString()
+      );
+    }
+
+    function buildBrowserUrl() {
+      const params =
+        new URLSearchParams();
+
+      if (
+        searchInput &&
+        searchInput.value.trim()
+      ) {
+        params.set(
+          "search",
+          searchInput.value.trim()
+        );
+      }
+
+      if (
+        statusInput &&
+        statusInput.value
+      ) {
+        params.set(
+          "status",
+          statusInput.value
+        );
+      }
+
+      const query =
+        params.toString();
+
+      return query
+        ? listUrl + "?" + query
+        : listUrl;
+    }
+
+    function showInitialLoader() {
+      if (tableLoader) {
+        tableLoader.classList.add(
+          "show"
+        );
+      }
+
+      if (infiniteLoader) {
+        infiniteLoader.classList.remove(
+          "show"
+        );
+      }
+    }
+
+    function showInfiniteLoader() {
+      if (tableLoader) {
+        tableLoader.classList.remove(
+          "show"
+        );
+      }
+
+      if (infiniteLoader) {
+        infiniteLoader.classList.add(
+          "show"
+        );
+      }
+    }
+
+    function hideLoaders() {
+      if (tableLoader) {
+        tableLoader.classList.remove(
+          "show"
+        );
+      }
+
+      if (infiniteLoader) {
+        infiniteLoader.classList.remove(
+          "show"
+        );
+      }
+    }
+
+    function resetContent() {
+      if (tableBody) {
+        tableBody.innerHTML = "";
+      }
+
+      if (mobileList) {
+        mobileList.innerHTML = "";
+      }
+
+      loadedFactoryIds.clear();
+      currentPage = 1;
+      hasNextPage = false;
+    }
+
+    function filterNewFactories(factories) {
+      return factories.filter(
+        function (factory) {
+          const id = String(factory.id);
+
+          if (loadedFactoryIds.has(id)) {
+            return false;
+          }
+
+          loadedFactoryIds.add(id);
+
+          return true;
+        }
+      );
+    }
+
+    function sentinelIsNearViewport() {
+      if (!sentinel) {
+        return false;
+      }
+
+      const rect =
+        sentinel.getBoundingClientRect();
+
+      return (
+        rect.top <=
+        window.innerHeight +
+        autoLoadMargin
+      );
+    }
+
+    function scheduleNextPage() {
+      window.clearTimeout(
+        autoLoadTimer
+      );
+
+      autoLoadTimer =
+        window.setTimeout(
+          function () {
+            if (
+              !hasNextPage ||
+              isLoading ||
+              !sentinelIsNearViewport()
+            ) {
+              return;
+            }
+
+            loadFactories(
+              currentPage + 1,
+              true
+            );
+          },
+          120
+        );
+    }
+
+    function loadFactories(
+      pageNumber,
+      append
+    ) {
+      if (!listUrl) {
+        return;
+      }
+
+      const targetPage =
+        Number(pageNumber) || 1;
+
+      if (!append) {
+        if (requestController) {
+          requestController.abort();
+        }
+
+        requestController =
+          new AbortController();
+
+        window.factoryManagementRequestController =
+          requestController;
+
+        requestSequence += 1;
+        isLoading = false;
+
+        resetContent();
+        showInitialLoader();
+      } else {
+        if (
+          isLoading ||
+          !hasNextPage
+        ) {
+          return;
+        }
+
+        showInfiniteLoader();
+      }
+
+      const localSequence =
+        requestSequence;
+
+      isLoading = true;
+
+      fetch(
+        buildListUrl(targetPage),
+        {
+          headers: {
+            "X-Requested-With":
+              "XMLHttpRequest"
+          },
+          signal:
+            requestController.signal
+        }
+      )
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error(
+              "Could not load factories."
+            );
+          }
+
+          return response.json();
+        })
+        .then(function (data) {
+          if (
+            localSequence !==
+            requestSequence
+          ) {
+            return;
+          }
+
+          const receivedFactories =
+            Array.isArray(data.factories)
+              ? data.factories
+              : [];
+
+          const factories =
+            filterNewFactories(
+              receivedFactories
+            );
+
+          const rows =
+            renderRows(factories);
+
+          const cards =
+            renderMobile(factories);
+
+          if (append) {
+            if (rows && tableBody) {
+              tableBody.insertAdjacentHTML(
+                "beforeend",
+                rows
+              );
+            }
+
+            if (cards && mobileList) {
+              mobileList.insertAdjacentHTML(
+                "beforeend",
+                cards
+              );
+            }
+          } else if (
+            receivedFactories.length === 0
+          ) {
+            renderEmptyState();
+          } else {
+            if (tableBody) {
+              tableBody.innerHTML = rows;
+            }
+
+            if (mobileList) {
+              mobileList.innerHTML =
+                cards;
+            }
+          }
+
+          currentPage =
+            Number(
+              data.current_page ||
+              targetPage
+            );
+
+          hasNextPage =
+            Boolean(data.has_next);
+
+          updateStats(data);
+
+          window.history.replaceState(
+            {},
+            "",
+            buildBrowserUrl()
+          );
+
+          if (
+            window.htmx &&
+            typeof window.htmx.process ===
+              "function"
+          ) {
+            window.htmx.process(page);
+          }
+
+          scheduleNextPage();
+        })
+        .catch(function (error) {
+          if (error.name === "AbortError") {
+            return;
+          }
+
+          if (
+            localSequence !==
+            requestSequence
+          ) {
+            return;
+          }
+
+          if (!append) {
+            renderEmptyState();
+          }
+
+          console.error(error);
+        })
+        .finally(function () {
+          if (
+            localSequence !==
+            requestSequence
+          ) {
+            return;
+          }
+
+          isLoading = false;
+          hideLoaders();
+          scheduleNextPage();
+        });
+    }
+
+    const statusBox = page.querySelector(
+      "[data-custom-select]"
+    );
+
+    if (statusBox && statusInput) {
+      const statusTrigger =
+        statusBox.querySelector(
+          ".fm-select-trigger"
+        );
+
+      if (statusTrigger) {
+        statusTrigger.addEventListener(
+          "click",
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            closeSuggestions();
+
+            const shouldOpen =
+              !statusBox.classList.contains(
+                "open"
+              );
+
+            statusBox.classList.toggle(
+              "open",
+              shouldOpen
+            );
+
+            statusTrigger.setAttribute(
+              "aria-expanded",
+              String(shouldOpen)
+            );
+          },
+          {
+            signal: signal
+          }
+        );
+      }
+
+      statusBox
+        .querySelectorAll(
+          ".fm-select-option"
+        )
+        .forEach(function (option) {
+          option.addEventListener(
+            "click",
+            function (event) {
+              event.preventDefault();
+              event.stopPropagation();
+
+              statusInput.value =
+                option.dataset.value || "";
+
+              refreshStatusSelect();
+              updateActiveStatCard();
+              closeStatusSelect();
+              closeSuggestions();
+              loadFactories(1, false);
+            },
+            {
+              signal: signal
+            }
+          );
+        });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener(
+        "focus",
+        function () {
+          closeStatusSelect();
+          updateSearchClearButton();
+
+          loadSuggestions(
+            searchInput.value
+          );
+        },
+        {
+          signal: signal
+        }
+      );
+
+      searchInput.addEventListener(
+        "click",
+        function (event) {
+          event.stopPropagation();
+
+          closeStatusSelect();
+          updateSearchClearButton();
+
+          if (
+            !suggestionBox ||
+            !suggestionBox.classList.contains(
+              "show"
+            )
+          ) {
+            loadSuggestions(
+              searchInput.value
+            );
+          }
+        },
+        {
+          signal: signal
+        }
+      );
+
+      searchInput.addEventListener(
+        "input",
+        function () {
+          updateSearchClearButton();
+
+          window.clearTimeout(
+            debounceTimer
+          );
+
+          window.clearTimeout(
+            suggestionTimer
+          );
+
+          suggestionTimer =
+            window.setTimeout(
+              function () {
+                loadSuggestions(
+                  searchInput.value
+                );
+              },
+              160
+            );
+
+          debounceTimer =
+            window.setTimeout(
+              function () {
+                loadFactories(
+                  1,
+                  false
+                );
+              },
+              340
+            );
+        },
+        {
+          signal: signal
+        }
+      );
+
+      searchInput.addEventListener(
+        "keydown",
+        function (event) {
+          if (!suggestionBox) {
+            return;
+          }
+
+          const suggestions =
+            Array.from(
+              suggestionBox.querySelectorAll(
+                ".fm-suggestion-item"
+              )
+            );
+
+          if (
+            event.key === "Escape"
+          ) {
+            closeSuggestions();
+            return;
+          }
+
+          if (!suggestions.length) {
+            return;
+          }
+
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+
+            activeSuggestionIndex =
+              (
+                activeSuggestionIndex + 1
+              ) % suggestions.length;
+          } else if (
+            event.key === "ArrowUp"
+          ) {
+            event.preventDefault();
+
+            activeSuggestionIndex =
+              activeSuggestionIndex <= 0
+                ? suggestions.length - 1
+                : activeSuggestionIndex - 1;
+          } else if (
+            event.key === "Enter" &&
+            activeSuggestionIndex >= 0
+          ) {
+            event.preventDefault();
+
+            suggestions[
+              activeSuggestionIndex
+            ].click();
+
+            return;
+          } else {
+            return;
+          }
+
+          suggestions.forEach(
+            function (item, index) {
+              item.classList.toggle(
+                "active",
+                index ===
+                  activeSuggestionIndex
+              );
+            }
+          );
+
+          suggestions[
+            activeSuggestionIndex
+          ].scrollIntoView({
+            block: "nearest"
+          });
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+    if (searchClearButton) {
+      searchClearButton.addEventListener(
+        "click",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          window.clearTimeout(
+            debounceTimer
+          );
+
+          window.clearTimeout(
+            suggestionTimer
+          );
+
+          if (searchInput) {
+            searchInput.value = "";
+            searchInput.focus();
+          }
+
+          updateSearchClearButton();
+          loadFactories(1, false);
+          loadSuggestions("");
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+    if (suggestionResults) {
+      suggestionResults.addEventListener(
+        "click",
+        function (event) {
+          const suggestion =
+            event.target.closest(
+              ".fm-suggestion-item"
+            );
+
+          if (!suggestion || !searchInput) {
+            return;
+          }
+
+          event.preventDefault();
+          event.stopPropagation();
+
+          searchInput.value =
+            suggestion.dataset.name || "";
+
+          updateSearchClearButton();
+          closeSuggestions();
+          loadFactories(1, false);
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+    statCards.forEach(function (card) {
+      card.addEventListener(
+        "click",
+        function () {
+          if (statusInput) {
+            statusInput.value =
+              card.dataset.status || "";
+          }
+
+          refreshStatusSelect();
+          updateActiveStatCard();
+          closeStatusSelect();
+          closeSuggestions();
+          loadFactories(1, false);
+        },
+        {
+          signal: signal
+        }
+      );
+    });
+
+    if (clearButton) {
+      clearButton.addEventListener(
+        "click",
+        function () {
+          if (searchInput) {
+            searchInput.value = "";
+          }
+
+          if (statusInput) {
+            statusInput.value = "";
+          }
+
+          updateSearchClearButton();
+          refreshStatusSelect();
+          updateActiveStatCard();
+          closeStatusSelect();
+          closeSuggestions();
+          loadFactories(1, false);
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+    const observer =
+      new IntersectionObserver(
+        function (entries) {
+          const entry = entries[0];
+
+          if (
+            entry &&
+            entry.isIntersecting &&
+            hasNextPage &&
+            !isLoading
+          ) {
+            loadFactories(
+              currentPage + 1,
+              true
+            );
+          }
+        },
+        {
+          root: null,
+          rootMargin:
+            autoLoadMargin + "px 0px",
+          threshold: 0
+        }
+      );
+
+    window.factoryManagementObserver =
+      observer;
+
+    if (sentinel) {
+      observer.observe(sentinel);
+    }
+
+    window.addEventListener(
+      "scroll",
+      scheduleNextPage,
+      {
+        passive: true,
+        signal: signal
+      }
+    );
+
+    window.addEventListener(
+      "resize",
+      scheduleNextPage,
+      {
+        passive: true,
+        signal: signal
+      }
+    );
+
+    function closeDeleteModal() {
+      if (!deleteBackdrop) {
+        return;
+      }
+
+      deleteBackdrop.classList.remove(
+        "show"
+      );
+
+      deleteBackdrop.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      document.body.classList.remove(
+        "factory-modal-open"
+      );
+
+      if (deleteForm) {
+        deleteForm.action = "";
+      }
+
+      if (deleteName) {
+        deleteName.textContent = "---";
+      }
+
+      if (deleteWarning) {
+        deleteWarning.textContent =
+          "This action cannot be undone.";
+
+        deleteWarning.classList.remove(
+          "danger"
+        );
+      }
+
+      if (deleteSubmit) {
+        deleteSubmit.disabled = false;
+        deleteSubmit.textContent =
+          "Delete Factory";
+      }
+    }
+
+    function openDeleteModal(button) {
+      if (
+        !deleteBackdrop ||
+        !deleteForm
+      ) {
+        return;
+      }
+
+      const employeeCount =
+        Number(
+          button.dataset.employeeCount ||
+          0
+        );
+
+      deleteForm.action =
+        button.dataset.action || "";
+
+      if (deleteName) {
+        deleteName.textContent =
+          (
+            button.dataset.factoryName ||
+            "---"
+          ) +
+          " - " +
+          (
+            button.dataset.factoryNumber ||
+            "-"
+          );
+      }
+
+      if (deleteSubmit) {
+        deleteSubmit.disabled =
+          employeeCount > 0;
+      }
+
+      if (deleteWarning) {
+        if (employeeCount > 0) {
+          deleteWarning.textContent =
+            "This factory is assigned to " +
+            employeeCount +
+            (
+              employeeCount === 1
+                ? " employee"
+                : " employees"
+            ) +
+            " and cannot be deleted.";
+
+          deleteWarning.classList.add(
+            "danger"
+          );
+        } else {
+          deleteWarning.textContent =
+            "This action cannot be undone.";
+
+          deleteWarning.classList.remove(
+            "danger"
+          );
+        }
+      }
+
+      deleteBackdrop.classList.add(
+        "show"
+      );
+
+      deleteBackdrop.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+      document.body.classList.add(
+        "factory-modal-open"
+      );
+    }
+
+    page.addEventListener(
+      "click",
+      function (event) {
+        const deleteButton =
+          event.target.closest(
+            ".delete-factory-btn"
+          );
+
+        if (deleteButton) {
+          event.preventDefault();
+          openDeleteModal(deleteButton);
+          return;
+        }
+
+        if (
+          !event.target.closest(
+            "[data-custom-select]"
+          )
+        ) {
+          closeStatusSelect();
+        }
+
+        if (
+          !event.target.closest(
+            ".fm-search-wrap"
+          )
+        ) {
+          closeSuggestions();
+        }
+      },
+      {
+        signal: signal
+      }
+    );
+
+    if (deleteClose) {
+      deleteClose.addEventListener(
+        "click",
+        closeDeleteModal,
+        {
+          signal: signal
+        }
+      );
+    }
+
+    if (deleteCancel) {
+      deleteCancel.addEventListener(
+        "click",
+        closeDeleteModal,
+        {
+          signal: signal
+        }
+      );
+    }
+
+    if (deleteBackdrop) {
+      deleteBackdrop.addEventListener(
+        "click",
+        function (event) {
+          if (
+            event.target ===
+            deleteBackdrop
+          ) {
+            closeDeleteModal();
+          }
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+    if (deleteForm) {
+      deleteForm.addEventListener(
+        "submit",
+        function (event) {
+          if (
+            !deleteForm.action ||
+            (
+              deleteSubmit &&
+              deleteSubmit.disabled
+            )
+          ) {
+            event.preventDefault();
+            return;
+          }
+
+          if (deleteSubmit) {
+            deleteSubmit.disabled = true;
+
+            deleteSubmit.innerHTML =
+              '<span class="fm-spinner"></span>' +
+              "<span>Deleting...</span>";
+          }
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (
+          !event.target.closest(
+            ".factory-management-page"
+          )
+        ) {
+          closeStatusSelect();
+          closeSuggestions();
+        }
+      },
+      {
+        signal: signal
+      }
+    );
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (event.key !== "Escape") {
+          return;
+        }
+
+        closeStatusSelect();
+        closeSuggestions();
+        closeDeleteModal();
+      },
+      {
+        signal: signal
+      }
+    );
+
+    updateSearchClearButton();
+    refreshStatusSelect();
+    updateActiveStatCard();
+    loadFactories(1, false);
+  }
+
+  function reinitializeFactoryManagementPage() {
+    const page = document.querySelector(
+      ".factory-management-page"
+    );
+
+    if (page) {
+      page.dataset.initialized =
+        "false";
+    }
+
+    initializeFactoryManagementPage();
+  }
+
+  initializeFactoryManagementPage();
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeFactoryManagementPage,
+      {
+        once: true
+      }
+    );
+  }
+
+  if (
+    !window.factoryManagementListenerBound
+  ) {
+    window.factoryManagementListenerBound =
+      true;
+
+    document.addEventListener(
+      "master:page-loaded",
+      reinitializeFactoryManagementPage
+    );
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      reinitializeFactoryManagementPage
+    );
+
+    document.addEventListener(
+      "htmx:historyRestore",
+      reinitializeFactoryManagementPage
+    );
+
+    window.addEventListener(
+      "pageshow",
+      reinitializeFactoryManagementPage
+    );
+  }
+})();
+</script>
+{% endblock %}

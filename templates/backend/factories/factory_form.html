@@ -1,0 +1,1971 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}
+  {{ page_title|default:"Factory Form" }}
+{% endblock %}
+
+{% block content %}
+<style>
+  .factory-form-page,
+  .factory-form-page *,
+  .factory-form-page *::before,
+  .factory-form-page *::after {
+    box-sizing: border-box;
+  }
+
+  .factory-form-page {
+    --ff-primary: #2563eb;
+    --ff-primary-dark: #1d4ed8;
+    --ff-primary-soft: #eff6ff;
+    --ff-primary-border: #bfdbfe;
+
+    --ff-success: #15803d;
+    --ff-success-soft: #dcfce7;
+    --ff-success-border: #bbf7d0;
+
+    --ff-danger: #dc2626;
+    --ff-danger-soft: #fee2e2;
+    --ff-danger-border: #fecaca;
+
+    --ff-warning: #a16207;
+    --ff-warning-soft: #fef3c7;
+    --ff-warning-border: #fde68a;
+
+    --ff-text: #172033;
+    --ff-text-soft: #526078;
+    --ff-muted: #94a3b8;
+    --ff-border: #dce4ef;
+    --ff-surface: #ffffff;
+
+    width: 100%;
+    color: var(--ff-text);
+  }
+
+  .factory-form-page button,
+  .factory-form-page input,
+  .factory-form-page select {
+    font: inherit;
+  }
+
+  .factory-form-page button {
+    cursor: pointer;
+  }
+
+  .factory-form-page a {
+    text-decoration: none !important;
+  }
+
+  .factory-form-page svg {
+    display: block;
+  }
+
+  /* =========================
+     Hero
+     ========================= */
+
+  .ff-hero {
+    position: relative;
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 17px 19px;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+      radial-gradient(
+        circle at 90% 5%,
+        rgba(255, 255, 255, 0.17),
+        transparent 31%
+      ),
+      linear-gradient(
+        120deg,
+        #5267ef 0%,
+        #367edb 52%,
+        #25b5c5 100%
+      );
+    border-radius: 17px;
+    box-shadow:
+      0 14px 30px
+      rgba(63, 119, 223, 0.19);
+  }
+
+  .ff-hero::before,
+  .ff-hero::after {
+    content: "";
+    position: absolute;
+    background:
+      rgba(255, 255, 255, 0.09);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .ff-hero::before {
+    top: -95px;
+    right: 78px;
+    width: 190px;
+    height: 190px;
+  }
+
+  .ff-hero::after {
+    right: -45px;
+    bottom: -70px;
+    width: 150px;
+    height: 150px;
+  }
+
+  .ff-hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ff-hero-copy {
+    min-width: 0;
+  }
+
+  .ff-hero-eyebrow {
+    margin-bottom: 4px;
+    color:
+      rgba(255, 255, 255, 0.84);
+    font-size: 0.61rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ff-hero-title {
+    margin: 0;
+    color: #ffffff;
+    font-size:
+      clamp(1.13rem, 1.9vw, 1.45rem);
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .ff-hero-description {
+    margin: 5px 0 0;
+    color:
+      rgba(255, 255, 255, 0.84);
+    font-size: 0.69rem;
+  }
+
+  .factory-form-page .ff-back-button,
+  .factory-form-page a.ff-back-button,
+  .factory-form-page a.ff-back-button:link,
+  .factory-form-page a.ff-back-button:visited {
+    position: relative;
+    z-index: 5;
+    min-width: 142px;
+    min-height: 40px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px;
+    padding: 9px 13px;
+    color: #1d4ed8 !important;
+    background-color: #eff6ff !important;
+    background-image: none !important;
+    border: 1px solid #bfdbfe !important;
+    border-radius: 11px;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow:
+      0 8px 18px
+      rgba(15, 23, 42, 0.13);
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease,
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .factory-form-page .ff-back-button:hover,
+  .factory-form-page a.ff-back-button:hover {
+    color: #1e40af !important;
+    background-color: #dbeafe !important;
+    border-color: #93c5fd !important;
+    transform: translateY(-2px);
+    box-shadow:
+      0 12px 24px
+      rgba(15, 23, 42, 0.18);
+  }
+
+  .ff-back-button svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    color: currentColor;
+  }
+
+  .ff-back-button span {
+    color: inherit !important;
+  }
+
+  /* =========================
+     Main layout
+     ========================= */
+
+  .ff-layout {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(250px, 0.35fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .ff-card,
+  .ff-side-card {
+    background: #ffffff;
+    border:
+      1px solid
+      rgba(220, 228, 239, 0.9);
+    border-radius: 16px;
+    box-shadow:
+      0 9px 26px
+      rgba(15, 23, 42, 0.065);
+  }
+
+  .ff-card {
+    overflow: visible;
+  }
+
+  .ff-card-header {
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 15px;
+    border-bottom:
+      1px solid
+      var(--ff-border);
+    background:
+      linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #fbfcff 100%
+      );
+    border-radius:
+      16px
+      16px
+      0
+      0;
+  }
+
+  .ff-card-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    display: grid;
+    place-items: center;
+    color: var(--ff-primary);
+    background:
+      var(--ff-primary-soft);
+    border:
+      1px solid
+      var(--ff-primary-border);
+    border-radius: 12px;
+  }
+
+  .ff-card-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .ff-card-heading {
+    min-width: 0;
+  }
+
+  .ff-card-title {
+    margin: 0;
+    color: var(--ff-text);
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+
+  .ff-card-subtitle {
+    margin: 3px 0 0;
+    color: var(--ff-muted);
+    font-size: 0.66rem;
+  }
+
+  .ff-card-body {
+    padding: 16px;
+    overflow: visible;
+  }
+
+  /* =========================
+     Form
+     ========================= */
+
+  .ff-form-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    overflow: visible;
+  }
+
+  .ff-form-group {
+    position: relative;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .ff-form-group.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .ff-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .ff-label {
+    display: block;
+    margin: 0;
+    color: var(--ff-text);
+    font-size: 0.69rem;
+    font-weight: 700;
+  }
+
+  .ff-required {
+    color: var(--ff-danger);
+  }
+
+  .ff-field-help {
+    color: var(--ff-muted);
+    font-size: 0.6rem;
+  }
+
+  .factory-form-page
+  .ff-form-group
+  input[type="text"] {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 9px 11px;
+    color: var(--ff-text);
+    background: #ffffff;
+    border:
+      1px solid
+      var(--ff-border);
+    border-radius: 11px;
+    outline: none;
+    font-size: 0.75rem;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .factory-form-page
+  .ff-form-group
+  input[type="text"]:hover {
+    border-color:
+      var(--ff-primary-border);
+  }
+
+  .factory-form-page
+  .ff-form-group
+  input[type="text"]:focus {
+    border-color:
+      var(--ff-primary);
+    box-shadow:
+      0 0 0 4px
+      rgba(37, 99, 235, 0.08);
+  }
+
+  .factory-form-page
+  .ff-form-group
+  input[type="text"]::placeholder {
+    color: #a5b0c2;
+  }
+
+  .ff-native-select {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* =========================
+     Custom dropdown
+     ========================= */
+
+  .ff-custom-select {
+    position: relative;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .ff-custom-select.open {
+    z-index: 15000;
+  }
+
+  .factory-form-page
+  .ff-select-trigger {
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 9px !important;
+    padding: 6px 7px 6px 11px !important;
+    margin: 0 !important;
+    color: var(--ff-text) !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border:
+      1px solid
+      var(--ff-border) !important;
+    border-radius: 11px !important;
+    outline: none !important;
+    box-shadow: none !important;
+    font-size: 0.75rem !important;
+    font-weight: 400 !important;
+    line-height: 1 !important;
+    text-align: left !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease !important;
+  }
+
+  .factory-form-page
+  .ff-select-trigger:hover,
+  .factory-form-page
+  .ff-custom-select.open
+  .ff-select-trigger {
+    color: var(--ff-text) !important;
+    background-color: #ffffff !important;
+    border-color:
+      var(--ff-primary) !important;
+    box-shadow:
+      0 0 0 4px
+      rgba(37, 99, 235, 0.08) !important;
+  }
+
+  .factory-form-page
+  .ff-select-trigger:focus,
+  .factory-form-page
+  .ff-select-trigger:focus-visible {
+    color: var(--ff-text) !important;
+    background-color: #ffffff !important;
+    border-color:
+      var(--ff-primary) !important;
+    outline: none !important;
+    box-shadow:
+      0 0 0 4px
+      rgba(37, 99, 235, 0.08) !important;
+  }
+
+  .ff-select-content {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ff-select-status-dot {
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+    border-radius: 50%;
+  }
+
+  .ff-select-status-dot.active {
+    background: var(--ff-success);
+    box-shadow:
+      0 0 0 3px
+      rgba(21, 128, 61, 0.1);
+  }
+
+  .ff-select-status-dot.inactive {
+    background: var(--ff-danger);
+    box-shadow:
+      0 0 0 3px
+      rgba(220, 38, 38, 0.1);
+  }
+
+  .ff-select-text {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ff-text);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .ff-select-chevron {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    display: inline-grid;
+    place-items: center;
+    color: var(--ff-text-soft);
+    background: #eef3f9;
+    border: 1px solid #dbe5f1;
+    border-radius: 50%;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .ff-select-chevron svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ff-custom-select.open
+  .ff-select-chevron {
+    color: #ffffff;
+    background:
+      var(--ff-primary);
+    border-color:
+      var(--ff-primary);
+    transform: rotate(180deg);
+  }
+
+  .ff-select-menu {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    left: 0;
+    z-index: 16000;
+    display: none;
+    padding: 6px;
+    overflow: hidden;
+    background: #ffffff;
+    border:
+      1px solid
+      var(--ff-border);
+    border-radius: 12px;
+    box-shadow:
+      0 20px 48px
+      rgba(15, 23, 42, 0.2);
+  }
+
+  .ff-custom-select.open
+  .ff-select-menu {
+    display: block;
+    animation:
+      ff-dropdown-open
+      160ms ease;
+  }
+
+  .ff-select-option {
+    width: 100%;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    padding: 8px 9px;
+    color: var(--ff-text-soft);
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    text-align: left;
+    font-size: 0.72rem;
+    transition:
+      color 140ms ease,
+      background-color 140ms ease;
+  }
+
+  .ff-select-option:hover,
+  .ff-select-option.active {
+    color:
+      var(--ff-primary-dark);
+    background:
+      var(--ff-primary-soft);
+  }
+
+  .ff-option-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ff-option-check {
+    width: 21px;
+    height: 21px;
+    min-width: 21px;
+    display: none;
+    place-items: center;
+    color: #ffffff;
+    background:
+      var(--ff-primary);
+    border-radius: 50%;
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .ff-select-option.active
+  .ff-option-check {
+    display: grid;
+  }
+
+  .ff-form-group.has-error
+  .ff-select-trigger {
+    border-color:
+      var(--ff-danger) !important;
+    box-shadow:
+      0 0 0 3px
+      rgba(220, 38, 38, 0.07) !important;
+  }
+
+  .ff-error-list {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ff-error-item {
+    margin-top: 3px;
+    color: var(--ff-danger);
+    font-size: 0.65rem;
+    line-height: 1.35;
+  }
+
+  .ff-non-field-errors {
+    margin-bottom: 14px;
+    padding: 10px 11px;
+    color: var(--ff-danger);
+    background:
+      var(--ff-danger-soft);
+    border:
+      1px solid
+      var(--ff-danger-border);
+    border-radius: 11px;
+    font-size: 0.68rem;
+  }
+
+  .ff-non-field-errors ul {
+    margin: 0;
+    padding-left: 17px;
+  }
+
+  .ff-non-field-errors li + li {
+    margin-top: 3px;
+  }
+
+  .ff-field-note {
+    margin-top: 6px;
+    color: var(--ff-muted);
+    font-size: 0.62rem;
+    line-height: 1.45;
+  }
+
+  .ff-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top:
+      1px solid
+      #e7edf5;
+  }
+
+  .ff-cancel-button,
+  .ff-submit-button {
+    min-width: 120px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 11px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .ff-cancel-button {
+    color: var(--ff-text-soft);
+    background: #edf2f8;
+    border:
+      1px solid
+      #e2e8f0;
+  }
+
+  .ff-cancel-button:hover {
+    color: var(--ff-danger);
+    background:
+      var(--ff-danger-soft);
+    border-color:
+      var(--ff-danger-border);
+    transform: translateY(-1px);
+  }
+
+  .ff-submit-button {
+    color: #ffffff;
+    background:
+      linear-gradient(
+        135deg,
+        var(--ff-primary),
+        var(--ff-primary-dark)
+      );
+    border:
+      1px solid
+      var(--ff-primary);
+    box-shadow:
+      0 8px 18px
+      rgba(37, 99, 235, 0.22);
+  }
+
+  .ff-submit-button:hover {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow:
+      0 12px 24px
+      rgba(37, 99, 235, 0.28);
+  }
+
+  .ff-submit-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .ff-submit-button svg,
+  .ff-cancel-button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .ff-spinner {
+    width: 15px;
+    height: 15px;
+    display: inline-block;
+    border:
+      2px solid
+      rgba(255, 255, 255, 0.45);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation:
+      ff-spin 0.7s linear infinite;
+  }
+
+  /* =========================
+     Side information
+     ========================= */
+
+  .ff-side-card {
+    padding: 14px;
+  }
+
+  .ff-side-title {
+    margin: 0 0 11px;
+    color: var(--ff-text);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .ff-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ff-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px;
+    background: #f8faff;
+    border:
+      1px solid
+      #e7edf5;
+    border-radius: 10px;
+  }
+
+  .ff-info-icon {
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    display: grid;
+    place-items: center;
+    color: var(--ff-primary);
+    background:
+      var(--ff-primary-soft);
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .ff-info-copy {
+    min-width: 0;
+  }
+
+  .ff-info-label {
+    color: var(--ff-text);
+    font-size: 0.66rem;
+    font-weight: 700;
+  }
+
+  .ff-info-text {
+    margin-top: 2px;
+    color: var(--ff-muted);
+    font-size: 0.61rem;
+    line-height: 1.45;
+  }
+
+  .ff-update-summary {
+    margin-top: 12px;
+    padding: 11px;
+    color: var(--ff-warning);
+    background:
+      var(--ff-warning-soft);
+    border:
+      1px solid
+      var(--ff-warning-border);
+    border-radius: 11px;
+    font-size: 0.66rem;
+    line-height: 1.45;
+  }
+
+  .ff-current-box {
+    margin-top: 12px;
+    overflow: hidden;
+    border:
+      1px solid
+      var(--ff-border);
+    border-radius: 11px;
+  }
+
+  .ff-current-row {
+    display: grid;
+    grid-template-columns:
+      minmax(100px, 0.42fr)
+      minmax(0, 1fr);
+    border-bottom:
+      1px solid
+      var(--ff-border);
+  }
+
+  .ff-current-row:last-child {
+    border-bottom: 0;
+  }
+
+  .ff-current-label,
+  .ff-current-value {
+    padding: 8px 9px;
+    font-size: 0.64rem;
+  }
+
+  .ff-current-label {
+    color: var(--ff-muted);
+    background: #f8faff;
+    font-weight: 700;
+  }
+
+  .ff-current-value {
+    color: var(--ff-text);
+    background: #ffffff;
+    overflow-wrap: anywhere;
+  }
+
+  .ff-status-active {
+    color: var(--ff-success);
+    font-weight: 700;
+  }
+
+  .ff-status-inactive {
+    color: var(--ff-danger);
+    font-weight: 700;
+  }
+
+  @keyframes ff-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes ff-dropdown-open {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    .ff-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .ff-side-card {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .ff-hero-content {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .factory-form-page .ff-back-button {
+      width: 100%;
+    }
+
+    .ff-form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ff-form-group.full-width {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .ff-card-body {
+      padding: 13px;
+    }
+
+    .ff-form-actions {
+      align-items: stretch;
+      flex-direction: column-reverse;
+    }
+
+    .ff-cancel-button,
+    .ff-submit-button {
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="factory-form-page">
+  <section class="ff-hero">
+    <div class="ff-hero-content">
+      <div class="ff-hero-copy">
+        <div class="ff-hero-eyebrow">
+          Factory Administration
+        </div>
+
+        <h1 class="ff-hero-title">
+          {{ page_title|default:"Factory Form" }}
+        </h1>
+
+        <p class="ff-hero-description">
+          {% if is_update %}
+            Update the selected factory name, number and current status.
+          {% else %}
+            Add a new factory to the attendance management system.
+          {% endif %}
+        </p>
+      </div>
+
+      <a
+        href="{% url 'factory_list' %}"
+        class="ff-back-button"
+        hx-boost="false"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M15 18L9 12L15 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span>
+          Back to Factories
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <div class="ff-layout">
+    <section class="ff-card">
+      <div class="ff-card-header">
+        <div class="ff-card-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <path
+              d="M4 21V8L12 3L20 8V21"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M8 21V13H16V21"
+              stroke="currentColor"
+              stroke-width="1.8"
+            />
+          </svg>
+        </div>
+
+        <div class="ff-card-heading">
+          <h2 class="ff-card-title">
+            {{ form_title|default:"Factory Information" }}
+          </h2>
+
+          <p class="ff-card-subtitle">
+            Fields marked with an asterisk are required.
+          </p>
+        </div>
+      </div>
+
+      <div class="ff-card-body">
+        {% if form.non_field_errors %}
+          <div class="ff-non-field-errors">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <form
+          method="post"
+          id="factoryForm"
+          novalidate
+          hx-boost="false"
+        >
+          {% csrf_token %}
+
+          <div class="ff-form-grid">
+            <div
+              class="ff-form-group {% if form.factory_name.errors %}has-error{% endif %}"
+            >
+              <div class="ff-label-row">
+                <label
+                  for="{{ form.factory_name.id_for_label }}"
+                  class="ff-label"
+                >
+                  Factory Name
+                  <span class="ff-required">*</span>
+                </label>
+
+                <span class="ff-field-help">
+                  Maximum 100 characters
+                </span>
+              </div>
+
+              {{ form.factory_name }}
+
+              {% if form.factory_name.errors %}
+                <ul class="ff-error-list">
+                  {% for error in form.factory_name.errors %}
+                    <li class="ff-error-item">
+                      {{ error }}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+              <div class="ff-field-note">
+                Enter the official or commonly used factory name.
+              </div>
+            </div>
+
+            <div
+              class="ff-form-group {% if form.factory_no.errors %}has-error{% endif %}"
+            >
+              <div class="ff-label-row">
+                <label
+                  for="{{ form.factory_no.id_for_label }}"
+                  class="ff-label"
+                >
+                  Factory Number
+                  <span class="ff-required">*</span>
+                </label>
+
+                <span class="ff-field-help">
+                  Maximum 20 characters
+                </span>
+              </div>
+
+              {{ form.factory_no }}
+
+              {% if form.factory_no.errors %}
+                <ul class="ff-error-list">
+                  {% for error in form.factory_no.errors %}
+                    <li class="ff-error-item">
+                      {{ error }}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+              <div class="ff-field-note">
+                Enter a short number or code used to identify the factory.
+              </div>
+            </div>
+
+            <div
+              class="ff-form-group full-width {% if form.factory_status.errors %}has-error{% endif %}"
+            >
+              <div class="ff-label-row">
+                <label
+                  for="factoryStatusTrigger"
+                  class="ff-label"
+                >
+                  Factory Status
+                  <span class="ff-required">*</span>
+                </label>
+              </div>
+
+              <div class="ff-native-select">
+                {{ form.factory_status }}
+              </div>
+
+              <div
+                class="ff-custom-select"
+                id="factoryStatusCustomSelect"
+              >
+                <button
+                  type="button"
+                  class="ff-select-trigger"
+                  id="factoryStatusTrigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls="factoryStatusMenu"
+                >
+                  <span class="ff-select-content">
+                    <span
+                      class="ff-select-status-dot active"
+                      id="factoryStatusDot"
+                    ></span>
+
+                    <span
+                      class="ff-select-text"
+                      id="factoryStatusText"
+                    >
+                      Active
+                    </span>
+                  </span>
+
+                  <span class="ff-select-chevron">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M7 10L12 15L17 10"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+
+                <div
+                  class="ff-select-menu"
+                  id="factoryStatusMenu"
+                  role="listbox"
+                  aria-labelledby="factoryStatusTrigger"
+                >
+                  {% for value, label in form.factory_status.field.choices %}
+                    <button
+                      type="button"
+                      class="ff-select-option"
+                      data-value="{{ value }}"
+                      data-label="{{ label }}"
+                      role="option"
+                      aria-selected="false"
+                    >
+                      <span class="ff-option-main">
+                        <span
+                          class="ff-select-status-dot {% if value == 'inactive' %}inactive{% else %}active{% endif %}"
+                        ></span>
+
+                        <span>
+                          {{ label }}
+                        </span>
+                      </span>
+
+                      <span class="ff-option-check">
+                        ✓
+                      </span>
+                    </button>
+                  {% endfor %}
+                </div>
+              </div>
+
+              {% if form.factory_status.errors %}
+                <ul class="ff-error-list">
+                  {% for error in form.factory_status.errors %}
+                    <li class="ff-error-item">
+                      {{ error }}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+              <div class="ff-field-note">
+                Inactive factories remain in the system but will not appear
+                in active factory selection lists.
+              </div>
+            </div>
+          </div>
+
+          <div class="ff-form-actions">
+            <a
+              href="{% url 'factory_list' %}"
+              class="ff-cancel-button"
+              hx-boost="false"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M6 6L18 18M18 6L6 18"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+
+              Cancel
+            </a>
+
+            <button
+              type="submit"
+              class="ff-submit-button"
+              id="factorySubmitButton"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M5 4H16L20 8V20H5V4Z"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+
+                <path
+                  d="M8 4V10H16V4M8 20V14H17V20"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+              </svg>
+
+              <span id="factorySubmitText">
+                {{ submit_text|default:"Save Factory" }}
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="ff-side-card">
+      <h3 class="ff-side-title">
+        Factory Guidelines
+      </h3>
+
+      <div class="ff-info-list">
+        <div class="ff-info-item">
+          <div class="ff-info-icon">
+            1
+          </div>
+
+          <div class="ff-info-copy">
+            <div class="ff-info-label">
+              Use a clear name
+            </div>
+
+            <div class="ff-info-text">
+              The factory name should be easy for HR and administrators
+              to recognize.
+            </div>
+          </div>
+        </div>
+
+        <div class="ff-info-item">
+          <div class="ff-info-icon">
+            2
+          </div>
+
+          <div class="ff-info-copy">
+            <div class="ff-info-label">
+              Keep the number unique
+            </div>
+
+            <div class="ff-info-text">
+              Use the correct internal number or code for the selected
+              factory.
+            </div>
+          </div>
+        </div>
+
+        <div class="ff-info-item">
+          <div class="ff-info-icon">
+            3
+          </div>
+
+          <div class="ff-info-copy">
+            <div class="ff-info-label">
+              Use inactive carefully
+            </div>
+
+            <div class="ff-info-text">
+              Inactive status hides the factory from active selection
+              lists without deleting historical information.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% if is_update and factory %}
+        <div class="ff-update-summary">
+          Updating an existing factory may affect how it is displayed
+          for employees currently assigned to it.
+        </div>
+
+        <div class="ff-current-box">
+          <div class="ff-current-row">
+            <div class="ff-current-label">
+              Factory ID
+            </div>
+
+            <div class="ff-current-value">
+              {{ factory.id }}
+            </div>
+          </div>
+
+          <div class="ff-current-row">
+            <div class="ff-current-label">
+              Current Name
+            </div>
+
+            <div class="ff-current-value">
+              {{ factory.factory_name }}
+            </div>
+          </div>
+
+          <div class="ff-current-row">
+            <div class="ff-current-label">
+              Current Number
+            </div>
+
+            <div class="ff-current-value">
+              {{ factory.factory_no }}
+            </div>
+          </div>
+
+          <div class="ff-current-row">
+            <div class="ff-current-label">
+              Employees
+            </div>
+
+            <div class="ff-current-value">
+              {{ factory.profiles.count }}
+            </div>
+          </div>
+
+          <div class="ff-current-row">
+            <div class="ff-current-label">
+              Status
+            </div>
+
+            <div class="ff-current-value">
+              {% if factory.factory_status == "active" %}
+                <span class="ff-status-active">
+                  Active
+                </span>
+              {% else %}
+                <span class="ff-status-inactive">
+                  Inactive
+                </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="ff-current-row">
+            <div class="ff-current-label">
+              Created
+            </div>
+
+            <div class="ff-current-value">
+              {{ factory.created_at|date:"d M Y, h:i A" }}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function getFactoryFormElements() {
+    return {
+      form: document.getElementById(
+        "factoryForm"
+      ),
+
+      submitButton: document.getElementById(
+        "factorySubmitButton"
+      ),
+
+      submitText: document.getElementById(
+        "factorySubmitText"
+      ),
+
+      nativeSelect: document.getElementById(
+        "id_factory_status"
+      ),
+
+      customSelect: document.getElementById(
+        "factoryStatusCustomSelect"
+      ),
+
+      trigger: document.getElementById(
+        "factoryStatusTrigger"
+      ),
+
+      statusText: document.getElementById(
+        "factoryStatusText"
+      ),
+
+      statusDot: document.getElementById(
+        "factoryStatusDot"
+      )
+    };
+  }
+
+  function getStatusOptions(customSelect) {
+    if (!customSelect) {
+      return [];
+    }
+
+    return Array.from(
+      customSelect.querySelectorAll(
+        ".ff-select-option"
+      )
+    );
+  }
+
+  function closeFactoryStatusDropdown() {
+    const elements =
+      getFactoryFormElements();
+
+    if (
+      !elements.customSelect ||
+      !elements.trigger
+    ) {
+      return;
+    }
+
+    elements.customSelect.classList.remove(
+      "open"
+    );
+
+    elements.trigger.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+  }
+
+  function openFactoryStatusDropdown() {
+    const elements =
+      getFactoryFormElements();
+
+    if (
+      !elements.customSelect ||
+      !elements.trigger
+    ) {
+      return;
+    }
+
+    elements.customSelect.classList.add(
+      "open"
+    );
+
+    elements.trigger.setAttribute(
+      "aria-expanded",
+      "true"
+    );
+  }
+
+  function refreshFactoryStatusDropdown() {
+    const elements =
+      getFactoryFormElements();
+
+    if (
+      !elements.nativeSelect ||
+      !elements.customSelect ||
+      !elements.statusText ||
+      !elements.statusDot
+    ) {
+      return;
+    }
+
+    const options =
+      getStatusOptions(
+        elements.customSelect
+      );
+
+    let selectedValue =
+      String(
+        elements.nativeSelect.value ||
+        "active"
+      );
+
+    let selectedOption = null;
+
+    options.forEach(function (option) {
+      const optionValue =
+        String(
+          option.dataset.value || ""
+        );
+
+      const isSelected =
+        optionValue === selectedValue;
+
+      option.classList.toggle(
+        "active",
+        isSelected
+      );
+
+      option.setAttribute(
+        "aria-selected",
+        isSelected
+          ? "true"
+          : "false"
+      );
+
+      if (isSelected) {
+        selectedOption = option;
+      }
+    });
+
+    if (!selectedOption) {
+      selectedOption =
+        options.find(function (option) {
+          return (
+            String(
+              option.dataset.value || ""
+            ) === "active"
+          );
+        }) || options[0];
+
+      if (selectedOption) {
+        selectedValue =
+          selectedOption.dataset.value ||
+          "active";
+
+        elements.nativeSelect.value =
+          selectedValue;
+      }
+    }
+
+    if (!selectedOption) {
+      return;
+    }
+
+    elements.statusText.textContent =
+      selectedOption.dataset.label ||
+      selectedOption.textContent.trim();
+
+    elements.statusDot.classList.remove(
+      "active",
+      "inactive"
+    );
+
+    elements.statusDot.classList.add(
+      selectedValue === "inactive"
+        ? "inactive"
+        : "active"
+    );
+  }
+
+  function selectFactoryStatus(option) {
+    const elements =
+      getFactoryFormElements();
+
+    if (
+      !option ||
+      !elements.nativeSelect
+    ) {
+      return;
+    }
+
+    const selectedValue =
+      option.dataset.value || "active";
+
+    elements.nativeSelect.value =
+      selectedValue;
+
+    elements.nativeSelect.dispatchEvent(
+      new Event(
+        "change",
+        {
+          bubbles: true
+        }
+      )
+    );
+
+    refreshFactoryStatusDropdown();
+    closeFactoryStatusDropdown();
+
+    if (elements.trigger) {
+      elements.trigger.focus();
+    }
+  }
+
+  function prepareFactoryForm() {
+    const elements =
+      getFactoryFormElements();
+
+    if (!elements.form) {
+      return;
+    }
+
+    /*
+     * The native Django select remains in the form so the
+     * selected status is submitted normally.
+     */
+    if (elements.nativeSelect) {
+      elements.nativeSelect.setAttribute(
+        "tabindex",
+        "-1"
+      );
+
+      elements.nativeSelect.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+    }
+
+    refreshFactoryStatusDropdown();
+  }
+
+  /*
+   * Use one permanent delegated click listener.
+   * This avoids duplicate listeners after HTMX or master layout swaps.
+   */
+  if (
+    !window.factoryStatusDropdownClickBound
+  ) {
+    window.factoryStatusDropdownClickBound =
+      true;
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        const trigger =
+          event.target.closest(
+            "#factoryStatusTrigger"
+          );
+
+        if (trigger) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const elements =
+            getFactoryFormElements();
+
+          if (!elements.customSelect) {
+            return;
+          }
+
+          const isOpen =
+            elements.customSelect.classList.contains(
+              "open"
+            );
+
+          if (isOpen) {
+            closeFactoryStatusDropdown();
+          } else {
+            openFactoryStatusDropdown();
+          }
+
+          return;
+        }
+
+        const option =
+          event.target.closest(
+            "#factoryStatusCustomSelect .ff-select-option"
+          );
+
+        if (option) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          selectFactoryStatus(option);
+
+          return;
+        }
+
+        if (
+          !event.target.closest(
+            "#factoryStatusCustomSelect"
+          )
+        ) {
+          closeFactoryStatusDropdown();
+        }
+      },
+      true
+    );
+  }
+
+  if (
+    !window.factoryStatusDropdownKeyboardBound
+  ) {
+    window.factoryStatusDropdownKeyboardBound =
+      true;
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        const elements =
+          getFactoryFormElements();
+
+        if (
+          !elements.customSelect ||
+          !elements.trigger
+        ) {
+          return;
+        }
+
+        const options =
+          getStatusOptions(
+            elements.customSelect
+          );
+
+        if (event.key === "Escape") {
+          if (
+            elements.customSelect.classList.contains(
+              "open"
+            )
+          ) {
+            event.preventDefault();
+
+            closeFactoryStatusDropdown();
+            elements.trigger.focus();
+          }
+
+          return;
+        }
+
+        if (
+          event.target ===
+            elements.trigger &&
+          (
+            event.key === "Enter" ||
+            event.key === " " ||
+            event.key === "ArrowDown"
+          )
+        ) {
+          event.preventDefault();
+
+          openFactoryStatusDropdown();
+
+          const selectedOption =
+            options.find(function (option) {
+              return option.classList.contains(
+                "active"
+              );
+            }) || options[0];
+
+          if (selectedOption) {
+            selectedOption.focus();
+          }
+
+          return;
+        }
+
+        if (
+          !elements.customSelect.classList.contains(
+            "open"
+          )
+        ) {
+          return;
+        }
+
+        const currentIndex =
+          options.indexOf(
+            document.activeElement
+          );
+
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+
+          const nextIndex =
+            currentIndex < 0
+              ? 0
+              : (
+                  currentIndex + 1
+                ) % options.length;
+
+          if (options[nextIndex]) {
+            options[nextIndex].focus();
+          }
+
+          return;
+        }
+
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+
+          const previousIndex =
+            currentIndex <= 0
+              ? options.length - 1
+              : currentIndex - 1;
+
+          if (options[previousIndex]) {
+            options[previousIndex].focus();
+          }
+        }
+      },
+      true
+    );
+  }
+
+  if (
+    !window.factoryFormSubmitBound
+  ) {
+    window.factoryFormSubmitBound =
+      true;
+
+    document.addEventListener(
+      "submit",
+      function (event) {
+        const form =
+          event.target.closest(
+            "#factoryForm"
+          );
+
+        if (!form) {
+          return;
+        }
+
+        const submitButton =
+          document.getElementById(
+            "factorySubmitButton"
+          );
+
+        const submitText =
+          document.getElementById(
+            "factorySubmitText"
+          );
+
+        if (!submitButton) {
+          return;
+        }
+
+        submitButton.disabled = true;
+
+        const originalText =
+          submitText
+            ? submitText.textContent.trim()
+            : "Save Factory";
+
+        const loadingText =
+          originalText
+            .toLowerCase()
+            .includes("update")
+            ? "Updating..."
+            : "Saving...";
+
+        submitButton.innerHTML =
+          '<span class="ff-spinner"></span>' +
+          "<span>" +
+          loadingText +
+          "</span>";
+      },
+      true
+    );
+  }
+
+  prepareFactoryForm();
+
+  if (
+    document.readyState ===
+    "loading"
+  ) {
+    document.addEventListener(
+      "DOMContentLoaded",
+      prepareFactoryForm,
+      {
+        once: true
+      }
+    );
+  }
+
+  if (
+    !window.factoryFormPageEventsBound
+  ) {
+    window.factoryFormPageEventsBound =
+      true;
+
+    document.addEventListener(
+      "master:page-loaded",
+      prepareFactoryForm
+    );
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      prepareFactoryForm
+    );
+
+    document.addEventListener(
+      "htmx:historyRestore",
+      prepareFactoryForm
+    );
+
+    window.addEventListener(
+      "pageshow",
+      prepareFactoryForm
+    );
+  }
+})();
+</script>
+{% endblock %}

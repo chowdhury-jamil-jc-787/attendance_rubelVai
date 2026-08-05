@@ -87,23 +87,65 @@ urlpatterns = [
         name="logout",
     ),
 
-    path("dashboard/", dashboard_redirect, name="dashboard"),
-    path("admin-dashboard/", admin_dashboard, name="admin_dashboard"),
-    path("hr-dashboard/", hr_dashboard, name="hr_dashboard"),
-    path("manager-dashboard/", manager_dashboard, name="manager_dashboard"),
-    path("employee-dashboard/", employee_dashboard, name="employee_dashboard"),
+    path(
+        "dashboard/",
+        dashboard_redirect,
+        name="dashboard",
+    ),
+    path(
+        "admin-dashboard/",
+        admin_dashboard,
+        name="admin_dashboard",
+    ),
+    path(
+        "hr-dashboard/",
+        hr_dashboard,
+        name="hr_dashboard",
+    ),
+    path(
+        "manager-dashboard/",
+        manager_dashboard,
+        name="manager_dashboard",
+    ),
+    path(
+        "employee-dashboard/",
+        employee_dashboard,
+        name="employee_dashboard",
+    ),
     path(
         "no-dashboard-permission/",
         no_dashboard_permission,
         name="no_dashboard_permission",
     ),
 
-    path("attendance/", include("attendance.urls")),
-    path("accounts/", include("accounts.urls")),
-    path("shifts/", include("shifts.urls")),
-    path("shift-assignments/", include("shift_assignment.urls")),
-    path("leaves/", include("leave_management.urls")),
-    path("salary-management/", include("salary_management.urls")),
+    path(
+        "attendance/",
+        include("attendance.urls"),
+    ),
+    path(
+        "accounts/",
+        include("accounts.urls"),
+    ),
+    path(
+        "profiles/",
+        include("profiles.urls"),
+    ),
+    path(
+        "shifts/",
+        include("shifts.urls"),
+    ),
+    path(
+        "shift-assignments/",
+        include("shift_assignment.urls"),
+    ),
+    path(
+        "leaves/",
+        include("leave_management.urls"),
+    ),
+    path(
+        "salary-management/",
+        include("salary_management.urls"),
+    ),
 ]
 
 
