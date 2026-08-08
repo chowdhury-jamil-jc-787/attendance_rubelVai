@@ -4,1828 +4,5659 @@
 {% block title %}Employee Salary Setup{% endblock %}
 
 {% block content %}
+
 <style>
-  :root {
-    --es-bg: #f5f7fb;
-    --es-card: #ffffff;
-    --es-text: #1f2937;
-    --es-muted: #667085;
-    --es-line: #e8edf5;
-    --es-primary: #4f63f2;
-    --es-primary-soft: #eef1ff;
-    --es-green: #16a34a;
-    --es-green-soft: #eaf8ef;
-    --es-red: #dc2626;
-    --es-red-soft: #fff0f0;
-    --es-yellow: #b7791f;
-    --es-yellow-soft: #fff7df;
-    --es-purple: #7c3aed;
-    --es-purple-soft: #f2edff;
-    --es-shadow: 0 12px 28px rgba(15, 23, 42, .07);
-    --es-shadow-hover: 0 18px 38px rgba(15, 23, 42, .11);
-  }
-
-  html,
-  body {
-    overflow-x: hidden;
-    background: var(--es-bg) !important;
-  }
-
-  .employee-salary-page,
-  .employee-salary-page * {
-    box-sizing: border-box;
-  }
-
-  .employee-salary-page {
-    font-size: 12px;
-    color: var(--es-text);
-    animation: esPageIn .25s ease both;
-  }
-
-  .es-hero {
-    position: relative;
-    overflow: hidden;
-    border-radius: 20px;
-    padding: 17px 19px;
-    margin-bottom: 10px;
-    background:
-      radial-gradient(circle at 92% 5%, rgba(255,255,255,.22), transparent 28%),
-      linear-gradient(135deg, #4f63f2 0%, #477fe5 50%, #15a9be 100%);
-    color: #fff;
-    box-shadow: 0 16px 34px rgba(79, 99, 242, .22);
-  }
-
-  .es-hero::before {
-    content: "";
-    position: absolute;
-    width: 170px;
-    height: 170px;
-    right: -52px;
-    top: -72px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.15);
-    animation: esFloat 6s ease-in-out infinite;
-  }
-
-  .es-hero-inner {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .es-title {
-    margin: 0 0 4px;
-    color: #fff;
-    font-size: 21px;
-    font-weight: 900;
-    letter-spacing: -.02em;
-  }
-
-  .es-subtitle {
-    margin: 0;
-    color: rgba(255,255,255,.88);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .es-actions {
-    display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
-  }
-
-  .es-btn {
-    border: 0;
-    border-radius: 10px;
-    padding: 8px 11px;
-    min-height: 34px;
-    font-size: 12px;
-    font-weight: 900;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: .18s ease;
-    white-space: nowrap;
-    text-decoration: none !important;
-    cursor: pointer;
-    line-height: 1;
-  }
-
-  .es-btn:hover {
-    transform: translateY(-2px);
-  }
-
-  .es-btn-white {
-    background: #fff;
-    color: #344054;
-    box-shadow: 0 8px 18px rgba(0,0,0,.12);
-  }
-
-  .es-btn-primary {
-    background: linear-gradient(135deg, #4f63f2, #6876f6);
-    color: #fff;
-    box-shadow: 0 8px 20px rgba(79, 99, 242, .22);
-  }
-
-  .es-btn-blue {
-    background: var(--es-primary-soft);
-    color: var(--es-primary);
-  }
-
-  .es-btn-green {
-    background: var(--es-green-soft);
-    color: var(--es-green);
-  }
-
-  .es-btn-red {
-    background: var(--es-red-soft);
-    color: var(--es-red);
-  }
-
-  .es-btn-yellow {
-    background: var(--es-yellow-soft);
-    color: var(--es-yellow);
-  }
-
-  .es-btn-gray {
-    background: #eef2f7;
-    color: #475467;
-  }
-
-  .es-btn-sm {
-    min-height: 29px;
-    width: 29px;
-    padding: 0;
-    border-radius: 9px;
-    font-size: 11px;
-  }
-
-  .es-stat-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(125px, 1fr));
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .es-stat {
-    position: relative;
-    overflow: hidden;
-    background: var(--es-card);
-    border: 1px solid var(--es-line);
-    border-radius: 15px;
-    padding: 11px;
-    box-shadow: var(--es-shadow);
-    transition: .18s ease;
-  }
-
-  .es-stat:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--es-shadow-hover);
-  }
-
-  .es-stat::after {
-    content: "";
-    position: absolute;
-    right: -28px;
-    bottom: -30px;
-    width: 74px;
-    height: 74px;
-    border-radius: 50%;
-    background: #f5f7ff;
-  }
-
-  .es-stat-icon {
-    position: relative;
-    z-index: 2;
-    width: 33px;
-    height: 33px;
-    border-radius: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 6px;
-    font-size: 14px;
-  }
-
-  .tone-blue { background: var(--es-primary-soft); color: var(--es-primary); }
-  .tone-green { background: var(--es-green-soft); color: var(--es-green); }
-  .tone-red { background: var(--es-red-soft); color: var(--es-red); }
-  .tone-yellow { background: var(--es-yellow-soft); color: var(--es-yellow); }
-  .tone-purple { background: var(--es-purple-soft); color: var(--es-purple); }
-
-  .es-stat-label {
-    position: relative;
-    z-index: 2;
-    color: var(--es-muted);
-    font-size: 9.5px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: .03em;
-    margin-bottom: 2px;
-  }
-
-  .es-stat-value {
-    position: relative;
-    z-index: 2;
-    color: var(--es-text);
-    font-size: 16px;
-    line-height: 1.05;
-    font-weight: 900;
-    margin: 0;
-    word-break: break-word;
-  }
-
-  .es-card {
-    background: var(--es-card);
-    border: 1px solid var(--es-line);
-    border-radius: 18px;
-    box-shadow: var(--es-shadow);
-    overflow: visible !important;
-    margin-bottom: 10px;
-    animation: esSoftUp .22s ease both;
-  }
-
-  .es-filter-card {
-    position: relative;
-    z-index: 60;
-  }
-
-  .es-table-card {
-    position: relative;
-    z-index: 1;
-  }
-
-  .es-card-header {
-    padding: 11px 13px;
-    border-bottom: 1px solid var(--es-line);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .es-card-title {
-    margin: 0 0 2px;
-    color: var(--es-text);
-    font-size: 14px;
-    font-weight: 900;
-  }
-
-  .es-card-subtitle {
-    margin: 0;
-    color: var(--es-muted);
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .es-card-body {
-    padding: 11px 13px;
-    overflow: visible !important;
-  }
-
-  .es-filter-grid {
-    display: grid;
-    grid-template-columns: minmax(220px, 1fr) 140px 96px 108px 86px 78px;
-    gap: 7px;
-    align-items: end;
-  }
-
-  .es-form-group {
-    position: relative;
-  }
-
-  .es-form-group label {
-    display: block;
-    margin-bottom: 4px;
-    color: #475467;
-    font-size: 9.5px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: .025em;
-  }
-
-  .es-control {
-    min-height: 34px !important;
-    border: 1px solid #dbe4f0 !important;
-    border-radius: 10px !important;
-    color: var(--es-text) !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    box-shadow: none !important;
-    transition: .16s ease !important;
-    padding: 6px 9px !important;
-    background: #fff !important;
-  }
-
-  .es-control:focus {
-    border-color: var(--es-primary) !important;
-    box-shadow: 0 0 0 4px rgba(79,99,242,.1) !important;
-    outline: none !important;
-  }
-
-  .es-search-wrap {
-    position: relative;
-  }
-
-  .es-search-clear {
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    transform: translateY(-50%);
-    border: 0;
-    width: 22px;
-    height: 22px;
-    border-radius: 8px;
-    background: #eef2f7;
-    color: #667085;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    cursor: pointer;
-    transition: .16s ease;
-  }
-
-  .es-search-clear.show {
-    display: flex;
-  }
-
-  .es-search-clear:hover {
-    background: var(--es-red-soft);
-    color: var(--es-red);
-  }
-
-  .es-floating-dropdown {
-    display: none;
-    position: fixed;
-    z-index: 2147483000;
-    background: #fff;
-    border: 1px solid var(--es-line);
-    border-radius: 15px;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, .22);
-    max-height: 280px;
-    overflow: hidden;
-    padding: 6px;
-    animation: esDropdownIn .15s ease both;
-  }
-
-  .es-floating-dropdown.show {
-    display: block;
-  }
-
-  .es-floating-scroll {
-    max-height: 266px;
-    overflow-y: auto;
-    padding-right: 2px;
-  }
-
-  .es-floating-scroll::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .es-floating-scroll::-webkit-scrollbar-track {
-    background: #f1f4f9;
-    border-radius: 999px;
-  }
-
-  .es-floating-scroll::-webkit-scrollbar-thumb {
-    background: #c7d2fe;
-    border-radius: 999px;
-  }
-
-  .es-suggestion-item {
-    width: 100%;
-    border: 0;
-    background: #fff;
-    border-radius: 12px;
-    padding: 8px 9px;
-    text-align: left;
-    transition: .15s ease;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .es-suggestion-item:hover {
-    background: var(--es-primary-soft);
-  }
-
-  .es-suggestion-avatar {
-    width: 30px;
-    height: 30px;
-    border-radius: 10px;
-    background: var(--es-primary-soft);
-    color: var(--es-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 900;
-    flex-shrink: 0;
-    overflow: hidden;
-  }
-
-  .es-suggestion-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .es-suggestion-name {
-    color: var(--es-text);
-    font-size: 12px;
-    font-weight: 900;
-    line-height: 1.2;
-  }
-
-  .es-suggestion-meta {
-    color: var(--es-muted);
-    font-size: 10px;
-    font-weight: 800;
-    margin-top: 1px;
-    line-height: 1.3;
-  }
-
-  .es-suggestion-empty {
-    padding: 10px;
-    color: var(--es-muted);
-    font-weight: 800;
-    font-size: 11px;
-    text-align: center;
-  }
-
-  .es-bulk-bar {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    padding: 8px;
-    margin-bottom: 8px;
-    border-radius: 13px;
-    border: 1px solid #dfe4ff;
-    background: var(--es-primary-soft);
-  }
-
-  .es-bulk-bar.show {
-    display: flex;
-  }
-
-  .es-bulk-left {
-    color: var(--es-primary);
-    font-size: 12px;
-    font-weight: 900;
-  }
-
-  .es-bulk-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .es-table-wrap {
-    overflow-x: auto;
-    overflow-y: visible;
-  }
-
-  .es-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 4px;
-    min-width: 980px;
-  }
-
-  .es-table th {
-    background: #f6f8fb;
-    color: #667085;
-    font-size: 10px;
-    font-weight: 900;
-    text-transform: uppercase;
-    padding: 7px 6px;
-    white-space: nowrap;
-    vertical-align: middle;
-    line-height: 1.1;
-  }
-
-  .es-table th:first-child {
-    border-radius: 9px 0 0 9px;
-  }
-
-  .es-table th:last-child {
-    border-radius: 0 9px 9px 0;
-    text-align: center;
-  }
-
-  .es-table td {
-    background: #fff;
-    border-top: 1px solid var(--es-line);
-    border-bottom: 1px solid var(--es-line);
-    padding: 6px;
-    color: var(--es-text);
-    font-size: 11px;
-    font-weight: 800;
-    vertical-align: middle;
-    line-height: 1.25;
-  }
-
-  .es-table td:first-child {
-    border-left: 1px solid var(--es-line);
-    border-radius: 9px 0 0 9px;
-  }
-
-  .es-table td:last-child {
-    border-right: 1px solid var(--es-line);
-    border-radius: 0 9px 9px 0;
-  }
-
-  .es-check {
-    width: 15px;
-    height: 15px;
-    accent-color: var(--es-primary);
-    cursor: pointer;
-  }
-
-  .es-sort-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: #667085;
-    text-decoration: none !important;
-  }
-
-  .es-sort-link:hover {
-    color: var(--es-primary);
-  }
-
-  .es-sort-link.active {
-    color: var(--es-primary);
-  }
-
-  .es-col-check { width: 30px; }
-  .es-col-employee { width: 210px; }
-  .es-col-salary { width: 96px; }
-  .es-col-factory { width: 112px; }
-  .es-col-no { width: 55px; }
-  .es-col-status { width: 82px; }
-  .es-col-history { width: 88px; }
-  .es-col-date { width: 106px; }
-  .es-col-action { width: 96px; }
-
-  .es-employee {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-  }
-
-  .es-avatar {
-    width: 29px;
-    height: 29px;
-    border-radius: 9px;
-    background: var(--es-primary-soft);
-    color: var(--es-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    flex-shrink: 0;
-    font-size: 11px;
-    overflow: hidden;
-  }
-
-  .es-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .es-emp-name {
-    color: var(--es-text);
-    font-size: 12px;
-    font-weight: 900;
-    max-width: 145px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .es-emp-meta {
-    color: var(--es-muted);
-    font-size: 10px;
-    font-weight: 800;
-    margin-top: 1px;
-    max-width: 155px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .es-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    border-radius: 999px;
-    padding: 4px 7px;
-    font-size: 10px;
-    font-weight: 900;
-    white-space: nowrap;
-    line-height: 1.25;
-  }
-
-  .es-badge.green { background: var(--es-green-soft); color: var(--es-green); }
-  .es-badge.red { background: var(--es-red-soft); color: var(--es-red); }
-  .es-badge.blue { background: var(--es-primary-soft); color: var(--es-primary); }
-  .es-badge.yellow { background: var(--es-yellow-soft); color: var(--es-yellow); }
-  .es-badge.purple { background: var(--es-purple-soft); color: var(--es-purple); }
-
-  .es-money {
-    color: var(--es-text);
-    font-size: 12px;
-    font-weight: 900;
-    line-height: 1.1;
-  }
-
-  .es-sub {
-    color: var(--es-muted);
-    font-size: 10px;
-    font-weight: 800;
-    margin-top: 1px;
-    line-height: 1.2;
-  }
-
-  .es-action-head {
-    text-align: center !important;
-  }
-
-  .es-action-group {
-    display: flex;
-    gap: 4px;
-    justify-content: center;
-    align-items: center;
-    white-space: nowrap;
-  }
-
-  .es-action-group form {
-    margin: 0;
-  }
-
-  .es-empty {
-    text-align: center;
-    color: #98a2b3;
-    padding: 28px 10px;
-    font-size: 12px;
-    font-weight: 800;
-  }
-
-  .es-empty i {
-    display: block;
-    font-size: 26px;
-    margin-bottom: 7px;
-  }
-
-  .es-pagination {
-    padding: 0 12px 12px;
-  }
-
-  .pagination .page-link {
-    border: 0 !important;
-    margin: 0 2px;
-    border-radius: 8px !important;
-    min-width: 30px;
-    text-align: center;
-    color: var(--es-primary);
-    font-size: 11px;
-    font-weight: 900;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
-  }
-
-  .pagination .page-item.active .page-link {
-    background: var(--es-primary);
-    color: #fff;
-  }
-
-  .toast-stack {
-    position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 2000000;
-    display: grid;
-    gap: 8px;
-    width: min(330px, calc(100vw - 28px));
-  }
-
-  .app-toast {
-    background: #fff;
-    border-radius: 15px;
-    padding: 11px;
-    box-shadow: 0 16px 36px rgba(15, 23, 42, .16);
-    border-left: 4px solid var(--es-primary);
-    display: flex;
-    gap: 9px;
-    align-items: flex-start;
-    animation: esToastIn .22s ease both;
-  }
-
-  .app-toast.success { border-left-color: var(--es-green); }
-  .app-toast.error { border-left-color: var(--es-red); }
-  .app-toast.warning { border-left-color: var(--es-yellow); }
-
-  .toast-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--es-primary-soft);
-    color: var(--es-primary);
-    flex-shrink: 0;
-  }
-
-  .app-toast.success .toast-icon { background: var(--es-green-soft); color: var(--es-green); }
-  .app-toast.error .toast-icon { background: var(--es-red-soft); color: var(--es-red); }
-  .app-toast.warning .toast-icon { background: var(--es-yellow-soft); color: var(--es-yellow); }
-
-  .toast-title {
-    font-size: 12px;
-    font-weight: 900;
-    color: var(--es-text);
-  }
-
-  .toast-message {
-    color: var(--es-muted);
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .confirm-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1900000;
-    background: rgba(15, 23, 42, .48);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-  }
-
-  .confirm-overlay.show {
-    display: flex;
-  }
-
-  .confirm-box {
-    width: min(420px, 100%);
-    background: #fff;
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 26px 60px rgba(15, 23, 42, .22);
-    animation: esModalPop .22s ease both;
-  }
-
-  .confirm-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
-    background: var(--es-red-soft);
-    color: var(--es-red);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    margin-bottom: 11px;
-  }
-
-  .confirm-title {
-    color: var(--es-text);
-    font-size: 16px;
-    font-weight: 900;
-    margin-bottom: 5px;
-  }
-
-  .confirm-message {
-    color: var(--es-muted);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.5;
-    margin-bottom: 14px;
-  }
-
-  .confirm-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 7px;
-  }
-
-  .confirm-cancel,
-  .confirm-submit {
-    border: 0;
-    border-radius: 11px;
-    min-height: 34px;
-    padding: 7px 12px;
-    font-size: 12px;
-    font-weight: 900;
-  }
-
-  .confirm-cancel {
-    background: #eef2f7;
-    color: #475467;
-  }
-
-  .confirm-submit {
-    background: var(--es-red);
-    color: #fff;
-  }
-
-  @keyframes esPageIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes esSoftUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes esFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(12px); }
-  }
-
-  @keyframes esToastIn {
-    from { opacity: 0; transform: translateX(18px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes esModalPop {
-    from { opacity: 0; transform: scale(.96) translateY(8px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  @keyframes esDropdownIn {
-    from { opacity: 0; transform: translateY(-4px) scale(.99); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @media (max-width: 1500px) {
-    .es-filter-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 1400px) {
-    .es-stat-grid {
-      grid-template-columns: repeat(3, minmax(125px, 1fr));
-    }
-  }
-
-  @media (max-width: 768px) {
-    .es-hero {
-      padding: 15px;
-      border-radius: 17px;
+    html,
+    body {
+        overflow-x: hidden !important;
+        background: #f5f7fb !important;
     }
 
-    .es-title {
-      font-size: 18px;
+    body.eslx-lock {
+        overflow: hidden !important;
     }
 
-    .es-actions,
-    .es-actions .es-btn {
-      width: 100%;
+    .eslx-page,
+    .eslx-page *,
+    .eslx-page *::before,
+    .eslx-page *::after {
+        box-sizing: border-box;
     }
 
-    .es-stat-grid,
-    .es-filter-grid {
-      grid-template-columns: 1fr;
+    .eslx-page {
+        --eslx-blue: #2563eb;
+        --eslx-blue-dark: #1d4ed8;
+        --eslx-blue-soft: #eff6ff;
+        --eslx-blue-border: #bfdbfe;
+
+        --eslx-green: #15803d;
+        --eslx-green-soft: #dcfce7;
+        --eslx-green-border: #bbf7d0;
+
+        --eslx-red: #dc2626;
+        --eslx-red-soft: #fee2e2;
+        --eslx-red-border: #fecaca;
+
+        --eslx-orange: #a16207;
+        --eslx-orange-soft: #fef3c7;
+        --eslx-orange-border: #fde68a;
+
+        --eslx-purple: #7c3aed;
+        --eslx-purple-soft: #ede9fe;
+
+        --eslx-text: #172033;
+        --eslx-text-soft: #536176;
+        --eslx-muted: #8996aa;
+        --eslx-border: #dce4ef;
+
+        width: 100%;
+        max-width: 100%;
+
+        color: var(--eslx-text);
+
+        font-family: inherit;
+
+        animation: eslx-page-in .28s ease both;
     }
 
-    .es-card-body {
-      padding: 10px;
+    .eslx-page a {
+        text-decoration: none !important;
     }
-  }
+
+    .eslx-page button,
+    .eslx-page input,
+    .eslx-page textarea {
+        font: inherit;
+    }
+
+    .eslx-page svg {
+        display: block;
+        stroke: currentColor;
+    }
+
+    /* =========================================================
+       HERO
+       ========================================================= */
+
+    .eslx-hero {
+        position: relative;
+
+        min-height: 96px;
+
+        margin-bottom: 12px;
+        padding: 18px 20px;
+
+        display: flex;
+        align-items: center;
+
+        overflow: hidden;
+
+        border-radius: 19px;
+
+        background:
+            radial-gradient(
+                circle at 87% -8%,
+                rgba(255, 255, 255, .24),
+                transparent 30%
+            ),
+            radial-gradient(
+                circle at 12% 130%,
+                rgba(255, 255, 255, .10),
+                transparent 35%
+            ),
+            linear-gradient(
+                120deg,
+                #4f46e5 0%,
+                #2563eb 52%,
+                #06b6d4 100%
+            );
+
+        box-shadow:
+            0 16px 40px
+            rgba(37, 99, 235, .19);
+
+        isolation: isolate;
+    }
+
+    .eslx-hero::before,
+    .eslx-hero::after {
+        content: "";
+
+        position: absolute;
+
+        border-radius: 50%;
+
+        pointer-events: none;
+
+        z-index: -1;
+    }
+
+    .eslx-hero::before {
+        width: 220px;
+        height: 220px;
+
+        top: -145px;
+        right: 95px;
+
+        background:
+            rgba(255, 255, 255, .09);
+
+        animation:
+            eslx-float-one
+            8s
+            ease-in-out
+            infinite;
+    }
+
+    .eslx-hero::after {
+        width: 165px;
+        height: 165px;
+
+        right: -38px;
+        bottom: -92px;
+
+        background:
+            rgba(255, 255, 255, .08);
+
+        animation:
+            eslx-float-two
+            7s
+            ease-in-out
+            infinite;
+    }
+
+    .eslx-hero-inner {
+        position: relative;
+        z-index: 2;
+
+        width: 100%;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 18px;
+    }
+
+    .eslx-title-row {
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+    }
+
+    .eslx-live {
+        position: relative;
+
+        width: 11px;
+        height: 11px;
+        min-width: 11px;
+
+        border-radius: 50%;
+
+        background: #5df2a4;
+
+        box-shadow:
+            0 0 0 5px
+            rgba(93, 242, 164, .18);
+    }
+
+    .eslx-live::after {
+        content: "";
+
+        position: absolute;
+
+        inset: -5px;
+
+        border:
+            1px solid
+            rgba(93, 242, 164, .8);
+
+        border-radius: 50%;
+
+        animation:
+            eslx-pulse
+            1.7s
+            ease-out
+            infinite;
+    }
+
+    .eslx-title {
+        margin: 0 !important;
+
+        color: #fff !important;
+
+        font-size: 1.42rem !important;
+        font-weight: 750 !important;
+
+        line-height: 1.15;
+
+        letter-spacing: -.03em;
+    }
+
+    .eslx-subtitle {
+        margin: 6px 0 0 !important;
+
+        color:
+            rgba(255, 255, 255, .88) !important;
+
+        font-size: .74rem !important;
+
+        line-height: 1.45;
+    }
+
+    .eslx-hero-actions {
+        display: flex;
+        align-items: center;
+
+        gap: 8px;
+
+        flex-wrap: wrap;
+    }
+
+    .eslx-hero-btn {
+        min-height: 40px;
+
+        padding: 8px 13px;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        gap: 7px;
+
+        color: #344054 !important;
+        background: #fff !important;
+
+        border:
+            1px solid
+            rgba(255, 255, 255, .55) !important;
+
+        border-radius: 10px;
+
+        font-size: .7rem !important;
+        font-weight: 650 !important;
+
+        line-height: 1 !important;
+
+        cursor: pointer;
+
+        box-shadow:
+            0 8px 20px
+            rgba(15, 23, 42, .14);
+
+        transition:
+            transform .18s ease,
+            box-shadow .18s ease,
+            color .18s ease;
+    }
+
+    .eslx-hero-btn:hover {
+        color:
+            var(--eslx-blue) !important;
+
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 13px 26px
+            rgba(15, 23, 42, .2);
+    }
+
+    /* =========================================================
+       KPI
+       ========================================================= */
+
+    .eslx-kpis {
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 10px;
+
+        margin-bottom: 12px;
+    }
+
+    .eslx-kpi {
+        appearance: none;
+
+        position: relative;
+
+        width: 100%;
+        min-height: 86px;
+
+        padding: 12px 14px;
+
+        display: flex;
+        align-items: center;
+
+        gap: 12px;
+
+        overflow: hidden;
+
+        color:
+            var(--eslx-text) !important;
+
+        background: #fff !important;
+
+        border:
+            1px solid
+            var(--eslx-border) !important;
+
+        border-radius: 15px;
+
+        text-align: left;
+
+        cursor: pointer;
+
+        box-shadow:
+            0 8px 23px
+            rgba(15, 23, 42, .055);
+
+        transition:
+            transform .2s ease,
+            border-color .2s ease,
+            box-shadow .2s ease;
+    }
+
+    .eslx-kpi::before {
+        content: "";
+
+        position: absolute;
+
+        width: 98px;
+        height: 98px;
+
+        right: -36px;
+        bottom: -43px;
+
+        border-radius: 50%;
+
+        background: #f2f5ff;
+
+        transition:
+            transform .28s ease;
+    }
+
+    .eslx-kpi:hover {
+        transform:
+            translateY(-4px);
+
+        border-color:
+            var(--eslx-blue-border) !important;
+
+        box-shadow:
+            0 15px 33px
+            rgba(37, 99, 235, .11);
+    }
+
+    .eslx-kpi:hover::before {
+        transform:
+            scale(1.2);
+    }
+
+    .eslx-kpi-icon {
+        position: relative;
+        z-index: 2;
+
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+
+        display: grid;
+        place-items: center;
+
+        border-radius: 12px;
+
+        transition:
+            transform .2s ease;
+    }
+
+    .eslx-kpi:hover
+    .eslx-kpi-icon {
+        transform:
+            rotate(-5deg)
+            scale(1.07);
+    }
+
+    .eslx-kpi-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .eslx-kpi-icon.blue {
+        color: var(--eslx-blue);
+        background: var(--eslx-blue-soft);
+    }
+
+    .eslx-kpi-icon.green {
+        color: var(--eslx-green);
+        background: var(--eslx-green-soft);
+    }
+
+    .eslx-kpi-icon.purple {
+        color: var(--eslx-purple);
+        background: var(--eslx-purple-soft);
+    }
+
+    .eslx-kpi-copy {
+        position: relative;
+        z-index: 2;
+
+        min-width: 0;
+    }
+
+    .eslx-kpi-label {
+        color:
+            var(--eslx-text-soft);
+
+        font-size: .62rem;
+        font-weight: 650;
+
+        text-transform: uppercase;
+    }
+
+    .eslx-kpi-value {
+        margin: 4px 0 0 !important;
+
+        color:
+            var(--eslx-text) !important;
+
+        font-size: 1.32rem !important;
+        font-weight: 750 !important;
+
+        line-height: 1;
+    }
+
+    .eslx-kpi-note {
+        margin-top: 5px;
+
+        color:
+            var(--eslx-muted);
+
+        font-size: .6rem;
+    }
+
+    /* =========================================================
+       CARD
+       ========================================================= */
+
+    .eslx-card {
+        margin-bottom: 12px;
+
+        background: #fff;
+
+        border:
+            1px solid
+            var(--eslx-border);
+
+        border-radius: 16px;
+
+        box-shadow:
+            0 8px 25px
+            rgba(15, 23, 42, .055);
+    }
+
+    .eslx-card-head {
+        min-height: 62px;
+
+        padding: 12px 14px;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 12px;
+
+        border-bottom:
+            1px solid
+            var(--eslx-border);
+    }
+
+    .eslx-card-title {
+        margin: 0 !important;
+
+        color:
+            var(--eslx-text) !important;
+
+        font-size: .88rem !important;
+        font-weight: 650 !important;
+    }
+
+    .eslx-card-description {
+        margin: 4px 0 0 !important;
+
+        color:
+            var(--eslx-muted) !important;
+
+        font-size: .63rem !important;
+    }
+
+    .eslx-card-body {
+        padding: 12px 14px;
+    }
+
+    /* =========================================================
+       FILTER
+       ========================================================= */
+
+    .eslx-filter-card {
+        position: relative;
+        z-index: 3000;
+
+        overflow: visible;
+    }
+
+    .eslx-filter-grid {
+        display: grid;
+
+        grid-template-columns:
+            minmax(220px, 1.75fr)
+            minmax(150px, .9fr)
+            minmax(125px, .72fr)
+            minmax(135px, .78fr)
+            78px
+            78px;
+
+        gap: 8px;
+
+        align-items: end;
+    }
+
+    .eslx-field {
+        position: relative;
+
+        min-width: 0;
+    }
+
+    .eslx-label {
+        display: block;
+
+        margin-bottom: 5px;
+
+        color:
+            var(--eslx-text);
+
+        font-size: .63rem;
+        font-weight: 650;
+    }
+
+    .eslx-input,
+    .eslx-select-trigger,
+    .eslx-filter-button {
+        width: 100%;
+        height: 40px;
+
+        border-radius: 10px;
+
+        font-size: .7rem;
+    }
+
+    .eslx-input {
+        padding:
+            8px 34px 8px 11px;
+
+        color:
+            var(--eslx-text) !important;
+
+        background: #fff !important;
+
+        border:
+            1px solid
+            #cbd6e5 !important;
+
+        outline: none !important;
+    }
+
+    .eslx-input:focus {
+        border-color:
+            var(--eslx-blue) !important;
+
+        box-shadow:
+            0 0 0 4px
+            rgba(37, 99, 235, .08) !important;
+    }
+
+    .eslx-search-clear {
+        position: absolute;
+
+        right: 8px;
+        bottom: 8px;
+
+        width: 24px;
+        height: 24px;
+
+        padding: 0;
+
+        display: none;
+        place-items: center;
+
+        color:
+            var(--eslx-text-soft) !important;
+
+        background:
+            #edf2f8 !important;
+
+        border: 0 !important;
+
+        border-radius: 7px;
+
+        cursor: pointer;
+    }
+
+    .eslx-search-clear.show {
+        display: grid;
+    }
+
+    .eslx-search-clear svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    /* =========================================================
+       SEARCH MENU
+       ========================================================= */
+
+    .eslx-search-menu {
+        position: absolute;
+
+        top: calc(100% + 7px);
+        right: 0;
+        left: 0;
+
+        z-index: 25000;
+
+        display: none;
+
+        max-height: 210px;
+
+        padding: 6px;
+
+        overflow-y: auto;
+
+        background: #fff;
+
+        border:
+            1px solid
+            var(--eslx-blue-border);
+
+        border-radius: 11px;
+
+        box-shadow:
+            0 20px 46px
+            rgba(15, 23, 42, .19);
+    }
+
+    .eslx-search-menu.show {
+        display: block;
+    }
+
+    .eslx-search-item {
+        width: 100%;
+
+        padding: 7px;
+
+        display: flex !important;
+        align-items: center;
+
+        gap: 8px;
+
+        color:
+            var(--eslx-text) !important;
+
+        background:
+            transparent !important;
+
+        border: 0 !important;
+
+        border-radius: 8px;
+
+        text-align: left;
+
+        cursor: pointer;
+    }
+
+    .eslx-search-item:hover {
+        background:
+            var(--eslx-blue-soft) !important;
+    }
+
+    .eslx-search-avatar {
+        width: 30px;
+        height: 30px;
+
+        min-width: 30px;
+
+        display: grid;
+        place-items: center;
+
+        overflow: hidden;
+
+        color:
+            var(--eslx-blue);
+
+        background:
+            var(--eslx-blue-soft);
+
+        border-radius: 8px;
+
+        font-size: .66rem;
+        font-weight: 700;
+    }
+
+    .eslx-search-avatar img {
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+    }
+
+    .eslx-search-copy {
+        min-width: 0;
+
+        flex: 1;
+    }
+
+    .eslx-search-name {
+        display: block;
+
+        overflow: hidden;
+
+        color:
+            var(--eslx-text);
+
+        font-size: .68rem;
+        font-weight: 650;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .eslx-search-meta {
+        display: block;
+
+        margin-top: 2px;
+
+        overflow: hidden;
+
+        color:
+            var(--eslx-muted);
+
+        font-size: .56rem;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .eslx-search-money {
+        color:
+            var(--eslx-green);
+
+        font-size: .62rem;
+        font-weight: 650;
+
+        white-space: nowrap;
+    }
+
+    .eslx-search-empty {
+        display: none;
+
+        padding: 14px;
+
+        color:
+            var(--eslx-muted);
+
+        font-size: .66rem;
+
+        text-align: center;
+    }
+
+    /* =========================================================
+       CUSTOM SELECT
+       ========================================================= */
+
+    .eslx-select {
+        position: relative;
+
+        z-index: 5000;
+    }
+
+    .eslx-select.open {
+        z-index: 22000;
+    }
+
+    .eslx-select-trigger {
+        padding:
+            8px 10px;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        gap: 8px;
+
+        color:
+            var(--eslx-text) !important;
+
+        background: #fff !important;
+
+        border:
+            1px solid
+            #cbd6e5 !important;
+
+        cursor: pointer;
+
+        text-align: left;
+
+        line-height: 1 !important;
+    }
+
+    .eslx-select.open
+    .eslx-select-trigger {
+        border-color:
+            var(--eslx-blue) !important;
+
+        box-shadow:
+            0 0 0 4px
+            rgba(37, 99, 235, .08) !important;
+    }
+
+    .eslx-select-current {
+        min-width: 0;
+
+        flex: 1;
+
+        overflow: hidden;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .eslx-select-trigger svg {
+        width: 15px;
+        height: 15px;
+
+        transition:
+            transform .15s ease;
+    }
+
+    .eslx-select.open
+    .eslx-select-trigger svg {
+        transform:
+            rotate(180deg);
+    }
+
+    .eslx-select-menu {
+        position: absolute;
+
+        top: calc(100% + 7px);
+        right: 0;
+        left: 0;
+
+        display: none;
+
+        max-height: 210px;
+
+        padding: 6px;
+
+        overflow-y: auto;
+
+        background: #fff;
+
+        border:
+            1px solid
+            var(--eslx-blue-border);
+
+        border-radius: 11px;
+
+        box-shadow:
+            0 20px 46px
+            rgba(15, 23, 42, .19);
+    }
+
+    .eslx-select.open
+    .eslx-select-menu {
+        display: block;
+    }
+
+    .eslx-select-option {
+        width: 100%;
+
+        min-height: 34px;
+
+        padding: 7px 9px;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        gap: 7px;
+
+        color:
+            var(--eslx-text-soft) !important;
+
+        background:
+            transparent !important;
+
+        border: 0 !important;
+
+        border-radius: 8px;
+
+        font-size: .68rem;
+
+        text-align: left;
+
+        cursor: pointer;
+    }
+
+    .eslx-select-option:hover,
+    .eslx-select-option.selected {
+        color:
+            var(--eslx-blue-dark) !important;
+
+        background:
+            var(--eslx-blue-soft) !important;
+    }
+
+    .eslx-select-option.selected::after {
+        content: "✓";
+
+        color:
+            var(--eslx-blue);
+
+        font-weight: 750;
+    }
+
+    /* =========================================================
+       FILTER BUTTON
+       ========================================================= */
+
+    .eslx-filter-button {
+        padding: 8px;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        border: 0 !important;
+
+        cursor: pointer;
+
+        font-weight: 650 !important;
+
+        line-height: 1 !important;
+    }
+
+    .eslx-filter-button.apply {
+        color: #fff !important;
+
+        background:
+            linear-gradient(
+                135deg,
+                var(--eslx-blue),
+                var(--eslx-blue-dark)
+            ) !important;
+    }
+
+    .eslx-filter-button.clear {
+        color:
+            var(--eslx-text-soft) !important;
+
+        background:
+            #edf2f8 !important;
+    }
+
+    .eslx-filter-button:hover {
+        transform:
+            translateY(-2px);
+    }
+
+    /* =========================================================
+       RECORD
+       ========================================================= */
+
+    .eslx-record-card {
+        overflow: hidden;
+    }
+
+    .eslx-count {
+        padding: 6px 10px;
+
+        color:
+            var(--eslx-blue);
+
+        background:
+            var(--eslx-blue-soft);
+
+        border:
+            1px solid
+            var(--eslx-blue-border);
+
+        border-radius: 999px;
+
+        font-size: .62rem;
+        font-weight: 650;
+
+        white-space: nowrap;
+    }
+
+    /* =========================================================
+       BADGE
+       ========================================================= */
+
+    .eslx-badge {
+        max-width: 100%;
+
+        padding:
+            4px 7px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 999px;
+
+        font-size: .54rem;
+        font-weight: 650;
+
+        white-space: nowrap;
+    }
+
+    .eslx-badge.green {
+        color:
+            var(--eslx-green);
+
+        background:
+            var(--eslx-green-soft);
+    }
+
+    .eslx-badge.red {
+        color:
+            var(--eslx-red);
+
+        background:
+            var(--eslx-red-soft);
+    }
+
+    .eslx-badge.blue {
+        color:
+            var(--eslx-blue);
+
+        background:
+            var(--eslx-blue-soft);
+    }
+
+    .eslx-badge.orange {
+        color:
+            var(--eslx-orange);
+
+        background:
+            var(--eslx-orange-soft);
+    }
+
+    .eslx-badge.gray {
+        color:
+            var(--eslx-text-soft);
+
+        background:
+            #eef2f7;
+    }
+
+    /* =========================================================
+       BULK
+       ========================================================= */
+
+    .eslx-bulk {
+        position: relative;
+
+        display: none;
+
+        margin-bottom: 11px;
+        padding: 10px 11px;
+
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 14px;
+
+        overflow: hidden;
+
+        background:
+            linear-gradient(
+                110deg,
+                #f8fbff 0%,
+                #f1f7ff 48%,
+                #f8fbff 100%
+            );
+
+        border:
+            1px solid
+            #b9d3fa;
+
+        border-radius: 14px;
+
+        box-shadow:
+            0 8px 24px
+            rgba(37, 99, 235, .07);
+
+        animation:
+            eslx-bulk-in
+            .24s ease both;
+    }
+
+    .eslx-bulk.show {
+        display: flex;
+    }
+
+    .eslx-bulk-info {
+        min-width: 0;
+
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+    }
+
+    .eslx-selected-orb {
+        position: relative;
+
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+
+        display: grid;
+        place-items: center;
+
+        color:
+            var(--eslx-blue);
+
+        background: #fff;
+
+        border:
+            1px solid
+            var(--eslx-blue-border);
+
+        border-radius: 11px;
+    }
+
+    .eslx-selected-orb::after {
+        content: "";
+
+        position: absolute;
+
+        inset: -4px;
+
+        border:
+            1px solid
+            rgba(37, 99, 235, .18);
+
+        border-radius: 14px;
+
+        animation:
+            eslx-selection-pulse
+            1.8s ease-out infinite;
+    }
+
+    .eslx-selected-orb svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .eslx-bulk-title {
+        display: flex;
+        align-items: baseline;
+
+        gap: 4px;
+
+        color:
+            var(--eslx-blue-dark);
+
+        font-size: .7rem;
+        font-weight: 750;
+    }
+
+    #eslxSelectedCount {
+        color:
+            var(--eslx-blue);
+
+        font-size: .86rem;
+        font-weight: 800;
+    }
+
+    .eslx-bulk-note {
+        margin-top: 3px;
+
+        color:
+            var(--eslx-muted);
+
+        font-size: .55rem;
+    }
+
+    .eslx-bulk-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+        gap: 6px;
+
+        flex-wrap: wrap;
+    }
+
+    .eslx-bulk-btn {
+        min-height: 36px;
+
+        padding:
+            6px 10px;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        gap: 6px;
+
+        border-radius: 9px;
+
+        cursor: pointer;
+
+        font-size: .62rem;
+        font-weight: 700;
+
+        line-height: 1 !important;
+
+        white-space: nowrap;
+
+        transition:
+            transform .16s ease,
+            box-shadow .16s ease,
+            color .16s ease,
+            background-color .16s ease;
+    }
+
+    .eslx-bulk-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .eslx-bulk-approve {
+        color: #fff !important;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            ) !important;
+
+        border:
+            1px solid
+            #1d4ed8 !important;
+    }
+
+    .eslx-bulk-activate {
+        color:
+            var(--eslx-green) !important;
+
+        background:
+            #f4fff7 !important;
+
+        border:
+            1px solid
+            var(--eslx-green-border) !important;
+    }
+
+    .eslx-bulk-deactivate {
+        color:
+            var(--eslx-orange) !important;
+
+        background:
+            #fffaf0 !important;
+
+        border:
+            1px solid
+            var(--eslx-orange-border) !important;
+    }
+
+    .eslx-bulk-delete {
+        color:
+            var(--eslx-red) !important;
+
+        background:
+            #fff7f7 !important;
+
+        border:
+            1px solid
+            var(--eslx-red-border) !important;
+    }
+
+    .eslx-bulk-btn:hover {
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 9px 18px
+            rgba(15, 23, 42, .1);
+    }
+
+    /* =========================================================
+       TABLE
+       ========================================================= */
+
+    .eslx-table-shell {
+        width: 100%;
+        max-width: 100%;
+
+        overflow-x: hidden !important;
+
+        border:
+            1px solid
+            var(--eslx-border);
+
+        border-radius: 11px;
+    }
+
+    .eslx-table {
+        width: 100% !important;
+        max-width: 100% !important;
+
+        table-layout: fixed !important;
+
+        border-collapse: collapse;
+    }
+
+    .eslx-table th,
+    .eslx-table td {
+        padding:
+            5px 2px !important;
+
+        min-width: 0 !important;
+        max-width: none !important;
+
+        overflow: hidden !important;
+
+        text-align: center;
+        vertical-align: middle;
+
+        border-right:
+            1px solid
+            #e2e8f0;
+
+        border-bottom:
+            1px solid
+            #e2e8f0;
+    }
+
+    .eslx-table th:last-child,
+    .eslx-table td:last-child {
+        border-right: 0;
+    }
+
+    .eslx-table tbody
+    tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .eslx-table thead th {
+        height: 36px;
+
+        color:
+            #41516b;
+
+        background:
+            linear-gradient(
+                180deg,
+                #fafcff,
+                #eef3f9
+            );
+
+        font-size: .48rem;
+        font-weight: 700;
+
+        letter-spacing: .015em;
+
+        text-transform: uppercase;
+
+        white-space: nowrap;
+    }
+
+    .eslx-table tbody td {
+        height: 50px;
+
+        color:
+            var(--eslx-text);
+
+        background: #fff;
+
+        font-size: .58rem;
+
+        transition:
+            background-color .15s ease;
+    }
+
+    .eslx-table tbody
+    tr:nth-child(even) td {
+        background:
+            #fbfcff;
+    }
+
+    .eslx-table tbody
+    tr:hover td {
+        background:
+            #eef6ff;
+    }
+
+    .eslx-c-check {
+        width: 3% !important;
+    }
+
+    .eslx-c-employee {
+        width: 19% !important;
+    }
+
+    .eslx-c-salary {
+        width: 9% !important;
+    }
+
+    .eslx-c-factory {
+        width: 12% !important;
+    }
+
+    .eslx-c-active {
+        width: 8% !important;
+    }
+
+    .eslx-c-approval {
+        width: 11% !important;
+    }
+
+    .eslx-c-created {
+        width: 9% !important;
+    }
+
+    .eslx-c-updated {
+        width: 9% !important;
+    }
+
+    .eslx-c-history {
+        width: 6% !important;
+    }
+
+    .eslx-c-action {
+        width: 14% !important;
+    }
+
+    .eslx-check {
+        width: 14px !important;
+        height: 14px !important;
+
+        margin: 0 !important;
+
+        accent-color:
+            var(--eslx-blue);
+
+        cursor: pointer;
+    }
+
+    /* =========================================================
+       EMPLOYEE
+       ========================================================= */
+
+    .eslx-employee {
+        display: flex;
+        align-items: center;
+
+        min-width: 0;
+
+        gap: 6px;
+
+        text-align: left;
+    }
+
+    .eslx-avatar {
+        width: 29px;
+        height: 29px;
+        min-width: 29px;
+
+        display: grid;
+        place-items: center;
+
+        overflow: hidden;
+
+        color:
+            var(--eslx-blue);
+
+        background:
+            var(--eslx-blue-soft);
+
+        border-radius: 8px;
+
+        font-size: .62rem;
+        font-weight: 700;
+    }
+
+    .eslx-avatar img {
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+    }
+
+    .eslx-employee-copy {
+        min-width: 0;
+
+        flex: 1;
+    }
+
+    .eslx-employee-name {
+        display: block;
+
+        overflow: hidden;
+
+        color:
+            var(--eslx-text);
+
+        font-size: .62rem;
+        font-weight: 650;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .eslx-meta {
+        display: block;
+
+        margin-top: 2px;
+
+        overflow: hidden;
+
+        color:
+            var(--eslx-muted);
+
+        font-size: .48rem;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .eslx-money {
+        display: block;
+
+        overflow: hidden;
+
+        color:
+            var(--eslx-text);
+
+        font-size: .62rem;
+        font-weight: 700;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .eslx-factory {
+        display: block;
+
+        overflow: hidden;
+
+        color:
+            var(--eslx-text);
+
+        font-size: .57rem;
+        font-weight: 600;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .eslx-history-number {
+        color:
+            var(--eslx-blue);
+
+        font-size: .61rem;
+        font-weight: 750;
+    }
+
+    /* =========================================================
+       ACTION
+       ========================================================= */
+
+    .eslx-table td:last-child {
+        overflow: visible !important;
+    }
+
+    .eslx-actions {
+        width: 100%;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        gap: 4px;
+
+        flex-wrap: nowrap !important;
+
+        overflow: visible !important;
+    }
+
+    .eslx-action {
+        position: relative;
+
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        max-width: 28px !important;
+
+        flex:
+            0 0 28px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        display: inline-grid !important;
+        place-items: center !important;
+
+        overflow: visible !important;
+
+        border: 0 !important;
+
+        border-radius: 8px !important;
+
+        cursor: pointer !important;
+
+        transition:
+            transform .16s ease,
+            box-shadow .16s ease,
+            color .16s ease,
+            background-color .16s ease;
+    }
+
+    .eslx-action svg {
+        width: 13px !important;
+        height: 13px !important;
+
+        flex: none !important;
+    }
+
+    .eslx-edit {
+        color:
+            var(--eslx-blue) !important;
+
+        background:
+            var(--eslx-blue-soft) !important;
+    }
+
+    .eslx-approve {
+        color:
+            var(--eslx-green) !important;
+
+        background:
+            var(--eslx-green-soft) !important;
+    }
+
+    .eslx-reject {
+        color:
+            var(--eslx-orange) !important;
+
+        background:
+            var(--eslx-orange-soft) !important;
+    }
+
+    .eslx-delete {
+        color:
+            var(--eslx-red) !important;
+
+        background:
+            var(--eslx-red-soft) !important;
+    }
+
+    .eslx-action:hover {
+        transform:
+            translateY(-2px)
+            scale(1.06);
+
+        box-shadow:
+            0 7px 15px
+            rgba(15, 23, 42, .11);
+    }
+
+    /* =========================================================
+       TOOLTIP
+       ========================================================= */
+
+    #eslxTooltip {
+        position: fixed;
+
+        z-index: 90000;
+
+        display: none;
+
+        padding:
+            6px 9px;
+
+        color: #fff !important;
+
+        background:
+            rgba(15, 23, 42, .97) !important;
+
+        border-radius: 7px;
+
+        font-size: .59rem;
+        font-weight: 650;
+
+        white-space: nowrap;
+
+        pointer-events: none;
+    }
+
+    /* =========================================================
+       EMPTY / INFINITE
+       ========================================================= */
+
+    .eslx-empty {
+        padding: 30px;
+
+        color:
+            var(--eslx-muted);
+
+        text-align: center;
+
+        font-size: .68rem;
+    }
+
+    .eslx-infinite {
+        min-height: 44px;
+
+        padding: 10px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 7px;
+
+        color:
+            var(--eslx-muted);
+
+        font-size: .61rem;
+    }
+
+    .eslx-loader {
+        width: 14px;
+        height: 14px;
+
+        border:
+            2px solid
+            var(--eslx-blue-border);
+
+        border-top-color:
+            var(--eslx-blue);
+
+        border-radius: 50%;
+
+        animation:
+            eslx-spin
+            .7s linear infinite;
+    }
+
+    .eslx-infinite.complete
+    .eslx-loader {
+        display: none;
+    }
+
+    /* =========================================================
+       CONFIRM
+       ========================================================= */
+
+    #eslxConfirmLayer {
+        position: fixed !important;
+
+        inset: 0 !important;
+
+        z-index: 999999 !important;
+
+        display: none;
+
+        align-items: center !important;
+        justify-content: center !important;
+
+        padding: 18px !important;
+
+        background:
+            rgba(15, 23, 42, .66) !important;
+
+        backdrop-filter:
+            blur(7px);
+    }
+
+    #eslxConfirmLayer.eslx-visible {
+        display: flex !important;
+    }
+
+    #eslxConfirmBox {
+        position: relative;
+
+        width:
+            min(
+                440px,
+                calc(100vw - 30px)
+            ) !important;
+
+        padding: 22px !important;
+
+        overflow: hidden;
+
+        color:
+            #172033 !important;
+
+        background:
+            linear-gradient(
+                180deg,
+                #ffffff 0%,
+                #fbfdff 100%
+            ) !important;
+
+        border:
+            1px solid
+            #d7e2ef !important;
+
+        border-radius:
+            19px !important;
+
+        box-shadow:
+            0 32px 95px
+            rgba(15, 23, 42, .39) !important;
+
+        animation:
+            eslx-modal-in
+            .2s ease both;
+    }
+
+    #eslxConfirmBox::before {
+        content: "";
+
+        position: absolute;
+
+        top: 0;
+        left: 0;
+
+        width: 100%;
+        height: 3px;
+
+        background:
+            linear-gradient(
+                90deg,
+                #2563eb,
+                #7c3aed,
+                #06b6d4
+            );
+    }
+
+    .eslx-confirm-icon {
+        width: 47px;
+        height: 47px;
+
+        margin-bottom: 13px;
+
+        display: grid;
+        place-items: center;
+
+        color:
+            var(--eslx-blue);
+
+        background:
+            var(--eslx-blue-soft);
+
+        border:
+            1px solid
+            var(--eslx-blue-border);
+
+        border-radius: 13px;
+    }
+
+    .eslx-confirm-icon svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .eslx-confirm-icon.approve,
+    .eslx-confirm-icon.activate {
+        color:
+            var(--eslx-green);
+
+        background:
+            var(--eslx-green-soft);
+
+        border-color:
+            var(--eslx-green-border);
+    }
+
+    .eslx-confirm-icon.reject,
+    .eslx-confirm-icon.delete {
+        color:
+            var(--eslx-red);
+
+        background:
+            var(--eslx-red-soft);
+
+        border-color:
+            var(--eslx-red-border);
+    }
+
+    .eslx-confirm-icon.deactivate {
+        color:
+            var(--eslx-orange);
+
+        background:
+            var(--eslx-orange-soft);
+
+        border-color:
+            var(--eslx-orange-border);
+    }
+
+    #eslxConfirmTitle {
+        margin:
+            0 0 7px 0 !important;
+
+        color:
+            #172033 !important;
+
+        font-size:
+            1rem !important;
+
+        font-weight:
+            750 !important;
+    }
+
+    #eslxConfirmText {
+        margin:
+            0 0 13px 0 !important;
+
+        color:
+            #536176 !important;
+
+        font-size:
+            .71rem !important;
+
+        line-height:
+            1.58 !important;
+    }
+
+    #eslxConfirmSelected {
+        display: none;
+
+        margin-bottom: 12px;
+
+        padding: 9px 10px;
+
+        color:
+            var(--eslx-blue);
+
+        background:
+            var(--eslx-blue-soft);
+
+        border:
+            1px solid
+            var(--eslx-blue-border);
+
+        border-radius: 10px;
+
+        font-size: .63rem;
+        font-weight: 700;
+    }
+
+    #eslxConfirmSelected.eslx-visible {
+        display: block;
+    }
+
+    #eslxReasonWrap {
+        display: none;
+
+        margin-bottom: 14px;
+    }
+
+    #eslxReasonWrap.eslx-visible {
+        display: block;
+    }
+
+    #eslxReasonLabel {
+        display: block;
+
+        margin-bottom: 5px;
+
+        color:
+            var(--eslx-text);
+
+        font-size: .61rem;
+        font-weight: 700;
+    }
+
+    #eslxReasonInput {
+        width: 100%;
+
+        min-height: 82px;
+
+        padding: 9px 10px;
+
+        resize: vertical;
+
+        color:
+            var(--eslx-text);
+
+        background: #fff;
+
+        border:
+            1.5px solid
+            #cbd6e5;
+
+        border-radius: 10px;
+
+        outline: none;
+
+        font-size: .66rem;
+    }
+
+    #eslxReasonInput:focus {
+        border-color:
+            var(--eslx-blue);
+
+        box-shadow:
+            0 0 0 4px
+            rgba(37, 99, 235, .08);
+    }
+
+    #eslxReasonError {
+        display: none;
+
+        margin-top: 5px;
+
+        color:
+            var(--eslx-red);
+
+        font-size: .56rem;
+        font-weight: 700;
+    }
+
+    #eslxReasonError.eslx-visible {
+        display: block;
+    }
+
+    #eslxConfirmFooter {
+        width: 100%;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+
+        gap: 8px;
+    }
+
+    #eslxConfirmCancel,
+    #eslxConfirmAction {
+        appearance: none !important;
+
+        min-width: 106px !important;
+        height: 41px !important;
+
+        padding:
+            0 15px !important;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        text-align: center !important;
+
+        border-radius:
+            10px !important;
+
+        font-size:
+            .7rem !important;
+
+        font-weight:
+            750 !important;
+
+        line-height:
+            1 !important;
+
+        white-space: nowrap !important;
+
+        cursor: pointer !important;
+    }
+
+    #eslxConfirmCancel {
+        color:
+            #536176 !important;
+
+        background:
+            #edf2f8 !important;
+
+        border:
+            1px solid
+            #dde6f0 !important;
+    }
+
+    #eslxConfirmAction {
+        color:
+            #fff !important;
+
+        background:
+            var(--eslx-blue) !important;
+
+        border:
+            1px solid
+            var(--eslx-blue) !important;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 1150px) {
+        .eslx-filter-grid {
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+        }
+
+        .eslx-search-field {
+            grid-column:
+                span 2;
+        }
+
+        .eslx-c-check {
+            width: 3% !important;
+        }
+
+        .eslx-c-employee {
+            width: 18% !important;
+        }
+
+        .eslx-c-salary {
+            width: 8% !important;
+        }
+
+        .eslx-c-factory {
+            width: 11% !important;
+        }
+
+        .eslx-c-active {
+            width: 8% !important;
+        }
+
+        .eslx-c-approval {
+            width: 11% !important;
+        }
+
+        .eslx-c-created {
+            width: 9% !important;
+        }
+
+        .eslx-c-updated {
+            width: 9% !important;
+        }
+
+        .eslx-c-history {
+            width: 6% !important;
+        }
+
+        .eslx-c-action {
+            width: 17% !important;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .eslx-bulk {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .eslx-bulk-actions {
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 850px) {
+        .eslx-hero-inner {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .eslx-kpis {
+            grid-template-columns:
+                1fr;
+        }
+
+        .eslx-c-created,
+        .eslx-c-updated {
+            display: none;
+        }
+
+        .eslx-c-check {
+            width: 4% !important;
+        }
+
+        .eslx-c-employee {
+            width: 25% !important;
+        }
+
+        .eslx-c-salary {
+            width: 11% !important;
+        }
+
+        .eslx-c-factory {
+            width: 14% !important;
+        }
+
+        .eslx-c-active {
+            width: 10% !important;
+        }
+
+        .eslx-c-approval {
+            width: 15% !important;
+        }
+
+        .eslx-c-history {
+            width: 7% !important;
+        }
+
+        .eslx-c-action {
+            width: 14% !important;
+        }
+
+        .eslx-action {
+            width: 26px !important;
+            height: 26px !important;
+            min-width: 26px !important;
+            max-width: 26px !important;
+
+            flex:
+                0 0 26px !important;
+        }
+
+        .eslx-action svg {
+            width: 12px !important;
+            height: 12px !important;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .eslx-filter-grid {
+            grid-template-columns:
+                1fr;
+        }
+
+        .eslx-search-field {
+            grid-column:
+                auto;
+        }
+
+        .eslx-bulk-actions {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            width: 100%;
+        }
+
+        .eslx-bulk-btn {
+            width: 100%;
+        }
+
+        #eslxConfirmFooter {
+            flex-direction:
+                column-reverse !important;
+        }
+
+        #eslxConfirmCancel,
+        #eslxConfirmAction {
+            width: 100% !important;
+        }
+    }
+
+    /* =========================================================
+       ANIMATION
+       ========================================================= */
+
+    @keyframes eslx-page-in {
+        from {
+            opacity: 0;
+            transform: translateY(7px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes eslx-float-one {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(13px);
+        }
+    }
+
+    @keyframes eslx-float-two {
+        0%,
+        100% {
+            transform: translate(0, 0);
+        }
+
+        50% {
+            transform: translate(-8px, -10px);
+        }
+    }
+
+    @keyframes eslx-pulse {
+        from {
+            opacity: .8;
+            transform: scale(.7);
+        }
+
+        to {
+            opacity: 0;
+            transform: scale(1.7);
+        }
+    }
+
+    @keyframes eslx-modal-in {
+        from {
+            opacity: 0;
+            transform:
+                translateY(12px)
+                scale(.965);
+        }
+
+        to {
+            opacity: 1;
+            transform:
+                translateY(0)
+                scale(1);
+        }
+    }
+
+    @keyframes eslx-spin {
+        to {
+            transform:
+                rotate(360deg);
+        }
+    }
+
+    @keyframes eslx-bulk-in {
+        from {
+            opacity: 0;
+            transform:
+                translateY(-6px);
+        }
+
+        to {
+            opacity: 1;
+            transform:
+                translateY(0);
+        }
+    }
+
+    @keyframes eslx-selection-pulse {
+        from {
+            opacity: .5;
+            transform:
+                scale(.88);
+        }
+
+        to {
+            opacity: 0;
+            transform:
+                scale(1.28);
+        }
+    }
 </style>
 
-<div class="toast-stack" id="toastStack">
-  {% if messages %}
-    {% for message in messages %}
-      <div class="app-toast {{ message.tags }}">
-        <div class="toast-icon">
-          {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
-          {% elif message.tags == 'error' %}
-            <i class="fas fa-times"></i>
-          {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
-          {% else %}
-            <i class="fas fa-info"></i>
-          {% endif %}
-        </div>
-        <div>
-          <div class="toast-title">{{ message.tags|title }}</div>
-          <div class="toast-message">{{ message }}</div>
-        </div>
-      </div>
-    {% endfor %}
-  {% endif %}
-</div>
 
-<div class="confirm-overlay" id="deleteConfirmOverlay">
-  <div class="confirm-box">
-    <div class="confirm-icon">
-      <i class="fas fa-trash"></i>
-    </div>
+<div id="eslxTooltip"></div>
 
-    <div class="confirm-title" id="deleteConfirmTitle">Confirm action?</div>
-    <div class="confirm-message" id="deleteConfirmMessage">
-      Please confirm this action.
-    </div>
 
-    <div class="confirm-actions">
-      <button type="button" class="confirm-cancel" id="deleteCancelBtn">
-        Cancel
-      </button>
-      <button type="button" class="confirm-submit" id="deleteConfirmBtn">
-        Confirm
-      </button>
-    </div>
-  </div>
-</div>
+<div id="eslxConfirmLayer">
 
-<div class="es-floating-dropdown" id="employeeFloatingDropdown">
-  <div class="es-floating-scroll" id="employeeFloatingScroll">
-    {% for item in all_salaries %}
-      <button
-        type="button"
-        class="es-suggestion-item"
-        data-search="{{ item.employee.get_full_name|default:item.employee.username }} {{ item.employee.username }} {% if item.employee.profile %}{{ item.employee.profile.enrollid }} {{ item.employee.profile.machine_name }} {{ item.employee.profile.factory_display_name }}{% endif %} {% if item.employee.attendance_map %}{{ item.employee.attendance_map.enrollid }} {{ item.employee.attendance_map.machine_name }}{% endif %}"
-        data-value="{{ item.employee.get_full_name|default:item.employee.username }}"
-      >
-        <div class="es-suggestion-avatar">
-          {% if item.employee.profile and item.employee.profile.profile_pic %}
-            <img src="{{ item.employee.profile.profile_pic.url }}" alt="">
-          {% else %}
-            {{ item.employee.username|slice:":1"|upper }}
-          {% endif %}
+    <div id="eslxConfirmBox">
+
+        <div
+            class="eslx-confirm-icon"
+            id="eslxConfirmIcon"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+            >
+                <path
+                    d="M12 3L19 6V11C19 15.5 16.2 19.1 12 21C7.8 19.1 5 15.5 5 11V6L12 3Z"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                />
+
+                <path
+                    d="M9 12L11 14L15 10"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                />
+            </svg>
         </div>
 
-        <div>
-          <div class="es-suggestion-name">
-            {{ item.employee.get_full_name|default:item.employee.username }}
-          </div>
-          <div class="es-suggestion-meta">
-            {{ item.employee.username }}
-            {% if item.employee.profile %}
-              · #{{ item.employee.profile.enrollid }}
-              {% if item.employee.profile.factory_display_name %}
-                · {{ item.employee.profile.factory_display_name }}
-              {% endif %}
-            {% elif item.employee.attendance_map %}
-              · #{{ item.employee.attendance_map.enrollid }}
-            {% endif %}
-            · Salary {{ item.monthly_salary|floatformat:2 }}
-          </div>
-        </div>
-      </button>
-    {% empty %}
-      <div class="es-suggestion-empty">
-        No employee found
-      </div>
-    {% endfor %}
-  </div>
-</div>
+        <h3 id="eslxConfirmTitle">
+            Confirm Action
+        </h3>
 
-<div class="container-fluid employee-salary-page">
-  <div class="es-hero">
-    <div class="es-hero-inner">
-      <div>
-        <h1 class="es-title">Employee Salary Setup</h1>
-        <p class="es-subtitle">
-          Fixed monthly salary setup with factory filters, bulk action, compact table, and sortable columns.
+        <p id="eslxConfirmText">
+            Please confirm this action.
         </p>
-      </div>
 
-      <div class="es-actions">
-        {% if request.user.is_superuser or perms.salary_management.create_salary %}
-          <a href="{% url 'employee_salary_create' %}" class="es-btn es-btn-white">
-            <i class="fas fa-plus"></i>
-            Add Salary
-          </a>
-        {% endif %}
+        <div id="eslxConfirmSelected"></div>
 
-        <a href="{% url 'salary_list' %}" class="es-btn es-btn-white">
-          <i class="fas fa-arrow-left"></i>
-          Salary
-        </a>
+        <div id="eslxReasonWrap">
 
-        {% if request.user.is_superuser or perms.salary_management.view_employee_wallet %}
-          <a href="{% url 'employee_wallet_list' %}" class="es-btn es-btn-white">
-            <i class="fas fa-wallet"></i>
-            Wallets
-          </a>
-        {% endif %}
-      </div>
-    </div>
-  </div>
+            <label id="eslxReasonLabel">
+                Reason
+            </label>
 
-  <div class="es-stat-grid">
-    <div class="es-stat">
-      <div class="es-stat-icon tone-blue">
-        <i class="fas fa-users"></i>
-      </div>
-      <div class="es-stat-label">Total Setup</div>
-      <p class="es-stat-value">{{ total_salaries }}</p>
-    </div>
+            <textarea
+                id="eslxReasonInput"
+                placeholder="Write the reason..."
+            ></textarea>
 
-    <div class="es-stat">
-      <div class="es-stat-icon tone-green">
-        <i class="fas fa-check-circle"></i>
-      </div>
-      <div class="es-stat-label">Active</div>
-      <p class="es-stat-value">{{ active_count }}</p>
-    </div>
-
-    <div class="es-stat">
-      <div class="es-stat-icon tone-red">
-        <i class="fas fa-times-circle"></i>
-      </div>
-      <div class="es-stat-label">Inactive</div>
-      <p class="es-stat-value">{{ inactive_count }}</p>
-    </div>
-
-    <div class="es-stat">
-      <div class="es-stat-icon tone-purple">
-        <i class="fas fa-filter"></i>
-      </div>
-      <div class="es-stat-label">Filtered</div>
-      <p class="es-stat-value">{{ filtered_salaries }}</p>
-    </div>
-
-    <div class="es-stat">
-      <div class="es-stat-icon tone-yellow">
-        <i class="fas fa-money-bill-wave"></i>
-      </div>
-      <div class="es-stat-label">Filtered Salary</div>
-      <p class="es-stat-value">{{ total_fixed_salary|floatformat:2 }}</p>
-    </div>
-  </div>
-
-  <div class="es-card es-filter-card">
-    <div class="es-card-header">
-      <div>
-        <h6 class="es-card-title">Filter Employee Salary</h6>
-        <p class="es-card-subtitle">Search by employee, enroll ID, machine name, factory name and factory no.</p>
-      </div>
-    </div>
-
-    <div class="es-card-body">
-      <form method="get" action="{% url 'employee_salary_list' %}" id="employeeSearchForm">
-        <div class="es-filter-grid">
-          <div class="es-form-group">
-            <label>Search Employee</label>
-            <div class="es-search-wrap">
-              <input
-                type="text"
-                name="search"
-                value="{{ search }}"
-                class="form-control es-control"
-                placeholder="Name, username, enroll ID..."
-                autocomplete="off"
-                id="employeeSearchInput"
-              >
-              <button type="button" class="es-search-clear" id="searchClearBtn">
-                <i class="fas fa-times"></i>
-              </button>
+            <div id="eslxReasonError">
+                Reason is required.
             </div>
-          </div>
 
-          <div class="es-form-group">
-            <label>Factory</label>
-            <select name="factory_category" class="form-control es-control">
-              {% for item in factory_category_options %}
-                <option value="{{ item.value }}" {% if factory_category == item.value %}selected{% endif %}>
-                  {{ item.label }}
-                </option>
-              {% endfor %}
-            </select>
-          </div>
-
-          <div class="es-form-group">
-            <label>No.</label>
-            <select name="factory_no" class="form-control es-control">
-              {% for item in factory_no_options %}
-                <option value="{{ item.value }}" {% if factory_no == item.value %}selected{% endif %}>
-                  {{ item.label }}
-                </option>
-              {% endfor %}
-            </select>
-          </div>
-
-          <div class="es-form-group">
-            <label>Status</label>
-            <select name="status" class="form-control es-control">
-              <option value="" {% if not selected_status %}selected{% endif %}>All</option>
-              <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active</option>
-              <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive</option>
-            </select>
-          </div>
-
-          <div class="es-form-group">
-            <label>&nbsp;</label>
-            <button type="submit" class="es-btn es-btn-primary w-100">
-              <i class="fas fa-filter"></i>
-              Filter
-            </button>
-          </div>
-
-          <div class="es-form-group">
-            <label>&nbsp;</label>
-            <a href="{% url 'employee_salary_list' %}" class="es-btn es-btn-gray w-100">
-              <i class="fas fa-undo"></i>
-              Clear
-            </a>
-          </div>
         </div>
 
-        <input type="hidden" name="sort" value="{{ sort }}">
-        <input type="hidden" name="direction" value="{{ direction }}">
-      </form>
-    </div>
-  </div>
+        <div id="eslxConfirmFooter">
 
-  <div class="es-card es-table-card">
-    <div class="es-card-header">
-      <div>
-        <h6 class="es-card-title">Employee Salary Records</h6>
-        <p class="es-card-subtitle">Use checkboxes for bulk activate, deactivate or permanent delete.</p>
-      </div>
-
-      <span class="es-badge blue">
-        <i class="fas fa-list"></i>
-        {{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}
-      </span>
-    </div>
-
-    <div class="es-card-body">
-      <form method="post" action="{% url 'employee_salary_bulk_action' %}" id="bulkActionForm">
-        {% csrf_token %}
-
-        <div class="es-bulk-bar" id="bulkBar">
-          <div class="es-bulk-left">
-            <i class="fas fa-check-square"></i>
-            <span id="selectedCount">0</span> selected
-          </div>
-
-          <div class="es-bulk-actions">
-            <button type="submit" name="bulk_action" value="activate" class="es-btn es-btn-green js-bulk-submit" data-title="Activate selected?" data-message="Selected salary setups will become active.">
-              <i class="fas fa-check"></i>
-              Activate
+            <button
+                type="button"
+                id="eslxConfirmCancel"
+            >
+                Cancel
             </button>
 
-            <button type="submit" name="bulk_action" value="deactivate" class="es-btn es-btn-yellow js-bulk-submit" data-title="Deactivate selected?" data-message="Selected salary setups will become inactive.">
-              <i class="fas fa-ban"></i>
-              Deactivate
+            <button
+                type="button"
+                id="eslxConfirmAction"
+            >
+                Confirm
             </button>
 
-            {% if request.user.is_superuser or perms.salary_management.delete_salary %}
-              <button type="submit" name="bulk_action" value="delete" class="es-btn es-btn-red js-bulk-submit" data-title="Permanently delete selected?" data-message="Selected salary setups will be permanently deleted. This action cannot be undone.">
-                <i class="fas fa-trash"></i>
-                Delete
-              </button>
-            {% endif %}
-          </div>
         </div>
 
-        <div class="es-table-wrap">
-          <table class="es-table">
-            <thead>
-              <tr>
-                <th class="es-col-check">
-                  <input type="checkbox" class="es-check" id="selectAllRows">
-                </th>
-
-                <th class="es-col-employee">
-                  <a class="es-sort-link {% if sort == 'employee' %}active{% endif %}"
-                     href="?search={{ search }}&factory_category={{ factory_category }}&factory_no={{ factory_no }}&status={{ selected_status }}&sort=employee&direction={{ employee_sort_direction }}">
-                    Employee
-                    {% if sort == 'employee' %}
-                      {% if direction == 'asc' %}
-                        <i class="fas fa-sort-up"></i>
-                      {% else %}
-                        <i class="fas fa-sort-down"></i>
-                      {% endif %}
-                    {% else %}
-                      <i class="fas fa-sort"></i>
-                    {% endif %}
-                  </a>
-                </th>
-
-                <th class="es-col-salary">
-                  <a class="es-sort-link {% if sort == 'salary' %}active{% endif %}"
-                     href="?search={{ search }}&factory_category={{ factory_category }}&factory_no={{ factory_no }}&status={{ selected_status }}&sort=salary&direction={{ salary_sort_direction }}">
-                    Salary
-                    {% if sort == 'salary' %}
-                      {% if direction == 'asc' %}
-                        <i class="fas fa-sort-up"></i>
-                      {% else %}
-                        <i class="fas fa-sort-down"></i>
-                      {% endif %}
-                    {% else %}
-                      <i class="fas fa-sort"></i>
-                    {% endif %}
-                  </a>
-                </th>
-
-                <th class="es-col-factory">
-                  <a class="es-sort-link {% if sort == 'factory' %}active{% endif %}"
-                     href="?search={{ search }}&factory_category={{ factory_category }}&factory_no={{ factory_no }}&status={{ selected_status }}&sort=factory&direction={{ factory_sort_direction }}">
-                    Factory
-                    {% if sort == 'factory' %}
-                      {% if direction == 'asc' %}
-                        <i class="fas fa-sort-up"></i>
-                      {% else %}
-                        <i class="fas fa-sort-down"></i>
-                      {% endif %}
-                    {% else %}
-                      <i class="fas fa-sort"></i>
-                    {% endif %}
-                  </a>
-                </th>
-
-                <th class="es-col-no">
-                  <a class="es-sort-link {% if sort == 'factory_no' %}active{% endif %}"
-                     href="?search={{ search }}&factory_category={{ factory_category }}&factory_no={{ factory_no }}&status={{ selected_status }}&sort=factory_no&direction={{ factory_no_sort_direction }}">
-                    No.
-                    {% if sort == 'factory_no' %}
-                      {% if direction == 'asc' %}
-                        <i class="fas fa-sort-up"></i>
-                      {% else %}
-                        <i class="fas fa-sort-down"></i>
-                      {% endif %}
-                    {% else %}
-                      <i class="fas fa-sort"></i>
-                    {% endif %}
-                  </a>
-                </th>
-
-                <th class="es-col-status">
-                  <a class="es-sort-link {% if sort == 'status' %}active{% endif %}"
-                     href="?search={{ search }}&factory_category={{ factory_category }}&factory_no={{ factory_no }}&status={{ selected_status }}&sort=status&direction={{ status_sort_direction }}">
-                    Status
-                    {% if sort == 'status' %}
-                      {% if direction == 'asc' %}
-                        <i class="fas fa-sort-up"></i>
-                      {% else %}
-                        <i class="fas fa-sort-down"></i>
-                      {% endif %}
-                    {% else %}
-                      <i class="fas fa-sort"></i>
-                    {% endif %}
-                  </a>
-                </th>
-
-                <th class="es-col-history">History</th>
-
-                <th class="es-col-date">
-                  <a class="es-sort-link {% if sort == 'created' %}active{% endif %}"
-                     href="?search={{ search }}&factory_category={{ factory_category }}&factory_no={{ factory_no }}&status={{ selected_status }}&sort=created&direction={{ created_sort_direction }}">
-                    Created
-                    {% if sort == 'created' %}
-                      {% if direction == 'asc' %}
-                        <i class="fas fa-sort-up"></i>
-                      {% else %}
-                        <i class="fas fa-sort-down"></i>
-                      {% endif %}
-                    {% else %}
-                      <i class="fas fa-sort"></i>
-                    {% endif %}
-                  </a>
-                </th>
-
-                <th class="es-col-date">
-                  <a class="es-sort-link {% if sort == 'updated' %}active{% endif %}"
-                     href="?search={{ search }}&factory_category={{ factory_category }}&factory_no={{ factory_no }}&status={{ selected_status }}&sort=updated&direction={{ updated_sort_direction }}">
-                    Updated
-                    {% if sort == 'updated' %}
-                      {% if direction == 'asc' %}
-                        <i class="fas fa-sort-up"></i>
-                      {% else %}
-                        <i class="fas fa-sort-down"></i>
-                      {% endif %}
-                    {% else %}
-                      <i class="fas fa-sort"></i>
-                    {% endif %}
-                  </a>
-                </th>
-
-                <th class="es-col-action es-action-head">Action</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {% for item in page_obj %}
-                <tr>
-                  <td>
-                    <input type="checkbox" name="selected_ids" value="{{ item.id }}" class="es-check row-check">
-                  </td>
-
-                  <td>
-                    <div class="es-employee">
-                      <div class="es-avatar">
-                        {% if item.employee.profile and item.employee.profile.profile_pic %}
-                          <img src="{{ item.employee.profile.profile_pic.url }}" alt="">
-                        {% else %}
-                          {{ item.employee.username|slice:":1"|upper }}
-                        {% endif %}
-                      </div>
-
-                      <div>
-                        <div class="es-emp-name">
-                          {{ item.employee.get_full_name|default:item.employee.username }}
-                        </div>
-                        <div class="es-emp-meta">
-                          {{ item.employee.username }}
-                          {% if item.employee.profile %}
-                            · #{{ item.employee.profile.enrollid }}
-                          {% elif item.employee.attendance_map %}
-                            · #{{ item.employee.attendance_map.enrollid }}
-                          {% endif %}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td>
-                    <div class="es-money">{{ item.monthly_salary|floatformat:2 }}</div>
-                    <div class="es-sub">monthly</div>
-                  </td>
-
-                  <td>
-                    {% if item.employee.profile and item.employee.profile.factory_category %}
-                      <span class="es-badge purple">
-                        {{ item.employee.profile.get_factory_category_display }}
-                      </span>
-                    {% else %}
-                      <span class="es-sub">-</span>
-                    {% endif %}
-                  </td>
-
-                  <td>
-                    {% if item.employee.profile and item.employee.profile.factory_no %}
-                      <span class="es-badge blue">
-                        {{ item.employee.profile.factory_no }}
-                      </span>
-                    {% else %}
-                      <span class="es-sub">-</span>
-                    {% endif %}
-                  </td>
-
-                  <td>
-                    {% if item.is_active %}
-                      <span class="es-badge green">
-                        <i class="fas fa-check"></i>
-                        Active
-                      </span>
-                    {% else %}
-                      <span class="es-badge red">
-                        <i class="fas fa-times"></i>
-                        Inactive
-                      </span>
-                    {% endif %}
-                  </td>
-
-                  <td>
-                    <span class="es-badge yellow">
-                      S {{ item.salary_sheet_count|default:0 }}
-                    </span>
-                    <div class="es-sub">
-                      W {{ item.wallet_transaction_count|default:0 }}
-                    </div>
-                  </td>
-
-                  <td>
-                    <span class="es-badge blue">
-                      {{ item.created_at|date:"d M y" }}
-                    </span>
-                    <div class="es-sub">{{ item.created_by|default:"-" }}</div>
-                  </td>
-
-                  <td>
-                    <span class="es-badge yellow">
-                      {{ item.updated_at|date:"d M y" }}
-                    </span>
-                    <div class="es-sub">{{ item.updated_by|default:"-" }}</div>
-                  </td>
-
-                  <td>
-                    <div class="es-action-group">
-                      {% if request.user.is_superuser or perms.salary_management.edit_salary %}
-                        <a href="{% url 'employee_salary_update' item.id %}" class="es-btn es-btn-blue es-btn-sm" title="Edit">
-                          <i class="fas fa-edit"></i>
-                        </a>
-                      {% endif %}
-
-                      {% if request.user.is_superuser or perms.salary_management.view_employee_wallet %}
-                        <a href="{% url 'employee_wallet_detail' item.employee.id %}" class="es-btn es-btn-green es-btn-sm" title="Wallet">
-                          <i class="fas fa-wallet"></i>
-                        </a>
-                      {% endif %}
-
-                      {% if request.user.is_superuser or perms.salary_management.delete_salary %}
-                        <button
-                          type="button"
-                          class="es-btn es-btn-red es-btn-sm js-single-delete"
-                          title="Delete"
-                          data-url="{% url 'employee_salary_delete' item.id %}"
-                          data-name="{{ item.employee.get_full_name|default:item.employee.username }}"
-                        >
-                          <i class="fas fa-trash"></i>
-                        </button>
-                      {% endif %}
-                    </div>
-                  </td>
-                </tr>
-              {% empty %}
-                <tr>
-                  <td colspan="10">
-                    <div class="es-empty">
-                      <i class="fas fa-inbox"></i>
-                      No employee salary setup found.
-                      {% if request.user.is_superuser or perms.salary_management.create_salary %}
-                        <div class="mt-3">
-                          <a href="{% url 'employee_salary_create' %}" class="es-btn es-btn-primary">
-                            <i class="fas fa-plus"></i>
-                            Add Employee Salary
-                          </a>
-                        </div>
-                      {% endif %}
-                    </div>
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </form>
     </div>
 
-    <div class="es-pagination">
-      {% if page_obj.has_other_pages %}
-        <nav>
-          <ul class="pagination justify-content-center flex-wrap mb-0">
-            {% if page_obj.has_previous %}
-              <li class="page-item">
-                <a class="page-link" href="?{{ query_string }}&page=1">First</a>
-              </li>
-              <li class="page-item">
-                <a class="page-link" href="?{{ query_string }}&page={{ page_obj.previous_page_number }}">Prev</a>
-              </li>
-            {% endif %}
-
-            {% for num in page_obj.paginator.page_range %}
-              {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
-                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                  <a class="page-link" href="?{{ query_string }}&page={{ num }}">{{ num }}</a>
-                </li>
-              {% endif %}
-            {% endfor %}
-
-            {% if page_obj.has_next %}
-              <li class="page-item">
-                <a class="page-link" href="?{{ query_string }}&page={{ page_obj.next_page_number }}">Next</a>
-              </li>
-              <li class="page-item">
-                <a class="page-link" href="?{{ query_string }}&page={{ page_obj.paginator.num_pages }}">Last</a>
-              </li>
-            {% endif %}
-          </ul>
-        </nav>
-      {% endif %}
-    </div>
-  </div>
 </div>
 
-<form method="post" id="singleDeleteForm" style="display:none;">
-  {% csrf_token %}
+
+<form
+    method="post"
+    id="eslxReviewForm"
+    class="eslx-protected-form"
+    style="display:none;"
+>
+    {% csrf_token %}
+
+    <input
+        type="hidden"
+        name="action"
+        id="eslxReviewAction"
+        value=""
+    >
+
+    <textarea
+        name="reason"
+        id="eslxReviewReason"
+    ></textarea>
 </form>
 
+
+<form
+    method="post"
+    id="eslxSingleDeleteForm"
+    class="eslx-protected-form"
+    style="display:none;"
+>
+    {% csrf_token %}
+</form>
+
+
+<div
+    class="eslx-page"
+    id="eslxPage"
+    data-list-url="{% url 'employee_salary_list' %}"
+>
+
+    <section class="eslx-hero">
+
+        <div class="eslx-hero-inner">
+
+            <div>
+
+                <div class="eslx-title-row">
+
+                    <span class="eslx-live"></span>
+
+                    <h1 class="eslx-title">
+                        Employee Salary Setup
+                    </h1>
+
+                </div>
+
+                <p class="eslx-subtitle">
+                    Configure employee salary setup and manage Admin approval before monthly payroll generation.
+                </p>
+
+            </div>
+
+
+            <div class="eslx-hero-actions">
+
+                {% if request.user.is_superuser or perms.salary_management.create_salary %}
+
+                    <a
+                        href="{% url 'employee_salary_create' %}"
+                        class="eslx-hero-btn"
+                        hx-boost="false"
+                    >
+                        Add Salary
+                    </a>
+
+                {% endif %}
+
+                <a
+                    href="{% url 'salary_list' %}"
+                    class="eslx-hero-btn"
+                    hx-boost="false"
+                >
+                    Salary Sheets
+                </a>
+
+                {% if request.user.is_superuser or perms.salary_management.view_employee_wallet %}
+
+                    <a
+                        href="{% url 'employee_wallet_list' %}"
+                        class="eslx-hero-btn"
+                        hx-boost="false"
+                    >
+                        Wallets
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="eslx-kpis">
+
+        <button
+            type="button"
+            class="eslx-kpi"
+            id="eslxKpiTotal"
+        >
+
+            <div class="eslx-kpi-icon blue">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <circle
+                        cx="9"
+                        cy="7"
+                        r="4"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+                    <path
+                        d="M3 21V19C3 15.7 5.7 13 9 13C12.3 13 15 15.7 15 19V21"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+                </svg>
+            </div>
+
+            <div class="eslx-kpi-copy">
+
+                <div class="eslx-kpi-label">
+                    Total Salary Setup
+                </div>
+
+                <p class="eslx-kpi-value">
+                    {{ total_salaries|default:0 }}
+                </p>
+
+                <div class="eslx-kpi-note">
+                    All configured employees
+                </div>
+
+            </div>
+
+        </button>
+
+
+        <button
+            type="button"
+            class="eslx-kpi"
+            id="eslxKpiActive"
+        >
+
+            <div class="eslx-kpi-icon green">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+                    <path
+                        d="M8 12L11 15L16 9"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                    />
+                </svg>
+            </div>
+
+            <div class="eslx-kpi-copy">
+
+                <div class="eslx-kpi-label">
+                    Active Salary Setup
+                </div>
+
+                <p class="eslx-kpi-value">
+                    {{ active_count|default:0 }}
+                </p>
+
+                <div class="eslx-kpi-note">
+                    Active configuration
+                </div>
+
+            </div>
+
+        </button>
+
+
+        <button
+            type="button"
+            class="eslx-kpi"
+            id="eslxKpiFiltered"
+        >
+
+            <div class="eslx-kpi-icon purple">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <rect
+                        x="4"
+                        y="5"
+                        width="16"
+                        height="14"
+                        rx="3"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+                    <path
+                        d="M8 9H16M8 13H12"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+                </svg>
+            </div>
+
+            <div class="eslx-kpi-copy">
+
+                <div class="eslx-kpi-label">
+                    Filtered Monthly Salary
+                </div>
+
+                <p class="eslx-kpi-value">
+                    {{ total_fixed_salary|default:0|floatformat:2 }}
+                </p>
+
+                <div class="eslx-kpi-note">
+                    Current result total
+                </div>
+
+            </div>
+
+        </button>
+
+    </section>
+
+
+    <section
+        class="eslx-card eslx-filter-card"
+        id="eslxFilterCard"
+    >
+
+        <div class="eslx-card-head">
+
+            <div>
+
+                <h2 class="eslx-card-title">
+                    Search and Filter
+                </h2>
+
+                <p class="eslx-card-description">
+                    Search employee, factory, active state, and Admin approval state.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="eslx-card-body">
+
+            <form
+                method="get"
+                action="{% url 'employee_salary_list' %}"
+                id="eslxFilterForm"
+            >
+
+                <input
+                    type="hidden"
+                    name="factory"
+                    id="eslxFactoryValue"
+                    value="{{ factory_id }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="status"
+                    id="eslxStatusValue"
+                    value="{{ selected_status }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="setup_status"
+                    id="eslxSetupStatusValue"
+                    value="{{ selected_setup_status }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="sort"
+                    value="{{ sort }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="direction"
+                    value="{{ direction }}"
+                >
+
+
+                <div class="eslx-filter-grid">
+
+                    <div class="eslx-field eslx-search-field">
+
+                        <label
+                            class="eslx-label"
+                            for="eslxSearch"
+                        >
+                            Search Employee
+                        </label>
+
+                        <input
+                            type="search"
+                            class="eslx-input"
+                            id="eslxSearch"
+                            name="search"
+                            value="{{ search }}"
+                            placeholder="Name, username, enroll ID, machine..."
+                            autocomplete="off"
+                        >
+
+                        <button
+                            type="button"
+                            class="eslx-search-clear"
+                            id="eslxSearchClear"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M6 6L18 18M18 6L6 18"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                />
+                            </svg>
+                        </button>
+
+
+                        <div
+                            class="eslx-search-menu"
+                            id="eslxSearchMenu"
+                        >
+
+                            {% for item in all_salaries %}
+
+                                <button
+                                    type="button"
+                                    class="eslx-search-item"
+                                    data-value="{{ item.employee.get_full_name|default:item.employee.username }}"
+                                    data-search="
+                                        {{ item.employee.get_full_name|default:item.employee.username }}
+                                        {{ item.employee.username }}
+                                        {{ item.employee.email }}
+
+                                        {% if item.employee.profile %}
+                                            {{ item.employee.profile.enrollid }}
+                                            {{ item.employee.profile.machine_name }}
+
+                                            {% if item.employee.profile.factory %}
+                                                {{ item.employee.profile.factory.factory_name }}
+                                                {{ item.employee.profile.factory.factory_no }}
+                                            {% endif %}
+                                        {% endif %}
+
+                                        {% if item.employee.attendance_map %}
+                                            {{ item.employee.attendance_map.enrollid }}
+                                            {{ item.employee.attendance_map.machine_name }}
+                                        {% endif %}
+                                    "
+                                >
+
+                                    <span class="eslx-search-avatar">
+
+                                        {% if item.employee.profile and item.employee.profile.profile_pic %}
+
+                                            <img
+                                                src="{{ item.employee.profile.profile_pic.url }}"
+                                                alt=""
+                                            >
+
+                                        {% else %}
+
+                                            {{ item.employee.username|slice:":1"|upper }}
+
+                                        {% endif %}
+
+                                    </span>
+
+                                    <span class="eslx-search-copy">
+
+                                        <span class="eslx-search-name">
+                                            {{ item.employee.get_full_name|default:item.employee.username }}
+                                        </span>
+
+                                        <span class="eslx-search-meta">
+                                            {{ item.employee.username }}
+                                        </span>
+
+                                    </span>
+
+                                    <span class="eslx-search-money">
+                                        {{ item.monthly_salary|floatformat:2 }}
+                                    </span>
+
+                                </button>
+
+                            {% endfor %}
+
+                            <div
+                                class="eslx-search-empty"
+                                id="eslxSearchEmpty"
+                            >
+                                No employee found
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =====================================================
+                         FACTORY - FIXED FACTORY NUMBER
+                         ===================================================== -->
+
+                    <div class="eslx-field">
+
+                        <label class="eslx-label">
+                            Factory
+                        </label>
+
+                        <div
+                            class="eslx-select"
+                            data-eslx-select
+                            data-input="#eslxFactoryValue"
+                        >
+
+                            <button
+                                type="button"
+                                class="eslx-select-trigger"
+                            >
+
+                                <span class="eslx-select-current">
+
+                                    {% if factory_id %}
+
+                                        {% for factory_item in all_factories %}
+
+                                            {% if factory_id|stringformat:"s" == factory_item.id|stringformat:"s" %}
+
+                                                {{ factory_item.factory_name }}{% if factory_item.factory_no %} - {{ factory_item.factory_no }}{% endif %}
+
+                                            {% endif %}
+
+                                        {% endfor %}
+
+                                    {% else %}
+
+                                        All Factories
+
+                                    {% endif %}
+
+                                </span>
+
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path
+                                        d="M7 10L12 15L17 10"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    />
+                                </svg>
+
+                            </button>
+
+
+                            <div class="eslx-select-menu">
+
+                                <button
+                                    type="button"
+                                    class="eslx-select-option{% if not factory_id %} selected{% endif %}"
+                                    data-value=""
+                                    data-label="All Factories"
+                                >
+                                    All Factories
+                                </button>
+
+                                {% for factory_item in all_factories %}
+
+                                    <button
+                                        type="button"
+                                        class="eslx-select-option{% if factory_id|stringformat:'s' == factory_item.id|stringformat:'s' %} selected{% endif %}"
+                                        data-value="{{ factory_item.id }}"
+                                        data-label="{{ factory_item.factory_name }}{% if factory_item.factory_no %} - {{ factory_item.factory_no }}{% endif %}"
+                                    >
+                                        <span>
+                                            {{ factory_item.factory_name }}
+                                        </span>
+
+                                        {% if factory_item.factory_no %}
+                                            <span class="eslx-meta">
+                                                No. {{ factory_item.factory_no }}
+                                            </span>
+                                        {% endif %}
+                                    </button>
+
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="eslx-field">
+
+                        <label class="eslx-label">
+                            Active State
+                        </label>
+
+                        <div
+                            class="eslx-select"
+                            data-eslx-select
+                            data-input="#eslxStatusValue"
+                        >
+
+                            <button
+                                type="button"
+                                class="eslx-select-trigger"
+                            >
+
+                                <span class="eslx-select-current">
+
+                                    {% if selected_status == 'active' %}
+                                        Active
+                                    {% elif selected_status == 'inactive' %}
+                                        Inactive
+                                    {% else %}
+                                        All
+                                    {% endif %}
+
+                                </span>
+
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path
+                                        d="M7 10L12 15L17 10"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    />
+                                </svg>
+
+                            </button>
+
+                            <div class="eslx-select-menu">
+
+                                <button
+                                    type="button"
+                                    class="eslx-select-option{% if not selected_status %} selected{% endif %}"
+                                    data-value=""
+                                    data-label="All"
+                                >
+                                    All
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="eslx-select-option{% if selected_status == 'active' %} selected{% endif %}"
+                                    data-value="active"
+                                    data-label="Active"
+                                >
+                                    Active
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="eslx-select-option{% if selected_status == 'inactive' %} selected{% endif %}"
+                                    data-value="inactive"
+                                    data-label="Inactive"
+                                >
+                                    Inactive
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="eslx-field">
+
+                        <label class="eslx-label">
+                            Approval
+                        </label>
+
+                        <div
+                            class="eslx-select"
+                            data-eslx-select
+                            data-input="#eslxSetupStatusValue"
+                        >
+
+                            <button
+                                type="button"
+                                class="eslx-select-trigger"
+                            >
+
+                                <span class="eslx-select-current">
+
+                                    {% if selected_setup_status == 'draft' %}
+                                        Draft
+                                    {% elif selected_setup_status == 'approved' %}
+                                        Approved
+                                    {% elif selected_setup_status == 'rejected' %}
+                                        Rejected
+                                    {% else %}
+                                        All Approval
+                                    {% endif %}
+
+                                </span>
+
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path
+                                        d="M7 10L12 15L17 10"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    />
+                                </svg>
+
+                            </button>
+
+                            <div class="eslx-select-menu">
+
+                                <button
+                                    type="button"
+                                    class="eslx-select-option{% if not selected_setup_status %} selected{% endif %}"
+                                    data-value=""
+                                    data-label="All Approval"
+                                >
+                                    All Approval
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="eslx-select-option{% if selected_setup_status == 'draft' %} selected{% endif %}"
+                                    data-value="draft"
+                                    data-label="Draft"
+                                >
+                                    Draft
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="eslx-select-option{% if selected_setup_status == 'approved' %} selected{% endif %}"
+                                    data-value="approved"
+                                    data-label="Approved"
+                                >
+                                    Approved
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="eslx-select-option{% if selected_setup_status == 'rejected' %} selected{% endif %}"
+                                    data-value="rejected"
+                                    data-label="Rejected"
+                                >
+                                    Rejected
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="eslx-field">
+
+                        <label class="eslx-label">
+                            &nbsp;
+                        </label>
+
+                        <button
+                            type="submit"
+                            class="eslx-filter-button apply"
+                        >
+                            Apply
+                        </button>
+
+                    </div>
+
+
+                    <div class="eslx-field">
+
+                        <label class="eslx-label">
+                            &nbsp;
+                        </label>
+
+                        <button
+                            type="button"
+                            class="eslx-filter-button clear"
+                            id="eslxClearFilters"
+                        >
+                            Clear
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <section class="eslx-card eslx-record-card">
+
+        <div class="eslx-card-head">
+
+            <div>
+
+                <h2 class="eslx-card-title">
+                    Salary Setup Records
+                </h2>
+
+                <p class="eslx-card-description">
+                    Edit salary configuration and manage approval state before payroll generation.
+                </p>
+
+            </div>
+
+            <span class="eslx-count">
+                {{ page_obj.paginator.count|default:0 }}
+                record{{ page_obj.paginator.count|pluralize }}
+            </span>
+
+        </div>
+
+
+        <div class="eslx-card-body">
+
+            <form
+                method="post"
+                action="{% url 'employee_salary_bulk_action' %}"
+                id="eslxBulkForm"
+                class="eslx-protected-form"
+            >
+                {% csrf_token %}
+
+
+                <div
+                    class="eslx-bulk"
+                    id="eslxBulkPanel"
+                >
+
+                    <div class="eslx-bulk-info">
+
+                        <div class="eslx-selected-orb">
+
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M5 12L10 17L19 7"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                />
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <div class="eslx-bulk-title">
+                                <span id="eslxSelectedCount">0</span>
+                                <span>selected</span>
+                            </div>
+
+                            <div class="eslx-bulk-note">
+                                Choose an action for selected salary setups.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="eslx-bulk-actions">
+
+                        {% if can_approve_salary_setup %}
+
+                            <button
+                                type="button"
+                                class="eslx-bulk-btn eslx-bulk-approve"
+                                data-eslx-bulk="approve"
+                            >
+                                Approve Selected
+                            </button>
+
+                        {% endif %}
+
+                        <button
+                            type="button"
+                            class="eslx-bulk-btn eslx-bulk-activate"
+                            data-eslx-bulk="activate"
+                        >
+                            Activate
+                        </button>
+
+                        <button
+                            type="button"
+                            class="eslx-bulk-btn eslx-bulk-deactivate"
+                            data-eslx-bulk="deactivate"
+                        >
+                            Deactivate
+                        </button>
+
+                        {% if request.user.is_superuser or perms.salary_management.delete_salary %}
+
+                            <button
+                                type="button"
+                                class="eslx-bulk-btn eslx-bulk-delete"
+                                data-eslx-bulk="delete"
+                            >
+                                Delete
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="eslx-table-shell">
+
+                    <table class="eslx-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th class="eslx-c-check">
+
+                                    <input
+                                        type="checkbox"
+                                        class="eslx-check"
+                                        id="eslxSelectAll"
+                                    >
+
+                                </th>
+
+                                <th class="eslx-c-employee">
+                                    Employee
+                                </th>
+
+                                <th class="eslx-c-salary">
+                                    Salary
+                                </th>
+
+                                <th class="eslx-c-factory">
+                                    Factory
+                                </th>
+
+                                <th class="eslx-c-active">
+                                    Active
+                                </th>
+
+                                <th class="eslx-c-approval">
+                                    Approval
+                                </th>
+
+                                <th class="eslx-c-created">
+                                    Created
+                                </th>
+
+                                <th class="eslx-c-updated">
+                                    Updated
+                                </th>
+
+                                <th class="eslx-c-history">
+                                    History
+                                </th>
+
+                                <th class="eslx-c-action">
+                                    Action
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="eslxTableBody">
+
+                            {% for item in page_obj %}
+
+                                <tr class="eslx-data-row">
+
+                                    <td>
+
+                                        <input
+                                            type="checkbox"
+                                            name="selected_ids"
+                                            value="{{ item.id }}"
+                                            class="eslx-check eslx-row-check"
+                                        >
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <div class="eslx-employee">
+
+                                            <div class="eslx-avatar">
+
+                                                {% if item.employee.profile and item.employee.profile.profile_pic %}
+
+                                                    <img
+                                                        src="{{ item.employee.profile.profile_pic.url }}"
+                                                        alt=""
+                                                    >
+
+                                                {% else %}
+
+                                                    {{ item.employee.username|slice:":1"|upper }}
+
+                                                {% endif %}
+
+                                            </div>
+
+                                            <div class="eslx-employee-copy">
+
+                                                <span class="eslx-employee-name">
+                                                    {{ item.employee.get_full_name|default:item.employee.username }}
+                                                </span>
+
+                                                <span class="eslx-meta">
+
+                                                    {{ item.employee.username }}
+
+                                                    {% if item.employee.profile and item.employee.profile.enrollid %}
+                                                        · #{{ item.employee.profile.enrollid }}
+                                                    {% elif item.employee.attendance_map %}
+                                                        · #{{ item.employee.attendance_map.enrollid }}
+                                                    {% endif %}
+
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="eslx-money">
+                                            {{ item.monthly_salary|floatformat:2 }}
+                                        </span>
+
+                                        <span class="eslx-meta">
+                                            Monthly
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if item.employee.profile and item.employee.profile.factory %}
+
+                                            <span class="eslx-factory">
+                                                {{ item.employee.profile.factory.factory_name }}
+                                            </span>
+
+                                            {% if item.employee.profile.factory.factory_no %}
+
+                                                <span class="eslx-meta">
+                                                    No. {{ item.employee.profile.factory.factory_no }}
+                                                </span>
+
+                                            {% endif %}
+
+                                        {% else %}
+
+                                            <span class="eslx-badge gray">
+                                                Not assigned
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if item.is_active %}
+
+                                            <span class="eslx-badge green">
+                                                Active
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="eslx-badge red">
+                                                Inactive
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if item.setup_status == 'approved' %}
+
+                                            <span class="eslx-badge green">
+                                                Approved
+                                            </span>
+
+                                            <span class="eslx-meta">
+                                                {{ item.setup_approved_by|default:"-" }}
+                                            </span>
+
+                                        {% elif item.setup_status == 'rejected' %}
+
+                                            <span class="eslx-badge red">
+                                                Rejected
+                                            </span>
+
+                                            <span class="eslx-meta">
+                                                {{ item.setup_rejection_reason|default:"Needs correction"|truncatechars:20 }}
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="eslx-badge orange">
+                                                Draft
+                                            </span>
+
+                                            <span class="eslx-meta">
+                                                Admin review required
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="eslx-badge blue">
+                                            {{ item.created_at|date:"d M Y" }}
+                                        </span>
+
+                                        <span class="eslx-meta">
+                                            {{ item.created_by|default:"-" }}
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="eslx-badge orange">
+                                            {{ item.updated_at|date:"d M Y" }}
+                                        </span>
+
+                                        <span class="eslx-meta">
+                                            {{ item.updated_by|default:"-" }}
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="eslx-history-number">
+                                            {{ item.salary_sheet_count|default:0 }}
+                                        </span>
+
+                                        <span class="eslx-meta">
+                                            payroll
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <div class="eslx-actions">
+
+                                            {% if request.user.is_superuser or perms.salary_management.edit_salary %}
+
+                                                <a
+                                                    href="{% url 'employee_salary_update' item.id %}"
+                                                    class="eslx-action eslx-edit"
+                                                    data-eslx-tooltip="Edit Salary Setup"
+                                                    hx-boost="false"
+                                                >
+                                                    <svg viewBox="0 0 24 24" fill="none">
+                                                        <path
+                                                            d="M4 20L8.5 19L19 8.5L15.5 5L5 15.5L4 20Z"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+                                                    </svg>
+                                                </a>
+
+                                            {% endif %}
+
+
+                                            {% if can_approve_salary_setup and item.setup_status == 'draft' %}
+
+                                                <button
+                                                    type="button"
+                                                    class="eslx-action eslx-approve eslx-review-button"
+                                                    data-eslx-tooltip="Approve Setup"
+                                                    data-url="{% url 'employee_salary_setup_review' item.id %}"
+                                                    data-action="approve"
+                                                    data-name="{{ item.employee.get_full_name|default:item.employee.username }}"
+                                                >
+                                                    <svg viewBox="0 0 24 24" fill="none">
+                                                        <path
+                                                            d="M5 12L10 17L19 7"
+                                                            stroke="currentColor"
+                                                            stroke-width="2"
+                                                        />
+                                                    </svg>
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    class="eslx-action eslx-reject eslx-review-button"
+                                                    data-eslx-tooltip="Reject Setup"
+                                                    data-url="{% url 'employee_salary_setup_review' item.id %}"
+                                                    data-action="reject"
+                                                    data-name="{{ item.employee.get_full_name|default:item.employee.username }}"
+                                                >
+                                                    <svg viewBox="0 0 24 24" fill="none">
+                                                        <path
+                                                            d="M6 6L18 18M18 6L6 18"
+                                                            stroke="currentColor"
+                                                            stroke-width="2"
+                                                        />
+                                                    </svg>
+                                                </button>
+
+                                            {% endif %}
+
+
+                                            {% if request.user.is_superuser or perms.salary_management.delete_salary %}
+
+                                                <button
+                                                    type="button"
+                                                    class="eslx-action eslx-delete eslx-single-delete"
+                                                    data-eslx-tooltip="Delete Salary Setup"
+                                                    data-url="{% url 'employee_salary_delete' item.id %}"
+                                                    data-name="{{ item.employee.get_full_name|default:item.employee.username }}"
+                                                >
+                                                    <svg viewBox="0 0 24 24" fill="none">
+                                                        <path
+                                                            d="M4 7H20"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+                                                        <path
+                                                            d="M7 7L8 21H16L17 7"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+                                                    </svg>
+                                                </button>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr class="eslx-empty-row">
+
+                                    <td colspan="10">
+
+                                        <div class="eslx-empty">
+                                            No employee salary setup found.
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <div
+            class="eslx-infinite{% if not page_obj.has_next %} complete{% endif %}"
+            id="eslxInfinite"
+            data-current-page="{{ page_obj.number|default:1 }}"
+            data-has-next="{{ page_obj.has_next|yesno:'true,false' }}"
+        >
+
+            <span class="eslx-loader"></span>
+
+            <span id="eslxInfiniteText">
+
+                {% if page_obj.has_next %}
+                    Scroll to load more salary setup
+                {% else %}
+                    All salary setup loaded
+                {% endif %}
+
+            </span>
+
+        </div>
+
+    </section>
+
+</div>
+
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const toastItems = document.querySelectorAll('.app-toast');
+(function () {
+    "use strict";
 
-  toastItems.forEach(function (toast, index) {
-    setTimeout(function () {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateX(22px)';
-      toast.style.transition = '.22s ease';
+    const ESLX = {
 
-      setTimeout(function () {
-        toast.remove();
-      }, 230);
-    }, 3200 + index * 300);
-  });
+        pendingForm: null,
+        pendingAction: "",
+        requireReason: false,
+        reasonTargetId: "",
 
-  const searchInput = document.getElementById('employeeSearchInput');
-  const searchClearBtn = document.getElementById('searchClearBtn');
-  const dropdown = document.getElementById('employeeFloatingDropdown');
-  const dropdownScroll = document.getElementById('employeeFloatingScroll');
-  const suggestionItems = document.querySelectorAll('.es-suggestion-item');
+        loading: false,
+        hasNext: false,
+        currentPage: 1,
+        observer: null,
 
-  function toggleSearchClear() {
-    if (!searchClearBtn || !searchInput) return;
 
-    if ((searchInput.value || '').trim()) {
-      searchClearBtn.classList.add('show');
-    } else {
-      searchClearBtn.classList.remove('show');
-    }
-  }
+        init: function () {
 
-  function positionDropdown() {
-    if (!searchInput || !dropdown) return;
+            this.page =
+                document.getElementById(
+                    "eslxPage"
+                );
 
-    const rect = searchInput.getBoundingClientRect();
-    const gap = 6;
-    const dropdownHeight = Math.min(280, dropdown.scrollHeight || 280);
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
-    let top = rect.bottom + gap;
+            if (
+                !this.page ||
+                this.page.dataset.eslxReady ===
+                "true"
+            ) {
+                return;
+            }
 
-    if (spaceBelow < dropdownHeight + 20 && spaceAbove > dropdownHeight + 20) {
-      top = rect.top - dropdownHeight - gap;
-    }
+            this.page.dataset.eslxReady =
+                "true";
 
-    dropdown.style.left = rect.left + 'px';
-    dropdown.style.top = top + 'px';
-    dropdown.style.width = rect.width + 'px';
-  }
+            this.cache();
 
-  function showDropdown() {
-    if (!dropdown) return;
-    dropdown.classList.add('show');
-    positionDropdown();
-  }
+            this.bindProtectedForms();
+            this.bindKpis();
+            this.bindSearch();
+            this.bindSelects();
+            this.bindFilters();
+            this.bindSelection();
+            this.bindBulkActions();
+            this.bindReviewButtons(this.page);
+            this.bindSingleDelete(this.page);
+            this.bindTooltips();
+            this.bindConfirmPopup();
+            this.bindInfinite();
+            this.bindGlobal();
 
-  function hideDropdown() {
-    setTimeout(function () {
-      if (dropdown) {
-        dropdown.classList.remove('show');
-      }
-    }, 170);
-  }
+            this.updateSelection();
 
-  function filterSuggestions() {
-    if (!searchInput || !dropdown) return;
+        },
 
-    const value = (searchInput.value || '').toLowerCase().trim();
-    let visibleCount = 0;
 
-    suggestionItems.forEach(function (item) {
-      const text = (item.getAttribute('data-search') || item.innerText || '').toLowerCase();
+        cache: function () {
 
-      if (!value || text.includes(value)) {
-        item.style.display = 'flex';
-        visibleCount += 1;
-      } else {
-        item.style.display = 'none';
-      }
-    });
+            this.listUrl =
+                this.page.dataset.listUrl;
 
-    if (visibleCount > 0) {
-      if (dropdownScroll) {
-        dropdownScroll.scrollTop = 0;
-      }
-      showDropdown();
-    } else {
-      dropdown.classList.remove('show');
-    }
+            this.filterForm =
+                document.getElementById(
+                    "eslxFilterForm"
+                );
 
-    toggleSearchClear();
-  }
+            this.searchInput =
+                document.getElementById(
+                    "eslxSearch"
+                );
 
-  if (searchInput) {
-    toggleSearchClear();
+            this.searchMenu =
+                document.getElementById(
+                    "eslxSearchMenu"
+                );
 
-    searchInput.addEventListener('focus', function () {
-      filterSuggestions();
-    });
+            this.searchClear =
+                document.getElementById(
+                    "eslxSearchClear"
+                );
 
-    searchInput.addEventListener('click', function () {
-      filterSuggestions();
-    });
+            this.searchEmpty =
+                document.getElementById(
+                    "eslxSearchEmpty"
+                );
 
-    searchInput.addEventListener('input', function () {
-      filterSuggestions();
+            this.tableBody =
+                document.getElementById(
+                    "eslxTableBody"
+                );
 
-      if ((searchInput.value || '').trim() === '' && '{{ search|escapejs }}') {
-        window.location.href = "{% url 'employee_salary_list' %}";
-      }
-    });
+            this.bulkForm =
+                document.getElementById(
+                    "eslxBulkForm"
+                );
 
-    searchInput.addEventListener('blur', hideDropdown);
+            this.bulkPanel =
+                document.getElementById(
+                    "eslxBulkPanel"
+                );
 
-    window.addEventListener('scroll', function () {
-      if (dropdown && dropdown.classList.contains('show')) {
-        positionDropdown();
-      }
-    }, true);
+            this.selectedCount =
+                document.getElementById(
+                    "eslxSelectedCount"
+                );
 
-    window.addEventListener('resize', function () {
-      if (dropdown && dropdown.classList.contains('show')) {
-        positionDropdown();
-      }
-    });
-  }
+            this.selectAll =
+                document.getElementById(
+                    "eslxSelectAll"
+                );
 
-  if (searchClearBtn) {
-    searchClearBtn.addEventListener('click', function () {
-      window.location.href = "{% url 'employee_salary_list' %}";
-    });
-  }
+            this.reviewForm =
+                document.getElementById(
+                    "eslxReviewForm"
+                );
 
-  suggestionItems.forEach(function (item) {
-    item.addEventListener('mousedown', function (event) {
-      event.preventDefault();
+            this.reviewAction =
+                document.getElementById(
+                    "eslxReviewAction"
+                );
 
-      const value = item.getAttribute('data-value');
+            this.reviewReason =
+                document.getElementById(
+                    "eslxReviewReason"
+                );
 
-      if (value && searchInput) {
-        searchInput.value = value;
+            this.singleDeleteForm =
+                document.getElementById(
+                    "eslxSingleDeleteForm"
+                );
 
-        if (dropdown) {
-          dropdown.classList.remove('show');
+            this.confirmLayer =
+                document.getElementById(
+                    "eslxConfirmLayer"
+                );
+
+            this.confirmIcon =
+                document.getElementById(
+                    "eslxConfirmIcon"
+                );
+
+            this.confirmTitle =
+                document.getElementById(
+                    "eslxConfirmTitle"
+                );
+
+            this.confirmText =
+                document.getElementById(
+                    "eslxConfirmText"
+                );
+
+            this.confirmSelected =
+                document.getElementById(
+                    "eslxConfirmSelected"
+                );
+
+            this.reasonWrap =
+                document.getElementById(
+                    "eslxReasonWrap"
+                );
+
+            this.reasonLabel =
+                document.getElementById(
+                    "eslxReasonLabel"
+                );
+
+            this.reasonInput =
+                document.getElementById(
+                    "eslxReasonInput"
+                );
+
+            this.reasonError =
+                document.getElementById(
+                    "eslxReasonError"
+                );
+
+            this.confirmCancel =
+                document.getElementById(
+                    "eslxConfirmCancel"
+                );
+
+            this.confirmAction =
+                document.getElementById(
+                    "eslxConfirmAction"
+                );
+
+            this.tooltip =
+                document.getElementById(
+                    "eslxTooltip"
+                );
+
+            this.infinite =
+                document.getElementById(
+                    "eslxInfinite"
+                );
+
+            this.infiniteText =
+                document.getElementById(
+                    "eslxInfiniteText"
+                );
+
+            if (
+                this.infinite
+            ) {
+
+                this.currentPage =
+                    Number(
+                        this.infinite.dataset.currentPage
+                    ) || 1;
+
+                this.hasNext =
+                    this.infinite.dataset.hasNext ===
+                    "true";
+
+            }
+
+        },
+
+
+        bindProtectedForms: function () {
+
+            document
+                .querySelectorAll(
+                    ".eslx-protected-form"
+                )
+                .forEach(
+                    function (form) {
+
+                        if (
+                            form.dataset.eslxProtected ===
+                            "true"
+                        ) {
+                            return;
+                        }
+
+                        form.dataset.eslxProtected =
+                            "true";
+
+                        form.addEventListener(
+                            "submit",
+                            function (event) {
+
+                                event.preventDefault();
+                                event.stopImmediatePropagation();
+
+                                return false;
+
+                            },
+                            true
+                        );
+
+                        form.addEventListener(
+                            "keydown",
+                            function (event) {
+
+                                if (
+                                    event.key ===
+                                    "Enter"
+                                ) {
+
+                                    event.preventDefault();
+                                    event.stopPropagation();
+
+                                }
+
+                            }
+                        );
+
+                    }
+                );
+
+        },
+
+
+        bindKpis: function () {
+
+            document
+                .getElementById(
+                    "eslxKpiTotal"
+                )
+                ?.addEventListener(
+                    "click",
+                    () => {
+
+                        window.location.href =
+                            this.listUrl;
+
+                    }
+                );
+
+            document
+                .getElementById(
+                    "eslxKpiActive"
+                )
+                ?.addEventListener(
+                    "click",
+                    () => {
+
+                        const url =
+                            new URL(
+                                this.listUrl,
+                                window.location.origin
+                            );
+
+                        url.searchParams.set(
+                            "status",
+                            "active"
+                        );
+
+                        window.location.href =
+                            url.toString();
+
+                    }
+                );
+
+            document
+                .getElementById(
+                    "eslxKpiFiltered"
+                )
+                ?.addEventListener(
+                    "click",
+                    () => {
+
+                        document
+                            .getElementById(
+                                "eslxFilterCard"
+                            )
+                            ?.scrollIntoView({
+                                behavior:
+                                    "smooth",
+
+                                block:
+                                    "center"
+                            });
+
+                    }
+                );
+
+        },
+
+
+        bindSearch: function () {
+
+            if (
+                !this.searchInput ||
+                !this.searchMenu
+            ) {
+                return;
+            }
+
+            const items =
+                Array.from(
+                    this.searchMenu
+                        .querySelectorAll(
+                            ".eslx-search-item"
+                        )
+                );
+
+            const filter =
+                () => {
+
+                    const keyword =
+                        this.searchInput
+                            .value
+                            .toLowerCase()
+                            .trim();
+
+                    let visibleCount =
+                        0;
+
+                    items.forEach(
+                        function (item) {
+
+                            const text =
+                                (
+                                    item.dataset.search ||
+                                    ""
+                                )
+                                .toLowerCase();
+
+                            const show =
+                                !keyword ||
+                                text.includes(
+                                    keyword
+                                );
+
+                            item.style.display =
+                                show
+                                    ? "flex"
+                                    : "none";
+
+                            if (
+                                show
+                            ) {
+                                visibleCount +=
+                                    1;
+                            }
+
+                        }
+                    );
+
+                    if (
+                        this.searchEmpty
+                    ) {
+
+                        this.searchEmpty
+                            .style
+                            .display =
+                            visibleCount
+                                ? "none"
+                                : "block";
+
+                    }
+
+                    this.searchMenu
+                        .classList
+                        .add(
+                            "show"
+                        );
+
+                    this.searchClear
+                        ?.classList
+                        .toggle(
+                            "show",
+                            Boolean(
+                                this.searchInput
+                                    .value
+                                    .trim()
+                            )
+                        );
+
+                };
+
+            this.searchInput
+                .addEventListener(
+                    "focus",
+                    filter
+                );
+
+            this.searchInput
+                .addEventListener(
+                    "input",
+                    filter
+                );
+
+            items.forEach(
+                (
+                    item
+                ) => {
+
+                    item.addEventListener(
+                        "click",
+                        () => {
+
+                            this.searchInput.value =
+                                item.dataset.value ||
+                                "";
+
+                            this.searchMenu
+                                .classList
+                                .remove(
+                                    "show"
+                                );
+
+                            this.filterForm
+                                .submit();
+
+                        }
+                    );
+
+                }
+            );
+
+            this.searchClear
+                ?.addEventListener(
+                    "click",
+                    () => {
+
+                        this.searchInput.value =
+                            "";
+
+                        this.searchClear
+                            .classList
+                            .remove(
+                                "show"
+                            );
+
+                        this.searchInput
+                            .focus();
+
+                    }
+                );
+
+        },
+
+
+        bindSelects: function () {
+
+            this.page
+                .querySelectorAll(
+                    "[data-eslx-select]"
+                )
+                .forEach(
+                    (
+                        select
+                    ) => {
+
+                        const trigger =
+                            select.querySelector(
+                                ".eslx-select-trigger"
+                            );
+
+                        const current =
+                            select.querySelector(
+                                ".eslx-select-current"
+                            );
+
+                        const hidden =
+                            this.page
+                                .querySelector(
+                                    select.dataset.input
+                                );
+
+                        if (
+                            !trigger ||
+                            !current ||
+                            !hidden
+                        ) {
+                            return;
+                        }
+
+                        trigger.addEventListener(
+                            "click",
+                            (
+                                event
+                            ) => {
+
+                                event.preventDefault();
+                                event.stopPropagation();
+
+                                const opening =
+                                    !select
+                                        .classList
+                                        .contains(
+                                            "open"
+                                        );
+
+                                this.page
+                                    .querySelectorAll(
+                                        "[data-eslx-select].open"
+                                    )
+                                    .forEach(
+                                        function (other) {
+
+                                            other
+                                                .classList
+                                                .remove(
+                                                    "open"
+                                                );
+
+                                        }
+                                    );
+
+                                if (
+                                    opening
+                                ) {
+
+                                    select
+                                        .classList
+                                        .add(
+                                            "open"
+                                        );
+
+                                }
+
+                            }
+                        );
+
+                        select
+                            .querySelectorAll(
+                                ".eslx-select-option"
+                            )
+                            .forEach(
+                                (
+                                    option
+                                ) => {
+
+                                    option.addEventListener(
+                                        "click",
+                                        (
+                                            event
+                                        ) => {
+
+                                            event.preventDefault();
+                                            event.stopPropagation();
+
+                                            hidden.value =
+                                                option.dataset.value ||
+                                                "";
+
+                                            current.textContent =
+                                                option.dataset.label ||
+                                                option.textContent.trim();
+
+                                            select
+                                                .querySelectorAll(
+                                                    ".eslx-select-option"
+                                                )
+                                                .forEach(
+                                                    function (item) {
+
+                                                        item
+                                                            .classList
+                                                            .remove(
+                                                                "selected"
+                                                            );
+
+                                                    }
+                                                );
+
+                                            option
+                                                .classList
+                                                .add(
+                                                    "selected"
+                                                );
+
+                                            select
+                                                .classList
+                                                .remove(
+                                                    "open"
+                                                );
+
+                                        }
+                                    );
+
+                                }
+                            );
+
+                    }
+                );
+
+        },
+
+
+        bindFilters: function () {
+
+            document
+                .getElementById(
+                    "eslxClearFilters"
+                )
+                ?.addEventListener(
+                    "click",
+                    () => {
+
+                        window.location.href =
+                            this.listUrl;
+
+                    }
+                );
+
+        },
+
+
+        getChecks: function () {
+
+            if (
+                !this.tableBody
+            ) {
+                return [];
+            }
+
+            return Array.from(
+                this.tableBody
+                    .querySelectorAll(
+                        ".eslx-row-check"
+                    )
+            );
+
+        },
+
+
+        bindSelection: function () {
+
+            this.tableBody
+                ?.addEventListener(
+                    "change",
+                    (
+                        event
+                    ) => {
+
+                        if (
+                            event.target
+                                .classList
+                                .contains(
+                                    "eslx-row-check"
+                                )
+                        ) {
+
+                            this.updateSelection();
+
+                        }
+
+                    }
+                );
+
+            this.selectAll
+                ?.addEventListener(
+                    "change",
+                    () => {
+
+                        this.getChecks()
+                            .forEach(
+                                (
+                                    checkbox
+                                ) => {
+
+                                    checkbox.checked =
+                                        this.selectAll.checked;
+
+                                }
+                            );
+
+                        this.updateSelection();
+
+                    }
+                );
+
+        },
+
+
+        updateSelection: function () {
+
+            const checks =
+                this.getChecks();
+
+            const selected =
+                checks.filter(
+                    function (checkbox) {
+
+                        return checkbox.checked;
+
+                    }
+                );
+
+            if (
+                this.selectedCount
+            ) {
+
+                this.selectedCount.textContent =
+                    selected.length;
+
+            }
+
+            this.bulkPanel
+                ?.classList
+                .toggle(
+                    "show",
+                    selected.length >
+                    0
+                );
+
+            if (
+                this.selectAll
+            ) {
+
+                this.selectAll.checked =
+                    checks.length > 0 &&
+                    checks.length ===
+                    selected.length;
+
+                this.selectAll.indeterminate =
+                    selected.length > 0 &&
+                    selected.length <
+                    checks.length;
+
+            }
+
+        },
+
+
+        bindBulkActions: function () {
+
+            this.page
+                .querySelectorAll(
+                    "[data-eslx-bulk]"
+                )
+                .forEach(
+                    (
+                        button
+                    ) => {
+
+                        button.addEventListener(
+                            "click",
+                            () => {
+
+                                const action =
+                                    button.dataset.eslxBulk;
+
+                                const count =
+                                    this.getChecks()
+                                        .filter(
+                                            function (checkbox) {
+
+                                                return checkbox.checked;
+
+                                            }
+                                        )
+                                        .length;
+
+                                if (
+                                    !count
+                                ) {
+                                    return;
+                                }
+
+                                const configs = {
+
+                                    approve: {
+                                        type:
+                                            "approve",
+
+                                        title:
+                                            "Approve selected salary setups?",
+
+                                        message:
+                                            "Selected Draft salary setups will be approved.",
+
+                                        action:
+                                            "approve"
+                                    },
+
+                                    activate: {
+                                        type:
+                                            "activate",
+
+                                        title:
+                                            "Activate selected salary setups?",
+
+                                        message:
+                                            "Selected salary setups will become Active.",
+
+                                        action:
+                                            "activate"
+                                    },
+
+                                    deactivate: {
+                                        type:
+                                            "deactivate",
+
+                                        title:
+                                            "Deactivate selected salary setups?",
+
+                                        message:
+                                            "Selected salary setups will become Inactive.",
+
+                                        action:
+                                            "deactivate"
+                                    },
+
+                                    delete: {
+                                        type:
+                                            "delete",
+
+                                        title:
+                                            "Delete selected salary setups?",
+
+                                        message:
+                                            "Only salary setups without protected payroll history can be deleted.",
+
+                                        action:
+                                            "delete"
+                                    }
+
+                                };
+
+                                const config =
+                                    configs[action];
+
+                                if (
+                                    !config
+                                ) {
+                                    return;
+                                }
+
+                                this.openConfirm({
+                                    ...config,
+
+                                    form:
+                                        this.bulkForm,
+
+                                    selected:
+                                        count
+                                });
+
+                            }
+                        );
+
+                    }
+                );
+
+        },
+
+
+        bindReviewButtons: function (
+            scope
+        ) {
+
+            scope
+                .querySelectorAll(
+                    ".eslx-review-button"
+                )
+                .forEach(
+                    (
+                        button
+                    ) => {
+
+                        if (
+                            button.dataset.eslxBound ===
+                            "true"
+                        ) {
+                            return;
+                        }
+
+                        button.dataset.eslxBound =
+                            "true";
+
+                        button.addEventListener(
+                            "click",
+                            () => {
+
+                                const action =
+                                    button.dataset.action;
+
+                                const name =
+                                    button.dataset.name ||
+                                    "this employee";
+
+                                this.reviewForm.action =
+                                    button.dataset.url;
+
+                                this.reviewAction.value =
+                                    action;
+
+                                this.reviewReason.value =
+                                    "";
+
+                                if (
+                                    action ===
+                                    "approve"
+                                ) {
+
+                                    this.openConfirm({
+                                        type:
+                                            "approve",
+
+                                        title:
+                                            "Approve salary setup?",
+
+                                        message:
+                                            name +
+                                            " salary setup will be approved.",
+
+                                        form:
+                                            this.reviewForm,
+
+                                        action:
+                                            "",
+
+                                        selected:
+                                            0,
+
+                                        reason:
+                                            false
+                                    });
+
+                                } else {
+
+                                    this.openConfirm({
+                                        type:
+                                            "reject",
+
+                                        title:
+                                            "Reject salary setup?",
+
+                                        message:
+                                            name +
+                                            " salary setup will be rejected.",
+
+                                        form:
+                                            this.reviewForm,
+
+                                        action:
+                                            "",
+
+                                        selected:
+                                            0,
+
+                                        reason:
+                                            true,
+
+                                        reasonLabel:
+                                            "Reason for rejecting salary setup",
+
+                                        reasonTarget:
+                                            "eslxReviewReason"
+                                    });
+
+                                }
+
+                            }
+                        );
+
+                    }
+                );
+
+        },
+
+
+        bindSingleDelete: function (
+            scope
+        ) {
+
+            scope
+                .querySelectorAll(
+                    ".eslx-single-delete"
+                )
+                .forEach(
+                    (
+                        button
+                    ) => {
+
+                        if (
+                            button.dataset.deleteBound ===
+                            "true"
+                        ) {
+                            return;
+                        }
+
+                        button.dataset.deleteBound =
+                            "true";
+
+                        button.addEventListener(
+                            "click",
+                            () => {
+
+                                const name =
+                                    button.dataset.name ||
+                                    "this employee";
+
+                                this.singleDeleteForm.action =
+                                    button.dataset.url;
+
+                                this.openConfirm({
+                                    type:
+                                        "delete",
+
+                                    title:
+                                        "Delete salary setup?",
+
+                                    message:
+                                        "The salary setup for " +
+                                        name +
+                                        " will be deleted only when no protected payroll history exists.",
+
+                                    form:
+                                        this.singleDeleteForm,
+
+                                    action:
+                                        "",
+
+                                    selected:
+                                        0
+                                });
+
+                            }
+                        );
+
+                    }
+                );
+
+        },
+
+
+        setConfirmType: function (
+            type
+        ) {
+
+            this.confirmIcon.className =
+                "eslx-confirm-icon";
+
+            if (
+                type
+            ) {
+
+                this.confirmIcon
+                    .classList
+                    .add(
+                        type
+                    );
+
+            }
+
+            if (
+                type ===
+                "delete" ||
+                type ===
+                "reject"
+            ) {
+
+                this.confirmAction.textContent =
+                    type ===
+                    "reject"
+                        ? "Reject"
+                        : "Delete";
+
+                this.confirmAction
+                    .style
+                    .setProperty(
+                        "background",
+                        "#dc2626",
+                        "important"
+                    );
+
+                this.confirmAction
+                    .style
+                    .setProperty(
+                        "border-color",
+                        "#dc2626",
+                        "important"
+                    );
+
+            } else if (
+                type ===
+                "activate" ||
+                type ===
+                "approve"
+            ) {
+
+                this.confirmAction.textContent =
+                    type ===
+                    "approve"
+                        ? "Approve"
+                        : "Activate";
+
+                this.confirmAction
+                    .style
+                    .setProperty(
+                        "background",
+                        "#15803d",
+                        "important"
+                    );
+
+                this.confirmAction
+                    .style
+                    .setProperty(
+                        "border-color",
+                        "#15803d",
+                        "important"
+                    );
+
+            } else if (
+                type ===
+                "deactivate"
+            ) {
+
+                this.confirmAction.textContent =
+                    "Deactivate";
+
+                this.confirmAction
+                    .style
+                    .setProperty(
+                        "background",
+                        "#a16207",
+                        "important"
+                    );
+
+                this.confirmAction
+                    .style
+                    .setProperty(
+                        "border-color",
+                        "#a16207",
+                        "important"
+                    );
+
+            } else {
+
+                this.confirmAction.textContent =
+                    "Confirm";
+
+                this.confirmAction
+                    .style
+                    .setProperty(
+                        "background",
+                        "#2563eb",
+                        "important"
+                    );
+
+            }
+
+        },
+
+
+        openConfirm: function (
+            options
+        ) {
+
+            this.pendingForm =
+                options.form ||
+                null;
+
+            this.pendingAction =
+                options.action ||
+                "";
+
+            this.requireReason =
+                Boolean(
+                    options.reason
+                );
+
+            this.reasonTargetId =
+                options.reasonTarget ||
+                "";
+
+            this.confirmTitle.textContent =
+                options.title ||
+                "Confirm Action";
+
+            this.confirmText.textContent =
+                options.message ||
+                "Please confirm this action.";
+
+            this.setConfirmType(
+                options.type
+            );
+
+            if (
+                options.selected >
+                0
+            ) {
+
+                this.confirmSelected.textContent =
+                    options.selected +
+                    " salary setup" +
+                    (
+                        options.selected >
+                        1
+                            ? "s"
+                            : ""
+                    ) +
+                    " selected";
+
+                this.confirmSelected
+                    .classList
+                    .add(
+                        "eslx-visible"
+                    );
+
+            } else {
+
+                this.confirmSelected
+                    .classList
+                    .remove(
+                        "eslx-visible"
+                    );
+
+            }
+
+            this.reasonInput.value =
+                "";
+
+            this.reasonError
+                .classList
+                .remove(
+                    "eslx-visible"
+                );
+
+            this.reasonWrap
+                .classList
+                .toggle(
+                    "eslx-visible",
+                    this.requireReason
+                );
+
+            this.reasonLabel.textContent =
+                options.reasonLabel ||
+                "Reason";
+
+            this.confirmAction.disabled =
+                false;
+
+            this.confirmLayer
+                .classList
+                .add(
+                    "eslx-visible"
+                );
+
+            document.body
+                .classList
+                .add(
+                    "eslx-lock"
+                );
+
+            if (
+                this.requireReason
+            ) {
+
+                this.reasonInput.focus();
+
+            } else {
+
+                this.confirmAction.focus();
+
+            }
+
+        },
+
+
+        closeConfirm: function () {
+
+            this.confirmLayer
+                .classList
+                .remove(
+                    "eslx-visible"
+                );
+
+            document.body
+                .classList
+                .remove(
+                    "eslx-lock"
+                );
+
+            this.pendingForm =
+                null;
+
+            this.pendingAction =
+                "";
+
+            this.requireReason =
+                false;
+
+            this.reasonTargetId =
+                "";
+
+            this.reasonInput.value =
+                "";
+
+            this.reasonError
+                .classList
+                .remove(
+                    "eslx-visible"
+                );
+
+        },
+
+
+        bindConfirmPopup: function () {
+
+            this.confirmCancel
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        this.closeConfirm();
+
+                    }
+                );
+
+            this.confirmLayer
+                .addEventListener(
+                    "click",
+                    (
+                        event
+                    ) => {
+
+                        if (
+                            event.target ===
+                            this.confirmLayer
+                        ) {
+
+                            this.closeConfirm();
+
+                        }
+
+                    }
+                );
+
+            this.confirmAction
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        if (
+                            !this.pendingForm
+                        ) {
+                            return;
+                        }
+
+                        const reason =
+                            this.reasonInput
+                                .value
+                                .trim();
+
+                        if (
+                            this.requireReason &&
+                            !reason
+                        ) {
+
+                            this.reasonError
+                                .classList
+                                .add(
+                                    "eslx-visible"
+                                );
+
+                            this.reasonInput
+                                .focus();
+
+                            return;
+
+                        }
+
+                        if (
+                            this.reasonTargetId
+                        ) {
+
+                            const target =
+                                document.getElementById(
+                                    this.reasonTargetId
+                                );
+
+                            if (
+                                target
+                            ) {
+
+                                target.value =
+                                    reason;
+
+                            }
+
+                        }
+
+                        if (
+                            this.pendingAction
+                        ) {
+
+                            let input =
+                                this.pendingForm
+                                    .querySelector(
+                                        'input[name="bulk_action"]'
+                                    );
+
+                            if (
+                                !input
+                            ) {
+
+                                input =
+                                    document.createElement(
+                                        "input"
+                                    );
+
+                                input.type =
+                                    "hidden";
+
+                                input.name =
+                                    "bulk_action";
+
+                                this.pendingForm
+                                    .appendChild(
+                                        input
+                                    );
+
+                            }
+
+                            input.value =
+                                this.pendingAction;
+
+                        }
+
+                        this.confirmAction.disabled =
+                            true;
+
+                        this.confirmAction.textContent =
+                            "Processing...";
+
+                        HTMLFormElement
+                            .prototype
+                            .submit
+                            .call(
+                                this.pendingForm
+                            );
+
+                    }
+                );
+
+        },
+
+
+        bindTooltips: function () {
+
+            document.addEventListener(
+                "mouseover",
+                (
+                    event
+                ) => {
+
+                    const target =
+                        event.target.closest(
+                            "[data-eslx-tooltip]"
+                        );
+
+                    if (
+                        !target ||
+                        !this.tooltip
+                    ) {
+                        return;
+                    }
+
+                    const rect =
+                        target
+                            .getBoundingClientRect();
+
+                    this.tooltip.textContent =
+                        target.dataset.eslxTooltip;
+
+                    this.tooltip.style.display =
+                        "block";
+
+                    const tooltipRect =
+                        this.tooltip
+                            .getBoundingClientRect();
+
+                    let left =
+                        rect.left +
+                        rect.width /
+                        2 -
+                        tooltipRect.width /
+                        2;
+
+                    left =
+                        Math.max(
+                            8,
+                            Math.min(
+                                left,
+                                window.innerWidth -
+                                tooltipRect.width -
+                                8
+                            )
+                        );
+
+                    this.tooltip.style.left =
+                        left +
+                        "px";
+
+                    this.tooltip.style.top =
+                        (
+                            rect.top -
+                            tooltipRect.height -
+                            7
+                        ) +
+                        "px";
+
+                }
+            );
+
+            document.addEventListener(
+                "mouseout",
+                (
+                    event
+                ) => {
+
+                    if (
+                        event.target.closest(
+                            "[data-eslx-tooltip]"
+                        ) &&
+                        this.tooltip
+                    ) {
+
+                        this.tooltip.style.display =
+                            "none";
+
+                    }
+
+                }
+            );
+
+        },
+
+
+        bindInfinite: function () {
+
+            if (
+                !this.infinite ||
+                !this.hasNext ||
+                !(
+                    "IntersectionObserver"
+                    in window
+                )
+            ) {
+                return;
+            }
+
+            this.observer =
+                new IntersectionObserver(
+                    (
+                        entries
+                    ) => {
+
+                        entries.forEach(
+                            (
+                                entry
+                            ) => {
+
+                                if (
+                                    entry.isIntersecting
+                                ) {
+
+                                    this.loadNext();
+
+                                }
+
+                            }
+                        );
+
+                    },
+                    {
+                        rootMargin:
+                            "250px 0px"
+                    }
+                );
+
+            this.observer.observe(
+                this.infinite
+            );
+
+        },
+
+
+        loadNext: function () {
+
+            if (
+                this.loading ||
+                !this.hasNext
+            ) {
+                return;
+            }
+
+            this.loading =
+                true;
+
+            this.infiniteText.textContent =
+                "Loading more salary setup...";
+
+            const url =
+                new URL(
+                    window.location.href
+                );
+
+            url.searchParams.set(
+                "page",
+                this.currentPage +
+                1
+            );
+
+            fetch(
+                url.toString(),
+                {
+                    headers: {
+                        "X-Requested-With":
+                            "XMLHttpRequest"
+                    }
+                }
+            )
+            .then(
+                (
+                    response
+                ) => {
+
+                    if (
+                        !response.ok
+                    ) {
+
+                        throw new Error(
+                            "Unable to load more salary setup."
+                        );
+
+                    }
+
+                    return response.text();
+
+                }
+            )
+            .then(
+                (
+                    html
+                ) => {
+
+                    const doc =
+                        new DOMParser()
+                            .parseFromString(
+                                html,
+                                "text/html"
+                            );
+
+                    const rows =
+                        doc.querySelectorAll(
+                            "#eslxTableBody .eslx-data-row"
+                        );
+
+                    this.tableBody
+                        .querySelectorAll(
+                            ".eslx-empty-row"
+                        )
+                        .forEach(
+                            function (row) {
+
+                                row.remove();
+
+                            }
+                        );
+
+                    rows.forEach(
+                        (
+                            row
+                        ) => {
+
+                            this.tableBody
+                                .appendChild(
+                                    row
+                                );
+
+                        }
+                    );
+
+                    const next =
+                        doc.getElementById(
+                            "eslxInfinite"
+                        );
+
+                    this.currentPage +=
+                        1;
+
+                    this.hasNext =
+                        next
+                            ? next.dataset.hasNext ===
+                              "true"
+                            : false;
+
+                    this.bindReviewButtons(
+                        this.tableBody
+                    );
+
+                    this.bindSingleDelete(
+                        this.tableBody
+                    );
+
+                    this.updateSelection();
+
+                    if (
+                        this.hasNext
+                    ) {
+
+                        this.infiniteText.textContent =
+                            "Scroll to load more salary setup";
+
+                    } else {
+
+                        this.infinite
+                            .classList
+                            .add(
+                                "complete"
+                            );
+
+                        this.infiniteText.textContent =
+                            "All salary setup loaded";
+
+                        this.observer
+                            ?.disconnect();
+
+                    }
+
+                }
+            )
+            .catch(
+                (
+                    error
+                ) => {
+
+                    this.hasNext =
+                        false;
+
+                    this.infinite
+                        .classList
+                        .add(
+                            "complete"
+                        );
+
+                    this.infiniteText.textContent =
+                        error.message;
+
+                }
+            )
+            .finally(
+                () => {
+
+                    this.loading =
+                        false;
+
+                }
+            );
+
+        },
+
+
+        bindGlobal: function () {
+
+            document.addEventListener(
+                "click",
+                (
+                    event
+                ) => {
+
+                    if (
+                        !event.target.closest(
+                            "[data-eslx-select]"
+                        )
+                    ) {
+
+                        this.page
+                            .querySelectorAll(
+                                "[data-eslx-select].open"
+                            )
+                            .forEach(
+                                function (
+                                    select
+                                ) {
+
+                                    select
+                                        .classList
+                                        .remove(
+                                            "open"
+                                        );
+
+                                }
+                            );
+
+                    }
+
+                    if (
+                        !event.target.closest(
+                            ".eslx-search-field"
+                        )
+                    ) {
+
+                        this.searchMenu
+                            ?.classList
+                            .remove(
+                                "show"
+                            );
+
+                    }
+
+                }
+            );
+
+            document.addEventListener(
+                "keydown",
+                (
+                    event
+                ) => {
+
+                    if (
+                        event.key ===
+                        "Escape"
+                    ) {
+
+                        if (
+                            this.confirmLayer
+                                ?.classList
+                                .contains(
+                                    "eslx-visible"
+                                )
+                        ) {
+
+                            this.closeConfirm();
+
+                        }
+
+                    }
+
+                }
+            );
+
         }
 
-        const form = document.getElementById('employeeSearchForm');
-        if (form) {
-          form.submit();
-        }
-      }
-    });
-  });
+    };
 
-  const selectAll = document.getElementById('selectAllRows');
-  const rowChecks = document.querySelectorAll('.row-check');
-  const bulkBar = document.getElementById('bulkBar');
-  const selectedCount = document.getElementById('selectedCount');
 
-  function updateBulkBar() {
-    const checked = document.querySelectorAll('.row-check:checked').length;
+    function eslxBoot() {
 
-    if (selectedCount) {
-      selectedCount.textContent = checked;
-    }
+        requestAnimationFrame(
+            function () {
 
-    if (bulkBar) {
-      if (checked > 0) {
-        bulkBar.classList.add('show');
-      } else {
-        bulkBar.classList.remove('show');
-      }
-    }
+                ESLX.init();
 
-    if (selectAll) {
-      selectAll.checked = checked > 0 && checked === rowChecks.length;
-      selectAll.indeterminate = checked > 0 && checked < rowChecks.length;
-    }
-  }
-
-  if (selectAll) {
-    selectAll.addEventListener('change', function () {
-      rowChecks.forEach(function (check) {
-        check.checked = selectAll.checked;
-      });
-
-      updateBulkBar();
-    });
-  }
-
-  rowChecks.forEach(function (check) {
-    check.addEventListener('change', updateBulkBar);
-  });
-
-  let activeForm = null;
-  let activeButton = null;
-
-  const overlay = document.getElementById('deleteConfirmOverlay');
-  const title = document.getElementById('deleteConfirmTitle');
-  const message = document.getElementById('deleteConfirmMessage');
-  const cancelBtn = document.getElementById('deleteCancelBtn');
-  const confirmBtn = document.getElementById('deleteConfirmBtn');
-  const singleDeleteForm = document.getElementById('singleDeleteForm');
-
-  function openConfirm(confirmTitle, confirmMessage, form, button) {
-    activeForm = form;
-    activeButton = button;
-
-    if (title) {
-      title.textContent = confirmTitle || 'Confirm action?';
-    }
-
-    if (message) {
-      message.textContent = confirmMessage || 'Please confirm this action.';
-    }
-
-    if (overlay) {
-      overlay.classList.add('show');
-    }
-  }
-
-  function closeConfirm() {
-    activeForm = null;
-    activeButton = null;
-
-    if (overlay) {
-      overlay.classList.remove('show');
-    }
-  }
-
-  document.querySelectorAll('.js-single-delete').forEach(function (button) {
-    button.addEventListener('click', function () {
-      const url = button.getAttribute('data-url');
-      const name = button.getAttribute('data-name') || 'this employee';
-
-      if (!singleDeleteForm || !url) return;
-
-      singleDeleteForm.setAttribute('action', url);
-
-      openConfirm(
-        'Permanently delete salary setup?',
-        'Salary setup for ' + name + ' will be permanently deleted. This action cannot be undone.',
-        singleDeleteForm,
-        button
-      );
-    });
-  });
-
-  document.querySelectorAll('.js-bulk-submit').forEach(function (button) {
-    button.addEventListener('click', function (event) {
-      event.preventDefault();
-
-      const checked = document.querySelectorAll('.row-check:checked').length;
-
-      if (checked <= 0) {
-        openConfirm(
-          'No row selected',
-          'Please select at least one salary setup first.',
-          null,
-          null
+            }
         );
-        return;
-      }
 
-      const form = document.getElementById('bulkActionForm');
-      openConfirm(
-        button.getAttribute('data-title') || 'Confirm action?',
-        button.getAttribute('data-message') || 'Please confirm this bulk action.',
-        form,
-        button
-      );
-    });
-  });
+    }
 
-  if (cancelBtn) {
-    cancelBtn.addEventListener('click', closeConfirm);
-  }
 
-  if (overlay) {
-    overlay.addEventListener('click', function (event) {
-      if (event.target === overlay) {
-        closeConfirm();
-      }
-    });
-  }
+    if (
+        document.readyState ===
+        "loading"
+    ) {
 
-  if (confirmBtn) {
-    confirmBtn.addEventListener('click', function () {
-      if (!activeForm) {
-        closeConfirm();
-        return;
-      }
+        document.addEventListener(
+            "DOMContentLoaded",
+            eslxBoot,
+            {
+                once: true
+            }
+        );
 
-      if (activeButton && activeButton.name && activeButton.value) {
-        let hiddenInput = activeForm.querySelector('input[name="' + activeButton.name + '"][type="hidden"]');
+    } else {
 
-        if (!hiddenInput) {
-          hiddenInput = document.createElement('input');
-          hiddenInput.type = 'hidden';
-          hiddenInput.name = activeButton.name;
-          activeForm.appendChild(hiddenInput);
-        }
+        eslxBoot();
 
-        hiddenInput.value = activeButton.value;
-      }
+    }
 
-      activeForm.submit();
-    });
-  }
-
-  updateBulkBar();
-});
+})();
 </script>
+
 {% endblock %}

@@ -4,1359 +4,4549 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block content %}
+
 <style>
-  :root {
-    --sf-bg: #f5f7fb;
-    --sf-card: #ffffff;
-    --sf-text: #1f2937;
-    --sf-muted: #667085;
-    --sf-line: #e8edf5;
-    --sf-primary: #4f63f2;
-    --sf-primary-soft: #eef1ff;
-    --sf-green: #16a34a;
-    --sf-green-soft: #eaf8ef;
-    --sf-yellow: #b7791f;
-    --sf-yellow-soft: #fff7df;
-    --sf-red: #dc2626;
-    --sf-red-soft: #fff0f0;
-    --sf-purple: #7c3aed;
-    --sf-purple-soft: #f2edff;
-    --sf-shadow: 0 12px 28px rgba(15, 23, 42, .07);
-    --sf-shadow-hover: 0 18px 38px rgba(15, 23, 42, .11);
-  }
-
-  html,
-  body {
-    overflow-x: hidden;
-    background: var(--sf-bg) !important;
-  }
-
-  .salary-form-page,
-  .salary-form-page * {
-    box-sizing: border-box;
-  }
-
-  .salary-form-page {
-    font-size: 11px;
-    color: var(--sf-text);
-    animation: sfPageIn .24s ease both;
-  }
-
-  .sf-hero {
-    position: relative;
-    overflow: hidden;
-    border-radius: 20px;
-    padding: 16px 18px;
-    margin-bottom: 10px;
-    background:
-      radial-gradient(circle at 92% 5%, rgba(255,255,255,.22), transparent 28%),
-      linear-gradient(135deg, #4f63f2 0%, #477fe5 50%, #15a9be 100%);
-    color: #fff;
-    box-shadow: 0 16px 34px rgba(79, 99, 242, .22);
-  }
-
-  .sf-hero::before {
-    content: "";
-    position: absolute;
-    width: 170px;
-    height: 170px;
-    right: -52px;
-    top: -72px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.15);
-    animation: sfFloat 6s ease-in-out infinite;
-  }
-
-  .sf-hero-inner {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .sf-title {
-    margin: 0 0 4px;
-    color: #fff;
-    font-size: 19px;
-    font-weight: 900;
-    letter-spacing: -.02em;
-  }
-
-  .sf-subtitle {
-    margin: 0;
-    color: rgba(255,255,255,.88);
-    font-size: 10.5px;
-    font-weight: 700;
-  }
-
-  .sf-actions {
-    display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
-  }
-
-  .sf-btn {
-    border: 0;
-    border-radius: 10px;
-    padding: 7px 10px;
-    min-height: 32px;
-    font-size: 10.5px;
-    font-weight: 900;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    transition: .18s ease;
-    white-space: nowrap;
-    text-decoration: none !important;
-    cursor: pointer;
-    line-height: 1;
-  }
-
-  .sf-btn:hover {
-    transform: translateY(-2px);
-  }
-
-  .sf-btn-white {
-    background: #fff;
-    color: #344054;
-    box-shadow: 0 8px 18px rgba(0,0,0,.12);
-  }
-
-  .sf-btn-primary {
-    background: linear-gradient(135deg, #4f63f2, #6876f6);
-    color: #fff;
-    box-shadow: 0 8px 20px rgba(79, 99, 242, .22);
-  }
-
-  .sf-btn-green {
-    background: var(--sf-green-soft);
-    color: var(--sf-green);
-  }
-
-  .sf-btn-blue {
-    background: var(--sf-primary-soft);
-    color: var(--sf-primary);
-  }
-
-  .sf-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: 12px;
-    align-items: start;
-  }
-
-  .sf-card {
-    background: var(--sf-card);
-    border: 1px solid var(--sf-line);
-    border-radius: 18px;
-    box-shadow: var(--sf-shadow);
-    overflow: visible;
-    animation: sfSoftUp .22s ease both;
-  }
-
-  .sf-card:hover {
-    box-shadow: var(--sf-shadow-hover);
-  }
-
-  .sf-card-header {
-    padding: 11px 12px;
-    border-bottom: 1px solid var(--sf-line);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .sf-card-title {
-    margin: 0 0 2px;
-    color: var(--sf-text);
-    font-size: 12.5px;
-    font-weight: 900;
-  }
-
-  .sf-card-subtitle {
-    margin: 0;
-    color: var(--sf-muted);
-    font-size: 9.5px;
-    font-weight: 700;
-  }
-
-  .sf-card-body {
-    padding: 12px;
-  }
-
-  .sf-form-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 170px;
-    gap: 10px;
-    align-items: start;
-  }
-
-  .sf-form-group {
-    margin-bottom: 11px;
-  }
-
-  .sf-form-group label {
-    display: block;
-    margin-bottom: 4px;
-    color: #475467;
-    font-size: 8.5px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: .025em;
-  }
-
-  .salary-control,
-  .sf-form-group input,
-  .sf-form-group select,
-  .sf-form-group textarea {
-    min-height: 32px !important;
-    border: 1px solid #dbe4f0 !important;
-    border-radius: 10px !important;
-    color: var(--sf-text) !important;
-    font-size: 10.5px !important;
-    font-weight: 700 !important;
-    box-shadow: none !important;
-    transition: .16s ease !important;
-    padding: 5px 8px !important;
-    background: #fff !important;
-  }
-
-  .salary-control:focus,
-  .sf-form-group input:focus,
-  .sf-form-group select:focus,
-  .sf-form-group textarea:focus {
-    border-color: var(--sf-primary) !important;
-    box-shadow: 0 0 0 4px rgba(79,99,242,.1) !important;
-    outline: none !important;
-  }
-
-  .sf-native-select-holder {
-    display: none;
-  }
-
-  .sf-custom-select {
-    position: relative;
-  }
-
-  .sf-select-trigger {
-    min-height: 38px;
-    border: 1px solid #dbe4f0;
-    background: #fff;
-    border-radius: 12px;
-    padding: 8px 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: .16s ease;
-  }
-
-  .sf-select-trigger:hover,
-  .sf-select-trigger.active {
-    border-color: var(--sf-primary);
-    box-shadow: 0 0 0 4px rgba(79,99,242,.08);
-  }
-
-  .sf-select-value {
-    color: var(--sf-text);
-    font-size: 11px;
-    font-weight: 900;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sf-select-placeholder {
-    color: #98a2b3;
-  }
-
-  .sf-select-arrow {
-    color: var(--sf-muted);
-    font-size: 11px;
-    flex-shrink: 0;
-  }
-
-  .sf-select-menu {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    right: 0;
-    z-index: 999999;
-    background: #fff;
-    border: 1px solid var(--sf-line);
-    border-radius: 15px;
-    box-shadow: 0 22px 52px rgba(15, 23, 42, .18);
-    padding: 7px;
-    display: none;
-    animation: sfDropdownIn .15s ease both;
-  }
-
-  .sf-select-menu.show {
-    display: block;
-  }
-
-  .sf-select-search {
-    width: 100%;
-    min-height: 31px;
-    border: 1px solid #dbe4f0;
-    border-radius: 10px;
-    padding: 6px 9px;
-    font-size: 10.5px;
-    font-weight: 700;
-    outline: none;
-    margin-bottom: 6px;
-  }
-
-  .sf-select-search:focus {
-    border-color: var(--sf-primary);
-    box-shadow: 0 0 0 3px rgba(79,99,242,.08);
-  }
-
-  .sf-select-scroll {
-    max-height: 220px;
-    overflow-y: auto;
-    padding-right: 2px;
-  }
-
-  .sf-select-scroll::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .sf-select-scroll::-webkit-scrollbar-track {
-    background: #f1f4f9;
-    border-radius: 999px;
-  }
-
-  .sf-select-scroll::-webkit-scrollbar-thumb {
-    background: #c7d2fe;
-    border-radius: 999px;
-  }
-
-  .sf-option {
-    width: 100%;
-    border: 0;
-    background: #fff;
-    padding: 8px;
-    border-radius: 11px;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    cursor: pointer;
-    text-align: left;
-    transition: .15s ease;
-  }
-
-  .sf-option:hover,
-  .sf-option.active {
-    background: var(--sf-primary-soft);
-  }
-
-  .sf-option-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 10px;
-    background: var(--sf-primary-soft);
-    color: var(--sf-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    font-weight: 900;
-    flex-shrink: 0;
-  }
-
-  .sf-option-name {
-    color: var(--sf-text);
-    font-size: 10.5px;
-    font-weight: 900;
-    line-height: 1.25;
-  }
-
-  .sf-option-meta {
-    color: var(--sf-muted);
-    font-size: 8.5px;
-    font-weight: 800;
-    line-height: 1.35;
-    margin-top: 1px;
-  }
-
-  .sf-option-empty {
-    padding: 14px 8px;
-    color: var(--sf-muted);
-    text-align: center;
-    font-size: 10px;
-    font-weight: 800;
-  }
-
-  .salary-switch-input {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--sf-primary);
-  }
-
-  .sf-check-box {
-    min-height: 38px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #fbfcff;
-    border: 1px solid var(--sf-line);
-    border-radius: 12px;
-    padding: 8px 9px;
-  }
-
-  .sf-check-title {
-    color: var(--sf-text);
-    font-size: 10.5px;
-    font-weight: 900;
-    line-height: 1.1;
-  }
-
-  .sf-check-text {
-    color: var(--sf-muted);
-    font-size: 8.8px;
-    font-weight: 700;
-    margin-top: 1px;
-    line-height: 1.3;
-  }
-
-  .sf-error {
-    color: var(--sf-red);
-    font-size: 9.5px;
-    font-weight: 900;
-    margin-top: 5px;
-  }
-
-  .sf-mini-note {
-    background: var(--sf-primary-soft);
-    color: #3444ba;
-    border: 1px solid #dfe4ff;
-    border-radius: 12px;
-    padding: 8px 9px;
-    font-size: 9.5px;
-    font-weight: 800;
-    line-height: 1.4;
-    margin-bottom: 10px;
-  }
-
-  .sf-locked-employee {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    background: linear-gradient(135deg, #fbfcff, #f6f8ff);
-    border: 1px solid #dfe4ff;
-    border-radius: 15px;
-    padding: 10px;
-    margin-bottom: 10px;
-  }
-
-  .sf-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 13px;
-    background: var(--sf-primary-soft);
-    color: var(--sf-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 900;
-    flex-shrink: 0;
-    overflow: hidden;
-  }
-
-  .sf-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .sf-emp-name {
-    color: var(--sf-text);
-    font-size: 12px;
-    font-weight: 900;
-    line-height: 1.25;
-  }
-
-  .sf-emp-meta {
-    color: var(--sf-muted);
-    font-size: 9px;
-    font-weight: 800;
-    margin-top: 2px;
-    line-height: 1.35;
-  }
-
-  .sf-hidden-field {
-    display: none;
-  }
-
-  .sf-side-grid {
-    display: grid;
-    gap: 8px;
-  }
-
-  .sf-side-item {
-    display: flex;
-    gap: 8px;
-    background: #fbfcff;
-    border: 1px solid var(--sf-line);
-    border-radius: 13px;
-    padding: 9px;
-    transition: .16s ease;
-  }
-
-  .sf-side-item:hover {
-    background: #f6f8ff;
-    transform: translateY(-2px);
-  }
-
-  .sf-side-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 10px;
-    background: var(--sf-primary-soft);
-    color: var(--sf-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 900;
-    flex-shrink: 0;
-  }
-
-  .sf-side-title {
-    color: var(--sf-text);
-    font-size: 10.5px;
-    font-weight: 900;
-    margin-bottom: 2px;
-  }
-
-  .sf-side-text {
-    color: var(--sf-muted);
-    font-size: 9px;
-    font-weight: 700;
-    line-height: 1.35;
-  }
-
-  .sf-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .sf-summary {
-    background: #fbfcff;
-    border: 1px solid var(--sf-line);
-    border-radius: 13px;
-    padding: 9px;
-  }
-
-  .sf-summary-label {
-    color: var(--sf-muted);
-    font-size: 8px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: .035em;
-    margin-bottom: 3px;
-  }
-
-  .sf-summary-value {
-    color: var(--sf-text);
-    font-size: 10.5px;
-    font-weight: 900;
-    line-height: 1.3;
-    word-break: break-word;
-  }
-
-  .sf-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    border-radius: 999px;
-    padding: 3px 6px;
-    font-size: 8.5px;
-    font-weight: 900;
-    white-space: nowrap;
-    line-height: 1.25;
-  }
-
-  .sf-badge.green { background: var(--sf-green-soft); color: var(--sf-green); }
-  .sf-badge.yellow { background: var(--sf-yellow-soft); color: var(--sf-yellow); }
-  .sf-badge.blue { background: var(--sf-primary-soft); color: var(--sf-primary); }
-  .sf-badge.red { background: var(--sf-red-soft); color: var(--sf-red); }
-  .sf-badge.purple { background: var(--sf-purple-soft); color: var(--sf-purple); }
-
-  .toast-stack {
-    position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 2000000;
-    display: grid;
-    gap: 8px;
-    width: min(330px, calc(100vw - 28px));
-  }
-
-  .app-toast {
-    background: #fff;
-    border-radius: 15px;
-    padding: 11px;
-    box-shadow: 0 16px 36px rgba(15, 23, 42, .16);
-    border-left: 4px solid var(--sf-primary);
-    display: flex;
-    gap: 9px;
-    align-items: flex-start;
-    animation: sfToastIn .22s ease both;
-  }
-
-  .app-toast.success { border-left-color: var(--sf-green); }
-  .app-toast.error { border-left-color: var(--sf-red); }
-  .app-toast.warning { border-left-color: var(--sf-yellow); }
-
-  .toast-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--sf-primary-soft);
-    color: var(--sf-primary);
-    flex-shrink: 0;
-  }
-
-  .app-toast.success .toast-icon { background: var(--sf-green-soft); color: var(--sf-green); }
-  .app-toast.error .toast-icon { background: var(--sf-red-soft); color: var(--sf-red); }
-  .app-toast.warning .toast-icon { background: var(--sf-yellow-soft); color: var(--sf-yellow); }
-
-  .toast-title {
-    font-size: 11.5px;
-    font-weight: 900;
-    color: var(--sf-text);
-  }
-
-  .toast-message {
-    color: var(--sf-muted);
-    font-size: 10.5px;
-    font-weight: 700;
-  }
-
-  .confirm-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1900000;
-    background: rgba(15, 23, 42, .48);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-  }
-
-  .confirm-overlay.show {
-    display: flex;
-  }
-
-  .confirm-box {
-    width: min(420px, 100%);
-    background: #fff;
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 26px 60px rgba(15, 23, 42, .22);
-    animation: sfModalPop .22s ease both;
-  }
-
-  .confirm-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
-    background: var(--sf-primary-soft);
-    color: var(--sf-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    margin-bottom: 11px;
-  }
-
-  .confirm-title {
-    color: var(--sf-text);
-    font-size: 15.5px;
-    font-weight: 900;
-    margin-bottom: 5px;
-  }
-
-  .confirm-message {
-    color: var(--sf-muted);
-    font-size: 11.5px;
-    font-weight: 700;
-    line-height: 1.5;
-    margin-bottom: 14px;
-  }
-
-  .confirm-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 7px;
-  }
-
-  .confirm-cancel,
-  .confirm-submit {
-    border: 0;
-    border-radius: 11px;
-    min-height: 33px;
-    padding: 7px 12px;
-    font-size: 10.5px;
-    font-weight: 900;
-  }
-
-  .confirm-cancel {
-    background: #eef2f7;
-    color: #475467;
-  }
-
-  .confirm-submit {
-    background: var(--sf-primary);
-    color: #fff;
-  }
-
-  @keyframes sfPageIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes sfSoftUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes sfFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(12px); }
-  }
-
-  @keyframes sfDropdownIn {
-    from { opacity: 0; transform: translateY(-4px) scale(.99); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  @keyframes sfToastIn {
-    from { opacity: 0; transform: translateX(18px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes sfModalPop {
-    from { opacity: 0; transform: scale(.96) translateY(8px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  @media (max-width: 1200px) {
-    .sf-layout {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .sf-hero {
-      padding: 15px;
-      border-radius: 17px;
+    html,
+    body {
+        overflow-x: hidden !important;
+        background: #f5f7fb !important;
     }
 
-    .sf-title {
-      font-size: 17px;
+    body.jmsf-modal-open {
+        overflow: hidden !important;
     }
 
-    .sf-actions,
-    .sf-actions .sf-btn {
-      width: 100%;
+    .jmsf-page,
+    .jmsf-page *,
+    .jmsf-page *::before,
+    .jmsf-page *::after {
+        box-sizing: border-box;
     }
 
-    .sf-form-row,
-    .sf-summary-grid {
-      grid-template-columns: 1fr;
+    .jmsf-page {
+        --jmsf-primary: #2563eb;
+        --jmsf-primary-dark: #1d4ed8;
+        --jmsf-primary-soft: #eff6ff;
+        --jmsf-primary-border: #bfdbfe;
+
+        --jmsf-success: #15803d;
+        --jmsf-success-soft: #dcfce7;
+        --jmsf-success-border: #bbf7d0;
+
+        --jmsf-warning: #a16207;
+        --jmsf-warning-soft: #fef3c7;
+        --jmsf-warning-border: #fde68a;
+
+        --jmsf-danger: #dc2626;
+        --jmsf-danger-soft: #fee2e2;
+        --jmsf-danger-border: #fecaca;
+
+        --jmsf-purple: #7c3aed;
+        --jmsf-purple-soft: #f3e8ff;
+
+        --jmsf-text: #172033;
+        --jmsf-text-soft: #526078;
+        --jmsf-muted: #8996aa;
+        --jmsf-border: #dce4ef;
+        --jmsf-control-border: #bfccdd;
+
+        width: 100%;
+        max-width: 100%;
+
+        color: var(--jmsf-text);
+
+        font-family: inherit;
+        font-size: 14px;
+
+        animation:
+            jmsfPageEnter
+            .28s
+            ease
+            both;
     }
 
-    .sf-card-body {
-      padding: 10px;
+    .jmsf-page a {
+        color: inherit;
+        text-decoration: none !important;
     }
-  }
+
+    .jmsf-page button,
+    .jmsf-page input,
+    .jmsf-page select,
+    .jmsf-page textarea {
+        font: inherit;
+    }
+
+    .jmsf-page svg {
+        display: block;
+        flex-shrink: 0;
+        stroke: currentColor;
+    }
+
+    /* =========================================================
+       HERO
+       ========================================================= */
+
+    .jmsf-hero {
+        position: relative;
+
+        min-height: 96px;
+
+        margin-bottom: 12px;
+        padding: 18px 20px;
+
+        display: flex;
+        align-items: center;
+
+        overflow: hidden;
+
+        color: #ffffff;
+
+        border-radius: 19px;
+
+        background:
+            radial-gradient(
+                circle at 88% 5%,
+                rgba(255, 255, 255, .18),
+                transparent 31%
+            ),
+            linear-gradient(
+                120deg,
+                #4f46e5 0%,
+                #2563eb 54%,
+                #22b8cf 100%
+            );
+
+        box-shadow:
+            0 16px 38px
+            rgba(37, 99, 235, .20);
+    }
+
+    .jmsf-hero::before,
+    .jmsf-hero::after {
+        content: "";
+
+        position: absolute;
+
+        border-radius: 50%;
+
+        background:
+            rgba(255, 255, 255, .09);
+
+        pointer-events: none;
+    }
+
+    .jmsf-hero::before {
+        width: 220px;
+        height: 220px;
+
+        top: -135px;
+        right: 95px;
+
+        animation:
+            jmsfHeroFloatOne
+            8s
+            ease-in-out
+            infinite;
+    }
+
+    .jmsf-hero::after {
+        width: 165px;
+        height: 165px;
+
+        right: -50px;
+        bottom: -80px;
+
+        animation:
+            jmsfHeroFloatTwo
+            7s
+            ease-in-out
+            infinite;
+    }
+
+    .jmsf-hero-inner {
+        position: relative;
+        z-index: 2;
+
+        width: 100%;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 18px;
+    }
+
+    .jmsf-title-row {
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+    }
+
+    .jmsf-live-dot {
+        position: relative;
+
+        width: 11px;
+        height: 11px;
+        min-width: 11px;
+
+        border-radius: 50%;
+
+        background: #5df2a4;
+
+        box-shadow:
+            0 0 0 5px
+            rgba(93, 242, 164, .18);
+    }
+
+    .jmsf-live-dot::after {
+        content: "";
+
+        position: absolute;
+
+        inset: -5px;
+
+        border:
+            1px solid
+            rgba(93, 242, 164, .72);
+
+        border-radius: 50%;
+
+        animation:
+            jmsfPulse
+            1.7s
+            ease-out
+            infinite;
+    }
+
+    .jmsf-title {
+        margin: 0 !important;
+
+        color: #ffffff !important;
+
+        font-size: 1.45rem !important;
+        font-weight: 700 !important;
+
+        line-height: 1.15;
+
+        letter-spacing: -.03em;
+    }
+
+    .jmsf-subtitle {
+        margin: 6px 0 0 !important;
+
+        color:
+            rgba(255, 255, 255, .88) !important;
+
+        font-size: .74rem !important;
+        font-weight: 400 !important;
+
+        line-height: 1.45;
+    }
+
+    .jmsf-hero-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+        gap: 8px;
+
+        flex-wrap: wrap;
+    }
+
+    .jmsf-hero-btn {
+        min-width: 120px;
+        min-height: 41px;
+
+        padding: 8px 14px;
+
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+
+        gap: 8px;
+
+        color: #344054 !important;
+        background: #ffffff !important;
+
+        border:
+            1px solid
+            rgba(255, 255, 255, .65) !important;
+
+        border-radius: 11px;
+
+        font-size: .72rem !important;
+        font-weight: 600 !important;
+
+        line-height: 1;
+
+        white-space: nowrap;
+
+        cursor: pointer;
+
+        box-shadow:
+            0 8px 20px
+            rgba(15, 23, 42, .15);
+
+        transition:
+            color .16s ease,
+            background-color .16s ease,
+            transform .16s ease,
+            box-shadow .16s ease;
+    }
+
+    .jmsf-hero-btn svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .jmsf-hero-btn:hover {
+        color: var(--jmsf-primary) !important;
+
+        background: #f8fbff !important;
+
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 13px 27px
+            rgba(15, 23, 42, .21);
+    }
+
+    /* =========================================================
+       LAYOUT
+       ========================================================= */
+
+    .jmsf-layout {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            350px;
+
+        gap: 12px;
+
+        align-items: start;
+    }
+
+    .jmsf-main,
+    .jmsf-side {
+        min-width: 0;
+    }
+
+    .jmsf-card {
+        position: relative;
+
+        overflow: visible;
+
+        background: #ffffff;
+
+        border:
+            1px solid
+            #d2ddec;
+
+        border-radius: 16px;
+
+        box-shadow:
+            0 8px 26px
+            rgba(15, 23, 42, .055);
+
+        transition:
+            transform .18s ease,
+            border-color .18s ease,
+            box-shadow .18s ease;
+
+        animation:
+            jmsfCardEnter
+            .3s
+            ease
+            both;
+    }
+
+    .jmsf-card:hover {
+        border-color: #becde1;
+
+        box-shadow:
+            0 14px 32px
+            rgba(15, 23, 42, .085);
+
+        transform:
+            translateY(-2px);
+    }
+
+    .jmsf-card + .jmsf-card {
+        margin-top: 12px;
+    }
+
+    .jmsf-card-header {
+        min-height: 61px;
+
+        padding: 12px 14px;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 10px;
+
+        border-bottom:
+            1px solid
+            var(--jmsf-border);
+    }
+
+    .jmsf-card-title {
+        margin: 0 !important;
+
+        color:
+            var(--jmsf-text) !important;
+
+        font-size: .9rem !important;
+        font-weight: 600 !important;
+    }
+
+    .jmsf-card-subtitle {
+        margin: 4px 0 0 !important;
+
+        color:
+            var(--jmsf-muted) !important;
+
+        font-size: .64rem !important;
+
+        line-height: 1.4;
+    }
+
+    .jmsf-card-body {
+        padding: 14px;
+    }
+
+    /* =========================================================
+       BADGES
+       ========================================================= */
+
+    .jmsf-badge {
+        min-height: 25px;
+
+        padding: 4px 9px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 999px;
+
+        font-size: .62rem;
+        font-weight: 600;
+
+        white-space: nowrap;
+    }
+
+    .jmsf-badge-blue {
+        color: var(--jmsf-primary);
+        background: var(--jmsf-primary-soft);
+    }
+
+    .jmsf-badge-green {
+        color: var(--jmsf-success);
+        background: var(--jmsf-success-soft);
+    }
+
+    .jmsf-badge-red {
+        color: var(--jmsf-danger);
+        background: var(--jmsf-danger-soft);
+    }
+
+    .jmsf-badge-yellow {
+        color: var(--jmsf-warning);
+        background: var(--jmsf-warning-soft);
+    }
+
+    /* =========================================================
+       APPROVAL NOTICE
+       ========================================================= */
+
+    .jmsf-approval-box {
+        margin-bottom: 13px;
+
+        padding: 11px 12px;
+
+        display: flex;
+        align-items: flex-start;
+
+        gap: 9px;
+
+        border-radius: 11px;
+
+        font-size: .65rem;
+
+        line-height: 1.5;
+    }
+
+    .jmsf-approval-box.blue {
+        color: #3444ba;
+
+        background: #f1f6ff;
+
+        border:
+            1px solid
+            #cbdcff;
+    }
+
+    .jmsf-approval-box.yellow {
+        color: var(--jmsf-warning);
+
+        background:
+            var(--jmsf-warning-soft);
+
+        border:
+            1px solid
+            var(--jmsf-warning-border);
+    }
+
+    .jmsf-approval-box.red {
+        color: var(--jmsf-danger);
+
+        background:
+            var(--jmsf-danger-soft);
+
+        border:
+            1px solid
+            var(--jmsf-danger-border);
+    }
+
+    .jmsf-approval-box.green {
+        color: var(--jmsf-success);
+
+        background:
+            var(--jmsf-success-soft);
+
+        border:
+            1px solid
+            var(--jmsf-success-border);
+    }
+
+    .jmsf-approval-icon {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+
+        display: grid;
+        place-items: center;
+
+        color: inherit;
+
+        background:
+            rgba(255, 255, 255, .72);
+
+        border-radius: 8px;
+    }
+
+    .jmsf-approval-icon svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .jmsf-approval-title {
+        font-weight: 700;
+    }
+
+    .jmsf-approval-text {
+        margin-top: 2px;
+    }
+
+    /* =========================================================
+       EMPLOYEE SUMMARY
+       ========================================================= */
+
+    .jmsf-employee-summary {
+        margin-bottom: 13px;
+
+        padding: 11px 12px;
+
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #fbfcff,
+                #f4f7ff
+            );
+
+        border:
+            1px solid
+            #d4dfef;
+
+        border-radius: 12px;
+    }
+
+    .jmsf-employee-avatar {
+        width: 39px;
+        height: 39px;
+        min-width: 39px;
+
+        display: grid;
+        place-items: center;
+
+        overflow: hidden;
+
+        color: var(--jmsf-primary);
+
+        background:
+            var(--jmsf-primary-soft);
+
+        border:
+            1px solid
+            #d7e6ff;
+
+        border-radius: 10px;
+
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+    .jmsf-employee-summary:hover
+    .jmsf-employee-avatar {
+        transform:
+            rotate(-4deg)
+            scale(1.06);
+    }
+
+    .jmsf-employee-avatar img {
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+    }
+
+    .jmsf-employee-name {
+        color: var(--jmsf-text);
+
+        font-size: .76rem;
+        font-weight: 600;
+    }
+
+    .jmsf-employee-meta {
+        margin-top: 3px;
+
+        color: var(--jmsf-muted);
+
+        font-size: .61rem;
+    }
+
+    /* =========================================================
+       FORM
+       ========================================================= */
+
+    .jmsf-form-group {
+        margin-bottom: 13px;
+    }
+
+    .jmsf-label {
+        display: block;
+
+        margin-bottom: 5px;
+
+        color: var(--jmsf-text);
+
+        font-size: .64rem;
+        font-weight: 600;
+    }
+
+    .jmsf-form-row {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            195px;
+
+        gap: 10px;
+
+        align-items: start;
+    }
+
+    .jmsf-form-group
+    input:not([type="checkbox"]),
+    .jmsf-form-group select,
+    .jmsf-form-group textarea {
+        width: 100% !important;
+
+        min-height: 42px !important;
+
+        padding:
+            8px 11px !important;
+
+        color:
+            var(--jmsf-text) !important;
+
+        background:
+            #ffffff !important;
+
+        border:
+            1px solid
+            var(--jmsf-control-border) !important;
+
+        border-radius:
+            10px !important;
+
+        font-size:
+            .75rem !important;
+
+        outline:
+            none !important;
+
+        box-shadow:
+            none !important;
+    }
+
+    .jmsf-form-group
+    input:not([type="checkbox"]):hover,
+    .jmsf-form-group select:hover,
+    .jmsf-form-group textarea:hover {
+        border-color:
+            #8fa8c7 !important;
+    }
+
+    .jmsf-form-group
+    input:not([type="checkbox"]):focus,
+    .jmsf-form-group select:focus,
+    .jmsf-form-group textarea:focus {
+        border-color:
+            var(--jmsf-primary) !important;
+
+        box-shadow:
+            0 0 0 4px
+            rgba(37, 99, 235, .08) !important;
+    }
+
+    .jmsf-native-field,
+    .jmsf-hidden-field {
+        display: none;
+    }
+
+    .jmsf-error-text {
+        margin-top: 5px;
+
+        color: var(--jmsf-danger);
+
+        font-size: .62rem;
+        font-weight: 500;
+    }
+
+    /* =========================================================
+       EMPLOYEE SEARCH
+       ========================================================= */
+
+    .jmsf-employee-selector {
+        position: relative;
+        z-index: 5000;
+
+        width: 100%;
+    }
+
+    .jmsf-search-wrap {
+        position: relative;
+    }
+
+    .jmsf-employee-search {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+
+        width: 100% !important;
+
+        height: 44px !important;
+        min-height: 44px !important;
+
+        padding:
+            8px
+            68px
+            8px
+            12px !important;
+
+        color:
+            var(--jmsf-text) !important;
+
+        background:
+            #ffffff !important;
+
+        border:
+            1.5px solid
+            #b6c7dc !important;
+
+        border-radius:
+            11px !important;
+
+        outline:
+            none !important;
+
+        font-size:
+            .74rem !important;
+
+        font-weight:
+            500 !important;
+
+        box-shadow:
+            0 1px 2px
+            rgba(15, 23, 42, .025) !important;
+    }
+
+    .jmsf-employee-search::placeholder {
+        color:
+            #8997ab !important;
+
+        font-weight: 400;
+    }
+
+    .jmsf-employee-search:hover {
+        border-color:
+            #7da2d1 !important;
+    }
+
+    .jmsf-employee-selector.jmsf-open
+    .jmsf-employee-search,
+    .jmsf-employee-search:focus {
+        border-color:
+            var(--jmsf-primary) !important;
+
+        box-shadow:
+            0 0 0 4px
+            rgba(37, 99, 235, .10) !important;
+    }
+
+    .jmsf-search-chevron {
+        position: absolute;
+
+        top: 50%;
+        right: 13px;
+
+        width: 16px;
+        height: 16px;
+
+        transform:
+            translateY(-50%);
+
+        color: #526078;
+
+        pointer-events: none;
+    }
+
+    .jmsf-employee-selector.jmsf-open
+    .jmsf-search-chevron {
+        color:
+            var(--jmsf-primary);
+
+        transform:
+            translateY(-50%)
+            rotate(180deg);
+    }
+
+    .jmsf-search-clear {
+        position: absolute;
+
+        top: 50%;
+        right: 37px;
+
+        width: 23px;
+        height: 23px;
+
+        padding: 0;
+
+        display: none;
+        place-items: center;
+
+        transform:
+            translateY(-50%);
+
+        color:
+            var(--jmsf-text-soft);
+
+        background:
+            #edf2f8;
+
+        border: 0;
+
+        border-radius: 7px;
+
+        cursor: pointer;
+    }
+
+    .jmsf-search-clear.jmsf-show {
+        display: grid;
+    }
+
+    .jmsf-search-clear:hover {
+        color:
+            var(--jmsf-danger);
+
+        background:
+            var(--jmsf-danger-soft);
+    }
+
+    .jmsf-search-clear svg {
+        width: 11px;
+        height: 11px;
+    }
+
+    /* =========================================================
+       EMPLOYEE RESULTS
+       ========================================================= */
+
+    .jmsf-employee-results {
+        position: absolute;
+
+        top: calc(100% + 7px);
+        right: 14px;
+        left: 0;
+
+        z-index: 25000;
+
+        display: none;
+
+        max-height: 178px;
+
+        padding: 6px;
+
+        overflow-y: auto;
+        overflow-x: hidden;
+
+        background:
+            #ffffff;
+
+        border:
+            1.5px solid
+            #b6c7dc;
+
+        border-radius: 12px;
+
+        box-shadow:
+            0 18px 42px
+            rgba(15, 23, 42, .20);
+    }
+
+    .jmsf-employee-selector.jmsf-open
+    .jmsf-employee-results {
+        display: block;
+
+        animation:
+            jmsfDropdownEnter
+            .15s
+            ease
+            both;
+    }
+
+    .jmsf-employee-results::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .jmsf-employee-results::-webkit-scrollbar-track {
+        background:
+            #f1f5f9;
+
+        border-radius: 999px;
+    }
+
+    .jmsf-employee-results::-webkit-scrollbar-thumb {
+        background:
+            #b8cae3;
+
+        border-radius: 999px;
+    }
+
+    .jmsf-result-item {
+        width: 100%;
+
+        min-height: 48px;
+
+        padding: 6px 8px;
+
+        display: flex;
+        align-items: center;
+
+        gap: 9px;
+
+        color:
+            var(--jmsf-text) !important;
+
+        background:
+            #ffffff !important;
+
+        border:
+            1px solid
+            transparent !important;
+
+        border-radius:
+            8px !important;
+
+        text-align: left;
+
+        cursor: pointer;
+    }
+
+    .jmsf-result-item +
+    .jmsf-result-item {
+        margin-top: 2px;
+    }
+
+    .jmsf-result-item:hover,
+    .jmsf-result-item.jmsf-keyboard {
+        background:
+            var(--jmsf-primary-soft) !important;
+
+        border-color:
+            #d7e5ff !important;
+
+        transform:
+            translateX(2px);
+    }
+
+    .jmsf-result-item.jmsf-selected {
+        color:
+            var(--jmsf-primary-dark) !important;
+
+        background:
+            #eaf2ff !important;
+
+        border-color:
+            #c7dcff !important;
+    }
+
+    .jmsf-result-avatar {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+
+        display: grid;
+        place-items: center;
+
+        color:
+            var(--jmsf-primary);
+
+        background:
+            var(--jmsf-primary-soft);
+
+        border:
+            1px solid
+            #d8e7ff;
+
+        border-radius: 8px;
+
+        font-size: .67rem;
+        font-weight: 600;
+    }
+
+    .jmsf-result-copy {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .jmsf-result-name {
+        display: block;
+
+        overflow: hidden;
+
+        color:
+            var(--jmsf-text);
+
+        font-size: .69rem;
+        font-weight: 600;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .jmsf-result-meta {
+        display: block;
+
+        margin-top: 2px;
+
+        overflow: hidden;
+
+        color:
+            var(--jmsf-muted);
+
+        font-size: .57rem;
+
+        line-height: 1.25;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .jmsf-no-results {
+        padding: 13px 8px;
+
+        color:
+            var(--jmsf-muted);
+
+        background:
+            #f8fafc;
+
+        border:
+            1px dashed
+            #cbd5e1;
+
+        border-radius: 8px;
+
+        font-size: .66rem;
+
+        text-align: center;
+    }
+
+    /* =========================================================
+       STATUS
+       ========================================================= */
+
+    .jmsf-status-box {
+        min-height: 42px;
+
+        padding: 7px 9px;
+
+        display: flex;
+        align-items: center;
+
+        gap: 9px;
+
+        background:
+            #fbfcff;
+
+        border:
+            1px solid
+            #c7d4e5;
+
+        border-radius: 10px;
+    }
+
+    .jmsf-status-box:hover {
+        background:
+            var(--jmsf-primary-soft);
+
+        border-color:
+            #9cbcf0;
+    }
+
+    .jmsf-status-box
+    input[type="checkbox"] {
+        width: 16px !important;
+        height: 16px !important;
+
+        margin: 0;
+
+        accent-color:
+            var(--jmsf-primary);
+
+        cursor: pointer;
+    }
+
+    .jmsf-status-title {
+        color:
+            var(--jmsf-text);
+
+        font-size: .7rem;
+        font-weight: 600;
+    }
+
+    .jmsf-status-text {
+        margin-top: 2px;
+
+        color:
+            var(--jmsf-muted);
+
+        font-size: .58rem;
+
+        line-height: 1.35;
+    }
+
+    /* =========================================================
+       SAVE
+       ========================================================= */
+
+    .jmsf-save-row {
+        margin-top: 4px;
+
+        display: flex;
+        align-items: center;
+
+        gap: 9px;
+
+        flex-wrap: wrap;
+    }
+
+    .jmsf-save-btn {
+        min-width: 145px;
+        min-height: 40px;
+
+        padding: 8px 14px;
+
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+
+        gap: 7px;
+
+        color:
+            #ffffff !important;
+
+        background:
+            linear-gradient(
+                135deg,
+                var(--jmsf-primary),
+                var(--jmsf-primary-dark)
+            ) !important;
+
+        border:
+            1px solid
+            var(--jmsf-primary-dark) !important;
+
+        border-radius: 10px;
+
+        font-size: .71rem;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        box-shadow:
+            0 8px 19px
+            rgba(37, 99, 235, .21);
+    }
+
+    .jmsf-save-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .jmsf-save-btn:hover {
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 12px 24px
+            rgba(37, 99, 235, .28);
+    }
+
+    .jmsf-save-note {
+        color:
+            var(--jmsf-muted);
+
+        font-size: .58rem;
+
+        line-height: 1.4;
+    }
+
+    /* =========================================================
+       CURRENT APPROVAL
+       ========================================================= */
+
+    .jmsf-current-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 7px;
+    }
+
+    .jmsf-current-item {
+        min-width: 0;
+
+        padding: 9px;
+
+        background:
+            #fbfcff;
+
+        border:
+            1px solid
+            var(--jmsf-border);
+
+        border-radius: 10px;
+    }
+
+    .jmsf-current-label {
+        color:
+            var(--jmsf-muted);
+
+        font-size: .52rem;
+        font-weight: 700;
+
+        text-transform: uppercase;
+    }
+
+    .jmsf-current-value {
+        margin-top: 3px;
+
+        overflow: hidden;
+
+        color:
+            var(--jmsf-text);
+
+        font-size: .66rem;
+        font-weight: 700;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* =========================================================
+       FLOW
+       ========================================================= */
+
+    .jmsf-flow {
+        position: relative;
+
+        display: grid;
+
+        gap: 8px;
+    }
+
+    .jmsf-flow::before {
+        content: "";
+
+        position: absolute;
+
+        top: 21px;
+        bottom: 21px;
+        left: 17px;
+
+        width: 2px;
+
+        background:
+            linear-gradient(
+                to bottom,
+                var(--jmsf-primary),
+                #60a5fa,
+                #22c55e
+            );
+
+        opacity: .25;
+    }
+
+    .jmsf-flow-item {
+        position: relative;
+
+        min-height: 58px;
+
+        padding:
+            9px
+            9px
+            9px
+            46px;
+
+        background:
+            #fbfcff;
+
+        border:
+            1px solid
+            #d4dfed;
+
+        border-radius: 11px;
+    }
+
+    .jmsf-flow-item:hover {
+        background:
+            var(--jmsf-primary-soft);
+
+        border-color:
+            var(--jmsf-primary-border);
+
+        transform:
+            translateX(3px);
+    }
+
+    .jmsf-flow-icon {
+        position: absolute;
+
+        top: 12px;
+        left: 8px;
+
+        z-index: 2;
+
+        width: 28px;
+        height: 28px;
+
+        display: grid;
+        place-items: center;
+
+        color:
+            var(--jmsf-primary);
+
+        background:
+            #ffffff;
+
+        border:
+            1px solid
+            var(--jmsf-primary-border);
+
+        border-radius: 9px;
+
+        font-size: .66rem;
+        font-weight: 700;
+    }
+
+    .jmsf-flow-title {
+        color:
+            var(--jmsf-text);
+
+        font-size: .7rem;
+        font-weight: 600;
+    }
+
+    .jmsf-flow-text {
+        margin-top: 3px;
+
+        color:
+            var(--jmsf-muted);
+
+        font-size: .59rem;
+
+        line-height: 1.4;
+    }
+
+    /* =========================================================
+       RULES
+       ========================================================= */
+
+    .jmsf-rule-list {
+        display: grid;
+
+        gap: 7px;
+    }
+
+    .jmsf-rule {
+        padding: 8px 9px;
+
+        color:
+            var(--jmsf-text-soft);
+
+        background:
+            #fbfcff;
+
+        border:
+            1px solid
+            var(--jmsf-border);
+
+        border-radius: 9px;
+
+        font-size: .6rem;
+
+        line-height: 1.45;
+    }
+
+    .jmsf-rule strong {
+        color:
+            var(--jmsf-text);
+    }
+
+    /* =========================================================
+       CONFIRM MODAL
+       ========================================================= */
+
+    #jmsfConfirmOverlay {
+        position: fixed !important;
+
+        inset: 0 !important;
+
+        z-index: 999999 !important;
+
+        display: none;
+
+        align-items: center !important;
+        justify-content: center !important;
+
+        padding: 18px !important;
+
+        background:
+            rgba(15, 23, 42, .63) !important;
+
+        backdrop-filter:
+            blur(6px);
+    }
+
+    #jmsfConfirmOverlay.jmsf-show {
+        display:
+            flex !important;
+    }
+
+    #jmsfConfirmModal {
+        width:
+            min(
+                430px,
+                calc(100vw - 30px)
+            ) !important;
+
+        padding:
+            22px !important;
+
+        color:
+            #172033 !important;
+
+        background:
+            #ffffff !important;
+
+        border:
+            1px solid
+            #dce5f1 !important;
+
+        border-radius:
+            18px !important;
+
+        box-shadow:
+            0 30px 90px
+            rgba(15, 23, 42, .36) !important;
+
+        animation:
+            jmsfModalEnter
+            .18s
+            ease
+            both;
+    }
+
+    #jmsfConfirmIcon {
+        width: 46px !important;
+        height: 46px !important;
+
+        margin-bottom:
+            13px !important;
+
+        display:
+            grid !important;
+
+        place-items:
+            center !important;
+
+        color:
+            var(--jmsf-primary) !important;
+
+        background:
+            var(--jmsf-primary-soft) !important;
+
+        border:
+            1px solid
+            var(--jmsf-primary-border) !important;
+
+        border-radius:
+            13px !important;
+    }
+
+    #jmsfConfirmIcon svg {
+        width: 21px !important;
+        height: 21px !important;
+    }
+
+    #jmsfConfirmTitle {
+        margin:
+            0 0 7px 0 !important;
+
+        color:
+            #172033 !important;
+
+        font-size:
+            .96rem !important;
+
+        font-weight:
+            700 !important;
+
+        line-height:
+            1.3 !important;
+    }
+
+    #jmsfConfirmMessage {
+        margin:
+            0 0 11px 0 !important;
+
+        color:
+            #526078 !important;
+
+        font-size:
+            .71rem !important;
+
+        line-height:
+            1.55 !important;
+    }
+
+    .jmsf-confirm-warning {
+        margin-bottom: 17px;
+
+        padding: 8px 9px;
+
+        color:
+            var(--jmsf-warning);
+
+        background:
+            var(--jmsf-warning-soft);
+
+        border:
+            1px solid
+            var(--jmsf-warning-border);
+
+        border-radius: 9px;
+
+        font-size: .6rem;
+        font-weight: 600;
+
+        line-height: 1.45;
+    }
+
+    #jmsfConfirmActions {
+        width: 100% !important;
+
+        display:
+            flex !important;
+
+        align-items:
+            center !important;
+
+        justify-content:
+            flex-end !important;
+
+        gap:
+            9px !important;
+    }
+
+    #jmsfConfirmCancel,
+    #jmsfConfirmOk {
+        appearance:
+            none !important;
+
+        min-width:
+            100px !important;
+
+        min-height:
+            39px !important;
+
+        padding:
+            8px 15px !important;
+
+        display:
+            inline-flex !important;
+
+        align-items:
+            center !important;
+
+        justify-content:
+            center !important;
+
+        border-radius:
+            9px !important;
+
+        opacity:
+            1 !important;
+
+        visibility:
+            visible !important;
+
+        cursor:
+            pointer !important;
+
+        font-size:
+            .7rem !important;
+
+        font-weight:
+            700 !important;
+
+        line-height:
+            1 !important;
+
+        text-indent:
+            0 !important;
+    }
+
+    #jmsfConfirmCancel {
+        color:
+            #526078 !important;
+
+        background:
+            #edf2f8 !important;
+
+        border:
+            1px solid
+            #edf2f8 !important;
+    }
+
+    #jmsfConfirmOk {
+        color:
+            #ffffff !important;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            ) !important;
+
+        border:
+            1px solid
+            #1d4ed8 !important;
+
+        box-shadow:
+            0 7px 17px
+            rgba(37, 99, 235, .20) !important;
+    }
+
+    #jmsfConfirmOk:disabled {
+        opacity:
+            .72 !important;
+
+        cursor:
+            wait !important;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 1150px) {
+        .jmsf-layout {
+            grid-template-columns:
+                1fr;
+        }
+    }
+
+    @media (max-width: 760px) {
+        .jmsf-hero-inner {
+            align-items:
+                flex-start;
+
+            flex-direction:
+                column;
+        }
+
+        .jmsf-hero-actions {
+            width: 100%;
+
+            justify-content:
+                flex-start;
+        }
+
+        .jmsf-form-row,
+        .jmsf-current-grid {
+            grid-template-columns:
+                1fr;
+        }
+
+        .jmsf-employee-results {
+            max-height:
+                160px;
+
+            right: 0;
+        }
+    }
+
+    @media (max-width: 575px) {
+        .jmsf-hero {
+            padding:
+                15px;
+        }
+
+        .jmsf-title {
+            font-size:
+                1.15rem !important;
+        }
+
+        .jmsf-hero-actions,
+        .jmsf-hero-btn {
+            width: 100%;
+        }
+
+        .jmsf-save-btn {
+            width: 100%;
+        }
+
+        #jmsfConfirmActions {
+            flex-direction:
+                column-reverse !important;
+        }
+
+        #jmsfConfirmCancel,
+        #jmsfConfirmOk {
+            width:
+                100% !important;
+        }
+    }
+
+    /* =========================================================
+       ANIMATIONS
+       ========================================================= */
+
+    @keyframes jmsfPageEnter {
+        from {
+            opacity: 0;
+
+            transform:
+                translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+
+            transform:
+                translateY(0);
+        }
+    }
+
+    @keyframes jmsfCardEnter {
+        from {
+            opacity: 0;
+
+            transform:
+                translateY(7px);
+        }
+
+        to {
+            opacity: 1;
+
+            transform:
+                translateY(0);
+        }
+    }
+
+    @keyframes jmsfHeroFloatOne {
+        0%,
+        100% {
+            transform:
+                translateY(0);
+        }
+
+        50% {
+            transform:
+                translateY(14px);
+        }
+    }
+
+    @keyframes jmsfHeroFloatTwo {
+        0%,
+        100% {
+            transform:
+                translate(0, 0);
+        }
+
+        50% {
+            transform:
+                translate(-8px, -10px);
+        }
+    }
+
+    @keyframes jmsfPulse {
+        from {
+            opacity: .8;
+
+            transform:
+                scale(.7);
+        }
+
+        to {
+            opacity: 0;
+
+            transform:
+                scale(1.7);
+        }
+    }
+
+    @keyframes jmsfDropdownEnter {
+        from {
+            opacity: 0;
+
+            transform:
+                translateY(-5px)
+                scale(.98);
+        }
+
+        to {
+            opacity: 1;
+
+            transform:
+                translateY(0)
+                scale(1);
+        }
+    }
+
+    @keyframes jmsfModalEnter {
+        from {
+            opacity: 0;
+
+            transform:
+                translateY(12px)
+                scale(.97);
+        }
+
+        to {
+            opacity: 1;
+
+            transform:
+                translateY(0)
+                scale(1);
+        }
+    }
 </style>
 
-<div class="toast-stack" id="toastStack">
-  {% if messages %}
-    {% for message in messages %}
-      <div class="app-toast {{ message.tags }}">
-        <div class="toast-icon">
-          {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
-          {% elif message.tags == 'error' %}
-            <i class="fas fa-times"></i>
-          {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
-          {% else %}
-            <i class="fas fa-info"></i>
-          {% endif %}
-        </div>
-        <div>
-          <div class="toast-title">{{ message.tags|title }}</div>
-          <div class="toast-message">{{ message }}</div>
-        </div>
-      </div>
-    {% endfor %}
-  {% endif %}
-</div>
 
-<div class="confirm-overlay" id="confirmOverlay">
-  <div class="confirm-box">
-    <div class="confirm-icon">
-      <i class="fas fa-save"></i>
-    </div>
+<!-- =========================================================
+     CONFIRMATION POPUP
+     ========================================================= -->
 
-    <div class="confirm-title">
-      {% if is_update %}Update salary setup?{% else %}Create salary setup?{% endif %}
-    </div>
+<div id="jmsfConfirmOverlay">
 
-    <div class="confirm-message">
-      {% if is_update %}
-        This will update fixed monthly salary and active status only.
-      {% else %}
-        This salary setup will be used when generating monthly salary.
-      {% endif %}
-    </div>
+    <div id="jmsfConfirmModal">
 
-    <div class="confirm-actions">
-      <button type="button" class="confirm-cancel" id="confirmCancel">Cancel</button>
-      <button type="button" class="confirm-submit" id="confirmSubmit">Save</button>
-    </div>
-  </div>
-</div>
+        <div id="jmsfConfirmIcon">
 
-<div class="container-fluid salary-form-page">
-  <div class="sf-hero">
-    <div class="sf-hero-inner">
-      <div>
-        <h1 class="sf-title">{{ page_title }}</h1>
-        <p class="sf-subtitle">
-          {% if is_update %}
-            Update fixed salary safely. Employee remains locked.
-          {% else %}
-            Add a fixed monthly salary for one employee.
-          {% endif %}
-        </p>
-      </div>
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+            >
+                <path
+                    d="M6 4H18V20H6V4Z"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                />
 
-      <div class="sf-actions">
-        <a href="{% url 'employee_salary_list' %}" class="sf-btn sf-btn-white">
-          <i class="fas fa-arrow-left"></i>
-          Salary Setup
-        </a>
+                <path
+                    d="M9 4V9H15V4"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                />
 
-        <a href="{% url 'salary_list' %}" class="sf-btn sf-btn-white">
-          <i class="fas fa-file-invoice-dollar"></i>
-          Salary
-        </a>
+                <path
+                    d="M9 15H15"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                />
+            </svg>
 
-        {% if is_update and salary %}
-          {% if request.user.is_superuser or perms.salary_management.view_employee_wallet %}
-            <a href="{% url 'employee_wallet_detail' salary.employee.id %}" class="sf-btn sf-btn-white">
-              <i class="fas fa-wallet"></i>
-              Wallet
-            </a>
-          {% endif %}
-        {% endif %}
-      </div>
-    </div>
-  </div>
-
-  <div class="sf-layout">
-    <div class="sf-main">
-      <div class="sf-card">
-        <div class="sf-card-header">
-          <div>
-            <h6 class="sf-card-title">
-              {% if is_update %}Edit Salary Setup{% else %}New Salary Setup{% endif %}
-            </h6>
-            <p class="sf-card-subtitle">
-              {% if is_update %}
-                Employee is fixed. Change salary amount or active status.
-              {% else %}
-                Search employee, select, then enter exact monthly salary.
-              {% endif %}
-            </p>
-          </div>
-
-          {% if salary %}
-            {% if salary.is_active %}
-              <span class="sf-badge green">
-                <i class="fas fa-check"></i>
-                Active
-              </span>
-            {% else %}
-              <span class="sf-badge red">
-                <i class="fas fa-times"></i>
-                Inactive
-              </span>
-            {% endif %}
-          {% else %}
-            <span class="sf-badge blue">
-              <i class="fas fa-plus"></i>
-              New
-            </span>
-          {% endif %}
         </div>
 
-        <div class="sf-card-body">
-          {% if is_update and salary %}
-            <div class="sf-locked-employee">
-              <div class="sf-avatar">
-                {% if salary.employee.profile and salary.employee.profile.profile_pic %}
-                  <img src="{{ salary.employee.profile.profile_pic.url }}" alt="">
-                {% else %}
-                  {{ salary.employee.username|slice:":1"|upper }}
-                {% endif %}
-              </div>
 
-              <div>
-                <div class="sf-emp-name">
-                  {{ employee_name|default:salary.employee.username }}
-                </div>
-                <div class="sf-emp-meta">
-                  {{ salary.employee.username }}
-                  {% if employee_enrollid %} · #{{ employee_enrollid }}{% endif %}
-                  {% if employee_factory %} · {{ employee_factory }}{% endif %}
-                </div>
-              </div>
-            </div>
-          {% else %}
-            <div class="sf-mini-note">
-              <i class="fas fa-info-circle mr-1"></i>
-              The employee list only shows mapped employees who do not already have salary setup.
-            </div>
-          {% endif %}
-
-          <form method="post" class="js-save-form" id="salarySetupForm">
-            {% csrf_token %}
+        <h3 id="jmsfConfirmTitle">
 
             {% if is_update %}
-              <div class="sf-hidden-field">
-                {{ form.employee }}
-              </div>
+                Save Salary Setup Changes?
             {% else %}
-              <div class="sf-form-group">
-                <label>Employee</label>
+                Create Salary Setup?
+            {% endif %}
 
-                <div class="sf-native-select-holder">
-                  {{ form.employee }}
+        </h3>
+
+
+        <p id="jmsfConfirmMessage">
+
+            {% if is_update %}
+
+                The salary amount or active state will be updated.
+
+            {% else %}
+
+                The employee salary configuration will be created.
+
+            {% endif %}
+
+        </p>
+
+
+        <div class="jmsf-confirm-warning">
+
+            {% if is_update %}
+
+                Saving this change will place the salary setup into Draft review status again. An Admin must approve it before payroll can use the updated configuration.
+
+            {% else %}
+
+                The new salary setup will be saved as Draft. It cannot be used for payroll until an Admin approves it.
+
+            {% endif %}
+
+        </div>
+
+
+        <div id="jmsfConfirmActions">
+
+            <button
+                type="button"
+                id="jmsfConfirmCancel"
+            >
+                Cancel
+            </button>
+
+
+            <button
+                type="button"
+                id="jmsfConfirmOk"
+            >
+
+                {% if is_update %}
+                    Save Changes
+                {% else %}
+                    Create Draft
+                {% endif %}
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="jmsf-page">
+
+    <!-- =====================================================
+         HERO
+         ===================================================== -->
+
+    <section class="jmsf-hero">
+
+        <div class="jmsf-hero-inner">
+
+            <div>
+
+                <div class="jmsf-title-row">
+
+                    <span class="jmsf-live-dot"></span>
+
+                    <h1 class="jmsf-title">
+                        {{ page_title }}
+                    </h1>
+
                 </div>
 
-                <div class="sf-custom-select" id="employeeCustomSelect">
-                  <div class="sf-select-trigger" id="employeeSelectTrigger">
-                    <div class="sf-select-value sf-select-placeholder" id="employeeSelectValue">
-                      Select employee
-                    </div>
-                    <div class="sf-select-arrow">
-                      <i class="fas fa-chevron-down"></i>
-                    </div>
-                  </div>
 
-                  <div class="sf-select-menu" id="employeeSelectMenu">
-                    <input
-                      type="text"
-                      class="sf-select-search"
-                      id="employeeSelectSearch"
-                      placeholder="Search employee, enroll ID, factory..."
-                      autocomplete="off"
+                <p class="jmsf-subtitle">
+
+                    {% if is_update %}
+
+                        Update the salary setup. Every saved change requires Admin approval before payroll can use it.
+
+                    {% else %}
+
+                        Configure a fixed monthly salary. The setup will remain Draft until Admin approval.
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+
+            <div class="jmsf-hero-actions">
+
+                <a
+                    href="{% url 'employee_salary_list' %}"
+                    class="jmsf-hero-btn"
+                    hx-boost="false"
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                    >
+                        <path
+                            d="M4 20V10L12 4L20 10V20"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+
+                        <path
+                            d="M9 20V14H15V20"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+
+                    <span>
+                        Salary Setup
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{% url 'salary_list' %}"
+                    class="jmsf-hero-btn"
+                    hx-boost="false"
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                    >
+                        <path
+                            d="M6 3H15L19 7V21H6V3Z"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linejoin="round"
+                        />
+
+                        <path
+                            d="M15 3V7H19"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linejoin="round"
+                        />
+
+                        <path
+                            d="M9 12H16M9 16H16"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+
+                    <span>
+                        Salary Sheets
+                    </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         CONTENT
+         ===================================================== -->
+
+    <div class="jmsf-layout">
+
+        <main class="jmsf-main">
+
+            <section class="jmsf-card">
+
+                <header class="jmsf-card-header">
+
+                    <div>
+
+                        <h2 class="jmsf-card-title">
+
+                            {% if is_update %}
+                                Edit Salary Setup
+                            {% else %}
+                                New Salary Setup
+                            {% endif %}
+
+                        </h2>
+
+
+                        <p class="jmsf-card-subtitle">
+
+                            {% if is_update %}
+
+                                Employee is locked. Change only salary amount or active state.
+
+                            {% else %}
+
+                                Select an employee and enter the fixed monthly salary.
+
+                            {% endif %}
+
+                        </p>
+
+                    </div>
+
+
+                    {% if salary %}
+
+                        {% if salary.setup_status == 'approved' %}
+
+                            <span class="jmsf-badge jmsf-badge-green">
+                                Approved
+                            </span>
+
+                        {% elif salary.setup_status == 'rejected' %}
+
+                            <span class="jmsf-badge jmsf-badge-red">
+                                Rejected
+                            </span>
+
+                        {% else %}
+
+                            <span class="jmsf-badge jmsf-badge-yellow">
+                                Draft
+                            </span>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <span class="jmsf-badge jmsf-badge-blue">
+                            New Draft
+                        </span>
+
+                    {% endif %}
+
+                </header>
+
+
+                <div class="jmsf-card-body">
+
+                    <!-- =========================================
+                         WORKFLOW NOTICE
+                         ========================================= -->
+
+                    {% if is_update and salary %}
+
+                        {% if salary.setup_status == 'approved' %}
+
+                            <div class="jmsf-approval-box yellow">
+
+                                <div class="jmsf-approval-icon">
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                    >
+                                        <path
+                                            d="M12 3L22 20H2L12 3Z"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                        />
+
+                                        <path
+                                            d="M12 9V14"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                        />
+
+                                        <path
+                                            d="M12 17H12.01"
+                                            stroke="currentColor"
+                                            stroke-width="2.5"
+                                            stroke-linecap="round"
+                                        />
+                                    </svg>
+
+                                </div>
+
+                                <div>
+
+                                    <div class="jmsf-approval-title">
+                                        Approved setup will return to Draft
+                                    </div>
+
+                                    <div class="jmsf-approval-text">
+                                        Any saved salary or active-status change requires a fresh Admin review. The old approval must not automatically approve the new configuration.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% elif salary.setup_status == 'rejected' %}
+
+                            <div class="jmsf-approval-box red">
+
+                                <div class="jmsf-approval-icon">
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                    >
+                                        <circle
+                                            cx="12"
+                                            cy="12"
+                                            r="9"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                        />
+
+                                        <path
+                                            d="M8 8L16 16M16 8L8 16"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linecap="round"
+                                        />
+                                    </svg>
+
+                                </div>
+
+                                <div>
+
+                                    <div class="jmsf-approval-title">
+                                        This salary setup was rejected
+                                    </div>
+
+                                    <div class="jmsf-approval-text">
+
+                                        {% if salary.setup_rejection_reason %}
+
+                                            Reason:
+                                            {{ salary.setup_rejection_reason }}
+
+                                        {% else %}
+
+                                            Correct the setup and save it. It will return to Draft for another Admin review.
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="jmsf-approval-box blue">
+
+                                <div class="jmsf-approval-icon">
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                    >
+                                        <circle
+                                            cx="12"
+                                            cy="12"
+                                            r="9"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                        />
+
+                                        <path
+                                            d="M12 8V13"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                        />
+                                    </svg>
+
+                                </div>
+
+                                <div>
+
+                                    <div class="jmsf-approval-title">
+                                        Waiting for Admin approval
+                                    </div>
+
+                                    <div class="jmsf-approval-text">
+                                        This setup is currently Draft. Saving another change keeps it in the approval workflow.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="jmsf-approval-box blue">
+
+                            <div class="jmsf-approval-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M12 8V13"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                    />
+                                </svg>
+
+                            </div>
+
+                            <div>
+
+                                <div class="jmsf-approval-title">
+                                    New setup requires approval
+                                </div>
+
+                                <div class="jmsf-approval-text">
+                                    Saving creates a Draft salary setup. Admin approval is required before the employee becomes payroll eligible.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if is_update and salary %}
+
+                        <div class="jmsf-employee-summary">
+
+                            <div class="jmsf-employee-avatar">
+
+                                {% if salary.employee.profile and salary.employee.profile.profile_pic %}
+
+                                    <img
+                                        src="{{ salary.employee.profile.profile_pic.url }}"
+                                        alt=""
+                                    >
+
+                                {% else %}
+
+                                    {{ salary.employee.username|slice:":1"|upper }}
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div>
+
+                                <div class="jmsf-employee-name">
+                                    {{ employee_name|default:salary.employee.username }}
+                                </div>
+
+
+                                <div class="jmsf-employee-meta">
+
+                                    {{ salary.employee.username }}
+
+                                    {% if employee_enrollid %}
+                                        · Enroll #{{ employee_enrollid }}
+                                    {% endif %}
+
+                                    {% if employee_factory %}
+                                        · {{ employee_factory }}
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="jmsf-approval-box blue">
+
+                            <div class="jmsf-approval-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M12 11V16"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                    />
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+                                Only mapped employees without an existing salary setup are available for selection.
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- =================================================
+                         FORM
+                         NO NORMAL SUBMIT.
+                         ONLY CONFIRM POPUP CAN POST.
+                         ================================================= -->
+
+                    <form
+                        method="post"
+                        id="jmsfSalaryForm"
+                        autocomplete="off"
                     >
 
-                    <div class="sf-select-scroll" id="employeeSelectOptions"></div>
-                  </div>
+                        {% csrf_token %}
+
+
+                        {% if is_update %}
+
+                            <div class="jmsf-hidden-field">
+                                {{ form.employee }}
+                            </div>
+
+                        {% else %}
+
+                            <div class="jmsf-form-group">
+
+                                <label
+                                    class="jmsf-label"
+                                    for="jmsfEmployeeSearch"
+                                >
+                                    Employee
+                                </label>
+
+
+                                <div class="jmsf-native-field">
+                                    {{ form.employee }}
+                                </div>
+
+
+                                <div
+                                    class="jmsf-employee-selector"
+                                    id="jmsfEmployeeSelector"
+                                >
+
+                                    <div class="jmsf-search-wrap">
+
+                                        <input
+                                            type="text"
+                                            id="jmsfEmployeeSearch"
+                                            class="jmsf-employee-search"
+                                            placeholder="Search name, username, enroll ID, machine or factory..."
+                                            autocomplete="off"
+                                        >
+
+
+                                        <button
+                                            type="button"
+                                            class="jmsf-search-clear"
+                                            id="jmsfEmployeeClear"
+                                            aria-label="Clear employee"
+                                        >
+
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <path
+                                                    d="M6 6L18 18M18 6L6 18"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                />
+                                            </svg>
+
+                                        </button>
+
+
+                                        <svg
+                                            class="jmsf-search-chevron"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                        >
+                                            <path
+                                                d="M7 10L12 15L17 10"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+                                        </svg>
+
+                                    </div>
+
+
+                                    <div
+                                        class="jmsf-employee-results"
+                                        id="jmsfEmployeeResults"
+                                    ></div>
+
+                                </div>
+
+
+                                <div
+                                    class="jmsf-error-text"
+                                    id="jmsfEmployeeClientError"
+                                    style="display:none;"
+                                >
+                                    Please select an employee.
+                                </div>
+
+
+                                {% if form.employee.errors %}
+
+                                    <div class="jmsf-error-text">
+                                        {{ form.employee.errors.0 }}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="jmsf-form-row">
+
+                            <div class="jmsf-form-group">
+
+                                <label class="jmsf-label">
+                                    Fixed Monthly Salary
+                                </label>
+
+
+                                {{ form.monthly_salary }}
+
+
+                                <div
+                                    class="jmsf-error-text"
+                                    id="jmsfSalaryClientError"
+                                    style="display:none;"
+                                >
+                                    Please enter a valid fixed monthly salary greater than zero.
+                                </div>
+
+
+                                {% if form.monthly_salary.errors %}
+
+                                    <div class="jmsf-error-text">
+                                        {{ form.monthly_salary.errors.0 }}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="jmsf-form-group">
+
+                                <label class="jmsf-label">
+                                    Active State
+                                </label>
+
+
+                                <div class="jmsf-status-box">
+
+                                    {{ form.is_active }}
+
+
+                                    <div>
+
+                                        <div class="jmsf-status-title">
+                                            Active
+                                        </div>
+
+                                        <div class="jmsf-status-text">
+                                            Active alone is not enough. Payroll uses the setup only after Admin approval.
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                {% if form.is_active.errors %}
+
+                                    <div class="jmsf-error-text">
+                                        {{ form.is_active.errors.0 }}
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        {% if form.non_field_errors %}
+
+                            <div
+                                class="jmsf-error-text"
+                                style="margin-bottom:12px;"
+                            >
+                                {{ form.non_field_errors.0 }}
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="jmsf-save-row">
+
+                            <button
+                                type="button"
+                                class="jmsf-save-btn"
+                                id="jmsfOpenConfirmButton"
+                            >
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <path
+                                        d="M6 4H18V20H6V4Z"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linejoin="round"
+                                    />
+
+                                    <path
+                                        d="M9 4V9H15V4"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linejoin="round"
+                                    />
+
+                                    <path
+                                        d="M9 15H15"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                    />
+                                </svg>
+
+
+                                <span>
+                                    {{ submit_text }}
+                                </span>
+
+                            </button>
+
+
+                            <div class="jmsf-save-note">
+
+                                {% if is_update %}
+                                    Saving sends the updated configuration back for Admin approval.
+                                {% else %}
+                                    Saving creates a Draft. It does not immediately enable payroll.
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
                 </div>
 
-                {% if form.employee.errors %}
-                  <div class="sf-error">{{ form.employee.errors.0 }}</div>
-                {% endif %}
-              </div>
+            </section>
+
+        </main>
+
+
+        <!-- =================================================
+             RIGHT
+             ================================================= -->
+
+        <aside class="jmsf-side">
+
+            <!-- CURRENT STATE -->
+
+            {% if is_update and salary %}
+
+                <section class="jmsf-card">
+
+                    <header class="jmsf-card-header">
+
+                        <div>
+
+                            <h2 class="jmsf-card-title">
+                                Current Setup State
+                            </h2>
+
+                            <p class="jmsf-card-subtitle">
+                                Current configuration before this edit is saved.
+                            </p>
+
+                        </div>
+
+                    </header>
+
+
+                    <div class="jmsf-card-body">
+
+                        <div class="jmsf-current-grid">
+
+                            <div class="jmsf-current-item">
+
+                                <div class="jmsf-current-label">
+                                    Active State
+                                </div>
+
+                                <div class="jmsf-current-value">
+
+                                    {% if salary.is_active %}
+                                        Active
+                                    {% else %}
+                                        Inactive
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="jmsf-current-item">
+
+                                <div class="jmsf-current-label">
+                                    Approval
+                                </div>
+
+                                <div class="jmsf-current-value">
+
+                                    {% if salary.setup_status == 'approved' %}
+                                        Approved
+                                    {% elif salary.setup_status == 'rejected' %}
+                                        Rejected
+                                    {% else %}
+                                        Draft
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="jmsf-current-item">
+
+                                <div class="jmsf-current-label">
+                                    Payroll Eligible
+                                </div>
+
+                                <div class="jmsf-current-value">
+
+                                    {% if salary.is_active and salary.setup_status == 'approved' %}
+                                        Yes
+                                    {% else %}
+                                        No
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="jmsf-current-item">
+
+                                <div class="jmsf-current-label">
+                                    Approved By
+                                </div>
+
+                                <div class="jmsf-current-value">
+                                    {{ salary.setup_approved_by|default:"-" }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
             {% endif %}
 
-            <div class="sf-form-row">
-              <div class="sf-form-group">
-                <label>Fixed Monthly Salary</label>
-                {{ form.monthly_salary }}
-                {% if form.monthly_salary.errors %}
-                  <div class="sf-error">{{ form.monthly_salary.errors.0 }}</div>
-                {% endif %}
-              </div>
 
-              <div class="sf-form-group">
-                <label>Status</label>
-                <div class="sf-check-box">
-                  {{ form.is_active }}
-                  <div>
-                    <div class="sf-check-title">Active</div>
-                    <div class="sf-check-text">Include in salary generation.</div>
-                  </div>
+            <!-- SALARY FLOW -->
+
+            <section class="jmsf-card">
+
+                <header class="jmsf-card-header">
+
+                    <div>
+
+                        <h2 class="jmsf-card-title">
+                            Salary Setup Flow
+                        </h2>
+
+                        <p class="jmsf-card-subtitle">
+                            Safe configuration workflow.
+                        </p>
+
+                    </div>
+
+                </header>
+
+
+                <div class="jmsf-card-body">
+
+                    <div class="jmsf-flow">
+
+                        <div class="jmsf-flow-item">
+
+                            <div class="jmsf-flow-icon">
+                                1
+                            </div>
+
+                            <div class="jmsf-flow-title">
+                                Configure Salary
+                            </div>
+
+                            <div class="jmsf-flow-text">
+                                Select the employee and enter the fixed monthly salary.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsf-flow-item">
+
+                            <div class="jmsf-flow-icon">
+                                2
+                            </div>
+
+                            <div class="jmsf-flow-title">
+                                Save as Draft
+                            </div>
+
+                            <div class="jmsf-flow-text">
+                                New setup or any later change remains Draft until reviewed.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsf-flow-item">
+
+                            <div class="jmsf-flow-icon">
+                                3
+                            </div>
+
+                            <div class="jmsf-flow-title">
+                                Admin Review
+                            </div>
+
+                            <div class="jmsf-flow-text">
+                                Admin checks employee, salary value, factory and active state.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsf-flow-item">
+
+                            <div class="jmsf-flow-icon">
+                                4
+                            </div>
+
+                            <div class="jmsf-flow-title">
+                                Approve or Reject
+                            </div>
+
+                            <div class="jmsf-flow-text">
+                                Approved configuration becomes valid. Rejected configuration must be corrected and reviewed again.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsf-flow-item">
+
+                            <div class="jmsf-flow-icon">
+                                5
+                            </div>
+
+                            <div class="jmsf-flow-title">
+                                Payroll Eligible
+                            </div>
+
+                            <div class="jmsf-flow-text">
+                                Only Active + Approved salary setups are eligible for monthly salary generation.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsf-flow-item">
+
+                            <div class="jmsf-flow-icon">
+                                6
+                            </div>
+
+                            <div class="jmsf-flow-title">
+                                Monthly Payroll
+                            </div>
+
+                            <div class="jmsf-flow-text">
+                                Payroll then follows its separate Attendance → Calculation → Salary Approval → Wallet Posting workflow.
+                            </div>
+
+                        </div>
+
+                    </div>
+
                 </div>
-                {% if form.is_active.errors %}
-                  <div class="sf-error">{{ form.is_active.errors.0 }}</div>
-                {% endif %}
-              </div>
-            </div>
 
-            {% if form.non_field_errors %}
-              <div class="alert alert-danger small font-weight-bold">
-                {{ form.non_field_errors.0 }}
-              </div>
-            {% endif %}
+            </section>
 
-            <button type="submit" class="sf-btn sf-btn-primary">
-              <i class="fas fa-save"></i>
-              {{ submit_text }}
-            </button>
-          </form>
-        </div>
-      </div>
 
-      {% if salary %}
-        <div class="sf-card mt-3">
-          <div class="sf-card-header">
-            <div>
-              <h6 class="sf-card-title">Record Info</h6>
-              <p class="sf-card-subtitle">Audit information for this salary setup.</p>
-            </div>
-          </div>
+            <!-- SAFETY RULES -->
 
-          <div class="sf-card-body">
-            <div class="sf-summary-grid">
-              <div class="sf-summary">
-                <div class="sf-summary-label">Created By</div>
-                <div class="sf-summary-value">{{ salary.created_by|default:"-" }}</div>
-              </div>
+            <section class="jmsf-card">
 
-              <div class="sf-summary">
-                <div class="sf-summary-label">Created At</div>
-                <div class="sf-summary-value">{{ salary.created_at|date:"d M Y h:i A" }}</div>
-              </div>
+                <header class="jmsf-card-header">
 
-              <div class="sf-summary">
-                <div class="sf-summary-label">Updated By</div>
-                <div class="sf-summary-value">{{ salary.updated_by|default:"-" }}</div>
-              </div>
+                    <div>
 
-              <div class="sf-summary">
-                <div class="sf-summary-label">Updated At</div>
-                <div class="sf-summary-value">{{ salary.updated_at|date:"d M Y h:i A" }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      {% endif %}
+                        <h2 class="jmsf-card-title">
+                            Payroll Safety Rules
+                        </h2>
+
+                        <p class="jmsf-card-subtitle">
+                            Rules that prevent salary setup mistakes.
+                        </p>
+
+                    </div>
+
+                </header>
+
+
+                <div class="jmsf-card-body">
+
+                    <div class="jmsf-rule-list">
+
+                        <div class="jmsf-rule">
+                            <strong>Draft is never payroll-ready.</strong>
+                            Admin approval must happen first.
+                        </div>
+
+                        <div class="jmsf-rule">
+                            <strong>Inactive is never generated.</strong>
+                            Approval does not override an inactive setup.
+                        </div>
+
+                        <div class="jmsf-rule">
+                            <strong>Editing removes the previous approval.</strong>
+                            The changed salary must be reviewed again.
+                        </div>
+
+                        <div class="jmsf-rule">
+                            <strong>Rejected setup stays blocked.</strong>
+                            Correct it, save it as Draft, then approve it again.
+                        </div>
+
+                        <div class="jmsf-rule">
+                            <strong>Salary approval and wallet posting are separate.</strong>
+                            A salary should never be credited simply because the setup was approved.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </aside>
+
     </div>
 
-    <div class="sf-side">
-      {% if salary %}
-        <div class="sf-card mb-3">
-          <div class="sf-card-header">
-            <div>
-              <h6 class="sf-card-title">Current Setup</h6>
-              <p class="sf-card-subtitle">Quick salary overview.</p>
-            </div>
-          </div>
-
-          <div class="sf-card-body">
-            <div class="sf-summary-grid">
-              <div class="sf-summary">
-                <div class="sf-summary-label">Employee</div>
-                <div class="sf-summary-value">{{ employee_name|default:salary.employee.username }}</div>
-              </div>
-
-              <div class="sf-summary">
-                <div class="sf-summary-label">Enroll</div>
-                <div class="sf-summary-value">#{{ employee_enrollid|default:"-" }}</div>
-              </div>
-
-              <div class="sf-summary">
-                <div class="sf-summary-label">Factory</div>
-                <div class="sf-summary-value">{{ employee_factory|default:"-" }}</div>
-              </div>
-
-              <div class="sf-summary">
-                <div class="sf-summary-label">Salary</div>
-                <div class="sf-summary-value">{{ salary.monthly_salary|floatformat:2 }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      {% endif %}
-
-      <div class="sf-card">
-        <div class="sf-card-header">
-          <div>
-            <h6 class="sf-card-title">Salary Flow</h6>
-            <p class="sf-card-subtitle">Simple monthly salary process.</p>
-          </div>
-        </div>
-
-        <div class="sf-card-body">
-          <div class="sf-side-grid">
-            <div class="sf-side-item">
-              <div class="sf-side-icon">1</div>
-              <div>
-                <div class="sf-side-title">Fixed salary</div>
-                <div class="sf-side-text">Employee gets exact monthly salary like 15,000 or 25,000.</div>
-              </div>
-            </div>
-
-            <div class="sf-side-item">
-              <div class="sf-side-icon">2</div>
-              <div>
-                <div class="sf-side-title">Generate month</div>
-                <div class="sf-side-text">System creates a monthly draft salary sheet from this setup.</div>
-              </div>
-            </div>
-
-            <div class="sf-side-item">
-              <div class="sf-side-icon">3</div>
-              <div>
-                <div class="sf-side-title">Admin review</div>
-                <div class="sf-side-text">Attendance, leave, late and early out are suggestions only.</div>
-              </div>
-            </div>
-
-            <div class="sf-side-item">
-              <div class="sf-side-icon">4</div>
-              <div>
-                <div class="sf-side-title">Approve salary</div>
-                <div class="sf-side-text">Final approved amount goes to employee wallet balance.</div>
-              </div>
-            </div>
-
-            <div class="sf-side-item">
-              <div class="sf-side-icon">
-                <i class="fas fa-wallet"></i>
-              </div>
-              <div>
-                <div class="sf-side-title">Wallet ready</div>
-                <div class="sf-side-text">Employee wallet is created automatically after saving setup.</div>
-              </div>
-            </div>
-          </div>
-
-          {% if is_update and salary %}
-            {% if request.user.is_superuser or perms.salary_management.view_employee_wallet %}
-              <div class="mt-3">
-                <a href="{% url 'employee_wallet_detail' salary.employee.id %}" class="sf-btn sf-btn-green w-100">
-                  <i class="fas fa-wallet"></i>
-                  Open Employee Wallet
-                </a>
-              </div>
-            {% endif %}
-          {% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
-</br>
+
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const toastItems = document.querySelectorAll('.app-toast');
+(function () {
+    "use strict";
 
-  toastItems.forEach(function (toast, index) {
-    setTimeout(function () {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateX(22px)';
-      toast.style.transition = '.22s ease';
+    const JMSF = {
 
-      setTimeout(function () {
-        toast.remove();
-      }, 230);
-    }, 3200 + index * 300);
-  });
+        selectedEmployeeValue: "",
 
-  const nativeSelect = document.querySelector('.sf-native-select-holder select');
-  const trigger = document.getElementById('employeeSelectTrigger');
-  const valueBox = document.getElementById('employeeSelectValue');
-  const menu = document.getElementById('employeeSelectMenu');
-  const searchInput = document.getElementById('employeeSelectSearch');
-  const optionsWrap = document.getElementById('employeeSelectOptions');
+        selectedEmployeeLabel: "",
 
-  function getInitialLetter(text) {
-    const cleanText = (text || '').trim();
-    return cleanText ? cleanText.charAt(0).toUpperCase() : '?';
-  }
+        keyboardIndex: -1,
 
-  function formatOptionText(text) {
-    const parts = (text || '').split('|').map(function (item) {
-      return item.trim();
-    }).filter(Boolean);
+        visibleButtons: [],
 
-    return {
-      name: parts[0] || text || 'Unknown employee',
-      meta: parts.slice(1).join(' · ')
-    };
-  }
+        submitting: false,
 
-  function closeEmployeeMenu() {
-    if (menu && trigger) {
-      menu.classList.remove('show');
-      trigger.classList.remove('active');
-    }
-  }
+        elements: {},
 
-  function openEmployeeMenu() {
-    if (menu && trigger) {
-      menu.classList.add('show');
-      trigger.classList.add('active');
 
-      setTimeout(function () {
-        if (searchInput) {
-          searchInput.focus();
+        init: function () {
+
+            const form =
+                document.getElementById(
+                    "jmsfSalaryForm"
+                );
+
+
+            if (
+                !form ||
+                form.dataset.jmsfReady === "true"
+            ) {
+                return;
+            }
+
+
+            form.dataset.jmsfReady =
+                "true";
+
+
+            this.elements.form =
+                form;
+
+
+            this.elements.nativeEmployee =
+                document.querySelector(
+                    ".jmsf-native-field select"
+                );
+
+
+            this.elements.employeeSelector =
+                document.getElementById(
+                    "jmsfEmployeeSelector"
+                );
+
+
+            this.elements.employeeSearch =
+                document.getElementById(
+                    "jmsfEmployeeSearch"
+                );
+
+
+            this.elements.employeeResults =
+                document.getElementById(
+                    "jmsfEmployeeResults"
+                );
+
+
+            this.elements.employeeClear =
+                document.getElementById(
+                    "jmsfEmployeeClear"
+                );
+
+
+            this.elements.employeeError =
+                document.getElementById(
+                    "jmsfEmployeeClientError"
+                );
+
+
+            this.elements.salaryError =
+                document.getElementById(
+                    "jmsfSalaryClientError"
+                );
+
+
+            this.elements.openConfirmButton =
+                document.getElementById(
+                    "jmsfOpenConfirmButton"
+                );
+
+
+            this.elements.confirmOverlay =
+                document.getElementById(
+                    "jmsfConfirmOverlay"
+                );
+
+
+            this.elements.confirmCancel =
+                document.getElementById(
+                    "jmsfConfirmCancel"
+                );
+
+
+            this.elements.confirmOk =
+                document.getElementById(
+                    "jmsfConfirmOk"
+                );
+
+
+            this.initEmployeeSearch();
+
+            this.initSaveFlow();
+
+            this.bindGlobalEvents();
+
+        },
+
+
+        normalize: function (value) {
+
+            return String(
+                value || ""
+            )
+            .toLowerCase()
+            .replace(
+                /\s+/g,
+                " "
+            )
+            .trim();
+
+        },
+
+
+        parseEmployee: function (text) {
+
+            const raw =
+                String(
+                    text || ""
+                )
+                .trim();
+
+
+            const parts =
+                raw
+                .split("|")
+                .map(
+                    function (part) {
+
+                        return part.trim();
+
+                    }
+                )
+                .filter(Boolean);
+
+
+            return {
+
+                name:
+                    parts[0] ||
+                    raw ||
+                    "Unknown employee",
+
+                meta:
+                    parts
+                        .slice(1)
+                        .join(" · "),
+
+                search:
+                    this.normalize(
+                        raw
+                    )
+
+            };
+
+        },
+
+
+        getInitial: function (text) {
+
+            const value =
+                String(
+                    text || ""
+                )
+                .trim();
+
+
+            return value
+                ? value
+                    .charAt(0)
+                    .toUpperCase()
+                : "?";
+
+        },
+
+
+        /* =====================================================
+           EMPLOYEE SEARCH
+           ===================================================== */
+
+        initEmployeeSearch: function () {
+
+            const nativeSelect =
+                this.elements.nativeEmployee;
+
+
+            const selector =
+                this.elements.employeeSelector;
+
+
+            const search =
+                this.elements.employeeSearch;
+
+
+            const results =
+                this.elements.employeeResults;
+
+
+            if (
+                !nativeSelect ||
+                !selector ||
+                !search ||
+                !results
+            ) {
+                return;
+            }
+
+
+            const selectedOption =
+                nativeSelect.options[
+                    nativeSelect.selectedIndex
+                ];
+
+
+            if (
+                selectedOption &&
+                selectedOption.value
+            ) {
+
+                const parsed =
+                    this.parseEmployee(
+                        selectedOption.text
+                    );
+
+
+                this.selectedEmployeeValue =
+                    selectedOption.value;
+
+
+                this.selectedEmployeeLabel =
+                    parsed.name;
+
+
+                search.value =
+                    parsed.name;
+
+            }
+
+
+            this.renderEmployees();
+
+            this.updateEmployeeClear();
+
+
+            search.addEventListener(
+                "focus",
+                () => {
+
+                    this.renderEmployees();
+
+                    this.openEmployeeResults();
+
+                }
+            );
+
+
+            search.addEventListener(
+                "click",
+                (event) => {
+
+                    event.stopPropagation();
+
+
+                    this.renderEmployees();
+
+                    this.openEmployeeResults();
+
+                }
+            );
+
+
+            search.addEventListener(
+                "input",
+                () => {
+
+                    if (
+                        this.selectedEmployeeLabel &&
+                        search.value !==
+                        this.selectedEmployeeLabel
+                    ) {
+
+                        this.selectedEmployeeValue =
+                            "";
+
+
+                        this.selectedEmployeeLabel =
+                            "";
+
+
+                        nativeSelect.value =
+                            "";
+
+                    }
+
+
+                    if (
+                        this.elements.employeeError
+                    ) {
+
+                        this.elements
+                            .employeeError
+                            .style
+                            .display =
+                            "none";
+
+                    }
+
+
+                    this.renderEmployees();
+
+                    this.updateEmployeeClear();
+
+                    this.openEmployeeResults();
+
+                }
+            );
+
+
+            search.addEventListener(
+                "keydown",
+                (event) => {
+
+                    if (
+                        event.key ===
+                        "ArrowDown"
+                    ) {
+
+                        event.preventDefault();
+
+
+                        this.openEmployeeResults();
+
+
+                        if (
+                            !this.visibleButtons.length
+                        ) {
+                            return;
+                        }
+
+
+                        this.keyboardIndex =
+                            Math.min(
+                                this.keyboardIndex + 1,
+                                this.visibleButtons.length - 1
+                            );
+
+
+                        this.updateKeyboardEmployee();
+
+                        return;
+
+                    }
+
+
+                    if (
+                        event.key ===
+                        "ArrowUp"
+                    ) {
+
+                        event.preventDefault();
+
+
+                        if (
+                            !this.visibleButtons.length
+                        ) {
+                            return;
+                        }
+
+
+                        this.keyboardIndex =
+                            Math.max(
+                                this.keyboardIndex - 1,
+                                0
+                            );
+
+
+                        this.updateKeyboardEmployee();
+
+                        return;
+
+                    }
+
+
+                    if (
+                        event.key ===
+                        "Enter"
+                    ) {
+
+                        event.preventDefault();
+
+
+                        if (
+                            this.keyboardIndex >= 0 &&
+                            this.visibleButtons[
+                                this.keyboardIndex
+                            ]
+                        ) {
+
+                            this.visibleButtons[
+                                this.keyboardIndex
+                            ].click();
+
+                        }
+
+                        return;
+
+                    }
+
+
+                    if (
+                        event.key ===
+                        "Escape"
+                    ) {
+
+                        this.closeEmployeeResults();
+
+                    }
+
+                }
+            );
+
+
+            if (
+                this.elements.employeeClear
+            ) {
+
+                this.elements
+                    .employeeClear
+                    .addEventListener(
+                        "mousedown",
+                        (event) => {
+
+                            event.preventDefault();
+
+                            event.stopPropagation();
+
+
+                            this.clearEmployee();
+
+
+                            search.focus();
+
+
+                            this.openEmployeeResults();
+
+                        }
+                    );
+
+            }
+
+        },
+
+
+        renderEmployees: function () {
+
+            const nativeSelect =
+                this.elements.nativeEmployee;
+
+
+            const search =
+                this.elements.employeeSearch;
+
+
+            const results =
+                this.elements.employeeResults;
+
+
+            if (
+                !nativeSelect ||
+                !search ||
+                !results
+            ) {
+                return;
+            }
+
+
+            const keyword =
+                this.normalize(
+                    search.value
+                );
+
+
+            results.innerHTML =
+                "";
+
+
+            this.visibleButtons =
+                [];
+
+
+            this.keyboardIndex =
+                -1;
+
+
+            let count =
+                0;
+
+
+            Array
+                .from(
+                    nativeSelect.options
+                )
+                .forEach(
+                    (option) => {
+
+                        if (
+                            !option.value
+                        ) {
+                            return;
+                        }
+
+
+                        const parsed =
+                            this.parseEmployee(
+                                option.text
+                            );
+
+
+                        if (
+                            keyword &&
+                            !parsed.search.includes(
+                                keyword
+                            )
+                        ) {
+                            return;
+                        }
+
+
+                        const button =
+                            document.createElement(
+                                "button"
+                            );
+
+
+                        button.type =
+                            "button";
+
+
+                        button.className =
+                            "jmsf-result-item";
+
+
+                        if (
+                            option.value ===
+                            nativeSelect.value
+                        ) {
+
+                            button.classList.add(
+                                "jmsf-selected"
+                            );
+
+                        }
+
+
+                        const avatar =
+                            document.createElement(
+                                "span"
+                            );
+
+
+                        avatar.className =
+                            "jmsf-result-avatar";
+
+
+                        avatar.textContent =
+                            this.getInitial(
+                                parsed.name
+                            );
+
+
+                        const copy =
+                            document.createElement(
+                                "span"
+                            );
+
+
+                        copy.className =
+                            "jmsf-result-copy";
+
+
+                        const name =
+                            document.createElement(
+                                "span"
+                            );
+
+
+                        name.className =
+                            "jmsf-result-name";
+
+
+                        name.textContent =
+                            parsed.name;
+
+
+                        const meta =
+                            document.createElement(
+                                "span"
+                            );
+
+
+                        meta.className =
+                            "jmsf-result-meta";
+
+
+                        meta.textContent =
+                            parsed.meta ||
+                            "Employee";
+
+
+                        copy.appendChild(
+                            name
+                        );
+
+
+                        copy.appendChild(
+                            meta
+                        );
+
+
+                        button.appendChild(
+                            avatar
+                        );
+
+
+                        button.appendChild(
+                            copy
+                        );
+
+
+                        button.addEventListener(
+                            "click",
+                            () => {
+
+                                this.selectEmployee(
+                                    option,
+                                    parsed
+                                );
+
+                            }
+                        );
+
+
+                        results.appendChild(
+                            button
+                        );
+
+
+                        this.visibleButtons.push(
+                            button
+                        );
+
+
+                        count += 1;
+
+                    }
+                );
+
+
+            if (
+                !count
+            ) {
+
+                const empty =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                empty.className =
+                    "jmsf-no-results";
+
+
+                empty.textContent =
+                    keyword
+                        ? "No matching employee found."
+                        : "No available employee found.";
+
+
+                results.appendChild(
+                    empty
+                );
+
+            }
+
+        },
+
+
+        selectEmployee: function (
+            option,
+            parsed
+        ) {
+
+            const nativeSelect =
+                this.elements.nativeEmployee;
+
+
+            const search =
+                this.elements.employeeSearch;
+
+
+            if (
+                !nativeSelect ||
+                !search
+            ) {
+                return;
+            }
+
+
+            nativeSelect.value =
+                option.value;
+
+
+            nativeSelect.dispatchEvent(
+                new Event(
+                    "change",
+                    {
+                        bubbles: true
+                    }
+                )
+            );
+
+
+            this.selectedEmployeeValue =
+                option.value;
+
+
+            this.selectedEmployeeLabel =
+                parsed.name;
+
+
+            search.value =
+                parsed.name;
+
+
+            if (
+                this.elements.employeeError
+            ) {
+
+                this.elements
+                    .employeeError
+                    .style
+                    .display =
+                    "none";
+
+            }
+
+
+            this.updateEmployeeClear();
+
+            this.renderEmployees();
+
+            this.closeEmployeeResults();
+
+        },
+
+
+        clearEmployee: function () {
+
+            const nativeSelect =
+                this.elements.nativeEmployee;
+
+
+            const search =
+                this.elements.employeeSearch;
+
+
+            this.selectedEmployeeValue =
+                "";
+
+
+            this.selectedEmployeeLabel =
+                "";
+
+
+            if (
+                nativeSelect
+            ) {
+
+                nativeSelect.value =
+                    "";
+
+            }
+
+
+            if (
+                search
+            ) {
+
+                search.value =
+                    "";
+
+            }
+
+
+            this.updateEmployeeClear();
+
+            this.renderEmployees();
+
+        },
+
+
+        openEmployeeResults: function () {
+
+            this.elements
+                .employeeSelector
+                ?.classList
+                .add(
+                    "jmsf-open"
+                );
+
+        },
+
+
+        closeEmployeeResults: function () {
+
+            this.elements
+                .employeeSelector
+                ?.classList
+                .remove(
+                    "jmsf-open"
+                );
+
+
+            this.keyboardIndex =
+                -1;
+
+
+            this.visibleButtons.forEach(
+                function (button) {
+
+                    button.classList.remove(
+                        "jmsf-keyboard"
+                    );
+
+                }
+            );
+
+        },
+
+
+        updateEmployeeClear: function () {
+
+            const clear =
+                this.elements.employeeClear;
+
+
+            const search =
+                this.elements.employeeSearch;
+
+
+            if (
+                !clear ||
+                !search
+            ) {
+                return;
+            }
+
+
+            clear.classList.toggle(
+                "jmsf-show",
+                Boolean(
+                    search.value.trim()
+                )
+            );
+
+        },
+
+
+        updateKeyboardEmployee: function () {
+
+            this.visibleButtons.forEach(
+                (
+                    button,
+                    index
+                ) => {
+
+                    button.classList.toggle(
+                        "jmsf-keyboard",
+                        index ===
+                        this.keyboardIndex
+                    );
+
+                }
+            );
+
+
+            const active =
+                this.visibleButtons[
+                    this.keyboardIndex
+                ];
+
+
+            if (
+                active
+            ) {
+
+                active.scrollIntoView({
+                    block:
+                        "nearest"
+                });
+
+            }
+
+        },
+
+
+        /* =====================================================
+           VALIDATION
+           ===================================================== */
+
+        validateForm: function () {
+
+            let valid =
+                true;
+
+
+            const nativeEmployee =
+                this.elements.nativeEmployee;
+
+
+            if (
+                nativeEmployee &&
+                !nativeEmployee.value
+            ) {
+
+                valid =
+                    false;
+
+
+                if (
+                    this.elements.employeeError
+                ) {
+
+                    this.elements
+                        .employeeError
+                        .style
+                        .display =
+                        "block";
+
+                }
+
+
+                this.elements
+                    .employeeSearch
+                    ?.focus();
+
+
+                this.openEmployeeResults();
+
+            } else if (
+                this.elements.employeeError
+            ) {
+
+                this.elements
+                    .employeeError
+                    .style
+                    .display =
+                    "none";
+
+            }
+
+
+            const salaryInput =
+                this.elements.form.querySelector(
+                    '[name="monthly_salary"]'
+                );
+
+
+            if (
+                salaryInput
+            ) {
+
+                const salaryValue =
+                    Number(
+                        salaryInput.value
+                    );
+
+
+                if (
+                    salaryInput.value.trim() === "" ||
+                    Number.isNaN(
+                        salaryValue
+                    ) ||
+                    salaryValue <= 0
+                ) {
+
+                    valid =
+                        false;
+
+
+                    if (
+                        this.elements.salaryError
+                    ) {
+
+                        this.elements
+                            .salaryError
+                            .style
+                            .display =
+                            "block";
+
+                    }
+
+
+                    if (
+                        !nativeEmployee ||
+                        nativeEmployee.value
+                    ) {
+
+                        salaryInput.focus();
+
+                    }
+
+                } else if (
+                    this.elements.salaryError
+                ) {
+
+                    this.elements
+                        .salaryError
+                        .style
+                        .display =
+                        "none";
+
+                }
+
+            }
+
+
+            return valid;
+
+        },
+
+
+        /* =====================================================
+           SAVE FLOW
+           ===================================================== */
+
+        initSaveFlow: function () {
+
+            const form =
+                this.elements.form;
+
+
+            const openButton =
+                this.elements.openConfirmButton;
+
+
+            const overlay =
+                this.elements.confirmOverlay;
+
+
+            const cancel =
+                this.elements.confirmCancel;
+
+
+            const ok =
+                this.elements.confirmOk;
+
+
+            if (
+                !form ||
+                !openButton ||
+                !overlay ||
+                !cancel ||
+                !ok
+            ) {
+                return;
+            }
+
+
+            /*
+             * HARD BLOCK:
+             *
+             * No ordinary form submission is allowed.
+             * Only popup confirmation OK can POST.
+             */
+
+            form.addEventListener(
+                "submit",
+                (event) => {
+
+                    event.preventDefault();
+
+                    event.stopImmediatePropagation();
+
+                    return false;
+
+                },
+                true
+            );
+
+
+            /*
+             * MAIN SAVE BUTTON:
+             * validate + open confirmation only.
+             */
+
+            openButton.addEventListener(
+                "click",
+                (event) => {
+
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+
+                    if (
+                        this.submitting
+                    ) {
+                        return;
+                    }
+
+
+                    if (
+                        !this.validateForm()
+                    ) {
+                        return;
+                    }
+
+
+                    this.closeEmployeeResults();
+
+                    this.openConfirmation();
+
+                }
+            );
+
+
+            /*
+             * CANCEL:
+             * close popup only.
+             */
+
+            cancel.addEventListener(
+                "click",
+                (event) => {
+
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+
+                    this.closeConfirmation();
+
+                }
+            );
+
+
+            /*
+             * CLICK OUTSIDE:
+             * close popup only.
+             */
+
+            overlay.addEventListener(
+                "click",
+                (event) => {
+
+                    if (
+                        event.target ===
+                        overlay
+                    ) {
+
+                        event.preventDefault();
+
+                        this.closeConfirmation();
+
+                    }
+
+                }
+            );
+
+
+            /*
+             * OK:
+             *
+             * ONLY REAL POST.
+             */
+
+            ok.addEventListener(
+                "click",
+                (event) => {
+
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+
+                    if (
+                        this.submitting
+                    ) {
+                        return;
+                    }
+
+
+                    if (
+                        !this.validateForm()
+                    ) {
+
+                        this.closeConfirmation();
+
+                        return;
+                    }
+
+
+                    this.submitting =
+                        true;
+
+
+                    ok.disabled =
+                        true;
+
+
+                    ok.textContent =
+                        "Processing...";
+
+
+                    document.body.classList.remove(
+                        "jmsf-modal-open"
+                    );
+
+
+                    HTMLFormElement
+                        .prototype
+                        .submit
+                        .call(
+                            form
+                        );
+
+                }
+            );
+
+
+            /*
+             * ENTER NEVER SUBMITS.
+             */
+
+            form.addEventListener(
+                "keydown",
+                (event) => {
+
+                    if (
+                        event.key !==
+                        "Enter"
+                    ) {
+                        return;
+                    }
+
+
+                    if (
+                        event.target ===
+                        this.elements.employeeSearch &&
+                        this.keyboardIndex >= 0
+                    ) {
+                        return;
+                    }
+
+
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+                }
+            );
+
+        },
+
+
+        openConfirmation: function () {
+
+            const overlay =
+                this.elements.confirmOverlay;
+
+
+            const ok =
+                this.elements.confirmOk;
+
+
+            if (
+                !overlay ||
+                this.submitting
+            ) {
+                return;
+            }
+
+
+            ok.disabled =
+                false;
+
+
+            {% if is_update %}
+
+                ok.textContent =
+                    "Save Changes";
+
+            {% else %}
+
+                ok.textContent =
+                    "Create Draft";
+
+            {% endif %}
+
+
+            overlay.classList.add(
+                "jmsf-show"
+            );
+
+
+            document.body.classList.add(
+                "jmsf-modal-open"
+            );
+
+
+            window.setTimeout(
+                () => {
+
+                    ok.focus();
+
+                },
+                50
+            );
+
+        },
+
+
+        closeConfirmation: function () {
+
+            if (
+                this.submitting
+            ) {
+                return;
+            }
+
+
+            this.elements
+                .confirmOverlay
+                ?.classList
+                .remove(
+                    "jmsf-show"
+                );
+
+
+            document.body.classList.remove(
+                "jmsf-modal-open"
+            );
+
+        },
+
+
+        /* =====================================================
+           GLOBAL
+           ===================================================== */
+
+        bindGlobalEvents: function () {
+
+            document.addEventListener(
+                "click",
+                (event) => {
+
+                    const selector =
+                        this.elements.employeeSelector;
+
+
+                    if (
+                        selector &&
+                        !selector.contains(
+                            event.target
+                        )
+                    ) {
+
+                        this.closeEmployeeResults();
+
+
+                        if (
+                            this.selectedEmployeeValue &&
+                            this.selectedEmployeeLabel &&
+                            this.elements.employeeSearch
+                        ) {
+
+                            this.elements
+                                .employeeSearch
+                                .value =
+                                this.selectedEmployeeLabel;
+
+                        }
+
+                    }
+
+                }
+            );
+
+
+            document.addEventListener(
+                "keydown",
+                (event) => {
+
+                    if (
+                        event.key !==
+                        "Escape"
+                    ) {
+                        return;
+                    }
+
+
+                    this.closeEmployeeResults();
+
+
+                    if (
+                        !this.submitting
+                    ) {
+
+                        this.closeConfirmation();
+
+                    }
+
+                }
+            );
+
         }
-      }, 50);
+
+    };
+
+
+    function jmsfBoot() {
+
+        window.requestAnimationFrame(
+            function () {
+
+                JMSF.init();
+
+            }
+        );
+
     }
-  }
 
-  function updateTriggerText() {
-    if (!nativeSelect || !valueBox) return;
 
-    const selectedOption = nativeSelect.options[nativeSelect.selectedIndex];
+    if (
+        document.readyState ===
+        "loading"
+    ) {
 
-    if (selectedOption && selectedOption.value) {
-      const formatted = formatOptionText(selectedOption.text);
-      valueBox.textContent = formatted.name;
-      valueBox.classList.remove('sf-select-placeholder');
+        document.addEventListener(
+            "DOMContentLoaded",
+            jmsfBoot,
+            {
+                once: true
+            }
+        );
+
     } else {
-      valueBox.textContent = 'Select employee';
-      valueBox.classList.add('sf-select-placeholder');
-    }
-  }
 
-  function renderOptions() {
-    if (!nativeSelect || !optionsWrap) return;
+        jmsfBoot();
 
-    const searchValue = (searchInput ? searchInput.value : '').toLowerCase().trim();
-    optionsWrap.innerHTML = '';
-
-    let count = 0;
-
-    Array.from(nativeSelect.options).forEach(function (option) {
-      if (!option.value) return;
-
-      const optionText = option.text || '';
-      const lowerText = optionText.toLowerCase();
-
-      if (searchValue && !lowerText.includes(searchValue)) {
-        return;
-      }
-
-      const formatted = formatOptionText(optionText);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'sf-option';
-
-      if (option.value === nativeSelect.value) {
-        button.classList.add('active');
-      }
-
-      button.innerHTML =
-        '<div class="sf-option-icon">' + getInitialLetter(formatted.name) + '</div>' +
-        '<div>' +
-          '<div class="sf-option-name">' + formatted.name + '</div>' +
-          '<div class="sf-option-meta">' + (formatted.meta || 'Employee') + '</div>' +
-        '</div>';
-
-      button.addEventListener('click', function () {
-        nativeSelect.value = option.value;
-        nativeSelect.dispatchEvent(new Event('change'));
-        updateTriggerText();
-        closeEmployeeMenu();
-      });
-
-      optionsWrap.appendChild(button);
-      count += 1;
-    });
-
-    if (count === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'sf-option-empty';
-      empty.textContent = searchValue ? 'No matching employee found' : 'No available employee found';
-      optionsWrap.appendChild(empty);
-    }
-  }
-
-  if (nativeSelect && trigger && menu) {
-    updateTriggerText();
-    renderOptions();
-
-    trigger.addEventListener('click', function () {
-      if (menu.classList.contains('show')) {
-        closeEmployeeMenu();
-      } else {
-        renderOptions();
-        openEmployeeMenu();
-      }
-    });
-
-    if (searchInput) {
-      searchInput.addEventListener('input', renderOptions);
     }
 
-    document.addEventListener('click', function (event) {
-      const customSelect = document.getElementById('employeeCustomSelect');
 
-      if (customSelect && !customSelect.contains(event.target)) {
-        closeEmployeeMenu();
-      }
-    });
-  }
+    if (
+        !window.jmsfSalaryFormHtmxBound
+    ) {
 
-  let activeForm = null;
-  const overlay = document.getElementById('confirmOverlay');
-  const cancelButton = document.getElementById('confirmCancel');
-  const submitButton = document.getElementById('confirmSubmit');
+        window.jmsfSalaryFormHtmxBound =
+            true;
 
-  document.querySelectorAll('.js-save-form').forEach(function (form) {
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      activeForm = form;
 
-      if (overlay) {
-        overlay.classList.add('show');
-      }
-    });
-  });
+        document.addEventListener(
+            "htmx:afterSwap",
+            jmsfBoot
+        );
 
-  if (cancelButton) {
-    cancelButton.addEventListener('click', function () {
-      activeForm = null;
 
-      if (overlay) {
-        overlay.classList.remove('show');
-      }
-    });
-  }
+        document.addEventListener(
+            "htmx:load",
+            jmsfBoot
+        );
 
-  if (overlay) {
-    overlay.addEventListener('click', function (event) {
-      if (event.target === overlay) {
-        activeForm = null;
-        overlay.classList.remove('show');
-      }
-    });
-  }
 
-  if (submitButton) {
-    submitButton.addEventListener('click', function () {
-      if (activeForm) {
-        activeForm.submit();
-      }
-    });
-  }
-});
+        document.addEventListener(
+            "htmx:historyRestore",
+            jmsfBoot
+        );
+
+    }
+
+})();
 </script>
+
 {% endblock %}

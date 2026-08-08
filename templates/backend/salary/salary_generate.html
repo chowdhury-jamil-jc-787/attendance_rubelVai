@@ -4,873 +4,5781 @@
 {% block title %}Generate Salary{% endblock %}
 
 {% block content %}
+
 <style>
-  :root {
-    --sg-bg: #f5f7fb;
-    --sg-card: #ffffff;
-    --sg-text: #1f2937;
-    --sg-muted: #667085;
-    --sg-line: #e8edf5;
-    --sg-primary: #4f63f2;
-    --sg-primary-soft: #eef1ff;
-    --sg-green: #16a34a;
-    --sg-green-soft: #eaf8ef;
-    --sg-yellow: #b7791f;
-    --sg-yellow-soft: #fff7df;
-    --sg-red: #dc2626;
-    --sg-red-soft: #fff0f0;
-    --sg-purple: #7c3aed;
-    --sg-purple-soft: #f2edff;
-    --sg-shadow: 0 14px 34px rgba(15, 23, 42, .075);
-    --sg-shadow-hover: 0 20px 44px rgba(15, 23, 42, .12);
-  }
+    /* =========================================================
+       GENERATE SALARY
+       UNIQUE PREFIX: jmsg-
+       ========================================================= */
 
-  html,
-  body {
-    overflow-x: hidden;
-    background: var(--sg-bg) !important;
-  }
-
-  .salary-generate-page,
-  .salary-generate-page * {
-    box-sizing: border-box;
-  }
-
-  .salary-generate-page {
-    font-size: 12px;
-    color: var(--sg-text);
-    animation: pageIn .28s ease both;
-  }
-
-  .sg-hero {
-    position: relative;
-    overflow: hidden;
-    border-radius: 24px;
-    padding: 22px;
-    margin-bottom: 16px;
-    background:
-      radial-gradient(circle at 90% 0%, rgba(255,255,255,.22), transparent 28%),
-      linear-gradient(135deg, #4f63f2 0%, #4e73df 48%, #10a6be 100%);
-    color: #fff;
-    box-shadow: 0 18px 44px rgba(79, 99, 242, .25);
-  }
-
-  .sg-hero::before {
-    content: "";
-    position: absolute;
-    width: 180px;
-    height: 180px;
-    right: -54px;
-    top: -70px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.13);
-    animation: floatOrb 6s ease-in-out infinite;
-  }
-
-  .sg-hero-inner {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-
-  .sg-title {
-    margin: 0 0 6px;
-    color: #fff;
-    font-size: 21px;
-    font-weight: 900;
-    letter-spacing: -.02em;
-  }
-
-  .sg-subtitle {
-    margin: 0;
-    color: rgba(255,255,255,.86);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .sg-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .sg-btn {
-    border: 0;
-    border-radius: 13px;
-    padding: 9px 13px;
-    min-height: 38px;
-    font-size: 12px;
-    font-weight: 900;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: .22s ease;
-    white-space: nowrap;
-    text-decoration: none !important;
-  }
-
-  .sg-btn:hover {
-    transform: translateY(-2px);
-  }
-
-  .sg-btn-white {
-    background: #fff;
-    color: #344054;
-    box-shadow: 0 10px 22px rgba(0,0,0,.13);
-  }
-
-  .sg-btn-primary {
-    background: linear-gradient(135deg, #4f63f2, #6b77f5);
-    color: #fff;
-    box-shadow: 0 10px 24px rgba(79, 99, 242, .22);
-  }
-
-  .sg-btn-green {
-    background: var(--sg-green-soft);
-    color: var(--sg-green);
-  }
-
-  .sg-btn-yellow {
-    background: var(--sg-yellow-soft);
-    color: var(--sg-yellow);
-  }
-
-  .sg-grid {
-    display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(380px, .55fr);
-    gap: 16px;
-    align-items: start;
-  }
-
-  .sg-card {
-    background: var(--sg-card);
-    border: 1px solid var(--sg-line);
-    border-radius: 22px;
-    box-shadow: var(--sg-shadow);
-    overflow: hidden;
-    margin-bottom: 16px;
-    animation: softUp .25s ease both;
-  }
-
-  .sg-card-header {
-    padding: 15px 17px;
-    border-bottom: 1px solid var(--sg-line);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .sg-card-title {
-    margin: 0 0 3px;
-    color: var(--sg-text);
-    font-size: 14px;
-    font-weight: 900;
-  }
-
-  .sg-card-subtitle {
-    margin: 0;
-    color: var(--sg-muted);
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .sg-card-body {
-    padding: 16px;
-  }
-
-  .sg-form-grid {
-    display: grid;
-    grid-template-columns: 130px 170px 1fr;
-    gap: 12px;
-    align-items: end;
-  }
-
-  .sg-form-group {
-    margin-bottom: 12px;
-  }
-
-  .sg-form-group label {
-    display: block;
-    margin-bottom: 6px;
-    color: #475467;
-    font-size: 10px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: .025em;
-  }
-
-  .salary-control,
-  .sg-form-group input,
-  .sg-form-group select,
-  .sg-form-group textarea {
-    min-height: 39px !important;
-    border: 1px solid #dbe4f0 !important;
-    border-radius: 12px !important;
-    color: var(--sg-text) !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    box-shadow: none !important;
-    transition: .18s ease !important;
-  }
-
-  .salary-control:focus,
-  .sg-form-group input:focus,
-  .sg-form-group select:focus,
-  .sg-form-group textarea:focus {
-    border-color: var(--sg-primary) !important;
-    box-shadow: 0 0 0 4px rgba(79,99,242,.1) !important;
-    outline: none !important;
-  }
-
-  .sg-note {
-    background: var(--sg-primary-soft);
-    color: #3444ba;
-    border: 1px solid #dfe4ff;
-    border-radius: 14px;
-    padding: 11px 12px;
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1.45;
-    margin-bottom: 13px;
-  }
-
-  .sg-warning {
-    background: var(--sg-yellow-soft);
-    color: var(--sg-yellow);
-    border: 1px solid #ffe8a3;
-    border-radius: 14px;
-    padding: 11px 12px;
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1.45;
-    margin-bottom: 13px;
-  }
-
-  .sg-step-list {
-    display: grid;
-    gap: 9px;
-  }
-
-  .sg-step {
-    display: flex;
-    gap: 10px;
-    background: #fbfcff;
-    border: 1px solid var(--sg-line);
-    border-radius: 15px;
-    padding: 11px;
-    transition: .18s ease;
-  }
-
-  .sg-step:hover {
-    background: #f6f8ff;
-    transform: translateY(-2px);
-  }
-
-  .sg-step-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 12px;
-    background: var(--sg-primary-soft);
-    color: var(--sg-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 900;
-    flex-shrink: 0;
-  }
-
-  .sg-step-title {
-    color: var(--sg-text);
-    font-size: 12px;
-    font-weight: 900;
-    margin-bottom: 3px;
-  }
-
-  .sg-step-text {
-    color: var(--sg-muted);
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  .sg-rule-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-  }
-
-  .sg-rule {
-    background: #fbfcff;
-    border: 1px solid var(--sg-line);
-    border-radius: 15px;
-    padding: 11px;
-  }
-
-  .sg-rule-label {
-    color: var(--sg-muted);
-    font-size: 9px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: .035em;
-    margin-bottom: 5px;
-  }
-
-  .sg-rule-value {
-    color: var(--sg-text);
-    font-size: 12px;
-    font-weight: 900;
-  }
-
-  .sg-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    border-radius: 999px;
-    padding: 5px 8px;
-    font-size: 10px;
-    font-weight: 900;
-    white-space: nowrap;
-  }
-
-  .sg-badge.green { background: var(--sg-green-soft); color: var(--sg-green); }
-  .sg-badge.yellow { background: var(--sg-yellow-soft); color: var(--sg-yellow); }
-  .sg-badge.blue { background: var(--sg-primary-soft); color: var(--sg-primary); }
-  .sg-badge.red { background: var(--sg-red-soft); color: var(--sg-red); }
-
-  .toast-stack {
-    position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 2000000;
-    display: grid;
-    gap: 9px;
-    width: min(340px, calc(100vw - 28px));
-  }
-
-  .app-toast {
-    background: #fff;
-    border-radius: 16px;
-    padding: 12px;
-    box-shadow: 0 16px 36px rgba(15, 23, 42, .16);
-    border-left: 4px solid var(--sg-primary);
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    animation: toastIn .22s ease both;
-  }
-
-  .app-toast.success { border-left-color: var(--sg-green); }
-  .app-toast.error { border-left-color: var(--sg-red); }
-  .app-toast.warning { border-left-color: var(--sg-yellow); }
-
-  .toast-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--sg-primary-soft);
-    color: var(--sg-primary);
-    flex-shrink: 0;
-  }
-
-  .app-toast.success .toast-icon { background: var(--sg-green-soft); color: var(--sg-green); }
-  .app-toast.error .toast-icon { background: var(--sg-red-soft); color: var(--sg-red); }
-  .app-toast.warning .toast-icon { background: var(--sg-yellow-soft); color: var(--sg-yellow); }
-
-  .toast-title {
-    font-size: 12px;
-    font-weight: 900;
-    color: var(--sg-text);
-  }
-
-  .toast-message {
-    color: var(--sg-muted);
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .confirm-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1900000;
-    background: rgba(15, 23, 42, .48);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-  }
-
-  .confirm-overlay.show {
-    display: flex;
-  }
-
-  .confirm-box {
-    width: min(440px, 100%);
-    background: #fff;
-    border-radius: 22px;
-    padding: 20px;
-    box-shadow: 0 26px 60px rgba(15, 23, 42, .22);
-    animation: modalPop .22s ease both;
-  }
-
-  .confirm-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 16px;
-    background: var(--sg-yellow-soft);
-    color: var(--sg-yellow);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    margin-bottom: 12px;
-  }
-
-  .confirm-title {
-    color: var(--sg-text);
-    font-size: 17px;
-    font-weight: 900;
-    margin-bottom: 6px;
-  }
-
-  .confirm-message {
-    color: var(--sg-muted);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.5;
-    margin-bottom: 14px;
-  }
-
-  .confirm-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-
-  .confirm-cancel,
-  .confirm-submit {
-    border: 0;
-    border-radius: 12px;
-    min-height: 36px;
-    padding: 8px 13px;
-    font-size: 12px;
-    font-weight: 900;
-  }
-
-  .confirm-cancel {
-    background: #eef2f7;
-    color: #475467;
-  }
-
-  .confirm-submit {
-    background: var(--sg-primary);
-    color: #fff;
-  }
-
-  @keyframes pageIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes softUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes floatOrb {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(14px); }
-  }
-
-  @keyframes toastIn {
-    from { opacity: 0; transform: translateX(18px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes modalPop {
-    from { opacity: 0; transform: scale(.96) translateY(8px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  @media (max-width: 1200px) {
-    .sg-grid {
-      grid-template-columns: 1fr;
+    html,
+    body {
+        overflow-x: hidden !important;
+        background: #f4f7fb !important;
     }
 
-    .sg-form-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .sg-hero {
-      padding: 18px;
-      border-radius: 20px;
+    body.jmsg-modal-open {
+        overflow: hidden !important;
     }
 
-    .sg-title {
-      font-size: 18px;
+    .jmsg-page,
+    .jmsg-page *,
+    .jmsg-page *::before,
+    .jmsg-page *::after {
+        box-sizing: border-box;
     }
 
-    .sg-actions,
-    .sg-actions .sg-btn {
-      width: 100%;
+    .jmsg-page {
+        --jmsg-primary: #2563eb;
+        --jmsg-primary-dark: #1d4ed8;
+        --jmsg-primary-soft: #eff6ff;
+        --jmsg-primary-border: #bfdbfe;
+
+        --jmsg-green: #15803d;
+        --jmsg-green-soft: #dcfce7;
+        --jmsg-green-border: #bbf7d0;
+
+        --jmsg-orange: #a16207;
+        --jmsg-orange-soft: #fef3c7;
+        --jmsg-orange-border: #fde68a;
+
+        --jmsg-red: #dc2626;
+        --jmsg-red-soft: #fee2e2;
+        --jmsg-red-border: #fecaca;
+
+        --jmsg-purple: #7c3aed;
+        --jmsg-purple-soft: #f3e8ff;
+
+        --jmsg-text: #172033;
+        --jmsg-text-soft: #526078;
+        --jmsg-muted: #8996aa;
+
+        --jmsg-border: #dce5ef;
+        --jmsg-control-border: #c4d1e2;
+
+        width: 100%;
+        max-width: 100%;
+
+        color: var(--jmsg-text);
+
+        font-family: inherit;
+
+        animation:
+            jmsg-page-enter
+            .28s ease both;
     }
 
-    .sg-rule-grid {
-      grid-template-columns: 1fr;
+    .jmsg-page a {
+        text-decoration: none !important;
     }
 
-    .sg-card-body {
-      padding: 13px;
+    .jmsg-page button,
+    .jmsg-page input,
+    .jmsg-page select {
+        font: inherit;
     }
-  }
+
+    .jmsg-page svg {
+        display: block;
+        stroke: currentColor;
+    }
+
+    /* =========================================================
+       HERO
+       ========================================================= */
+
+    .jmsg-hero {
+        position: relative;
+
+        min-height: 108px;
+
+        margin-bottom: 14px;
+        padding: 20px 22px;
+
+        display: flex;
+        align-items: center;
+
+        overflow: hidden;
+
+        border-radius: 20px;
+
+        background:
+            radial-gradient(
+                circle at 83% -10%,
+                rgba(255,255,255,.20),
+                transparent 32%
+            ),
+            linear-gradient(
+                120deg,
+                #4f46e5 0%,
+                #2563eb 53%,
+                #22b8cf 100%
+            );
+
+        box-shadow:
+            0 16px 36px
+            rgba(37,99,235,.18);
+    }
+
+    .jmsg-hero::before,
+    .jmsg-hero::after {
+        content: "";
+
+        position: absolute;
+
+        border-radius: 50%;
+
+        pointer-events: none;
+    }
+
+    .jmsg-hero::before {
+        width: 230px;
+        height: 230px;
+
+        right: 80px;
+        top: -155px;
+
+        background:
+            rgba(255,255,255,.09);
+
+        animation:
+            jmsg-float-one
+            8s ease-in-out infinite;
+    }
+
+    .jmsg-hero::after {
+        width: 170px;
+        height: 170px;
+
+        right: -45px;
+        bottom: -100px;
+
+        background:
+            rgba(255,255,255,.08);
+
+        animation:
+            jmsg-float-two
+            7s ease-in-out infinite;
+    }
+
+    .jmsg-hero-inner {
+        position: relative;
+        z-index: 2;
+
+        width: 100%;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 20px;
+    }
+
+    .jmsg-title-row {
+        display: flex;
+        align-items: center;
+
+        gap: 10px;
+    }
+
+    .jmsg-live-dot {
+        position: relative;
+
+        width: 12px;
+        height: 12px;
+        min-width: 12px;
+
+        border-radius: 50%;
+
+        background: #5df2a4;
+
+        box-shadow:
+            0 0 0 5px
+            rgba(93,242,164,.18);
+    }
+
+    .jmsg-live-dot::after {
+        content: "";
+
+        position: absolute;
+
+        inset: -6px;
+
+        border:
+            1px solid
+            rgba(93,242,164,.8);
+
+        border-radius: 50%;
+
+        animation:
+            jmsg-live-pulse
+            1.7s ease-out infinite;
+    }
+
+    .jmsg-title {
+        margin: 0 !important;
+
+        color: #fff !important;
+
+        font-size: 1.5rem !important;
+        font-weight: 700 !important;
+
+        line-height: 1.15;
+    }
+
+    .jmsg-subtitle {
+        max-width: 760px;
+
+        margin: 7px 0 0 !important;
+
+        color:
+            rgba(255,255,255,.87) !important;
+
+        font-size: .75rem !important;
+
+        line-height: 1.5;
+    }
+
+    .jmsg-hero-actions {
+        display: flex;
+        align-items: center;
+
+        gap: 8px;
+
+        flex-wrap: wrap;
+    }
+
+    .jmsg-hero-btn {
+        min-height: 42px;
+
+        padding: 8px 14px;
+
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+
+        gap: 8px;
+
+        color: #344054 !important;
+        background: #fff !important;
+
+        border:
+            1px solid
+            rgba(255,255,255,.65) !important;
+
+        border-radius: 11px;
+
+        font-size: .7rem !important;
+        font-weight: 600 !important;
+
+        box-shadow:
+            0 8px 20px
+            rgba(15,23,42,.15);
+
+        transition:
+            transform .16s ease,
+            box-shadow .16s ease,
+            color .16s ease;
+    }
+
+    .jmsg-hero-btn svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .jmsg-hero-btn:hover {
+        color:
+            var(--jmsg-primary) !important;
+
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 13px 27px
+            rgba(15,23,42,.21);
+    }
+
+    /* =========================================================
+       STATUS CARDS
+       ========================================================= */
+
+    .jmsg-status-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0,1fr));
+
+        gap: 10px;
+
+        margin-bottom: 14px;
+    }
+
+    .jmsg-status-card {
+        position: relative;
+
+        min-height: 80px;
+
+        padding: 12px 13px;
+
+        display: flex;
+        align-items: center;
+
+        gap: 11px;
+
+        overflow: hidden;
+
+        background: #fff;
+
+        border:
+            1px solid
+            var(--jmsg-border);
+
+        border-radius: 15px;
+
+        box-shadow:
+            0 7px 22px
+            rgba(15,23,42,.05);
+
+        transition:
+            transform .18s ease,
+            box-shadow .18s ease,
+            border-color .18s ease;
+    }
+
+    .jmsg-status-card::after {
+        content: "";
+
+        position: absolute;
+
+        width: 80px;
+        height: 80px;
+
+        right: -30px;
+        bottom: -38px;
+
+        border-radius: 50%;
+
+        background: #f2f5ff;
+    }
+
+    .jmsg-status-card:hover {
+        border-color:
+            var(--jmsg-primary-border);
+
+        transform:
+            translateY(-4px);
+
+        box-shadow:
+            0 14px 30px
+            rgba(37,99,235,.09);
+    }
+
+    .jmsg-status-icon {
+        position: relative;
+        z-index: 2;
+
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+
+        display: grid;
+        place-items: center;
+
+        border-radius: 11px;
+
+        transition:
+            transform .18s ease;
+    }
+
+    .jmsg-status-card:hover
+    .jmsg-status-icon {
+        transform:
+            rotate(-5deg)
+            scale(1.06);
+    }
+
+    .jmsg-status-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .jmsg-status-icon.blue {
+        color: var(--jmsg-primary);
+        background: var(--jmsg-primary-soft);
+    }
+
+    .jmsg-status-icon.green {
+        color: var(--jmsg-green);
+        background: var(--jmsg-green-soft);
+    }
+
+    .jmsg-status-icon.orange {
+        color: var(--jmsg-orange);
+        background: var(--jmsg-orange-soft);
+    }
+
+    .jmsg-status-copy {
+        position: relative;
+        z-index: 2;
+
+        min-width: 0;
+    }
+
+    .jmsg-status-label {
+        color: var(--jmsg-muted);
+
+        font-size: .6rem;
+        font-weight: 600;
+
+        text-transform: uppercase;
+    }
+
+    .jmsg-status-title {
+        margin-top: 4px;
+
+        color: var(--jmsg-text);
+
+        font-size: .75rem;
+        font-weight: 650;
+    }
+
+    .jmsg-status-note {
+        margin-top: 3px;
+
+        color: var(--jmsg-muted);
+
+        font-size: .57rem;
+
+        line-height: 1.4;
+    }
+
+    /* =========================================================
+       LAYOUT
+       ========================================================= */
+
+    .jmsg-layout {
+        position: relative;
+
+        display: grid;
+
+        grid-template-columns:
+            minmax(0,1.45fr)
+            minmax(300px,.72fr);
+
+        gap: 14px;
+
+        align-items: start;
+
+        overflow: visible !important;
+    }
+
+    .jmsg-left,
+    .jmsg-right {
+        position: relative;
+
+        min-width: 0;
+
+        overflow: visible !important;
+    }
+
+    /* =========================================================
+       CARD
+       ========================================================= */
+
+    .jmsg-card {
+        position: relative;
+
+        margin-bottom: 14px;
+
+        overflow: visible !important;
+
+        background: #fff;
+
+        border:
+            1px solid
+            var(--jmsg-border);
+
+        border-radius: 17px;
+
+        box-shadow:
+            0 8px 25px
+            rgba(15,23,42,.055);
+
+        transition:
+            border-color .18s ease,
+            box-shadow .18s ease;
+    }
+
+    .jmsg-generate-card {
+        z-index: 5000 !important;
+    }
+
+    .jmsg-rules-card {
+        z-index: 1 !important;
+    }
+
+    .jmsg-right .jmsg-card {
+        z-index: 1;
+    }
+
+    .jmsg-card:hover {
+        border-color: #c7d5e6;
+
+        box-shadow:
+            0 14px 32px
+            rgba(15,23,42,.08);
+    }
+
+    .jmsg-card-header {
+        min-height: 63px;
+
+        padding: 12px 14px;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 12px;
+
+        border-bottom:
+            1px solid
+            var(--jmsg-border);
+    }
+
+    .jmsg-card-title-row {
+        display: flex;
+        align-items: center;
+
+        gap: 9px;
+    }
+
+    .jmsg-card-icon {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+
+        display: grid;
+        place-items: center;
+
+        color: var(--jmsg-primary);
+        background: var(--jmsg-primary-soft);
+
+        border-radius: 9px;
+    }
+
+    .jmsg-card-icon svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .jmsg-card-title {
+        margin: 0 !important;
+
+        color: var(--jmsg-text) !important;
+
+        font-size: .88rem !important;
+        font-weight: 650 !important;
+    }
+
+    .jmsg-card-subtitle {
+        margin: 4px 0 0 !important;
+
+        color: var(--jmsg-muted) !important;
+
+        font-size: .61rem !important;
+    }
+
+    .jmsg-card-body {
+        position: relative;
+
+        padding: 14px;
+
+        overflow: visible !important;
+    }
+
+    .jmsg-pill {
+        padding: 5px 9px;
+
+        color: var(--jmsg-primary);
+        background: var(--jmsg-primary-soft);
+
+        border:
+            1px solid
+            var(--jmsg-primary-border);
+
+        border-radius: 999px;
+
+        font-size: .58rem;
+        font-weight: 600;
+
+        white-space: nowrap;
+    }
+
+    /* =========================================================
+       ELIGIBILITY
+       ========================================================= */
+
+    .jmsg-eligibility {
+        margin-bottom: 12px;
+
+        padding: 10px 11px;
+
+        display: flex;
+        align-items: flex-start;
+
+        gap: 9px;
+
+        color: var(--jmsg-green);
+
+        background:
+            var(--jmsg-green-soft);
+
+        border:
+            1px solid
+            var(--jmsg-green-border);
+
+        border-radius: 11px;
+    }
+
+    .jmsg-eligibility-icon {
+        width: 29px;
+        height: 29px;
+        min-width: 29px;
+
+        display: grid;
+        place-items: center;
+
+        color: var(--jmsg-green);
+
+        background: #fff;
+
+        border-radius: 8px;
+    }
+
+    .jmsg-eligibility-icon svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .jmsg-eligibility-title {
+        font-size: .65rem;
+        font-weight: 700;
+    }
+
+    .jmsg-eligibility-text {
+        margin-top: 3px;
+
+        font-size: .58rem;
+
+        line-height: 1.45;
+    }
+
+    /* =========================================================
+       INFO
+       ========================================================= */
+
+    .jmsg-info-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2,minmax(0,1fr));
+
+        gap: 9px;
+
+        margin-bottom: 13px;
+    }
+
+    .jmsg-info {
+        min-height: 67px;
+
+        padding: 10px;
+
+        display: flex;
+        align-items: flex-start;
+
+        gap: 8px;
+
+        border-radius: 11px;
+
+        transition:
+            transform .16s ease,
+            box-shadow .16s ease;
+    }
+
+    .jmsg-info:hover {
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 8px 18px
+            rgba(15,23,42,.055);
+    }
+
+    .jmsg-info.blue {
+        color: #3444ba;
+
+        background: #f1f6ff;
+
+        border:
+            1px solid
+            #ceddff;
+    }
+
+    .jmsg-info.orange {
+        color: #966508;
+
+        background: #fff9e8;
+
+        border:
+            1px solid
+            #f4dda1;
+    }
+
+    .jmsg-info-icon {
+        width: 27px;
+        height: 27px;
+        min-width: 27px;
+
+        display: grid;
+        place-items: center;
+
+        background:
+            rgba(255,255,255,.85);
+
+        border-radius: 8px;
+    }
+
+    .jmsg-info-icon svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .jmsg-info-title {
+        font-size: .64rem;
+        font-weight: 650;
+    }
+
+    .jmsg-info-text {
+        margin-top: 3px;
+
+        font-size: .58rem;
+
+        line-height: 1.45;
+    }
+
+    /* =========================================================
+       FORM
+       ========================================================= */
+
+    .jmsg-form-panel {
+        position: relative;
+
+        z-index: 10000;
+
+        padding: 14px;
+
+        overflow: visible !important;
+
+        background:
+            linear-gradient(
+                145deg,
+                #fbfcff,
+                #f6f9ff
+            );
+
+        border:
+            1px solid
+            #d9e3f0;
+
+        border-radius: 13px;
+    }
+
+    .jmsg-form-panel::before {
+        content: "";
+
+        position: absolute;
+
+        top: 0;
+        left: 18px;
+        right: 18px;
+
+        height: 2px;
+
+        background:
+            linear-gradient(
+                90deg,
+                transparent,
+                #2563eb,
+                #0ea5b7,
+                transparent
+            );
+    }
+
+    .jmsg-form-grid {
+        position: relative;
+
+        z-index: 15000;
+
+        display: grid;
+
+        grid-template-columns:
+            minmax(150px,.6fr)
+            minmax(180px,.7fr)
+            minmax(300px,1.5fr);
+
+        gap: 10px;
+
+        align-items: start;
+
+        overflow: visible !important;
+    }
+
+    .jmsg-form-group {
+        position: relative;
+
+        min-width: 0;
+
+        overflow: visible !important;
+    }
+
+    .jmsg-employee-group {
+        padding-right: 14px;
+    }
+
+    .jmsg-form-label {
+        display: block;
+
+        margin-bottom: 5px;
+
+        color: var(--jmsg-text);
+
+        font-size: .62rem;
+        font-weight: 600;
+    }
+
+    /* =========================================================
+       HIDDEN DJANGO FIELDS
+       ========================================================= */
+
+    .jmsg-native-field {
+        position: absolute !important;
+
+        width: 1px !important;
+        height: 1px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        opacity: 0 !important;
+
+        pointer-events: none !important;
+
+        overflow: hidden !important;
+
+        clip: rect(0,0,0,0) !important;
+    }
+
+    /* =========================================================
+       CUSTOM SELECT
+       ========================================================= */
+
+    .jmsg-select {
+        position: relative;
+
+        width: 100%;
+
+        z-index: 20000;
+    }
+
+    .jmsg-select.jmsg-open {
+        z-index: 99999 !important;
+    }
+
+    .jmsg-select-trigger {
+        width: 100% !important;
+        height: 43px !important;
+
+        padding: 7px 10px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        gap: 8px;
+
+        color: var(--jmsg-text) !important;
+        background: #fff !important;
+
+        border:
+            1.5px solid
+            var(--jmsg-control-border) !important;
+
+        border-radius: 10px !important;
+
+        font-size: .72rem !important;
+        font-weight: 600 !important;
+
+        text-align: left !important;
+
+        cursor: pointer !important;
+
+        box-shadow: none !important;
+    }
+
+    .jmsg-select-trigger:hover {
+        border-color:
+            #8da7ca !important;
+
+        transform:
+            translateY(-1px);
+    }
+
+    .jmsg-select.jmsg-open
+    .jmsg-select-trigger {
+        border-color:
+            var(--jmsg-primary) !important;
+
+        box-shadow:
+            0 0 0 4px
+            rgba(37,99,235,.08) !important;
+    }
+
+    .jmsg-select-trigger-left {
+        min-width: 0;
+
+        display: flex;
+        align-items: center;
+
+        gap: 8px;
+
+        flex: 1;
+    }
+
+    .jmsg-select-icon {
+        width: 27px;
+        height: 27px;
+        min-width: 27px;
+
+        display: grid;
+        place-items: center;
+
+        color: var(--jmsg-primary);
+        background: var(--jmsg-primary-soft);
+
+        border-radius: 7px;
+    }
+
+    .jmsg-select-icon svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .jmsg-select-current {
+        min-width: 0;
+
+        overflow: hidden;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .jmsg-select-chevron {
+        width: 15px;
+        height: 15px;
+        min-width: 15px;
+
+        color: var(--jmsg-text-soft);
+
+        transition:
+            transform .15s ease,
+            color .15s ease;
+    }
+
+    .jmsg-select.jmsg-open
+    .jmsg-select-chevron {
+        color: var(--jmsg-primary);
+
+        transform:
+            rotate(180deg);
+    }
+
+    /* =========================================================
+       SELECT MENU
+       ========================================================= */
+
+    .jmsg-select-menu {
+        position: absolute !important;
+
+        top: calc(100% + 7px) !important;
+        left: 0 !important;
+        right: 0 !important;
+
+        z-index: 999999 !important;
+
+        display: none;
+
+        padding: 7px;
+
+        background: #fff !important;
+
+        border:
+            1.5px solid
+            var(--jmsg-primary-border) !important;
+
+        border-radius: 11px !important;
+
+        box-shadow:
+            0 20px 48px
+            rgba(15,23,42,.22) !important;
+
+        animation:
+            jmsg-dropdown-enter
+            .14s ease both;
+    }
+
+    .jmsg-select.jmsg-open
+    .jmsg-select-menu {
+        display: block !important;
+    }
+
+    .jmsg-select-options {
+        max-height: 215px;
+
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .jmsg-select-options::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .jmsg-select-options::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+
+    .jmsg-select-options::-webkit-scrollbar-thumb {
+        background: #b6c7df;
+
+        border-radius: 20px;
+    }
+
+    .jmsg-select-option {
+        width: 100% !important;
+
+        min-height: 36px !important;
+
+        padding: 7px 9px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        gap: 8px;
+
+        color: var(--jmsg-text-soft) !important;
+        background: #fff !important;
+
+        border:
+            1px solid
+            transparent !important;
+
+        border-radius: 8px !important;
+
+        font-size: .66rem !important;
+        font-weight: 550 !important;
+
+        text-align: left !important;
+
+        cursor: pointer !important;
+    }
+
+    .jmsg-select-option + .jmsg-select-option {
+        margin-top: 2px;
+    }
+
+    .jmsg-select-option:hover {
+        color:
+            var(--jmsg-primary) !important;
+
+        background:
+            var(--jmsg-primary-soft) !important;
+
+        border-color:
+            #d8e7ff !important;
+
+        transform:
+            translateX(2px);
+    }
+
+    .jmsg-select-option.jmsg-selected {
+        color:
+            var(--jmsg-primary-dark) !important;
+
+        background:
+            #eaf2ff !important;
+
+        border-color:
+            var(--jmsg-primary-border) !important;
+
+        font-weight:
+            650 !important;
+    }
+
+    .jmsg-option-check {
+        display: none;
+
+        width: 16px;
+        height: 16px;
+        min-width: 16px;
+
+        place-items: center;
+
+        color: var(--jmsg-primary);
+    }
+
+    .jmsg-option-check svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .jmsg-select-option.jmsg-selected
+    .jmsg-option-check {
+        display: grid;
+    }
+
+    /* =========================================================
+       EMPLOYEE SEARCH
+       ========================================================= */
+
+    .jmsg-employee-search-wrap {
+        position: relative;
+
+        margin-bottom: 6px;
+    }
+
+    .jmsg-employee-search {
+        width: 100% !important;
+        height: 37px !important;
+
+        padding:
+            6px 32px 6px 9px !important;
+
+        color: var(--jmsg-text) !important;
+        background: #f8faff !important;
+
+        border:
+            1px solid
+            #d4dfed !important;
+
+        border-radius: 8px !important;
+
+        outline: none !important;
+
+        font-size: .65rem !important;
+
+        box-shadow: none !important;
+    }
+
+    .jmsg-employee-search:focus {
+        background: #fff !important;
+
+        border-color:
+            var(--jmsg-primary) !important;
+
+        box-shadow:
+            0 0 0 3px
+            rgba(37,99,235,.08) !important;
+    }
+
+    .jmsg-employee-search-icon {
+        position: absolute;
+
+        top: 50%;
+        right: 9px;
+
+        width: 15px;
+        height: 15px;
+
+        color: var(--jmsg-muted);
+
+        transform:
+            translateY(-50%);
+
+        pointer-events: none;
+    }
+
+    .jmsg-employee-empty {
+        display: none;
+
+        padding: 15px 8px;
+
+        color: var(--jmsg-muted);
+
+        font-size: .64rem;
+
+        text-align: center;
+    }
+
+    /* =========================================================
+       YEAR
+       ========================================================= */
+
+    .jmsg-year-menu {
+        padding: 8px;
+    }
+
+    .jmsg-year-menu-header {
+        margin-bottom: 7px;
+        padding-bottom: 7px;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 8px;
+
+        border-bottom:
+            1px solid
+            var(--jmsg-border);
+    }
+
+    .jmsg-year-menu-title {
+        color: var(--jmsg-text);
+
+        font-size: .64rem;
+        font-weight: 650;
+    }
+
+    .jmsg-year-menu-subtitle {
+        margin-top: 2px;
+
+        color: var(--jmsg-muted);
+
+        font-size: .54rem;
+    }
+
+    .jmsg-year-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(3,minmax(0,1fr));
+
+        gap: 5px;
+
+        max-height: 168px;
+
+        overflow-y: auto;
+    }
+
+    .jmsg-year-option {
+        min-height: 35px !important;
+
+        padding: 6px !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        color: var(--jmsg-text-soft) !important;
+        background: #f8faff !important;
+
+        border:
+            1px solid
+            #e0e8f2 !important;
+
+        border-radius: 8px !important;
+
+        font-size: .65rem !important;
+        font-weight: 600 !important;
+
+        cursor: pointer !important;
+    }
+
+    .jmsg-year-option:hover {
+        color: var(--jmsg-primary) !important;
+
+        background:
+            var(--jmsg-primary-soft) !important;
+
+        border-color:
+            var(--jmsg-primary-border) !important;
+
+        transform:
+            translateY(-1px);
+    }
+
+    .jmsg-year-option.jmsg-selected {
+        color: #fff !important;
+
+        background:
+            var(--jmsg-primary) !important;
+
+        border-color:
+            var(--jmsg-primary) !important;
+    }
+
+    /* =========================================================
+       SUBMIT
+       ========================================================= */
+
+    .jmsg-submit-row {
+        position: relative;
+
+        z-index: 5;
+
+        margin-top: 12px;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 10px;
+    }
+
+    .jmsg-submit-help {
+        max-width: 530px;
+
+        color: var(--jmsg-muted);
+
+        font-size: .58rem;
+
+        line-height: 1.45;
+    }
+
+    .jmsg-generate-btn {
+        min-width: 160px;
+        min-height: 42px;
+
+        padding: 8px 14px !important;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        gap: 7px;
+
+        color: #fff !important;
+
+        -webkit-text-fill-color:
+            #fff !important;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            ) !important;
+
+        border:
+            1px solid
+            #1d4ed8 !important;
+
+        border-radius: 10px !important;
+
+        font-size: .7rem !important;
+        font-weight: 650 !important;
+
+        cursor: pointer !important;
+
+        box-shadow:
+            0 8px 20px
+            rgba(37,99,235,.20);
+    }
+
+    .jmsg-generate-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .jmsg-generate-btn:hover {
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 12px 25px
+            rgba(37,99,235,.28);
+    }
+
+    /* =========================================================
+       ERROR
+       ========================================================= */
+
+    .jmsg-error {
+        display: block;
+
+        margin-top: 5px;
+
+        color: var(--jmsg-red);
+
+        font-size: .58rem;
+        font-weight: 600;
+    }
+
+    .jmsg-nonfield-error {
+        margin-top: 10px;
+        padding: 9px 10px;
+
+        color: var(--jmsg-red);
+        background: var(--jmsg-red-soft);
+
+        border:
+            1px solid
+            var(--jmsg-red-border);
+
+        border-radius: 9px;
+
+        font-size: .62rem;
+        font-weight: 600;
+    }
+
+    /* =========================================================
+       RULES
+       ========================================================= */
+
+    .jmsg-rule-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(3,minmax(0,1fr));
+
+        gap: 8px;
+    }
+
+    .jmsg-rule {
+        position: relative;
+
+        min-height: 112px;
+
+        padding: 11px;
+
+        overflow: hidden;
+
+        background: #fbfcff;
+
+        border:
+            1px solid
+            var(--jmsg-border);
+
+        border-radius: 12px;
+    }
+
+    .jmsg-rule::after {
+        content: "";
+
+        position: absolute;
+
+        width: 54px;
+        height: 54px;
+
+        right: -21px;
+        bottom: -25px;
+
+        border-radius: 50%;
+
+        background:
+            var(--jmsg-primary-soft);
+    }
+
+    .jmsg-rule:hover {
+        border-color:
+            var(--jmsg-primary-border);
+
+        transform:
+            translateY(-3px);
+
+        box-shadow:
+            0 9px 20px
+            rgba(37,99,235,.07);
+    }
+
+    .jmsg-rule-icon {
+        width: 30px;
+        height: 30px;
+
+        margin-bottom: 8px;
+
+        display: grid;
+        place-items: center;
+
+        color: var(--jmsg-primary);
+        background: var(--jmsg-primary-soft);
+
+        border-radius: 8px;
+    }
+
+    .jmsg-rule-icon svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .jmsg-rule-title {
+        position: relative;
+        z-index: 2;
+
+        color: var(--jmsg-text);
+
+        font-size: .65rem;
+        font-weight: 650;
+    }
+
+    .jmsg-rule-text {
+        position: relative;
+        z-index: 2;
+
+        margin-top: 4px;
+
+        color: var(--jmsg-muted);
+
+        font-size: .57rem;
+
+        line-height: 1.45;
+    }
+
+    /* =========================================================
+       WORKFLOW
+       ========================================================= */
+
+    .jmsg-flow {
+        position: relative;
+
+        display: grid;
+
+        gap: 7px;
+    }
+
+    .jmsg-flow::before {
+        content: "";
+
+        position: absolute;
+
+        top: 21px;
+        bottom: 21px;
+        left: 18px;
+
+        width: 2px;
+
+        background:
+            linear-gradient(
+                to bottom,
+                #2563eb,
+                #60a5fa,
+                #22c55e
+            );
+
+        opacity: .22;
+    }
+
+    .jmsg-flow-item {
+        position: relative;
+
+        min-height: 65px;
+
+        padding:
+            9px 9px 9px 48px;
+
+        background: #fbfcff;
+
+        border:
+            1px solid
+            var(--jmsg-border);
+
+        border-radius: 11px;
+    }
+
+    .jmsg-flow-item:hover {
+        background:
+            var(--jmsg-primary-soft);
+
+        border-color:
+            var(--jmsg-primary-border);
+
+        transform:
+            translateX(3px);
+    }
+
+    .jmsg-flow-number {
+        position: absolute;
+
+        top: 13px;
+        left: 8px;
+
+        z-index: 2;
+
+        width: 29px;
+        height: 29px;
+
+        display: grid;
+        place-items: center;
+
+        color: var(--jmsg-primary);
+        background: #fff;
+
+        border:
+            1px solid
+            var(--jmsg-primary-border);
+
+        border-radius: 9px;
+
+        font-size: .63rem;
+        font-weight: 700;
+    }
+
+    .jmsg-flow-title {
+        color: var(--jmsg-text);
+
+        font-size: .68rem;
+        font-weight: 650;
+    }
+
+    .jmsg-flow-text {
+        margin-top: 3px;
+
+        color: var(--jmsg-muted);
+
+        font-size: .56rem;
+
+        line-height: 1.4;
+    }
+
+    /* =========================================================
+       SAFETY
+       ========================================================= */
+
+    .jmsg-safety-list {
+        display: grid;
+
+        gap: 8px;
+    }
+
+    .jmsg-safety {
+        padding: 9px;
+
+        display: flex;
+        align-items: flex-start;
+
+        gap: 8px;
+
+        background: #fbfcff;
+
+        border:
+            1px solid
+            var(--jmsg-border);
+
+        border-radius: 11px;
+    }
+
+    .jmsg-safety:hover {
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 7px 16px
+            rgba(15,23,42,.055);
+    }
+
+    .jmsg-safety-icon {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+
+        display: grid;
+        place-items: center;
+
+        border-radius: 8px;
+    }
+
+    .jmsg-safety-icon svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .jmsg-safety-icon.red {
+        color: var(--jmsg-red);
+        background: var(--jmsg-red-soft);
+    }
+
+    .jmsg-safety-icon.orange {
+        color: var(--jmsg-orange);
+        background: var(--jmsg-orange-soft);
+    }
+
+    .jmsg-safety-icon.green {
+        color: var(--jmsg-green);
+        background: var(--jmsg-green-soft);
+    }
+
+    .jmsg-safety-icon.blue {
+        color: var(--jmsg-primary);
+        background: var(--jmsg-primary-soft);
+    }
+
+    .jmsg-safety-title {
+        color: var(--jmsg-text);
+
+        font-size: .65rem;
+        font-weight: 650;
+    }
+
+    .jmsg-safety-text {
+        margin-top: 3px;
+
+        color: var(--jmsg-muted);
+
+        font-size: .56rem;
+
+        line-height: 1.4;
+    }
+
+    /* =========================================================
+       CONFIRM MODAL
+       ========================================================= */
+
+    #jmsgConfirmOverlay {
+        position: fixed !important;
+
+        inset: 0 !important;
+
+        z-index: 9999999 !important;
+
+        display: none;
+
+        align-items: center !important;
+        justify-content: center !important;
+
+        padding: 18px !important;
+
+        background:
+            rgba(15,23,42,.64) !important;
+
+        backdrop-filter:
+            blur(6px);
+    }
+
+    #jmsgConfirmOverlay.jmsg-show {
+        display: flex !important;
+    }
+
+    #jmsgConfirmModal {
+        width:
+            min(
+                440px,
+                calc(100vw - 30px)
+            ) !important;
+
+        padding: 21px !important;
+
+        color: #172033 !important;
+        background: #fff !important;
+
+        border:
+            1px solid
+            #d9e3ef !important;
+
+        border-radius: 18px !important;
+
+        box-shadow:
+            0 30px 90px
+            rgba(15,23,42,.36) !important;
+
+        animation:
+            jmsg-modal-enter
+            .19s ease both;
+    }
+
+    #jmsgConfirmIcon {
+        width: 47px !important;
+        height: 47px !important;
+
+        margin-bottom: 13px !important;
+
+        display: grid !important;
+        place-items: center !important;
+
+        color: #2563eb !important;
+        background: #eff6ff !important;
+
+        border:
+            1px solid
+            #bfdbfe !important;
+
+        border-radius: 13px !important;
+    }
+
+    #jmsgConfirmIcon svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    #jmsgConfirmTitle {
+        margin:
+            0 0 7px 0 !important;
+
+        color: #172033 !important;
+
+        font-size: .98rem !important;
+        font-weight: 700 !important;
+
+        line-height: 1.3 !important;
+    }
+
+    #jmsgConfirmText {
+        margin:
+            0 0 11px 0 !important;
+
+        color: #526078 !important;
+
+        font-size: .7rem !important;
+
+        line-height: 1.55 !important;
+    }
+
+    .jmsg-confirm-warning {
+        margin-bottom: 11px;
+
+        padding: 8px 9px;
+
+        color: var(--jmsg-orange);
+
+        background:
+            var(--jmsg-orange-soft);
+
+        border:
+            1px solid
+            var(--jmsg-orange-border);
+
+        border-radius: 9px;
+
+        font-size: .6rem;
+        font-weight: 600;
+
+        line-height: 1.45;
+    }
+
+    #jmsgConfirmSummary {
+        margin-bottom: 16px;
+
+        padding: 10px;
+
+        display: grid;
+
+        gap: 7px;
+
+        background: #f8faff;
+
+        border:
+            1px solid
+            #dce5f2;
+
+        border-radius: 10px;
+    }
+
+    .jmsg-confirm-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 10px;
+
+        font-size: .63rem;
+    }
+
+    .jmsg-confirm-label {
+        color: #68758a;
+    }
+
+    .jmsg-confirm-value {
+        max-width: 72%;
+
+        overflow: hidden;
+
+        color: #172033;
+
+        font-weight: 650;
+
+        white-space: nowrap;
+        text-overflow: ellipsis;
+
+        text-align: right;
+    }
+
+    #jmsgConfirmActions {
+        width: 100% !important;
+
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+
+        gap: 9px !important;
+    }
+
+    #jmsgConfirmCancel,
+    #jmsgConfirmOk {
+        appearance: none !important;
+
+        min-width: 105px !important;
+        min-height: 40px !important;
+
+        padding:
+            8px 15px !important;
+
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        border-radius: 9px !important;
+
+        visibility: visible !important;
+        opacity: 1 !important;
+
+        font-size: .72rem !important;
+        font-weight: 700 !important;
+
+        line-height: 1 !important;
+
+        cursor: pointer !important;
+    }
+
+    #jmsgConfirmCancel {
+        color: #526078 !important;
+
+        -webkit-text-fill-color:
+            #526078 !important;
+
+        background: #edf2f8 !important;
+
+        border:
+            1px solid
+            #edf2f8 !important;
+    }
+
+    #jmsgConfirmOk {
+        color: #fff !important;
+
+        -webkit-text-fill-color:
+            #fff !important;
+
+        background:
+            #2563eb !important;
+
+        background-image:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            ) !important;
+
+        border:
+            1px solid
+            #1d4ed8 !important;
+
+        box-shadow:
+            0 8px 18px
+            rgba(37,99,235,.23) !important;
+    }
+
+    #jmsgConfirmOk span {
+        display: inline-block !important;
+
+        color: #fff !important;
+
+        -webkit-text-fill-color:
+            #fff !important;
+
+        opacity: 1 !important;
+        visibility: visible !important;
+
+        font-size: .72rem !important;
+        font-weight: 700 !important;
+    }
+
+    #jmsgConfirmOk:disabled {
+        opacity: .7 !important;
+
+        cursor: wait !important;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 1150px) {
+        .jmsg-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .jmsg-rule-grid {
+            grid-template-columns:
+                repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @media (max-width: 850px) {
+        .jmsg-hero-inner {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .jmsg-status-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .jmsg-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .jmsg-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .jmsg-employee-group {
+            padding-right: 0;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .jmsg-rule-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .jmsg-submit-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .jmsg-generate-btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 575px) {
+        .jmsg-hero {
+            padding: 16px;
+        }
+
+        .jmsg-title {
+            font-size:
+                1.18rem !important;
+        }
+
+        .jmsg-hero-actions,
+        .jmsg-hero-btn {
+            width: 100%;
+        }
+
+        #jmsgConfirmActions {
+            flex-direction:
+                column-reverse !important;
+        }
+
+        #jmsgConfirmCancel,
+        #jmsgConfirmOk {
+            width: 100% !important;
+        }
+    }
+
+    /* =========================================================
+       ANIMATION
+       ========================================================= */
+
+    @keyframes jmsg-page-enter {
+        from {
+            opacity: 0;
+            transform: translateY(7px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes jmsg-float-one {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(14px);
+        }
+    }
+
+    @keyframes jmsg-float-two {
+        0%,
+        100% {
+            transform: translate(0,0);
+        }
+
+        50% {
+            transform: translate(-9px,-10px);
+        }
+    }
+
+    @keyframes jmsg-live-pulse {
+        from {
+            opacity: .8;
+            transform: scale(.65);
+        }
+
+        to {
+            opacity: 0;
+            transform: scale(1.75);
+        }
+    }
+
+    @keyframes jmsg-dropdown-enter {
+        from {
+            opacity: 0;
+
+            transform:
+                translateY(-4px)
+                scale(.985);
+        }
+
+        to {
+            opacity: 1;
+
+            transform:
+                translateY(0)
+                scale(1);
+        }
+    }
+
+    @keyframes jmsg-modal-enter {
+        from {
+            opacity: 0;
+
+            transform:
+                translateY(12px)
+                scale(.97);
+        }
+
+        to {
+            opacity: 1;
+
+            transform:
+                translateY(0)
+                scale(1);
+        }
+    }
 </style>
 
-<div class="toast-stack" id="toastStack">
-  {% if messages %}
-    {% for message in messages %}
-      <div class="app-toast {{ message.tags }}">
-        <div class="toast-icon">
-          {% if message.tags == 'success' %}
-            <i class="fas fa-check"></i>
-          {% elif message.tags == 'error' %}
-            <i class="fas fa-times"></i>
-          {% elif message.tags == 'warning' %}
-            <i class="fas fa-exclamation"></i>
-          {% else %}
-            <i class="fas fa-info"></i>
-          {% endif %}
+
+<!-- =========================================================
+     CONFIRMATION
+     ========================================================= -->
+
+<div id="jmsgConfirmOverlay">
+
+    <div id="jmsgConfirmModal">
+
+        <div id="jmsgConfirmIcon">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+            >
+                <path
+                    d="M20 7V12H15"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                />
+
+                <path
+                    d="M4 17V12H9"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                />
+
+                <path
+                    d="M6 8A7 7 0 0119 7L20 12"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                />
+
+                <path
+                    d="M18 16A7 7 0 015 17L4 12"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                />
+            </svg>
+
         </div>
-        <div>
-          <div class="toast-title">{{ message.tags|title }}</div>
-          <div class="toast-message">{{ message }}</div>
-        </div>
-      </div>
-    {% endfor %}
-  {% endif %}
-</div>
 
-<div class="confirm-overlay" id="confirmOverlay">
-  <div class="confirm-box">
-    <div class="confirm-icon">
-      <i class="fas fa-sync-alt"></i>
-    </div>
 
-    <div class="confirm-title">Generate salary?</div>
-    <div class="confirm-message">
-      System will generate or update draft salary sheets. Approved salary sheets will be skipped.
-    </div>
+        <h3 id="jmsgConfirmTitle">
+            Generate Monthly Salary Draft?
+        </h3>
 
-    <div class="confirm-actions">
-      <button type="button" class="confirm-cancel" id="confirmCancel">Cancel</button>
-      <button type="button" class="confirm-submit" id="confirmSubmit">Generate</button>
-    </div>
-  </div>
-</div>
 
-<div class="container-fluid salary-generate-page">
-  <div class="sg-hero">
-    <div class="sg-hero-inner">
-      <div>
-        <h1 class="sg-title">Generate Monthly Salary</h1>
-        <p class="sg-subtitle">
-          Create salary sheet from fixed salary, attendance, leave, late, early out, and less work records.
+        <p id="jmsgConfirmText">
+            The system will prepare salary drafts from the approved salary setup and current attendance information. No salary will be approved or credited automatically.
         </p>
-      </div>
 
-      <div class="sg-actions">
-        <a href="{% url 'salary_list' %}" class="sg-btn sg-btn-white">
-          <i class="fas fa-arrow-left"></i>
-          Salary List
-        </a>
 
-        <a href="{% url 'employee_salary_list' %}" class="sg-btn sg-btn-white">
-          <i class="fas fa-users-cog"></i>
-          Salary Setup
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <div class="sg-grid">
-    <div>
-      <div class="sg-card">
-        <div class="sg-card-header">
-          <div>
-            <h6 class="sg-card-title">Generate Salary Sheet</h6>
-            <p class="sg-card-subtitle">Select month/year and generate for all employees or one employee.</p>
-          </div>
-
-          <span class="sg-badge blue">
-            <i class="fas fa-info-circle"></i>
-            Draft update only
-          </span>
+        <div class="jmsg-confirm-warning">
+            Only payroll-eligible employees should be processed: salary setup must be Active and Admin Approved. Approved/locked salary sheets are protected.
         </div>
 
-        <div class="sg-card-body">
-          <div class="sg-note">
-            <i class="fas fa-lightbulb mr-1"></i>
-            Salary is generated as <b>Draft</b>. Admin can review suggestions, override deductions, then approve.
-            Approval credits the final salary into employee wallet.
-          </div>
 
-          <div class="sg-warning">
-            <i class="fas fa-shield-alt mr-1"></i>
-            Approved salary sheets are locked and skipped. Super Admin must unlock before regeneration.
-          </div>
+        <div id="jmsgConfirmSummary">
 
-          <form method="post" class="js-generate-form">
-            {% csrf_token %}
+            <div class="jmsg-confirm-row">
 
-            <div class="sg-form-grid">
-              <div class="sg-form-group">
-                <label>Year</label>
-                {{ form.year }}
-                {% if form.year.errors %}
-                  <small class="text-danger font-weight-bold">{{ form.year.errors.0 }}</small>
-                {% endif %}
-              </div>
+                <span class="jmsg-confirm-label">
+                    Year
+                </span>
 
-              <div class="sg-form-group">
-                <label>Month</label>
-                {{ form.month }}
-                {% if form.month.errors %}
-                  <small class="text-danger font-weight-bold">{{ form.month.errors.0 }}</small>
-                {% endif %}
-              </div>
+                <span
+                    class="jmsg-confirm-value"
+                    id="jmsgConfirmYear"
+                >
+                    -
+                </span>
 
-              <div class="sg-form-group">
-                <label>Employee</label>
-                {{ form.employee }}
-                {% if form.employee.errors %}
-                  <small class="text-danger font-weight-bold">{{ form.employee.errors.0 }}</small>
-                {% endif %}
-              </div>
             </div>
 
-            {% if form.non_field_errors %}
-              <div class="alert alert-danger small font-weight-bold">
-                {{ form.non_field_errors.0 }}
-              </div>
-            {% endif %}
 
-            <button type="submit" class="sg-btn sg-btn-primary">
-              <i class="fas fa-sync-alt"></i>
-              Generate Salary
+            <div class="jmsg-confirm-row">
+
+                <span class="jmsg-confirm-label">
+                    Month
+                </span>
+
+                <span
+                    class="jmsg-confirm-value"
+                    id="jmsgConfirmMonth"
+                >
+                    -
+                </span>
+
+            </div>
+
+
+            <div class="jmsg-confirm-row">
+
+                <span class="jmsg-confirm-label">
+                    Employee
+                </span>
+
+                <span
+                    class="jmsg-confirm-value"
+                    id="jmsgConfirmEmployee"
+                >
+                    -
+                </span>
+
+            </div>
+
+
+            <div class="jmsg-confirm-row">
+
+                <span class="jmsg-confirm-label">
+                    Result
+                </span>
+
+                <span class="jmsg-confirm-value">
+                    Draft / Recalculated Draft
+                </span>
+
+            </div>
+
+
+            <div class="jmsg-confirm-row">
+
+                <span class="jmsg-confirm-label">
+                    Wallet
+                </span>
+
+                <span class="jmsg-confirm-value">
+                    No credit
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div id="jmsgConfirmActions">
+
+            <button
+                type="button"
+                id="jmsgConfirmCancel"
+            >
+                Cancel
             </button>
-          </form>
+
+
+            <button
+                type="button"
+                id="jmsgConfirmOk"
+            >
+                <span id="jmsgConfirmOkText">
+                    Generate Draft
+                </span>
+            </button>
+
         </div>
-      </div>
 
-      <div class="sg-card">
-        <div class="sg-card-header">
-          <div>
-            <h6 class="sg-card-title">Generation Rules</h6>
-            <p class="sg-card-subtitle">How the salary sheet will be prepared.</p>
-          </div>
-        </div>
-
-        <div class="sg-card-body">
-          <div class="sg-rule-grid">
-            <div class="sg-rule">
-              <div class="sg-rule-label">Base Salary</div>
-              <div class="sg-rule-value">Fixed monthly salary from employee setup.</div>
-            </div>
-
-            <div class="sg-rule">
-              <div class="sg-rule-label">Per Day</div>
-              <div class="sg-rule-value">Base salary ÷ selected month days.</div>
-            </div>
-
-            <div class="sg-rule">
-              <div class="sg-rule-label">Attendance</div>
-              <div class="sg-rule-value">Present, absent, late, early out, and less work snapshot.</div>
-            </div>
-
-            <div class="sg-rule">
-              <div class="sg-rule-label">Leave</div>
-              <div class="sg-rule-value">Leave days come from leave management and are shown separately.</div>
-            </div>
-
-            <div class="sg-rule">
-              <div class="sg-rule-label">Suggestion</div>
-              <div class="sg-rule-value">System suggests deductions, but does not force salary cut.</div>
-            </div>
-
-            <div class="sg-rule">
-              <div class="sg-rule-label">Approval</div>
-              <div class="sg-rule-value">Final salary credits employee wallet after approval.</div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <div>
-      <div class="sg-card">
-        <div class="sg-card-header">
-          <div>
-            <h6 class="sg-card-title">Workflow</h6>
-            <p class="sg-card-subtitle">Recommended salary process.</p>
-          </div>
-        </div>
-
-        <div class="sg-card-body">
-          <div class="sg-step-list">
-            <div class="sg-step">
-              <div class="sg-step-icon">1</div>
-              <div>
-                <div class="sg-step-title">Create Employee Salary Setup</div>
-                <div class="sg-step-text">Set exact monthly salary, like 15,000. This is fixed for the month.</div>
-              </div>
-            </div>
-
-            <div class="sg-step">
-              <div class="sg-step-icon">2</div>
-              <div>
-                <div class="sg-step-title">Generate Monthly Salary</div>
-                <div class="sg-step-text">System reads attendance, leave, late, early out, and less work data.</div>
-              </div>
-            </div>
-
-            <div class="sg-step">
-              <div class="sg-step-icon">3</div>
-              <div>
-                <div class="sg-step-title">Review Suggestions</div>
-                <div class="sg-step-text">Absent, leave, late, early out, and less work are shown as suggestions.</div>
-              </div>
-            </div>
-
-            <div class="sg-step">
-              <div class="sg-step-icon">4</div>
-              <div>
-                <div class="sg-step-title">Admin Final Decision</div>
-                <div class="sg-step-text">Admin can override deductions and must save reason/comment.</div>
-              </div>
-            </div>
-
-            <div class="sg-step">
-              <div class="sg-step-icon">5</div>
-              <div>
-                <div class="sg-step-title">Approve Salary</div>
-                <div class="sg-step-text">Final salary is locked and credited to employee wallet balance.</div>
-              </div>
-            </div>
-
-            <div class="sg-step">
-              <div class="sg-step-icon">6</div>
-              <div>
-                <div class="sg-step-title">Pay Cash Later</div>
-                <div class="sg-step-text">When admin pays cash, employee wallet decreases and company wallet decreases.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="sg-card">
-        <div class="sg-card-header">
-          <div>
-            <h6 class="sg-card-title">Important Notes</h6>
-            <p class="sg-card-subtitle">Safety rules for accurate balance.</p>
-          </div>
-        </div>
-
-        <div class="sg-card-body">
-          <div class="sg-step-list">
-            <div class="sg-step">
-              <div class="sg-step-icon">
-                <i class="fas fa-lock"></i>
-              </div>
-              <div>
-                <div class="sg-step-title">Approved salary is locked</div>
-                <div class="sg-step-text">No edit, delete, or regeneration until Super Admin unlocks.</div>
-              </div>
-            </div>
-
-            <div class="sg-step">
-              <div class="sg-step-icon">
-                <i class="fas fa-undo"></i>
-              </div>
-              <div>
-                <div class="sg-step-title">Unlock reverses wallet credit</div>
-                <div class="sg-step-text">Old salary credit is reversed automatically before editing again.</div>
-              </div>
-            </div>
-
-            <div class="sg-step">
-              <div class="sg-step-icon">
-                <i class="fas fa-wallet"></i>
-              </div>
-              <div>
-                <div class="sg-step-title">Salary and cash are separate</div>
-                <div class="sg-step-text">Salary approval adds employee balance. Cash payment reduces employee and company balance.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
+
+
+<!-- =========================================================
+     PAGE
+     ========================================================= -->
+
+<div class="jmsg-page">
+
+    <!-- =====================================================
+         HERO
+         ===================================================== -->
+
+    <section class="jmsg-hero">
+
+        <div class="jmsg-hero-inner">
+
+            <div>
+
+                <div class="jmsg-title-row">
+
+                    <span class="jmsg-live-dot"></span>
+
+                    <h1 class="jmsg-title">
+                        Generate Monthly Salary
+                    </h1>
+
+                </div>
+
+
+                <p class="jmsg-subtitle">
+                    Prepare monthly payroll drafts from approved employee salary setup, attendance, leave, late, early-out and less-work data. Every later payroll phase still requires Admin approval.
+                </p>
+
+            </div>
+
+
+            <div class="jmsg-hero-actions">
+
+                <a
+                    href="{% url 'salary_list' %}"
+                    class="jmsg-hero-btn"
+                    hx-boost="false"
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                    >
+                        <path
+                            d="M15 18L9 12L15 6"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                        />
+
+                        <path
+                            d="M9 12H20"
+                            stroke="currentColor"
+                            stroke-width="1.9"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+
+                    Salary List
+
+                </a>
+
+
+                <a
+                    href="{% url 'employee_salary_list' %}"
+                    class="jmsg-hero-btn"
+                    hx-boost="false"
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                    >
+                        <circle
+                            cx="9"
+                            cy="7"
+                            r="3.5"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                        />
+
+                        <path
+                            d="M3 20V18C3 14.9 5.7 12.5 9 12.5C12.3 12.5 15 14.9 15 18V20"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                        />
+
+                        <path
+                            d="M17 8H21M19 6V10"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                        />
+                    </svg>
+
+                    Salary Setup
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         STATUS
+         ===================================================== -->
+
+    <section class="jmsg-status-grid">
+
+        <div class="jmsg-status-card">
+
+            <div class="jmsg-status-icon blue">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                >
+                    <path
+                        d="M5 5H19V19H5V5Z"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+
+                    <path
+                        d="M8 9H16M8 13H13"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+                </svg>
+
+            </div>
+
+
+            <div class="jmsg-status-copy">
+
+                <div class="jmsg-status-label">
+                    Generation Result
+                </div>
+
+                <div class="jmsg-status-title">
+                    Draft Only
+                </div>
+
+                <div class="jmsg-status-note">
+                    Generation never approves payroll automatically.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="jmsg-status-card">
+
+            <div class="jmsg-status-icon green">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                >
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+
+                    <path
+                        d="M8 12L11 15L17 8"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    />
+                </svg>
+
+            </div>
+
+
+            <div class="jmsg-status-copy">
+
+                <div class="jmsg-status-label">
+                    Eligible Setup
+                </div>
+
+                <div class="jmsg-status-title">
+                    Active + Approved
+                </div>
+
+                <div class="jmsg-status-note">
+                    Draft, rejected or inactive salary setup must not be generated.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="jmsg-status-card">
+
+            <div class="jmsg-status-icon orange">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                >
+                    <path
+                        d="M4 6H18V20H6C4.9 20 4 19.1 4 18V6Z"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+
+                    <path
+                        d="M15 10H21V15H15"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    />
+                </svg>
+
+            </div>
+
+
+            <div class="jmsg-status-copy">
+
+                <div class="jmsg-status-label">
+                    Wallet
+                </div>
+
+                <div class="jmsg-status-title">
+                    Separate Approval Phase
+                </div>
+
+                <div class="jmsg-status-note">
+                    Generation and salary approval do not credit wallets here.
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <div class="jmsg-layout">
+
+        <!-- =================================================
+             LEFT
+             ================================================= -->
+
+        <div class="jmsg-left">
+
+            <section class="jmsg-card jmsg-generate-card">
+
+                <div class="jmsg-card-header">
+
+                    <div class="jmsg-card-title-row">
+
+                        <div class="jmsg-card-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                            >
+                                <path
+                                    d="M20 7V12H15"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+
+                                <path
+                                    d="M4 17V12H9"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+
+                                <path
+                                    d="M6 8A7 7 0 0119 7L20 12"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+
+                                <path
+                                    d="M18 16A7 7 0 015 17L4 12"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+                            </svg>
+
+                        </div>
+
+
+                        <div>
+
+                            <h2 class="jmsg-card-title">
+                                Generate Salary Draft
+                            </h2>
+
+                            <p class="jmsg-card-subtitle">
+                                Select payroll month and optionally one eligible employee.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <span class="jmsg-pill">
+                        Admin preparation
+                    </span>
+
+                </div>
+
+
+                <div class="jmsg-card-body">
+
+                    <!-- ELIGIBILITY -->
+
+                    <div class="jmsg-eligibility">
+
+                        <div class="jmsg-eligibility-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                            >
+                                <path
+                                    d="M5 12L10 17L19 7"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+
+                        </div>
+
+
+                        <div>
+
+                            <div class="jmsg-eligibility-title">
+                                Payroll eligibility rule
+                            </div>
+
+                            <div class="jmsg-eligibility-text">
+                                Only employees whose salary setup is both <strong>Active</strong> and <strong>Admin Approved</strong> should appear here and be processed. This rule must also be enforced by the backend.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="jmsg-info-grid">
+
+                        <div class="jmsg-info blue">
+
+                            <div class="jmsg-info-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M8 12L11 15L16 9"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    />
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <div class="jmsg-info-title">
+                                    Safe Draft Generation
+                                </div>
+
+                                <div class="jmsg-info-text">
+                                    System calculates and prepares payroll data only. Attendance and salary calculation still require Admin review.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-info orange">
+
+                            <div class="jmsg-info-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <rect
+                                        x="5"
+                                        y="10"
+                                        width="14"
+                                        height="10"
+                                        rx="2"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <div class="jmsg-info-title">
+                                    Approved Salary Protected
+                                </div>
+
+                                <div class="jmsg-info-text">
+                                    Existing approved or locked salary records must never be silently overwritten by generation.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FORM -->
+
+                    <form
+                        method="post"
+                        id="jmsgGenerateForm"
+                        autocomplete="off"
+                    >
+
+                        {% csrf_token %}
+
+
+                        <div class="jmsg-native-field">
+                            {{ form.year }}
+                        </div>
+
+
+                        <div class="jmsg-native-field">
+                            {{ form.month }}
+                        </div>
+
+
+                        <div class="jmsg-native-field">
+                            {{ form.employee }}
+                        </div>
+
+
+                        <div class="jmsg-form-panel">
+
+                            <div class="jmsg-form-grid">
+
+                                <!-- YEAR -->
+
+                                <div class="jmsg-form-group">
+
+                                    <label class="jmsg-form-label">
+                                        Year
+                                    </label>
+
+
+                                    <div
+                                        class="jmsg-select"
+                                        id="jmsgYearSelect"
+                                    >
+
+                                        <button
+                                            type="button"
+                                            class="jmsg-select-trigger"
+                                            id="jmsgYearTrigger"
+                                        >
+
+                                            <span class="jmsg-select-trigger-left">
+
+                                                <span class="jmsg-select-icon">
+
+                                                    <svg
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                    >
+                                                        <rect
+                                                            x="4"
+                                                            y="5"
+                                                            width="16"
+                                                            height="15"
+                                                            rx="2"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+
+                                                        <path
+                                                            d="M8 3V7M16 3V7M4 10H20"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+                                                    </svg>
+
+                                                </span>
+
+
+                                                <span
+                                                    class="jmsg-select-current"
+                                                    id="jmsgYearCurrent"
+                                                >
+                                                    Select Year
+                                                </span>
+
+                                            </span>
+
+
+                                            <svg
+                                                class="jmsg-select-chevron"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <path
+                                                    d="M7 10L12 15L17 10"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                />
+                                            </svg>
+
+                                        </button>
+
+
+                                        <div class="jmsg-select-menu">
+
+                                            <div class="jmsg-year-menu">
+
+                                                <div class="jmsg-year-menu-header">
+
+                                                    <div>
+
+                                                        <div class="jmsg-year-menu-title">
+                                                            Select Year
+                                                        </div>
+
+                                                        <div class="jmsg-year-menu-subtitle">
+                                                            Calendar year only
+                                                        </div>
+
+                                                    </div>
+
+
+                                                    <span class="jmsg-select-icon">
+
+                                                        <svg
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                        >
+                                                            <rect
+                                                                x="4"
+                                                                y="5"
+                                                                width="16"
+                                                                height="15"
+                                                                rx="2"
+                                                                stroke="currentColor"
+                                                                stroke-width="1.8"
+                                                            />
+
+                                                            <path
+                                                                d="M8 3V7M16 3V7M4 10H20"
+                                                                stroke="currentColor"
+                                                                stroke-width="1.8"
+                                                            />
+                                                        </svg>
+
+                                                    </span>
+
+                                                </div>
+
+
+                                                <div
+                                                    class="jmsg-year-grid"
+                                                    id="jmsgYearGrid"
+                                                ></div>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    {% if form.year.errors %}
+
+                                        <span class="jmsg-error">
+                                            {{ form.year.errors.0 }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- MONTH -->
+
+                                <div class="jmsg-form-group">
+
+                                    <label class="jmsg-form-label">
+                                        Month
+                                    </label>
+
+
+                                    <div
+                                        class="jmsg-select"
+                                        id="jmsgMonthSelect"
+                                    >
+
+                                        <button
+                                            type="button"
+                                            class="jmsg-select-trigger"
+                                            id="jmsgMonthTrigger"
+                                        >
+
+                                            <span class="jmsg-select-trigger-left">
+
+                                                <span class="jmsg-select-icon">
+
+                                                    <svg
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                    >
+                                                        <rect
+                                                            x="4"
+                                                            y="5"
+                                                            width="16"
+                                                            height="15"
+                                                            rx="2"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+
+                                                        <path
+                                                            d="M8 3V7M16 3V7M4 10H20"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+
+                                                        <path
+                                                            d="M8 14H10M12 14H14M16 14H18"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+                                                    </svg>
+
+                                                </span>
+
+
+                                                <span
+                                                    class="jmsg-select-current"
+                                                    id="jmsgMonthCurrent"
+                                                >
+                                                    Select Month
+                                                </span>
+
+                                            </span>
+
+
+                                            <svg
+                                                class="jmsg-select-chevron"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <path
+                                                    d="M7 10L12 15L17 10"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                />
+                                            </svg>
+
+                                        </button>
+
+
+                                        <div class="jmsg-select-menu">
+
+                                            <div
+                                                class="jmsg-select-options"
+                                                id="jmsgMonthOptions"
+                                            ></div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    {% if form.month.errors %}
+
+                                        <span class="jmsg-error">
+                                            {{ form.month.errors.0 }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- EMPLOYEE -->
+
+                                <div class="jmsg-form-group jmsg-employee-group">
+
+                                    <label class="jmsg-form-label">
+                                        Employee
+                                    </label>
+
+
+                                    <div
+                                        class="jmsg-select"
+                                        id="jmsgEmployeeSelect"
+                                    >
+
+                                        <button
+                                            type="button"
+                                            class="jmsg-select-trigger"
+                                            id="jmsgEmployeeTrigger"
+                                        >
+
+                                            <span class="jmsg-select-trigger-left">
+
+                                                <span class="jmsg-select-icon">
+
+                                                    <svg
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                    >
+                                                        <circle
+                                                            cx="9"
+                                                            cy="7"
+                                                            r="3.5"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+
+                                                        <path
+                                                            d="M3 20V18C3 14.9 5.7 12.5 9 12.5C12.3 12.5 15 14.9 15 18V20"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+
+                                                        <path
+                                                            d="M17 8H21M19 6V10"
+                                                            stroke="currentColor"
+                                                            stroke-width="1.8"
+                                                        />
+                                                    </svg>
+
+                                                </span>
+
+
+                                                <span
+                                                    class="jmsg-select-current"
+                                                    id="jmsgEmployeeCurrent"
+                                                >
+                                                    All payroll-eligible employees
+                                                </span>
+
+                                            </span>
+
+
+                                            <svg
+                                                class="jmsg-select-chevron"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <path
+                                                    d="M7 10L12 15L17 10"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                />
+                                            </svg>
+
+                                        </button>
+
+
+                                        <div class="jmsg-select-menu">
+
+                                            <div class="jmsg-employee-search-wrap">
+
+                                                <input
+                                                    type="text"
+                                                    id="jmsgEmployeeSearch"
+                                                    class="jmsg-employee-search"
+                                                    placeholder="Search eligible employee..."
+                                                    autocomplete="off"
+                                                >
+
+
+                                                <svg
+                                                    class="jmsg-employee-search-icon"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                >
+                                                    <circle
+                                                        cx="11"
+                                                        cy="11"
+                                                        r="7"
+                                                        stroke="currentColor"
+                                                        stroke-width="1.8"
+                                                    />
+
+                                                    <path
+                                                        d="M16 16L21 21"
+                                                        stroke="currentColor"
+                                                        stroke-width="1.8"
+                                                        stroke-linecap="round"
+                                                    />
+                                                </svg>
+
+                                            </div>
+
+
+                                            <div
+                                                class="jmsg-select-options"
+                                                id="jmsgEmployeeOptions"
+                                            ></div>
+
+
+                                            <div
+                                                class="jmsg-employee-empty"
+                                                id="jmsgEmployeeEmpty"
+                                            >
+                                                No payroll-eligible employee found.
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    {% if form.employee.errors %}
+
+                                        <span class="jmsg-error">
+                                            {{ form.employee.errors.0 }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            {% if form.non_field_errors %}
+
+                                <div class="jmsg-nonfield-error">
+                                    {{ form.non_field_errors.0 }}
+                                </div>
+
+                            {% endif %}
+
+
+                            <div class="jmsg-submit-row">
+
+                                <div class="jmsg-submit-help">
+                                    Leave Employee as All to prepare drafts for every payroll-eligible employee. Draft/rejected/inactive salary setups must be skipped by the backend.
+                                </div>
+
+
+                                <button
+                                    type="button"
+                                    class="jmsg-generate-btn"
+                                    id="jmsgOpenConfirm"
+                                >
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                    >
+                                        <path
+                                            d="M20 7V12H15"
+                                            stroke="currentColor"
+                                            stroke-width="1.9"
+                                        />
+
+                                        <path
+                                            d="M4 17V12H9"
+                                            stroke="currentColor"
+                                            stroke-width="1.9"
+                                        />
+
+                                        <path
+                                            d="M6 8A7 7 0 0119 7L20 12"
+                                            stroke="currentColor"
+                                            stroke-width="1.9"
+                                        />
+
+                                        <path
+                                            d="M18 16A7 7 0 015 17L4 12"
+                                            stroke="currentColor"
+                                            stroke-width="1.9"
+                                        />
+                                    </svg>
+
+                                    Generate Draft
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 GENERATION RULES
+                 ================================================= -->
+
+            <section class="jmsg-card jmsg-rules-card">
+
+                <div class="jmsg-card-header">
+
+                    <div class="jmsg-card-title-row">
+
+                        <div class="jmsg-card-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                            >
+                                <path
+                                    d="M6 4H18V20H6V4Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+
+                                <path
+                                    d="M9 8H15M9 12H15M9 16H13"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+                            </svg>
+
+                        </div>
+
+
+                        <div>
+
+                            <h2 class="jmsg-card-title">
+                                Generation Rules
+                            </h2>
+
+                            <p class="jmsg-card-subtitle">
+                                System preparation rules before Admin review.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="jmsg-card-body">
+
+                    <div class="jmsg-rule-grid">
+
+                        <div class="jmsg-rule">
+
+                            <div class="jmsg-rule-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M8 12L11 15L16 9"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    />
+                                </svg>
+
+                            </div>
+
+                            <div class="jmsg-rule-title">
+                                Approved Setup Only
+                            </div>
+
+                            <div class="jmsg-rule-text">
+                                Employee salary setup must be both Active and Admin Approved before monthly generation.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-rule">
+
+                            <div class="jmsg-rule-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <rect
+                                        x="4"
+                                        y="5"
+                                        width="16"
+                                        height="14"
+                                        rx="3"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M8 9H16M8 13H12"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+                            <div class="jmsg-rule-title">
+                                Base Salary Snapshot
+                            </div>
+
+                            <div class="jmsg-rule-text">
+                                Monthly draft stores the approved fixed salary used for that payroll calculation.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-rule">
+
+                            <div class="jmsg-rule-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <rect
+                                        x="4"
+                                        y="5"
+                                        width="16"
+                                        height="15"
+                                        rx="2"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M8 3V7M16 3V7M4 10H20"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+                            <div class="jmsg-rule-title">
+                                Monthly Attendance
+                            </div>
+
+                            <div class="jmsg-rule-text">
+                                Captures present, absent, approved leave, late, early-out and less-work information.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-rule">
+
+                            <div class="jmsg-rule-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <path
+                                        d="M5 5H19V16H11L7 20V16H5V5Z"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M8 9H16M8 12H13"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+                            <div class="jmsg-rule-title">
+                                System Deduction
+                            </div>
+
+                            <div class="jmsg-rule-text">
+                                System prepares deduction values only. Admin can later use, remove or customize the deduction.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-rule">
+
+                            <div class="jmsg-rule-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <rect
+                                        x="5"
+                                        y="10"
+                                        width="14"
+                                        height="10"
+                                        rx="2"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+                            <div class="jmsg-rule-title">
+                                Approved Protected
+                            </div>
+
+                            <div class="jmsg-rule-text">
+                                Existing approved salary must be skipped. Recalculation is allowed only after the protected workflow unlocks it.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-rule">
+
+                            <div class="jmsg-rule-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <path
+                                        d="M4 6H18V20H6C4.9 20 4 19.1 4 18V6Z"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M15 10H21V15H15"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+                            <div class="jmsg-rule-title">
+                                No Wallet Credit
+                            </div>
+
+                            <div class="jmsg-rule-text">
+                                Generation never posts wallet transactions. Wallet posting is a separate Admin-approved payroll phase.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- =================================================
+             RIGHT
+             ================================================= -->
+
+        <aside class="jmsg-right">
+
+            <!-- WORKFLOW -->
+
+            <section class="jmsg-card">
+
+                <div class="jmsg-card-header">
+
+                    <div class="jmsg-card-title-row">
+
+                        <div class="jmsg-card-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                            >
+                                <circle
+                                    cx="6"
+                                    cy="6"
+                                    r="2"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+
+                                <circle
+                                    cx="18"
+                                    cy="12"
+                                    r="2"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+
+                                <circle
+                                    cx="6"
+                                    cy="18"
+                                    r="2"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+
+                                <path
+                                    d="M8 6H12C15 6 16 8 16 10M8 18H12C15 18 16 16 16 14"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+                            </svg>
+
+                        </div>
+
+
+                        <div>
+
+                            <h2 class="jmsg-card-title">
+                                Payroll Workflow
+                            </h2>
+
+                            <p class="jmsg-card-subtitle">
+                                Every important phase requires Admin approval.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="jmsg-card-body">
+
+                    <div class="jmsg-flow">
+
+                        <div class="jmsg-flow-item">
+
+                            <div class="jmsg-flow-number">
+                                1
+                            </div>
+
+                            <div class="jmsg-flow-title">
+                                Salary Setup Approved
+                            </div>
+
+                            <div class="jmsg-flow-text">
+                                Salary setup must be Active and Admin Approved.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-flow-item">
+
+                            <div class="jmsg-flow-number">
+                                2
+                            </div>
+
+                            <div class="jmsg-flow-title">
+                                Generate Draft
+                            </div>
+
+                            <div class="jmsg-flow-text">
+                                System prepares salary and attendance snapshot. Nothing is approved yet.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-flow-item">
+
+                            <div class="jmsg-flow-number">
+                                3
+                            </div>
+
+                            <div class="jmsg-flow-title">
+                                Attendance Approval
+                            </div>
+
+                            <div class="jmsg-flow-text">
+                                Admin verifies attendance, pending corrections and leave information.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-flow-item">
+
+                            <div class="jmsg-flow-number">
+                                4
+                            </div>
+
+                            <div class="jmsg-flow-title">
+                                Calculation Approval
+                            </div>
+
+                            <div class="jmsg-flow-text">
+                                Admin reviews system deduction, overrides and final salary calculation.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-flow-item">
+
+                            <div class="jmsg-flow-number">
+                                5
+                            </div>
+
+                            <div class="jmsg-flow-title">
+                                Final Payroll Approval
+                            </div>
+
+                            <div class="jmsg-flow-text">
+                                Admin verifies the monthly payroll total and locks approved salaries.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-flow-item">
+
+                            <div class="jmsg-flow-number">
+                                6
+                            </div>
+
+                            <div class="jmsg-flow-title">
+                                Wallet Posting
+                            </div>
+
+                            <div class="jmsg-flow-text">
+                                Admin separately confirms wallet credit after final payroll approval.
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-flow-item">
+
+                            <div class="jmsg-flow-number">
+                                7
+                            </div>
+
+                            <div class="jmsg-flow-title">
+                                Reconcile & Close
+                            </div>
+
+                            <div class="jmsg-flow-text">
+                                System verifies payroll total against wallet posting, then Admin closes the month.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- SAFETY -->
+
+            <section class="jmsg-card">
+
+                <div class="jmsg-card-header">
+
+                    <div class="jmsg-card-title-row">
+
+                        <div class="jmsg-card-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                            >
+                                <path
+                                    d="M12 3L19 6V11C19 15.5 16.2 19.1 12 21C7.8 19.1 5 15.5 5 11V6L12 3Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+
+                                <path
+                                    d="M9 12L11 14L15 10"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                />
+                            </svg>
+
+                        </div>
+
+
+                        <div>
+
+                            <h2 class="jmsg-card-title">
+                                Generation Protection
+                            </h2>
+
+                            <p class="jmsg-card-subtitle">
+                                Rules that should prevent payroll mistakes.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="jmsg-card-body">
+
+                    <div class="jmsg-safety-list">
+
+                        <div class="jmsg-safety">
+
+                            <div class="jmsg-safety-icon green">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <path
+                                        d="M5 12L10 17L19 7"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                    />
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <div class="jmsg-safety-title">
+                                    Active + Approved Only
+                                </div>
+
+                                <div class="jmsg-safety-text">
+                                    Inactive, Draft and Rejected salary setup must be excluded at backend level.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-safety">
+
+                            <div class="jmsg-safety-icon red">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <rect
+                                        x="5"
+                                        y="10"
+                                        width="14"
+                                        height="10"
+                                        rx="2"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <div class="jmsg-safety-title">
+                                    Approved Salary Locked
+                                </div>
+
+                                <div class="jmsg-safety-text">
+                                    Generating the same employee/month again must not overwrite an approved payroll record.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-safety">
+
+                            <div class="jmsg-safety-icon orange">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <path
+                                        d="M5 8V4M5 4H9"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M5 4.5C7 2.8 9.3 2 12 2C17.5 2 22 6.5 22 12C22 17.5 17.5 22 12 22C8 22 4.5 19.6 3 16"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <div class="jmsg-safety-title">
+                                    Recalculation Requires Review
+                                </div>
+
+                                <div class="jmsg-safety-text">
+                                    Regenerating a Draft may update system data, but it must return attendance/calculation phases for Admin review when values changed.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-safety">
+
+                            <div class="jmsg-safety-icon blue">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <path
+                                        d="M6 4H18V20H6V4Z"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M9 8H15M9 12H15M9 16H13"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <div class="jmsg-safety-title">
+                                    Preserve Admin Overrides
+                                </div>
+
+                                <div class="jmsg-safety-text">
+                                    Regeneration should not silently erase an existing manual deduction decision or its audit reason.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="jmsg-safety">
+
+                            <div class="jmsg-safety-icon green">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                >
+                                    <path
+                                        d="M4 6H18V20H6C4.9 20 4 19.1 4 18V6Z"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+
+                                    <path
+                                        d="M15 10H21V15H15"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                    />
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <div class="jmsg-safety-title">
+                                    No Wallet Action
+                                </div>
+
+                                <div class="jmsg-safety-text">
+                                    Generation must never create, credit, debit or reverse a salary wallet transaction.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </aside>
+
+    </div>
+
+</div>
+
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const toastItems = document.querySelectorAll('.app-toast');
+(function () {
+    "use strict";
 
-  toastItems.forEach(function (toast, index) {
-    setTimeout(function () {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateX(22px)';
-      toast.style.transition = '.22s ease';
+    const JMSG = {
 
-      setTimeout(function () {
-        toast.remove();
-      }, 230);
-    }, 3200 + index * 300);
-  });
+        submitting: false,
 
-  let activeForm = null;
-  const overlay = document.getElementById('confirmOverlay');
-  const cancelButton = document.getElementById('confirmCancel');
-  const submitButton = document.getElementById('confirmSubmit');
+        elements: {},
 
-  document.querySelectorAll('.js-generate-form').forEach(function (form) {
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      activeForm = form;
-      overlay.classList.add('show');
-    });
-  });
 
-  cancelButton.addEventListener('click', function () {
-    activeForm = null;
-    overlay.classList.remove('show');
-  });
+        init: function () {
 
-  overlay.addEventListener('click', function (event) {
-    if (event.target === overlay) {
-      activeForm = null;
-      overlay.classList.remove('show');
+            const form =
+                document.getElementById(
+                    "jmsgGenerateForm"
+                );
+
+
+            if (
+                !form ||
+                form.dataset.jmsgReady === "true"
+            ) {
+                return;
+            }
+
+
+            form.dataset.jmsgReady =
+                "true";
+
+
+            this.elements.form =
+                form;
+
+
+            this.elements.nativeYear =
+                form.querySelector(
+                    '[name="year"]'
+                );
+
+
+            this.elements.nativeMonth =
+                form.querySelector(
+                    '[name="month"]'
+                );
+
+
+            this.elements.nativeEmployee =
+                form.querySelector(
+                    '[name="employee"]'
+                );
+
+
+            this.elements.yearSelect =
+                document.getElementById(
+                    "jmsgYearSelect"
+                );
+
+
+            this.elements.yearTrigger =
+                document.getElementById(
+                    "jmsgYearTrigger"
+                );
+
+
+            this.elements.yearCurrent =
+                document.getElementById(
+                    "jmsgYearCurrent"
+                );
+
+
+            this.elements.yearGrid =
+                document.getElementById(
+                    "jmsgYearGrid"
+                );
+
+
+            this.elements.monthSelect =
+                document.getElementById(
+                    "jmsgMonthSelect"
+                );
+
+
+            this.elements.monthTrigger =
+                document.getElementById(
+                    "jmsgMonthTrigger"
+                );
+
+
+            this.elements.monthCurrent =
+                document.getElementById(
+                    "jmsgMonthCurrent"
+                );
+
+
+            this.elements.monthOptions =
+                document.getElementById(
+                    "jmsgMonthOptions"
+                );
+
+
+            this.elements.employeeSelect =
+                document.getElementById(
+                    "jmsgEmployeeSelect"
+                );
+
+
+            this.elements.employeeTrigger =
+                document.getElementById(
+                    "jmsgEmployeeTrigger"
+                );
+
+
+            this.elements.employeeCurrent =
+                document.getElementById(
+                    "jmsgEmployeeCurrent"
+                );
+
+
+            this.elements.employeeOptions =
+                document.getElementById(
+                    "jmsgEmployeeOptions"
+                );
+
+
+            this.elements.employeeSearch =
+                document.getElementById(
+                    "jmsgEmployeeSearch"
+                );
+
+
+            this.elements.employeeEmpty =
+                document.getElementById(
+                    "jmsgEmployeeEmpty"
+                );
+
+
+            this.elements.openConfirm =
+                document.getElementById(
+                    "jmsgOpenConfirm"
+                );
+
+
+            this.elements.overlay =
+                document.getElementById(
+                    "jmsgConfirmOverlay"
+                );
+
+
+            this.elements.cancel =
+                document.getElementById(
+                    "jmsgConfirmCancel"
+                );
+
+
+            this.elements.ok =
+                document.getElementById(
+                    "jmsgConfirmOk"
+                );
+
+
+            this.elements.okText =
+                document.getElementById(
+                    "jmsgConfirmOkText"
+                );
+
+
+            this.elements.confirmYear =
+                document.getElementById(
+                    "jmsgConfirmYear"
+                );
+
+
+            this.elements.confirmMonth =
+                document.getElementById(
+                    "jmsgConfirmMonth"
+                );
+
+
+            this.elements.confirmEmployee =
+                document.getElementById(
+                    "jmsgConfirmEmployee"
+                );
+
+
+            this.initYear();
+
+            this.initMonth();
+
+            this.initEmployee();
+
+            this.initConfirm();
+
+            this.bindGlobal();
+
+        },
+
+
+        getOptions: function (
+            nativeSelect
+        ) {
+
+            if (
+                !nativeSelect ||
+                nativeSelect.tagName !==
+                "SELECT"
+            ) {
+                return [];
+            }
+
+
+            return Array
+                .from(
+                    nativeSelect.options
+                )
+                .map(
+                    function (
+                        option
+                    ) {
+
+                        return {
+                            value:
+                                String(
+                                    option.value
+                                ),
+
+                            label:
+                                option
+                                    .textContent
+                                    .trim()
+                        };
+
+                    }
+                );
+
+        },
+
+
+        getSelectedLabel: function (
+            select,
+            fallback
+        ) {
+
+            if (
+                !select
+            ) {
+                return fallback;
+            }
+
+
+            if (
+                select.tagName ===
+                "SELECT"
+            ) {
+
+                const option =
+                    select.options[
+                        select.selectedIndex
+                    ];
+
+
+                if (
+                    option
+                ) {
+
+                    return (
+                        option
+                            .textContent
+                            .trim() ||
+                        fallback
+                    );
+
+                }
+
+            }
+
+
+            return (
+                String(
+                    select.value ||
+                    ""
+                )
+                .trim() ||
+                fallback
+            );
+
+        },
+
+
+        closeAllSelects: function (
+            except
+        ) {
+
+            [
+                this.elements.yearSelect,
+                this.elements.monthSelect,
+                this.elements.employeeSelect
+            ]
+            .forEach(
+                function (
+                    select
+                ) {
+
+                    if (
+                        select &&
+                        select !==
+                        except
+                    ) {
+
+                        select
+                            .classList
+                            .remove(
+                                "jmsg-open"
+                            );
+
+                    }
+
+                }
+            );
+
+        },
+
+
+        /* =====================================================
+           YEAR
+           ===================================================== */
+
+        initYear: function () {
+
+            const nativeYear =
+                this.elements.nativeYear;
+
+
+            if (
+                !nativeYear
+            ) {
+                return;
+            }
+
+
+            let years =
+                this
+                    .getOptions(
+                        nativeYear
+                    )
+                    .filter(
+                        function (
+                            item
+                        ) {
+
+                            return Boolean(
+                                item.value
+                            );
+
+                        }
+                    );
+
+
+            if (
+                !years.length
+            ) {
+
+                const selected =
+                    Number(
+                        nativeYear.value
+                    ) ||
+                    new Date()
+                        .getFullYear();
+
+
+                for (
+                    let year =
+                        selected - 6;
+
+                    year <=
+                        selected + 6;
+
+                    year++
+                ) {
+
+                    years.push({
+                        value:
+                            String(
+                                year
+                            ),
+
+                        label:
+                            String(
+                                year
+                            )
+                    });
+
+                }
+
+            }
+
+
+            if (
+                !nativeYear.value
+            ) {
+
+                const currentYear =
+                    String(
+                        new Date()
+                            .getFullYear()
+                    );
+
+
+                const currentExists =
+                    years.some(
+                        function (
+                            item
+                        ) {
+
+                            return (
+                                item.value ===
+                                currentYear
+                            );
+
+                        }
+                    );
+
+
+                nativeYear.value =
+                    currentExists
+                        ? currentYear
+                        : years[0]?.value ||
+                          "";
+
+            }
+
+
+            this.elements
+                .yearGrid
+                .innerHTML =
+                "";
+
+
+            years.forEach(
+                (
+                    item
+                ) => {
+
+                    const button =
+                        document
+                            .createElement(
+                                "button"
+                            );
+
+
+                    button.type =
+                        "button";
+
+
+                    button.className =
+                        "jmsg-year-option";
+
+
+                    button.dataset.value =
+                        item.value;
+
+
+                    button.textContent =
+                        item.label;
+
+
+                    if (
+                        String(
+                            nativeYear.value
+                        ) ===
+                        String(
+                            item.value
+                        )
+                    ) {
+
+                        button
+                            .classList
+                            .add(
+                                "jmsg-selected"
+                            );
+
+                    }
+
+
+                    button.addEventListener(
+                        "click",
+                        (
+                            event
+                        ) => {
+
+                            event.preventDefault();
+
+                            event.stopPropagation();
+
+
+                            nativeYear.value =
+                                item.value;
+
+
+                            nativeYear.dispatchEvent(
+                                new Event(
+                                    "change",
+                                    {
+                                        bubbles:
+                                            true
+                                    }
+                                )
+                            );
+
+
+                            this.elements
+                                .yearCurrent
+                                .textContent =
+                                item.label;
+
+
+                            this.elements
+                                .yearGrid
+                                .querySelectorAll(
+                                    ".jmsg-year-option"
+                                )
+                                .forEach(
+                                    function (
+                                        yearButton
+                                    ) {
+
+                                        yearButton
+                                            .classList
+                                            .toggle(
+                                                "jmsg-selected",
+                                                yearButton
+                                                    .dataset
+                                                    .value ===
+                                                item.value
+                                            );
+
+                                    }
+                                );
+
+
+                            this.elements
+                                .yearSelect
+                                .classList
+                                .remove(
+                                    "jmsg-open"
+                                );
+
+                        }
+                    );
+
+
+                    this.elements
+                        .yearGrid
+                        .appendChild(
+                            button
+                        );
+
+                }
+            );
+
+
+            const selectedYear =
+                years.find(
+                    function (
+                        item
+                    ) {
+
+                        return (
+                            String(
+                                item.value
+                            ) ===
+                            String(
+                                nativeYear.value
+                            )
+                        );
+
+                    }
+                );
+
+
+            this.elements
+                .yearCurrent
+                .textContent =
+                selectedYear?.label ||
+                nativeYear.value ||
+                "Select Year";
+
+
+            this.elements
+                .yearTrigger
+                .addEventListener(
+                    "click",
+                    (
+                        event
+                    ) => {
+
+                        event.preventDefault();
+
+                        event.stopPropagation();
+
+
+                        const open =
+                            !this.elements
+                                .yearSelect
+                                .classList
+                                .contains(
+                                    "jmsg-open"
+                                );
+
+
+                        this.closeAllSelects(
+                            this.elements
+                                .yearSelect
+                        );
+
+
+                        this.elements
+                            .yearSelect
+                            .classList
+                            .toggle(
+                                "jmsg-open",
+                                open
+                            );
+
+                    }
+                );
+
+        },
+
+
+        /* =====================================================
+           MONTH
+           ===================================================== */
+
+        initMonth: function () {
+
+            const nativeMonth =
+                this.elements.nativeMonth;
+
+
+            if (
+                !nativeMonth
+            ) {
+                return;
+            }
+
+
+            const options =
+                this.getOptions(
+                    nativeMonth
+                );
+
+
+            this.elements
+                .monthOptions
+                .innerHTML =
+                "";
+
+
+            options.forEach(
+                (
+                    item
+                ) => {
+
+                    if (
+                        item.value ===
+                        "" &&
+                        options.length >
+                        12
+                    ) {
+                        return;
+                    }
+
+
+                    const button =
+                        document.createElement(
+                            "button"
+                        );
+
+
+                    button.type =
+                        "button";
+
+
+                    button.className =
+                        "jmsg-select-option";
+
+
+                    button.dataset.value =
+                        item.value;
+
+
+                    const text =
+                        document.createElement(
+                            "span"
+                        );
+
+
+                    text.textContent =
+                        item.label;
+
+
+                    const check =
+                        document.createElement(
+                            "span"
+                        );
+
+
+                    check.className =
+                        "jmsg-option-check";
+
+
+                    check.innerHTML = `
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                        >
+                            <path
+                                d="M5 12L10 17L19 7"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    `;
+
+
+                    button.appendChild(
+                        text
+                    );
+
+
+                    button.appendChild(
+                        check
+                    );
+
+
+                    if (
+                        String(
+                            nativeMonth.value
+                        ) ===
+                        String(
+                            item.value
+                        )
+                    ) {
+
+                        button
+                            .classList
+                            .add(
+                                "jmsg-selected"
+                            );
+
+                    }
+
+
+                    button.addEventListener(
+                        "click",
+                        (
+                            event
+                        ) => {
+
+                            event.preventDefault();
+
+                            event.stopPropagation();
+
+
+                            nativeMonth.value =
+                                item.value;
+
+
+                            nativeMonth.dispatchEvent(
+                                new Event(
+                                    "change",
+                                    {
+                                        bubbles:
+                                            true
+                                    }
+                                )
+                            );
+
+
+                            this.elements
+                                .monthCurrent
+                                .textContent =
+                                item.label;
+
+
+                            this.elements
+                                .monthOptions
+                                .querySelectorAll(
+                                    ".jmsg-select-option"
+                                )
+                                .forEach(
+                                    function (
+                                        option
+                                    ) {
+
+                                        option
+                                            .classList
+                                            .toggle(
+                                                "jmsg-selected",
+                                                option
+                                                    .dataset
+                                                    .value ===
+                                                item.value
+                                            );
+
+                                    }
+                                );
+
+
+                            this.elements
+                                .monthSelect
+                                .classList
+                                .remove(
+                                    "jmsg-open"
+                                );
+
+                        }
+                    );
+
+
+                    this.elements
+                        .monthOptions
+                        .appendChild(
+                            button
+                        );
+
+                }
+            );
+
+
+            this.elements
+                .monthCurrent
+                .textContent =
+                this.getSelectedLabel(
+                    nativeMonth,
+                    "Select Month"
+                );
+
+
+            this.elements
+                .monthTrigger
+                .addEventListener(
+                    "click",
+                    (
+                        event
+                    ) => {
+
+                        event.preventDefault();
+
+                        event.stopPropagation();
+
+
+                        const open =
+                            !this.elements
+                                .monthSelect
+                                .classList
+                                .contains(
+                                    "jmsg-open"
+                                );
+
+
+                        this.closeAllSelects(
+                            this.elements
+                                .monthSelect
+                        );
+
+
+                        this.elements
+                            .monthSelect
+                            .classList
+                            .toggle(
+                                "jmsg-open",
+                                open
+                            );
+
+                    }
+                );
+
+        },
+
+
+        /* =====================================================
+           EMPLOYEE
+           ===================================================== */
+
+        initEmployee: function () {
+
+            const nativeEmployee =
+                this.elements.nativeEmployee;
+
+
+            if (
+                !nativeEmployee
+            ) {
+                return;
+            }
+
+
+            const options =
+                this.getOptions(
+                    nativeEmployee
+                );
+
+
+            this.elements
+                .employeeOptions
+                .innerHTML =
+                "";
+
+
+            options.forEach(
+                (
+                    item
+                ) => {
+
+                    const button =
+                        document.createElement(
+                            "button"
+                        );
+
+
+                    button.type =
+                        "button";
+
+
+                    button.className =
+                        "jmsg-select-option jmsg-employee-option";
+
+
+                    button.dataset.value =
+                        item.value;
+
+
+                    button.dataset.search =
+                        item.label
+                            .toLowerCase();
+
+
+                    const text =
+                        document.createElement(
+                            "span"
+                        );
+
+
+                    text.textContent =
+                        item.value
+                            ? item.label
+                            : "All payroll-eligible employees";
+
+
+                    const check =
+                        document.createElement(
+                            "span"
+                        );
+
+
+                    check.className =
+                        "jmsg-option-check";
+
+
+                    check.innerHTML = `
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                        >
+                            <path
+                                d="M5 12L10 17L19 7"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    `;
+
+
+                    button.appendChild(
+                        text
+                    );
+
+
+                    button.appendChild(
+                        check
+                    );
+
+
+                    if (
+                        String(
+                            nativeEmployee.value
+                        ) ===
+                        String(
+                            item.value
+                        )
+                    ) {
+
+                        button
+                            .classList
+                            .add(
+                                "jmsg-selected"
+                            );
+
+                    }
+
+
+                    button.addEventListener(
+                        "click",
+                        (
+                            event
+                        ) => {
+
+                            event.preventDefault();
+
+                            event.stopPropagation();
+
+
+                            nativeEmployee.value =
+                                item.value;
+
+
+                            nativeEmployee.dispatchEvent(
+                                new Event(
+                                    "change",
+                                    {
+                                        bubbles:
+                                            true
+                                    }
+                                )
+                            );
+
+
+                            this.elements
+                                .employeeCurrent
+                                .textContent =
+                                item.value
+                                    ? item.label
+                                    : "All payroll-eligible employees";
+
+
+                            this.elements
+                                .employeeOptions
+                                .querySelectorAll(
+                                    ".jmsg-employee-option"
+                                )
+                                .forEach(
+                                    function (
+                                        option
+                                    ) {
+
+                                        option
+                                            .classList
+                                            .toggle(
+                                                "jmsg-selected",
+                                                option
+                                                    .dataset
+                                                    .value ===
+                                                item.value
+                                            );
+
+                                    }
+                                );
+
+
+                            this.elements
+                                .employeeSelect
+                                .classList
+                                .remove(
+                                    "jmsg-open"
+                                );
+
+
+                            this.elements
+                                .employeeSearch
+                                .value =
+                                "";
+
+
+                            this.filterEmployees();
+
+                        }
+                    );
+
+
+                    this.elements
+                        .employeeOptions
+                        .appendChild(
+                            button
+                        );
+
+                }
+            );
+
+
+            const selectedEmployee =
+                this.getSelectedLabel(
+                    nativeEmployee,
+                    "All payroll-eligible employees"
+                );
+
+
+            this.elements
+                .employeeCurrent
+                .textContent =
+                nativeEmployee.value
+                    ? selectedEmployee
+                    : "All payroll-eligible employees";
+
+
+            this.elements
+                .employeeTrigger
+                .addEventListener(
+                    "click",
+                    (
+                        event
+                    ) => {
+
+                        event.preventDefault();
+
+                        event.stopPropagation();
+
+
+                        const open =
+                            !this.elements
+                                .employeeSelect
+                                .classList
+                                .contains(
+                                    "jmsg-open"
+                                );
+
+
+                        this.closeAllSelects(
+                            this.elements
+                                .employeeSelect
+                        );
+
+
+                        this.elements
+                            .employeeSelect
+                            .classList
+                            .toggle(
+                                "jmsg-open",
+                                open
+                            );
+
+
+                        if (
+                            open
+                        ) {
+
+                            window.setTimeout(
+                                () => {
+
+                                    this.elements
+                                        .employeeSearch
+                                        .focus();
+
+                                },
+                                50
+                            );
+
+                        }
+
+                    }
+                );
+
+
+            this.elements
+                .employeeSearch
+                .addEventListener(
+                    "click",
+                    function (
+                        event
+                    ) {
+
+                        event.stopPropagation();
+
+                    }
+                );
+
+
+            this.elements
+                .employeeSearch
+                .addEventListener(
+                    "keydown",
+                    function (
+                        event
+                    ) {
+
+                        if (
+                            event.key ===
+                            "Enter"
+                        ) {
+
+                            event.preventDefault();
+
+                            event.stopPropagation();
+
+                        }
+
+                    }
+                );
+
+
+            this.elements
+                .employeeSearch
+                .addEventListener(
+                    "input",
+                    () => {
+
+                        this.filterEmployees();
+
+                    }
+                );
+
+        },
+
+
+        filterEmployees: function () {
+
+            const keyword =
+                this.elements
+                    .employeeSearch
+                    .value
+                    .trim()
+                    .toLowerCase();
+
+
+            const options =
+                Array.from(
+                    this.elements
+                        .employeeOptions
+                        .querySelectorAll(
+                            ".jmsg-employee-option"
+                        )
+                );
+
+
+            let visible =
+                0;
+
+
+            options.forEach(
+                function (
+                    option
+                ) {
+
+                    const match =
+                        !keyword ||
+                        option
+                            .dataset
+                            .search
+                            .includes(
+                                keyword
+                            );
+
+
+                    option.style.display =
+                        match
+                            ? "flex"
+                            : "none";
+
+
+                    if (
+                        match
+                    ) {
+
+                        visible++;
+
+                    }
+
+                }
+            );
+
+
+            this.elements
+                .employeeEmpty
+                .style
+                .display =
+                visible
+                    ? "none"
+                    : "block";
+
+        },
+
+
+        /* =====================================================
+           CONFIRMATION
+           ===================================================== */
+
+        updateConfirmSummary: function () {
+
+            this.elements
+                .confirmYear
+                .textContent =
+                this.getSelectedLabel(
+                    this.elements
+                        .nativeYear,
+                    "-"
+                );
+
+
+            this.elements
+                .confirmMonth
+                .textContent =
+                this.getSelectedLabel(
+                    this.elements
+                        .nativeMonth,
+                    "-"
+                );
+
+
+            if (
+                this.elements
+                    .nativeEmployee
+                    .value
+            ) {
+
+                this.elements
+                    .confirmEmployee
+                    .textContent =
+                    this.getSelectedLabel(
+                        this.elements
+                            .nativeEmployee,
+                        "-"
+                    );
+
+            } else {
+
+                this.elements
+                    .confirmEmployee
+                    .textContent =
+                    "All payroll-eligible employees";
+
+            }
+
+        },
+
+
+        initConfirm: function () {
+
+            const form =
+                this.elements.form;
+
+
+            /*
+             * HARD BLOCK:
+             * ordinary form submit is never allowed.
+             */
+
+            form.addEventListener(
+                "submit",
+                function (
+                    event
+                ) {
+
+                    event.preventDefault();
+
+                    event.stopImmediatePropagation();
+
+                    return false;
+
+                },
+                true
+            );
+
+
+            /*
+             * Main button only validates and opens popup.
+             */
+
+            this.elements
+                .openConfirm
+                .addEventListener(
+                    "click",
+                    (
+                        event
+                    ) => {
+
+                        event.preventDefault();
+
+                        event.stopPropagation();
+
+
+                        if (
+                            this.submitting
+                        ) {
+                            return;
+                        }
+
+
+                        if (
+                            typeof form
+                                .reportValidity ===
+                                "function" &&
+                            !form
+                                .reportValidity()
+                        ) {
+                            return;
+                        }
+
+
+                        this.closeAllSelects();
+
+
+                        this.updateConfirmSummary();
+
+
+                        this.openModal();
+
+                    }
+                );
+
+
+            /*
+             * Cancel only closes popup.
+             */
+
+            this.elements
+                .cancel
+                .addEventListener(
+                    "click",
+                    (
+                        event
+                    ) => {
+
+                        event.preventDefault();
+
+                        event.stopPropagation();
+
+
+                        this.closeModal();
+
+                    }
+                );
+
+
+            /*
+             * Outside click closes only.
+             */
+
+            this.elements
+                .overlay
+                .addEventListener(
+                    "click",
+                    (
+                        event
+                    ) => {
+
+                        if (
+                            event.target ===
+                            this.elements
+                                .overlay
+                        ) {
+
+                            event.preventDefault();
+
+                            this.closeModal();
+
+                        }
+
+                    }
+                );
+
+
+            /*
+             * POPUP OK:
+             * This is the ONLY real POST.
+             */
+
+            this.elements
+                .ok
+                .addEventListener(
+                    "click",
+                    (
+                        event
+                    ) => {
+
+                        event.preventDefault();
+
+                        event.stopPropagation();
+
+
+                        if (
+                            this.submitting
+                        ) {
+                            return;
+                        }
+
+
+                        if (
+                            typeof form
+                                .reportValidity ===
+                                "function" &&
+                            !form
+                                .reportValidity()
+                        ) {
+
+                            this.closeModal();
+
+                            return;
+
+                        }
+
+
+                        this.submitting =
+                            true;
+
+
+                        this.elements
+                            .ok
+                            .disabled =
+                            true;
+
+
+                        this.elements
+                            .okText
+                            .textContent =
+                            "Processing...";
+
+
+                        HTMLFormElement
+                            .prototype
+                            .submit
+                            .call(
+                                form
+                            );
+
+                    }
+                );
+
+
+            /*
+             * ENTER NEVER SUBMITS.
+             */
+
+            form.addEventListener(
+                "keydown",
+                function (
+                    event
+                ) {
+
+                    if (
+                        event.key ===
+                        "Enter"
+                    ) {
+
+                        event.preventDefault();
+
+                        event.stopPropagation();
+
+                    }
+
+                }
+            );
+
+        },
+
+
+        openModal: function () {
+
+            if (
+                this.submitting
+            ) {
+                return;
+            }
+
+
+            this.elements
+                .ok
+                .disabled =
+                false;
+
+
+            this.elements
+                .okText
+                .textContent =
+                "Generate Draft";
+
+
+            this.elements
+                .ok
+                .style
+                .setProperty(
+                    "display",
+                    "inline-flex",
+                    "important"
+                );
+
+
+            this.elements
+                .ok
+                .style
+                .setProperty(
+                    "visibility",
+                    "visible",
+                    "important"
+                );
+
+
+            this.elements
+                .ok
+                .style
+                .setProperty(
+                    "opacity",
+                    "1",
+                    "important"
+                );
+
+
+            this.elements
+                .ok
+                .style
+                .setProperty(
+                    "color",
+                    "#ffffff",
+                    "important"
+                );
+
+
+            this.elements
+                .ok
+                .style
+                .setProperty(
+                    "-webkit-text-fill-color",
+                    "#ffffff",
+                    "important"
+                );
+
+
+            this.elements
+                .overlay
+                .classList
+                .add(
+                    "jmsg-show"
+                );
+
+
+            document.body
+                .classList
+                .add(
+                    "jmsg-modal-open"
+                );
+
+        },
+
+
+        closeModal: function () {
+
+            if (
+                this.submitting
+            ) {
+                return;
+            }
+
+
+            this.elements
+                .overlay
+                .classList
+                .remove(
+                    "jmsg-show"
+                );
+
+
+            document.body
+                .classList
+                .remove(
+                    "jmsg-modal-open"
+                );
+
+        },
+
+
+        /* =====================================================
+           GLOBAL
+           ===================================================== */
+
+        bindGlobal: function () {
+
+            document.addEventListener(
+                "click",
+                (
+                    event
+                ) => {
+
+                    if (
+                        !event.target
+                            .closest(
+                                ".jmsg-select"
+                            )
+                    ) {
+
+                        this.closeAllSelects();
+
+                    }
+
+                }
+            );
+
+
+            document.addEventListener(
+                "keydown",
+                (
+                    event
+                ) => {
+
+                    if (
+                        event.key ===
+                        "Escape"
+                    ) {
+
+                        this.closeAllSelects();
+
+                        this.closeModal();
+
+                    }
+
+                }
+            );
+
+        }
+
+    };
+
+
+    function jmsgBoot() {
+
+        window.requestAnimationFrame(
+            function () {
+
+                JMSG.init();
+
+            }
+        );
+
     }
-  });
 
-  submitButton.addEventListener('click', function () {
-    if (activeForm) {
-      activeForm.submit();
+
+    if (
+        document.readyState ===
+        "loading"
+    ) {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            jmsgBoot,
+            {
+                once: true
+            }
+        );
+
+    } else {
+
+        jmsgBoot();
+
     }
-  });
-});
+
+
+    if (
+        !window.jmsgGenerateSalaryBound
+    ) {
+
+        window.jmsgGenerateSalaryBound =
+            true;
+
+
+        document.addEventListener(
+            "htmx:afterSwap",
+            jmsgBoot
+        );
+
+
+        document.addEventListener(
+            "htmx:load",
+            jmsgBoot
+        );
+
+
+        document.addEventListener(
+            "htmx:historyRestore",
+            jmsgBoot
+        );
+
+    }
+
+})();
 </script>
+
 {% endblock %}
