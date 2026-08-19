@@ -1943,6 +1943,8 @@
                   class="leave-create-employee-search"
                   placeholder="Search employee name, username or email..."
                   autocomplete="off"
+                  aria-autocomplete="list"
+                  aria-controls="leaveCreateEmployeeDropdown"
                 >
 
                 <button
@@ -2342,6 +2344,8 @@
 <div
   class="leave-create-dropdown"
   id="leaveCreateEmployeeDropdown"
+  role="listbox"
+  aria-label="Employee search results"
 >
   <div class="leave-create-employee-state">
     Search employees
@@ -2360,6 +2364,7 @@
 
   const FLATPICKR_JS_ID =
     "leaveCreateFlatpickrJs";
+
 
   function loadFlatpickr(callback) {
     if (window.flatpickr) {
@@ -2386,7 +2391,9 @@
       css.href =
         "https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css";
 
-      document.head.appendChild(css);
+      document.head.appendChild(
+        css
+      );
     }
 
     let script =
@@ -2448,6 +2455,7 @@
     );
   }
 
+
   function initializeLeaveCreatePage() {
     const page =
       document.querySelector(
@@ -2468,6 +2476,7 @@
     page.dataset.leaveCreateInitialized =
       "true";
 
+
     if (
       window.leaveCreatePageController
     ) {
@@ -2483,6 +2492,7 @@
 
     window.leaveCreatePageController =
       controller;
+
 
     const form =
       document.getElementById(
@@ -2539,8 +2549,10 @@
         "leaveCreateDatePreview"
       );
 
-    let employeeSearchTimer =
-      null;
+    const originalSaveButtonHtml =
+      saveButton
+        ? saveButton.innerHTML
+        : "";
 
     let employeeRequest =
       null;
@@ -2551,20 +2563,42 @@
     let activeEmployeeIndex =
       -1;
 
-    let resizeTimer =
+    let employeeSearchFrame =
+      null;
+
+    let resizeFrame =
       null;
 
     let submitting =
       false;
 
+
     function escapeHtml(value) {
-      return String(value || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+      return String(
+        value || ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
     }
+
 
     function getInitials(
       name,
@@ -2579,10 +2613,16 @@
 
       const parts =
         source
-          .split(/\s+/)
-          .filter(Boolean);
+          .split(
+            /\s+/
+          )
+          .filter(
+            Boolean
+          );
 
-      if (parts.length >= 2) {
+      if (
+        parts.length >= 2
+      ) {
         return (
           parts[0].charAt(0) +
           parts[1].charAt(0)
@@ -2590,9 +2630,13 @@
       }
 
       return source
-        .slice(0, 2)
+        .slice(
+          0,
+          2
+        )
         .toUpperCase();
     }
+
 
     function positionEmployeeDropdown() {
       if (
@@ -2636,10 +2680,12 @@
         rect.top;
 
       const openAbove =
-        availableBelow <
-          dropdownHeight + 8 &&
-        availableAbove >
-          availableBelow;
+        (
+          availableBelow <
+            dropdownHeight + 8 &&
+          availableAbove >
+            availableBelow
+        );
 
       let left =
         Math.max(
@@ -2652,19 +2698,27 @@
         viewportWidth - 8
       ) {
         left =
-          viewportWidth -
-          width -
-          8;
+          (
+            viewportWidth -
+            width -
+            8
+          );
       }
 
       employeeDropdown.style.left =
-        Math.round(left) + "px";
+        Math.round(
+          left
+        ) + "px";
 
       employeeDropdown.style.width =
-        Math.round(width) + "px";
+        Math.round(
+          width
+        ) + "px";
 
       employeeDropdown.style.maxWidth =
-        Math.round(width) + "px";
+        Math.round(
+          width
+        ) + "px";
 
       if (openAbove) {
         employeeDropdown.style.top =
@@ -2676,16 +2730,19 @@
             rect.top +
             7
           ) + "px";
+
       } else {
         employeeDropdown.style.bottom =
           "auto";
 
         employeeDropdown.style.top =
           Math.round(
-            rect.bottom + 7
+            rect.bottom +
+            7
           ) + "px";
       }
     }
+
 
     function openEmployeeDropdown() {
       if (!employeeDropdown) {
@@ -2694,18 +2751,33 @@
 
       employeeDropdown
         .classList
-        .add("show");
+        .add(
+          "show"
+        );
+
+      if (employeeSearchInput) {
+        employeeSearchInput.setAttribute(
+          "aria-expanded",
+          "true"
+        );
+      }
 
       window.requestAnimationFrame(
         positionEmployeeDropdown
       );
     }
 
+
     function clearEmployeeHighlight() {
       employeeOptions.forEach(
         function (option) {
           option.classList.remove(
             "highlighted"
+          );
+
+          option.setAttribute(
+            "aria-selected",
+            "false"
           );
         }
       );
@@ -2714,6 +2786,7 @@
         -1;
     }
 
+
     function closeEmployeeDropdown() {
       if (!employeeDropdown) {
         return;
@@ -2721,10 +2794,20 @@
 
       employeeDropdown
         .classList
-        .remove("show");
+        .remove(
+          "show"
+        );
+
+      if (employeeSearchInput) {
+        employeeSearchInput.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+      }
 
       clearEmployeeHighlight();
     }
+
 
     function highlightEmployeeOption(
       index
@@ -2734,17 +2817,26 @@
           option.classList.remove(
             "highlighted"
           );
+
+          option.setAttribute(
+            "aria-selected",
+            "false"
+          );
         }
       );
 
-      if (!employeeOptions.length) {
+      if (
+        !employeeOptions.length
+      ) {
         activeEmployeeIndex =
           -1;
 
         return;
       }
 
-      if (index < 0) {
+      if (
+        index < 0
+      ) {
         index =
           employeeOptions.length - 1;
       }
@@ -2753,27 +2845,42 @@
         index >=
         employeeOptions.length
       ) {
-        index = 0;
+        index =
+          0;
       }
 
       activeEmployeeIndex =
         index;
 
-      employeeOptions[index]
-        .classList
-        .add("highlighted");
+      employeeOptions[
+        index
+      ].classList.add(
+        "highlighted"
+      );
 
-      employeeOptions[index]
-        .scrollIntoView({
-          block: "nearest"
-        });
+      employeeOptions[
+        index
+      ].setAttribute(
+        "aria-selected",
+        "true"
+      );
+
+      employeeOptions[
+        index
+      ].scrollIntoView({
+        block:
+          "nearest"
+      });
     }
+
 
     function renderEmployeeState(
       title,
       subtitle
     ) {
-      if (!employeeDropdown) {
+      if (
+        !employeeDropdown
+      ) {
         return;
       }
 
@@ -2804,6 +2911,73 @@
       openEmployeeDropdown();
     }
 
+
+    function showSelectedEmployee(
+      user
+    ) {
+      if (
+        !user ||
+        !employeeSearchInput ||
+        !selectedEmployee ||
+        !selectedEmployeeName ||
+        !selectedEmployeeMeta ||
+        !employeeClearButton
+      ) {
+        return;
+      }
+
+      const employeeName =
+        user.name ||
+        user.label ||
+        user.username ||
+        "Selected Employee";
+
+      employeeSearchInput.value =
+        user.label ||
+        employeeName;
+
+      selectedEmployeeName.textContent =
+        employeeName;
+
+      const metadata =
+        [];
+
+      if (
+        user.username
+      ) {
+        metadata.push(
+          "@" +
+          user.username
+        );
+      }
+
+      if (
+        user.email
+      ) {
+        metadata.push(
+          user.email
+        );
+      }
+
+      selectedEmployeeMeta.textContent =
+        metadata.join(
+          " · "
+        );
+
+      selectedEmployee
+        .classList
+        .add(
+          "show"
+        );
+
+      employeeClearButton
+        .classList
+        .add(
+          "show"
+        );
+    }
+
+
     function selectEmployee(user) {
       if (
         !user ||
@@ -2815,49 +2989,18 @@
       employeeHiddenInput.value =
         user.id || "";
 
-      employeeSearchInput.value =
-        user.label ||
-        user.name ||
-        user.username ||
-        "";
-
-      selectedEmployeeName.textContent =
-        user.name ||
-        user.label ||
-        user.username ||
-        "Selected Employee";
-
-      const metadata =
-        [];
-
-      if (user.username) {
-        metadata.push(
-          "@" + user.username
-        );
-      }
-
-      if (user.email) {
-        metadata.push(
-          user.email
-        );
-      }
-
-      selectedEmployeeMeta.textContent =
-        metadata.join(" · ");
-
-      selectedEmployee
-        .classList
-        .add("show");
-
-      employeeClearButton
-        .classList
-        .add("show");
+      showSelectedEmployee(
+        user
+      );
 
       closeEmployeeDropdown();
     }
 
+
     function renderEmployees(users) {
-      if (!employeeDropdown) {
+      if (
+        !employeeDropdown
+      ) {
         return;
       }
 
@@ -2865,7 +3008,9 @@
         "";
 
       if (
-        !Array.isArray(users) ||
+        !Array.isArray(
+          users
+        ) ||
         !users.length
       ) {
         renderEmployeeState(
@@ -2889,6 +3034,16 @@
           option.className =
             "leave-create-employee-option";
 
+          option.setAttribute(
+            "role",
+            "option"
+          );
+
+          option.setAttribute(
+            "aria-selected",
+            "false"
+          );
+
           const employeeName =
             user.name ||
             user.label ||
@@ -2898,13 +3053,18 @@
           const metadata =
             [];
 
-          if (user.username) {
+          if (
+            user.username
+          ) {
             metadata.push(
-              "@" + user.username
+              "@" +
+              user.username
             );
           }
 
-          if (user.email) {
+          if (
+            user.email
+          ) {
             metadata.push(
               user.email
             );
@@ -2929,7 +3089,9 @@
 
               <span class="leave-create-employee-meta">
                 ${escapeHtml(
-                  metadata.join(" · ")
+                  metadata.join(
+                    " · "
+                  )
                 )}
               </span>
             </span>
@@ -2950,19 +3112,24 @@
                   employeeName,
 
                 username:
-                  user.username || "",
+                  user.username ||
+                  "",
 
                 email:
-                  user.email || ""
+                  user.email ||
+                  ""
               });
             },
             {
-              signal: signal
+              signal:
+                signal
             }
           );
 
           employeeDropdown
-            .appendChild(option);
+            .appendChild(
+              option
+            );
         }
       );
 
@@ -2977,10 +3144,21 @@
       openEmployeeDropdown();
     }
 
-    function searchEmployees(query) {
-      if (employeeRequest) {
+
+    function abortEmployeeRequest() {
+      if (
+        employeeRequest
+      ) {
         employeeRequest.abort();
+
+        employeeRequest =
+          null;
       }
+    }
+
+
+    function searchEmployees(query) {
+      abortEmployeeRequest();
 
       employeeRequest =
         new AbortController();
@@ -3007,7 +3185,9 @@
       )
         .then(
           function (response) {
-            if (!response.ok) {
+            if (
+              !response.ok
+            ) {
               throw new Error(
                 "Unable to load employees"
               );
@@ -3018,11 +3198,28 @@
         )
         .then(
           function (data) {
+            employeeRequest =
+              null;
+
+            if (
+              !data ||
+              data.success !== true
+            ) {
+              renderEmployeeState(
+                (
+                  data &&
+                  data.message
+                )
+                  ? data.message
+                  : "Could not load employees",
+                ""
+              );
+
+              return;
+            }
+
             renderEmployees(
-              data &&
-              data.success
-                ? data.users || []
-                : []
+              data.users || []
             );
           }
         )
@@ -3035,6 +3232,9 @@
               return;
             }
 
+            employeeRequest =
+              null;
+
             renderEmployeeState(
               "Could not load employees",
               "Please try again"
@@ -3043,36 +3243,161 @@
         );
     }
 
+
+    function scheduleEmployeeSearch() {
+      if (
+        employeeSearchFrame !==
+        null
+      ) {
+        window.cancelAnimationFrame(
+          employeeSearchFrame
+        );
+      }
+
+      employeeSearchFrame =
+        window.requestAnimationFrame(
+          function () {
+            employeeSearchFrame =
+              null;
+
+            if (
+              employeeSearchInput
+            ) {
+              searchEmployees(
+                employeeSearchInput.value
+              );
+            }
+          }
+        );
+    }
+
+
     function clearEmployee() {
-      if (employeeHiddenInput) {
+      abortEmployeeRequest();
+
+      if (
+        employeeHiddenInput
+      ) {
         employeeHiddenInput.value =
           "";
       }
 
-      employeeSearchInput.value =
-        "";
+      if (
+        employeeSearchInput
+      ) {
+        employeeSearchInput.value =
+          "";
+      }
 
-      selectedEmployeeName.textContent =
-        "No employee selected";
+      if (
+        selectedEmployeeName
+      ) {
+        selectedEmployeeName.textContent =
+          "No employee selected";
+      }
 
-      selectedEmployeeMeta.textContent =
-        "";
+      if (
+        selectedEmployeeMeta
+      ) {
+        selectedEmployeeMeta.textContent =
+          "";
+      }
 
-      selectedEmployee
-        .classList
-        .remove("show");
+      if (
+        selectedEmployee
+      ) {
+        selectedEmployee
+          .classList
+          .remove(
+            "show"
+          );
+      }
 
-      employeeClearButton
-        .classList
-        .remove("show");
+      if (
+        employeeClearButton
+      ) {
+        employeeClearButton
+          .classList
+          .remove(
+            "show"
+          );
+      }
 
-      employeeSearchInput.focus();
+      if (
+        employeeSearchInput
+      ) {
+        employeeSearchInput.focus();
+      }
 
-      searchEmployees("");
+      searchEmployees(
+        ""
+      );
     }
 
+
+    function hydrateInitialEmployee() {
+      if (
+        !employeeHiddenInput ||
+        !employeeHiddenInput.value
+      ) {
+        return;
+      }
+
+      let displayText =
+        "";
+
+      if (
+        employeeHiddenInput.tagName
+          .toLowerCase() ===
+          "select"
+      ) {
+        const selectedOption =
+          employeeHiddenInput
+            .options[
+              employeeHiddenInput
+                .selectedIndex
+            ];
+
+        if (
+          selectedOption &&
+          selectedOption.value
+        ) {
+          displayText =
+            selectedOption.textContent
+              .trim();
+        }
+      }
+
+      if (
+        !displayText
+      ) {
+        displayText =
+          "Selected Employee";
+      }
+
+      showSelectedEmployee({
+        id:
+          employeeHiddenInput.value,
+
+        name:
+          displayText,
+
+        label:
+          displayText,
+
+        username:
+          "",
+
+        email:
+          ""
+      });
+    }
+
+
     function renderDatePreview(value) {
-      if (!datePreview) {
+      if (
+        !datePreview
+      ) {
         return;
       }
 
@@ -3080,17 +3405,27 @@
         "";
 
       const dates =
-        String(value || "")
-          .split(",")
+        String(
+          value ||
+          ""
+        )
+          .split(
+            ","
+          )
           .map(
             function (date) {
               return date.trim();
             }
           )
-          .filter(Boolean);
+          .filter(
+            Boolean
+          );
 
       dates.forEach(
-        function (date, index) {
+        function (
+          date,
+          index
+        ) {
           const chip =
             document.createElement(
               "span"
@@ -3116,6 +3451,7 @@
                 stroke="currentColor"
                 stroke-width="1.9"
               />
+
               <path
                 d="M8 3V7M16 3V7M4 10H20"
                 stroke="currentColor"
@@ -3136,9 +3472,13 @@
       );
     }
 
+
     function initializeDatePicker() {
       if (
         !leaveDatesInput ||
+        !document.documentElement.contains(
+          leaveDatesInput
+        ) ||
         !window.flatpickr
       ) {
         return;
@@ -3217,11 +3557,40 @@
       );
     }
 
+
+    function restoreSaveButton() {
+      submitting =
+        false;
+
+      if (
+        !saveButton
+      ) {
+        return;
+      }
+
+      saveButton.disabled =
+        false;
+
+      saveButton.innerHTML =
+        originalSaveButtonHtml;
+    }
+
+
     loadFlatpickr(
       initializeDatePicker
     );
 
-    if (employeeSearchInput) {
+    hydrateInitialEmployee();
+
+
+    if (
+      employeeSearchInput
+    ) {
+      employeeSearchInput.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
       employeeSearchInput
         .addEventListener(
           "focus",
@@ -3231,7 +3600,8 @@
             );
           },
           {
-            signal: signal
+            signal:
+              signal
           }
         );
 
@@ -3240,9 +3610,12 @@
           "click",
           function () {
             if (
+              employeeDropdown &&
               !employeeDropdown
                 .classList
-                .contains("show")
+                .contains(
+                  "show"
+                )
             ) {
               searchEmployees(
                 employeeSearchInput.value
@@ -3250,7 +3623,8 @@
             }
           },
           {
-            signal: signal
+            signal:
+              signal
           }
         );
 
@@ -3258,10 +3632,6 @@
         .addEventListener(
           "input",
           function () {
-            window.clearTimeout(
-              employeeSearchTimer
-            );
-
             if (
               employeeHiddenInput
             ) {
@@ -3269,31 +3639,41 @@
                 "";
             }
 
-            selectedEmployee
-              .classList
-              .remove("show");
+            if (
+              selectedEmployee
+            ) {
+              selectedEmployee
+                .classList
+                .remove(
+                  "show"
+                );
+            }
 
-            employeeClearButton
-              .classList
-              .toggle(
-                "show",
-                Boolean(
-                  employeeSearchInput.value
-                )
-              );
+            if (
+              selectedEmployeeMeta
+            ) {
+              selectedEmployeeMeta.textContent =
+                "";
+            }
 
-            employeeSearchTimer =
-              window.setTimeout(
-                function () {
-                  searchEmployees(
+            if (
+              employeeClearButton
+            ) {
+              employeeClearButton
+                .classList
+                .toggle(
+                  "show",
+                  Boolean(
                     employeeSearchInput.value
-                  );
-                },
-                240
-              );
+                  )
+                );
+            }
+
+            scheduleEmployeeSearch();
           },
           {
-            signal: signal
+            signal:
+              signal
           }
         );
 
@@ -3308,8 +3688,11 @@
               event.preventDefault();
 
               highlightEmployeeOption(
-                activeEmployeeIndex + 1
+                activeEmployeeIndex +
+                1
               );
+
+              return;
             }
 
             if (
@@ -3319,48 +3702,77 @@
               event.preventDefault();
 
               highlightEmployeeOption(
-                activeEmployeeIndex - 1
+                activeEmployeeIndex -
+                1
               );
+
+              return;
             }
 
             if (
               event.key ===
-                "Enter" &&
-              activeEmployeeIndex >= 0 &&
-              employeeOptions[
-                activeEmployeeIndex
-              ]
+              "Enter"
             ) {
               event.preventDefault();
+              event.stopPropagation();
 
-              employeeOptions[
-                activeEmployeeIndex
-              ].click();
+              if (
+                activeEmployeeIndex >=
+                  0 &&
+                employeeOptions[
+                  activeEmployeeIndex
+                ]
+              ) {
+                employeeOptions[
+                  activeEmployeeIndex
+                ].click();
+
+                return;
+              }
+
+              searchEmployees(
+                employeeSearchInput.value
+              );
+
+              return;
             }
 
             if (
               event.key ===
               "Escape"
             ) {
+              event.preventDefault();
+
               closeEmployeeDropdown();
             }
           },
           {
-            signal: signal
+            signal:
+              signal
           }
         );
     }
 
-    if (employeeClearButton) {
+
+    if (
+      employeeClearButton
+    ) {
       employeeClearButton
         .addEventListener(
           "click",
-          clearEmployee,
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            clearEmployee();
+          },
           {
-            signal: signal
+            signal:
+              signal
           }
         );
     }
+
 
     document.addEventListener(
       "click",
@@ -3380,9 +3792,11 @@
         }
       },
       {
-        signal: signal
+        signal:
+          signal
       }
     );
+
 
     document.addEventListener(
       "keydown",
@@ -3395,9 +3809,11 @@
         }
       },
       {
-        signal: signal
+        signal:
+          signal
       }
     );
+
 
     window.addEventListener(
       "scroll",
@@ -3406,52 +3822,66 @@
           employeeDropdown &&
           employeeDropdown
             .classList
-            .contains("show")
+            .contains(
+              "show"
+            )
         ) {
           positionEmployeeDropdown();
         }
       },
       {
-        capture: true,
-        signal: signal
+        capture:
+          true,
+
+        passive:
+          true,
+
+        signal:
+          signal
       }
     );
+
 
     window.addEventListener(
       "resize",
       function () {
-        window.clearTimeout(
-          resizeTimer
-        );
+        if (
+          resizeFrame !==
+          null
+        ) {
+          window.cancelAnimationFrame(
+            resizeFrame
+          );
+        }
 
-        resizeTimer =
-          window.setTimeout(
+        resizeFrame =
+          window.requestAnimationFrame(
             function () {
+              resizeFrame =
+                null;
+
               if (
                 employeeDropdown &&
                 employeeDropdown
                   .classList
-                  .contains("show")
+                  .contains(
+                    "show"
+                  )
               ) {
                 positionEmployeeDropdown();
               }
-            },
-            80
+            }
           );
       },
       {
-        signal: signal
+        passive:
+          true,
+
+        signal:
+          signal
       }
     );
 
-    if (
-      employeeHiddenInput &&
-      employeeHiddenInput.value
-    ) {
-      employeeClearButton
-        .classList
-        .add("show");
-    }
 
     if (
       form &&
@@ -3460,8 +3890,11 @@
       form.addEventListener(
         "submit",
         function (event) {
-          if (submitting) {
+          if (
+            submitting
+          ) {
             event.preventDefault();
+
             return;
           }
 
@@ -3471,11 +3904,15 @@
           ) {
             event.preventDefault();
 
-            employeeSearchInput.focus();
+            if (
+              employeeSearchInput
+            ) {
+              employeeSearchInput.focus();
 
-            searchEmployees(
-              employeeSearchInput.value
-            );
+              searchEmployees(
+                employeeSearchInput.value
+              );
+            }
 
             return;
           }
@@ -3490,7 +3927,8 @@
 
             if (
               leaveDatesInput &&
-              leaveDatesInput._flatpickr
+              leaveDatesInput
+                ._flatpickr
             ) {
               leaveDatesInput
                 ._flatpickr
@@ -3503,6 +3941,10 @@
           submitting =
             true;
 
+          closeEmployeeDropdown();
+
+          abortEmployeeRequest();
+
           saveButton.disabled =
             true;
 
@@ -3514,16 +3956,35 @@
           /*
            * Normal Django POST submission.
            * No AJAX and no HTMX interception.
-           * The leave_create backend view redirects
-           * to leave_list after a successful save.
+           *
+           * Backend authority remains:
+           * leave_management.create_leave
+           *
+           * The leave_create view performs the
+           * actual permission and form checks.
            */
         },
         {
-          signal: signal
+          signal:
+            signal
         }
       );
     }
+
+
+    window.addEventListener(
+      "pageshow",
+      function () {
+        restoreSaveButton();
+        closeEmployeeDropdown();
+      },
+      {
+        signal:
+          signal
+      }
+    );
   }
+
 
   function reinitializeLeaveCreatePage() {
     const page =
@@ -3531,7 +3992,9 @@
         PAGE_SELECTOR
       );
 
-    if (page) {
+    if (
+      page
+    ) {
       page.dataset.leaveCreateInitialized =
         "false";
     }
@@ -3539,11 +4002,13 @@
     initializeLeaveCreatePage();
   }
 
+
   /*
    * Run immediately so JavaScript also works when the page
    * content is inserted after DOMContentLoaded.
    */
   initializeLeaveCreatePage();
+
 
   if (
     document.readyState ===
@@ -3553,10 +4018,12 @@
       "DOMContentLoaded",
       initializeLeaveCreatePage,
       {
-        once: true
+        once:
+          true
       }
     );
   }
+
 
   if (
     !window.leaveCreateGlobalEventsBound
@@ -3586,9 +4053,24 @@
 
     window.addEventListener(
       "pageshow",
-      reinitializeLeaveCreatePage
+      function () {
+        const page =
+          document.querySelector(
+            PAGE_SELECTOR
+          );
+
+        if (
+          page &&
+          page.dataset
+            .leaveCreateInitialized !==
+            "true"
+        ) {
+          initializeLeaveCreatePage();
+        }
+      }
     );
   }
 })();
 </script>
+
 {% endblock %}

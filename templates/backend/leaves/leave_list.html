@@ -870,7 +870,6 @@
     width: 20%;
   }
 
-
   .leave-list-p-table th.leave-list-p-col-action,
   .leave-list-p-table td.leave-list-p-col-action {
     padding-right: 6px !important;
@@ -1311,118 +1310,6 @@
   }
 
   /* =========================================================
-     TOASTS
-  ========================================================= */
-
-  .leave-list-p-toast-container {
-    position: fixed;
-    top: 80px;
-    right: 16px;
-    z-index: 10000001;
-    width: 330px;
-    max-width: calc(100% - 32px);
-  }
-
-  .leave-list-p-toast {
-    position: relative;
-    display: none;
-    align-items: flex-start;
-    gap: 9px;
-    margin-bottom: 9px;
-    padding: 11px 12px;
-    overflow: hidden;
-    color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
-    animation: none;
-  }
-
-  .leave-list-p-toast.show {
-    display: flex;
-    animation: leaveListToastEnter 0.22s ease both;
-  }
-
-  .leave-list-p-toast::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.65);
-    animation: none;
-  }
-
-  .leave-list-p-toast.show::after {
-    animation: leaveListToastProgress 4.2s linear forwards;
-  }
-
-  .leave-list-p-toast.success {
-    background: linear-gradient(135deg, #15803d, #22c55e);
-  }
-
-  .leave-list-p-toast.error,
-  .leave-list-p-toast.danger {
-    background: linear-gradient(135deg, #dc2626, #ef4444);
-  }
-
-  .leave-list-p-toast.warning {
-    background: linear-gradient(135deg, #a16207, #eab308);
-  }
-
-  .leave-list-p-toast.info {
-    background: linear-gradient(135deg, #2563eb, #06b6d4);
-  }
-
-  .leave-list-p-toast-icon {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    display: grid;
-    place-items: center;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-  }
-
-  .leave-list-p-toast-icon svg {
-    width: 15px !important;
-    height: 15px !important;
-  }
-
-  .leave-list-p-toast-copy {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .leave-list-p-toast-title {
-    font-size: 0.68rem;
-  }
-
-  .leave-list-p-toast-message {
-    margin-top: 2px;
-    font-size: 0.61rem;
-    line-height: 1.4;
-  }
-
-  .leave-list-p-toast-close {
-    width: 25px !important;
-    height: 25px !important;
-    min-width: 25px !important;
-    display: grid !important;
-    place-items: center !important;
-    padding: 0 !important;
-    color: #ffffff !important;
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 7px !important;
-  }
-
-  .leave-list-p-toast-close svg {
-    width: 15px !important;
-    height: 15px !important;
-  }
-
-  /* =========================================================
      DELETE / LOCK MODAL
   ========================================================= */
 
@@ -1683,6 +1570,12 @@
       box-shadow 160ms ease !important;
   }
 
+  .leave-list-p-modal-button:disabled {
+    cursor: not-allowed !important;
+    opacity: 0.72 !important;
+    transform: none !important;
+  }
+
   .leave-list-p-modal-button svg {
     width: 14px !important;
     height: 14px !important;
@@ -1904,14 +1797,6 @@
     .leave-list-p-modal-button {
       width: 100% !important;
     }
-
-    .leave-list-p-toast-container {
-      top: 76px;
-      right: 12px;
-      left: 12px;
-      width: auto;
-      max-width: none;
-    }
   }
 
   /* =========================================================
@@ -1977,40 +1862,6 @@
     }
   }
 
-  @keyframes leaveListToastEnter {
-    from {
-      opacity: 0;
-      transform: translateX(24px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes leaveListToastExit {
-    from {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    to {
-      opacity: 0;
-      transform: translateX(24px);
-    }
-  }
-
-  @keyframes leaveListToastProgress {
-    from {
-      width: 100%;
-    }
-
-    to {
-      width: 0;
-    }
-  }
-
   @keyframes leaveListBackdropEnter {
     from {
       opacity: 0;
@@ -2049,17 +1900,26 @@
         </div>
 
         <h1 class="leave-list-p-title">
-          Leave Management
+          {% if can_view_all_leaves %}
+            Leave Management
+          {% else %}
+            My Leaves
+          {% endif %}
         </h1>
 
         <p class="leave-list-p-description">
-          Manage employee leave applications, approval status,
-          leave dates, reasons and administrative notes.
+          {% if can_view_all_leaves %}
+            Manage employee leave applications, approval status,
+            leave dates, reasons and administrative notes.
+          {% else %}
+            View your leave applications, approval status,
+            leave dates and submitted reasons.
+          {% endif %}
         </p>
       </div>
 
       {% if request.user.is_superuser or perms.leave_management.create_leave %}
-        {% if request.user.is_superuser or perms.leave_management.approve_leave %}
+        {% if request.user.is_superuser or can_approve_leaves or can_reject_leaves or perms.leave_management.edit_leave or perms.leave_management.delete_leave %}
           <a
             href="{% url 'leave_create' %}"
             class="leave-list-p-create-button"
@@ -2476,7 +2336,11 @@
 
         <div>
           <h2 class="leave-list-p-panel-title">
-            All Leave Records
+            {% if can_view_all_leaves %}
+              All Leave Records
+            {% else %}
+              My Leave Records
+            {% endif %}
           </h2>
 
           <p class="leave-list-p-panel-subtitle">
@@ -2768,11 +2632,11 @@
                     </a>
 
                     {% if leave.is_locked %}
-                      {% if request.user.is_superuser or can_unlock_leaves %}
+                      {% if can_unlock_leaves %}
                         <button
                           type="button"
                           class="leave-list-p-action unlock leave-list-p-unlock-button"
-                          title="View lock and unlock"
+                          title="Unlock leave"
                           data-unlock-action="{% url 'leave_unlock' leave.id %}"
                           data-employee="{{ leave.employee.get_full_name|default:leave.employee.username }}"
                           data-dates="{{ leave.date_list }}"
@@ -2797,7 +2661,7 @@
                         </button>
                       {% endif %}
                     {% else %}
-                      {% if request.user.is_superuser or perms.leave_management.approve_leave %}
+                      {% if can_approve_leaves or can_reject_leaves %}
                         <a
                           href="{% url 'leave_review' leave.id %}"
                           class="leave-list-p-action review"
@@ -2877,7 +2741,7 @@
                         </button>
                       {% endif %}
 
-                      {% if request.user.is_superuser or can_lock_leaves %}
+                      {% if can_lock_leaves %}
                         <button
                           type="button"
                           class="leave-list-p-action lock leave-list-p-manual-lock-button"
@@ -3006,7 +2870,7 @@
               </a>
 
               {% if leave.is_locked %}
-                {% if request.user.is_superuser or can_unlock_leaves %}
+                {% if can_unlock_leaves %}
                   <button
                     type="button"
                     class="leave-list-p-mobile-action leave-list-p-action unlock leave-list-p-unlock-button"
@@ -3018,7 +2882,7 @@
                   </button>
                 {% endif %}
               {% else %}
-                {% if request.user.is_superuser or perms.leave_management.approve_leave %}
+                {% if can_approve_leaves or can_reject_leaves %}
                   <a
                     href="{% url 'leave_review' leave.id %}"
                     class="leave-list-p-mobile-action leave-list-p-action review"
@@ -3048,7 +2912,7 @@
                   </button>
                 {% endif %}
 
-                {% if request.user.is_superuser or can_lock_leaves %}
+                {% if can_lock_leaves %}
                   <button
                     type="button"
                     class="leave-list-p-mobile-action leave-list-p-action lock leave-list-p-manual-lock-button"
@@ -3348,7 +3212,8 @@
         </button>
 
         <button
-          type="submit"
+          type="button"
+          id="leaveListDeleteConfirm"
           class="leave-list-p-modal-button leave-list-p-modal-delete"
         >
           <svg viewBox="0 0 24 24" fill="none">
@@ -3384,7 +3249,8 @@
         </button>
 
         <button
-          type="submit"
+          type="button"
+          id="leaveListUnlockConfirm"
           class="leave-list-p-modal-button leave-list-p-modal-unlock"
         >
           <svg viewBox="0 0 24 24" fill="none">
@@ -3428,7 +3294,8 @@
         </button>
 
         <button
-          type="submit"
+          type="button"
+          id="leaveListLockConfirm"
           class="leave-list-p-modal-button leave-list-p-modal-lock"
         >
           <svg viewBox="0 0 24 24" fill="none">
@@ -3488,7 +3355,8 @@
     const controller =
       new AbortController();
 
-    const signal = controller.signal;
+    const signal =
+      controller.signal;
 
     window.leaveListPageController =
       controller;
@@ -3566,11 +3434,6 @@
         "leaveListActionBackdrop"
       );
 
-    const actionModal =
-      document.getElementById(
-        "leaveListActionModal"
-      );
-
     const modalClose =
       document.getElementById(
         "leaveListModalClose"
@@ -3646,6 +3509,21 @@
         "leaveListLockForm"
       );
 
+    const deleteConfirmButton =
+      document.getElementById(
+        "leaveListDeleteConfirm"
+      );
+
+    const unlockConfirmButton =
+      document.getElementById(
+        "leaveListUnlockConfirm"
+      );
+
+    const lockConfirmButton =
+      document.getElementById(
+        "leaveListLockConfirm"
+      );
+
     const modalCancelButtons =
       document.querySelectorAll(
         ".leave-list-p-modal-cancel-button"
@@ -3671,7 +3549,23 @@
         ? filterButton.innerHTML
         : "";
 
+    const originalDeleteConfirmHtml =
+      deleteConfirmButton
+        ? deleteConfirmButton.innerHTML
+        : "";
+
+    const originalUnlockConfirmHtml =
+      unlockConfirmButton
+        ? unlockConfirmButton.innerHTML
+        : "";
+
+    const originalLockConfirmHtml =
+      lockConfirmButton
+        ? lockConfirmButton.innerHTML
+        : "";
+
     let navigationStarted = false;
+
 
     function hideLoading() {
       navigationStarted = false;
@@ -3694,6 +3588,7 @@
           originalFilterButtonHtml;
       }
     }
+
 
     function showLoading() {
       if (navigationStarted) {
@@ -3722,6 +3617,7 @@
       }
     }
 
+
     function navigateAfterPaint(url) {
       showLoading();
 
@@ -3729,13 +3625,8 @@
         function () {
           window.requestAnimationFrame(
             function () {
-              window.setTimeout(
-                function () {
-                  window.location.assign(
-                    url
-                  );
-                },
-                40
+              window.location.assign(
+                url
               );
             }
           );
@@ -3743,26 +3634,29 @@
       );
     }
 
+
     function submitFilterAfterPaint() {
+      if (!filterForm) {
+        return;
+      }
+
       showLoading();
 
       window.requestAnimationFrame(
         function () {
           window.requestAnimationFrame(
             function () {
-              window.setTimeout(
-                function () {
-                  HTMLFormElement.prototype
-                    .submit
-                    .call(filterForm);
-                },
-                40
-              );
+              HTMLFormElement.prototype
+                .submit
+                .call(
+                  filterForm
+                );
             }
           );
         }
       );
     }
+
 
     function toggleDateRange() {
       if (
@@ -3798,6 +3692,7 @@
         }
       }
     }
+
 
     function validateDateRange() {
       if (
@@ -3835,8 +3730,10 @@
       return true;
     }
 
+
     hideLoading();
     toggleDateRange();
+
 
     function closeDateSelect() {
       if (
@@ -3856,6 +3753,7 @@
       );
     }
 
+
     function openDateSelect() {
       if (
         !dateSelect ||
@@ -3874,6 +3772,7 @@
       );
     }
 
+
     function toggleDateSelect() {
       if (!dateSelect) {
         return;
@@ -3890,6 +3789,7 @@
       }
     }
 
+
     function selectDateFilter(option) {
       if (
         !option ||
@@ -3905,7 +3805,8 @@
         option.dataset.label ||
         "All Dates";
 
-      dateFilter.value = value;
+      dateFilter.value =
+        value;
 
       if (dateSelectValue) {
         dateSelectValue.textContent =
@@ -3925,6 +3826,7 @@
       toggleDateRange();
     }
 
+
     if (dateSelectTrigger) {
       dateSelectTrigger.addEventListener(
         "click",
@@ -3939,6 +3841,7 @@
         }
       );
     }
+
 
     dateSelectOptions.forEach(
       function (option) {
@@ -3956,6 +3859,7 @@
       }
     );
 
+
     document.addEventListener(
       "click",
       function (event) {
@@ -3972,6 +3876,7 @@
         signal: signal
       }
     );
+
 
     if (filterForm) {
       filterForm.addEventListener(
@@ -3995,6 +3900,7 @@
       );
     }
 
+
     if (resetButton) {
       resetButton.addEventListener(
         "click",
@@ -4011,6 +3917,7 @@
         }
       );
     }
+
 
     page
       .querySelectorAll(
@@ -4035,7 +3942,37 @@
         }
       );
 
+
+    function resetConfirmButtons() {
+      if (deleteConfirmButton) {
+        deleteConfirmButton.disabled =
+          false;
+
+        deleteConfirmButton.innerHTML =
+          originalDeleteConfirmHtml;
+      }
+
+      if (unlockConfirmButton) {
+        unlockConfirmButton.disabled =
+          false;
+
+        unlockConfirmButton.innerHTML =
+          originalUnlockConfirmHtml;
+      }
+
+      if (lockConfirmButton) {
+        lockConfirmButton.disabled =
+          false;
+
+        lockConfirmButton.innerHTML =
+          originalLockConfirmHtml;
+      }
+    }
+
+
     function resetModal() {
+      resetConfirmButtons();
+
       if (deleteForm) {
         deleteForm.action = "";
 
@@ -4073,11 +4010,13 @@
       }
 
       if (deleteIcon) {
-        deleteIcon.hidden = false;
+        deleteIcon.hidden =
+          false;
       }
 
       if (lockIcon) {
-        lockIcon.hidden = true;
+        lockIcon.hidden =
+          true;
       }
 
       if (modalTitle) {
@@ -4115,6 +4054,7 @@
       }
     }
 
+
     function populateModal(
       employeeName,
       leaveDates
@@ -4129,6 +4069,7 @@
           leaveDates || "---";
       }
     }
+
 
     function showModal() {
       if (!actionBackdrop) {
@@ -4149,14 +4090,18 @@
       );
 
       if (modalClose) {
-        window.setTimeout(
+        window.requestAnimationFrame(
           function () {
-            modalClose.focus();
-          },
-          50
+            window.requestAnimationFrame(
+              function () {
+                modalClose.focus();
+              }
+            );
+          }
         );
       }
     }
+
 
     function openDeleteModal(button) {
       if (
@@ -4178,6 +4123,7 @@
 
       showModal();
     }
+
 
     function openUnlockModal(button) {
       if (
@@ -4216,11 +4162,13 @@
       }
 
       if (deleteIcon) {
-        deleteIcon.hidden = true;
+        deleteIcon.hidden =
+          true;
       }
 
       if (lockIcon) {
-        lockIcon.hidden = false;
+        lockIcon.hidden =
+          false;
       }
 
       if (modalTitle) {
@@ -4254,7 +4202,7 @@
         );
 
         modalWarning.textContent =
-          "Only an administrator can unlock this leave.";
+          "You need the unlock leave permission to unlock this record.";
       }
 
       populateModal(
@@ -4264,6 +4212,7 @@
 
       showModal();
     }
+
 
     function openLockModal(button) {
       if (
@@ -4308,11 +4257,13 @@
       }
 
       if (deleteIcon) {
-        deleteIcon.hidden = true;
+        deleteIcon.hidden =
+          true;
       }
 
       if (lockIcon) {
-        lockIcon.hidden = false;
+        lockIcon.hidden =
+          false;
       }
 
       if (modalTitle) {
@@ -4322,7 +4273,7 @@
 
       if (modalText) {
         modalText.textContent =
-          "After locking, this leave cannot be reviewed, edited or deleted until an administrator unlocks it.";
+          "After locking, this leave cannot be reviewed, edited or deleted until a user with unlock permission unlocks it.";
       }
 
       if (modalState) {
@@ -4346,7 +4297,7 @@
         );
 
         modalWarning.textContent =
-          "Only an administrator can unlock this leave later.";
+          "The unlock leave permission will be required to unlock this record later.";
       }
 
       populateModal(
@@ -4356,6 +4307,7 @@
 
       showModal();
     }
+
 
     function closeActionModal() {
       if (!actionBackdrop) {
@@ -4388,6 +4340,81 @@
       }
     }
 
+
+    function protectPostForm(form) {
+      if (!form) {
+        return;
+      }
+
+      form.addEventListener(
+        "submit",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        },
+        {
+          signal: signal
+        }
+      );
+
+      form.addEventListener(
+        "keydown",
+        function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+
+    function submitProtectedForm(
+      form,
+      button,
+      loadingText
+    ) {
+      if (
+        !form ||
+        !form.action ||
+        !button
+      ) {
+        return;
+      }
+
+      button.disabled =
+        true;
+
+      button.innerHTML =
+        '<span class="leave-list-p-spinner"></span>' +
+        '<span>' +
+        loadingText +
+        '</span>';
+
+      HTMLFormElement.prototype
+        .submit
+        .call(
+          form
+        );
+    }
+
+
+    protectPostForm(
+      deleteForm
+    );
+
+    protectPostForm(
+      unlockForm
+    );
+
+    protectPostForm(
+      lockForm
+    );
+
+
     deleteButtons.forEach(
       function (button) {
         button.addEventListener(
@@ -4406,6 +4433,7 @@
         );
       }
     );
+
 
     unlockButtons.forEach(
       function (button) {
@@ -4426,6 +4454,7 @@
       }
     );
 
+
     manualLockButtons.forEach(
       function (button) {
         button.addEventListener(
@@ -4445,6 +4474,67 @@
       }
     );
 
+
+    if (deleteConfirmButton) {
+      deleteConfirmButton.addEventListener(
+        "click",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          submitProtectedForm(
+            deleteForm,
+            deleteConfirmButton,
+            "Deleting..."
+          );
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+
+    if (unlockConfirmButton) {
+      unlockConfirmButton.addEventListener(
+        "click",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          submitProtectedForm(
+            unlockForm,
+            unlockConfirmButton,
+            "Unlocking..."
+          );
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+
+    if (lockConfirmButton) {
+      lockConfirmButton.addEventListener(
+        "click",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          submitProtectedForm(
+            lockForm,
+            lockConfirmButton,
+            "Locking..."
+          );
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
+
     if (modalClose) {
       modalClose.addEventListener(
         "click",
@@ -4458,6 +4548,7 @@
         }
       );
     }
+
 
     modalCancelButtons.forEach(
       function (button) {
@@ -4509,77 +4600,6 @@
       );
     }
 
-    if (deleteForm) {
-      deleteForm.addEventListener(
-        "submit",
-        function () {
-          const submitButton =
-            deleteForm.querySelector(
-              ".leave-list-p-modal-delete"
-            );
-
-          if (submitButton) {
-            submitButton.disabled =
-              true;
-
-            submitButton.innerHTML =
-              '<span class="leave-list-p-spinner"></span>' +
-              '<span>Deleting...</span>';
-          }
-        },
-        {
-          signal: signal
-        }
-      );
-    }
-
-    if (unlockForm) {
-      unlockForm.addEventListener(
-        "submit",
-        function () {
-          const submitButton =
-            unlockForm.querySelector(
-              ".leave-list-p-modal-unlock"
-            );
-
-          if (submitButton) {
-            submitButton.disabled =
-              true;
-
-            submitButton.innerHTML =
-              '<span class="leave-list-p-spinner"></span>' +
-              '<span>Unlocking...</span>';
-          }
-        },
-        {
-          signal: signal
-        }
-      );
-    }
-
-    if (lockForm) {
-      lockForm.addEventListener(
-        "submit",
-        function () {
-          const submitButton =
-            lockForm.querySelector(
-              ".leave-list-p-modal-lock"
-            );
-
-          if (submitButton) {
-            submitButton.disabled =
-              true;
-
-            submitButton.innerHTML =
-              '<span class="leave-list-p-spinner"></span>' +
-              '<span>Locking...</span>';
-          }
-        },
-        {
-          signal: signal
-        }
-      );
-    }
 
     document.addEventListener(
       "keydown",
@@ -4606,6 +4626,7 @@
       }
     );
 
+
     window.addEventListener(
       "pageshow",
       hideLoading,
@@ -4614,6 +4635,7 @@
       }
     );
   }
+
 
   function reinitializeLeaveListPage() {
     const page =
@@ -4628,6 +4650,7 @@
 
     initializeLeaveListPage();
   }
+
 
   initializeLeaveListPage();
 

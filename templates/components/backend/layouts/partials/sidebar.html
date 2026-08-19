@@ -1382,16 +1382,16 @@
 
       <ul class="sidebar-menu">
 
-        {% if request.user.is_superuser or perms.shifts.view_shift or perms.shifts.add_shift or perms.shifts.change_shift or perms.shift_assignment.view_shiftassignment or perms.shift_assignment.add_shiftassignment or perms.shift_assignment.change_shiftassignment %}
+        {% if request.user.is_superuser or perms.shifts.view_shift_management or perms.shift_assignment.view_shift_assignment_management or perms.shift_assignment.view_shift_suggestion_management %}
           <li
-            class="sidebar-item{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %} active{% endif %}"
+            class="sidebar-item{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %} active{% endif %}"
           >
             <button
               type="button"
               class="sidebar-link"
               data-submenu-toggle="#shiftSubmenu"
               aria-controls="shiftSubmenu"
-              aria-expanded="{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %}true{% else %}false{% endif %}"
+              aria-expanded="{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}true{% else %}false{% endif %}"
               title="Shifts"
             >
               <span class="sidebar-icon">
@@ -1441,12 +1441,12 @@
 
             <div
               id="shiftSubmenu"
-              class="sidebar-submenu{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' %} is-open{% endif %}"
+              class="sidebar-submenu{% if current_url == 'shift_list' or current_url == 'shift_create' or current_url == 'shift_update' or current_url == 'shift_assignment_list' or current_url == 'shift_assignment_create' or current_url == 'shift_assignment_update' or current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %} is-open{% endif %}"
             >
               <div class="sidebar-submenu-inner">
                 <ul class="sidebar-submenu-list">
 
-                  {% if request.user.is_superuser or perms.shifts.view_shift %}
+                  {% if request.user.is_superuser or perms.shifts.view_shift_management %}
                     <li>
                       <a
                         href="{% url 'shift_list' %}"
@@ -1460,7 +1460,7 @@
                     </li>
                   {% endif %}
 
-                  {% if request.user.is_superuser or perms.shift_assignment.view_shiftassignment %}
+                  {% if request.user.is_superuser or perms.shift_assignment.view_shift_assignment_management %}
                     <li>
                       <a
                         href="{% url 'shift_assignment_list' %}"
@@ -1470,6 +1470,20 @@
                         {% endif %}
                       >
                         Shift Assignment
+                      </a>
+                    </li>
+                  {% endif %}
+
+                  {% if request.user.is_superuser or perms.shift_assignment.view_shift_suggestion_management %}
+                    <li>
+                      <a
+                        href="{% url 'shift_suggestion_list' %}"
+                        class="sidebar-submenu-link{% if current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %} active{% endif %}"
+                        {% if current_url == 'shift_suggestion_list' or current_url == 'shift_suggestion_update' %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        Shift Suggestions
                       </a>
                     </li>
                   {% endif %}
@@ -1488,7 +1502,7 @@
             <a
               href="{% url 'leave_list' %}"
               class="sidebar-link"
-              title="{% if request.user.is_superuser or perms.leave_management.approve_leave or perms.leave_management.edit_leave or perms.leave_management.delete_leave %}Leave Management{% else %}My Leaves{% endif %}"
+              title="{% if request.user.is_superuser or perms.leave_management.approve_leave or perms.leave_management.reject_leave or perms.leave_management.edit_leave or perms.leave_management.delete_leave or perms.leave_management.lock_leave or perms.leave_management.unlock_leave %}Leave Management{% else %}My Leaves{% endif %}"
               {% if current_url == 'leave_list' or current_url == 'leave_create' or current_url == 'employee_leave_apply' or current_url == 'leave_update' or current_url == 'leave_detail' or current_url == 'leave_review' %}
                 aria-current="page"
               {% endif %}
@@ -1518,7 +1532,7 @@
               </span>
 
               <span class="sidebar-text">
-                {% if request.user.is_superuser or perms.leave_management.approve_leave or perms.leave_management.edit_leave or perms.leave_management.delete_leave %}
+                {% if request.user.is_superuser or perms.leave_management.approve_leave or perms.leave_management.reject_leave or perms.leave_management.edit_leave or perms.leave_management.delete_leave or perms.leave_management.lock_leave or perms.leave_management.unlock_leave %}
                   Leave Management
                 {% else %}
                   My Leaves
@@ -1529,7 +1543,7 @@
         {% endif %}
 
 
-        {% if request.user.is_superuser or perms.attendance.view_attendance %}
+        {% if request.user.is_superuser or perms.attendance.view_attendance_management %}
           <li
             class="sidebar-item{% if current_url == 'attendance_list' or current_url == 'employee_attendance_detail' %} active{% endif %}"
           >
@@ -1955,8 +1969,8 @@
         typeof window.CSS.escape === "function"
           ? window.CSS.escape(submenu.id)
           : submenu.id.replace(
-              /([ !"#$%&'()*+,./:;<=>?@[\\\]^`{|}~])/g,
-              "\\$1"
+              /[^a-zA-Z0-9_-]/g,
+              "\\$&"
             );
 
       return sidebar.querySelector(

@@ -1851,6 +1851,156 @@ def calculate_system_deduction(
     }
 
 
+
+# ============================================================
+# EFFECTIVE SALARY CALCULATION
+# ============================================================
+
+def calculate_effective_salary_breakdown(
+    base_salary,
+    system_total_deduction,
+    manual_deduction=Decimal("0.00"),
+    bonus_amount=Decimal("0.00"),
+    decision="system",
+    custom_deduction_amount=None,
+    manual_final_salary=None,
+):
+    """
+    Return the authoritative effective salary calculation.
+
+    This helper is intentionally shared by every workflow path so:
+
+        System Deduction
+            -> use system_total_deduction
+
+        No Deduction
+            -> use zero attendance/system deduction
+
+        Custom Deduction
+            -> use the Admin supplied custom deduction
+
+    SalaryAdjustment deductions remain separate from the selected
+    attendance/system deduction decision, and bonuses are then added.
+
+    manual_final_salary remains the final override when explicitly set.
+
+    This is the single backend calculation rule used before final
+    approval, force approval and wallet credit.
+    """
+    base_salary = money(
+        base_salary
+    )
+
+    system_total_deduction = money(
+        system_total_deduction
+    )
+
+    manual_deduction = money(
+        manual_deduction
+    )
+
+    bonus_amount = money(
+        bonus_amount
+    )
+
+    decision = (
+        decision
+        or "system"
+    ).strip().lower()
+
+    if decision not in {
+        "system",
+        "no_deduction",
+        "custom",
+    }:
+        decision = "system"
+
+    if decision == "no_deduction":
+        effective_deduction = (
+            Decimal("0.00")
+        )
+
+    elif decision == "custom":
+        effective_deduction = money(
+            custom_deduction_amount
+            or Decimal("0.00")
+        )
+
+    else:
+        effective_deduction = money(
+            system_total_deduction
+        )
+
+    if effective_deduction < 0:
+        effective_deduction = (
+            Decimal("0.00")
+        )
+
+    if manual_deduction < 0:
+        manual_deduction = (
+            Decimal("0.00")
+        )
+
+    total_deduction = money(
+        effective_deduction
+        + manual_deduction
+    )
+
+    calculated_final_salary = money(
+        base_salary
+        - total_deduction
+        + bonus_amount
+    )
+
+    if manual_final_salary is not None:
+        final_salary = money(
+            manual_final_salary
+        )
+    else:
+        final_salary = (
+            calculated_final_salary
+        )
+
+    if final_salary < 0:
+        final_salary = (
+            Decimal("0.00")
+        )
+
+    return {
+        "decision": decision,
+        "effective_deduction": (
+            money(
+                effective_deduction
+            )
+        ),
+        "manual_deduction": (
+            money(
+                manual_deduction
+            )
+        ),
+        "total_deduction": (
+            money(
+                total_deduction
+            )
+        ),
+        "bonus_amount": (
+            money(
+                bonus_amount
+            )
+        ),
+        "calculated_final_salary": (
+            money(
+                calculated_final_salary
+            )
+        ),
+        "final_salary": (
+            money(
+                final_salary
+            )
+        ),
+    }
+
+
 # ============================================================
 # EXCEPTION DETECTION
 # ============================================================
@@ -2051,6 +2201,7 @@ def get_or_create_payroll_batch(
     return batch
 
 
+
 # ============================================================
 # SALARY RECALCULATION
 # ============================================================
@@ -2060,36 +2211,29 @@ def recalculate_salary_sheet(
     save=True,
 ):
     """
-    Recalculate EFFECTIVE salary.
+    Recalculate the EFFECTIVE salary from one authoritative rule.
 
-    New preferred workflow:
-
-        system calculates
-            ->
-        deduction_decision
+    Current workflow:
 
         system
-            use system_total_deduction
+            -> use system_total_deduction
 
         no_deduction
-            use 0
+            -> use zero system/attendance deduction
 
         custom
-            use custom_deduction_amount
+            -> use custom_deduction_amount
 
-    SalaryAdjustment deductions/bonuses are added separately.
+    Explicit SalaryAdjustment deductions remain separate and bonuses
+    are added after deductions.
 
-    manual_final_salary still overrides final value.
+    manual_final_salary remains an explicit final override.
 
-    ------------------------------------------------------------
-    BACKWARD COMPATIBILITY
-    ------------------------------------------------------------
-
-    Old admin_* deduction fields are preserved.
-
-    Until the old detail page is replaced, an existing legacy
-    deduction override is still respected when admin_override_reason
-    exists.
+    Legacy admin_* deduction fields are still calculated and stored for
+    backward-compatible display/audit history, but they no longer
+    silently replace the selected System/No Deduction/Custom decision.
+    This prevents the Salary Sheets popup, table and final approval from
+    producing different values for the same deduction choice.
     """
     deduction_adjustments = (
         sheet.adjustments.filter(
@@ -2130,7 +2274,11 @@ def recalculate_salary_sheet(
     )
 
     # --------------------------------------------------------
-    # LEGACY ADMIN CALCULATION
+    # LEGACY ADMIN FIELDS
+    #
+    # Keep these values for old pages / audit history only.
+    # The authoritative effective salary is controlled by the
+    # deduction_decision field below.
     # --------------------------------------------------------
 
     admin_absent_days = (
@@ -2179,96 +2327,54 @@ def recalculate_salary_sheet(
         )
     )
 
-    legacy_admin_deduction = money(
-        sheet.admin_absent_deduction
-        + sheet.admin_leave_deduction
-        + sheet.admin_late_deduction
-        + sheet.admin_early_out_deduction
-        + sheet.admin_less_work_deduction
-    )
-
-    has_legacy_override = bool(
-        (
-            sheet.admin_override_reason
-            or ""
-        ).strip()
-    ) or (
-        legacy_admin_deduction
-        > Decimal("0.00")
-    )
-
     # --------------------------------------------------------
-    # EFFECTIVE SYSTEM/ADMIN DECISION
+    # AUTHORITATIVE EFFECTIVE SALARY
     # --------------------------------------------------------
 
-    decision = (
-        sheet.deduction_decision
-        or "system"
+    result = (
+        calculate_effective_salary_breakdown(
+            base_salary=(
+                sheet.base_salary
+            ),
+            system_total_deduction=(
+                sheet.system_total_deduction
+            ),
+            manual_deduction=(
+                sheet.manual_deduction
+            ),
+            bonus_amount=(
+                sheet.bonus_amount
+            ),
+            decision=(
+                sheet.deduction_decision
+                or "system"
+            ),
+            custom_deduction_amount=(
+                sheet.custom_deduction_amount
+            ),
+            manual_final_salary=(
+                sheet.manual_final_salary
+            ),
+        )
     )
-
-    if decision == "no_deduction":
-        effective_deduction = (
-            Decimal("0.00")
-        )
-
-    elif decision == "custom":
-        effective_deduction = money(
-            sheet.custom_deduction_amount
-            or Decimal("0.00")
-        )
-
-    else:
-        # Temporary legacy compatibility.
-        if has_legacy_override:
-            effective_deduction = (
-                legacy_admin_deduction
-            )
-        else:
-            effective_deduction = (
-                money(
-                    sheet.system_total_deduction
-                )
-            )
-
-    if effective_deduction < 0:
-        effective_deduction = (
-            Decimal("0.00")
-        )
 
     sheet.effective_deduction = (
-        money(
-            effective_deduction
-        )
+        result[
+            "effective_deduction"
+        ]
     )
 
-    # Manual SalaryAdjustment deduction remains separate.
-    sheet.total_deduction = money(
-        sheet.effective_deduction
-        + sheet.manual_deduction
+    sheet.total_deduction = (
+        result[
+            "total_deduction"
+        ]
     )
 
-    normal_final_salary = money(
-        sheet.base_salary
-        - sheet.total_deduction
-        + sheet.bonus_amount
+    sheet.final_salary = (
+        result[
+            "final_salary"
+        ]
     )
-
-    if (
-        sheet.manual_final_salary
-        is not None
-    ):
-        sheet.final_salary = money(
-            sheet.manual_final_salary
-        )
-    else:
-        sheet.final_salary = (
-            normal_final_salary
-        )
-
-    if sheet.final_salary < 0:
-        sheet.final_salary = (
-            Decimal("0.00")
-        )
 
     if save:
         sheet.save(
@@ -2290,7 +2396,6 @@ def recalculate_salary_sheet(
         )
 
     return sheet
-
 
 # ============================================================
 # GENERATE ONE EMPLOYEE
@@ -3294,6 +3399,770 @@ def validate_salary_attendance_snapshot(
     return False
 
 
+
+# ============================================================
+# ATTENDANCE WORKFLOW ISSUE DETAILS
+# ============================================================
+
+def get_salary_attendance_issue_details(
+    sheet,
+):
+    """
+    Return salary-page-friendly attendance issue information.
+
+    This helper does not change attendance or salary data. It gives
+    the Salary Sheets workflow enough information to explain why a
+    record is blocked and which correction path is appropriate.
+
+    The returned structure is intentionally JSON-friendly so views can
+    expose it directly to the Salary Sheets popup.
+
+    Fix paths:
+
+        incomplete_punch
+            -> add/correct the missing attendance punch
+            -> recalculate salary
+            -> normal Attendance Approval
+
+        pending_leave
+            -> resolve the pending leave
+            -> recalculate salary
+            -> normal Attendance Approval
+
+        missing_shift
+            -> assign/correct the shift
+            -> recalculate salary
+            -> normal Attendance Approval
+
+        month_in_progress / other pending reason
+            -> wait/correct the underlying source data, or
+            -> Super Admin may explicitly Force Attendance Approval
+
+    Force Attendance Approval never edits the raw attendance table.
+    It only records that Super Admin accepts the current generated
+    attendance snapshot for this salary workflow.
+    """
+    if sheet is None:
+        raise ValueError(
+            "Salary sheet is required."
+        )
+
+    sheet = (
+        MonthlySalarySheet.objects
+        .select_related(
+            "batch",
+            "employee",
+        )
+        .get(
+            id=sheet.id
+        )
+    )
+
+    current = (
+        get_current_attendance_fingerprint(
+            sheet
+        )
+    )
+
+    summary = (
+        current[
+            "summary"
+        ]
+    )
+
+    def serialize_dates(
+        values,
+    ):
+        result = []
+
+        for value in (
+            values
+            or []
+        ):
+            if hasattr(
+                value,
+                "isoformat",
+            ):
+                result.append(
+                    value.isoformat()
+                )
+            else:
+                result.append(
+                    str(
+                        value
+                    )
+                )
+
+        return result
+
+    pending_attendance_dates = (
+        serialize_dates(
+            summary.get(
+                "pending_attendance_dates",
+                [],
+            )
+        )
+    )
+
+    pending_leave_dates = (
+        serialize_dates(
+            summary.get(
+                "pending_leave_dates",
+                [],
+            )
+        )
+    )
+
+    missing_shift_dates = (
+        serialize_dates(
+            summary.get(
+                "missing_shift_dates",
+                [],
+            )
+        )
+    )
+
+    pending_reasons = [
+        str(
+            reason
+        )
+        for reason
+        in (
+            summary.get(
+                "pending_reasons",
+                [],
+            )
+            or []
+        )
+        if str(
+            reason
+        ).strip()
+    ]
+
+    snapshot_changed = (
+        (
+            sheet.attendance_snapshot_hash
+            or ""
+        )
+        != (
+            current[
+                "hash"
+            ]
+            or ""
+        )
+    )
+
+    issues = []
+
+    for issue_date in (
+        pending_attendance_dates
+    ):
+        issues.append({
+            "type": "incomplete_punch",
+            "date": issue_date,
+            "message": (
+                f"{issue_date}: attendance punch "
+                "is incomplete."
+            ),
+            "recommended_action": (
+                "add_or_fix_attendance"
+            ),
+        })
+
+    for issue_date in (
+        pending_leave_dates
+    ):
+        issues.append({
+            "type": "pending_leave",
+            "date": issue_date,
+            "message": (
+                f"{issue_date}: leave is still "
+                "waiting for approval."
+            ),
+            "recommended_action": (
+                "resolve_leave"
+            ),
+        })
+
+    for issue_date in (
+        missing_shift_dates
+    ):
+        issues.append({
+            "type": "missing_shift",
+            "date": issue_date,
+            "message": (
+                f"{issue_date}: no valid shift "
+                "is available."
+            ),
+            "recommended_action": (
+                "assign_shift"
+            ),
+        })
+
+    known_messages = {
+        item[
+            "message"
+        ]
+        for item
+        in issues
+    }
+
+    for reason in (
+        pending_reasons
+    ):
+        if reason in known_messages:
+            continue
+
+        reason_lower = (
+            reason.lower()
+        )
+
+        issue_type = (
+            "attendance_pending"
+        )
+
+        recommended_action = (
+            "review_or_force"
+        )
+
+        if (
+            "month is still"
+            in reason_lower
+            or "month has not started"
+            in reason_lower
+        ):
+            issue_type = (
+                "month_in_progress"
+            )
+
+        elif (
+            "mapping"
+            in reason_lower
+        ):
+            issue_type = (
+                "missing_mapping"
+            )
+
+        issues.append({
+            "type": issue_type,
+            "date": None,
+            "message": reason,
+            "recommended_action": (
+                recommended_action
+            ),
+        })
+
+    can_normal_approve = (
+        sheet.status != "approved"
+        and not snapshot_changed
+        and not sheet.is_recalculation_required
+        and sheet.attendance_review_status
+        == "ready"
+    )
+
+    can_force_approve = (
+        sheet.status != "approved"
+        and not (
+            sheet.batch
+            and sheet.batch.status
+            == "closed"
+        )
+    )
+
+    return {
+        "salary_id": (
+            sheet.id
+        ),
+
+        "employee_id": (
+            sheet.employee_id
+        ),
+
+        "employee": (
+            sheet.employee.get_full_name()
+            or sheet.employee.username
+        ),
+
+        "year": (
+            sheet.year
+        ),
+
+        "month": (
+            sheet.month
+        ),
+
+        "status": (
+            sheet.attendance_review_status
+        ),
+
+        "pending_reason": (
+            sheet.attendance_pending_reason
+            or ""
+        ),
+
+        "pending_reasons": (
+            pending_reasons
+        ),
+
+        "pending_attendance_dates": (
+            pending_attendance_dates
+        ),
+
+        "pending_leave_dates": (
+            pending_leave_dates
+        ),
+
+        "missing_shift_dates": (
+            missing_shift_dates
+        ),
+
+        "issues": issues,
+
+        "snapshot_changed": (
+            snapshot_changed
+        ),
+
+        "recalculation_required": (
+            bool(
+                sheet.is_recalculation_required
+            )
+        ),
+
+        "can_normal_approve": (
+            can_normal_approve
+        ),
+
+        "can_force_approve": (
+            can_force_approve
+        ),
+
+        "force_requires_reason": True,
+
+        "force_will_recalculate": (
+            snapshot_changed
+            or bool(
+                sheet.is_recalculation_required
+            )
+        ),
+
+        "force_warning": (
+            "Force Attendance Approval refreshes the "
+            "current salary attendance snapshot first when "
+            "needed, then accepts that generated snapshot. "
+            "It does not create or repair raw punches."
+        ),
+    }
+
+
+# ============================================================
+# SUPER ADMIN FORCE ATTENDANCE APPROVAL
+# ============================================================
+
+@transaction.atomic
+def force_approve_salary_attendance(
+    sheet,
+    approved_by,
+    reason,
+):
+    """
+    Force one blocked attendance review to Approved.
+
+    This is an emergency Super Admin workflow for the Salary Sheets
+    page. It intentionally does NOT modify raw attendance, leave or
+    shift data.
+
+    Safety rules:
+
+    - Super Admin only.
+    - A reason is mandatory.
+    - Approved salary cannot be changed.
+    - Closed payroll must be reopened first.
+    - If attendance changed or salary is marked for recalculation,
+      the service recalculates the draft first so Force Approval
+      never accepts stale salary data.
+    - Original pending reasons are preserved in the audit log.
+    - After the forced attendance approval, calculation is moved to
+      Ready or Exception so Admin can continue to Step 2 from the
+      same Salary Sheets workflow.
+    """
+    reason = (
+        reason
+        or ""
+    ).strip()
+
+    if not reason:
+        raise ValueError(
+            (
+                "Force Attendance Approval "
+                "reason is required."
+            )
+        )
+
+    if (
+        approved_by is None
+        or not getattr(
+            approved_by,
+            "is_superuser",
+            False,
+        )
+    ):
+        raise ValueError(
+            (
+                "Only Super Admin can force "
+                "Attendance Approval."
+            )
+        )
+
+    sheet = (
+        MonthlySalarySheet.objects
+        .select_for_update()
+        .select_related(
+            "batch",
+            "employee",
+        )
+        .get(
+            id=sheet.id
+        )
+    )
+
+    if sheet.status == "approved":
+        raise ValueError(
+            (
+                "Approved salary attendance "
+                "cannot be changed."
+            )
+        )
+
+    if (
+        sheet.batch
+        and sheet.batch.status
+        == "closed"
+    ):
+        raise ValueError(
+            (
+                "Payroll month is closed. "
+                "Reopen the payroll first."
+            )
+        )
+
+    current = (
+        get_current_attendance_fingerprint(
+            sheet
+        )
+    )
+
+    current_hash = (
+        current[
+            "hash"
+        ]
+    )
+
+    snapshot_changed = (
+        (
+            sheet.attendance_snapshot_hash
+            or ""
+        )
+        != (
+            current_hash
+            or ""
+        )
+    )
+
+    force_recalculated = False
+
+    # --------------------------------------------------------
+    # FORCE WORKFLOW MUST NEVER ACCEPT STALE SALARY DATA
+    #
+    # If attendance changed or the salary was previously marked
+    # for recalculation, refresh the salary first using the normal
+    # generation service. The result may still contain incomplete
+    # punch/leave/shift issues, but all salary values now match the
+    # latest attendance snapshot before Super Admin accepts it.
+    # --------------------------------------------------------
+
+    if (
+        snapshot_changed
+        or sheet.is_recalculation_required
+    ):
+        refreshed_sheet, refresh_status = (
+            generate_salary_for_employee(
+                employee=sheet.employee,
+                year=sheet.year,
+                month=sheet.month,
+                generated_by=approved_by,
+                batch=sheet.batch,
+            )
+        )
+
+        if refreshed_sheet is None:
+            raise ValueError(
+                (
+                    "Salary could not be recalculated "
+                    "before Force Attendance Approval: "
+                    f"{refresh_status}."
+                )
+            )
+
+        sheet = (
+            MonthlySalarySheet.objects
+            .select_for_update()
+            .select_related(
+                "batch",
+                "employee",
+            )
+            .get(
+                id=sheet.id
+            )
+        )
+
+        current = (
+            get_current_attendance_fingerprint(
+                sheet
+            )
+        )
+
+        current_hash = (
+            current[
+                "hash"
+            ]
+        )
+
+        if (
+            (
+                sheet.attendance_snapshot_hash
+                or ""
+            )
+            != (
+                current_hash
+                or ""
+            )
+        ):
+            raise ValueError(
+                (
+                    "Attendance changed again while "
+                    "salary was being recalculated. "
+                    "Please run the action again."
+                )
+            )
+
+        force_recalculated = True
+
+    current_summary = (
+        current[
+            "summary"
+        ]
+    )
+
+    current_snapshot = (
+        current[
+            "snapshot"
+        ]
+    )
+
+    old_values = {
+        "attendance_review_status": (
+            sheet.attendance_review_status
+        ),
+
+        "attendance_pending_reason": (
+            sheet.attendance_pending_reason
+        ),
+
+        "attendance_snapshot_hash": (
+            sheet.attendance_snapshot_hash
+        ),
+
+        "calculation_review_status": (
+            sheet.calculation_review_status
+        ),
+    }
+
+    original_pending_reasons = list(
+        current_summary.get(
+            "pending_reasons",
+            [],
+        )
+        or []
+    )
+
+    original_pending_attendance_dates = list(
+        current_summary.get(
+            "pending_attendance_dates",
+            [],
+        )
+        or []
+    )
+
+    original_pending_leave_dates = list(
+        current_summary.get(
+            "pending_leave_dates",
+            [],
+        )
+        or []
+    )
+
+    original_missing_shift_dates = list(
+        current_summary.get(
+            "missing_shift_dates",
+            [],
+        )
+        or []
+    )
+
+    # Keep the accepted snapshot explicit even though the hash
+    # currently matches. This makes the forced approval snapshot
+    # self-contained and auditable.
+    sheet.attendance_snapshot = (
+        current_snapshot
+    )
+
+    sheet.attendance_snapshot_hash = (
+        current_hash
+    )
+
+    sheet.attendance_review_status = (
+        "approved"
+    )
+
+    sheet.attendance_approved_by = (
+        approved_by
+    )
+
+    sheet.attendance_approved_at = (
+        timezone.now()
+    )
+
+    sheet.attendance_rejected_by = None
+    sheet.attendance_rejected_at = None
+    sheet.attendance_rejection_reason = ""
+
+    # Clear the live pending label because Super Admin explicitly
+    # accepted this snapshot. The original reasons stay permanently
+    # available in SalaryAuditLog below.
+    sheet.attendance_pending_reason = ""
+
+    sheet.version += 1
+
+    sheet.save(
+        update_fields=[
+            "attendance_snapshot",
+            "attendance_snapshot_hash",
+            "attendance_review_status",
+            "attendance_approved_by",
+            "attendance_approved_at",
+            "attendance_rejected_by",
+            "attendance_rejected_at",
+            "attendance_rejection_reason",
+            "attendance_pending_reason",
+            "version",
+            "updated_at",
+        ]
+    )
+
+    # Recalculate the effective salary using the already generated
+    # system values / current Admin deduction decision, then decide
+    # whether Step 2 should be Ready or Exception.
+    recalculate_salary_sheet(
+        sheet
+    )
+
+    calculation_exceptions = (
+        get_salary_calculation_exceptions(
+            sheet
+        )
+    )
+
+    if calculation_exceptions:
+        sheet.calculation_review_status = (
+            "exception"
+        )
+
+        sheet.calculation_exception_reason = (
+            "\n".join(
+                calculation_exceptions
+            )
+        )
+
+        sheet.review_message = (
+            calculation_exceptions[
+                0
+            ]
+        )
+
+    else:
+        sheet.calculation_review_status = (
+            "ready"
+        )
+
+        sheet.calculation_exception_reason = ""
+
+        sheet.review_message = (
+            (
+                "Attendance was force approved "
+                "by Super Admin. Calculation "
+                "review is required."
+            )
+        )
+
+    sheet.version += 1
+
+    sheet.save(
+        update_fields=[
+            "calculation_review_status",
+            "calculation_exception_reason",
+            "review_message",
+            "version",
+            "updated_at",
+        ]
+    )
+
+    create_salary_audit_log(
+        action="attendance_force_approved",
+        created_by=approved_by,
+        payroll_batch=sheet.batch,
+        salary_sheet=sheet,
+        old_values=old_values,
+        new_values={
+            "attendance_review_status": (
+                sheet.attendance_review_status
+            ),
+
+            "attendance_snapshot_hash": (
+                sheet.attendance_snapshot_hash
+            ),
+
+            "calculation_review_status": (
+                sheet.calculation_review_status
+            ),
+
+            "forced": True,
+
+            "recalculated_before_force": (
+                force_recalculated
+            ),
+
+            "accepted_pending_reasons": (
+                original_pending_reasons
+            ),
+
+            "accepted_pending_attendance_dates": (
+                original_pending_attendance_dates
+            ),
+
+            "accepted_pending_leave_dates": (
+                original_pending_leave_dates
+            ),
+
+            "accepted_missing_shift_dates": (
+                original_missing_shift_dates
+            ),
+        },
+        reason=reason,
+    )
+
+    return sheet
+
+
 # ============================================================
 # ATTENDANCE ADMIN APPROVAL
 # ============================================================
@@ -3594,6 +4463,7 @@ def approve_ready_attendance_for_month(
     }
 
 
+
 # ============================================================
 # ADMIN DEDUCTION DECISION
 # ============================================================
@@ -3607,13 +4477,26 @@ def apply_salary_deduction_decision(
     reason=None,
 ):
     """
-    Admin can choose:
+    Apply one explicit Admin deduction decision.
+
+    Available decisions:
 
         system
-        no_deduction
-        custom
+            Use the system calculated deduction.
 
-    The original system calculation remains unchanged.
+        no_deduction
+            Use zero system/attendance deduction.
+
+        custom
+            Use the supplied custom deduction amount.
+
+    A separate typed reason is not required for normal workflow
+    approval. When No Deduction or Custom Deduction is selected and
+    no reason is supplied, a deterministic audit reason is generated
+    automatically. Force Final Approval still has its own mandatory
+    Super Admin reason in the view workflow.
+
+    The original system calculation is never overwritten.
     """
     sheet = (
         MonthlySalarySheet.objects
@@ -3634,7 +4517,7 @@ def apply_salary_deduction_decision(
     decision = (
         decision
         or ""
-    ).strip()
+    ).strip().lower()
 
     valid_decisions = {
         "system",
@@ -3665,6 +4548,10 @@ def apply_salary_deduction_decision(
             sheet.effective_deduction
         ),
 
+        "total_deduction": (
+            sheet.total_deduction
+        ),
+
         "final_salary": (
             sheet.final_salary
         ),
@@ -3676,11 +4563,9 @@ def apply_salary_deduction_decision(
 
     elif decision == "no_deduction":
         if not reason:
-            raise ValueError(
-                (
-                    "Reason is required when "
-                    "Admin chooses No Deduction."
-                )
+            reason = (
+                "Admin selected No Deduction "
+                "from the salary workflow."
             )
 
         sheet.custom_deduction_amount = (
@@ -3721,11 +4606,9 @@ def apply_salary_deduction_decision(
             )
 
         if not reason:
-            raise ValueError(
-                (
-                    "Reason is required for "
-                    "custom deduction."
-                )
+            reason = (
+                "Admin selected Custom Deduction "
+                "from the salary workflow."
             )
 
         sheet.custom_deduction_amount = (
@@ -3801,6 +4684,10 @@ def apply_salary_deduction_decision(
                 sheet.effective_deduction
             ),
 
+            "total_deduction": (
+                sheet.total_deduction
+            ),
+
             "final_salary": (
                 sheet.final_salary
             ),
@@ -3809,7 +4696,6 @@ def apply_salary_deduction_decision(
     )
 
     return sheet
-
 
 # ============================================================
 # CALCULATION ADMIN REVIEW
@@ -4310,6 +5196,22 @@ def approve_salary_sheet(
     # --------------------------------------------------------
     # NORMAL FINAL APPROVAL VALIDATION
     # --------------------------------------------------------
+
+    if (
+        sheet.batch
+        and sheet.batch.status in [
+            "approved",
+            "wallet_posted",
+            "closed",
+        ]
+    ):
+        raise ValueError(
+            (
+                "Payroll batch is already finalized. "
+                "Reopen/correct the payroll workflow before "
+                "approving a draft salary in this month."
+            )
+        )
 
     if not validate_salary_attendance_snapshot(
         sheet,
@@ -5541,17 +6443,26 @@ def add_manual_employee_debit(
     )
 
 
+
 # ============================================================
 # SALARY WALLET REFERENCE
 # ============================================================
 
 def make_salary_wallet_reference(
     sheet,
+    credit_number=1,
 ):
     """
-    Stable reference prevents duplicate salary credit.
+    Stable salary credit reference.
+
+    The first approval keeps the original deterministic reference.
+
+    If an approved salary is later unlocked, its wallet credit is
+    reversed. A later re-approval must create a NEW credit instead of
+    incorrectly reusing the already-reversed first credit. Re-approval
+    cycles therefore use a deterministic numbered suffix.
     """
-    return (
+    base_reference = (
         f"SALARY-"
         f"{sheet.year:04d}-"
         f"{sheet.month:02d}-"
@@ -5560,6 +6471,120 @@ def make_salary_wallet_reference(
         f"SHEET-"
         f"{sheet.id}"
     )
+
+    try:
+        credit_number = int(
+            credit_number
+            or 1
+        )
+    except (
+        TypeError,
+        ValueError,
+    ):
+        credit_number = 1
+
+    if credit_number <= 1:
+        return base_reference
+
+    return (
+        f"{base_reference}-"
+        f"CREDIT-{credit_number}"
+    )
+
+
+def make_salary_wallet_reversal_reference(
+    sheet,
+    credit_transaction,
+):
+    """
+    One deterministic reversal reference per salary-credit transaction.
+    """
+    return (
+        f"SALARY-REVERSAL-"
+        f"{sheet.id}-"
+        f"{credit_transaction.id}"
+    )
+
+
+def get_salary_credit_transactions(
+    sheet,
+):
+    """
+    Return all salary-credit transactions for one salary sheet.
+    """
+    return list(
+        EmployeeWalletTransaction.objects
+        .filter(
+            salary_sheet=sheet,
+            transaction_type="salary_credit",
+            direction="credit",
+        )
+        .order_by(
+            "-id"
+        )
+    )
+
+
+def get_salary_reversal_reference_set(
+    sheet,
+):
+    """
+    Return reversal references already recorded for this salary sheet.
+    """
+    return set(
+        EmployeeWalletTransaction.objects
+        .filter(
+            salary_sheet=sheet,
+            transaction_type="salary_reversal",
+            direction="debit",
+        )
+        .values_list(
+            "reference",
+            flat=True,
+        )
+    )
+
+
+def get_active_salary_credit_transaction(
+    sheet,
+):
+    """
+    Return the newest salary credit that has not been reversed.
+
+    This is the authoritative wallet-credit state. It prevents a salary
+    from being marked Credited merely because an old, already-reversed
+    salary_credit row still exists.
+    """
+    credits = (
+        get_salary_credit_transactions(
+            sheet
+        )
+    )
+
+    if not credits:
+        return None
+
+    reversal_references = (
+        get_salary_reversal_reference_set(
+            sheet
+        )
+    )
+
+    for credit in credits:
+        expected_reversal = (
+            make_salary_wallet_reversal_reference(
+                sheet,
+                credit,
+            )
+        )
+
+        if (
+            expected_reversal
+            not in reversal_references
+        ):
+            return credit
+
+    return None
 
 
 # ============================================================
@@ -5574,21 +6599,26 @@ def credit_salary_to_employee_wallet(
     """
     Credit an approved salary to the employee wallet.
 
-    This service is called automatically by final salary approval.
-    It is also safe to call as a backward-compatible catch-up for
-    salaries approved before automatic wallet credit was enabled.
+    Final salary approval calls this automatically.
 
-    Requirements:
+    Important safety rules:
+
     - salary must be Approved;
-    - approved_final_salary snapshot must exist;
-    - duplicate reference cannot be credited twice.
-
-    The deterministic reference and salary-sheet row lock make the
-    operation idempotent for normal application usage.
+    - a closed payroll cannot receive a missing/new credit;
+    - one active salary credit can exist at a time;
+    - a previous credit that was reversed does NOT block a later
+      re-approval credit;
+    - every re-approval credit gets a new deterministic reference;
+    - retrying the same approval remains idempotent because the salary
+      sheet is locked and an existing active credit is reused;
+    - the active wallet credit amount must match the approved salary.
     """
     sheet = (
         MonthlySalarySheet.objects
         .select_for_update()
+        .select_related(
+            "batch"
+        )
         .get(
             id=sheet.id
         )
@@ -5618,50 +6648,46 @@ def credit_salary_to_employee_wallet(
             "Approved salary cannot be negative."
         )
 
-    if amount == 0:
-        # Zero salary does not create useless wallet transaction,
-        # but posting state is still completed.
-        sheet.is_wallet_credited = True
-        sheet.wallet_status = "credited"
-        sheet.wallet_credited_at = timezone.now()
-
-        sheet.save(
-            update_fields=[
-                "is_wallet_credited",
-                "wallet_status",
-                "wallet_credited_at",
-                "updated_at",
-            ]
-        )
-
-        return None
-
-    reference = (
-        sheet.wallet_reference
-        or make_salary_wallet_reference(
+    active_credit = (
+        get_active_salary_credit_transaction(
             sheet
         )
     )
 
-    existing = (
-        EmployeeWalletTransaction.objects
-        .filter(
-            salary_sheet=sheet,
-            transaction_type="salary_credit",
-            reference=reference,
-        )
-        .first()
-    )
+    # --------------------------------------------------------
+    # EXISTING ACTIVE CREDIT
+    #
+    # Reconcile the salary flags instead of crediting twice.
+    # --------------------------------------------------------
 
-    if existing:
+    if active_credit:
+        if (
+            money(
+                active_credit.amount
+            )
+            != amount
+        ):
+            raise ValueError(
+                (
+                    "Existing active salary wallet credit "
+                    "does not match the approved final salary. "
+                    "Unlock/reverse the salary before changing "
+                    "the approved amount."
+                )
+            )
+
         sheet.is_wallet_credited = True
         sheet.wallet_status = "credited"
-        sheet.wallet_reference = reference
+        sheet.wallet_reference = (
+            active_credit.reference
+        )
 
         if not sheet.wallet_credited_at:
             sheet.wallet_credited_at = (
-                existing.created_at
+                active_credit.created_at
             )
+
+        sheet.wallet_reversed_at = None
 
         sheet.save(
             update_fields=[
@@ -5669,11 +6695,112 @@ def credit_salary_to_employee_wallet(
                 "wallet_status",
                 "wallet_reference",
                 "wallet_credited_at",
+                "wallet_reversed_at",
                 "updated_at",
             ]
         )
 
-        return existing
+        return active_credit
+
+    # --------------------------------------------------------
+    # CLOSED MONTH SAFETY
+    #
+    # Existing active credit reconciliation above is harmless,
+    # but a closed month must not receive a new/missing credit.
+    # --------------------------------------------------------
+
+    if (
+        sheet.batch
+        and sheet.batch.status == "closed"
+    ):
+        raise ValueError(
+            (
+                "Payroll month is closed. "
+                "Reopen the payroll before creating "
+                "a missing salary wallet credit."
+            )
+        )
+
+    # --------------------------------------------------------
+    # ZERO SALARY
+    #
+    # No useless transaction row is created. Unlock/reversal
+    # understands this zero-credit state and can reverse the
+    # posting state without looking for a wallet transaction.
+    # --------------------------------------------------------
+
+    if amount == 0:
+        sheet.is_wallet_credited = True
+        sheet.wallet_status = "credited"
+        sheet.wallet_reference = (
+            make_salary_wallet_reference(
+                sheet,
+                1,
+            )
+        )
+        sheet.wallet_credited_at = (
+            timezone.now()
+        )
+        sheet.wallet_reversed_at = None
+
+        sheet.save(
+            update_fields=[
+                "is_wallet_credited",
+                "wallet_status",
+                "wallet_reference",
+                "wallet_credited_at",
+                "wallet_reversed_at",
+                "updated_at",
+            ]
+        )
+
+        create_salary_audit_log(
+            action="wallet_credited",
+            created_by=created_by,
+            payroll_batch=sheet.batch,
+            salary_sheet=sheet,
+            new_values={
+                "amount": (
+                    Decimal("0.00")
+                ),
+                "reference": (
+                    sheet.wallet_reference
+                ),
+                "zero_amount": True,
+            },
+        )
+
+        return None
+
+    # --------------------------------------------------------
+    # NEW CREDIT CYCLE
+    #
+    # If all earlier credits were reversed, create the next
+    # deterministic credit reference rather than reusing an old
+    # reversed credit.
+    # --------------------------------------------------------
+
+    previous_credit_count = (
+        EmployeeWalletTransaction.objects
+        .filter(
+            salary_sheet=sheet,
+            transaction_type="salary_credit",
+            direction="credit",
+        )
+        .count()
+    )
+
+    credit_number = (
+        previous_credit_count
+        + 1
+    )
+
+    reference = (
+        make_salary_wallet_reference(
+            sheet,
+            credit_number,
+        )
+    )
 
     transaction_obj = (
         create_employee_wallet_transaction(
@@ -5691,20 +6818,29 @@ def credit_salary_to_employee_wallet(
         )
     )
 
+    # create_employee_wallet_transaction() has global reference
+    # idempotency. If it returned an old transaction unexpectedly,
+    # its amount must still agree with the immutable approval amount.
+    if (
+        transaction_obj
+        and money(
+            transaction_obj.amount
+        )
+        != amount
+    ):
+        raise ValueError(
+            (
+                "Salary wallet reference already exists "
+                "with a different amount."
+            )
+        )
+
     sheet.is_wallet_credited = True
-
-    sheet.wallet_status = (
-        "credited"
-    )
-
-    sheet.wallet_reference = (
-        reference
-    )
-
+    sheet.wallet_status = "credited"
+    sheet.wallet_reference = reference
     sheet.wallet_credited_at = (
         timezone.now()
     )
-
     sheet.wallet_reversed_at = None
 
     sheet.save(
@@ -5726,6 +6862,9 @@ def credit_salary_to_employee_wallet(
         new_values={
             "amount": amount,
             "reference": reference,
+            "credit_number": (
+                credit_number
+            ),
         },
     )
 
@@ -5743,63 +6882,71 @@ def reverse_salary_from_employee_wallet(
     comment=None,
 ):
     """
-    Reverse ORIGINAL wallet credit amount.
+    Reverse the currently ACTIVE salary wallet credit.
 
-    Do not use the current salary amount because salary could have
-    been edited after unlocking.
+    The reversal always uses the exact original credit transaction
+    amount. It never uses a recalculated/current salary amount.
+
+    This function is cycle-safe:
+
+        approve -> credit #1
+        unlock  -> reverse credit #1
+        approve -> credit #2
+        unlock  -> reverse credit #2
+
+    A zero-value salary has no wallet transaction, so its credited
+    posting state is reversed without creating a zero debit row.
     """
     sheet = (
         MonthlySalarySheet.objects
         .select_for_update()
+        .select_related(
+            "batch"
+        )
         .get(
             id=sheet.id
         )
     )
 
-    if not sheet.is_wallet_credited:
+    if (
+        not sheet.is_wallet_credited
+        and sheet.wallet_status != "credited"
+    ):
         return None
 
-    original_credit = (
-        EmployeeWalletTransaction.objects
-        .filter(
-            salary_sheet=sheet,
-            transaction_type="salary_credit",
-        )
-        .order_by(
-            "-created_at"
-        )
-        .first()
-    )
-
-    if not original_credit:
-        raise ValueError(
-            (
-                "Salary is marked wallet credited "
-                "but original wallet credit "
-                "transaction was not found."
+    approved_amount = money(
+        (
+            sheet.approved_final_salary
+            if (
+                sheet.approved_final_salary
+                is not None
             )
+            else sheet.final_salary
         )
-
-    reversal_reference = (
-        f"SALARY-REVERSAL-"
-        f"{sheet.id}-"
-        f"{original_credit.id}"
     )
 
-    existing_reversal = (
-        EmployeeWalletTransaction.objects
-        .filter(
-            reference=reversal_reference
+    active_credit = (
+        get_active_salary_credit_transaction(
+            sheet
         )
-        .first()
     )
 
-    if existing_reversal:
+    # --------------------------------------------------------
+    # ZERO-SALARY POSTING
+    # --------------------------------------------------------
+
+    if (
+        active_credit is None
+        and approved_amount == 0
+    ):
+        reversed_at = (
+            timezone.now()
+        )
+
         sheet.is_wallet_credited = False
         sheet.wallet_status = "reversed"
-
         sheet.wallet_reversed_at = (
-            existing_reversal.created_at
+            reversed_at
         )
 
         sheet.save(
@@ -5811,10 +6958,147 @@ def reverse_salary_from_employee_wallet(
             ]
         )
 
+        create_salary_audit_log(
+            action="wallet_reversed",
+            created_by=created_by,
+            payroll_batch=sheet.batch,
+            salary_sheet=sheet,
+            old_values={
+                "credited_amount": (
+                    Decimal("0.00")
+                ),
+            },
+            new_values={
+                "wallet_status": (
+                    "reversed"
+                ),
+                "zero_amount": True,
+            },
+            reason=(
+                comment
+                or (
+                    f"Zero salary posting reversed "
+                    f"for {sheet.month}/{sheet.year}."
+                )
+            ),
+        )
+
+        return None
+
+    # --------------------------------------------------------
+    # STATE RECONCILIATION
+    #
+    # If every credit is already reversed but the sheet flags
+    # still say Credited, repair the flags from the latest
+    # deterministic reversal instead of creating a duplicate.
+    # --------------------------------------------------------
+
+    if active_credit is None:
+        credits = (
+            get_salary_credit_transactions(
+                sheet
+            )
+        )
+
+        if credits:
+            latest_credit = credits[
+                0
+            ]
+
+            reversal_reference = (
+                make_salary_wallet_reversal_reference(
+                    sheet,
+                    latest_credit,
+                )
+            )
+
+            existing_reversal = (
+                EmployeeWalletTransaction.objects
+                .filter(
+                    salary_sheet=sheet,
+                    transaction_type="salary_reversal",
+                    direction="debit",
+                    reference=(
+                        reversal_reference
+                    ),
+                )
+                .first()
+            )
+
+            if existing_reversal:
+                sheet.is_wallet_credited = False
+                sheet.wallet_status = "reversed"
+                sheet.wallet_reference = (
+                    latest_credit.reference
+                )
+                sheet.wallet_reversed_at = (
+                    existing_reversal.created_at
+                )
+
+                sheet.save(
+                    update_fields=[
+                        "is_wallet_credited",
+                        "wallet_status",
+                        "wallet_reference",
+                        "wallet_reversed_at",
+                        "updated_at",
+                    ]
+                )
+
+                return existing_reversal
+
+        raise ValueError(
+            (
+                "Salary is marked wallet credited "
+                "but no active salary credit transaction "
+                "was found."
+            )
+        )
+
+    reversal_reference = (
+        make_salary_wallet_reversal_reference(
+            sheet,
+            active_credit,
+        )
+    )
+
+    existing_reversal = (
+        EmployeeWalletTransaction.objects
+        .filter(
+            salary_sheet=sheet,
+            transaction_type="salary_reversal",
+            direction="debit",
+            reference=(
+                reversal_reference
+            ),
+        )
+        .first()
+    )
+
+    if existing_reversal:
+        sheet.is_wallet_credited = False
+        sheet.wallet_status = "reversed"
+        sheet.wallet_reference = (
+            active_credit.reference
+        )
+        sheet.wallet_reversed_at = (
+            existing_reversal.created_at
+        )
+
+        sheet.save(
+            update_fields=[
+                "is_wallet_credited",
+                "wallet_status",
+                "wallet_reference",
+                "wallet_reversed_at",
+                "updated_at",
+            ]
+        )
+
         return existing_reversal
 
     amount = money(
-        original_credit.amount
+        active_credit.amount
     )
 
     if not comment:
@@ -5837,11 +7121,10 @@ def reverse_salary_from_employee_wallet(
     )
 
     sheet.is_wallet_credited = False
-
-    sheet.wallet_status = (
-        "reversed"
+    sheet.wallet_status = "reversed"
+    sheet.wallet_reference = (
+        active_credit.reference
     )
-
     sheet.wallet_reversed_at = (
         timezone.now()
     )
@@ -5850,6 +7133,7 @@ def reverse_salary_from_employee_wallet(
         update_fields=[
             "is_wallet_credited",
             "wallet_status",
+            "wallet_reference",
             "wallet_reversed_at",
             "updated_at",
         ]
@@ -5862,15 +7146,20 @@ def reverse_salary_from_employee_wallet(
         salary_sheet=sheet,
         old_values={
             "credited_amount": amount,
+            "credit_reference": (
+                active_credit.reference
+            ),
         },
         new_values={
             "wallet_status": "reversed",
+            "reversal_reference": (
+                reversal_reference
+            ),
         },
         reason=comment,
     )
 
     return transaction_obj
-
 
 # ============================================================
 # POST WHOLE PAYROLL TO WALLETS
@@ -6182,6 +7471,7 @@ def reconcile_payroll_batch(
     }
 
 
+
 # ============================================================
 # UNLOCK APPROVED SALARY
 # ============================================================
@@ -6193,16 +7483,32 @@ def unlock_salary_sheet(
     reason,
 ):
     """
-    Safe salary unlock.
+    Safely unlock one approved salary.
 
-    If wallet was credited:
-        reverse exact original wallet credit first.
+    Workflow:
 
-    Then:
+        approved salary
+            ->
+        reverse the currently active salary wallet credit
+            ->
         salary becomes Draft
-        attendance/calculation must be reviewed again
+            ->
+        calculation becomes Recalculation Required
+            ->
+        monthly payroll batch is moved back to Salary Review when
+        it had already reached a final/posting state
 
-    Closed payroll must first be reopened.
+    Closed payroll must be reopened first.
+
+    Lock order is intentionally:
+
+        payroll batch
+            ->
+        salary sheet
+            ->
+        employee wallet
+
+    so bulk unlock remains safe with payroll approval/posting work.
     """
     reason = (
         reason
@@ -6214,28 +7520,49 @@ def unlock_salary_sheet(
             "Unlock reason is required."
         )
 
-    sheet = (
+    # Read only IDs first so the lock order can start with batch.
+    sheet_reference = (
         MonthlySalarySheet.objects
-        .select_for_update()
-        .select_related(
-            "batch"
+        .only(
+            "id",
+            "batch_id",
         )
         .get(
             id=sheet.id
         )
     )
 
-    if (
-        sheet.batch
-        and sheet.batch.status
-        == "closed"
-    ):
-        raise ValueError(
-            (
-                "Payroll month is closed. "
-                "Reopen the payroll batch first."
+    locked_batch = None
+    old_batch_status = None
+
+    if sheet_reference.batch_id:
+        locked_batch = (
+            PayrollBatch.objects
+            .select_for_update()
+            .get(
+                id=sheet_reference.batch_id
             )
         )
+
+        old_batch_status = (
+            locked_batch.status
+        )
+
+        if locked_batch.status == "closed":
+            raise ValueError(
+                (
+                    "Payroll month is closed. "
+                    "Reopen the payroll batch first."
+                )
+            )
+
+    sheet = (
+        MonthlySalarySheet.objects
+        .select_for_update()
+        .get(
+            id=sheet_reference.id
+        )
+    )
 
     if sheet.status != "approved":
         raise ValueError(
@@ -6257,9 +7584,20 @@ def unlock_salary_sheet(
         "wallet_status": (
             sheet.wallet_status
         ),
+
+        "batch_status": (
+            old_batch_status
+        ),
     }
 
-    if sheet.is_wallet_credited:
+    # --------------------------------------------------------
+    # WALLET REVERSAL
+    # --------------------------------------------------------
+
+    if (
+        sheet.is_wallet_credited
+        or sheet.wallet_status == "credited"
+    ):
         reverse_salary_from_employee_wallet(
             sheet=sheet,
             created_by=unlocked_by,
@@ -6269,6 +7607,10 @@ def unlock_salary_sheet(
         )
 
         sheet.refresh_from_db()
+
+    # --------------------------------------------------------
+    # SALARY RETURNS TO CORRECTION / REVIEW
+    # --------------------------------------------------------
 
     sheet.status = (
         "draft"
@@ -6297,6 +7639,9 @@ def unlock_salary_sheet(
     sheet.calculation_review_status = (
         "recalculation_required"
     )
+
+    sheet.calculation_reviewed_by = None
+    sheet.calculation_reviewed_at = None
 
     sheet.is_recalculation_required = (
         True
@@ -6327,6 +7672,8 @@ def unlock_salary_sheet(
             "approved_final_salary",
 
             "calculation_review_status",
+            "calculation_reviewed_by",
+            "calculation_reviewed_at",
             "is_recalculation_required",
             "recalculation_reason",
 
@@ -6335,10 +7682,76 @@ def unlock_salary_sheet(
         ]
     )
 
+    # --------------------------------------------------------
+    # MONTHLY BATCH ROLLBACK
+    #
+    # Once any approved salary is unlocked, a previously final
+    # batch snapshot is no longer valid. Move the month back to
+    # Salary Review and clear the frozen final/posting metadata.
+    # --------------------------------------------------------
+
+    if (
+        locked_batch
+        and locked_batch.status in [
+            "ready_for_approval",
+            "approved",
+            "wallet_posted",
+        ]
+    ):
+        locked_batch.status = (
+            "salary_review"
+        )
+
+        locked_batch.final_approved_by = None
+        locked_batch.final_approved_at = None
+
+        locked_batch.wallet_posted_by = None
+        locked_batch.wallet_posted_at = None
+
+        locked_batch.approved_employee_count = 0
+
+        locked_batch.approved_total_base_salary = (
+            Decimal("0.00")
+        )
+
+        locked_batch.approved_total_deduction = (
+            Decimal("0.00")
+        )
+
+        locked_batch.approved_total_bonus = (
+            Decimal("0.00")
+        )
+
+        locked_batch.approved_total_final_salary = (
+            Decimal("0.00")
+        )
+
+        locked_batch.version += 1
+
+        locked_batch.save(
+            update_fields=[
+                "status",
+                "final_approved_by",
+                "final_approved_at",
+                "wallet_posted_by",
+                "wallet_posted_at",
+                "approved_employee_count",
+                "approved_total_base_salary",
+                "approved_total_deduction",
+                "approved_total_bonus",
+                "approved_total_final_salary",
+                "version",
+                "updated_at",
+            ]
+        )
+
     create_salary_audit_log(
         action="salary_unlocked",
         created_by=unlocked_by,
-        payroll_batch=sheet.batch,
+        payroll_batch=(
+            locked_batch
+            or sheet.batch
+        ),
         salary_sheet=sheet,
         old_values=old_values,
         new_values={
@@ -6349,12 +7762,23 @@ def unlock_salary_sheet(
             "calculation_review_status": (
                 sheet.calculation_review_status
             ),
+
+            "wallet_status": (
+                sheet.wallet_status
+            ),
+
+            "batch_status": (
+                (
+                    locked_batch.status
+                    if locked_batch
+                    else old_batch_status
+                )
+            ),
         },
         reason=reason,
     )
 
     return sheet
-
 
 # ============================================================
 # CLOSE PAYROLL MONTH

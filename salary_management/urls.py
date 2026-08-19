@@ -30,11 +30,12 @@ from .views import (
     salary_bulk_calculation_approve,
 
     # ========================================================
-    # FINAL SALARY APPROVAL
+    # FINAL SALARY APPROVAL / BULK MAINTENANCE
     # ========================================================
     salary_approve,
     salary_bulk_final_approve,
     salary_bulk_force_final_approve,
+    salary_bulk_unlock,
     salary_unlock,
     salary_delete,
 
@@ -124,6 +125,7 @@ urlpatterns = [
     # Attendance Approved
     # -> Calculation Approved
     # -> Final Salary Approved
+    # -> Employee Wallet Credited Automatically
     # --------------------------------------------------------
 
     path(
@@ -141,13 +143,31 @@ urlpatterns = [
     # approval workflow when the authorized Super Admin
     # supplies the required reason.
     #
-    # Wallet credit is still NOT performed here.
+    # The approved final salary is credited to the employee
+    # wallet automatically inside the force-approval workflow.
     # --------------------------------------------------------
 
     path(
         'bulk/force-final-approve/',
         salary_bulk_force_final_approve,
         name='salary_bulk_force_final_approve',
+    ),
+
+    # --------------------------------------------------------
+    # BULK SALARY UNLOCK
+    #
+    # Supports:
+    # - selected approved salaries
+    # - unlock_all=1 for all approved salaries in the month
+    #
+    # Existing salary wallet credit is safely reversed by the
+    # unlock service before the salary returns to Draft.
+    # --------------------------------------------------------
+
+    path(
+        'bulk/unlock/',
+        salary_bulk_unlock,
+        name='salary_bulk_unlock',
     ),
 
 
@@ -160,6 +180,14 @@ urlpatterns = [
         payroll_batch_approve,
         name='payroll_batch_approve',
     ),
+
+    # --------------------------------------------------------
+    # BACKWARD-COMPATIBLE WALLET POST ROUTE
+    #
+    # New final salary approval credits employee wallets
+    # automatically. Keep this route only for older/catch-up
+    # payroll records that may still require reconciliation.
+    # --------------------------------------------------------
 
     path(
         'payroll-batch/<int:batch_id>/wallet-post/',

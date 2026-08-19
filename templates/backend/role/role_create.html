@@ -3,676 +3,366 @@
 {% block title %}Create Role{% endblock %}
 
 {% block content %}
+
 <style>
+  /* =========================================================
+     PAGE / MASTER LAYOUT FIX
+  ========================================================= */
+
   html,
   body {
     overflow-x: hidden !important;
-    background: #f4f7fb !important;
+    background: #f5f7fb !important;
   }
 
-  .role_create_page,
-  .role_create_page * {
+  /*
+     This class is added only while Create Role is open.
+     It prevents the master flex/min-height layout from creating
+     unnecessary trailing blank space after the footer.
+  */
+  .master.role-create-layout-active .master-shell,
+  .master.role-create-layout-active .master-main-area {
+    min-height: 0 !important;
+  }
+
+  .master.role-create-layout-active .master-content-area {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+
+    padding-bottom: 16px !important;
+  }
+
+  .master.role-create-layout-active .master-content-container {
+    min-height: 0 !important;
+  }
+
+  .master.role-create-layout-active .master-footer-area {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+
+    padding-top: 0 !important;
+    padding-bottom: 16px !important;
+  }
+
+  .master.role-create-layout-active .modern-footer {
+    margin-bottom: 0 !important;
+  }
+
+
+  /* =========================================================
+     PAGE VARIABLES
+  ========================================================= */
+
+  .role-create-page,
+  .role-create-page *,
+  .role-create-page *::before,
+  .role-create-page *::after {
     box-sizing: border-box !important;
+    font-weight: 400 !important;
   }
 
-  .role_create_page {
+  .role-create-page {
     --rc-primary: #2563eb;
     --rc-primary-dark: #1d4ed8;
+    --rc-primary-deep: #1e40af;
+
     --rc-primary-soft: #eff6ff;
     --rc-primary-border: #bfdbfe;
 
     --rc-success: #15803d;
-    --rc-success-soft: #dcfce7;
+    --rc-success-soft: #f0fdf4;
     --rc-success-border: #bbf7d0;
 
     --rc-warning: #a16207;
-    --rc-warning-soft: #fef3c7;
+    --rc-warning-soft: #fffbeb;
     --rc-warning-border: #fde68a;
 
     --rc-danger: #dc2626;
-    --rc-danger-soft: #fee2e2;
+    --rc-danger-soft: #fef2f2;
     --rc-danger-border: #fecaca;
 
-    --rc-purple: #7c3aed;
-    --rc-purple-soft: #ede9fe;
-    --rc-purple-border: #ddd6fe;
-
-    --rc-cyan: #0e7490;
-    --rc-cyan-soft: #cffafe;
-    --rc-cyan-border: #a5f3fc;
-
     --rc-text: #172033;
-    --rc-soft: #526078;
-    --rc-muted: #94a3b8;
-    --rc-border: #dce4ef;
+    --rc-text-soft: #526078;
+    --rc-muted: #8291aa;
+
+    --rc-border: #d9e2ec;
+    --rc-border-soft: #e7edf4;
+
     --rc-surface: #ffffff;
+    --rc-surface-soft: #f8fafc;
 
     width: 100%;
     max-width: 100%;
-    padding: 0 !important;
+
+    margin: 0;
+    padding: 0;
+
     color: var(--rc-text);
-    animation: roleCreatePageEnter 0.42s ease both;
+
+    font-family: inherit;
+    font-size: 15px;
+
+    animation:
+      rcPageEnter
+      320ms ease both;
   }
 
-  .role_create_page a {
-    color: inherit;
+  .role-create-page a {
     text-decoration: none !important;
   }
 
-  .role_create_page button,
-  .role_create_page input,
-  .role_create_page select,
-  .role_create_page textarea {
-    font: inherit !important;
+  .role-create-page button,
+  .role-create-page input,
+  .role-create-page textarea,
+  .role-create-page select {
+    font-family: inherit !important;
   }
 
-  .role_create_page svg {
+  .role-create-page button {
+    cursor: pointer;
+  }
+
+  .role-create-page svg {
     display: block !important;
   }
 
-  .role_create_hero {
+
+  /* =========================================================
+     HERO
+  ========================================================= */
+
+  .rc-hero {
     position: relative;
-    min-height: 92px;
+
+    min-height: 124px;
+
     display: flex;
     align-items: center;
-    margin-bottom: 11px;
-    padding: 16px 19px;
+
+    margin-bottom: 12px;
+    padding: 19px 21px;
+
     overflow: hidden;
+
     color: #ffffff;
-    background:
-      linear-gradient(
-        120deg,
-        #5267ef 0%,
-        #377edb 52%,
-        #24b5c5 100%
-      );
-    border-radius: 17px;
-    box-shadow: 0 14px 31px rgba(63, 119, 223, 0.21);
-  }
 
-  .role_create_hero::before,
-  .role_create_hero::after {
-    content: "";
-    position: absolute;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.12);
-    pointer-events: none;
-  }
-
-  .role_create_hero::before {
-    top: -105px;
-    right: -46px;
-    width: 205px;
-    height: 205px;
-    animation: roleCreateBubbleOne 7s ease-in-out infinite;
-  }
-
-  .role_create_hero::after {
-    right: 175px;
-    bottom: -75px;
-    width: 125px;
-    height: 125px;
-    animation: roleCreateBubbleTwo 8s ease-in-out infinite;
-  }
-
-  .role_create_hero_content {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-  }
-
-  .role_create_hero_label {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 4px;
-    color: rgba(255, 255, 255, 0.86);
-    font-size: 0.6rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .role_create_hero_label::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    background: #bbf7d0;
-    border-radius: 50%;
-    box-shadow: 0 0 0 4px rgba(187, 247, 208, 0.16);
-    animation: roleCreatePulse 1.8s ease-in-out infinite;
-  }
-
-  .role_create_hero h1 {
-    margin: 0 !important;
-    color: #ffffff !important;
-    font-size: clamp(1.15rem, 1.8vw, 1.5rem) !important;
-    font-weight: 950 !important;
-    line-height: 1.1 !important;
-    letter-spacing: -0.035em;
-  }
-
-  .role_create_hero p {
-    margin: 5px 0 0 !important;
-    color: rgba(255, 255, 255, 0.84) !important;
-    font-size: 0.67rem !important;
-    font-weight: 700 !important;
-  }
-
-  .role_create_back_button {
-    min-height: 40px;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 7px !important;
-    padding: 8px 13px !important;
-    margin: 0 !important;
-    color: var(--rc-primary-dark) !important;
-    background: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.72) !important;
-    border-radius: 11px !important;
-    font-size: 0.68rem !important;
-    font-weight: 950 !important;
-    line-height: 1 !important;
-    white-space: nowrap;
-    box-shadow: 0 9px 20px rgba(15, 23, 42, 0.16) !important;
-    transition:
-      color 180ms ease,
-      transform 180ms ease,
-      box-shadow 180ms ease !important;
-  }
-
-  .role_create_back_button svg {
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 16px !important;
-    transition: transform 180ms ease;
-  }
-
-  .role_create_back_button:hover {
-    color: var(--rc-primary) !important;
-    transform: translateY(-3px);
-    box-shadow: 0 14px 27px rgba(15, 23, 42, 0.21) !important;
-  }
-
-  .role_create_back_button:hover svg {
-    transform: translateX(-3px);
-  }
-
-  .role_create_summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 9px;
-    margin-bottom: 11px;
-  }
-
-  .role_create_summary_card {
-    position: relative;
-    min-height: 72px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    overflow: hidden;
-    background: #ffffff;
-    border: 1px solid var(--rc-border);
-    border-radius: 14px;
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
-    animation: roleCreateCardEnter 0.4s ease both;
-    transition:
-      transform 180ms ease,
-      border-color 180ms ease,
-      box-shadow 180ms ease;
-  }
-
-  .role_create_summary_card:nth-child(2) {
-    animation-delay: 0.05s;
-  }
-
-  .role_create_summary_card:nth-child(3) {
-    animation-delay: 0.1s;
-  }
-
-  .role_create_summary_card::after {
-    content: "";
-    position: absolute;
-    right: -33px;
-    bottom: -37px;
-    width: 92px;
-    height: 92px;
-    background: #f2f6ff;
-    border-radius: 50%;
-    transition: transform 220ms ease;
-  }
-
-  .role_create_summary_card:hover {
-    transform: translateY(-4px);
-    border-color: var(--rc-primary-border);
-    box-shadow: 0 15px 32px rgba(37, 99, 235, 0.11);
-  }
-
-  .role_create_summary_card:hover::after {
-    transform: scale(1.18);
-  }
-
-  .role_create_summary_icon {
-    position: relative;
-    z-index: 2;
-    width: 41px;
-    height: 41px;
-    min-width: 41px;
-    display: grid;
-    place-items: center;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    transition: transform 200ms cubic-bezier(.2, .8, .2, 1);
-  }
-
-  .role_create_summary_card:hover
-  .role_create_summary_icon {
-    transform: rotate(-6deg) scale(1.08);
-  }
-
-  .role_create_summary_icon svg {
-    width: 20px !important;
-    height: 20px !important;
-  }
-
-  .role_create_summary_icon.blue {
-    color: var(--rc-primary);
-    background: var(--rc-primary-soft);
-    border-color: var(--rc-primary-border);
-  }
-
-  .role_create_summary_icon.green {
-    color: var(--rc-success);
-    background: var(--rc-success-soft);
-    border-color: var(--rc-success-border);
-  }
-
-  .role_create_summary_icon.purple {
-    color: var(--rc-purple);
-    background: var(--rc-purple-soft);
-    border-color: var(--rc-purple-border);
-  }
-
-  .role_create_summary_copy {
-    position: relative;
-    z-index: 2;
-    min-width: 0;
-  }
-
-  .role_create_summary_label {
-    color: var(--rc-soft);
-    font-size: 0.54rem;
-    font-weight: 950;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
-  }
-
-  .role_create_summary_value {
-    margin: 4px 0 0 !important;
-    overflow: hidden;
-    color: var(--rc-text);
-    font-size: 0.84rem;
-    font-weight: 950;
-    line-height: 1.15;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .role_create_form_shell {
-    position: relative;
-    overflow: visible;
-    margin-bottom: 18px;
-    background: var(--rc-surface);
-    border: 1px solid var(--rc-border);
-    border-radius: 16px;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.065);
-    animation: roleCreateCardEnter 0.45s ease both;
-  }
-
-  .role_create_form_shell::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 3px;
-    background:
-      linear-gradient(
-        90deg,
-        var(--rc-primary),
-        #06b6d4,
-        var(--rc-purple)
-      );
-    border-radius: 16px 16px 0 0;
-  }
-
-  .role_create_form_header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 14px 11px;
     background:
       radial-gradient(
-        circle at top right,
-        rgba(37, 99, 235, 0.07),
-        transparent 38%
+        circle at 82% 4%,
+        rgba(255, 255, 255, 0.18),
+        transparent 30%
       ),
-      #ffffff;
-    border-bottom: 1px solid var(--rc-border);
-    border-radius: 16px 16px 0 0;
+      linear-gradient(
+        118deg,
+        #4f46e5 0%,
+        #2563eb 52%,
+        #06b6d4 100%
+      );
+
+    border:
+      1px solid
+      rgba(255, 255, 255, 0.18);
+
+    border-radius: 18px;
+
+    box-shadow:
+      0 15px 34px
+      rgba(37, 99, 235, 0.18);
   }
 
-  .role_create_form_title_wrap {
+  .rc-hero::before,
+  .rc-hero::after {
+    content: "";
+
+    position: absolute;
+
+    pointer-events: none;
+
+    background:
+      rgba(255, 255, 255, 0.08);
+
+    border-radius: 50%;
+  }
+
+  .rc-hero::before {
+    top: -130px;
+    right: 135px;
+
+    width: 230px;
+    height: 230px;
+
+    animation:
+      rcHeroBubbleOne
+      8s ease-in-out infinite;
+  }
+
+  .rc-hero::after {
+    right: -55px;
+    bottom: -92px;
+
+    width: 175px;
+    height: 175px;
+
+    animation:
+      rcHeroBubbleTwo
+      7s ease-in-out infinite;
+  }
+
+  .rc-hero-inner {
+    position: relative;
+    z-index: 3;
+
+    width: 100%;
+
     display: flex;
     align-items: center;
-    gap: 9px;
+    justify-content: space-between;
+
+    gap: 20px;
   }
 
-  .role_create_form_title_icon {
-    width: 33px;
-    height: 33px;
-    min-width: 33px;
-    display: grid;
-    place-items: center;
-    color: var(--rc-primary);
-    background: var(--rc-primary-soft);
-    border: 1px solid var(--rc-primary-border);
-    border-radius: 10px;
-    transition:
-      color 180ms ease,
-      background-color 180ms ease,
-      transform 180ms ease;
+  .rc-hero-copy {
+    min-width: 0;
+    flex: 1;
   }
 
-  .role_create_form_shell:hover
-  .role_create_form_title_icon {
-    color: #ffffff;
-    background: var(--rc-primary);
-    transform: rotate(-5deg) scale(1.05);
-  }
-
-  .role_create_form_title_icon svg {
-    width: 17px !important;
-    height: 17px !important;
-  }
-
-  .role_create_form_header h2 {
-    margin: 0 !important;
-    color: var(--rc-text) !important;
-    font-size: 0.78rem !important;
-    font-weight: 950 !important;
-  }
-
-  .role_create_form_header p {
-    margin: 3px 0 0 !important;
-    color: var(--rc-muted) !important;
-    font-size: 0.56rem !important;
-    font-weight: 700 !important;
-  }
-
-  .role_create_form_badge {
+  .rc-hero-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 9px;
-    color: var(--rc-success);
-    background: var(--rc-success-soft);
-    border: 1px solid var(--rc-success-border);
-    border-radius: 999px;
-    font-size: 0.57rem;
-    font-weight: 950;
-    white-space: nowrap;
+
+    gap: 7px;
+
+    margin-bottom: 5px;
+
+    color:
+      rgba(255, 255, 255, 0.88);
+
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
-  .role_create_form_badge::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    background: #22c55e;
-    border-radius: 50%;
-    animation: roleCreatePulse 1.8s ease-in-out infinite;
-  }
-
-  .role_create_form_body {
-    padding: 9px;
-    overflow: visible;
-  }
-
-  /*
-    These rules are scoped to this page so the included partial
-    keeps its backend functionality but receives the same design.
-  */
-
-  .role_create_form_body form {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .role_create_form_body .card {
-    margin-bottom: 8px !important;
-    overflow: visible !important;
-    background: #f8faff !important;
-    border: 1px solid #e7edf5 !important;
-    border-radius: 11px !important;
-    box-shadow: none !important;
-    animation: roleCreateSectionEnter 0.38s ease both;
-    transition:
-      background-color 170ms ease,
-      border-color 170ms ease,
-      box-shadow 170ms ease,
-      transform 170ms ease !important;
-  }
-
-  .role_create_form_body .card:hover {
-    background: #ffffff !important;
-    border-color: #d7e2ff !important;
-    box-shadow: 0 9px 21px rgba(37, 99, 235, 0.055) !important;
-    transform: translateY(-1px);
-  }
-
-  .role_create_form_body .card-header {
-    padding: 9px 10px !important;
-    color: var(--rc-text) !important;
-    background: transparent !important;
-    border-bottom: 1px solid #e7edf5 !important;
-    border-radius: 11px 11px 0 0 !important;
-  }
-
-  .role_create_form_body .card-header h1,
-  .role_create_form_body .card-header h2,
-  .role_create_form_body .card-header h3,
-  .role_create_form_body .card-header h4,
-  .role_create_form_body .card-header h5,
-  .role_create_form_body .card-header h6 {
-    margin: 0 !important;
-    color: var(--rc-text) !important;
-    font-size: 0.68rem !important;
-    font-weight: 950 !important;
-  }
-
-  .role_create_form_body .card-body {
-    padding: 9px !important;
-  }
-
-  .role_create_form_body label {
-    display: block !important;
-    margin: 0 0 4px !important;
-    color: var(--rc-soft) !important;
-    font-size: 0.55rem !important;
-    font-weight: 950 !important;
-  }
-
-  .role_create_form_body input[type="text"],
-  .role_create_form_body input[type="email"],
-  .role_create_form_body input[type="number"],
-  .role_create_form_body input[type="password"],
-  .role_create_form_body input[type="search"],
-  .role_create_form_body select,
-  .role_create_form_body textarea,
-  .role_create_form_body .form-control {
-    width: 100% !important;
-    min-height: 38px !important;
-    padding: 7px 9px !important;
-    margin: 0 !important;
-    color: var(--rc-text) !important;
-    background: #ffffff !important;
-    border: 1px solid var(--rc-border) !important;
-    border-radius: 9px !important;
-    outline: none !important;
-    font-size: 0.65rem !important;
-    font-weight: 700 !important;
-    line-height: 1.2 !important;
-    box-shadow: none !important;
-    transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease,
-      transform 160ms ease !important;
-  }
-
-  .role_create_form_body textarea {
-    min-height: 78px !important;
-    resize: vertical !important;
-  }
-
-  .role_create_form_body input:hover,
-  .role_create_form_body select:hover,
-  .role_create_form_body textarea:hover {
-    border-color: var(--rc-primary-border) !important;
-  }
-
-  .role_create_form_body input:focus,
-  .role_create_form_body select:focus,
-  .role_create_form_body textarea:focus {
-    border-color: var(--rc-primary) !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.09) !important;
-    transform: translateY(-1px);
-  }
-
-  .role_create_form_body .form-group,
-  .role_create_form_body .mb-3,
-  .role_create_form_body .mb-4 {
-    margin-bottom: 8px !important;
-  }
-
-  .role_create_form_body .text-muted,
-  .role_create_form_body .form-text {
-    margin-top: 4px !important;
-    color: var(--rc-muted) !important;
-    font-size: 0.52rem !important;
-    font-weight: 700 !important;
-  }
-
-  .role_create_form_body .invalid-feedback,
-  .role_create_form_body .errorlist {
-    margin: 5px 0 0 !important;
-    padding: 6px 8px !important;
-    color: var(--rc-danger) !important;
-    background: var(--rc-danger-soft) !important;
-    border: 1px solid var(--rc-danger-border) !important;
-    border-radius: 8px !important;
-    font-size: 0.56rem !important;
-    font-weight: 800 !important;
-    line-height: 1.35 !important;
-    list-style: none !important;
-  }
-
-  .role_create_form_body .custom-control,
-  .role_create_form_body .form-check {
+  .rc-live-dot {
     position: relative;
-    min-height: 36px;
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px;
-    padding: 7px 9px !important;
-    margin: 0 0 6px !important;
-    background: #ffffff;
-    border: 1px solid var(--rc-border);
-    border-radius: 9px;
-    transition:
-      border-color 160ms ease,
-      background-color 160ms ease,
-      box-shadow 160ms ease,
-      transform 160ms ease;
+
+    width: 7px;
+    height: 7px;
+    min-width: 7px;
+
+    background: #86efac;
+
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 0 4px
+      rgba(134, 239, 172, 0.15);
   }
 
-  .role_create_form_body .custom-control:hover,
-  .role_create_form_body .form-check:hover {
-    background: var(--rc-primary-soft);
-    border-color: var(--rc-primary-border);
-    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.06);
-    transform: translateY(-1px);
+  .rc-live-dot::after {
+    content: "";
+
+    position: absolute;
+
+    inset: -5px;
+
+    border:
+      1px solid
+      rgba(134, 239, 172, 0.48);
+
+    border-radius: 50%;
+
+    animation:
+      rcLivePulse
+      1.8s ease-out infinite;
   }
 
-  .role_create_form_body .custom-control-input,
-  .role_create_form_body .form-check-input,
-  .role_create_form_body input[type="checkbox"],
-  .role_create_form_body input[type="radio"] {
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 16px !important;
-    min-height: 16px !important;
+  .rc-hero-title {
     margin: 0 !important;
-    accent-color: var(--rc-primary);
-    cursor: pointer;
+
+    color: #ffffff !important;
+
+    font-size:
+      clamp(
+        1.48rem,
+        2.25vw,
+        1.9rem
+      ) !important;
+
+    line-height: 1.15 !important;
+    letter-spacing: -0.03em;
   }
 
-  .role_create_form_body .custom-control-label,
-  .role_create_form_body .form-check-label {
-    margin: 0 !important;
-    color: var(--rc-text) !important;
-    font-size: 0.6rem !important;
-    font-weight: 800 !important;
-    cursor: pointer;
+  .rc-hero-description {
+    max-width: 760px;
+
+    margin: 7px 0 0 !important;
+
+    color:
+      rgba(255, 255, 255, 0.88) !important;
+
+    font-size: 14px !important;
+    line-height: 1.5;
   }
 
-  .role_create_form_body .permission-group,
-  .role_create_form_body .permissions-group,
-  .role_create_form_body .permission-card,
-  .role_create_form_body .permission-section {
-    margin-bottom: 8px !important;
-    padding: 9px !important;
-    background: #f8faff !important;
-    border: 1px solid #e7edf5 !important;
-    border-radius: 10px !important;
-    transition:
-      background-color 170ms ease,
-      border-color 170ms ease,
-      box-shadow 170ms ease,
-      transform 170ms ease !important;
-  }
 
-  .role_create_form_body .permission-group:hover,
-  .role_create_form_body .permissions-group:hover,
-  .role_create_form_body .permission-card:hover,
-  .role_create_form_body .permission-section:hover {
-    background: #ffffff !important;
-    border-color: var(--rc-primary-border) !important;
-    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.055) !important;
-    transform: translateY(-1px);
-  }
+  /* =========================================================
+     HERO BACK BUTTON
+     FORCE ICON + TEXT TO ALWAYS BE VISIBLE
+  ========================================================= */
 
-  .role_create_form_body .btn,
-  .role_create_form_body button[type="submit"],
-  .role_create_form_body input[type="submit"] {
-    min-height: 38px !important;
+  .master .role-create-page .rc-back {
+    position: relative !important;
+    z-index: 20 !important;
+
+    width: auto !important;
+    min-width: 145px !important;
+    min-height: 43px !important;
+
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
-    padding: 8px 13px !important;
+
+    gap: 8px !important;
+
+    flex: 0 0 auto !important;
+
+    padding:
+      9px 14px !important;
+
     margin: 0 !important;
-    border-radius: 9px !important;
-    font-size: 0.65rem !important;
-    font-weight: 950 !important;
-    line-height: 1 !important;
+
+    color:
+      #1d4ed8 !important;
+
+    background:
+      #ffffff !important;
+
+    border:
+      1px solid
+      rgba(255, 255, 255, 0.95) !important;
+
+    border-radius:
+      11px !important;
+
+    font-size:
+      13px !important;
+
+    line-height:
+      1 !important;
+
+    white-space:
+      nowrap !important;
+
+    opacity:
+      1 !important;
+
+    visibility:
+      visible !important;
+
+    box-shadow:
+      0 9px 22px
+      rgba(15, 23, 42, 0.16) !important;
+
     transition:
       color 160ms ease,
       background-color 160ms ease,
@@ -681,233 +371,2058 @@
       transform 160ms ease !important;
   }
 
-  .role_create_form_body .btn-primary,
-  .role_create_form_body button[type="submit"],
-  .role_create_form_body input[type="submit"] {
-    color: #ffffff !important;
+  .master .role-create-page .rc-back span {
+    display: inline-block !important;
+
+    color:
+      #1d4ed8 !important;
+
+    font-size:
+      13px !important;
+
+    line-height:
+      1 !important;
+
+    opacity:
+      1 !important;
+
+    visibility:
+      visible !important;
+  }
+
+  .master .role-create-page .rc-back svg {
+    width:
+      17px !important;
+
+    height:
+      17px !important;
+
+    min-width:
+      17px !important;
+
+    display:
+      block !important;
+
+    color:
+      #1d4ed8 !important;
+
+    opacity:
+      1 !important;
+
+    visibility:
+      visible !important;
+
+    flex:
+      0 0 17px !important;
+
+    transition:
+      transform 160ms ease !important;
+  }
+
+  .master .role-create-page .rc-back svg path {
+    stroke:
+      #1d4ed8 !important;
+  }
+
+  .master .role-create-page .rc-back:hover {
+    color:
+      #2563eb !important;
+
+    background:
+      #eff6ff !important;
+
+    border-color:
+      #bfdbfe !important;
+
+    transform:
+      translateY(-2px) !important;
+
+    box-shadow:
+      0 13px 28px
+      rgba(15, 23, 42, 0.21) !important;
+  }
+
+  .master .role-create-page .rc-back:hover span {
+    color:
+      #2563eb !important;
+  }
+
+  .master .role-create-page .rc-back:hover svg {
+    color:
+      #2563eb !important;
+
+    transform:
+      translateX(-3px);
+  }
+
+  .master .role-create-page .rc-back:hover svg path {
+    stroke:
+      #2563eb !important;
+  }
+
+
+  /* =========================================================
+     MAIN CARD
+  ========================================================= */
+
+  .rc-card {
+    position: relative;
+
+    overflow: visible;
+
+    background:
+      var(--rc-surface);
+
+    border:
+      1px solid
+      var(--rc-border);
+
+    border-radius:
+      17px;
+
+    box-shadow:
+      0 9px 28px
+      rgba(15, 23, 42, 0.055);
+
+    animation:
+      rcCardEnter
+      380ms ease both;
+  }
+
+  .rc-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    right: 18px;
+    left: 18px;
+
+    height: 3px;
+
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        var(--rc-primary),
+        #06b6d4,
+        transparent
+      );
+
+    border-radius:
+      0 0 999px 999px;
+
+    pointer-events: none;
+  }
+
+
+  /* =========================================================
+     CARD HEADER
+  ========================================================= */
+
+  .rc-card-header {
+    min-height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding:
+      13px 15px;
+
+    background:
+      radial-gradient(
+        circle at top right,
+        rgba(37, 99, 235, 0.055),
+        transparent 35%
+      ),
+      #ffffff;
+
+    border-bottom:
+      1px solid
+      var(--rc-border-soft);
+
+    border-radius:
+      17px 17px 0 0;
+  }
+
+  .rc-card-heading {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+  }
+
+  .rc-card-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+
+    display: grid;
+    place-items: center;
+
+    color:
+      var(--rc-primary);
+
+    background:
+      var(--rc-primary-soft);
+
+    border:
+      1px solid
+      var(--rc-primary-border);
+
+    border-radius:
+      10px;
+
+    transition:
+      color 170ms ease,
+      background-color 170ms ease,
+      transform 170ms ease;
+  }
+
+  .rc-card:hover
+  .rc-card-icon {
+    color:
+      #ffffff;
+
+    background:
+      var(--rc-primary);
+
+    transform:
+      rotate(-4deg)
+      scale(1.04);
+  }
+
+  .rc-card-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .rc-card-title {
+    margin: 0 !important;
+
+    color:
+      var(--rc-text) !important;
+
+    font-size:
+      16px !important;
+
+    line-height:
+      1.3;
+  }
+
+  .rc-card-description {
+    margin:
+      3px 0 0 !important;
+
+    color:
+      var(--rc-muted) !important;
+
+    font-size:
+      12px !important;
+
+    line-height:
+      1.4;
+  }
+
+  .rc-status {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    flex-shrink: 0;
+
+    min-height: 31px;
+
+    padding:
+      5px 10px;
+
+    color:
+      var(--rc-success);
+
+    background:
+      var(--rc-success-soft);
+
+    border:
+      1px solid
+      var(--rc-success-border);
+
+    border-radius:
+      999px;
+
+    font-size:
+      12px;
+
+    white-space:
+      nowrap;
+  }
+
+  .rc-status-dot {
+    width: 7px;
+    height: 7px;
+
+    background:
+      #22c55e;
+
+    border-radius:
+      50%;
+  }
+
+
+  /* =========================================================
+     FORM BODY
+  ========================================================= */
+
+  .rc-body {
+    padding: 13px;
+  }
+
+  .rc-form {
+    margin:
+      0 !important;
+  }
+
+
+  /* =========================================================
+     NON FIELD ERROR
+  ========================================================= */
+
+  .rc-form-error {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 8px;
+
+    margin-bottom: 10px;
+
+    padding:
+      9px 10px;
+
+    color:
+      var(--rc-danger);
+
+    background:
+      var(--rc-danger-soft);
+
+    border:
+      1px solid
+      var(--rc-danger-border);
+
+    border-radius:
+      10px;
+
+    font-size:
+      13px;
+
+    line-height:
+      1.45;
+  }
+
+  .rc-form-error svg {
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+
+    margin-top: 1px;
+  }
+
+  .rc-form-error ul,
+  .rc-form-error .errorlist {
+    margin: 0 !important;
+    padding: 0 !important;
+
+    list-style:
+      none !important;
+  }
+
+
+  /* =========================================================
+     ROLE NAME SECTION
+  ========================================================= */
+
+  .rc-role-section {
+    margin-bottom:
+      11px;
+
+    padding:
+      13px;
+
+    background:
+      linear-gradient(
+        180deg,
+        #ffffff,
+        #fbfdff
+      );
+
+    border:
+      1px solid
+      var(--rc-border);
+
+    border-radius:
+      13px;
+
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease;
+  }
+
+  .rc-role-section:hover {
+    border-color:
+      var(--rc-primary-border);
+
+    box-shadow:
+      0 9px 22px
+      rgba(37, 99, 235, 0.06);
+
+    transform:
+      translateY(-1px);
+  }
+
+  .rc-role-heading-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-bottom:
+      10px;
+  }
+
+  .rc-role-heading {
+    min-width: 0;
+  }
+
+  .rc-role-title {
+    margin:
+      0 !important;
+
+    color:
+      var(--rc-text) !important;
+
+    font-size:
+      15px !important;
+
+    line-height:
+      1.3;
+  }
+
+  .rc-role-description {
+    margin:
+      3px 0 0 !important;
+
+    color:
+      var(--rc-muted) !important;
+
+    font-size:
+      12px !important;
+
+    line-height:
+      1.4;
+  }
+
+  .rc-required {
+    flex-shrink: 0;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    min-height: 29px;
+
+    padding:
+      5px 9px;
+
+    color:
+      var(--rc-danger);
+
+    background:
+      var(--rc-danger-soft);
+
+    border:
+      1px solid
+      var(--rc-danger-border);
+
+    border-radius:
+      999px;
+
+    font-size:
+      11px;
+
+    white-space:
+      nowrap;
+  }
+
+  .rc-required::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+
+    background:
+      var(--rc-danger);
+
+    border-radius:
+      50%;
+  }
+
+
+  /* =========================================================
+     ROLE NAME FIELD
+     NO SEARCH / SHIELD ICON
+  ========================================================= */
+
+  .rc-field {
+    min-width: 0;
+  }
+
+  .rc-field-label {
+    display:
+      block !important;
+
+    margin:
+      0 0 6px !important;
+
+    color:
+      var(--rc-text-soft) !important;
+
+    font-size:
+      13px !important;
+  }
+
+  .rc-input-wrap {
+    position:
+      relative;
+  }
+
+  .rc-input-wrap
+  input[type="text"],
+  .rc-input-wrap
+  .form-control {
+    width:
+      100% !important;
+
+    height:
+      45px !important;
+
+    min-height:
+      45px !important;
+
+    margin:
+      0 !important;
+
+    padding:
+      9px 112px 9px 12px !important;
+
+    color:
+      var(--rc-text) !important;
+
+    background:
+      #ffffff !important;
+
+    border:
+      1px solid
+      #cad5e3 !important;
+
+    border-radius:
+      10px !important;
+
+    outline:
+      none !important;
+
+    font-size:
+      14px !important;
+
+    line-height:
+      1.4 !important;
+
+    box-shadow:
+      none !important;
+
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .rc-input-wrap
+  input[type="text"]::placeholder,
+  .rc-input-wrap
+  .form-control::placeholder {
+    color:
+      #9aa7b8 !important;
+  }
+
+  .rc-input-wrap
+  input[type="text"]:hover,
+  .rc-input-wrap
+  .form-control:hover {
+    border-color:
+      var(--rc-primary-border) !important;
+  }
+
+  .rc-input-wrap
+  input[type="text"]:focus,
+  .rc-input-wrap
+  .form-control:focus {
+    border-color:
+      var(--rc-primary) !important;
+
+    box-shadow:
+      0 0 0 3px
+      rgba(37, 99, 235, 0.08) !important;
+
+    transform:
+      translateY(-1px);
+  }
+
+  .rc-name-counter {
+    position:
+      absolute;
+
+    top:
+      50%;
+
+    right:
+      7px;
+
+    min-width:
+      91px;
+
+    padding:
+      5px 7px;
+
+    color:
+      var(--rc-muted);
+
+    background:
+      #f1f5f9;
+
+    border:
+      1px solid
+      #e2e8f0;
+
+    border-radius:
+      7px;
+
+    font-size:
+      11px;
+
+    line-height:
+      1.2;
+
+    text-align:
+      center;
+
+    pointer-events:
+      none;
+
+    transform:
+      translateY(-50%);
+  }
+
+  .rc-field-help {
+    margin-top:
+      6px;
+
+    color:
+      var(--rc-muted);
+
+    font-size:
+      12px;
+
+    line-height:
+      1.45;
+  }
+
+  .rc-field-error {
+    margin-top:
+      6px;
+
+    padding:
+      7px 9px;
+
+    color:
+      var(--rc-danger);
+
+    background:
+      var(--rc-danger-soft);
+
+    border:
+      1px solid
+      var(--rc-danger-border);
+
+    border-radius:
+      8px;
+
+    font-size:
+      12px;
+
+    line-height:
+      1.4;
+  }
+
+  .rc-field-error ul,
+  .rc-field-error .errorlist {
+    margin:
+      0 !important;
+
+    padding:
+      0 !important;
+
+    list-style:
+      none !important;
+  }
+
+
+  /* =========================================================
+     PERMISSION ERROR
+  ========================================================= */
+
+  .rc-permission-error {
+    margin-bottom:
+      10px;
+
+    padding:
+      8px 9px;
+
+    color:
+      var(--rc-danger);
+
+    background:
+      var(--rc-danger-soft);
+
+    border:
+      1px solid
+      var(--rc-danger-border);
+
+    border-radius:
+      9px;
+
+    font-size:
+      12px;
+
+    line-height:
+      1.4;
+  }
+
+  .rc-permission-error ul,
+  .rc-permission-error .errorlist {
+    margin:
+      0 !important;
+
+    padding:
+      0 !important;
+
+    list-style:
+      none !important;
+  }
+
+
+  /* =========================================================
+     PERMISSION MODULE GRID
+     NO "PERMISSION ASSIGNMENT" HEADER
+     NO SEARCH
+     NO GLOBAL COUNTER CARDS
+  ========================================================= */
+
+  .rc-module-grid {
+    display:
+      grid;
+
+    grid-template-columns:
+      repeat(
+        3,
+        minmax(0, 1fr)
+      );
+
+    gap:
+      9px;
+  }
+
+  .rc-module {
+    min-width:
+      0;
+
+    animation:
+      rcModuleEnter
+      320ms ease both;
+  }
+
+  .rc-module-card {
+    height:
+      100%;
+
+    overflow:
+      hidden;
+
+    background:
+      #ffffff;
+
+    border:
+      1px solid
+      var(--rc-border);
+
+    border-radius:
+      12px;
+
+    box-shadow:
+      0 5px 16px
+      rgba(15, 23, 42, 0.04);
+
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease;
+  }
+
+  .rc-module-card:hover {
+    border-color:
+      var(--rc-primary-border);
+
+    box-shadow:
+      0 11px 25px
+      rgba(37, 99, 235, 0.075);
+
+    transform:
+      translateY(-2px);
+  }
+
+
+  /* =========================================================
+     MODULE HEADER
+  ========================================================= */
+
+  .rc-module-header {
+    min-height:
+      49px;
+
+    display:
+      flex;
+
+    align-items:
+      center;
+
+    justify-content:
+      space-between;
+
+    gap:
+      8px;
+
+    padding:
+      8px 9px;
+
+    background:
+      linear-gradient(
+        135deg,
+        #fbfdff,
+        var(--rc-primary-soft)
+      );
+
+    border-bottom:
+      1px solid
+      var(--rc-border-soft);
+  }
+
+  .rc-module-heading {
+    min-width:
+      0;
+
+    display:
+      flex;
+
+    align-items:
+      center;
+
+    gap:
+      7px;
+  }
+
+  .rc-module-icon {
+    width:
+      30px;
+
+    height:
+      30px;
+
+    min-width:
+      30px;
+
+    display:
+      grid;
+
+    place-items:
+      center;
+
+    color:
+      var(--rc-primary);
+
+    background:
+      #ffffff;
+
+    border:
+      1px solid
+      var(--rc-primary-border);
+
+    border-radius:
+      8px;
+
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .rc-module-card:hover
+  .rc-module-icon {
+    color:
+      #ffffff;
+
+    background:
+      var(--rc-primary);
+
+    transform:
+      rotate(-4deg)
+      scale(1.04);
+  }
+
+  .rc-module-icon svg {
+    width:
+      15px;
+
+    height:
+      15px;
+  }
+
+  .rc-module-name {
+    min-width:
+      0;
+
+    overflow:
+      hidden;
+
+    color:
+      var(--rc-primary-dark);
+
+    font-size:
+      13px;
+
+    line-height:
+      1.3;
+
+    white-space:
+      nowrap;
+
+    text-overflow:
+      ellipsis;
+  }
+
+  .rc-module-toggle {
+    min-height:
+      30px;
+
+    display:
+      inline-flex;
+
+    align-items:
+      center;
+
+    justify-content:
+      center;
+
+    flex-shrink:
+      0;
+
+    padding:
+      5px 9px;
+
+    color:
+      var(--rc-primary);
+
+    background:
+      #ffffff;
+
+    border:
+      1px solid
+      var(--rc-primary-border);
+
+    border-radius:
+      8px;
+
+    font-size:
+      12px;
+
+    white-space:
+      nowrap;
+
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  .rc-module-toggle:hover,
+  .rc-module-toggle.selected {
+    color:
+      #ffffff;
+
+    background:
+      var(--rc-primary);
+
+    border-color:
+      var(--rc-primary);
+
+    box-shadow:
+      0 6px 14px
+      rgba(37, 99, 235, 0.16);
+
+    transform:
+      translateY(-1px);
+  }
+
+
+  /* =========================================================
+     MODULE BODY
+  ========================================================= */
+
+  .rc-module-body {
+    max-height:
+      295px;
+
+    overflow-y:
+      auto;
+
+    padding:
+      7px;
+
+    scrollbar-width:
+      thin;
+
+    scrollbar-color:
+      #cbd5e1 transparent;
+  }
+
+  .rc-module-body::-webkit-scrollbar {
+    width:
+      5px;
+  }
+
+  .rc-module-body::-webkit-scrollbar-track {
+    background:
+      transparent;
+  }
+
+  .rc-module-body::-webkit-scrollbar-thumb {
+    background:
+      #cbd5e1;
+
+    border-radius:
+      999px;
+  }
+
+
+  /* =========================================================
+     PERMISSION ITEM
+  ========================================================= */
+
+  .rc-permission {
+    position:
+      relative;
+
+    margin-bottom:
+      5px;
+  }
+
+  .rc-permission:last-child {
+    margin-bottom:
+      0;
+  }
+
+  .rc-permission-input {
+    position:
+      absolute !important;
+
+    width:
+      1px !important;
+
+    height:
+      1px !important;
+
+    opacity:
+      0 !important;
+
+    pointer-events:
+      none !important;
+  }
+
+  .rc-permission-label {
+    width:
+      100%;
+
+    min-height:
+      47px;
+
+    display:
+      flex !important;
+
+    align-items:
+      center !important;
+
+    gap:
+      8px;
+
+    padding:
+      7px 8px !important;
+
+    margin:
+      0 !important;
+
+    color:
+      var(--rc-text-soft) !important;
+
+    background:
+      #ffffff;
+
+    border:
+      1px solid
+      #e5ebf2;
+
+    border-radius:
+      8px;
+
+    cursor:
+      pointer;
+
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  .rc-permission-label:hover {
+    color:
+      var(--rc-primary-dark) !important;
+
+    background:
+      #f8fbff;
+
+    border-color:
+      var(--rc-primary-border);
+
+    transform:
+      translateX(2px);
+  }
+
+  .rc-permission-input:checked +
+  .rc-permission-label {
+    color:
+      var(--rc-primary-dark) !important;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--rc-primary-soft),
+        #ffffff
+      );
+
+    border-color:
+      var(--rc-primary-border);
+
+    box-shadow:
+      inset
+      3px 0 0
+      var(--rc-primary);
+  }
+
+  .rc-permission-input:focus-visible +
+  .rc-permission-label {
+    outline:
+      2px solid
+      var(--rc-primary);
+
+    outline-offset:
+      2px;
+  }
+
+  .rc-checkbox {
+    width:
+      19px;
+
+    height:
+      19px;
+
+    min-width:
+      19px;
+
+    display:
+      grid;
+
+    place-items:
+      center;
+
+    color:
+      transparent;
+
+    background:
+      #ffffff;
+
+    border:
+      1px solid
+      #cbd5e1;
+
+    border-radius:
+      5px;
+
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .rc-checkbox svg {
+    width:
+      12px;
+
+    height:
+      12px;
+  }
+
+  .rc-permission-input:checked +
+  .rc-permission-label
+  .rc-checkbox {
+    color:
+      #ffffff;
+
+    background:
+      var(--rc-primary);
+
+    border-color:
+      var(--rc-primary);
+
+    transform:
+      scale(1.05);
+  }
+
+  .rc-permission-copy {
+    min-width:
+      0;
+
+    flex:
+      1;
+  }
+
+  .rc-permission-name {
+    display:
+      block;
+
+    overflow:
+      hidden;
+
+    color:
+      inherit;
+
+    font-size:
+      13px;
+
+    line-height:
+      1.3;
+
+    white-space:
+      nowrap;
+
+    text-overflow:
+      ellipsis;
+  }
+
+  .rc-permission-code {
+    display:
+      block;
+
+    margin-top:
+      2px;
+
+    overflow:
+      hidden;
+
+    color:
+      var(--rc-muted);
+
+    font-size:
+      11px;
+
+    line-height:
+      1.3;
+
+    white-space:
+      nowrap;
+
+    text-overflow:
+      ellipsis;
+  }
+
+
+  /* =========================================================
+     EMPTY MODULE STATE
+  ========================================================= */
+
+  .rc-empty {
+    grid-column:
+      1 / -1;
+
+    padding:
+      38px 16px;
+
+    color:
+      var(--rc-muted);
+
+    background:
+      var(--rc-surface-soft);
+
+    border:
+      1px dashed
+      var(--rc-border);
+
+    border-radius:
+      12px;
+
+    text-align:
+      center;
+  }
+
+  .rc-empty-icon {
+    width:
+      44px;
+
+    height:
+      44px;
+
+    display:
+      grid;
+
+    place-items:
+      center;
+
+    margin:
+      0 auto 8px;
+
+    color:
+      var(--rc-primary);
+
+    background:
+      var(--rc-primary-soft);
+
+    border:
+      1px solid
+      var(--rc-primary-border);
+
+    border-radius:
+      11px;
+  }
+
+  .rc-empty-icon svg {
+    width:
+      20px;
+
+    height:
+      20px;
+  }
+
+  .rc-empty-title {
+    color:
+      var(--rc-text);
+
+    font-size:
+      14px;
+  }
+
+  .rc-empty-text {
+    margin-top:
+      4px;
+
+    color:
+      var(--rc-muted);
+
+    font-size:
+      12px;
+  }
+
+
+  /* =========================================================
+     FORM FOOTER
+  ========================================================= */
+
+  .rc-footer {
+    position:
+      sticky;
+
+    bottom:
+      0;
+
+    z-index:
+      120;
+
+    display:
+      flex;
+
+    align-items:
+      center;
+
+    justify-content:
+      space-between;
+
+    gap:
+      12px;
+
+    margin:
+      13px -13px -13px;
+
+    padding:
+      11px 13px;
+
+    background:
+      rgba(255, 255, 255, 0.98);
+
+    border-top:
+      1px solid
+      var(--rc-border-soft);
+
+    border-radius:
+      0 0 17px 17px;
+
+    backdrop-filter:
+      blur(11px);
+
+    -webkit-backdrop-filter:
+      blur(11px);
+  }
+
+  .rc-footer-info {
+    min-width:
+      0;
+
+    display:
+      flex;
+
+    align-items:
+      center;
+
+    gap:
+      8px;
+
+    color:
+      var(--rc-muted);
+
+    font-size:
+      12px;
+
+    line-height:
+      1.4;
+  }
+
+  .rc-footer-info-icon {
+    width:
+      29px;
+
+    height:
+      29px;
+
+    min-width:
+      29px;
+
+    display:
+      grid;
+
+    place-items:
+      center;
+
+    color:
+      var(--rc-warning);
+
+    background:
+      var(--rc-warning-soft);
+
+    border:
+      1px solid
+      var(--rc-warning-border);
+
+    border-radius:
+      8px;
+  }
+
+  .rc-footer-info-icon svg {
+    width:
+      15px;
+
+    height:
+      15px;
+  }
+
+  .rc-footer-actions {
+    display:
+      flex;
+
+    align-items:
+      center;
+
+    gap:
+      7px;
+
+    flex-shrink:
+      0;
+  }
+
+  .rc-cancel,
+  .rc-save {
+    min-height:
+      41px;
+
+    display:
+      inline-flex !important;
+
+    align-items:
+      center !important;
+
+    justify-content:
+      center !important;
+
+    gap:
+      7px !important;
+
+    padding:
+      8px 13px !important;
+
+    margin:
+      0 !important;
+
+    border-radius:
+      9px !important;
+
+    font-size:
+      13px !important;
+
+    line-height:
+      1 !important;
+
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .rc-cancel svg,
+  .rc-save svg {
+    width:
+      15px;
+
+    height:
+      15px;
+
+    min-width:
+      15px;
+  }
+
+  .master
+  .role-create-page
+  .rc-cancel {
+    color:
+      var(--rc-text-soft) !important;
+
+    background:
+      #f1f5f9 !important;
+
+    border:
+      1px solid
+      #dbe3ed !important;
+  }
+
+  .master
+  .role-create-page
+  .rc-cancel span {
+    color:
+      var(--rc-text-soft) !important;
+  }
+
+  .master
+  .role-create-page
+  .rc-cancel:hover {
+    color:
+      var(--rc-danger) !important;
+
+    background:
+      var(--rc-danger-soft) !important;
+
+    border-color:
+      var(--rc-danger-border) !important;
+
+    transform:
+      translateY(-2px);
+  }
+
+  .master
+  .role-create-page
+  .rc-cancel:hover span {
+    color:
+      var(--rc-danger) !important;
+  }
+
+  .master
+  .role-create-page
+  .rc-save {
+    color:
+      #ffffff !important;
+
     background:
       linear-gradient(
         135deg,
         var(--rc-primary),
         var(--rc-primary-dark)
       ) !important;
-    border: 1px solid var(--rc-primary) !important;
-    box-shadow: 0 8px 19px rgba(37, 99, 235, 0.22) !important;
+
+    border:
+      1px solid
+      var(--rc-primary) !important;
+
+    box-shadow:
+      0 8px 18px
+      rgba(37, 99, 235, 0.21) !important;
   }
 
-  .role_create_form_body .btn-primary:hover,
-  .role_create_form_body button[type="submit"]:hover,
-  .role_create_form_body input[type="submit"]:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 25px rgba(37, 99, 235, 0.29) !important;
+  .master
+  .role-create-page
+  .rc-save span,
+  .master
+  .role-create-page
+  .rc-save svg {
+    color:
+      #ffffff !important;
   }
 
-  .role_create_form_body .btn-secondary,
-  .role_create_form_body .btn-light {
-    color: var(--rc-soft) !important;
-    background: #edf2f7 !important;
-    border: 1px solid #e2e8f0 !important;
+  .master
+  .role-create-page
+  .rc-save svg path {
+    stroke:
+      #ffffff !important;
   }
 
-  .role_create_form_body .btn-secondary:hover,
-  .role_create_form_body .btn-light:hover {
-    color: var(--rc-danger) !important;
-    background: var(--rc-danger-soft) !important;
-    border-color: var(--rc-danger-border) !important;
-    transform: translateY(-2px);
+  .master
+  .role-create-page
+  .rc-save:hover {
+    transform:
+      translateY(-2px);
+
+    box-shadow:
+      0 12px 25px
+      rgba(37, 99, 235, 0.29) !important;
   }
 
-  .role_create_form_body .select2-container {
-    width: 100% !important;
+  .master
+  .role-create-page
+  .rc-save:disabled {
+    opacity:
+      0.7;
+
+    cursor:
+      wait;
+
+    transform:
+      none !important;
   }
 
-  .role_create_form_body .select2-container .select2-selection {
-    min-height: 38px !important;
-    color: var(--rc-text) !important;
-    background: #ffffff !important;
-    border: 1px solid var(--rc-border) !important;
-    border-radius: 9px !important;
-    box-shadow: none !important;
+  .rc-spinner {
+    width:
+      14px;
+
+    height:
+      14px;
+
+    min-width:
+      14px;
+
+    border:
+      2px solid
+      rgba(255, 255, 255, 0.42);
+
+    border-top-color:
+      #ffffff;
+
+    border-radius:
+      50%;
+
+    animation:
+      rcSpin
+      0.7s linear infinite;
   }
 
-  .role_create_form_body
-  .select2-container--default
-  .select2-selection--multiple {
-    padding: 3px 6px !important;
-  }
 
-  .role_create_form_body
-  .select2-container--default
-  .select2-selection--multiple
-  .select2-selection__choice {
-    margin-top: 3px !important;
-    color: var(--rc-primary-dark) !important;
-    background: var(--rc-primary-soft) !important;
-    border: 1px solid var(--rc-primary-border) !important;
-    border-radius: 999px !important;
-    font-size: 0.55rem !important;
-    font-weight: 850 !important;
-  }
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
 
-  .role_create_form_note {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin: 0 9px 9px;
-    padding: 9px 10px;
-    color: var(--rc-warning);
-    background: var(--rc-warning-soft);
-    border: 1px solid var(--rc-warning-border);
-    border-radius: 9px;
-    font-size: 0.57rem;
-    font-weight: 800;
-    line-height: 1.45;
-  }
-
-  .role_create_form_note svg {
-    width: 15px !important;
-    height: 15px !important;
-    min-width: 15px !important;
-    margin-top: 1px;
-  }
-
-  @media (max-width: 991px) {
-    .role_create_summary {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .role_create_summary_card:last-child {
-      grid-column: 1 / -1;
+  @media (max-width: 1199px) {
+    .rc-module-grid {
+      grid-template-columns:
+        repeat(
+          2,
+          minmax(0, 1fr)
+        );
     }
   }
 
   @media (max-width: 767px) {
-    .role_create_hero_content {
-      align-items: stretch;
-      flex-direction: column;
+    .rc-hero {
+      min-height:
+        auto;
+
+      padding:
+        17px;
     }
 
-    .role_create_back_button {
-      width: 100%;
+    .rc-hero-inner {
+      align-items:
+        stretch;
+
+      flex-direction:
+        column;
     }
 
-    .role_create_summary {
-      grid-template-columns: 1fr;
+    .master
+    .role-create-page
+    .rc-back {
+      width:
+        100% !important;
     }
 
-    .role_create_summary_card:last-child {
-      grid-column: auto;
+    .rc-card-header {
+      align-items:
+        flex-start;
+
+      flex-direction:
+        column;
     }
 
-    .role_create_form_header {
-      align-items: flex-start;
-      flex-direction: column;
+    .rc-status {
+      width:
+        100%;
+
+      justify-content:
+        center;
     }
 
-    .role_create_form_badge {
-      width: 100%;
-      justify-content: center;
+    .rc-role-heading-row {
+      flex-direction:
+        column;
     }
 
-    .role_create_form_body .btn,
-    .role_create_form_body button[type="submit"],
-    .role_create_form_body input[type="submit"] {
-      width: 100%;
+    .rc-required {
+      width:
+        100%;
+
+      justify-content:
+        center;
+    }
+
+    .rc-module-grid {
+      grid-template-columns:
+        1fr;
+    }
+
+    .rc-footer {
+      position:
+        static;
+
+      align-items:
+        stretch;
+
+      flex-direction:
+        column;
+    }
+
+    .rc-footer-actions {
+      display:
+        grid;
+
+      grid-template-columns:
+        repeat(
+          2,
+          minmax(0, 1fr)
+        );
+    }
+
+    .rc-cancel,
+    .rc-save {
+      width:
+        100%;
     }
   }
 
-  @keyframes roleCreatePageEnter {
+  @media (max-width: 520px) {
+    .rc-hero-title {
+      font-size:
+        1.34rem !important;
+    }
+
+    .rc-hero-description {
+      font-size:
+        13px !important;
+    }
+
+    .rc-body {
+      padding:
+        10px;
+    }
+
+    .rc-footer {
+      margin:
+        12px -10px -10px;
+
+      padding:
+        10px;
+    }
+
+    .rc-footer-actions {
+      grid-template-columns:
+        1fr;
+    }
+
+    .rc-input-wrap
+    input[type="text"],
+    .rc-input-wrap
+    .form-control {
+      padding-right:
+        11px !important;
+    }
+
+    .rc-name-counter {
+      position:
+        static;
+
+      display:
+        inline-block;
+
+      margin-top:
+        6px;
+
+      transform:
+        none;
+    }
+  }
+
+
+  /* =========================================================
+     REDUCED MOTION
+  ========================================================= */
+
+  @media (prefers-reduced-motion: reduce) {
+    .role-create-page,
+    .role-create-page *,
+    .role-create-page *::before,
+    .role-create-page *::after {
+      animation-duration:
+        0.01ms !important;
+
+      animation-iteration-count:
+        1 !important;
+
+      transition-duration:
+        0.01ms !important;
+    }
+  }
+
+
+  /* =========================================================
+     ANIMATIONS
+  ========================================================= */
+
+  @keyframes rcPageEnter {
     from {
-      opacity: 0;
-      transform: translateY(12px);
+      opacity:
+        0;
+
+      transform:
+        translateY(8px);
     }
 
     to {
-      opacity: 1;
-      transform: translateY(0);
+      opacity:
+        1;
+
+      transform:
+        translateY(0);
     }
   }
 
-  @keyframes roleCreateCardEnter {
+  @keyframes rcCardEnter {
     from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.985);
+      opacity:
+        0;
+
+      transform:
+        translateY(8px)
+        scale(0.99);
     }
 
     to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
+      opacity:
+        1;
+
+      transform:
+        translateY(0)
+        scale(1);
     }
   }
 
-  @keyframes roleCreateSectionEnter {
+  @keyframes rcModuleEnter {
     from {
-      opacity: 0;
-      transform: translateY(8px);
+      opacity:
+        0;
+
+      transform:
+        translateY(6px)
+        scale(0.99);
     }
 
     to {
-      opacity: 1;
-      transform: translateY(0);
+      opacity:
+        1;
+
+      transform:
+        translateY(0)
+        scale(1);
     }
   }
 
-  @keyframes roleCreateBubbleOne {
+  @keyframes rcHeroBubbleOne {
     0%,
     100% {
-      transform: translateY(0) rotate(0);
+      transform:
+        translateY(0);
     }
 
     50% {
-      transform: translateY(16px) rotate(7deg);
+      transform:
+        translateY(13px);
     }
   }
 
-  @keyframes roleCreateBubbleTwo {
+  @keyframes rcHeroBubbleTwo {
     0%,
     100% {
-      transform: translateY(0) scale(1);
+      transform:
+        translateY(0)
+        scale(1);
     }
 
     50% {
-      transform: translateY(-13px) scale(1.06);
+      transform:
+        translateY(-9px)
+        scale(1.04);
     }
   }
 
-  @keyframes roleCreatePulse {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1);
+  @keyframes rcLivePulse {
+    from {
+      opacity:
+        0.8;
+
+      transform:
+        scale(0.7);
     }
 
-    50% {
-      opacity: 0.65;
-      transform: scale(1.24);
+    to {
+      opacity:
+        0;
+
+      transform:
+        scale(1.7);
+    }
+  }
+
+  @keyframes rcSpin {
+    to {
+      transform:
+        rotate(360deg);
     }
   }
 </style>
 
-<div class="container-fluid role_create_page">
-  <section class="role_create_hero">
-    <div class="role_create_hero_content">
-      <div>
-        <div class="role_create_hero_label">
-          Access Control
+
+<!-- =========================================================
+     CREATE ROLE PAGE
+========================================================= -->
+
+<div
+  class="container-fluid role-create-page"
+  data-page-title="Create Role"
+>
+
+  <!-- =======================================================
+       HERO
+  ======================================================== -->
+
+  <section class="rc-hero">
+
+    <div class="rc-hero-inner">
+
+      <div class="rc-hero-copy">
+
+        <div class="rc-hero-label">
+
+          <span
+            class="rc-live-dot"
+            aria-hidden="true"
+          ></span>
+
+          <span>
+            Access Control
+          </span>
+
         </div>
 
-        <h1>Create Role</h1>
 
-        <p>
-          Create a new system role and assign the required permissions.
+        <h1 class="rc-hero-title">
+          Create Role
+        </h1>
+
+
+        <p class="rc-hero-description">
+          Create a role for your team and choose the system access
+          that users assigned to this role should receive.
         </p>
+
       </div>
 
+
+      <!--
+        hx-boost=false forces normal browser navigation.
+        Icon and text are both explicitly styled above.
+      -->
       <a
         href="{% url 'role_list' %}"
-        class="role_create_back_button"
+        class="rc-back"
+        hx-boost="false"
+        aria-label="Back to Roles"
+        title="Back to Roles"
       >
-        <svg viewBox="0 0 24 24" fill="none">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
             d="M15 18L9 12L15 6"
             stroke="currentColor"
@@ -917,133 +2432,42 @@
           />
         </svg>
 
-        <span>Back to Roles</span>
+
+        <span>
+          Back to Roles
+        </span>
+
       </a>
+
     </div>
+
   </section>
 
-  <section class="role_create_summary">
-    <article class="role_create_summary_card">
-      <div class="role_create_summary_icon blue">
-        <svg viewBox="0 0 24 24" fill="none">
-          <path
-            d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linejoin="round"
-          />
-          <circle
-            cx="12"
-            cy="10"
-            r="2"
-            stroke="currentColor"
-            stroke-width="1.7"
-          />
-          <path
-            d="M9 16C9.5 14.5 10.5 14 12 14C13.5 14 14.5 14.5 15 16"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-          />
-        </svg>
-      </div>
 
-      <div class="role_create_summary_copy">
-        <div class="role_create_summary_label">
-          New Role
-        </div>
+  <!-- =======================================================
+       FORM CARD
+  ======================================================== -->
 
-        <p class="role_create_summary_value">
-          Custom Access
-        </p>
-      </div>
-    </article>
+  <section class="rc-card">
 
-    <article class="role_create_summary_card">
-      <div class="role_create_summary_icon green">
-        <svg viewBox="0 0 24 24" fill="none">
-          <circle
-            cx="8"
-            cy="12"
-            r="3"
-            stroke="currentColor"
-            stroke-width="1.9"
-          />
-          <path
-            d="M11 12H21M17 12V16M14 12V15"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-          />
-        </svg>
-      </div>
+    <header class="rc-card-header">
 
-      <div class="role_create_summary_copy">
-        <div class="role_create_summary_label">
-          Permissions
-        </div>
+      <div class="rc-card-heading">
 
-        <p class="role_create_summary_value">
-          Configurable
-        </p>
-      </div>
-    </article>
+        <div class="rc-card-icon">
 
-    <article class="role_create_summary_card">
-      <div class="role_create_summary_icon purple">
-        <svg viewBox="0 0 24 24" fill="none">
-          <circle
-            cx="9"
-            cy="8"
-            r="3"
-            stroke="currentColor"
-            stroke-width="1.9"
-          />
-          <circle
-            cx="17"
-            cy="9"
-            r="2.5"
-            stroke="currentColor"
-            stroke-width="1.7"
-          />
-          <path
-            d="M4 20V18C4 15.2 6.2 13 9 13C11.8 13 14 15.2 14 18V20"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-          />
-          <path
-            d="M15 14C17.8 14 20 16.2 20 19V20"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-          />
-        </svg>
-      </div>
-
-      <div class="role_create_summary_copy">
-        <div class="role_create_summary_label">
-          User Assignment
-        </div>
-
-        <p class="role_create_summary_value">
-          Available After Save
-        </p>
-      </div>
-    </article>
-  </section>
-
-  <section class="role_create_form_shell">
-    <div class="role_create_form_header">
-      <div class="role_create_form_title_wrap">
-        <div class="role_create_form_title_icon">
-          <svg viewBox="0 0 24 24" fill="none">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
             <path
               d="M12 3L19 6V11C19 15.4 16 19.4 12 21C8 19.4 5 15.4 5 11V6L12 3Z"
               stroke="currentColor"
               stroke-width="1.9"
               stroke-linejoin="round"
             />
+
             <path
               d="M12 8V14M9 11H15"
               stroke="currentColor"
@@ -1051,159 +2475,1313 @@
               stroke-linecap="round"
             />
           </svg>
+
         </div>
+
 
         <div>
-          <h2>New Role Information</h2>
 
-          <p>
-            Enter the role name and select all required permissions.
+          <h2 class="rc-card-title">
+            New Role
+          </h2>
+
+
+          <p class="rc-card-description">
+            Add the role name, then choose access from the modules below.
           </p>
+
         </div>
+
       </div>
 
-      <div class="role_create_form_badge">
-        New Role
+
+      <div class="rc-status">
+
+        <span
+          class="rc-status-dot"
+          aria-hidden="true"
+        ></span>
+
+        <span>
+          Ready
+        </span>
+
       </div>
+
+    </header>
+
+
+    <div class="rc-body">
+
+      <!--
+        Normal form submit is intentional.
+        It prevents HTMX from leaving stale browser history.
+      -->
+      <form
+        method="post"
+        id="roleCreateForm"
+        class="rc-form"
+        novalidate
+        hx-boost="false"
+      >
+
+        {% csrf_token %}
+
+
+        <!-- =================================================
+             FORM ERRORS
+        ================================================== -->
+
+        {% if form.non_field_errors %}
+
+          <div class="rc-form-error">
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+
+              <path
+                d="M12 7V13"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+
+              <circle
+                cx="12"
+                cy="17"
+                r="1"
+                fill="currentColor"
+              />
+            </svg>
+
+
+            <div>
+              {{ form.non_field_errors }}
+            </div>
+
+          </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             ROLE NAME
+        ================================================== -->
+
+        <section class="rc-role-section">
+
+          <div class="rc-role-heading-row">
+
+            <div class="rc-role-heading">
+
+              <h3 class="rc-role-title">
+                Role Name
+              </h3>
+
+
+              <p class="rc-role-description">
+                Enter a unique and easy-to-understand name for this role.
+              </p>
+
+            </div>
+
+
+            <span class="rc-required">
+              Required
+            </span>
+
+          </div>
+
+
+          <div class="rc-field">
+
+            <label
+              class="rc-field-label"
+              for="{{ form.name.id_for_label }}"
+            >
+              Name
+            </label>
+
+
+            <!-- NO ICON inside Role Name input -->
+            <div class="rc-input-wrap">
+
+              {{ form.name }}
+
+
+              <span
+                class="rc-name-counter"
+                id="roleNameCounter"
+              >
+                0 characters
+              </span>
+
+            </div>
+
+
+            {% if form.name.errors %}
+
+              <div class="rc-field-error">
+                {{ form.name.errors }}
+              </div>
+
+            {% else %}
+
+              <div class="rc-field-help">
+                Examples: HR Manager, Payroll Administrator,
+                Supervisor or Accounts Officer.
+              </div>
+
+            {% endif %}
+
+          </div>
+
+        </section>
+
+
+        <!-- =================================================
+             PERMISSION ERRORS
+        ================================================== -->
+
+        {% if form.permissions.errors %}
+
+          <div class="rc-permission-error">
+            {{ form.permissions.errors }}
+          </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             MODULES
+             Permission Assignment heading intentionally removed.
+        ================================================== -->
+
+        <div
+          class="rc-module-grid"
+          id="rolePermissionGrid"
+        >
+
+          {% regroup form.permissions.field.queryset by content_type.app_label as app_permissions %}
+
+
+          {% for app in app_permissions %}
+
+            <article
+              class="rc-module"
+              data-module="{{ app.grouper|lower }}"
+            >
+
+              <div class="rc-module-card">
+
+                <header class="rc-module-header">
+
+                  <div class="rc-module-heading">
+
+                    <div class="rc-module-icon">
+
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3 7H9L11 9H21V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V7Z"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+
+                    </div>
+
+
+                    <span class="rc-module-name">
+                      {{ app.grouper|title }}
+                    </span>
+
+                  </div>
+
+
+                  <button
+                    type="button"
+                    class="rc-module-toggle"
+                    data-module-toggle
+                  >
+                    Select All
+                  </button>
+
+                </header>
+
+
+                <div class="rc-module-body">
+
+                  {% for permission in app.list %}
+
+                    <div class="rc-permission">
+
+                      <input
+                        type="checkbox"
+                        name="permissions"
+                        value="{{ permission.id }}"
+                        id="permission_{{ permission.id }}"
+                        class="rc-permission-input"
+                        {% if permission in form.instance.permissions.all %}checked{% endif %}
+                      >
+
+
+                      <label
+                        class="rc-permission-label"
+                        for="permission_{{ permission.id }}"
+                        title="{{ permission.name }}"
+                      >
+
+                        <span class="rc-checkbox">
+
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M5 12L10 17L19 7"
+                              stroke="currentColor"
+                              stroke-width="2.2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+
+                        </span>
+
+
+                        <span class="rc-permission-copy">
+
+                          <span class="rc-permission-name">
+                            {{ permission.name }}
+                          </span>
+
+
+                          <span class="rc-permission-code">
+                            {{ permission.codename }}
+                          </span>
+
+                        </span>
+
+                      </label>
+
+                    </div>
+
+                  {% endfor %}
+
+                </div>
+
+              </div>
+
+            </article>
+
+
+          {% empty %}
+
+            <div class="rc-empty">
+
+              <div class="rc-empty-icon">
+
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
+
+                  <path
+                    d="M8 12H16"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+                </svg>
+
+              </div>
+
+
+              <div class="rc-empty-title">
+                No access options available
+              </div>
+
+
+              <div class="rc-empty-text">
+                There are currently no permissions available for this role.
+              </div>
+
+            </div>
+
+          {% endfor %}
+
+        </div>
+
+
+        <!-- =================================================
+             FORM FOOTER
+        ================================================== -->
+
+        <footer class="rc-footer">
+
+          <div class="rc-footer-info">
+
+            <div class="rc-footer-info-icon">
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+
+                <path
+                  d="M12 11V17"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+
+                <circle
+                  cx="12"
+                  cy="7"
+                  r="1"
+                  fill="currentColor"
+                />
+              </svg>
+
+            </div>
+
+
+            <span>
+              Select only the access this role requires.
+            </span>
+
+          </div>
+
+
+          <div class="rc-footer-actions">
+
+            <a
+              href="{% url 'role_list' %}"
+              class="rc-cancel"
+              hx-boost="false"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M15 18L9 12L15 6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+
+
+              <span>
+                Cancel
+              </span>
+
+            </a>
+
+
+            <button
+              type="submit"
+              class="rc-save"
+              id="roleCreateSaveButton"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 4H16L20 8V20H5V4Z"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linejoin="round"
+                />
+
+                <path
+                  d="M8 4V10H16V4M9 20V14H16V20"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linejoin="round"
+                />
+              </svg>
+
+
+              <span>
+                Create Role
+              </span>
+
+            </button>
+
+          </div>
+
+        </footer>
+
+      </form>
+
     </div>
 
-    <div class="role_create_form_body">
-      {% include 'backend/role/role_form_partial.html' %}
-    </div>
-
-    <div class="role_create_form_note">
-      <svg viewBox="0 0 24 24" fill="none">
-        <path
-          d="M12 3L22 20H2L12 3Z"
-          stroke="currentColor"
-          stroke-width="1.9"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M12 9V14"
-          stroke="currentColor"
-          stroke-width="1.9"
-          stroke-linecap="round"
-        />
-        <circle
-          cx="12"
-          cy="17"
-          r="1"
-          fill="currentColor"
-        />
-      </svg>
-
-      <span>
-        Assign only the permissions required for this role. Users added to the
-        role will receive the selected access immediately.
-      </span>
-    </div>
   </section>
+
 </div>
 
+
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+(function () {
   "use strict";
 
-  const page = document.querySelector(".role_create_page");
 
-  if (!page) {
-    return;
+  const PAGE_SELECTOR =
+    ".role-create-page";
+
+
+  const CREATE_ROLE_URL =
+    "{% url 'role_create' %}";
+
+
+  const LAYOUT_BODY_CLASS =
+    "role-create-layout-active";
+
+
+  /* =========================================================
+     URL HELPERS
+  ========================================================= */
+
+  function normalizePath(
+    value
+  ) {
+
+    if (!value) {
+      return "/";
+    }
+
+
+    const clean =
+      String(value)
+        .split("?")[0]
+        .replace(/\/+$/, "");
+
+
+    return (
+      clean ||
+      "/"
+    );
+
   }
 
-  const form = page.querySelector("form");
-  const submitButton = form
-    ? form.querySelector(
-        'button[type="submit"], input[type="submit"]'
-      )
-    : null;
 
-  const permissionCheckboxes = Array.from(
-    page.querySelectorAll(
-      'input[type="checkbox"]'
-    )
-  );
+  /*
+    When this content was opened by an HTMX swap from another
+    page, guarantee that the browser URL represents Create Role.
 
-  const selectAllControls = Array.from(
-    page.querySelectorAll(
-      "[data-select-all], .select-all-permissions, #selectAllPermissions"
-    )
-  );
+    Therefore pressing F5 / Ctrl+R reloads Create Role instead
+    of the previously opened page.
+  */
+  function ensureCreateRoleUrl() {
 
-  function updateSelectedState(checkbox) {
-    if (!checkbox) {
+    const currentPath =
+      normalizePath(
+        window.location.pathname
+      );
+
+
+    const createUrl =
+      new URL(
+        CREATE_ROLE_URL,
+        window.location.origin
+      );
+
+
+    const createPath =
+      normalizePath(
+        createUrl.pathname
+      );
+
+
+    if (
+      currentPath ===
+      createPath
+    ) {
       return;
     }
 
-    const wrapper = checkbox.closest(
-      ".custom-control, .form-check"
+
+    window.history.replaceState(
+      window.history.state,
+      "",
+      createUrl.pathname +
+      createUrl.search +
+      createUrl.hash
     );
 
-    if (wrapper) {
-      wrapper.style.borderColor = checkbox.checked
-        ? "var(--rc-primary-border)"
-        : "";
-
-      wrapper.style.background = checkbox.checked
-        ? "var(--rc-primary-soft)"
-        : "";
-    }
   }
 
-  permissionCheckboxes.forEach(function (checkbox) {
-    updateSelectedState(checkbox);
 
-    checkbox.addEventListener("change", function () {
-      updateSelectedState(checkbox);
-    });
-  });
+  /* =========================================================
+     TOPBAR
+  ========================================================= */
 
-  selectAllControls.forEach(function (control) {
-    control.addEventListener("click", function () {
-      window.setTimeout(function () {
-        permissionCheckboxes.forEach(function (checkbox) {
-          updateSelectedState(checkbox);
-        });
-      }, 0);
-    });
-  });
+  function updateCreateRoleTopbar() {
 
-  if (form && submitButton) {
-    form.addEventListener("submit", function () {
-      submitButton.disabled = true;
+    const title =
+      document.querySelector(
+        ".modern-topbar .topbar-page-title"
+      );
 
-      if (submitButton.tagName === "BUTTON") {
-        submitButton.innerHTML = `
-          <span
-            style="
-              width:14px;
-              height:14px;
-              min-width:14px;
-              border:2px solid rgba(255,255,255,.42);
-              border-top-color:#fff;
-              border-radius:50%;
-              animation:roleCreateButtonSpin .7s linear infinite;
-            "
-          ></span>
-          <span>Creating...</span>
-        `;
-      } else {
-        submitButton.value = "Creating...";
-      }
-    });
+
+    const description =
+      document.querySelector(
+        ".modern-topbar .topbar-page-description"
+      );
+
+
+    if (title) {
+
+      title.textContent =
+        "Create Role";
+
+    }
+
+
+    if (description) {
+
+      description.textContent =
+        (
+          "Create a new role and choose " +
+          "the system access it should receive."
+        );
+
+    }
+
   }
 
-  const style = document.createElement("style");
 
-  style.textContent = `
-    @keyframes roleCreateButtonSpin {
-      to {
-        transform: rotate(360deg);
-      }
+  /* =========================================================
+     MASTER LAYOUT STATE
+  ========================================================= */
+
+  function syncCreateRoleLayoutClass() {
+
+    const pageExists =
+      Boolean(
+        document.querySelector(
+          PAGE_SELECTOR
+        )
+      );
+
+
+    document.body.classList.toggle(
+      LAYOUT_BODY_CLASS,
+      pageExists
+    );
+
+  }
+
+
+  /* =========================================================
+     INITIALIZE
+  ========================================================= */
+
+  function initializeRoleCreatePage() {
+
+    const page =
+      document.querySelector(
+        PAGE_SELECTOR
+      );
+
+
+    if (!page) {
+
+      document.body.classList.remove(
+        LAYOUT_BODY_CLASS
+      );
+
+      return;
+
     }
-  `;
 
-  document.head.appendChild(style);
-});
+
+    /*
+      Always sync URL before any other page logic.
+    */
+    ensureCreateRoleUrl();
+
+
+    syncCreateRoleLayoutClass();
+
+
+    updateCreateRoleTopbar();
+
+
+    if (
+      page.dataset.rcInitialized ===
+      "true"
+    ) {
+      return;
+    }
+
+
+    page.dataset.rcInitialized =
+      "true";
+
+
+    if (
+      window.roleCreateController
+    ) {
+
+      window.roleCreateController.abort();
+
+    }
+
+
+    const controller =
+      new AbortController();
+
+
+    const signal =
+      controller.signal;
+
+
+    window.roleCreateController =
+      controller;
+
+
+    /* =======================================================
+       ELEMENTS
+    ======================================================= */
+
+    const form =
+      page.querySelector(
+        "#roleCreateForm"
+      );
+
+
+    const roleNameInput =
+      document.getElementById(
+        "{{ form.name.id_for_label }}"
+      );
+
+
+    const roleNameCounter =
+      page.querySelector(
+        "#roleNameCounter"
+      );
+
+
+    const permissionCheckboxes =
+      Array.from(
+        page.querySelectorAll(
+          ".rc-permission-input"
+        )
+      );
+
+
+    const modules =
+      Array.from(
+        page.querySelectorAll(
+          ".rc-module"
+        )
+      );
+
+
+    const moduleButtons =
+      Array.from(
+        page.querySelectorAll(
+          "[data-module-toggle]"
+        )
+      );
+
+
+    const submitButton =
+      page.querySelector(
+        "#roleCreateSaveButton"
+      );
+
+
+    let submitting =
+      false;
+
+
+    /* =======================================================
+       ROLE NAME COUNTER
+    ======================================================= */
+
+    function updateRoleNameCounter() {
+
+      if (
+        !roleNameInput ||
+        !roleNameCounter
+      ) {
+        return;
+      }
+
+
+      const length =
+        roleNameInput.value.length;
+
+
+      roleNameCounter.textContent =
+        length +
+        (
+          length === 1
+            ? " character"
+            : " characters"
+        );
+
+    }
+
+
+    if (roleNameInput) {
+
+      roleNameInput.addEventListener(
+        "input",
+        updateRoleNameCounter,
+        {
+          signal:
+            signal
+        }
+      );
+
+
+      updateRoleNameCounter();
+
+    }
+
+
+    /* =======================================================
+       MODULE STATE
+    ======================================================= */
+
+    function updateModuleButton(
+      module
+    ) {
+
+      if (!module) {
+        return;
+      }
+
+
+      const button =
+        module.querySelector(
+          "[data-module-toggle]"
+        );
+
+
+      if (!button) {
+        return;
+      }
+
+
+      const checkboxes =
+        Array.from(
+          module.querySelectorAll(
+            ".rc-permission-input"
+          )
+        );
+
+
+      const allChecked =
+        (
+          checkboxes.length >
+          0
+          &&
+          checkboxes.every(
+            function (
+              checkbox
+            ) {
+
+              return (
+                checkbox.checked
+              );
+
+            }
+          )
+        );
+
+
+      button.textContent =
+        allChecked
+          ? "Clear"
+          : "Select All";
+
+
+      button.classList.toggle(
+        "selected",
+        allChecked
+      );
+
+    }
+
+
+    function refreshModuleButtons() {
+
+      modules.forEach(
+        function (
+          module
+        ) {
+
+          updateModuleButton(
+            module
+          );
+
+        }
+      );
+
+    }
+
+
+    /* =======================================================
+       INDIVIDUAL CHECKBOX
+    ======================================================= */
+
+    permissionCheckboxes.forEach(
+      function (
+        checkbox
+      ) {
+
+        checkbox.addEventListener(
+          "change",
+          function () {
+
+            const module =
+              checkbox.closest(
+                ".rc-module"
+              );
+
+
+            updateModuleButton(
+              module
+            );
+
+          },
+          {
+            signal:
+              signal
+          }
+        );
+
+      }
+    );
+
+
+    /* =======================================================
+       SELECT ALL / CLEAR MODULE
+    ======================================================= */
+
+    moduleButtons.forEach(
+      function (
+        button
+      ) {
+
+        button.addEventListener(
+          "click",
+          function () {
+
+            const module =
+              button.closest(
+                ".rc-module"
+              );
+
+
+            if (!module) {
+              return;
+            }
+
+
+            const checkboxes =
+              Array.from(
+                module.querySelectorAll(
+                  ".rc-permission-input"
+                )
+              );
+
+
+            if (
+              !checkboxes.length
+            ) {
+              return;
+            }
+
+
+            const allChecked =
+              checkboxes.every(
+                function (
+                  checkbox
+                ) {
+
+                  return (
+                    checkbox.checked
+                  );
+
+                }
+              );
+
+
+            checkboxes.forEach(
+              function (
+                checkbox
+              ) {
+
+                checkbox.checked =
+                  !allChecked;
+
+              }
+            );
+
+
+            updateModuleButton(
+              module
+            );
+
+          },
+          {
+            signal:
+              signal
+          }
+        );
+
+      }
+    );
+
+
+    /* =======================================================
+       CARD ANIMATION
+    ======================================================= */
+
+    modules.forEach(
+      function (
+        module,
+        index
+      ) {
+
+        module.style.animationDelay =
+          (
+            Math.min(
+              index * 0.035,
+              0.35
+            )
+          ) +
+          "s";
+
+      }
+    );
+
+
+    /* =======================================================
+       SUBMIT BUTTON
+    ======================================================= */
+
+    const originalSubmitHtml =
+      submitButton
+        ? submitButton.innerHTML
+        : "";
+
+
+    function restoreSubmitButton() {
+
+      submitting =
+        false;
+
+
+      if (!submitButton) {
+        return;
+      }
+
+
+      submitButton.disabled =
+        false;
+
+
+      submitButton.innerHTML =
+        originalSubmitHtml;
+
+    }
+
+
+    if (
+      form &&
+      submitButton
+    ) {
+
+      form.addEventListener(
+        "submit",
+        function (
+          event
+        ) {
+
+          if (submitting) {
+
+            event.preventDefault();
+
+            return;
+
+          }
+
+
+          submitting =
+            true;
+
+
+          submitButton.disabled =
+            true;
+
+
+          submitButton.innerHTML =
+            `
+              <span
+                class="rc-spinner"
+                aria-hidden="true"
+              ></span>
+
+              <span>
+                Creating...
+              </span>
+            `;
+
+        },
+        {
+          signal:
+            signal
+        }
+      );
+
+    }
+
+
+    /* =======================================================
+       PAGE SHOW / REFRESH
+    ======================================================= */
+
+    window.addEventListener(
+      "pageshow",
+      function () {
+
+        ensureCreateRoleUrl();
+
+        syncCreateRoleLayoutClass();
+
+        updateCreateRoleTopbar();
+
+        restoreSubmitButton();
+
+        updateRoleNameCounter();
+
+        refreshModuleButtons();
+
+      },
+      {
+        signal:
+          signal
+      }
+    );
+
+
+    /* =======================================================
+       INITIAL STATE
+    ======================================================= */
+
+    updateRoleNameCounter();
+
+    refreshModuleButtons();
+
+  }
+
+
+  /* =========================================================
+     REINITIALIZE AFTER HTMX
+  ========================================================= */
+
+  function reinitializeRoleCreatePage() {
+
+    const page =
+      document.querySelector(
+        PAGE_SELECTOR
+      );
+
+
+    if (!page) {
+
+      document.body.classList.remove(
+        LAYOUT_BODY_CLASS
+      );
+
+      return;
+
+    }
+
+
+    page.dataset.rcInitialized =
+      "false";
+
+
+    initializeRoleCreatePage();
+
+  }
+
+
+  /* =========================================================
+     CLEAN BEFORE HTMX SWAP
+  ========================================================= */
+
+  function cleanupBeforeSwap(
+    event
+  ) {
+
+    const target =
+      event &&
+      event.detail
+        ? event.detail.target
+        : null;
+
+
+    if (
+      target &&
+      target.id ===
+        "master-page-content"
+    ) {
+
+      document.body.classList.remove(
+        LAYOUT_BODY_CLASS
+      );
+
+    }
+
+  }
+
+
+  /* =========================================================
+     INITIAL LOAD
+  ========================================================= */
+
+  initializeRoleCreatePage();
+
+
+  if (
+    document.readyState ===
+    "loading"
+  ) {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeRoleCreatePage,
+      {
+        once:
+          true
+      }
+    );
+
+  }
+
+
+  /* =========================================================
+     GLOBAL EVENTS
+  ========================================================= */
+
+  if (
+    !window.roleCreateGlobalEventsBound
+  ) {
+
+    window.roleCreateGlobalEventsBound =
+      true;
+
+
+    document.addEventListener(
+      "htmx:beforeSwap",
+      cleanupBeforeSwap
+    );
+
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      reinitializeRoleCreatePage
+    );
+
+
+    document.addEventListener(
+      "htmx:historyRestore",
+      reinitializeRoleCreatePage
+    );
+
+
+    document.addEventListener(
+      "master:page-loaded",
+      reinitializeRoleCreatePage
+    );
+
+
+    window.addEventListener(
+      "popstate",
+      function () {
+
+        window.requestAnimationFrame(
+          function () {
+
+            const page =
+              document.querySelector(
+                PAGE_SELECTOR
+              );
+
+
+            if (page) {
+
+              ensureCreateRoleUrl();
+
+              syncCreateRoleLayoutClass();
+
+              updateCreateRoleTopbar();
+
+            } else {
+
+              document.body.classList.remove(
+                LAYOUT_BODY_CLASS
+              );
+
+            }
+
+          }
+        );
+
+      }
+    );
+
+  }
+
+})();
 </script>
+
 {% endblock %}

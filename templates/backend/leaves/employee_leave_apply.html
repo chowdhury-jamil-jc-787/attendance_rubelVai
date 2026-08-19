@@ -4,11 +4,6 @@
 {% block title %}Apply Leave{% endblock %}
 
 {% block content %}
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
->
-
 <style>
   html,
   body {
@@ -18,8 +13,12 @@
 
   .employee_leave_apply_page,
   .employee_leave_apply_page *,
-  .employee_leave_apply_toast_container,
-  .employee_leave_apply_toast_container * {
+  .employee_leave_apply_page *::before,
+  .employee_leave_apply_page *::after,
+  .flatpickr-calendar,
+  .flatpickr-calendar *,
+  .flatpickr-calendar *::before,
+  .flatpickr-calendar *::after {
     box-sizing: border-box !important;
   }
 
@@ -28,18 +27,23 @@
     --ela-primary-dark: #1d4ed8;
     --ela-primary-soft: #eff6ff;
     --ela-primary-border: #bfdbfe;
+
     --ela-success: #15803d;
     --ela-success-soft: #dcfce7;
     --ela-success-border: #bbf7d0;
+
     --ela-warning: #a16207;
     --ela-warning-soft: #fef3c7;
     --ela-warning-border: #fde68a;
+
     --ela-danger: #dc2626;
     --ela-danger-soft: #fee2e2;
     --ela-danger-border: #fecaca;
+
     --ela-purple: #7c3aed;
     --ela-purple-soft: #ede9fe;
     --ela-purple-border: #ddd6fe;
+
     --ela-text: #172033;
     --ela-soft: #526078;
     --ela-muted: #94a3b8;
@@ -65,10 +69,13 @@
     font: inherit !important;
   }
 
-  .employee_leave_apply_page svg,
-  .employee_leave_apply_toast_container svg {
+  .employee_leave_apply_page svg {
     display: block !important;
   }
+
+  /* =========================================================
+     HERO
+  ========================================================= */
 
   .employee_leave_apply_hero {
     position: relative;
@@ -132,7 +139,7 @@
     margin-bottom: 4px;
     color: rgba(255, 255, 255, 0.86);
     font-size: 0.6rem;
-    font-weight: 900;
+    font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -151,7 +158,7 @@
     margin: 0 !important;
     color: #ffffff !important;
     font-size: clamp(1.15rem, 1.8vw, 1.5rem) !important;
-    font-weight: 950 !important;
+    font-weight: 600 !important;
     line-height: 1.1 !important;
     letter-spacing: -0.035em;
   }
@@ -160,7 +167,8 @@
     margin: 5px 0 0 !important;
     color: rgba(255, 255, 255, 0.84) !important;
     font-size: 0.67rem !important;
-    font-weight: 700 !important;
+    font-weight: 400 !important;
+    line-height: 1.45;
   }
 
   .employee_leave_apply_back_button {
@@ -176,7 +184,7 @@
     border: 1px solid rgba(255, 255, 255, 0.72) !important;
     border-radius: 11px !important;
     font-size: 0.68rem !important;
-    font-weight: 950 !important;
+    font-weight: 500 !important;
     line-height: 1 !important;
     white-space: nowrap;
     box-shadow: 0 9px 20px rgba(15, 23, 42, 0.16) !important;
@@ -202,6 +210,10 @@
   .employee_leave_apply_back_button:hover svg {
     transform: translateX(-3px);
   }
+
+  /* =========================================================
+     SUMMARY
+  ========================================================= */
 
   .employee_leave_apply_summary {
     display: grid;
@@ -309,7 +321,7 @@
   .employee_leave_apply_summary_label {
     color: var(--ela-soft);
     font-size: 0.54rem;
-    font-weight: 950;
+    font-weight: 500;
     letter-spacing: 0.025em;
     text-transform: uppercase;
   }
@@ -319,11 +331,15 @@
     overflow: hidden;
     color: var(--ela-text);
     font-size: 0.84rem;
-    font-weight: 950;
+    font-weight: 600;
     line-height: 1.15;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+
+  /* =========================================================
+     FORM SHELL
+  ========================================================= */
 
   .employee_leave_apply_form_shell {
     overflow: visible;
@@ -390,14 +406,15 @@
     margin: 0 !important;
     color: var(--ela-text) !important;
     font-size: 0.78rem !important;
-    font-weight: 950 !important;
+    font-weight: 600 !important;
   }
 
   .employee_leave_apply_form_header p {
     margin: 3px 0 0 !important;
     color: var(--ela-muted) !important;
     font-size: 0.56rem !important;
-    font-weight: 700 !important;
+    font-weight: 400 !important;
+    line-height: 1.4;
   }
 
   .employee_leave_apply_pending_badge {
@@ -410,7 +427,7 @@
     border: 1px solid var(--ela-warning-border);
     border-radius: 999px;
     font-size: 0.57rem;
-    font-weight: 950;
+    font-weight: 500;
     white-space: nowrap;
   }
 
@@ -437,10 +454,15 @@
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
+    overflow: hidden !important;
     padding: 0 !important;
     opacity: 0 !important;
     pointer-events: none !important;
   }
+
+  /* =========================================================
+     FORM SECTIONS
+  ========================================================= */
 
   .employee_leave_apply_section {
     position: relative;
@@ -484,7 +506,7 @@
     margin-bottom: 8px;
     color: var(--ela-text);
     font-size: 0.68rem;
-    font-weight: 950;
+    font-weight: 600;
   }
 
   .employee_leave_apply_section_icon {
@@ -537,7 +559,7 @@
     margin: 0 0 4px !important;
     color: var(--ela-soft) !important;
     font-size: 0.55rem !important;
-    font-weight: 950 !important;
+    font-weight: 500 !important;
   }
 
   .employee_leave_apply_field input,
@@ -554,7 +576,7 @@
     border-radius: 9px !important;
     outline: none !important;
     font-size: 0.65rem !important;
-    font-weight: 700 !important;
+    font-weight: 400 !important;
     line-height: 1.2 !important;
     box-shadow: none !important;
     transition:
@@ -586,7 +608,8 @@
     margin-top: 5px;
     color: var(--ela-muted);
     font-size: 0.52rem;
-    font-weight: 700;
+    font-weight: 400;
+    line-height: 1.4;
   }
 
   .employee_leave_apply_field_error,
@@ -598,13 +621,17 @@
     border: 1px solid var(--ela-danger-border);
     border-radius: 8px;
     font-size: 0.56rem;
-    font-weight: 800;
+    font-weight: 500;
     line-height: 1.35;
   }
 
   .employee_leave_apply_non_field_error {
     margin: 0 0 8px;
   }
+
+  /* =========================================================
+     EMPLOYEE CARD
+  ========================================================= */
 
   .employee_leave_apply_employee_card {
     display: flex;
@@ -662,7 +689,7 @@
     overflow: hidden;
     color: var(--ela-text);
     font-size: 0.65rem;
-    font-weight: 950;
+    font-weight: 600;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -672,10 +699,14 @@
     overflow: hidden;
     color: var(--ela-soft);
     font-size: 0.51rem;
-    font-weight: 750;
+    font-weight: 400;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+
+  /* =========================================================
+     DATE PREVIEW
+  ========================================================= */
 
   .employee_leave_apply_date_preview {
     display: flex;
@@ -695,7 +726,7 @@
     border: 1px solid var(--ela-success-border);
     border-radius: 999px;
     font-size: 0.52rem;
-    font-weight: 950;
+    font-weight: 500;
     animation: employeeLeaveApplyChipEnter 0.2s ease both;
     transition:
       transform 160ms ease,
@@ -722,8 +753,12 @@
     border: 1px dashed #cbd5e1;
     border-radius: 8px;
     font-size: 0.52rem;
-    font-weight: 750;
+    font-weight: 400;
   }
+
+  /* =========================================================
+     ACTIONS
+  ========================================================= */
 
   .employee_leave_apply_actions {
     position: sticky;
@@ -752,7 +787,7 @@
     margin: 0 !important;
     border-radius: 9px !important;
     font-size: 0.65rem !important;
-    font-weight: 950 !important;
+    font-weight: 500 !important;
     line-height: 1 !important;
     transition:
       color 160ms ease,
@@ -825,6 +860,10 @@
     animation: employeeLeaveApplySpin 0.7s linear infinite;
   }
 
+  /* =========================================================
+     INLINE VALIDATION
+  ========================================================= */
+
   .employee_leave_apply_inline_alert {
     display: none;
     align-items: center;
@@ -836,7 +875,7 @@
     border: 1px solid var(--ela-danger-border);
     border-radius: 9px;
     font-size: 0.58rem;
-    font-weight: 850;
+    font-weight: 500;
     animation: employeeLeaveApplyAlertEnter 0.2s ease both;
   }
 
@@ -850,149 +889,46 @@
     min-width: 15px !important;
   }
 
-  .employee_leave_apply_toast_container {
-    position: fixed;
-    top: 80px;
-    right: 16px;
-    z-index: 10000001;
-    width: 330px;
-    max-width: calc(100% - 32px);
-  }
+  /* =========================================================
+     FLATPICKR
+  ========================================================= */
 
-  .employee_leave_apply_toast {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    margin-bottom: 9px;
-    padding: 11px 12px;
-    overflow: hidden;
-    color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
-    animation: employeeLeaveApplyToastEnter 0.22s ease both;
-  }
-
-  .employee_leave_apply_toast::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.65);
-    animation: employeeLeaveApplyToastProgress 4.2s linear forwards;
-  }
-
-  .employee_leave_apply_toast.success {
-    background: linear-gradient(135deg, #15803d, #22c55e);
-  }
-
-  .employee_leave_apply_toast.error,
-  .employee_leave_apply_toast.danger {
-    background: linear-gradient(135deg, #dc2626, #ef4444);
-  }
-
-  .employee_leave_apply_toast.warning {
-    background: linear-gradient(135deg, #a16207, #eab308);
-  }
-
-  .employee_leave_apply_toast.info {
-    background: linear-gradient(135deg, #2563eb, #06b6d4);
-  }
-
-  .employee_leave_apply_toast_icon {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-    display: grid;
-    place-items: center;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-  }
-
-  .employee_leave_apply_toast_icon svg {
-    width: 15px !important;
-    height: 15px !important;
-  }
-
-  .employee_leave_apply_toast_copy {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .employee_leave_apply_toast_title {
-    font-size: 0.68rem;
-    font-weight: 950;
-  }
-
-  .employee_leave_apply_toast_message {
-    margin-top: 2px;
-    font-size: 0.61rem;
-    line-height: 1.4;
-  }
-
-  .employee_leave_apply_toast_close {
-    width: 25px !important;
-    height: 25px !important;
-    min-width: 25px !important;
-    display: grid !important;
-    place-items: center !important;
-    padding: 0 !important;
-    color: #ffffff !important;
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 7px !important;
-    cursor: pointer !important;
-    transition:
-      background-color 170ms ease,
-      transform 220ms cubic-bezier(.2, .8, .2, 1) !important;
-  }
-
-  .employee_leave_apply_toast_close svg {
-    width: 15px !important;
-    height: 15px !important;
-  }
-
-  .employee_leave_apply_toast_close:hover {
-    background: rgba(255, 255, 255, 0.18) !important;
-    transform: rotate(90deg) scale(1.08);
-  }
-
-  .employee_leave_apply_toast_close:active {
-    transform: rotate(90deg) scale(0.9);
-  }
-
-  .flatpickr-calendar {
+  body .flatpickr-calendar {
     z-index: 10000000 !important;
     overflow: hidden !important;
+    color: var(--ela-text) !important;
+    background: #ffffff !important;
     border: 1px solid var(--ela-border) !important;
     border-radius: 14px !important;
     box-shadow: 0 20px 48px rgba(15, 23, 42, 0.22) !important;
+    font-family: inherit !important;
+  }
+
+  body .flatpickr-calendar.open {
     animation: employeeLeaveApplyCalendarEnter 0.2s ease both;
   }
 
-  .flatpickr-months {
+  body .flatpickr-months {
     padding: 4px 0 !important;
     background: #f8faff !important;
   }
 
-  .flatpickr-current-month,
-  .flatpickr-current-month input.cur-year,
-  .flatpickr-monthDropdown-months {
+  body .flatpickr-current-month,
+  body .flatpickr-current-month input.cur-year,
+  body .flatpickr-monthDropdown-months {
     color: var(--ela-text) !important;
-    font-weight: 900 !important;
+    font-weight: 500 !important;
   }
 
-  .flatpickr-weekday {
+  body .flatpickr-weekday {
     color: var(--ela-soft) !important;
     font-size: 0.68rem !important;
-    font-weight: 900 !important;
+    font-weight: 500 !important;
   }
 
-  .flatpickr-day {
+  body .flatpickr-day {
     border-radius: 8px !important;
-    font-weight: 750 !important;
+    font-weight: 400 !important;
     transition:
       color 150ms ease,
       background-color 150ms ease,
@@ -1000,34 +936,43 @@
       transform 150ms ease !important;
   }
 
-  .flatpickr-day:hover {
+  body .flatpickr-day:hover {
     color: var(--ela-primary-dark) !important;
     background: var(--ela-primary-soft) !important;
     border-color: var(--ela-primary-border) !important;
     transform: scale(1.06);
   }
 
-  .flatpickr-day.selected,
-  .flatpickr-day.selected:hover {
+  body .flatpickr-day.today {
+    color: var(--ela-primary) !important;
+    border-color: var(--ela-primary-border) !important;
+  }
+
+  body .flatpickr-day.selected,
+  body .flatpickr-day.selected:hover {
     color: #ffffff !important;
     background: var(--ela-primary) !important;
     border-color: var(--ela-primary) !important;
   }
 
-  .flatpickr-prev-month,
-  .flatpickr-next-month {
+  body .flatpickr-prev-month,
+  body .flatpickr-next-month {
     transition:
       color 160ms ease,
       background-color 160ms ease,
       transform 160ms ease !important;
   }
 
-  .flatpickr-prev-month:hover,
-  .flatpickr-next-month:hover {
+  body .flatpickr-prev-month:hover,
+  body .flatpickr-next-month:hover {
     color: var(--ela-primary) !important;
     background: var(--ela-primary-soft) !important;
     transform: scale(1.08);
   }
+
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
 
   @media (max-width: 991px) {
     .employee_leave_apply_summary {
@@ -1076,15 +1021,11 @@
     .employee_leave_apply_submit_button {
       width: 100%;
     }
-
-    .employee_leave_apply_toast_container {
-      top: 76px;
-      right: 12px;
-      left: 12px;
-      width: auto;
-      max-width: none;
-    }
   }
+
+  /* =========================================================
+     ANIMATIONS
+  ========================================================= */
 
   @keyframes employeeLeaveApplyPageEnter {
     from {
@@ -1169,40 +1110,6 @@
     }
   }
 
-  @keyframes employeeLeaveApplyToastEnter {
-    from {
-      opacity: 0;
-      transform: translateX(24px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes employeeLeaveApplyToastExit {
-    from {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    to {
-      opacity: 0;
-      transform: translateX(24px);
-    }
-  }
-
-  @keyframes employeeLeaveApplyToastProgress {
-    from {
-      width: 100%;
-    }
-
-    to {
-      width: 0;
-    }
-  }
-
   @keyframes employeeLeaveApplyCalendarEnter {
     from {
       opacity: 0;
@@ -1234,109 +1141,6 @@
   }
 </style>
 
-{% if messages %}
-  <div
-    class="employee_leave_apply_toast_container"
-    id="employeeLeaveApplyToastContainer"
-  >
-    {% for message in messages %}
-      <div class="employee_leave_apply_toast {{ message.tags|default:'info' }}">
-        <div class="employee_leave_apply_toast_icon">
-          {% if message.tags == 'success' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M5 12L10 17L19 7"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          {% elif message.tags == 'error' or message.tags == 'danger' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M6 6L18 18M18 6L6 18"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-              />
-            </svg>
-          {% elif message.tags == 'warning' %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 8V13"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-              />
-              <circle
-                cx="12"
-                cy="17"
-                r="1"
-                fill="currentColor"
-              />
-            </svg>
-          {% else %}
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle
-                cx="12"
-                cy="12"
-                r="9"
-                stroke="currentColor"
-                stroke-width="2"
-              />
-              <path
-                d="M12 11V17"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-              <circle
-                cx="12"
-                cy="7"
-                r="1"
-                fill="currentColor"
-              />
-            </svg>
-          {% endif %}
-        </div>
-
-        <div class="employee_leave_apply_toast_copy">
-          <div class="employee_leave_apply_toast_title">
-            {% if message.tags == 'success' %}
-              Success
-            {% elif message.tags == 'error' or message.tags == 'danger' %}
-              Error
-            {% elif message.tags == 'warning' %}
-              Warning
-            {% else %}
-              Notice
-            {% endif %}
-          </div>
-
-          <div class="employee_leave_apply_toast_message">
-            {{ message }}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          class="employee_leave_apply_toast_close"
-          aria-label="Close notification"
-        >
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M6 6L18 18M18 6L6 18"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
-          </svg>
-        </button>
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
 
 <div class="container-fluid employee_leave_apply_page">
   <section class="employee_leave_apply_hero">
@@ -1346,16 +1150,20 @@
           Employee Self Service
         </div>
 
-        <h1>Apply for Leave</h1>
+        <h1>
+          Apply for Leave
+        </h1>
 
         <p>
-          Select one or multiple leave dates and submit your request for administrator approval.
+          Select one or multiple leave dates and submit your request
+          for administrator approval.
         </p>
       </div>
 
       <a
         href="{% url 'leave_list' %}"
         class="employee_leave_apply_back_button"
+        hx-boost="false"
       >
         <svg viewBox="0 0 24 24" fill="none">
           <path
@@ -1367,10 +1175,13 @@
           />
         </svg>
 
-        <span>Back to Leaves</span>
+        <span>
+          Back to Leaves
+        </span>
       </a>
     </div>
   </section>
+
 
   <section class="employee_leave_apply_summary">
     <article class="employee_leave_apply_summary_card">
@@ -1403,6 +1214,7 @@
       </div>
     </article>
 
+
     <article class="employee_leave_apply_summary_card">
       <div class="employee_leave_apply_summary_icon green">
         <svg viewBox="0 0 24 24" fill="none">
@@ -1419,7 +1231,6 @@
             d="M8 3V7M16 3V7M4 10H20"
             stroke="currentColor"
             stroke-width="1.9"
-            stroke-linecap="round"
           />
           <path
             d="M9 15L11 17L15 13"
@@ -1445,6 +1256,7 @@
       </div>
     </article>
 
+
     <article class="employee_leave_apply_summary_card">
       <div class="employee_leave_apply_summary_icon purple">
         <svg viewBox="0 0 24 24" fill="none">
@@ -1459,7 +1271,6 @@
             d="M12 7V12L15 14"
             stroke="currentColor"
             stroke-width="1.9"
-            stroke-linecap="round"
           />
         </svg>
       </div>
@@ -1475,6 +1286,7 @@
       </div>
     </article>
   </section>
+
 
   <section class="employee_leave_apply_form_shell">
     <div class="employee_leave_apply_form_header">
@@ -1500,10 +1312,13 @@
         </div>
 
         <div>
-          <h2>Leave Application</h2>
+          <h2>
+            Leave Application
+          </h2>
 
           <p>
-            Your application will remain pending until an administrator reviews it.
+            Your application will remain pending until an administrator
+            reviews it.
           </p>
         </div>
       </div>
@@ -1513,11 +1328,15 @@
       </div>
     </div>
 
+
     <div class="employee_leave_apply_form_body">
       <form
         method="post"
+        action="{% url 'employee_leave_apply' %}"
         id="employeeLeaveApplyForm"
         novalidate
+        hx-boost="false"
+        hx-disable
       >
         {% csrf_token %}
 
@@ -1527,13 +1346,29 @@
           </div>
         {% endif %}
 
+
+        <!--
+          The employee is fixed to the authenticated user.
+
+          The backend employee_leave_apply view also overwrites
+          POST["employee"] with request.user.id and sets
+          leave.employee = request.user before saving.
+        -->
         <div class="employee_leave_apply_hidden_employee">
-          {{ form.employee }}
+          <input
+            type="hidden"
+            name="{{ form.employee.html_name }}"
+            id="{{ form.employee.id_for_label }}"
+            value="{{ request.user.id }}"
+          >
         </div>
+
 
         <div
           class="employee_leave_apply_inline_alert"
           id="employeeLeaveApplyInlineAlert"
+          role="alert"
+          aria-live="polite"
         >
           <svg viewBox="0 0 24 24" fill="none">
             <circle
@@ -1561,6 +1396,7 @@
             Please select at least one leave date.
           </span>
         </div>
+
 
         <section class="employee_leave_apply_section">
           <div class="employee_leave_apply_section_header">
@@ -1633,6 +1469,7 @@
           {% endif %}
         </section>
 
+
         <section class="employee_leave_apply_section">
           <div class="employee_leave_apply_section_header">
             <span class="employee_leave_apply_section_icon">
@@ -1684,6 +1521,7 @@
           </div>
         </section>
 
+
         <section class="employee_leave_apply_section">
           <div class="employee_leave_apply_section_header">
             <span class="employee_leave_apply_section_icon">
@@ -1720,17 +1558,20 @@
                 </div>
               {% else %}
                 <div class="employee_leave_apply_field_help">
-                  Add the reason for your leave application.
+                  Add an optional reason or supporting note for your
+                  leave application.
                 </div>
               {% endif %}
             </div>
           </div>
         </section>
 
+
         <div class="employee_leave_apply_actions">
           <a
             href="{% url 'leave_list' %}"
             class="employee_leave_apply_cancel_button"
+            hx-boost="false"
           >
             <svg viewBox="0 0 24 24" fill="none">
               <path
@@ -1741,7 +1582,9 @@
               />
             </svg>
 
-            <span>Cancel</span>
+            <span>
+              Cancel
+            </span>
           </a>
 
           <button
@@ -1764,7 +1607,9 @@
               />
             </svg>
 
-            <span>Submit Leave Application</span>
+            <span>
+              Submit Leave Application
+            </span>
           </button>
         </div>
       </form>
@@ -1772,291 +1617,824 @@
   </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+(function () {
   "use strict";
 
-  const form = document.getElementById(
-    "employeeLeaveApplyForm"
-  );
+  const PAGE_SELECTOR =
+    ".employee_leave_apply_page";
 
-  const submitButton = document.getElementById(
-    "employeeLeaveApplySubmitButton"
-  );
+  const FORM_SELECTOR =
+    "#employeeLeaveApplyForm";
 
-  const employeeHiddenInput = document.getElementById(
-    "{{ form.employee.id_for_label }}"
-  );
+  const FLATPICKR_CSS_ID =
+    "employeeLeaveApplyFlatpickrCss";
 
-  const leaveDatesInput = document.getElementById(
-    "{{ form.leave_dates.id_for_label }}"
-  );
+  const FLATPICKR_JS_ID =
+    "employeeLeaveApplyFlatpickrJs";
 
-  const datePreview = document.getElementById(
-    "employeeLeaveApplyDatePreview"
-  );
 
-  const selectedCount = document.getElementById(
-    "employeeLeaveApplySelectedCount"
-  );
-
-  const inlineAlert = document.getElementById(
-    "employeeLeaveApplyInlineAlert"
-  );
-
-  const inlineAlertText = document.getElementById(
-    "employeeLeaveApplyInlineAlertText"
-  );
-
-  function closeToast(toast) {
-    if (!toast) {
+  function loadEmployeeLeaveFlatpickr(
+    callback
+  ) {
+    if (
+      window.flatpickr
+    ) {
+      callback();
       return;
     }
 
-    toast.style.animation =
-      "employeeLeaveApplyToastExit 0.22s ease forwards";
+    if (
+      !document.getElementById(
+        FLATPICKR_CSS_ID
+      )
+    ) {
+      const css =
+        document.createElement(
+          "link"
+        );
 
-    window.setTimeout(function () {
-      toast.remove();
-    }, 220);
-  }
+      css.id =
+        FLATPICKR_CSS_ID;
 
-  document
-    .querySelectorAll(".employee_leave_apply_toast")
-    .forEach(function (toast) {
-      const closeButton = toast.querySelector(
-        ".employee_leave_apply_toast_close"
+      css.rel =
+        "stylesheet";
+
+      css.href =
+        "https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css";
+
+      document.head.appendChild(
+        css
+      );
+    }
+
+
+    let script =
+      document.getElementById(
+        FLATPICKR_JS_ID
       );
 
-      if (closeButton) {
-        closeButton.addEventListener(
-          "click",
-          function () {
-            closeToast(toast);
-          }
+    if (
+      !script
+    ) {
+      script =
+        document.createElement(
+          "script"
+        );
+
+      script.id =
+        FLATPICKR_JS_ID;
+
+      script.src =
+        "https://cdn.jsdelivr.net/npm/flatpickr";
+
+      script.async =
+        true;
+
+      document.body.appendChild(
+        script
+      );
+    }
+
+
+    if (
+      script.dataset.loaded ===
+      "true"
+    ) {
+      callback();
+      return;
+    }
+
+
+    script.addEventListener(
+      "load",
+      function () {
+        script.dataset.loaded =
+          "true";
+
+        callback();
+      },
+      {
+        once:
+          true
+      }
+    );
+
+
+    script.addEventListener(
+      "error",
+      function () {
+        console.error(
+          "Flatpickr could not be loaded."
+        );
+      },
+      {
+        once:
+          true
+      }
+    );
+  }
+
+
+  function initializeEmployeeLeaveApplyPage() {
+    const page =
+      document.querySelector(
+        PAGE_SELECTOR
+      );
+
+    if (
+      !page
+    ) {
+      return;
+    }
+
+
+    if (
+      page.dataset
+        .employeeLeaveApplyInitialized ===
+      "true"
+    ) {
+      return;
+    }
+
+    page.dataset
+      .employeeLeaveApplyInitialized =
+      "true";
+
+
+    if (
+      window.employeeLeaveApplyController
+    ) {
+      window.employeeLeaveApplyController
+        .abort();
+    }
+
+
+    const controller =
+      new AbortController();
+
+    const signal =
+      controller.signal;
+
+    window.employeeLeaveApplyController =
+      controller;
+
+
+    if (
+      window.employeeLeaveApplyFlatpickrInstance &&
+      window.employeeLeaveApplyFlatpickrInstance.input &&
+      !document.documentElement.contains(
+        window.employeeLeaveApplyFlatpickrInstance.input
+      )
+    ) {
+      try {
+        window.employeeLeaveApplyFlatpickrInstance
+          .destroy();
+      } catch (error) {
+        console.warn(
+          "Previous leave calendar could not be destroyed.",
+          error
         );
       }
 
-      window.setTimeout(function () {
-        closeToast(toast);
-      }, 4200);
-    });
-
-  function escapeHtml(value) {
-    return String(value || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  }
-
-  function getSelectedDates(value) {
-    return String(value || "")
-      .split(",")
-      .map(function (item) {
-        return item.trim();
-      })
-      .filter(Boolean);
-  }
-
-  function updateSelectedCount(dates) {
-    const count = dates.length;
-
-    if (selectedCount) {
-      selectedCount.textContent =
-        count + (count === 1 ? " Day" : " Days");
-    }
-  }
-
-  function renderDatePreview(value) {
-    if (!datePreview) {
-      return;
+      window.employeeLeaveApplyFlatpickrInstance =
+        null;
     }
 
-    datePreview.innerHTML = "";
 
-    const dates = getSelectedDates(value);
+    const form =
+      document.querySelector(
+        FORM_SELECTOR
+      );
 
-    updateSelectedCount(dates);
+    const submitButton =
+      document.getElementById(
+        "employeeLeaveApplySubmitButton"
+      );
 
-    if (!dates.length) {
-      const emptyPreview = document.createElement("span");
+    const employeeHiddenInput =
+      document.getElementById(
+        "{{ form.employee.id_for_label }}"
+      );
 
-      emptyPreview.className =
-        "employee_leave_apply_empty_preview";
+    const leaveDatesInput =
+      document.getElementById(
+        "{{ form.leave_dates.id_for_label }}"
+      );
 
-      emptyPreview.textContent =
-        "No leave date selected";
+    const datePreview =
+      document.getElementById(
+        "employeeLeaveApplyDatePreview"
+      );
 
-      datePreview.appendChild(emptyPreview);
-      return;
-    }
+    const selectedCount =
+      document.getElementById(
+        "employeeLeaveApplySelectedCount"
+      );
 
-    dates.forEach(function (date, index) {
-      const chip = document.createElement("span");
+    const inlineAlert =
+      document.getElementById(
+        "employeeLeaveApplyInlineAlert"
+      );
 
-      chip.className =
-        "employee_leave_apply_date_chip";
+    const inlineAlertText =
+      document.getElementById(
+        "employeeLeaveApplyInlineAlertText"
+      );
 
-      chip.style.animationDelay =
-        Math.min(index * 0.035, 0.35) + "s";
+    const originalSubmitButtonHtml =
+      submitButton
+        ? submitButton.innerHTML
+        : "";
 
-      chip.innerHTML = `
-        <svg viewBox="0 0 24 24" fill="none">
-          <rect
-            x="4"
-            y="5"
-            width="16"
-            height="15"
-            rx="2"
-            stroke="currentColor"
-            stroke-width="1.9"
-          />
-          <path
-            d="M8 3V7M16 3V7M4 10H20"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-          />
-          <path
-            d="M9 15L11 17L15 13"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-
-        <span>${escapeHtml(date)}</span>
-      `;
-
-      datePreview.appendChild(chip);
-    });
-  }
-
-  function showInlineAlert(message) {
-    if (!inlineAlert || !inlineAlertText) {
-      return;
-    }
-
-    inlineAlertText.textContent =
-      message || "Please check the form.";
-
-    inlineAlert.classList.add("show");
-
-    inlineAlert.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-  }
-
-  function hideInlineAlert() {
-    if (inlineAlert) {
-      inlineAlert.classList.remove("show");
-    }
-  }
-
-  if (employeeHiddenInput) {
-    employeeHiddenInput.value =
+    const authenticatedEmployeeId =
       "{{ request.user.id }}";
-  }
 
-  if (leaveDatesInput && window.flatpickr) {
-    const defaultDates = getSelectedDates(
-      leaveDatesInput.value
-    );
+    let submitting =
+      false;
 
-    flatpickr(leaveDatesInput, {
-      mode: "multiple",
-      dateFormat: "Y-m-d",
-      conjunction: ",",
-      allowInput: true,
-      disableMobile: true,
-      defaultDate: defaultDates,
 
-      onChange: function (
-        selectedDates,
-        dateString
+    function escapeHtml(value) {
+      return String(
+        value || ""
+      )
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
+    }
+
+
+    function forceAuthenticatedEmployee() {
+      if (
+        !employeeHiddenInput
       ) {
-        hideInlineAlert();
-        renderDatePreview(dateString);
-      },
-
-      onReady: function (
-        selectedDates,
-        dateString
-      ) {
-        renderDatePreview(dateString);
-      },
-
-      onValueUpdate: function (
-        selectedDates,
-        dateString
-      ) {
-        renderDatePreview(dateString);
+        return;
       }
-    });
-  } else if (leaveDatesInput) {
-    leaveDatesInput.addEventListener(
-      "input",
-      function () {
-        hideInlineAlert();
+
+      employeeHiddenInput.value =
+        authenticatedEmployeeId;
+    }
+
+
+    function getSelectedDates(value) {
+      return String(
+        value || ""
+      )
+        .split(
+          ","
+        )
+        .map(
+          function (item) {
+            return item.trim();
+          }
+        )
+        .filter(
+          Boolean
+        );
+    }
+
+
+    function updateSelectedCount(
+      dates
+    ) {
+      if (
+        !selectedCount
+      ) {
+        return;
+      }
+
+      const count =
+        dates.length;
+
+      selectedCount.textContent =
+        (
+          count +
+          (
+            count === 1
+              ? " Day"
+              : " Days"
+          )
+        );
+    }
+
+
+    function renderDatePreview(value) {
+      if (
+        !datePreview
+      ) {
+        return;
+      }
+
+      datePreview.innerHTML =
+        "";
+
+      const dates =
+        getSelectedDates(
+          value
+        );
+
+      updateSelectedCount(
+        dates
+      );
+
+
+      if (
+        !dates.length
+      ) {
+        const emptyPreview =
+          document.createElement(
+            "span"
+          );
+
+        emptyPreview.className =
+          "employee_leave_apply_empty_preview";
+
+        emptyPreview.textContent =
+          "No leave date selected";
+
+        datePreview.appendChild(
+          emptyPreview
+        );
+
+        return;
+      }
+
+
+      dates.forEach(
+        function (
+          date,
+          index
+        ) {
+          const chip =
+            document.createElement(
+              "span"
+            );
+
+          chip.className =
+            "employee_leave_apply_date_chip";
+
+          chip.style.animationDelay =
+            (
+              Math.min(
+                index * 0.035,
+                0.35
+              ) +
+              "s"
+            );
+
+          chip.innerHTML = `
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <rect
+                x="4"
+                y="5"
+                width="16"
+                height="15"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+
+              <path
+                d="M8 3V7M16 3V7M4 10H20"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+
+              <path
+                d="M9 15L11 17L15 13"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <span>
+              ${escapeHtml(date)}
+            </span>
+          `;
+
+          datePreview.appendChild(
+            chip
+          );
+        }
+      );
+    }
+
+
+    function showInlineAlert(
+      message
+    ) {
+      if (
+        !inlineAlert ||
+        !inlineAlertText
+      ) {
+        return;
+      }
+
+      inlineAlertText.textContent =
+        (
+          message ||
+          "Please check the form."
+        );
+
+      inlineAlert.classList.add(
+        "show"
+      );
+
+      inlineAlert.scrollIntoView({
+        behavior:
+          "smooth",
+
+        block:
+          "center"
+      });
+    }
+
+
+    function hideInlineAlert() {
+      if (
+        inlineAlert
+      ) {
+        inlineAlert.classList.remove(
+          "show"
+        );
+      }
+    }
+
+
+    function initializeDatePicker() {
+      if (
+        !leaveDatesInput ||
+        !document.documentElement.contains(
+          leaveDatesInput
+        ) ||
+        !window.flatpickr
+      ) {
+        return;
+      }
+
+
+      if (
+        leaveDatesInput._flatpickr
+      ) {
+        window.employeeLeaveApplyFlatpickrInstance =
+          leaveDatesInput._flatpickr;
+
         renderDatePreview(
           leaveDatesInput.value
         );
+
+        return;
       }
-    );
+
+
+      const defaultDates =
+        getSelectedDates(
+          leaveDatesInput.value
+        );
+
+
+      const instance =
+        window.flatpickr(
+          leaveDatesInput,
+          {
+            mode:
+              "multiple",
+
+            dateFormat:
+              "Y-m-d",
+
+            conjunction:
+              ",",
+
+            allowInput:
+              true,
+
+            disableMobile:
+              true,
+
+            animate:
+              false,
+
+            appendTo:
+              document.body,
+
+            positionElement:
+              leaveDatesInput,
+
+            position:
+              "auto left",
+
+            defaultDate:
+              defaultDates,
+
+            onChange:
+              function (
+                selectedDates,
+                dateString
+              ) {
+                hideInlineAlert();
+
+                renderDatePreview(
+                  dateString
+                );
+              },
+
+            onReady:
+              function (
+                selectedDates,
+                dateString
+              ) {
+                renderDatePreview(
+                  dateString
+                );
+              },
+
+            onValueUpdate:
+              function (
+                selectedDates,
+                dateString
+              ) {
+                renderDatePreview(
+                  dateString
+                );
+              }
+          }
+        );
+
+
+      window.employeeLeaveApplyFlatpickrInstance =
+        instance;
+    }
+
+
+    function restoreSubmitButton() {
+      submitting =
+        false;
+
+      if (
+        !submitButton
+      ) {
+        return;
+      }
+
+      submitButton.disabled =
+        false;
+
+      submitButton.innerHTML =
+        originalSubmitButtonHtml;
+    }
+
+
+    forceAuthenticatedEmployee();
 
     renderDatePreview(
-      leaveDatesInput.value
+      leaveDatesInput
+        ? leaveDatesInput.value
+        : ""
     );
-  }
 
-  if (form && submitButton) {
-    form.addEventListener(
-      "submit",
-      function (event) {
-        if (employeeHiddenInput) {
-          employeeHiddenInput.value =
-            "{{ request.user.id }}";
-        }
 
-        if (
-          !leaveDatesInput ||
-          !leaveDatesInput.value.trim()
-        ) {
-          event.preventDefault();
+    loadEmployeeLeaveFlatpickr(
+      initializeDatePicker
+    );
 
-          showInlineAlert(
-            "Please select at least one leave date before submitting."
+
+    if (
+      leaveDatesInput
+    ) {
+      leaveDatesInput.addEventListener(
+        "input",
+        function () {
+          hideInlineAlert();
+
+          renderDatePreview(
+            leaveDatesInput.value
           );
+        },
+        {
+          signal:
+            signal
+        }
+      );
+    }
+
+
+    if (
+      form &&
+      submitButton
+    ) {
+      form.addEventListener(
+        "submit",
+        function (event) {
+          forceAuthenticatedEmployee();
+
 
           if (
-            leaveDatesInput &&
-            leaveDatesInput._flatpickr
+            submitting
           ) {
-            leaveDatesInput._flatpickr.open();
-          } else if (leaveDatesInput) {
-            leaveDatesInput.focus();
+            event.preventDefault();
+
+            return;
           }
 
-          return;
+
+          if (
+            !leaveDatesInput ||
+            !leaveDatesInput.value.trim()
+          ) {
+            event.preventDefault();
+
+            showInlineAlert(
+              "Please select at least one leave date before submitting."
+            );
+
+
+            if (
+              leaveDatesInput &&
+              leaveDatesInput._flatpickr
+            ) {
+              leaveDatesInput
+                ._flatpickr
+                .open();
+
+            } else if (
+              leaveDatesInput
+            ) {
+              leaveDatesInput.focus();
+            }
+
+            return;
+          }
+
+
+          hideInlineAlert();
+
+          submitting =
+            true;
+
+          submitButton.disabled =
+            true;
+
+          submitButton.innerHTML = `
+            <span class="employee_leave_apply_spinner"></span>
+            <span>Submitting...</span>
+          `;
+
+          /*
+           * Normal Django POST submission.
+           *
+           * Backend authority:
+           * leave_management.create_leave
+           *
+           * employee_leave_apply() also forces:
+           *
+           * post_data["employee"] = request.user.id
+           * leave.employee = request.user
+           *
+           * so a browser-side employee value cannot
+           * be used to create leave for another user.
+           */
+        },
+        {
+          signal:
+            signal
         }
+      );
+    }
 
-        hideInlineAlert();
 
-        submitButton.disabled = true;
+    window.addEventListener(
+      "pageshow",
+      function () {
+        forceAuthenticatedEmployee();
 
-        submitButton.innerHTML = `
-          <span class="employee_leave_apply_spinner"></span>
-          <span>Submitting...</span>
-        `;
+        restoreSubmitButton();
+
+        renderDatePreview(
+          leaveDatesInput
+            ? leaveDatesInput.value
+            : ""
+        );
+      },
+      {
+        signal:
+          signal
       }
     );
   }
-});
+
+
+  function reinitializeEmployeeLeaveApplyPage() {
+    const page =
+      document.querySelector(
+        PAGE_SELECTOR
+      );
+
+    if (
+      page
+    ) {
+      page.dataset
+        .employeeLeaveApplyInitialized =
+        "false";
+    }
+
+    initializeEmployeeLeaveApplyPage();
+  }
+
+
+  initializeEmployeeLeaveApplyPage();
+
+
+  if (
+    document.readyState ===
+    "loading"
+  ) {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeEmployeeLeaveApplyPage,
+      {
+        once:
+          true
+      }
+    );
+  }
+
+
+  if (
+    !window.employeeLeaveApplyGlobalEventsBound
+  ) {
+    window.employeeLeaveApplyGlobalEventsBound =
+      true;
+
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      reinitializeEmployeeLeaveApplyPage
+    );
+
+
+    document.addEventListener(
+      "htmx:historyRestore",
+      reinitializeEmployeeLeaveApplyPage
+    );
+
+
+    document.addEventListener(
+      "master:page-loaded",
+      reinitializeEmployeeLeaveApplyPage
+    );
+
+
+    document.addEventListener(
+      "turbo:load",
+      reinitializeEmployeeLeaveApplyPage
+    );
+
+
+    window.addEventListener(
+      "pageshow",
+      function () {
+        const page =
+          document.querySelector(
+            PAGE_SELECTOR
+          );
+
+        if (
+          page &&
+          page.dataset
+            .employeeLeaveApplyInitialized !==
+            "true"
+        ) {
+          initializeEmployeeLeaveApplyPage();
+        }
+      }
+    );
+  }
+})();
 </script>
+
 {% endblock %}

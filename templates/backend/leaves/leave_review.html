@@ -368,6 +368,31 @@
   }
 
   /* =========================================================
+     PERMISSION NOTICE
+  ========================================================= */
+
+  .review-permission-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 12px;
+    font-size: 0.54rem;
+    line-height: 1.5;
+  }
+
+  .review-permission-notice svg {
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px !important;
+    margin-top: 1px;
+  }
+
+  /* =========================================================
      EQUAL HEIGHT WORKSPACE
   ========================================================= */
 
@@ -790,6 +815,7 @@
   .review-date-input:disabled + .review-date-label:hover {
     transform: none;
     box-shadow: none;
+    border-color: #e7edf5 !important;
   }
 
   .review-date-icon {
@@ -891,11 +917,6 @@
       transform 160ms ease;
   }
 
-  .review-date-check svg {
-    width: 12px !important;
-    height: 12px !important;
-  }
-
   .review-date-input:checked
     + .review-date-label
     .review-date-check {
@@ -903,6 +924,12 @@
     background: var(--primary);
     border-color: var(--primary);
     transform: scale(1.05);
+  }
+
+  .review-date-input:disabled
+    + .review-date-label
+    .review-date-check {
+    opacity: 0.55;
   }
 
   .review-empty-dates {
@@ -985,7 +1012,7 @@
   .review-actions {
     display: grid;
     grid-template-columns:
-      repeat(3, minmax(0, 1fr));
+      repeat(auto-fit, minmax(140px, 1fr));
     gap: 7px;
   }
 
@@ -1402,6 +1429,12 @@
     box-shadow: 0 12px 24px rgba(15, 23, 42, 0.2) !important;
   }
 
+  .review-popup-confirm:disabled {
+    opacity: 0.7;
+    cursor: wait !important;
+    transform: none !important;
+  }
+
   /* =========================================================
      RESPONSIVE
   ========================================================= */
@@ -1667,7 +1700,8 @@
       </div>
 
       <p class="review-subtitle">
-        Select leave dates, add an admin note and complete the final decision.
+        Review the leave dates, add an administrative note and complete
+        an action allowed by your assigned role.
       </p>
     </div>
 
@@ -1705,7 +1739,7 @@
               />
             </svg>
 
-            <span>Admin Unlock</span>
+            <span>Unlock Leave</span>
           </button>
         </form>
       {% endif %}
@@ -1758,8 +1792,9 @@
         </div>
 
         <div class="review-locked-text">
-          The review decision is finalized. Dates, notes and approval actions
-          cannot be changed until a superuser unlocks the record.
+          The review decision is finalized. Dates, notes and review actions
+          cannot be changed until a user with the
+          <strong>unlock leave</strong> permission unlocks the record.
         </div>
 
         <div class="review-locked-meta">
@@ -1777,6 +1812,59 @@
         </div>
       </div>
     </section>
+  {% endif %}
+
+  {% if not leave.is_locked %}
+    {% if can_approve_leave and not can_reject_leave %}
+      <section class="review-permission-notice">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M12 11V17M12 7H12.01"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <span>
+          Your role can approve leave. You can use
+          <strong>Approve All</strong>. Partial approval is unavailable
+          because it also rejects unselected dates and therefore requires
+          the reject leave permission.
+        </span>
+      </section>
+    {% elif can_reject_leave and not can_approve_leave %}
+      <section class="review-permission-notice">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+          <path
+            d="M12 11V17M12 7H12.01"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <span>
+          Your role can reject leave. You can use
+          <strong>Reject All</strong>. Approval and partial approval
+          are unavailable without the approve leave permission.
+        </span>
+      </section>
+    {% endif %}
   {% endif %}
 
   <div class="review-workspace">
@@ -2036,32 +2124,46 @@
 
               <div>
                 <h2 class="review-card-title">
-                  Select Dates to Approve
+                  {% if can_approve_leave and can_reject_leave %}
+                    Select Dates to Approve
+                  {% else %}
+                    Leave Dates
+                  {% endif %}
                 </h2>
 
                 <p class="review-card-caption">
-                  Selected dates will be approved. Unselected dates will be rejected.
+                  {% if can_approve_leave and can_reject_leave %}
+                    Selected dates will be approved. Unselected dates will be rejected.
+                  {% elif can_approve_leave %}
+                    Partial selection is disabled. Your role can approve all leave dates.
+                  {% elif can_reject_leave %}
+                    Date selection is disabled. Your role can reject all leave dates.
+                  {% else %}
+                    Review the leave dates below.
+                  {% endif %}
                 </p>
               </div>
             </div>
 
-            <span class="review-counter">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M9 6H20M9 12H20M9 18H20"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                />
-                <circle cx="4" cy="6" r="1" fill="currentColor"/>
-                <circle cx="4" cy="12" r="1" fill="currentColor"/>
-                <circle cx="4" cy="18" r="1" fill="currentColor"/>
-              </svg>
+            {% if can_approve_leave and can_reject_leave %}
+              <span class="review-counter">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M9 6H20M9 12H20M9 18H20"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="4" cy="6" r="1" fill="currentColor"/>
+                  <circle cx="4" cy="12" r="1" fill="currentColor"/>
+                  <circle cx="4" cy="18" r="1" fill="currentColor"/>
+                </svg>
 
-              <span id="leaveReviewSelectedCounter">
-                0 selected
+                <span id="leaveReviewSelectedCounter">
+                  0 selected
+                </span>
               </span>
-            </span>
+            {% endif %}
           </header>
 
           <div class="review-card-body">
@@ -2075,7 +2177,7 @@
                     id="date_{{ date_item.id }}"
                     class="review-date-input"
                     {% if date_item.status == 'approved' %}checked{% endif %}
-                    {% if leave.is_locked %}disabled{% endif %}
+                    {% if leave.is_locked or not can_approve_leave or not can_reject_leave %}disabled{% endif %}
                   >
 
                   <label
@@ -2193,86 +2295,96 @@
         </article>
 
         {% if not leave.is_locked %}
-          <div class="review-actions-shell">
-            <div class="review-actions">
-              <button
-                type="button"
-                class="review-action selected"
-                data-review-action="approve_selected"
-                data-loading-text="Approving Selected..."
-              >
-                <svg viewBox="0 0 24 24" fill="none">
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="9"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                  />
-                  <path
-                    d="M8 12L11 15L16 9"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
+          {% if can_approve_leave or can_reject_leave %}
+            <div class="review-actions-shell">
+              <div class="review-actions">
 
-                <span>Approve Selected</span>
-              </button>
+                {% if can_approve_leave and can_reject_leave %}
+                  <button
+                    type="button"
+                    class="review-action selected"
+                    data-review-action="approve_selected"
+                    data-loading-text="Approving Selected..."
+                  >
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                      />
+                      <path
+                        d="M8 12L11 15L16 9"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
 
-              <button
-                type="button"
-                class="review-action all"
-                data-review-action="approve_all"
-                data-loading-text="Approving All..."
-              >
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M3 12L7 16L14 8"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M10 12L14 16L21 8"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
+                    <span>Approve Selected</span>
+                  </button>
+                {% endif %}
 
-                <span>Approve All</span>
-              </button>
+                {% if can_approve_leave %}
+                  <button
+                    type="button"
+                    class="review-action all"
+                    data-review-action="approve_all"
+                    data-loading-text="Approving All..."
+                  >
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M3 12L7 16L14 8"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M10 12L14 16L21 8"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
 
-              <button
-                type="button"
-                class="review-action reject"
-                data-review-action="reject_all"
-                data-loading-text="Rejecting All..."
-              >
-                <svg viewBox="0 0 24 24" fill="none">
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="9"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                  />
-                  <path
-                    d="M9 9L15 15M15 9L9 15"
-                    stroke="currentColor"
-                    stroke-width="1.9"
-                    stroke-linecap="round"
-                  />
-                </svg>
+                    <span>Approve All</span>
+                  </button>
+                {% endif %}
 
-                <span>Reject All</span>
-              </button>
+                {% if can_reject_leave %}
+                  <button
+                    type="button"
+                    class="review-action reject"
+                    data-review-action="reject_all"
+                    data-loading-text="Rejecting All..."
+                  >
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                      />
+                      <path
+                        d="M9 9L15 15M15 9L9 15"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+
+                    <span>Reject All</span>
+                  </button>
+                {% endif %}
+
+              </div>
             </div>
-          </div>
+          {% endif %}
         {% endif %}
       </form>
     </main>
@@ -2478,7 +2590,7 @@
       reviewForm
         ? Array.from(
             reviewForm.querySelectorAll(
-              ".review-date-input"
+              ".review-date-input:not(:disabled)"
             )
           )
         : [];
@@ -2650,6 +2762,7 @@
       `
     };
 
+
     function getSelectedCount() {
       return checkboxes.filter(
         function (checkbox) {
@@ -2658,20 +2771,17 @@
       ).length;
     }
 
+
     function updateSelectedCounter() {
       const selectedCount =
         getSelectedCount();
 
       if (counter) {
         counter.textContent =
-          selectedCount +
-          (
-            selectedCount === 1
-              ? " selected"
-              : " selected"
-          );
+          selectedCount + " selected";
       }
     }
+
 
     function configurePopup(options) {
       const settings =
@@ -2751,10 +2861,16 @@
             : "inline-flex";
       }
 
+      if (popupConfirm) {
+        popupConfirm.disabled =
+          false;
+      }
+
       pendingAction =
         settings.onConfirm ||
         null;
     }
+
 
     function openPopup(options) {
       configurePopup(options);
@@ -2776,15 +2892,19 @@
         "review-popup-open"
       );
 
-      window.setTimeout(
+      window.requestAnimationFrame(
         function () {
-          if (popupConfirm) {
-            popupConfirm.focus();
-          }
-        },
-        80
+          window.requestAnimationFrame(
+            function () {
+              if (popupConfirm) {
+                popupConfirm.focus();
+              }
+            }
+          );
+        }
       );
     }
+
 
     function closePopup() {
       if (!popupBackdrop) {
@@ -2805,8 +2925,15 @@
       );
 
       pendingAction = null;
+      pendingButton = null;
       popupIsAlert = false;
+
+      if (popupConfirm) {
+        popupConfirm.disabled =
+          false;
+      }
     }
+
 
     function showAlert(
       title,
@@ -2825,6 +2952,7 @@
         }
       });
     }
+
 
     function setSubmittingState(
       clickedButton
@@ -2848,7 +2976,44 @@
           <span>${loadingText}</span>
         `;
       }
+
+      if (popupConfirm) {
+        popupConfirm.disabled =
+          true;
+      }
     }
+
+
+    function protectPostForm(form) {
+      if (!form) {
+        return;
+      }
+
+      form.addEventListener(
+        "submit",
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        },
+        {
+          signal: signal
+        }
+      );
+
+      form.addEventListener(
+        "keydown",
+        function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        },
+        {
+          signal: signal
+        }
+      );
+    }
+
 
     function submitReviewAction(
       action,
@@ -2862,16 +3027,35 @@
         return;
       }
 
-      actionInput.value = action;
+      actionInput.value =
+        action;
 
       setSubmittingState(
         clickedButton
       );
 
-      closePopup();
+      if (popupBackdrop) {
+        popupBackdrop.classList.remove(
+          "show"
+        );
 
-      reviewForm.submit();
+        popupBackdrop.setAttribute(
+          "aria-hidden",
+          "true"
+        );
+
+        document.body.classList.remove(
+          "review-popup-open"
+        );
+      }
+
+      HTMLFormElement.prototype
+        .submit
+        .call(
+          reviewForm
+        );
     }
+
 
     function requestReviewAction(
       action,
@@ -2899,17 +3083,54 @@
         return;
       }
 
+      if (
+        action === "approve_selected" &&
+        totalCount === 0
+      ) {
+        showAlert(
+          "No Leave Dates",
+          (
+            "This leave application does not " +
+            "contain any dates that can be reviewed."
+          ),
+          "warning"
+        );
+
+        return;
+      }
+
       if (action === "approve_selected") {
         openPopup({
-          title: "Confirm Partial Approval",
+          title: (
+            selectedCount === totalCount
+              ? "Approve All Selected Dates?"
+              : "Confirm Partial Approval"
+          ),
           message:
             (
-              "The selected dates will be approved. " +
-              "Every unselected date will be rejected. " +
-              "The leave will then be locked."
+              selectedCount === totalCount
+                ? (
+                    "All selected leave dates will be approved " +
+                    "and the leave application will be locked."
+                  )
+                : (
+                    "The selected dates will be approved. " +
+                    "Every unselected date will be rejected. " +
+                    "The leave will then be locked."
+                  )
             ),
-          type: "warning",
-          confirmText: "Approve Selected",
+          type:
+            (
+              selectedCount === totalCount
+                ? "success"
+                : "warning"
+            ),
+          confirmText:
+            (
+              selectedCount === totalCount
+                ? "Approve Selected"
+                : "Confirm Partial Approval"
+            ),
           showSummary: true,
           countLabel: "Dates to approve",
           countValue: selectedCount,
@@ -2936,7 +3157,10 @@
           confirmText: "Approve All",
           showSummary: true,
           countLabel: "Dates to approve",
-          countValue: totalCount,
+          countValue:
+            document.querySelectorAll(
+              ".review-date-card"
+            ).length,
           onConfirm: function () {
             submitReviewAction(
               action,
@@ -2960,7 +3184,10 @@
           confirmText: "Reject All",
           showSummary: true,
           countLabel: "Dates to reject",
-          countValue: totalCount,
+          countValue:
+            document.querySelectorAll(
+              ".review-date-card"
+            ).length,
           onConfirm: function () {
             submitReviewAction(
               action,
@@ -2970,6 +3197,16 @@
         });
       }
     }
+
+
+    protectPostForm(
+      reviewForm
+    );
+
+    protectPostForm(
+      unlockForm
+    );
+
 
     checkboxes.forEach(
       function (checkbox) {
@@ -2983,16 +3220,21 @@
       }
     );
 
+
     actionButtons.forEach(
       function (button) {
         button.addEventListener(
           "click",
-          function () {
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
             if (formSubmitting) {
               return;
             }
 
-            pendingButton = button;
+            pendingButton =
+              button;
 
             requestReviewAction(
               button.dataset
@@ -3007,44 +3249,6 @@
       }
     );
 
-    if (reviewForm) {
-      reviewForm.addEventListener(
-        "submit",
-        function (event) {
-          if (formSubmitting) {
-            return;
-          }
-
-          event.preventDefault();
-
-          const action =
-            actionInput
-              ? actionInput.value
-              : "";
-
-          if (!action) {
-            showAlert(
-              "Select an Action",
-              (
-                "Please choose Approve Selected, " +
-                "Approve All or Reject All."
-              ),
-              "warning"
-            );
-
-            return;
-          }
-
-          requestReviewAction(
-            action,
-            pendingButton
-          );
-        },
-        {
-          signal: signal
-        }
-      );
-    }
 
     if (
       unlockButton &&
@@ -3052,19 +3256,33 @@
     ) {
       unlockButton.addEventListener(
         "click",
-        function () {
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (formSubmitting) {
+            return;
+          }
+
           openPopup({
             title: "Unlock Leave Application?",
             message:
               (
                 "After unlocking, this leave can be " +
-                "reviewed, edited or deleted again."
+                "reviewed, edited or deleted again by " +
+                "users with the corresponding permissions."
               ),
             type: "purple",
             confirmText: "Unlock Leave",
             showSummary: false,
             onConfirm: function () {
-              closePopup();
+              formSubmitting =
+                true;
+
+              if (popupConfirm) {
+                popupConfirm.disabled =
+                  true;
+              }
 
               unlockButton.disabled =
                 true;
@@ -3074,7 +3292,26 @@
                 <span>Unlocking...</span>
               `;
 
-              unlockForm.submit();
+              if (popupBackdrop) {
+                popupBackdrop.classList.remove(
+                  "show"
+                );
+
+                popupBackdrop.setAttribute(
+                  "aria-hidden",
+                  "true"
+                );
+
+                document.body.classList.remove(
+                  "review-popup-open"
+                );
+              }
+
+              HTMLFormElement.prototype
+                .submit
+                .call(
+                  unlockForm
+                );
             }
           });
         },
@@ -3084,10 +3321,14 @@
       );
     }
 
+
     if (popupConfirm) {
       popupConfirm.addEventListener(
         "click",
-        function () {
+        function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
           if (
             typeof pendingAction ===
             "function"
@@ -3095,7 +3336,8 @@
             const callback =
               pendingAction;
 
-            pendingAction = null;
+            pendingAction =
+              null;
 
             callback();
           } else {
@@ -3108,6 +3350,7 @@
       );
     }
 
+
     [
       popupClose,
       popupCancel
@@ -3119,7 +3362,16 @@
 
         button.addEventListener(
           "click",
-          closePopup,
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (formSubmitting) {
+              return;
+            }
+
+            closePopup();
+          },
           {
             signal: signal
           }
@@ -3127,10 +3379,17 @@
       }
     );
 
+
     if (popupBackdrop) {
       popupBackdrop.addEventListener(
         "click",
         function (event) {
+          if (
+            formSubmitting
+          ) {
+            return;
+          }
+
           if (
             event.target ===
             popupBackdrop
@@ -3144,6 +3403,7 @@
       );
     }
 
+
     document.addEventListener(
       "keydown",
       function (event) {
@@ -3151,7 +3411,8 @@
           event.key === "Escape" &&
           popupBackdrop &&
           popupBackdrop.classList
-            .contains("show")
+            .contains("show") &&
+          !formSubmitting
         ) {
           closePopup();
         }
@@ -3161,8 +3422,10 @@
       }
     );
 
+
     updateSelectedCounter();
   }
+
 
   function reinitializeLeaveReviewPage() {
     const page =
@@ -3177,6 +3440,7 @@
 
     initializeLeaveReviewPage();
   }
+
 
   initializeLeaveReviewPage();
 

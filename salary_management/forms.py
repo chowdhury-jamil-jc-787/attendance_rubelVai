@@ -56,7 +56,9 @@ def get_employee_queryset(
             )
         )
     except Exception:
-        queryset = User.objects.filter(is_active=True)
+        queryset = User.objects.filter(
+            is_active=True
+        )
 
     if salary_setup_only:
         queryset = queryset.filter(
@@ -133,6 +135,7 @@ def get_employee_display_label(obj):
         )
     ):
         enrollid = profile.enrollid
+
         machine_name = (
             getattr(
                 profile,
@@ -479,7 +482,7 @@ class SalaryGenerateForm(forms.Form):
         queryset=User.objects.none(),
         required=False,
         empty_label=(
-            'All employees with salary setup'
+            'All payroll-eligible employees'
         ),
         widget=forms.Select(
             attrs={
@@ -501,11 +504,28 @@ class SalaryGenerateForm(forms.Form):
             **kwargs,
         )
 
+        # ----------------------------------------------------
+        # IMPORTANT PAYROLL ELIGIBILITY RULE
+        #
+        # Only employees whose salary setup is:
+        #
+        # 1. Active
+        # 2. Admin Approved
+        #
+        # may appear on the Generate Salary page.
+        #
+        # Draft, rejected and inactive salary setups must not
+        # appear in this dropdown.
+        # ----------------------------------------------------
+
         self.fields[
             'employee'
         ].queryset = (
             get_employee_queryset(
                 salary_setup_only=True
+            )
+            .filter(
+                employee_salary__setup_status='approved'
             )
         )
 
@@ -720,6 +740,11 @@ class SalaryDeductionDecisionForm(forms.ModelForm):
     System values remain unchanged.
 
     Only the Admin decision/effective deduction changes.
+
+    Normal workflow does not require Admin to type a reason for
+    No Deduction or Custom Deduction. When the note is left blank,
+    a safe automatic audit reason is supplied so the action never
+    fails silently just because a text box was not filled.
     """
 
     class Meta:
@@ -766,9 +791,8 @@ class SalaryDeductionDecisionForm(forms.ModelForm):
                         ),
                         'rows': 3,
                         'placeholder': (
-                            'Reason required for '
-                            'No Deduction or '
-                            'Custom Deduction'
+                            'Optional note. Leave blank '
+                            'to use the automatic audit note.'
                         ),
                     }
                 )
@@ -857,14 +881,15 @@ class SalaryDeductionDecisionForm(forms.ModelForm):
                 'custom_deduction_amount'
             ] = Decimal('0.00')
 
-            if not reason:
-                self.add_error(
-                    'deduction_decision_reason',
-                    (
-                        'Reason is required when '
-                        'Admin decides not to deduct.'
-                    ),
+            cleaned_data[
+                'deduction_decision_reason'
+            ] = (
+                reason
+                or (
+                    'No Deduction selected from '
+                    'the salary workflow.'
                 )
+            )
 
         elif decision == 'custom':
             if custom_amount is None:
@@ -889,14 +914,15 @@ class SalaryDeductionDecisionForm(forms.ModelForm):
                     ),
                 )
 
-            if not reason:
-                self.add_error(
-                    'deduction_decision_reason',
-                    (
-                        'Reason is required when '
-                        'using custom deduction.'
-                    ),
+            cleaned_data[
+                'deduction_decision_reason'
+            ] = (
+                reason
+                or (
+                    'Custom Deduction selected from '
+                    'the salary workflow.'
                 )
+            )
 
         return cleaned_data
 

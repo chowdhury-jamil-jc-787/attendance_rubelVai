@@ -16,11 +16,64 @@ from .forms import LeaveApplicationForm
 from .models import LeaveApplication, LeaveApplicationDate
 
 
-def can_view_all_leave_records(user):
+# ============================================================
+# PERMISSION HELPERS
+# ============================================================
+
+def has_super_admin_access(user):
+    """
+    Return True for Django superusers and users in the
+    protected Super Admin role.
+
+    This mirrors permission_required_custom so helper-based
+    permission decisions remain consistent with the rest
+    of the project.
+    """
     return (
         user.is_authenticated
         and (
             user.is_superuser
+            or user.groups.filter(
+                name='Super Admin'
+            ).exists()
+        )
+    )
+
+
+def has_leave_permission(
+    user,
+    permission_codename
+):
+    """
+    Check one Leave Management permission while preserving
+    the Super Admin bypass used throughout the project.
+    """
+    if not user.is_authenticated:
+        return False
+
+    if has_super_admin_access(user):
+        return True
+
+    return user.has_perm(
+        (
+            'leave_management.'
+            f'{permission_codename}'
+        )
+    )
+
+
+def can_view_all_leave_records(user):
+    """
+    Users with management/review/lock permissions may view
+    leave records for all employees.
+
+    A user with only view_leave_management continues to see
+    only their own leave records.
+    """
+    return (
+        user.is_authenticated
+        and (
+            has_super_admin_access(user)
             or user.has_perm(
                 'leave_management.approve_leave'
             )
@@ -32,16 +85,30 @@ def can_view_all_leave_records(user):
             )
             or user.has_perm(
                 'leave_management.delete_leave'
+            )
+            or user.has_perm(
+                'leave_management.lock_leave'
+            )
+            or user.has_perm(
+                'leave_management.unlock_leave'
             )
         )
     )
 
 
 def can_manage_leave_records(user):
+    """
+    Return True when the user has a normal Leave Management
+    action permission.
+
+    This is intentionally separate from lock/unlock so a role
+    that can only lock or unlock records does not automatically
+    gain create-for-other-user or edit/delete capabilities.
+    """
     return (
         user.is_authenticated
         and (
-            user.is_superuser
+            has_super_admin_access(user)
             or user.has_perm(
                 'leave_management.approve_leave'
             )
@@ -58,25 +125,52 @@ def can_manage_leave_records(user):
     )
 
 
-def can_lock_leave_records(user):
+def can_review_leave_records(user):
     """
-    Only Django superusers can manually lock a leave application.
+    A user may open the Leave Review screen when they can
+    approve or reject leave.
+
+    Individual POST actions are checked separately so:
+        approve -> approve_leave
+        reject  -> reject_leave
+        partial approval -> both when any dates are rejected
     """
     return (
-        user.is_authenticated
-        and user.is_superuser
+        has_leave_permission(
+            user,
+            'approve_leave'
+        )
+        or has_leave_permission(
+            user,
+            'reject_leave'
+        )
+    )
+
+
+def can_lock_leave_records(user):
+    """
+    Return True when the user can manually lock leave records.
+    """
+    return has_leave_permission(
+        user,
+        'lock_leave'
     )
 
 
 def can_unlock_leave_records(user):
     """
-    Only Django superusers can unlock a leave application.
+    Return True when the user can unlock finalized/locked
+    leave records.
     """
-    return (
-        user.is_authenticated
-        and user.is_superuser
+    return has_leave_permission(
+        user,
+        'unlock_leave'
     )
 
+
+# ============================================================
+# LEAVE LIST
+# ============================================================
 
 @login_required
 @permission_required_custom(
@@ -253,6 +347,7 @@ def leave_list(request):
     )
 
     query_params = request.GET.copy()
+
     query_params.pop(
         'page',
         None
@@ -267,13 +362,31 @@ def leave_list(request):
         'date_filter_error': date_filter_error,
         'total_leaves': leaves.count(),
         'can_view_all_leaves': can_view_all_leaves,
-        'can_lock_leaves': can_lock_leave_records(
-            request.user
+        'can_lock_leaves': (
+            can_lock_leave_records(
+                request.user
+            )
         ),
-        'can_unlock_leaves': can_unlock_leave_records(
-            request.user
+        'can_unlock_leaves': (
+            can_unlock_leave_records(
+                request.user
+            )
         ),
-        'query_string': query_params.urlencode(),
+        'can_approve_leaves': (
+            has_leave_permission(
+                request.user,
+                'approve_leave'
+            )
+        ),
+        'can_reject_leaves': (
+            has_leave_permission(
+                request.user,
+                'reject_leave'
+            )
+        ),
+        'query_string': (
+            query_params.urlencode()
+        ),
     }
 
     return render(
@@ -282,6 +395,10 @@ def leave_list(request):
         context
     )
 
+
+# ============================================================
+# CREATE LEAVE FOR EMPLOYEE
+# ============================================================
 
 @login_required
 @permission_required_custom(
@@ -311,7 +428,9 @@ def leave_create(request):
                         commit=False
                     )
 
-                    leave.created_by = request.user
+                    leave.created_by = (
+                        request.user
+                    )
 
                     leave.status = (
                         LeaveApplication
@@ -319,13 +438,19 @@ def leave_create(request):
                     )
 
                     leave.admin_note = None
+
                     leave.reviewed_by = None
+
                     leave.reviewed_at = None
 
                     leave.is_locked = False
+
                     leave.locked_by = None
+
                     leave.locked_at = None
+
                     leave.unlocked_by = None
+
                     leave.unlocked_at = None
 
                     leave.save()
@@ -394,6 +519,10 @@ def leave_create(request):
     )
 
 
+# ============================================================
+# EMPLOYEE SELF LEAVE APPLICATION
+# ============================================================
+
 @login_required
 @permission_required_custom(
     'leave_management.create_leave'
@@ -402,7 +531,9 @@ def employee_leave_apply(request):
     if request.method == 'POST':
         post_data = request.POST.copy()
 
-        post_data['employee'] = request.user.id
+        post_data[
+            'employee'
+        ] = request.user.id
 
         form = LeaveApplicationForm(
             post_data
@@ -419,8 +550,13 @@ def employee_leave_apply(request):
                         commit=False
                     )
 
-                    leave.employee = request.user
-                    leave.created_by = request.user
+                    leave.employee = (
+                        request.user
+                    )
+
+                    leave.created_by = (
+                        request.user
+                    )
 
                     leave.status = (
                         LeaveApplication
@@ -428,13 +564,19 @@ def employee_leave_apply(request):
                     )
 
                     leave.admin_note = None
+
                     leave.reviewed_by = None
+
                     leave.reviewed_at = None
 
                     leave.is_locked = False
+
                     leave.locked_by = None
+
                     leave.locked_at = None
+
                     leave.unlocked_by = None
+
                     leave.unlocked_at = None
 
                     leave.save()
@@ -513,6 +655,10 @@ def employee_leave_apply(request):
     )
 
 
+# ============================================================
+# UPDATE LEAVE
+# ============================================================
+
 @login_required
 @permission_required_custom(
     'leave_management.edit_leave'
@@ -554,8 +700,9 @@ def leave_update(
             request,
             (
                 'This leave application is locked '
-                'and cannot be edited. Only an '
-                'administrator can unlock it.'
+                'and cannot be edited. A user with '
+                'the unlock leave permission must '
+                'unlock it first.'
             )
         )
 
@@ -563,9 +710,29 @@ def leave_update(
             'leave_list'
         )
 
+    original_employee_id = (
+        leave.employee_id
+    )
+
     if request.method == 'POST':
+        # --------------------------------------------------------
+        # SECURITY:
+        # Never trust employee coming from the browser.
+        #
+        # The Update Leave page intentionally does not allow
+        # changing the employee. A hidden input can still be
+        # modified manually, so force the existing database
+        # employee before validating the form.
+        # --------------------------------------------------------
+
+        post_data = request.POST.copy()
+
+        post_data[
+            'employee'
+        ] = original_employee_id
+
         form = LeaveApplicationForm(
-            request.POST,
+            post_data,
             instance=leave
         )
 
@@ -574,30 +741,94 @@ def leave_update(
                 'leave_dates'
             ]
 
+            updated_reason = (
+                form.cleaned_data.get(
+                    'reason'
+                )
+            )
+
             try:
                 with transaction.atomic():
-                    leave = form.save(
-                        commit=False
+                    # ------------------------------------------------
+                    # Lock the row while updating it.
+                    #
+                    # This prevents a stale Edit page from overwriting
+                    # a leave that another request has reviewed or
+                    # locked after the page was initially opened.
+                    # ------------------------------------------------
+
+                    locked_leave = (
+                        LeaveApplication.objects
+                        .select_for_update()
+                        .select_related(
+                            'employee',
+                            'locked_by',
+                            'unlocked_by',
+                        )
+                        .get(
+                            id=leave.id
+                        )
                     )
 
-                    leave.status = (
+                    if locked_leave.is_locked:
+                        messages.error(
+                            request,
+                            (
+                                'This leave application '
+                                'was locked while you were '
+                                'editing it and cannot be '
+                                'updated. Unlock it first '
+                                'before making changes.'
+                            )
+                        )
+
+                        return redirect(
+                            'leave_list'
+                        )
+
+                    # ------------------------------------------------
+                    # SECURITY:
+                    # Keep the original employee permanently attached
+                    # to this leave application during an update.
+                    # ------------------------------------------------
+
+                    locked_leave.employee_id = (
+                        original_employee_id
+                    )
+
+                    locked_leave.reason = (
+                        updated_reason
+                    )
+
+                    # ------------------------------------------------
+                    # Editing an unlocked leave returns the workflow
+                    # to Pending exactly as before.
+                    # ------------------------------------------------
+
+                    locked_leave.status = (
                         LeaveApplication
                         .STATUS_PENDING
                     )
 
-                    leave.admin_note = None
-                    leave.reviewed_by = None
-                    leave.reviewed_at = None
+                    locked_leave.admin_note = None
 
-                    leave.is_locked = False
-                    leave.locked_by = None
-                    leave.locked_at = None
-                    leave.unlocked_by = None
-                    leave.unlocked_at = None
+                    locked_leave.reviewed_by = None
 
-                    leave.save()
+                    locked_leave.reviewed_at = None
 
-                    leave.leave_dates.all().delete()
+                    locked_leave.is_locked = False
+
+                    locked_leave.locked_by = None
+
+                    locked_leave.locked_at = None
+
+                    locked_leave.unlocked_by = None
+
+                    locked_leave.unlocked_at = None
+
+                    locked_leave.save()
+
+                    locked_leave.leave_dates.all().delete()
 
                     for date_string in leave_dates:
                         leave_date = datetime.strptime(
@@ -606,7 +837,7 @@ def leave_update(
                         ).date()
 
                         LeaveApplicationDate.objects.create(
-                            leave_application=leave,
+                            leave_application=locked_leave,
                             leave_date=leave_date,
                             status=(
                                 LeaveApplicationDate
@@ -614,9 +845,24 @@ def leave_update(
                             )
                         )
 
+                    leave = locked_leave
+
                 messages.success(
                     request,
                     'Leave updated successfully.'
+                )
+
+                return redirect(
+                    'leave_list'
+                )
+
+            except LeaveApplication.DoesNotExist:
+                messages.error(
+                    request,
+                    (
+                        'The leave application no '
+                        'longer exists.'
+                    )
                 )
 
                 return redirect(
@@ -676,7 +922,9 @@ def leave_update(
         {
             'form': form,
             'leave': leave,
-            'selected_employee': leave.employee,
+            'selected_employee': (
+                leave.employee
+            ),
             'can_lock_leave': (
                 can_lock_leave_records(
                     request.user
@@ -690,6 +938,10 @@ def leave_update(
         }
     )
 
+
+# ============================================================
+# LEAVE DETAIL
+# ============================================================
 
 @login_required
 @permission_required_custom(
@@ -754,32 +1006,77 @@ def leave_detail(
                     request.user
                 )
             ),
+            'can_approve_leave': (
+                has_leave_permission(
+                    request.user,
+                    'approve_leave'
+                )
+            ),
+            'can_reject_leave': (
+                has_leave_permission(
+                    request.user,
+                    'reject_leave'
+                )
+            ),
         }
     )
 
 
+# ============================================================
+# REVIEW / APPROVE / REJECT LEAVE
+# ============================================================
+
 @login_required
-@permission_required_custom(
-    'leave_management.approve_leave'
-)
 def leave_review(
     request,
     leave_id
 ):
-    if not can_manage_leave_records(
+    """
+    Leave review permission rules:
+
+    GET:
+        approve_leave OR reject_leave
+
+    POST approve_all:
+        approve_leave
+
+    POST reject_all:
+        reject_leave
+
+    POST approve_selected:
+        approve_leave
+
+        When some dates remain unapproved and therefore become
+        rejected, reject_leave is also required.
+    """
+    if not can_review_leave_records(
         request.user
     ):
         messages.error(
             request,
             (
-                'You are not allowed to review '
-                'leave records.'
+                'You do not have permission to '
+                'review leave records.'
             )
         )
 
         return redirect(
             'leave_list'
         )
+
+    can_approve_leave = (
+        has_leave_permission(
+            request.user,
+            'approve_leave'
+        )
+    )
+
+    can_reject_leave = (
+        has_leave_permission(
+            request.user,
+            'reject_leave'
+        )
+    )
 
     leave = get_object_or_404(
         LeaveApplication.objects
@@ -821,8 +1118,10 @@ def leave_review(
             ''
         ).strip()
 
-        approved_date_ids = request.POST.getlist(
-            'approved_dates'
+        approved_date_ids = (
+            request.POST.getlist(
+                'approved_dates'
+            )
         )
 
         allowed_actions = {
@@ -837,6 +1136,61 @@ def leave_review(
                 (
                     'Invalid review action. '
                     'Please try again.'
+                )
+            )
+
+            return redirect(
+                'leave_review',
+                leave_id=leave.id
+            )
+
+        # --------------------------------------------------------
+        # Action-level permission checks
+        # --------------------------------------------------------
+
+        if (
+            action == 'approve_all'
+            and not can_approve_leave
+        ):
+            messages.error(
+                request,
+                (
+                    'You do not have permission '
+                    'to approve leave.'
+                )
+            )
+
+            return redirect(
+                'leave_review',
+                leave_id=leave.id
+            )
+
+        if (
+            action == 'reject_all'
+            and not can_reject_leave
+        ):
+            messages.error(
+                request,
+                (
+                    'You do not have permission '
+                    'to reject leave.'
+                )
+            )
+
+            return redirect(
+                'leave_review',
+                leave_id=leave.id
+            )
+
+        if (
+            action == 'approve_selected'
+            and not can_approve_leave
+        ):
+            messages.error(
+                request,
+                (
+                    'You do not have permission '
+                    'to approve leave dates.'
                 )
             )
 
@@ -893,7 +1247,9 @@ def leave_review(
                     LeaveApplicationDate.objects
                     .select_for_update()
                     .filter(
-                        leave_application=locked_leave
+                        leave_application=(
+                            locked_leave
+                        )
                     )
                     .order_by(
                         'leave_date'
@@ -916,8 +1272,14 @@ def leave_review(
 
                     return redirect(
                         'leave_review',
-                        leave_id=locked_leave.id
+                        leave_id=(
+                            locked_leave.id
+                        )
                     )
+
+                # =================================================
+                # APPROVE ALL
+                # =================================================
 
                 if action == 'approve_all':
                     leave_dates.update(
@@ -928,13 +1290,20 @@ def leave_review(
                         admin_note=admin_note
                     )
 
-                    final_status = 'approved'
+                    final_status = (
+                        LeaveApplication
+                        .STATUS_APPROVED
+                    )
 
                     success_message = (
                         'All leave dates were approved. '
                         'The leave application has been '
                         'locked successfully.'
                     )
+
+                # =================================================
+                # REJECT ALL
+                # =================================================
 
                 elif action == 'reject_all':
                     leave_dates.update(
@@ -945,7 +1314,10 @@ def leave_review(
                         admin_note=admin_note
                     )
 
-                    final_status = 'rejected'
+                    final_status = (
+                        LeaveApplication
+                        .STATUS_REJECTED
+                    )
 
                     success_message = (
                         'All leave dates were rejected. '
@@ -953,10 +1325,16 @@ def leave_review(
                         'locked successfully.'
                     )
 
+                # =================================================
+                # PARTIAL / SELECTED APPROVAL
+                # =================================================
+
                 else:
                     valid_approved_date_ids = set(
                         leave_dates.filter(
-                            id__in=approved_date_ids
+                            id__in=(
+                                approved_date_ids
+                            )
                         ).values_list(
                             'id',
                             flat=True
@@ -974,36 +1352,61 @@ def leave_review(
 
                         return redirect(
                             'leave_review',
-                            leave_id=locked_leave.id
+                            leave_id=(
+                                locked_leave.id
+                            )
                         )
-
-                    leave_dates.update(
-                        status=(
-                            LeaveApplicationDate
-                            .STATUS_REJECTED
-                        ),
-                        admin_note=admin_note
-                    )
-
-                    leave_dates.filter(
-                        id__in=valid_approved_date_ids
-                    ).update(
-                        status=(
-                            LeaveApplicationDate
-                            .STATUS_APPROVED
-                        ),
-                        admin_note=admin_note
-                    )
 
                     approved_date_count = len(
                         valid_approved_date_ids
                     )
 
+                    remaining_date_count = (
+                        total_date_count
+                        - approved_date_count
+                    )
+
+                    # Partial approval rejects the dates that were
+                    # not selected. Therefore reject_leave is also
+                    # required when any date remains unapproved.
+                    if (
+                        remaining_date_count > 0
+                        and not can_reject_leave
+                    ):
+                        messages.error(
+                            request,
+                            (
+                                'Partial approval would '
+                                'reject the remaining leave '
+                                'dates. You also need the '
+                                'reject leave permission to '
+                                'perform this action.'
+                            )
+                        )
+
+                        return redirect(
+                            'leave_review',
+                            leave_id=(
+                                locked_leave.id
+                            )
+                        )
+
                     if (
                         approved_date_count
                         == total_date_count
                     ):
-                        final_status = 'approved'
+                        leave_dates.update(
+                            status=(
+                                LeaveApplicationDate
+                                .STATUS_APPROVED
+                            ),
+                            admin_note=admin_note
+                        )
+
+                        final_status = (
+                            LeaveApplication
+                            .STATUS_APPROVED
+                        )
 
                         success_message = (
                             'All leave dates were approved. '
@@ -1012,8 +1415,29 @@ def leave_review(
                         )
 
                     else:
+                        leave_dates.update(
+                            status=(
+                                LeaveApplicationDate
+                                .STATUS_REJECTED
+                            ),
+                            admin_note=admin_note
+                        )
+
+                        leave_dates.filter(
+                            id__in=(
+                                valid_approved_date_ids
+                            )
+                        ).update(
+                            status=(
+                                LeaveApplicationDate
+                                .STATUS_APPROVED
+                            ),
+                            admin_note=admin_note
+                        )
+
                         final_status = (
-                            'partially_approved'
+                            LeaveApplication
+                            .STATUS_PARTIALLY_APPROVED
                         )
 
                         success_message = (
@@ -1026,8 +1450,13 @@ def leave_review(
 
                 reviewed_at = timezone.now()
 
-                locked_leave.status = final_status
-                locked_leave.admin_note = admin_note
+                locked_leave.status = (
+                    final_status
+                )
+
+                locked_leave.admin_note = (
+                    admin_note
+                )
 
                 locked_leave.reviewed_by = (
                     request.user
@@ -1048,6 +1477,7 @@ def leave_review(
                 )
 
                 locked_leave.unlocked_by = None
+
                 locked_leave.unlocked_at = None
 
                 locked_leave.save(
@@ -1116,30 +1546,28 @@ def leave_review(
                     request.user
                 )
             ),
+            'can_approve_leave': (
+                can_approve_leave
+            ),
+            'can_reject_leave': (
+                can_reject_leave
+            ),
         }
     )
 
 
+# ============================================================
+# MANUAL LOCK LEAVE
+# ============================================================
+
 @login_required
+@permission_required_custom(
+    'leave_management.lock_leave'
+)
 def leave_lock(
     request,
     leave_id
 ):
-    if not can_lock_leave_records(
-        request.user
-    ):
-        messages.error(
-            request,
-            (
-                'Only an administrator can '
-                'lock leave applications.'
-            )
-        )
-
-        return redirect(
-            'leave_list'
-        )
-
     leave = get_object_or_404(
         LeaveApplication,
         id=leave_id
@@ -1184,9 +1612,17 @@ def leave_lock(
             current_time = timezone.now()
 
             locked_leave.is_locked = True
-            locked_leave.locked_by = request.user
-            locked_leave.locked_at = current_time
+
+            locked_leave.locked_by = (
+                request.user
+            )
+
+            locked_leave.locked_at = (
+                current_time
+            )
+
             locked_leave.unlocked_by = None
+
             locked_leave.unlocked_at = None
 
             locked_leave.save(
@@ -1231,26 +1667,18 @@ def leave_lock(
     )
 
 
+# ============================================================
+# UNLOCK LEAVE
+# ============================================================
+
 @login_required
+@permission_required_custom(
+    'leave_management.unlock_leave'
+)
 def leave_unlock(
     request,
     leave_id
 ):
-    if not can_unlock_leave_records(
-        request.user
-    ):
-        messages.error(
-            request,
-            (
-                'Only an administrator can '
-                'unlock leave applications.'
-            )
-        )
-
-        return redirect(
-            'leave_list'
-        )
-
     leave = get_object_or_404(
         LeaveApplication,
         id=leave_id
@@ -1295,8 +1723,14 @@ def leave_unlock(
             current_time = timezone.now()
 
             locked_leave.is_locked = False
-            locked_leave.unlocked_by = request.user
-            locked_leave.unlocked_at = current_time
+
+            locked_leave.unlocked_by = (
+                request.user
+            )
+
+            locked_leave.unlocked_at = (
+                current_time
+            )
 
             locked_leave.save(
                 update_fields=[
@@ -1338,6 +1772,10 @@ def leave_unlock(
     )
 
 
+# ============================================================
+# DELETE LEAVE
+# ============================================================
+
 @login_required
 @permission_required_custom(
     'leave_management.delete_leave'
@@ -1371,8 +1809,9 @@ def leave_delete(
             request,
             (
                 'This leave application is locked '
-                'and cannot be deleted. An '
-                'administrator must unlock it first.'
+                'and cannot be deleted. A user with '
+                'the unlock leave permission must '
+                'unlock it first.'
             )
         )
 
@@ -1456,6 +1895,10 @@ def leave_delete(
         'leave_list'
     )
 
+
+# ============================================================
+# LEAVE USER SEARCH AJAX
+# ============================================================
 
 @login_required
 @permission_required_custom(

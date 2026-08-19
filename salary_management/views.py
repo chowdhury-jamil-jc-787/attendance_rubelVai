@@ -6,7 +6,7 @@ from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q, Sum, Count
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -75,6 +75,8 @@ from .services import (
     reject_salary_attendance,
     approve_ready_attendance_for_month,
     validate_salary_attendance_snapshot,
+    get_salary_attendance_issue_details,
+    force_approve_salary_attendance,
 
     # --------------------------------------------------------
     # Deduction / calculation workflow
@@ -831,6 +833,476 @@ def parse_salary_ids(request):
     return clean_ids
 
 
+def get_selected_month_salary_sheets(
+    year,
+    month,
+    salary_ids,
+):
+    """
+    Return the exact selected salary sheets for one payroll month.
+
+    The selected-ID count is preserved so missing / stale IDs are
+    reported as skipped instead of silently disappearing.
+    """
+    unique_ids = list(
+        dict.fromkeys(
+            salary_ids
+            or []
+        )
+    )
+
+    if not unique_ids:
+        return (
+            [],
+            [],
+            0,
+        )
+
+    sheets = list(
+        MonthlySalarySheet.objects
+        .select_related(
+            'employee',
+            'batch',
+        )
+        .filter(
+            id__in=unique_ids,
+            year=year,
+            month=month,
+        )
+        .order_by(
+            'id'
+        )
+    )
+
+    missing_count = (
+        len(
+            unique_ids
+        )
+        - len(
+            sheets
+        )
+    )
+
+    return (
+        unique_ids,
+        sheets,
+        missing_count,
+    )
+
+
+def add_bulk_issue_messages(
+    request,
+    issues,
+    *,
+    label='Skipped',
+    limit=6,
+):
+    """
+    Show useful per-employee reasons without flooding the page with
+    hundreds or thousands of notifications.
+
+    The first few exact reasons are shown. The remaining count is
+    summarized in one final warning.
+    """
+    if not issues:
+        return
+
+    visible_issues = (
+        issues[
+            :limit
+        ]
+    )
+
+    for issue in visible_issues:
+        messages.warning(
+            request,
+            f'{label}: {issue}',
+        )
+
+    remaining = (
+        len(
+            issues
+        )
+        - len(
+            visible_issues
+        )
+    )
+
+    if remaining > 0:
+        messages.warning(
+            request,
+            (
+                f'{remaining} more record(s) were not processed. '
+                'Use the Salary Sheets workflow popup to review '
+                'the remaining records.'
+            ),
+        )
+
+
+def get_attendance_issue_text(
+    sheet,
+    error=None,
+):
+    """
+    Prefer the actual attendance pending / recalculation reason over a
+    generic "not ready" error so Admin can immediately understand what
+    needs to be fixed.
+    """
+    reasons = []
+
+    if (
+        sheet.attendance_pending_reason
+        and str(
+            sheet.attendance_pending_reason
+        ).strip()
+    ):
+        reasons.append(
+            str(
+                sheet.attendance_pending_reason
+            ).strip()
+        )
+
+    if (
+        sheet.is_recalculation_required
+        and sheet.recalculation_reason
+    ):
+        reasons.append(
+            str(
+                sheet.recalculation_reason
+            ).strip()
+        )
+
+    if (
+        not reasons
+        and error
+    ):
+        reasons.append(
+            str(
+                error
+            ).strip()
+        )
+
+    if not reasons:
+        reasons.append(
+            (
+                'Attendance is not ready for approval. '
+                'Recalculate the salary after correcting '
+                'attendance or leave data.'
+            )
+        )
+
+    return ' '.join(
+        reasons
+    )
+
+
+def get_calculation_issue_text(
+    sheet,
+    error=None,
+):
+    """
+    Return the clearest available calculation problem for the list page.
+    """
+    reasons = []
+
+    if (
+        sheet.is_recalculation_required
+        and sheet.recalculation_reason
+    ):
+        reasons.append(
+            str(
+                sheet.recalculation_reason
+            ).strip()
+        )
+
+    if (
+        sheet.review_message
+        and str(
+            sheet.review_message
+        ).strip()
+    ):
+        reasons.append(
+            str(
+                sheet.review_message
+            ).strip()
+        )
+
+    if (
+        not reasons
+        and error
+    ):
+        reasons.append(
+            str(
+                error
+            ).strip()
+        )
+
+    if not reasons:
+        reasons.append(
+            'Salary calculation is not ready for approval.'
+        )
+
+    return ' '.join(
+        reasons
+    )
+
+
+def sync_batch_after_attendance_review(
+    year,
+    month,
+    approved_by,
+):
+    """
+    Selected-row attendance approval uses the single-sheet service so
+    skipped rows can report exact errors. This helper keeps the monthly
+    batch phase in sync when all draft attendance is finally approved.
+    """
+    with transaction.atomic():
+        batch = (
+            PayrollBatch.objects
+            .select_for_update()
+            .filter(
+                year=year,
+                month=month,
+            )
+            .first()
+        )
+
+        if not batch:
+            return
+
+        if batch.status in [
+            'approved',
+            'wallet_posted',
+            'closed',
+        ]:
+            return
+
+        remaining = (
+            MonthlySalarySheet.objects
+            .filter(
+                batch=batch,
+                status='draft',
+            )
+            .exclude(
+                attendance_review_status='approved'
+            )
+            .exists()
+        )
+
+        if remaining:
+            return
+
+        batch.status = (
+            'salary_review'
+        )
+
+        batch.attendance_approved_by = (
+            approved_by
+        )
+
+        batch.attendance_approved_at = (
+            timezone.now()
+        )
+
+        batch.version += 1
+
+        batch.save(
+            update_fields=[
+                'status',
+                'attendance_approved_by',
+                'attendance_approved_at',
+                'version',
+                'updated_at',
+            ]
+        )
+
+
+def sync_batch_after_calculation_review(
+    year,
+    month,
+    approved_by,
+):
+    """
+    Keep the monthly batch phase aligned after selected calculation
+    approvals.
+    """
+    with transaction.atomic():
+        batch = (
+            PayrollBatch.objects
+            .select_for_update()
+            .filter(
+                year=year,
+                month=month,
+            )
+            .first()
+        )
+
+        if not batch:
+            return
+
+        if batch.status in [
+            'approved',
+            'wallet_posted',
+            'closed',
+        ]:
+            return
+
+        remaining = (
+            MonthlySalarySheet.objects
+            .filter(
+                batch=batch,
+                status='draft',
+            )
+            .exclude(
+                calculation_review_status='approved'
+            )
+            .exists()
+        )
+
+        if remaining:
+            return
+
+        batch.status = (
+            'ready_for_approval'
+        )
+
+        batch.salary_review_approved_by = (
+            approved_by
+        )
+
+        batch.salary_review_approved_at = (
+            timezone.now()
+        )
+
+        batch.version += 1
+
+        batch.save(
+            update_fields=[
+                'status',
+                'salary_review_approved_by',
+                'salary_review_approved_at',
+                'version',
+                'updated_at',
+            ]
+        )
+
+
+def parse_workflow_deduction_request(
+    request,
+):
+    """
+    Parse the optional deduction decision posted by the unified Salary
+    Sheets Final Approval popup.
+
+    Empty decision means "keep each salary's current saved decision".
+
+    No Deduction / Custom Deduction need an audit reason in the service.
+    The list workflow supplies a deterministic audit reason when the UI
+    does not ask the Admin to type one.
+    """
+    decision = (
+        request.POST
+        .get(
+            'workflow_deduction_decision',
+            '',
+        )
+        .strip()
+        .lower()
+    )
+
+    if not decision:
+        return (
+            None,
+            None,
+            '',
+        )
+
+    if decision not in {
+        'system',
+        'no_deduction',
+        'custom',
+    }:
+        raise ValueError(
+            (
+                'Choose Keep Current, System Deduction, '
+                'No Deduction, or Custom Deduction.'
+            )
+        )
+
+    custom_amount = None
+
+    if decision == 'custom':
+        raw_amount = (
+            request.POST
+            .get(
+                'workflow_custom_deduction_amount',
+                '',
+            )
+            .strip()
+        )
+
+        if not raw_amount:
+            raise ValueError(
+                (
+                    'Custom deduction amount is required '
+                    'when Custom Deduction is selected.'
+                )
+            )
+
+        try:
+            custom_amount = Decimal(
+                raw_amount
+            )
+
+        except Exception as error:
+            raise ValueError(
+                'Enter a valid custom deduction amount.'
+            ) from error
+
+        if (
+            not custom_amount.is_finite()
+            or custom_amount
+            < Decimal('0.00')
+        ):
+            raise ValueError(
+                (
+                    'Custom deduction must be a valid '
+                    'non-negative amount.'
+                )
+            )
+
+    reason = (
+        request.POST
+        .get(
+            'workflow_deduction_reason',
+            '',
+        )
+        .strip()
+    )
+
+    if (
+        decision in [
+            'no_deduction',
+            'custom',
+        ]
+        and not reason
+    ):
+        reason = (
+            'Deduction decision selected from the '
+            'Salary Sheets final approval workflow.'
+        )
+
+    if decision == 'system':
+        reason = ''
+
+    return (
+        decision,
+        custom_amount,
+        reason,
+    )
+
+
 def get_or_create_month_batch(
     year,
     month,
@@ -876,6 +1348,307 @@ def redirect_salary_month(
     return redirect(
         f"{url}?{'&'.join(query)}"
     )
+
+
+# ============================================================
+# SALARY SHEETS AJAX / WORKFLOW HELPERS
+# ============================================================
+
+def is_salary_workflow_json_request(request):
+    """
+    Salary Sheets popup actions post workflow_ajax=1.
+
+    X-Requested-With is also accepted for compatibility with normal
+    fetch/AJAX clients. Existing non-AJAX forms keep their current
+    redirect + Django messages behaviour.
+    """
+    ajax_flag = (
+        request.POST.get(
+            'workflow_ajax',
+            '',
+        )
+        or request.GET.get(
+            'workflow_ajax',
+            '',
+        )
+    )
+
+    if str(ajax_flag).strip().lower() in {
+        '1',
+        'true',
+        'yes',
+        'on',
+    }:
+        return True
+
+    return (
+        request.headers.get(
+            'X-Requested-With',
+            '',
+        )
+        == 'XMLHttpRequest'
+    )
+
+
+def get_form_error_list(form):
+    """
+    JSON-safe form errors for the unified Salary Sheets popup.
+    """
+    errors = []
+
+    for field, field_errors in form.errors.items():
+        label = (
+            field
+            .replace(
+                '_',
+                ' ',
+            )
+            .title()
+        )
+
+        for error in field_errors:
+            if field == '__all__':
+                errors.append(
+                    str(error)
+                )
+            else:
+                errors.append(
+                    f'{label}: {error}'
+                )
+
+    return errors
+
+
+def salary_workflow_json_error(
+    message,
+    *,
+    status=400,
+    errors=None,
+    **extra,
+):
+    payload = {
+        'ok': False,
+        'message': str(message),
+        'errors': (
+            errors
+            if errors is not None
+            else [str(message)]
+        ),
+    }
+
+    payload.update(
+        extra
+    )
+
+    return JsonResponse(
+        payload,
+        status=status,
+    )
+
+
+def get_salary_sheet_state_payload(sheet):
+    """
+    Compact state returned after popup workflow actions.
+
+    This lets the Salary Sheets JavaScript update its selected-row
+    workflow state without guessing what the backend actually saved.
+    """
+    return {
+        'id': sheet.id,
+        'employee_id': sheet.employee_id,
+        'employee': (
+            get_employee_display_name(
+                sheet.employee
+            )
+        ),
+        'status': sheet.status,
+        'attendance_review_status': (
+            sheet.attendance_review_status
+        ),
+        'attendance_pending_reason': (
+            sheet.attendance_pending_reason
+            or ''
+        ),
+        'calculation_review_status': (
+            sheet.calculation_review_status
+        ),
+        'calculation_exception_reason': (
+            sheet.calculation_exception_reason
+            or ''
+        ),
+        'review_message': (
+            sheet.review_message
+            or ''
+        ),
+        'is_recalculation_required': bool(
+            sheet.is_recalculation_required
+        ),
+        'recalculation_reason': (
+            sheet.recalculation_reason
+            or ''
+        ),
+        'deduction_decision': (
+            sheet.deduction_decision
+            or 'system'
+        ),
+        'custom_deduction_amount': (
+            str(
+                sheet.custom_deduction_amount
+            )
+            if (
+                sheet.custom_deduction_amount
+                is not None
+            )
+            else ''
+        ),
+        'system_total_deduction': str(
+            sheet.system_total_deduction
+        ),
+        'effective_deduction': str(
+            sheet.effective_deduction
+        ),
+        'total_deduction': str(
+            sheet.total_deduction
+        ),
+        'base_salary': str(
+            sheet.base_salary
+        ),
+        'bonus_amount': str(
+            sheet.bonus_amount
+        ),
+        'final_salary': str(
+            sheet.final_salary
+        ),
+        'wallet_status': (
+            sheet.wallet_status
+        ),
+        'is_wallet_credited': bool(
+            sheet.is_wallet_credited
+        ),
+    }
+
+
+def get_salary_sheet_states(
+    year,
+    month,
+    salary_ids=None,
+):
+    queryset = (
+        MonthlySalarySheet.objects
+        .select_related(
+            'employee',
+        )
+        .filter(
+            year=year,
+            month=month,
+        )
+        .order_by(
+            'id'
+        )
+    )
+
+    if salary_ids:
+        queryset = queryset.filter(
+            id__in=salary_ids
+        )
+
+    return [
+        get_salary_sheet_state_payload(
+            sheet
+        )
+        for sheet in queryset
+    ]
+
+
+def get_salary_attendance_workflow_payload(
+    sheet,
+    user,
+):
+    """
+    Exact attendance blocking information for one salary row.
+
+    Raw punch/leave/shift data is inspected by the service. The view
+    only adds permission/action information needed by the popup.
+    """
+    sheet = (
+        MonthlySalarySheet.objects
+        .select_related(
+            'employee',
+            'batch',
+        )
+        .get(
+            id=sheet.id
+        )
+    )
+
+    details = (
+        get_salary_attendance_issue_details(
+            sheet
+        )
+    )
+
+    force_allowed = (
+        bool(
+            getattr(
+                user,
+                'is_superuser',
+                False,
+            )
+        )
+        and sheet.status != 'approved'
+        and sheet.attendance_review_status != 'approved'
+        and details.get(
+            'can_force_approve',
+            False,
+        )
+    )
+
+    recalculate_allowed = (
+        can_edit_salary_sheet(
+            user,
+            sheet,
+        )
+    )
+
+    details[
+        'can_force_approve'
+    ] = force_allowed
+
+    details[
+        'can_recalculate'
+    ] = recalculate_allowed
+
+    details[
+        'raw_attendance_edit_available'
+    ] = False
+
+    details[
+        'raw_attendance_edit_message'
+    ] = (
+        'The salary workflow can identify the exact missing punch '
+        'date, but raw attendance editing requires the Attendance '
+        'module write workflow. No raw punch is fabricated here.'
+    )
+
+    details[
+        'salary_state'
+    ] = get_salary_sheet_state_payload(
+        sheet
+    )
+
+    if (
+        sheet.attendance_review_status
+        == 'approved'
+    ):
+        details[
+            'next_step'
+        ] = 'calculation'
+    else:
+        details[
+            'next_step'
+        ] = 'attendance'
+
+    return details
 
 
 # ============================================================
@@ -1638,6 +2411,27 @@ def salary_list(request):
                     'approve_salary_attendance',
                 ),
 
+            # Force Attendance is intentionally stricter than normal
+            # attendance approval. The service requires Django
+            # is_superuser so the UI must expose it under the same rule.
+            'can_force_attendance':
+                bool(
+                    request.user.is_superuser
+                ),
+
+            'can_recalculate_salary':
+                (
+                    is_super_admin_user(
+                        request.user
+                    )
+                    or request.user.has_perm(
+                        'salary_management.edit_salary'
+                    )
+                    or request.user.has_perm(
+                        'salary_management.create_salary'
+                    )
+                ),
+
             'can_approve_calculation':
                 user_has_salary_permission(
                     request.user,
@@ -2078,16 +2872,275 @@ def salary_attendance_review(
     request,
     salary_id,
 ):
+    """
+    Existing detail-page attendance review plus Salary Sheets popup
+    support.
+
+    GET ?workflow_ajax=1
+        Return the exact blocking attendance issues for this salary.
+
+    POST workflow_action=recalculate
+        Refresh the salary from current attendance/leave/shift data.
+        This does not fabricate or edit raw attendance.
+
+    POST workflow_action=force_approve
+        Superuser-only emergency Attendance Approval. The service
+        recalculates first when the snapshot is stale, records the
+        original problem in audit history, then moves the salary to
+        Calculation Review.
+
+    Existing detail-page approve/reject POST remains unchanged.
+    """
     sheet = get_object_or_404(
-        MonthlySalarySheet,
+        MonthlySalarySheet.objects
+        .select_related(
+            'employee',
+            'batch',
+        ),
         id=salary_id,
     )
 
-    if request.method != 'POST':
+    wants_json = (
+        is_salary_workflow_json_request(
+            request
+        )
+    )
+
+    # --------------------------------------------------------
+    # POPUP ISSUE DETAILS
+    # --------------------------------------------------------
+
+    if request.method == 'GET':
+        if wants_json:
+            try:
+                details = (
+                    get_salary_attendance_workflow_payload(
+                        sheet=sheet,
+                        user=request.user,
+                    )
+                )
+
+            except ValueError as error:
+                return salary_workflow_json_error(
+                    str(error)
+                )
+
+            return JsonResponse({
+                'ok': True,
+                'message': (
+                    'Attendance workflow details loaded.'
+                ),
+                'attendance': details,
+            })
+
         return redirect(
             'salary_detail',
             salary_id=sheet.id,
         )
+
+    # --------------------------------------------------------
+    # SALARY SHEETS POPUP ACTIONS
+    # --------------------------------------------------------
+
+    workflow_action = (
+        request.POST.get(
+            'workflow_action',
+            '',
+        )
+        .strip()
+        .lower()
+    )
+
+    if workflow_action:
+        if workflow_action == 'recalculate':
+            if not can_edit_salary_sheet(
+                request.user,
+                sheet,
+            ):
+                return salary_workflow_json_error(
+                    (
+                        'This salary cannot be recalculated. '
+                        'Approved/closed salaries must use the '
+                        'appropriate Unlock/Reopen workflow first.'
+                    ),
+                    status=403,
+                )
+
+            try:
+                refreshed_sheet, refresh_status = (
+                    generate_salary_for_employee(
+                        employee=sheet.employee,
+                        year=sheet.year,
+                        month=sheet.month,
+                        generated_by=request.user,
+                        batch=sheet.batch,
+                    )
+                )
+
+                if refreshed_sheet is None:
+                    raise ValueError(
+                        (
+                            'Salary could not be recalculated: '
+                            f'{refresh_status}.'
+                        )
+                    )
+
+                details = (
+                    get_salary_attendance_workflow_payload(
+                        sheet=refreshed_sheet,
+                        user=request.user,
+                    )
+                )
+
+            except ValueError as error:
+                return salary_workflow_json_error(
+                    str(error)
+                )
+
+            return JsonResponse({
+                'ok': True,
+                'message': (
+                    'Salary recalculated from the latest '
+                    'attendance, leave and shift data.'
+                ),
+                'attendance': details,
+                'state': details[
+                    'salary_state'
+                ],
+            })
+
+        if workflow_action == 'force_approve':
+            if not request.user.is_superuser:
+                return salary_workflow_json_error(
+                    (
+                        'Only Super Admin can use '
+                        'Force Attendance Approval.'
+                    ),
+                    status=403,
+                )
+
+            reason = (
+                request.POST.get(
+                    'force_reason',
+                    '',
+                )
+                .strip()
+            )
+
+            if not reason:
+                return salary_workflow_json_error(
+                    (
+                        'Force Attendance Approval reason '
+                        'is required.'
+                    ),
+                    errors=[
+                        (
+                            'Reason is required. Enter why the '
+                            'current attendance snapshot can be '
+                            'accepted before continuing.'
+                        )
+                    ],
+                )
+
+            try:
+                updated_sheet = (
+                    force_approve_salary_attendance(
+                        sheet=sheet,
+                        approved_by=request.user,
+                        reason=reason,
+                    )
+                )
+
+                sync_batch_after_attendance_review(
+                    year=updated_sheet.year,
+                    month=updated_sheet.month,
+                    approved_by=request.user,
+                )
+
+                details = (
+                    get_salary_attendance_workflow_payload(
+                        sheet=updated_sheet,
+                        user=request.user,
+                    )
+                )
+
+            except (
+                ValueError,
+                MonthlySalarySheet.DoesNotExist,
+            ) as error:
+                return salary_workflow_json_error(
+                    str(error)
+                )
+
+            return JsonResponse({
+                'ok': True,
+                'message': (
+                    'Attendance force approved. '
+                    'Calculation Review is now the next step.'
+                ),
+                'attendance': details,
+                'state': details[
+                    'salary_state'
+                ],
+            })
+
+        if workflow_action == 'approve':
+            try:
+                updated_sheet = (
+                    approve_salary_attendance(
+                        sheet=sheet,
+                        approved_by=request.user,
+                    )
+                )
+
+                sync_batch_after_attendance_review(
+                    year=updated_sheet.year,
+                    month=updated_sheet.month,
+                    approved_by=request.user,
+                )
+
+                details = (
+                    get_salary_attendance_workflow_payload(
+                        sheet=updated_sheet,
+                        user=request.user,
+                    )
+                )
+
+            except ValueError as error:
+                try:
+                    details = (
+                        get_salary_attendance_workflow_payload(
+                            sheet=sheet,
+                            user=request.user,
+                        )
+                    )
+                except Exception:
+                    details = None
+
+                return salary_workflow_json_error(
+                    str(error),
+                    attendance=details,
+                )
+
+            return JsonResponse({
+                'ok': True,
+                'message': (
+                    'Attendance approved. '
+                    'Calculation Review is now the next step.'
+                ),
+                'attendance': details,
+                'state': details[
+                    'salary_state'
+                ],
+            })
+
+        return salary_workflow_json_error(
+            'Invalid attendance workflow action.'
+        )
+
+    # --------------------------------------------------------
+    # EXISTING DETAIL-PAGE FORM
+    # --------------------------------------------------------
 
     form = (
         SalaryAttendanceReviewForm(
@@ -2097,6 +3150,22 @@ def salary_attendance_review(
     )
 
     if not form.is_valid():
+        if wants_json:
+            errors = (
+                get_form_error_list(
+                    form
+                )
+            )
+
+            return salary_workflow_json_error(
+                (
+                    errors[0]
+                    if errors
+                    else 'Attendance review could not be processed.'
+                ),
+                errors=errors,
+            )
+
         add_form_errors_to_messages(
             request,
             form,
@@ -2127,13 +3196,10 @@ def salary_attendance_review(
                 approved_by=request.user,
             )
 
-            messages.success(
-                request,
-                (
-                    'Attendance approved. '
-                    'Salary calculation is now '
-                    'ready for Admin review.'
-                )
+            success_message = (
+                'Attendance approved. '
+                'Salary calculation is now '
+                'ready for Admin review.'
             )
 
         else:
@@ -2143,15 +3209,38 @@ def salary_attendance_review(
                 reason=reason,
             )
 
-            messages.success(
-                request,
+            success_message = (
                 'Attendance rejected successfully.'
             )
 
     except ValueError as error:
+        if wants_json:
+            return salary_workflow_json_error(
+                str(error)
+            )
+
         messages.error(
             request,
             str(error),
+        )
+
+    else:
+        if wants_json:
+            sheet.refresh_from_db()
+
+            return JsonResponse({
+                'ok': True,
+                'message': success_message,
+                'state': (
+                    get_salary_sheet_state_payload(
+                        sheet
+                    )
+                ),
+            })
+
+        messages.success(
+            request,
+            success_message,
         )
 
     return redirect(
@@ -2161,7 +3250,7 @@ def salary_attendance_review(
 
 
 # ============================================================
-# BULK ATTENDANCE APPROVAL
+# BULK ATTENDANCE APPROVAL / POPUP ATTENDANCE FIX FLOW
 # ============================================================
 
 @login_required
@@ -2171,10 +3260,37 @@ def salary_attendance_review(
 def salary_bulk_attendance_approve(
     request,
 ):
+    """
+    Salary Sheets attendance step.
+
+    Normal action (default):
+        approve selected Attendance Ready salaries.
+
+    workflow_action=recalculate:
+        refresh selected draft salaries from the latest attendance,
+        leave and shift data. This is what the popup uses after an
+        underlying attendance problem has been fixed.
+
+    workflow_action=force_approve:
+        Superuser-only emergency acceptance of the current generated
+        attendance snapshot. A reason is mandatory. The service never
+        fabricates raw punches and moves each accepted salary to the
+        Calculation step.
+
+    workflow_ajax=1:
+        return JSON with exact per-employee issues instead of redirecting
+        and hiding the reason in page messages.
+    """
     if request.method != 'POST':
         return redirect(
             'salary_list'
         )
+
+    wants_json = (
+        is_salary_workflow_json_request(
+            request
+        )
+    )
 
     form = (
         SalaryBulkAttendanceApprovalForm(
@@ -2183,6 +3299,22 @@ def salary_bulk_attendance_approve(
     )
 
     if not form.is_valid():
+        errors = (
+            get_form_error_list(
+                form
+            )
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                (
+                    errors[0]
+                    if errors
+                    else 'Attendance workflow request is invalid.'
+                ),
+                errors=errors,
+            )
+
         add_form_errors_to_messages(
             request,
             form,
@@ -2210,25 +3342,464 @@ def salary_bulk_attendance_approve(
         )
     )
 
-    result = (
-        approve_ready_attendance_for_month(
+    workflow_action = (
+        request.POST.get(
+            'workflow_action',
+            'approve',
+        )
+        .strip()
+        .lower()
+        or 'approve'
+    )
+
+    if workflow_action not in {
+        'approve',
+        'recalculate',
+        'force_approve',
+    }:
+        if wants_json:
+            return salary_workflow_json_error(
+                'Invalid Attendance workflow action.'
+            )
+
+        messages.error(
+            request,
+            'Invalid Attendance workflow action.',
+        )
+
+        return redirect_salary_month(
+            year,
+            month,
+        )
+
+    if (
+        workflow_action in {
+            'recalculate',
+            'force_approve',
+        }
+        and not salary_ids
+    ):
+        message = (
+            'Select at least one salary for this Attendance action.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
+        messages.error(
+            request,
+            message,
+        )
+
+        return redirect_salary_month(
+            year,
+            month,
+        )
+
+    issues = []
+
+    # --------------------------------------------------------
+    # SELECTED ROWS
+    # --------------------------------------------------------
+
+    if salary_ids:
+        (
+            unique_salary_ids,
+            selected_sheets,
+            missing_count,
+        ) = (
+            get_selected_month_salary_sheets(
+                year=year,
+                month=month,
+                salary_ids=salary_ids,
+            )
+        )
+
+        processed = 0
+        skipped = (
+            missing_count
+        )
+
+        if missing_count:
+            issues.append(
+                (
+                    f'{missing_count} selected record(s) '
+                    'no longer exist in this payroll month.'
+                )
+            )
+
+        # ----------------------------------------------------
+        # RECALCULATE / REFRESH
+        # ----------------------------------------------------
+
+        if workflow_action == 'recalculate':
+            for sheet in selected_sheets:
+                if not can_edit_salary_sheet(
+                    request.user,
+                    sheet,
+                ):
+                    skipped += 1
+
+                    issues.append(
+                        (
+                            f'{get_employee_display_name(sheet.employee)}: '
+                            'Salary cannot be recalculated while it is '
+                            'approved or the payroll month is closed.'
+                        )
+                    )
+
+                    continue
+
+                try:
+                    refreshed_sheet, refresh_status = (
+                        generate_salary_for_employee(
+                            employee=sheet.employee,
+                            year=sheet.year,
+                            month=sheet.month,
+                            generated_by=request.user,
+                            batch=sheet.batch,
+                        )
+                    )
+
+                    if refreshed_sheet is None:
+                        raise ValueError(
+                            refresh_status
+                            or 'Salary could not be recalculated.'
+                        )
+
+                except ValueError as error:
+                    skipped += 1
+
+                    issues.append(
+                        (
+                            f'{get_employee_display_name(sheet.employee)}: '
+                            f'{str(error)}'
+                        )
+                    )
+
+                else:
+                    processed += 1
+
+            summary_text = (
+                'Attendance refresh complete. '
+                f'Recalculated: {processed}, '
+                f'Skipped: {skipped}.'
+            )
+
+            if wants_json:
+                return JsonResponse({
+                    'ok': True,
+                    'action': 'recalculate',
+                    'message': summary_text,
+                    'processed': processed,
+                    'approved': 0,
+                    'skipped': skipped,
+                    'issues': issues,
+                    'states': (
+                        get_salary_sheet_states(
+                            year,
+                            month,
+                            unique_salary_ids,
+                        )
+                    ),
+                })
+
+            if processed:
+                messages.success(
+                    request,
+                    summary_text,
+                )
+            else:
+                messages.warning(
+                    request,
+                    summary_text,
+                )
+
+            add_bulk_issue_messages(
+                request,
+                issues,
+                label='Salary not recalculated',
+            )
+
+            return redirect_salary_month(
+                year,
+                month,
+            )
+
+        # ----------------------------------------------------
+        # FORCE ATTENDANCE APPROVAL
+        # ----------------------------------------------------
+
+        if workflow_action == 'force_approve':
+            if not request.user.is_superuser:
+                message = (
+                    'Only Super Admin can use '
+                    'Force Attendance Approval.'
+                )
+
+                if wants_json:
+                    return salary_workflow_json_error(
+                        message,
+                        status=403,
+                    )
+
+                return HttpResponseForbidden(
+                    message
+                )
+
+            force_reason = (
+                request.POST.get(
+                    'force_reason',
+                    '',
+                )
+                .strip()
+            )
+
+            if not force_reason:
+                message = (
+                    'Force Attendance Approval reason is required.'
+                )
+
+                if wants_json:
+                    return salary_workflow_json_error(
+                        message,
+                        errors=[
+                            (
+                                'Reason is required. Explain why the '
+                                'current attendance snapshot can be '
+                                'accepted.'
+                            )
+                        ],
+                    )
+
+                messages.error(
+                    request,
+                    message,
+                )
+
+                return redirect_salary_month(
+                    year,
+                    month,
+                )
+
+            for sheet in selected_sheets:
+                if sheet.status == 'approved':
+                    skipped += 1
+
+                    issues.append(
+                        (
+                            f'{get_employee_display_name(sheet.employee)}: '
+                            'Salary is already approved.'
+                        )
+                    )
+
+                    continue
+
+                if sheet.attendance_review_status == 'approved':
+                    skipped += 1
+
+                    issues.append(
+                        (
+                            f'{get_employee_display_name(sheet.employee)}: '
+                            'Attendance is already approved.'
+                        )
+                    )
+
+                    continue
+
+                try:
+                    force_approve_salary_attendance(
+                        sheet=sheet,
+                        approved_by=request.user,
+                        reason=force_reason,
+                    )
+
+                except (
+                    ValueError,
+                    MonthlySalarySheet.DoesNotExist,
+                ) as error:
+                    skipped += 1
+
+                    issues.append(
+                        (
+                            f'{get_employee_display_name(sheet.employee)}: '
+                            f'{str(error)}'
+                        )
+                    )
+
+                else:
+                    processed += 1
+
+            sync_batch_after_attendance_review(
+                year=year,
+                month=month,
+                approved_by=request.user,
+            )
+
+            summary_text = (
+                'Force Attendance Approval complete. '
+                f'Approved: {processed}, '
+                f'Skipped: {skipped}. '
+                'Approved records can now continue to Calculation Review.'
+            )
+
+            if wants_json:
+                return JsonResponse({
+                    'ok': True,
+                    'action': 'force_approve',
+                    'message': summary_text,
+                    'approved': processed,
+                    'skipped': skipped,
+                    'issues': issues,
+                    'states': (
+                        get_salary_sheet_states(
+                            year,
+                            month,
+                            unique_salary_ids,
+                        )
+                    ),
+                })
+
+            if processed:
+                messages.success(
+                    request,
+                    summary_text,
+                )
+            else:
+                messages.warning(
+                    request,
+                    summary_text,
+                )
+
+            add_bulk_issue_messages(
+                request,
+                issues,
+                label='Attendance not force approved',
+            )
+
+            return redirect_salary_month(
+                year,
+                month,
+            )
+
+        # ----------------------------------------------------
+        # NORMAL ATTENDANCE APPROVAL
+        # ----------------------------------------------------
+
+        approved = 0
+        skipped = (
+            missing_count
+        )
+
+        for sheet in selected_sheets:
+            try:
+                approve_salary_attendance(
+                    sheet=sheet,
+                    approved_by=request.user,
+                )
+
+            except ValueError as error:
+                skipped += 1
+
+                issues.append(
+                    (
+                        f'{get_employee_display_name(sheet.employee)}: '
+                        f'{get_attendance_issue_text(sheet, error)}'
+                    )
+                )
+
+            else:
+                approved += 1
+
+        sync_batch_after_attendance_review(
             year=year,
             month=month,
             approved_by=request.user,
-            salary_ids=(
-                salary_ids
-                or None
-            ),
         )
+
+        result = {
+            'approved': approved,
+            'skipped': skipped,
+        }
+
+        if wants_json:
+            return JsonResponse({
+                'ok': True,
+                'action': 'approve',
+                'message': (
+                    'Attendance review complete. '
+                    f'Approved: {approved}, '
+                    f'Skipped: {skipped}.'
+                ),
+                'approved': approved,
+                'skipped': skipped,
+                'issues': issues,
+                'states': (
+                    get_salary_sheet_states(
+                        year,
+                        month,
+                        unique_salary_ids,
+                    )
+                ),
+            })
+
+    else:
+        # Backward-compatible month-level operation.
+        result = (
+            approve_ready_attendance_for_month(
+                year=year,
+                month=month,
+                approved_by=request.user,
+                salary_ids=None,
+            )
+        )
+
+        if wants_json:
+            return JsonResponse({
+                'ok': True,
+                'action': 'approve',
+                'message': (
+                    'Attendance review complete. '
+                    f"Approved: {result['approved']}, "
+                    f"Skipped: {result['skipped']}."
+                ),
+                'approved': result[
+                    'approved'
+                ],
+                'skipped': result[
+                    'skipped'
+                ],
+                'issues': [],
+                'states': [],
+            })
+
+    summary_text = (
+        'Attendance review complete. '
+        f"Approved: {result['approved']}, "
+        f"Skipped: {result['skipped']}."
     )
 
-    messages.success(
-        request,
-        (
-            'Attendance review complete. '
-            f"Approved: {result['approved']}, "
-            f"Skipped: {result['skipped']}."
+    if (
+        result['approved'] == 0
+        and result['skipped'] > 0
+    ):
+        messages.warning(
+            request,
+            summary_text,
         )
+
+    else:
+        messages.success(
+            request,
+            summary_text,
+        )
+
+    add_bulk_issue_messages(
+        request,
+        issues,
+        label='Attendance not approved',
     )
 
     return redirect_salary_month(
@@ -3066,10 +4637,25 @@ def salary_calculation_review(
 def salary_bulk_calculation_approve(
     request,
 ):
+    """
+    Approve selected salary calculations with exact skipped reasons.
+
+    Ready and Exception rows are both allowed to reach the single-sheet
+    service. The service remains the final source of truth.
+
+    workflow_ajax=1 returns JSON so the unified Salary Sheets popup can
+    show the exact conflict and remain open for the next corrective step.
+    """
     if request.method != 'POST':
         return redirect(
             'salary_list'
         )
+
+    wants_json = (
+        is_salary_workflow_json_request(
+            request
+        )
+    )
 
     form = (
         SalaryBulkCalculationApprovalForm(
@@ -3078,6 +4664,22 @@ def salary_bulk_calculation_approve(
     )
 
     if not form.is_valid():
+        errors = (
+            get_form_error_list(
+                form
+            )
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                (
+                    errors[0]
+                    if errors
+                    else 'Calculation workflow request is invalid.'
+                ),
+                errors=errors,
+            )
+
         add_form_errors_to_messages(
             request,
             form,
@@ -3105,67 +4707,38 @@ def salary_bulk_calculation_approve(
         )
     )
 
-    # --------------------------------------------------------
-    # SELECTED ROW BULK APPROVAL
-    #
-    # Important:
-    # The old month helper pre-filtered the queryset before
-    # processing it. Because of that:
-    #
-    #   - "exception" rows could disappear before approval
-    #   - pending/recalculate rows could disappear before the
-    #     skipped counter was calculated
-    #
-    # That produced misleading results such as:
-    #
-    #   Approved: 0, Skipped: 0
-    #
-    # For explicitly selected rows we now run the SAME safe
-    # single-sheet approval service for every selected salary.
-    #
-    # approve_salary_calculation() remains the source of truth.
-    # It will approve valid Ready / Exception rows and raise a
-    # ValueError for rows that still fail workflow validation
-    # such as pending attendance or recalculation required.
-    #
-    # Therefore:
-    #
-    #   valid selected row      -> Approved
-    #   invalid selected row    -> Skipped
-    #
-    # Nothing bypasses the service validation.
-    # --------------------------------------------------------
+    issues = []
+    state_ids = []
 
     if salary_ids:
-        unique_salary_ids = list(
-            dict.fromkeys(
-                salary_ids
-            )
-        )
-
-        selected_sheets = list(
-            MonthlySalarySheet.objects
-            .filter(
-                id__in=unique_salary_ids,
+        (
+            unique_salary_ids,
+            selected_sheets,
+            missing_count,
+        ) = (
+            get_selected_month_salary_sheets(
                 year=year,
                 month=month,
-            )
-            .order_by(
-                'id'
+                salary_ids=salary_ids,
             )
         )
 
-        result = {
-            'approved': 0,
-            'skipped': (
-                len(
-                    unique_salary_ids
+        state_ids = (
+            unique_salary_ids
+        )
+
+        approved = 0
+        skipped = (
+            missing_count
+        )
+
+        if missing_count:
+            issues.append(
+                (
+                    f'{missing_count} selected record(s) '
+                    'no longer exist in this payroll month.'
                 )
-                - len(
-                    selected_sheets
-                )
-            ),
-        }
+            )
 
         for sheet in selected_sheets:
             try:
@@ -3174,28 +4747,31 @@ def salary_bulk_calculation_approve(
                     approved_by=request.user,
                 )
 
-            except ValueError:
-                # The selected row exists, but it does not
-                # currently satisfy the calculation approval
-                # workflow gate. Count it as skipped instead
-                # of silently dropping it.
-                result[
-                    'skipped'
-                ] += 1
+            except ValueError as error:
+                skipped += 1
+
+                issues.append(
+                    (
+                        f'{get_employee_display_name(sheet.employee)}: '
+                        f'{get_calculation_issue_text(sheet, error)}'
+                    )
+                )
 
             else:
-                result[
-                    'approved'
-                ] += 1
+                approved += 1
+
+        sync_batch_after_calculation_review(
+            year=year,
+            month=month,
+            approved_by=request.user,
+        )
+
+        result = {
+            'approved': approved,
+            'skipped': skipped,
+        }
 
     else:
-        # ----------------------------------------------------
-        # MONTH-LEVEL FALLBACK
-        #
-        # Keep the existing service helper for requests where
-        # no explicit salary IDs were supplied.
-        # ----------------------------------------------------
-
         include_exceptions = (
             request.POST.get(
                 'include_exceptions'
@@ -3215,13 +4791,53 @@ def salary_bulk_calculation_approve(
             )
         )
 
-    messages.success(
-        request,
-        (
-            'Salary calculation review complete. '
-            f"Approved: {result['approved']}, "
-            f"Skipped: {result['skipped']}."
+    summary_text = (
+        'Salary calculation review complete. '
+        f"Approved: {result['approved']}, "
+        f"Skipped: {result['skipped']}."
+    )
+
+    if wants_json:
+        return JsonResponse({
+            'ok': True,
+            'message': summary_text,
+            'approved': result[
+                'approved'
+            ],
+            'skipped': result[
+                'skipped'
+            ],
+            'issues': issues,
+            'states': (
+                get_salary_sheet_states(
+                    year,
+                    month,
+                    state_ids,
+                )
+                if state_ids
+                else []
+            ),
+        })
+
+    if (
+        result['approved'] == 0
+        and result['skipped'] > 0
+    ):
+        messages.warning(
+            request,
+            summary_text,
         )
+
+    else:
+        messages.success(
+            request,
+            summary_text,
+        )
+
+    add_bulk_issue_messages(
+        request,
+        issues,
+        label='Calculation not approved',
     )
 
     return redirect_salary_month(
@@ -3242,17 +4858,39 @@ def salary_bulk_final_approve(
     request,
 ):
     """
-    Normal Admin bulk final approval.
+    Normal Admin final approval for selected employees.
 
-    Every selected salary is passed through the exact same
-    approve_salary_sheet() service used by single final approval.
-    Therefore this bulk action never bypasses attendance,
-    calculation, stale-attendance, recalculation, or math gates.
+    The unified Salary Sheets popup can optionally choose one deduction
+    decision immediately before final approval:
+
+        blank / Keep Current
+            Keep each salary's saved decision.
+
+        system
+            Use system deduction.
+
+        no_deduction
+            Use zero effective deduction.
+
+        custom
+            Apply the supplied custom deduction amount.
+
+    Deduction decision + final approval + automatic employee-wallet
+    credit are one per-employee transaction.
+
+    workflow_ajax=1 returns exact skipped errors and the fresh saved row
+    state so the popup never silently fails.
     """
     if request.method != 'POST':
         return redirect(
             'salary_list'
         )
+
+    wants_json = (
+        is_salary_workflow_json_request(
+            request
+        )
+    )
 
     confirmation = (
         request.POST
@@ -3270,9 +4908,18 @@ def salary_bulk_final_approve(
         'true',
         'yes',
     ]:
+        message = (
+            'Final salary approval confirmation is required.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            'Final salary approval confirmation is required.',
+            message,
         )
 
         return redirect(
@@ -3298,9 +4945,18 @@ def salary_bulk_final_approve(
         TypeError,
         ValueError,
     ):
+        message = (
+            'Valid payroll year and month are required.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            'Valid payroll year and month are required.',
+            message,
         )
 
         return redirect(
@@ -3313,9 +4969,18 @@ def salary_bulk_final_approve(
         or month < 1
         or month > 12
     ):
+        message = (
+            'Valid payroll year and month are required.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            'Valid payroll year and month are required.',
+            message,
         )
 
         return redirect(
@@ -3329,9 +4994,18 @@ def salary_bulk_final_approve(
     )
 
     if not salary_ids:
+        message = (
+            'Select at least one salary to final approve.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            'Select at least one salary to final approve.',
+            message,
         )
 
         return redirect_salary_month(
@@ -3339,70 +5013,145 @@ def salary_bulk_final_approve(
             month,
         )
 
-    unique_salary_ids = list(
-        dict.fromkeys(
-            salary_ids
+    try:
+        (
+            deduction_decision,
+            custom_deduction_amount,
+            deduction_reason,
+        ) = (
+            parse_workflow_deduction_request(
+                request
+            )
         )
-    )
 
-    selected_sheets = list(
-        MonthlySalarySheet.objects
-        .filter(
-            id__in=unique_salary_ids,
+    except ValueError as error:
+        if wants_json:
+            return salary_workflow_json_error(
+                str(error)
+            )
+
+        messages.error(
+            request,
+            str(error),
+        )
+
+        return redirect_salary_month(
+            year,
+            month,
+        )
+
+    (
+        unique_salary_ids,
+        selected_sheets,
+        missing_count,
+    ) = (
+        get_selected_month_salary_sheets(
             year=year,
             month=month,
-        )
-        .order_by(
-            'id'
+            salary_ids=salary_ids,
         )
     )
 
     approved = 0
-
     skipped = (
-        len(
-            unique_salary_ids
-        )
-        - len(
-            selected_sheets
-        )
+        missing_count
     )
+
+    issues = []
+
+    if missing_count:
+        issues.append(
+            (
+                f'{missing_count} selected record(s) '
+                'no longer exist in this payroll month.'
+            )
+        )
 
     for sheet in selected_sheets:
         try:
-            # Keep salary approval + wallet credit atomic for each
-            # selected employee. If wallet credit fails, that salary
-            # approval is rolled back as well.
+            if sheet.status == 'approved':
+                raise ValueError(
+                    'Salary is already approved.'
+                )
+
             with transaction.atomic():
-                approved_sheet = (
-                    approve_salary_sheet(
-                        sheet=sheet,
-                        approved_by=request.user,
+                working_sheet = (
+                    sheet
+                )
+
+                if deduction_decision:
+                    working_sheet = (
+                        apply_salary_deduction_decision(
+                            sheet=working_sheet,
+                            decision=deduction_decision,
+                            decided_by=request.user,
+                            custom_amount=(
+                                custom_deduction_amount
+                            ),
+                            reason=deduction_reason,
+                        )
                     )
+
+                approve_salary_sheet(
+                    sheet=working_sheet,
+                    approved_by=request.user,
                 )
 
-                # Safe even when approve_salary_sheet() already performs
-                # automatic wallet credit: the wallet service uses a stable
-                # salary reference and will not double-credit.
-                credit_salary_to_employee_wallet(
-                    sheet=approved_sheet,
-                    created_by=request.user,
-                )
-
-        except ValueError:
+        except ValueError as error:
             skipped += 1
+
+            issues.append(
+                (
+                    f'{get_employee_display_name(sheet.employee)}: '
+                    f'{str(error)}'
+                )
+            )
 
         else:
             approved += 1
 
-    messages.success(
-        request,
-        (
-            'Final salary approval complete. '
-            f'Approved: {approved}, '
-            f'Skipped: {skipped}. '
-            'Approved salaries were credited to employee wallets automatically.'
+    summary_text = (
+        'Final salary approval complete. '
+        f'Approved: {approved}, '
+        f'Skipped: {skipped}. '
+        'Approved salaries were credited to employee wallets automatically.'
+    )
+
+    if wants_json:
+        return JsonResponse({
+            'ok': True,
+            'message': summary_text,
+            'approved': approved,
+            'skipped': skipped,
+            'issues': issues,
+            'states': (
+                get_salary_sheet_states(
+                    year,
+                    month,
+                    unique_salary_ids,
+                )
+            ),
+        })
+
+    if (
+        approved == 0
+        and skipped > 0
+    ):
+        messages.warning(
+            request,
+            summary_text,
         )
+
+    else:
+        messages.success(
+            request,
+            summary_text,
+        )
+
+    add_bulk_issue_messages(
+        request,
+        issues,
+        label='Final approval not completed',
     )
 
     return redirect_salary_month(
@@ -3420,42 +5169,49 @@ def salary_bulk_force_final_approve(
     request,
 ):
     """
-    Emergency Super Admin bulk final approval.
+    Emergency Super Admin final approval.
 
-    Supports two modes:
+    Selected mode:
+        Force only the selected salary sheets.
 
-        selected_ids / salary_ids
-            -> force only those selected salaries
+    Force All mode:
+        Force all draft salary sheets in the selected month.
 
-        force_all=1 with no selected IDs
-            -> force every eligible draft salary in the month
+    A mandatory force reason and explicit deduction decision are
+    required. Force approval recalculates, final approves, audits and
+    automatically credits the employee wallet inside one transaction.
 
-    Every force approval MUST explicitly choose the deduction mode:
-
-        system
-        no_deduction
-        custom
-
-    For safety, Force All does not accept one shared custom deduction
-    amount for every employee. Use selected Force Final Approve when
-    Custom Deduction is required.
-
-    A mandatory force reason is required. Employee wallet credit
-    happens automatically inside the same force-approval transaction.
+    workflow_ajax=1 returns validation/errors as JSON so the custom
+    popup can display the problem immediately instead of silently
+    redirecting back to the same page.
     """
-    if not is_super_admin_user(
-        request.user
-    ):
-        return HttpResponseForbidden(
-            (
-                'Only Super Admin can use '
-                'Force Final Approve.'
-            )
-        )
-
     if request.method != 'POST':
         return redirect(
             'salary_list'
+        )
+
+    wants_json = (
+        is_salary_workflow_json_request(
+            request
+        )
+    )
+
+    if not is_super_admin_user(
+        request.user
+    ):
+        message = (
+            'Only Super Admin can use '
+            'Force Final Approve.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message,
+                status=403,
+            )
+
+        return HttpResponseForbidden(
+            message
         )
 
     confirmation = (
@@ -3474,9 +5230,18 @@ def salary_bulk_force_final_approve(
         'true',
         'yes',
     ]:
+        message = (
+            'Force final approval confirmation is required.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            'Force final approval confirmation is required.',
+            message,
         )
 
         return redirect(
@@ -3502,9 +5267,18 @@ def salary_bulk_force_final_approve(
         TypeError,
         ValueError,
     ):
+        message = (
+            'Valid payroll year and month are required.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            'Valid payroll year and month are required.',
+            message,
         )
 
         return redirect(
@@ -3517,9 +5291,18 @@ def salary_bulk_force_final_approve(
         or month < 1
         or month > 12
     ):
+        message = (
+            'Valid payroll year and month are required.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            'Valid payroll year and month are required.',
+            message,
         )
 
         return redirect(
@@ -3536,12 +5319,25 @@ def salary_bulk_force_final_approve(
     )
 
     if not reason:
+        message = (
+            'A reason is required for '
+            'Super Admin force approval.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message,
+                errors=[
+                    (
+                        'Reason is required. Enter the Super Admin '
+                        'force approval reason before continuing.'
+                    )
+                ],
+            )
+
         messages.error(
             request,
-            (
-                'A reason is required for '
-                'Super Admin force approval.'
-            ),
+            message,
         )
 
         return redirect_salary_month(
@@ -3566,13 +5362,20 @@ def salary_bulk_force_final_approve(
     }
 
     if deduction_decision not in valid_decisions:
+        message = (
+            'Choose System Deduction, '
+            'No Deduction, or Custom Deduction '
+            'before force approval.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            (
-                'Choose System Deduction, '
-                'No Deduction, or Custom Deduction '
-                'before force approval.'
-            ),
+            message,
         )
 
         return redirect_salary_month(
@@ -3598,12 +5401,19 @@ def salary_bulk_force_final_approve(
         not salary_ids
         and not force_all
     ):
+        message = (
+            'Select at least one salary, '
+            'or use Force All for the month.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            (
-                'Select at least one salary, '
-                'or use Force All for the month.'
-            ),
+            message,
         )
 
         return redirect_salary_month(
@@ -3611,28 +5421,27 @@ def salary_bulk_force_final_approve(
             month,
         )
 
-    # --------------------------------------------------------
-    # FORCE ALL + CUSTOM DEDUCTION SAFETY
-    #
-    # One custom amount must never be silently applied to every
-    # employee in a month. Custom Deduction is therefore allowed
-    # for selected Force Final Approve only.
-    # --------------------------------------------------------
-
     if (
         force_all
         and not salary_ids
         and deduction_decision == 'custom'
     ):
+        message = (
+            'Force All cannot use one Custom Deduction '
+            'amount for every employee. Use System '
+            'Deduction or No Deduction, or select the '
+            'specific salary record(s) that need a '
+            'Custom Deduction.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
         messages.error(
             request,
-            (
-                'Force All cannot use one Custom Deduction '
-                'amount for every employee. Use System '
-                'Deduction or No Deduction, or select the '
-                'specific salary record(s) that need a '
-                'Custom Deduction.'
-            ),
+            message,
         )
 
         return redirect_salary_month(
@@ -3653,12 +5462,19 @@ def salary_bulk_force_final_approve(
         )
 
         if not raw_custom_amount:
+            message = (
+                'Custom deduction amount is required '
+                'when Custom Deduction is selected.'
+            )
+
+            if wants_json:
+                return salary_workflow_json_error(
+                    message
+                )
+
             messages.error(
                 request,
-                (
-                    'Custom deduction amount is required '
-                    'when Custom Deduction is selected.'
-                ),
+                message,
             )
 
             return redirect_salary_month(
@@ -3672,9 +5488,18 @@ def salary_bulk_force_final_approve(
             )
 
         except Exception:
+            message = (
+                'Enter a valid custom deduction amount.'
+            )
+
+            if wants_json:
+                return salary_workflow_json_error(
+                    message
+                )
+
             messages.error(
                 request,
-                'Enter a valid custom deduction amount.',
+                message,
             )
 
             return redirect_salary_month(
@@ -3687,12 +5512,19 @@ def salary_bulk_force_final_approve(
             or custom_deduction_amount
             < Decimal('0.00')
         ):
+            message = (
+                'Custom deduction must be a valid '
+                'non-negative amount.'
+            )
+
+            if wants_json:
+                return salary_workflow_json_error(
+                    message
+                )
+
             messages.error(
                 request,
-                (
-                    'Custom deduction must be a valid '
-                    'non-negative amount.'
-                ),
+                message,
             )
 
             return redirect_salary_month(
@@ -3700,52 +5532,61 @@ def salary_bulk_force_final_approve(
                 month,
             )
 
-    queryset = (
-        MonthlySalarySheet.objects
-        .filter(
-            year=year,
-            month=month,
-        )
-        .order_by(
-            'id'
-        )
-    )
-
     missing_selected_count = 0
 
     if salary_ids:
-        unique_salary_ids = list(
-            dict.fromkeys(
-                salary_ids
-            )
-        )
-
-        queryset = queryset.filter(
-            id__in=unique_salary_ids
-        )
-
-        selected_sheets = list(
-            queryset
-        )
-
-        missing_selected_count = (
-            len(
-                unique_salary_ids
-            )
-            - len(
-                selected_sheets
+        (
+            unique_salary_ids,
+            selected_sheets,
+            missing_selected_count,
+        ) = (
+            get_selected_month_salary_sheets(
+                year=year,
+                month=month,
+                salary_ids=salary_ids,
             )
         )
 
     else:
+        unique_salary_ids = []
+
         selected_sheets = list(
-            queryset
+            MonthlySalarySheet.objects
+            .select_related(
+                'employee',
+                'batch',
+            )
+            .filter(
+                year=year,
+                month=month,
+                status='draft',
+            )
+            .order_by(
+                'id'
+            )
         )
 
     if not selected_sheets:
-        messages.error(
+        message = (
+            'No draft salary sheets were found '
+            'for force approval.'
+        )
+
+        if wants_json:
+            return JsonResponse({
+                'ok': True,
+                'message': message,
+                'approved': 0,
+                'skipped': 0,
+                'issues': [],
+                'states': [],
+                'force_all': force_all,
+                'reload_recommended': False,
+            })
+
+        messages.warning(
             request,
-            'No salary sheets were found for force approval.',
+            message,
         )
 
         return redirect_salary_month(
@@ -3754,7 +5595,19 @@ def salary_bulk_force_final_approve(
         )
 
     approved = 0
-    skipped = missing_selected_count
+    skipped = (
+        missing_selected_count
+    )
+
+    issues = []
+
+    if missing_selected_count:
+        issues.append(
+            (
+                f'{missing_selected_count} selected record(s) '
+                'no longer exist in this payroll month.'
+            )
+        )
 
     for sheet in selected_sheets:
         try:
@@ -3773,8 +5626,15 @@ def salary_bulk_force_final_approve(
         except (
             ValueError,
             MonthlySalarySheet.DoesNotExist,
-        ):
+        ) as error:
             skipped += 1
+
+            issues.append(
+                (
+                    f'{get_employee_display_name(sheet.employee)}: '
+                    f'{str(error)}'
+                )
+            )
 
         else:
             approved += 1
@@ -3790,17 +5650,57 @@ def salary_bulk_force_final_approve(
             'Custom Deduction',
     }
 
-    messages.success(
-        request,
-        (
-            'Super Admin force final approval complete. '
-            f'Approved: {approved}, '
-            f'Skipped: {skipped}. '
-            f'Deduction: '
-            f'{decision_labels[deduction_decision]}. '
-            'Approved salaries were credited to '
-            'employee wallets automatically.'
+    summary_text = (
+        'Super Admin force final approval complete. '
+        f'Approved: {approved}, '
+        f'Skipped: {skipped}. '
+        f'Deduction: '
+        f'{decision_labels[deduction_decision]}. '
+        'Approved salaries were credited to '
+        'employee wallets automatically.'
+    )
+
+    if wants_json:
+        return JsonResponse({
+            'ok': True,
+            'message': summary_text,
+            'approved': approved,
+            'skipped': skipped,
+            'issues': issues,
+            'states': (
+                get_salary_sheet_states(
+                    year,
+                    month,
+                    unique_salary_ids,
+                )
+                if unique_salary_ids
+                else []
+            ),
+            'force_all': force_all,
+            'reload_recommended': bool(
+                force_all
+            ),
+        })
+
+    if (
+        approved == 0
+        and skipped > 0
+    ):
+        messages.warning(
+            request,
+            summary_text,
         )
+
+    else:
+        messages.success(
+            request,
+            summary_text,
+        )
+
+    add_bulk_issue_messages(
+        request,
+        issues,
+        label='Force approval not completed',
     )
 
     return redirect_salary_month(
@@ -3851,22 +5751,12 @@ def salary_approve(
         )
 
     try:
-        # Salary approval and employee-wallet credit are one Admin
-        # action. The outer transaction guarantees all-or-nothing.
-        with transaction.atomic():
-            approved_sheet = (
-                approve_salary_sheet(
-                    sheet=sheet,
-                    approved_by=request.user,
-                )
-            )
-
-            # Safe/idempotent if the service already credited during
-            # approve_salary_sheet(). It will reuse the same reference.
-            credit_salary_to_employee_wallet(
-                sheet=approved_sheet,
-                created_by=request.user,
-            )
+        # Current approve_salary_sheet() performs final approval and
+        # automatic employee-wallet credit as one atomic service action.
+        approve_salary_sheet(
+            sheet=sheet,
+            approved_by=request.user,
+        )
 
         messages.success(
             request,
@@ -3931,35 +5821,12 @@ def payroll_batch_approve(
         )
 
     try:
-        # Keep monthly approval and any missing employee-wallet credits
-        # inside one transaction. Normally each salary is already credited
-        # at final approval; this also safely catches up any salary approved
-        # through an older code path.
-        with transaction.atomic():
-            updated_batch = (
-                approve_payroll_batch(
-                    batch=batch,
-                    approved_by=request.user,
-                )
+        updated_batch = (
+            approve_payroll_batch(
+                batch=batch,
+                approved_by=request.user,
             )
-
-            approved_sheets = (
-                MonthlySalarySheet.objects
-                .select_for_update()
-                .filter(
-                    batch=updated_batch,
-                    status='approved',
-                )
-                .order_by(
-                    'id'
-                )
-            )
-
-            for approved_sheet in approved_sheets:
-                credit_salary_to_employee_wallet(
-                    sheet=approved_sheet,
-                    created_by=request.user,
-                )
+        )
 
         messages.success(
             request,
@@ -3968,7 +5835,7 @@ def payroll_batch_approve(
                 f'{updated_batch.year} payroll approved. '
                 f'{updated_batch.approved_employee_count} '
                 'salary sheet(s) locked. '
-                'Approved salaries are credited to employee wallets automatically.'
+                'Approved salary wallet credits are automatic.'
             )
         )
 
@@ -4303,6 +6170,339 @@ def salary_unlock(
     return redirect(
         'salary_detail',
         salary_id=sheet.id,
+    )
+
+
+# ============================================================
+# BULK SALARY UNLOCK
+# ============================================================
+
+@login_required
+def salary_bulk_unlock(
+    request,
+):
+    """
+    Unlock many approved salary sheets from the Salary Sheets page.
+
+    Modes:
+
+        selected_ids / salary_ids
+            Unlock selected approved salaries.
+
+        unlock_all=1
+            Unlock all approved salaries in the selected month.
+
+    unlock_salary_sheet() remains the source of truth and safely
+    reverses an existing salary wallet credit before returning the
+    salary to the correction/recalculation workflow.
+
+    workflow_ajax=1 keeps every validation/error inside the Salary
+    Sheets custom popup.
+    """
+    if request.method != 'POST':
+        return redirect(
+            'salary_list'
+        )
+
+    wants_json = (
+        is_salary_workflow_json_request(
+            request
+        )
+    )
+
+    if not (
+        is_super_admin_user(
+            request.user
+        )
+        or request.user.has_perm(
+            'salary_management.unlock_salary'
+        )
+    ):
+        message = (
+            'Only authorized Admin can '
+            'unlock approved salary.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message,
+                status=403,
+            )
+
+        return HttpResponseForbidden(
+            message
+        )
+
+    try:
+        year = int(
+            request.POST.get(
+                'year',
+                '',
+            )
+        )
+
+        month = int(
+            request.POST.get(
+                'month',
+                '',
+            )
+        )
+
+    except (
+        TypeError,
+        ValueError,
+    ):
+        message = (
+            'Valid payroll year and month are required.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
+        messages.error(
+            request,
+            message,
+        )
+
+        return redirect(
+            'salary_list'
+        )
+
+    if (
+        year < 2000
+        or year > 2100
+        or month < 1
+        or month > 12
+    ):
+        message = (
+            'Valid payroll year and month are required.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
+        messages.error(
+            request,
+            message,
+        )
+
+        return redirect(
+            'salary_list'
+        )
+
+    reason = (
+        request.POST
+        .get(
+            'unlock_reason',
+            '',
+        )
+        .strip()
+    )
+
+    if not reason:
+        message = (
+            'Unlock reason is required.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message,
+                errors=[
+                    (
+                        'Reason is required. Enter why the approved '
+                        'salary must be unlocked before continuing.'
+                    )
+                ],
+            )
+
+        messages.error(
+            request,
+            message,
+        )
+
+        return redirect_salary_month(
+            year,
+            month,
+        )
+
+    salary_ids = (
+        parse_salary_ids(
+            request
+        )
+    )
+
+    unlock_all = (
+        request.POST.get(
+            'unlock_all',
+            '',
+        )
+        == '1'
+    )
+
+    if (
+        not salary_ids
+        and not unlock_all
+    ):
+        message = (
+            'Select at least one approved salary '
+            'or use Unlock All Approved.'
+        )
+
+        if wants_json:
+            return salary_workflow_json_error(
+                message
+            )
+
+        messages.error(
+            request,
+            message,
+        )
+
+        return redirect_salary_month(
+            year,
+            month,
+        )
+
+    missing_count = 0
+
+    if salary_ids:
+        (
+            unique_salary_ids,
+            selected_sheets,
+            missing_count,
+        ) = (
+            get_selected_month_salary_sheets(
+                year=year,
+                month=month,
+                salary_ids=salary_ids,
+            )
+        )
+
+    else:
+        unique_salary_ids = []
+
+        selected_sheets = list(
+            MonthlySalarySheet.objects
+            .select_related(
+                'employee',
+                'batch',
+            )
+            .filter(
+                year=year,
+                month=month,
+                status='approved',
+            )
+            .order_by(
+                'id'
+            )
+        )
+
+    unlocked = 0
+    skipped = (
+        missing_count
+    )
+
+    issues = []
+
+    if missing_count:
+        issues.append(
+            (
+                f'{missing_count} selected record(s) '
+                'no longer exist in this payroll month.'
+            )
+        )
+
+    for sheet in selected_sheets:
+        if sheet.status != 'approved':
+            skipped += 1
+
+            issues.append(
+                (
+                    f'{get_employee_display_name(sheet.employee)}: '
+                    'Salary is not approved.'
+                )
+            )
+
+            continue
+
+        try:
+            unlock_salary_sheet(
+                sheet=sheet,
+                unlocked_by=request.user,
+                reason=reason,
+            )
+
+        except ValueError as error:
+            skipped += 1
+
+            issues.append(
+                (
+                    f'{get_employee_display_name(sheet.employee)}: '
+                    f'{str(error)}'
+                )
+            )
+
+        else:
+            unlocked += 1
+
+    summary_text = (
+        'Salary unlock complete. '
+        f'Unlocked: {unlocked}, '
+        f'Skipped: {skipped}. '
+        'Existing salary wallet credits were reversed safely '
+        'by the unlock workflow.'
+    )
+
+    if wants_json:
+        return JsonResponse({
+            'ok': True,
+            'message': summary_text,
+            'unlocked': unlocked,
+            'skipped': skipped,
+            'issues': issues,
+            'states': (
+                get_salary_sheet_states(
+                    year,
+                    month,
+                    unique_salary_ids,
+                )
+                if unique_salary_ids
+                else []
+            ),
+            'unlock_all': unlock_all,
+            'reload_recommended': bool(
+                unlock_all
+            ),
+        })
+
+    if (
+        unlocked == 0
+        and skipped > 0
+    ):
+        messages.warning(
+            request,
+            summary_text,
+        )
+
+    else:
+        messages.success(
+            request,
+            summary_text,
+        )
+
+    add_bulk_issue_messages(
+        request,
+        issues,
+        label='Salary not unlocked',
+    )
+
+    return redirect_salary_month(
+        year,
+        month,
     )
 
 
@@ -6251,13 +8451,25 @@ def employee_wallet_transaction_create(
     'salary_management.view_company_wallet'
 )
 def company_wallet_dashboard(request):
+    """
+    Company wallet dashboard with server-side Year + Month filtering.
+
+    Behaviour:
+    - Latest transaction month is selected by default.
+    - Year and Month filters query only the selected period.
+    - Existing Django pagination remains only as the backend chunk source
+      for the HTML infinite-scroll loader; no visible Previous/Next pager
+      is required.
+    - Company-wallet inflow/credit rows are exposed as "Receive".
+    - Company-wallet outflow/debit rows are exposed as "Payment".
+    """
     wallet = (
         get_or_create_company_wallet(
             created_by=request.user
         )
     )
 
-    transactions = (
+    base_transactions = (
         CompanyWalletTransaction.objects
         .select_related(
             'employee',
@@ -6268,10 +8480,231 @@ def company_wallet_dashboard(request):
         .filter(
             company_wallet=wallet
         )
+    )
+
+    latest_created_at = (
+        base_transactions
         .order_by(
             '-created_at'
         )
+        .values_list(
+            'created_at',
+            flat=True,
+        )
+        .first()
     )
+
+    today = (
+        timezone.localdate()
+    )
+
+    if latest_created_at:
+        if timezone.is_aware(
+            latest_created_at
+        ):
+            latest_created_at = (
+                timezone.localtime(
+                    latest_created_at
+                )
+            )
+
+        latest_year = (
+            latest_created_at.year
+        )
+
+        latest_month = (
+            latest_created_at.month
+        )
+
+    else:
+        latest_year = (
+            today.year
+        )
+
+        latest_month = (
+            today.month
+        )
+
+    # --------------------------------------------------------
+    # AVAILABLE YEARS + COUNTS
+    # --------------------------------------------------------
+
+    year_rows = list(
+        base_transactions
+        .order_by()
+        .values(
+            'created_at__year'
+        )
+        .annotate(
+            transaction_count=Count(
+                'id'
+            )
+        )
+        .order_by(
+            '-created_at__year'
+        )
+    )
+
+    available_years = [
+        row[
+            'created_at__year'
+        ]
+        for row in year_rows
+    ]
+
+    if not available_years:
+        available_years = [
+            latest_year
+        ]
+
+    # --------------------------------------------------------
+    # SELECTED YEAR
+    # --------------------------------------------------------
+
+    raw_year = (
+        request.GET
+        .get(
+            'year',
+            '',
+        )
+        .strip()
+    )
+
+    try:
+        selected_year = (
+            int(raw_year)
+            if raw_year
+            else latest_year
+        )
+
+    except (
+        TypeError,
+        ValueError,
+    ):
+        selected_year = (
+            latest_year
+        )
+
+    if (
+        selected_year
+        not in available_years
+    ):
+        selected_year = (
+            latest_year
+            if latest_year in available_years
+            else available_years[0]
+        )
+
+    # --------------------------------------------------------
+    # AVAILABLE MONTHS + COUNTS FOR SELECTED YEAR
+    # --------------------------------------------------------
+
+    month_rows = list(
+        base_transactions
+        .filter(
+            created_at__year=selected_year
+        )
+        .order_by()
+        .values(
+            'created_at__month'
+        )
+        .annotate(
+            transaction_count=Count(
+                'id'
+            )
+        )
+        .order_by(
+            '-created_at__month'
+        )
+    )
+
+    available_month_numbers = [
+        row[
+            'created_at__month'
+        ]
+        for row in month_rows
+    ]
+
+    if available_month_numbers:
+        latest_month_for_selected_year = (
+            available_month_numbers[0]
+        )
+
+    else:
+        latest_month_for_selected_year = (
+            latest_month
+            if selected_year == latest_year
+            else today.month
+        )
+
+    # --------------------------------------------------------
+    # SELECTED MONTH
+    # --------------------------------------------------------
+
+    raw_month = (
+        request.GET
+        .get(
+            'month',
+            '',
+        )
+        .strip()
+    )
+
+    try:
+        selected_month = (
+            int(raw_month)
+            if raw_month
+            else latest_month_for_selected_year
+        )
+
+    except (
+        TypeError,
+        ValueError,
+    ):
+        selected_month = (
+            latest_month_for_selected_year
+        )
+
+    if (
+        selected_month < 1
+        or selected_month > 12
+    ):
+        selected_month = (
+            latest_month_for_selected_year
+        )
+
+    if (
+        available_month_numbers
+        and selected_month
+        not in available_month_numbers
+    ):
+        selected_month = (
+            latest_month_for_selected_year
+        )
+
+    # --------------------------------------------------------
+    # FILTER ONLY THE SELECTED PERIOD
+    # --------------------------------------------------------
+
+    transactions = (
+        base_transactions
+        .filter(
+            created_at__year=selected_year,
+            created_at__month=selected_month,
+        )
+        .order_by(
+            '-created_at',
+            '-id',
+        )
+    )
+
+    # --------------------------------------------------------
+    # INFINITE-SCROLL BACKEND CHUNKS
+    #
+    # Pagination remains server-side only. The template can request
+    # page=2, page=3, ... as the user scrolls without showing
+    # Previous/Next controls.
+    # --------------------------------------------------------
 
     paginator = Paginator(
         transactions,
@@ -6284,6 +8717,164 @@ def company_wallet_dashboard(request):
                 'page'
             )
         )
+    )
+
+    # --------------------------------------------------------
+    # DISPLAY ACTION
+    #
+    # Company wallet:
+    #     in / credit  -> Receive
+    #     out / debit  -> Payment
+    #
+    # This is display-only and does not change stored direction/type.
+    # --------------------------------------------------------
+
+    for item in page_obj.object_list:
+        direction = (
+            str(
+                item.direction
+                or ''
+            )
+            .strip()
+            .lower()
+        )
+
+        if direction in {
+            'in',
+            'credit',
+        }:
+            item.wallet_action_label = (
+                'Receive'
+            )
+
+        elif direction in {
+            'out',
+            'debit',
+        }:
+            item.wallet_action_label = (
+                'Payment'
+            )
+
+        else:
+            item.wallet_action_label = (
+                str(
+                    item.direction
+                    or '-'
+                )
+                .replace(
+                    '_',
+                    ' ',
+                )
+                .title()
+            )
+
+    # --------------------------------------------------------
+    # CUSTOM FILTER OPTIONS
+    # --------------------------------------------------------
+
+    if year_rows:
+        year_options = [
+            {
+                'value':
+                    row[
+                        'created_at__year'
+                    ],
+
+                'label':
+                    str(
+                        row[
+                            'created_at__year'
+                        ]
+                    ),
+
+                'transaction_count':
+                    row[
+                        'transaction_count'
+                    ],
+            }
+            for row in year_rows
+        ]
+
+    else:
+        year_options = [
+            {
+                'value':
+                    selected_year,
+
+                'label':
+                    str(
+                        selected_year
+                    ),
+
+                'transaction_count':
+                    0,
+            }
+        ]
+
+    if month_rows:
+        month_options = [
+            {
+                'value':
+                    row[
+                        'created_at__month'
+                    ],
+
+                'label':
+                    get_salary_month_name(
+                        row[
+                            'created_at__month'
+                        ]
+                    ),
+
+                'transaction_count':
+                    row[
+                        'transaction_count'
+                    ],
+            }
+            for row in month_rows
+        ]
+
+    else:
+        month_options = [
+            {
+                'value':
+                    selected_month,
+
+                'label':
+                    get_salary_month_name(
+                        selected_month
+                    ),
+
+                'transaction_count':
+                    0,
+            }
+        ]
+
+    # Keep the selected period in the query used by infinite-scroll.
+    query_without_page = (
+        request.GET.copy()
+    )
+
+    query_without_page.pop(
+        'page',
+        None,
+    )
+
+    query_without_page[
+        'year'
+    ] = str(
+        selected_year
+    )
+
+    query_without_page[
+        'month'
+    ] = str(
+        selected_month
+    )
+
+    query_string = (
+        query_without_page
+        .urlencode()
     )
 
     form = (
@@ -6302,6 +8893,49 @@ def company_wallet_dashboard(request):
 
             'form':
                 form,
+
+            # ------------------------------------------------
+            # PERIOD FILTER
+            # ------------------------------------------------
+
+            'selected_year':
+                selected_year,
+
+            'selected_month':
+                selected_month,
+
+            'selected_month_name':
+                get_salary_month_name(
+                    selected_month
+                ),
+
+            'latest_year':
+                latest_year,
+
+            'latest_month':
+                latest_month,
+
+            'latest_month_name':
+                get_salary_month_name(
+                    latest_month
+                ),
+
+            'year_options':
+                year_options,
+
+            'month_options':
+                month_options,
+
+            'period_transaction_count':
+                paginator.count,
+
+            'query_string':
+                query_string,
+
+            'has_company_transactions':
+                bool(
+                    latest_created_at
+                ),
         }
     )
 

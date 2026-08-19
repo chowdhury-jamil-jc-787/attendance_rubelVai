@@ -520,6 +520,33 @@ class ShiftAssignmentSuggestion(models.Model):
             ),
         ]
 
+        permissions = [
+            (
+                "view_shift_suggestion_management",
+                "Can view shift suggestions",
+            ),
+            (
+                "sync_shift_suggestion_management",
+                "Can sync shift suggestions",
+            ),
+            (
+                "edit_shift_suggestion_management",
+                "Can edit shift suggestion",
+            ),
+            (
+                "approve_shift_suggestion_management",
+                "Can approve shift suggestion",
+            ),
+            (
+                "reject_shift_suggestion_management",
+                "Can reject shift suggestion",
+            ),
+            (
+                "delete_shift_suggestion_management",
+                "Can delete shift suggestion",
+            ),
+        ]
+
     def clean(self):
         super().clean()
 

@@ -4,7 +4,7 @@ from io import BytesIO
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db import connection
+from django.db import connection, transaction
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, get_object_or_404
@@ -20,7 +20,7 @@ from shifts.models import Shift
 from shift_assignment.models import ShiftAssignment
 from leave_management.models import LeaveApplicationDate
 
-from .decorators import employee_required, admin_required
+from .decorators import permission_required_custom
 from .models import Attendance
 
 
@@ -1136,7 +1136,6 @@ def get_leave_date_map(
             leave_application__employee_id__in=(
                 user_ids
             ),
-            status=LeaveApplicationDate.STATUS_APPROVED,
             leave_date__gte=start_date,
             leave_date__lte=end_date,
         )
@@ -1832,7 +1831,9 @@ def calculate_summary_cards(
 
 
 @login_required
-@employee_required
+@permission_required_custom(
+    "attendance.view_attendance_management"
+)
 def attendance_list(request):
     per_page = request.GET.get(
         "per_page",
@@ -2088,7 +2089,9 @@ def get_export_shift_display(row):
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "attendance.export_attendance_excel"
+)
 def attendance_export_excel(request):
     filters = get_request_filters(request)
     rows = build_grouped_rows(filters)
@@ -2239,7 +2242,9 @@ def attendance_export_excel(request):
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "attendance.export_attendance_pdf"
+)
 def attendance_export_pdf(request):
     filters = get_request_filters(request)
     rows = build_grouped_rows(filters)
@@ -2514,7 +2519,6 @@ def build_employee_calendar_rows(
         LeaveApplicationDate.objects
         .filter(
             leave_application__employee=user,
-            status=LeaveApplicationDate.STATUS_APPROVED,
             leave_date__gte=start_date,
             leave_date__lte=end_date,
         )
@@ -2924,7 +2928,9 @@ def serialize_employee_detail_row(row):
 
 
 @login_required
-@employee_required
+@permission_required_custom(
+    "attendance.view_employee_attendance_detail"
+)
 def employee_attendance_detail(
     request,
     enrollid,
@@ -3139,70 +3145,11 @@ def employee_attendance_detail(
         for index in range(1, 13)
     ]
 
-    approved_leave_dates = (
-        LeaveApplicationDate.objects
-        .select_related("leave_application")
-        .filter(
-            leave_application__employee=user,
-            status=LeaveApplicationDate.STATUS_APPROVED,
-        )
-        .order_by(
-            "-leave_application__created_at",
-            "leave_date",
-        )
+    latest_leave_applications = (
+        user.leave_applications
+        .prefetch_related("leave_dates")
+        .order_by("-created_at")[:5]
     )
-
-    latest_leave_applications = []
-    approved_leave_groups = {}
-
-    for approved_leave_date in approved_leave_dates:
-        leave_application = (
-            approved_leave_date.leave_application
-        )
-
-        if (
-            leave_application.id
-            not in approved_leave_groups
-        ):
-            if len(latest_leave_applications) >= 5:
-                continue
-
-            leave_summary = {
-                "id": leave_application.id,
-                "total_days": 0,
-                "date_list": "",
-                "_dates": [],
-            }
-
-            approved_leave_groups[
-                leave_application.id
-            ] = leave_summary
-
-            latest_leave_applications.append(
-                leave_summary
-            )
-
-        leave_summary = approved_leave_groups[
-            leave_application.id
-        ]
-
-        leave_summary["_dates"].append(
-            approved_leave_date.leave_date
-        )
-
-    for leave_summary in latest_leave_applications:
-        approved_dates = leave_summary.pop(
-            "_dates"
-        )
-
-        leave_summary["total_days"] = len(
-            approved_dates
-        )
-
-        leave_summary["date_list"] = ", ".join(
-            item.strftime("%Y-%m-%d")
-            for item in approved_dates
-        )
 
     context = {
         "page_obj": page_obj,
@@ -3304,3 +3251,1221 @@ def employee_attendance_detail(
         "backend/employee_attendance_detail.html",
         context,
     )
+
+
+# ============================================================
+# SALARY SHEETS ATTENDANCE CORRECTION
+# ============================================================
+
+def parse_time_value(value):
+    """
+    Parse an HTML time value (HH:MM or HH:MM:SS).
+
+    Return a datetime.time instance or None.
+    """
+    value = str(value or "").strip()
+
+    if not value:
+        return None
+
+    for time_format in (
+        "%H:%M",
+        "%H:%M:%S",
+    ):
+        try:
+            return datetime.strptime(
+                value,
+                time_format,
+            ).time()
+        except (TypeError, ValueError):
+            continue
+
+    return None
+
+
+def attendance_correction_error(
+    message,
+    *,
+    status=400,
+    errors=None,
+    **extra,
+):
+    """
+    Return a consistent JSON error for the Salary Sheets
+    attendance-correction popup.
+    """
+    payload = {
+        "ok": False,
+        "success": False,
+        "message": message,
+        "errors": errors or [],
+    }
+
+    payload.update(extra)
+
+    return JsonResponse(
+        payload,
+        status=status,
+    )
+
+
+def get_salary_correction_request_value(
+    request,
+    key,
+    default="",
+):
+    """
+    Read the same correction argument from GET or POST.
+    """
+    source = (
+        request.POST
+        if request.method == "POST"
+        else request.GET
+    )
+
+    return source.get(
+        key,
+        default,
+    )
+
+
+def get_salary_correction_employee_map(
+    request,
+):
+    """
+    Resolve and verify the exact attendance mapping used by the
+    Salary Sheets correction popup.
+
+    Security / identity rule:
+
+        Django user + enrollid + device_id
+
+    must refer to the same AttendanceUserMap.
+
+    The user relation is OneToOne, but enrollid/device_id are
+    still checked so a tampered browser request cannot write a
+    punch for a different attendance-machine identity.
+    """
+    employee_id = parse_int_value(
+        get_salary_correction_request_value(
+            request,
+            "employee_id",
+            None,
+        ),
+        None,
+    )
+
+    enrollid = parse_int_value(
+        get_salary_correction_request_value(
+            request,
+            "enrollid",
+            None,
+        ),
+        None,
+    )
+
+    requested_device_id = str(
+        get_salary_correction_request_value(
+            request,
+            "device_id",
+            "",
+        )
+        or ""
+    ).strip()
+
+    if not employee_id:
+        return (
+            None,
+            attendance_correction_error(
+                "Employee is required.",
+            ),
+        )
+
+    if enrollid is None:
+        return (
+            None,
+            attendance_correction_error(
+                "Attendance Enroll ID is required.",
+            ),
+        )
+
+    employee_map = (
+        AttendanceUserMap.objects
+        .select_related(
+            "user",
+            "user__profile",
+            "user__profile__factory",
+            "user__profile__shift",
+        )
+        .filter(
+            user_id=employee_id,
+            enrollid=enrollid,
+            user__isnull=False,
+        )
+        .first()
+    )
+
+    if not employee_map:
+        return (
+            None,
+            attendance_correction_error(
+                (
+                    "The employee attendance mapping "
+                    "does not match the selected salary."
+                ),
+                status=404,
+            ),
+        )
+
+    mapped_device_id = normalize_device_id(
+        getattr(
+            employee_map,
+            "device_id",
+            UNKNOWN_DEVICE_ID,
+        )
+    )
+
+    if requested_device_id:
+        normalized_requested_device_id = (
+            normalize_device_id(
+                requested_device_id
+            )
+        )
+
+        if (
+            normalized_requested_device_id
+            != mapped_device_id
+        ):
+            return (
+                None,
+                attendance_correction_error(
+                    (
+                        "The supplied Device ID does not "
+                        "match this employee's attendance "
+                        "mapping."
+                    ),
+                    status=409,
+                ),
+            )
+
+    return employee_map, None
+
+
+def get_raw_attendance_punches(
+    employee_map,
+    start_date,
+    end_date,
+):
+    """
+    Read raw punches for one exact attendance-machine identity.
+
+    IMPORTANT:
+    Attendance.deviceid exists in the physical database table but
+    is intentionally not exposed by the unmanaged Attendance
+    Django model. Therefore this helper uses parameterized raw SQL.
+
+    We do not query device_id/deviceid through the Django model.
+    """
+    if (
+        not employee_map
+        or not start_date
+        or not end_date
+    ):
+        return []
+
+    table_name = connection.ops.quote_name(
+        get_attendance_table_name()
+    )
+
+    id_column = connection.ops.quote_name(
+        "id"
+    )
+
+    device_column = connection.ops.quote_name(
+        "deviceid"
+    )
+
+    enroll_column = connection.ops.quote_name(
+        "enrollid"
+    )
+
+    name_column = connection.ops.quote_name(
+        "name"
+    )
+
+    date_column = connection.ops.quote_name(
+        "date"
+    )
+
+    time_column = connection.ops.quote_name(
+        "time"
+    )
+
+    normalized_device_id = normalize_device_id(
+        getattr(
+            employee_map,
+            "device_id",
+            UNKNOWN_DEVICE_ID,
+        )
+    )
+
+    device_expression = (
+        f"COALESCE("
+        f"NULLIF("
+        f"TRIM(CAST({device_column} AS CHAR)), "
+        f"''"
+        f"), "
+        f"%s"
+        f")"
+    )
+
+    sql = f"""
+        SELECT
+            {id_column},
+            {device_expression}
+                AS normalized_device_id,
+            {enroll_column},
+            {name_column},
+            {date_column},
+            {time_column}
+        FROM {table_name}
+        WHERE {enroll_column} = %s
+          AND {date_column} >= %s
+          AND {date_column} <= %s
+    """
+
+    params = [
+        UNKNOWN_DEVICE_ID,
+        employee_map.enrollid,
+        start_date,
+        end_date,
+    ]
+
+    if (
+        normalized_device_id
+        == UNKNOWN_DEVICE_ID
+    ):
+        sql += f"""
+          AND (
+                {device_column} IS NULL
+                OR TRIM(
+                    CAST(
+                        {device_column}
+                        AS CHAR
+                    )
+                ) = ''
+                OR TRIM(
+                    CAST(
+                        {device_column}
+                        AS CHAR
+                    )
+                ) = %s
+          )
+        """
+
+        params.append(
+            UNKNOWN_DEVICE_ID
+        )
+
+    else:
+        sql += f"""
+          AND TRIM(
+                CAST(
+                    {device_column}
+                    AS CHAR
+                )
+              ) = %s
+        """
+
+        params.append(
+            normalized_device_id
+        )
+
+    sql += f"""
+        ORDER BY
+            {date_column},
+            {time_column},
+            {id_column}
+    """
+
+    with connection.cursor() as cursor:
+        cursor.execute(
+            sql,
+            params,
+        )
+
+        raw_rows = cursor.fetchall()
+
+    punches = []
+
+    for raw_row in raw_rows:
+        punch_date = raw_row[4]
+        punch_time = raw_row[5]
+
+        if isinstance(
+            punch_date,
+            datetime,
+        ):
+            punch_date = punch_date.date()
+
+        if isinstance(
+            punch_date,
+            str,
+        ):
+            punch_date = parse_date_value(
+                punch_date
+            )
+
+        if isinstance(
+            punch_time,
+            str,
+        ):
+            punch_time = parse_time_value(
+                punch_time
+            )
+
+        if (
+            not punch_date
+            or not punch_time
+        ):
+            continue
+
+        punches.append({
+            "id": raw_row[0],
+            "device_id": normalize_device_id(
+                raw_row[1]
+            ),
+            "enrollid": raw_row[2],
+            "name": str(
+                raw_row[3]
+                or ""
+            ).strip(),
+            "date": punch_date,
+            "time": punch_time,
+        })
+
+    return punches
+
+
+def time_in_window(
+    value,
+    start_time,
+    end_time,
+):
+    """
+    Return True when value is inside a time-of-day window.
+
+    Also supports a window that itself crosses midnight.
+    """
+    if (
+        not value
+        or not start_time
+        or not end_time
+    ):
+        return False
+
+    if start_time <= end_time:
+        return (
+            start_time
+            <= value
+            <= end_time
+        )
+
+    return (
+        value >= start_time
+        or value <= end_time
+    )
+
+
+def get_salary_correction_snapshot(
+    employee_map,
+    attendance_date,
+):
+    """
+    Build the exact day snapshot consumed by salary_list.html.
+
+    Normal shift:
+        first punch on attendance_date = login
+        last different punch same day = logout
+
+    Cross-midnight shift:
+        first punch on attendance_date = login
+        a next-day punch inside the Shift logout window = logout
+    """
+    user = employee_map.user
+
+    employee_name = (
+        employee_map.machine_name
+        or user.get_full_name()
+        or user.first_name
+        or user.username
+    )
+
+    device_id = normalize_device_id(
+        getattr(
+            employee_map,
+            "device_id",
+            UNKNOWN_DEVICE_ID,
+        )
+    )
+
+    try:
+        shift = employee_map.get_effective_shift(
+            attendance_date
+        )
+    except Exception:
+        profile = getattr(
+            user,
+            "profile",
+            None,
+        )
+
+        shift = (
+            getattr(
+                profile,
+                "shift",
+                None,
+            )
+            if profile
+            else None
+        )
+
+    if (
+        shift
+        and not getattr(
+            shift,
+            "is_active",
+            True,
+        )
+    ):
+        shift = None
+
+    crosses_midnight = bool(
+        shift
+        and getattr(
+            shift,
+            "crosses_midnight",
+            False,
+        )
+    )
+
+    raw_end_date = (
+        attendance_date
+        + timedelta(days=1)
+        if crosses_midnight
+        else attendance_date
+    )
+
+    punches = get_raw_attendance_punches(
+        employee_map=employee_map,
+        start_date=attendance_date,
+        end_date=raw_end_date,
+    )
+
+    same_day_punches = [
+        punch
+        for punch in punches
+        if punch["date"] == attendance_date
+    ]
+
+    same_day_punches.sort(
+        key=lambda punch: (
+            punch["time"],
+            punch["id"] or 0,
+        )
+    )
+
+    next_day = (
+        attendance_date
+        + timedelta(days=1)
+    )
+
+    next_day_punches = [
+        punch
+        for punch in punches
+        if punch["date"] == next_day
+    ]
+
+    next_day_punches.sort(
+        key=lambda punch: (
+            punch["time"],
+            punch["id"] or 0,
+        )
+    )
+
+    login_time = (
+        same_day_punches[0]["time"]
+        if same_day_punches
+        else None
+    )
+
+    logout_time = None
+    logout_date = None
+
+    if crosses_midnight:
+        logout_start = getattr(
+            shift,
+            "logout_start",
+            None,
+        )
+
+        logout_end = getattr(
+            shift,
+            "logout_end",
+            None,
+        )
+
+        valid_next_day_punches = []
+
+        if (
+            logout_start
+            and logout_end
+        ):
+            valid_next_day_punches = [
+                punch
+                for punch in next_day_punches
+                if time_in_window(
+                    punch["time"],
+                    logout_start,
+                    logout_end,
+                )
+            ]
+
+        if valid_next_day_punches:
+            logout_time = (
+                valid_next_day_punches[-1][
+                    "time"
+                ]
+            )
+
+            logout_date = next_day
+
+    elif len(
+        same_day_punches
+    ) > 1:
+        candidate_logout = (
+            same_day_punches[-1][
+                "time"
+            ]
+        )
+
+        if (
+            login_time
+            and candidate_logout
+            and candidate_logout
+            != login_time
+        ):
+            logout_time = (
+                candidate_logout
+            )
+
+            logout_date = (
+                attendance_date
+            )
+
+    is_complete = bool(
+        login_time
+        and logout_time
+    )
+
+    can_add_login = (
+        not login_time
+    )
+
+    can_add_logout = (
+        not logout_time
+    )
+
+    if is_complete:
+        status = "Complete"
+
+    elif (
+        not login_time
+        and logout_time
+    ):
+        status = "Missing Login"
+
+    elif login_time:
+        status = "Missing Logout"
+
+    else:
+        status = "No Punch"
+
+    serialized_punches = []
+
+    for punch in punches:
+        serialized_punches.append({
+            "id": punch["id"],
+            "device_id": (
+                punch["device_id"]
+            ),
+            "enrollid": (
+                punch["enrollid"]
+            ),
+            "name": (
+                punch["name"]
+            ),
+            "date": (
+                punch["date"]
+                .isoformat()
+            ),
+            "time": (
+                punch["time"]
+                .strftime(
+                    "%H:%M:%S"
+                )
+            ),
+        })
+
+    return {
+        "employee_id": user.id,
+        "employee_name": employee_name,
+        "enrollid": employee_map.enrollid,
+        "device_id": device_id,
+        "attendance_date": (
+            attendance_date.isoformat()
+        ),
+        "attendance_date_display": (
+            attendance_date.strftime(
+                "%d %b %Y"
+            )
+        ),
+        "shift_id": (
+            shift.id
+            if shift
+            else None
+        ),
+        "shift_name": (
+            shift.name
+            if shift
+            else "Not Assigned"
+        ),
+        "crosses_midnight": (
+            crosses_midnight
+        ),
+        "login_time": (
+            login_time.strftime(
+                "%H:%M"
+            )
+            if login_time
+            else ""
+        ),
+        "logout_time": (
+            logout_time.strftime(
+                "%H:%M"
+            )
+            if logout_time
+            else ""
+        ),
+        "logout_date": (
+            logout_date.isoformat()
+            if logout_date
+            else ""
+        ),
+        "status": status,
+        "is_complete": is_complete,
+        "can_add_login": (
+            can_add_login
+        ),
+        "can_add_logout": (
+            can_add_logout
+        ),
+        "punches": serialized_punches,
+    }
+
+
+def raw_attendance_punch_exists(
+    employee_map,
+    punch_date,
+    punch_time,
+):
+    """
+    Check exact duplicate raw punch using
+    deviceid + enrollid + date + time.
+    """
+    punches = get_raw_attendance_punches(
+        employee_map=employee_map,
+        start_date=punch_date,
+        end_date=punch_date,
+    )
+
+    return any(
+        (
+            punch["date"]
+            == punch_date
+            and punch["time"]
+            == punch_time
+        )
+        for punch in punches
+    )
+
+
+def insert_raw_attendance_punch(
+    employee_map,
+    punch_date,
+    punch_time,
+):
+    """
+    Insert one raw punch safely.
+
+    This intentionally does not use a Django ORM create call for
+    the raw attendance row because deviceid is not exposed on the
+    Attendance model.
+
+    The physical attendance table does contain `deviceid`, and
+    payroll identity depends on device_id + enrollid. Therefore we
+    use a parameterized raw SQL INSERT and write the actual database
+    column `deviceid` directly.
+    """
+    device_id = normalize_device_id(
+        getattr(
+            employee_map,
+            "device_id",
+            UNKNOWN_DEVICE_ID,
+        )
+    )
+
+    if device_id == UNKNOWN_DEVICE_ID:
+        raise ValueError(
+            (
+                "This employee has UNKNOWN_DEVICE as the "
+                "attendance Device ID. A raw attendance punch "
+                "cannot be inserted safely until the employee "
+                "is mapped to the correct device."
+            )
+        )
+
+    if raw_attendance_punch_exists(
+        employee_map=employee_map,
+        punch_date=punch_date,
+        punch_time=punch_time,
+    ):
+        raise ValueError(
+            (
+                "That exact attendance punch already exists "
+                "for this employee and device."
+            )
+        )
+
+    user = employee_map.user
+
+    employee_name = (
+        employee_map.machine_name
+        or user.get_full_name()
+        or user.first_name
+        or user.username
+    )
+
+    table_name = connection.ops.quote_name(
+        get_attendance_table_name()
+    )
+
+    device_column = connection.ops.quote_name(
+        "deviceid"
+    )
+
+    enroll_column = connection.ops.quote_name(
+        "enrollid"
+    )
+
+    name_column = connection.ops.quote_name(
+        "name"
+    )
+
+    date_column = connection.ops.quote_name(
+        "date"
+    )
+
+    time_column = connection.ops.quote_name(
+        "time"
+    )
+
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f"""
+                INSERT INTO {table_name}
+                    (
+                        {device_column},
+                        {enroll_column},
+                        {name_column},
+                        {date_column},
+                        {time_column}
+                    )
+                VALUES
+                    (%s, %s, %s, %s, %s)
+            """,
+            [
+                device_id,
+                employee_map.enrollid,
+                employee_name,
+                punch_date,
+                punch_time,
+            ],
+        )
+
+
+@login_required
+@permission_required_custom(
+    "attendance.correct_attendance_from_salary_sheets"
+)
+def attendance_salary_correction(
+    request,
+):
+    """
+    Salary Sheets attendance-correction API.
+
+    GET
+    ---
+    Inspect one employee/day and return the raw attendance snapshot.
+
+    POST action=complete_day
+    ------------------------
+    Add only missing raw punch(es).
+
+    Safety rules:
+    - Authentication and the attendance-correction permission are required.
+    - employee_id + enrollid + device_id must match AttendanceUserMap.
+    - Existing raw punches are never deleted or overwritten.
+    - Exact duplicate punches are rejected.
+    - deviceid is written with parameterized raw SQL, never through
+      the unmanaged Attendance ORM model.
+    - Cross-midnight logout is written to the next calendar date.
+    - The response tells Salary Sheets to recalculate salary after
+      a successful correction.
+    """
+    if request.method not in [
+        "GET",
+        "POST",
+    ]:
+        return attendance_correction_error(
+            "Method not allowed.",
+            status=405,
+        )
+
+    employee_map, mapping_error = (
+        get_salary_correction_employee_map(
+            request
+        )
+    )
+
+    if mapping_error:
+        return mapping_error
+
+    attendance_date = parse_date_value(
+        get_salary_correction_request_value(
+            request,
+            "attendance_date",
+            "",
+        )
+    )
+
+    if not attendance_date:
+        return attendance_correction_error(
+            "A valid attendance date is required.",
+        )
+
+    if attendance_date > timezone.localdate():
+        return attendance_correction_error(
+            (
+                "Future attendance cannot be corrected "
+                "from Salary Sheets."
+            ),
+        )
+
+    if request.method == "GET":
+        snapshot = (
+            get_salary_correction_snapshot(
+                employee_map=employee_map,
+                attendance_date=attendance_date,
+            )
+        )
+
+        return JsonResponse({
+            "ok": True,
+            "success": True,
+            "message": (
+                "Attendance information loaded."
+            ),
+            "attendance": snapshot,
+            "salary_recalculate_required": False,
+        })
+
+    action = str(
+        request.POST.get(
+            "action",
+            "",
+        )
+        or ""
+    ).strip()
+
+    if action != "complete_day":
+        return attendance_correction_error(
+            "Unsupported attendance correction action.",
+        )
+
+    mapped_device_id = normalize_device_id(
+        getattr(
+            employee_map,
+            "device_id",
+            UNKNOWN_DEVICE_ID,
+        )
+    )
+
+    if mapped_device_id == UNKNOWN_DEVICE_ID:
+        return attendance_correction_error(
+            (
+                "This employee is mapped to UNKNOWN_DEVICE. "
+                "The system cannot safely write a raw attendance "
+                "punch until the correct Device ID is mapped."
+            ),
+            status=409,
+        )
+
+    submitted_login_time = parse_time_value(
+        request.POST.get(
+            "login_time",
+            "",
+        )
+    )
+
+    submitted_logout_time = parse_time_value(
+        request.POST.get(
+            "logout_time",
+            "",
+        )
+    )
+
+    inserted_punches = []
+
+    try:
+        with transaction.atomic():
+            fresh_snapshot = (
+                get_salary_correction_snapshot(
+                    employee_map=employee_map,
+                    attendance_date=attendance_date,
+                )
+            )
+
+            if fresh_snapshot[
+                "is_complete"
+            ]:
+                return attendance_correction_error(
+                    (
+                        "Attendance is already complete. "
+                        "No raw punch was added."
+                    ),
+                    status=409,
+                    attendance=(
+                        fresh_snapshot
+                    ),
+                )
+
+            needs_login = bool(
+                fresh_snapshot[
+                    "can_add_login"
+                ]
+            )
+
+            needs_logout = bool(
+                fresh_snapshot[
+                    "can_add_logout"
+                ]
+            )
+
+            if (
+                needs_login
+                and not submitted_login_time
+            ):
+                return attendance_correction_error(
+                    "Login Time is required.",
+                )
+
+            if (
+                needs_logout
+                and not submitted_logout_time
+            ):
+                return attendance_correction_error(
+                    "Logout Time is required.",
+                )
+
+            crosses_midnight = bool(
+                fresh_snapshot[
+                    "crosses_midnight"
+                ]
+            )
+
+            if (
+                needs_login
+                and needs_logout
+                and not crosses_midnight
+                and submitted_login_time
+                and submitted_logout_time
+                and submitted_logout_time
+                <= submitted_login_time
+            ):
+                return attendance_correction_error(
+                    (
+                        "Logout Time must be later than "
+                        "Login Time for a same-day shift."
+                    ),
+                )
+
+            if (
+                needs_logout
+                and crosses_midnight
+            ):
+                try:
+                    shift = (
+                        employee_map
+                        .get_effective_shift(
+                            attendance_date
+                        )
+                    )
+                except Exception:
+                    shift = None
+
+                if not shift:
+                    return attendance_correction_error(
+                        (
+                            "The employee has no effective Shift "
+                            "for this date. A cross-midnight logout "
+                            "cannot be inserted safely."
+                        ),
+                        status=409,
+                    )
+
+                logout_start = getattr(
+                    shift,
+                    "logout_start",
+                    None,
+                )
+
+                logout_end = getattr(
+                    shift,
+                    "logout_end",
+                    None,
+                )
+
+                if (
+                    not logout_start
+                    or not logout_end
+                ):
+                    return attendance_correction_error(
+                        (
+                            "The employee's Shift does not have "
+                            "a valid logout window."
+                        ),
+                        status=409,
+                    )
+
+                if not time_in_window(
+                    submitted_logout_time,
+                    logout_start,
+                    logout_end,
+                ):
+                    return attendance_correction_error(
+                        (
+                            "Logout Time is outside the Shift "
+                            "logout window. Enter a valid logout "
+                            "time for this Shift."
+                        ),
+                    )
+
+            if needs_login:
+                insert_raw_attendance_punch(
+                    employee_map=employee_map,
+                    punch_date=attendance_date,
+                    punch_time=(
+                        submitted_login_time
+                    ),
+                )
+
+                inserted_punches.append({
+                    "type": "login",
+                    "date": (
+                        attendance_date
+                        .isoformat()
+                    ),
+                    "time": (
+                        submitted_login_time
+                        .strftime(
+                            "%H:%M:%S"
+                        )
+                    ),
+                })
+
+            if needs_logout:
+                logout_date = (
+                    attendance_date
+                    + timedelta(days=1)
+                    if crosses_midnight
+                    else attendance_date
+                )
+
+                insert_raw_attendance_punch(
+                    employee_map=employee_map,
+                    punch_date=logout_date,
+                    punch_time=(
+                        submitted_logout_time
+                    ),
+                )
+
+                inserted_punches.append({
+                    "type": "logout",
+                    "date": (
+                        logout_date
+                        .isoformat()
+                    ),
+                    "time": (
+                        submitted_logout_time
+                        .strftime(
+                            "%H:%M:%S"
+                        )
+                    ),
+                })
+
+            updated_snapshot = (
+                get_salary_correction_snapshot(
+                    employee_map=employee_map,
+                    attendance_date=attendance_date,
+                )
+            )
+
+            if not updated_snapshot[
+                "is_complete"
+            ]:
+                raise ValueError(
+                    (
+                        "The raw punch was written but the "
+                        "attendance day is still incomplete. "
+                        "The transaction was rolled back."
+                    )
+                )
+
+    except ValueError as exc:
+        return attendance_correction_error(
+            str(exc),
+            status=409,
+        )
+
+    except Exception as exc:
+        return attendance_correction_error(
+            (
+                "Attendance correction could not be saved. "
+                f"{exc}"
+            ),
+            status=500,
+        )
+
+    return JsonResponse({
+        "ok": True,
+        "success": True,
+        "message": (
+            "Attendance was corrected successfully. "
+            "Salary must now be recalculated from the "
+            "latest attendance data."
+        ),
+        "attendance": updated_snapshot,
+        "inserted_punches": inserted_punches,
+        "salary_recalculate_required": True,
+    })

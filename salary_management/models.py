@@ -76,8 +76,6 @@ class EmployeeSalary(models.Model):
         null=True
     )
 
-    # Used later for protection against two Admins editing
-    # the same record at the same time.
     version = models.PositiveIntegerField(default=1)
 
     created_by = models.ForeignKey(
@@ -189,10 +187,6 @@ class PayrollBatch(models.Model):
         default='draft'
     )
 
-    # --------------------------------------------------------
-    # GENERATION
-    # --------------------------------------------------------
-
     generated_by = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -205,10 +199,6 @@ class PayrollBatch(models.Model):
         blank=True,
         null=True
     )
-
-    # --------------------------------------------------------
-    # ATTENDANCE PHASE APPROVAL
-    # --------------------------------------------------------
 
     attendance_approved_by = models.ForeignKey(
         User,
@@ -223,10 +213,6 @@ class PayrollBatch(models.Model):
         null=True
     )
 
-    # --------------------------------------------------------
-    # SALARY CALCULATION / REVIEW PHASE APPROVAL
-    # --------------------------------------------------------
-
     salary_review_approved_by = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -239,10 +225,6 @@ class PayrollBatch(models.Model):
         blank=True,
         null=True
     )
-
-    # --------------------------------------------------------
-    # FINAL PAYROLL APPROVAL
-    # --------------------------------------------------------
 
     final_approved_by = models.ForeignKey(
         User,
@@ -257,10 +239,6 @@ class PayrollBatch(models.Model):
         null=True
     )
 
-    # --------------------------------------------------------
-    # WALLET POSTING APPROVAL
-    # --------------------------------------------------------
-
     wallet_posted_by = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -274,10 +252,6 @@ class PayrollBatch(models.Model):
         null=True
     )
 
-    # --------------------------------------------------------
-    # MONTH CLOSE
-    # --------------------------------------------------------
-
     closed_by = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -290,10 +264,6 @@ class PayrollBatch(models.Model):
         blank=True,
         null=True
     )
-
-    # --------------------------------------------------------
-    # REOPEN
-    # --------------------------------------------------------
 
     reopened_by = models.ForeignKey(
         User,
@@ -312,13 +282,6 @@ class PayrollBatch(models.Model):
         blank=True,
         null=True
     )
-
-    # --------------------------------------------------------
-    # FINAL APPROVED SNAPSHOT TOTALS
-    #
-    # We store the totals that Admin approved so later changes
-    # cannot silently change the historical approved amount.
-    # --------------------------------------------------------
 
     approved_employee_count = models.PositiveIntegerField(default=0)
 
@@ -345,10 +308,6 @@ class PayrollBatch(models.Model):
         decimal_places=2,
         default=0
     )
-
-    # --------------------------------------------------------
-    # CONCURRENCY PROTECTION
-    # --------------------------------------------------------
 
     version = models.PositiveIntegerField(default=1)
 
@@ -1010,27 +969,63 @@ class MonthlySalarySheet(models.Model):
     def __str__(self):
         return f"{self.employee.username} - {self.month}/{self.year}"
 
+    # ========================================================
+    # CURRENT CALCULATION HELPERS
+    #
+    # IMPORTANT:
+    #
+    # The authoritative payroll calculation is now:
+    #
+    #     effective deduction
+    #     + manual SalaryAdjustment deduction
+    #
+    # Legacy admin_* deduction fields remain on the model for
+    # backward compatibility/history, but they must not replace
+    # the current deduction decision calculation.
+    # ========================================================
+
     @property
     def normal_final_salary(self):
-        return (
+        """
+        Calculated salary before an optional manual final-salary
+        override.
+
+        Mirrors the authoritative service calculation:
+
+            base
+            - effective deduction
+            - manual deduction
+            + bonus
+
+        final salary is never below zero.
+        """
+
+        value = (
             self.base_salary
-            - self.admin_absent_deduction
-            - self.admin_leave_deduction
-            - self.admin_late_deduction
-            - self.admin_early_out_deduction
-            - self.admin_less_work_deduction
+            - self.effective_deduction
             - self.manual_deduction
             + self.bonus_amount
         )
 
+        return max(
+            Decimal('0.00'),
+            value,
+        )
+
     @property
     def total_salary_deduction(self):
+        """
+        Current authoritative total deduction.
+
+        effective_deduction contains the selected System /
+        No Deduction / Custom decision.
+
+        manual_deduction contains explicit SalaryAdjustment
+        deductions and remains separate from that decision.
+        """
+
         return (
-            self.admin_absent_deduction
-            + self.admin_leave_deduction
-            + self.admin_late_deduction
-            + self.admin_early_out_deduction
-            + self.admin_less_work_deduction
+            self.effective_deduction
             + self.manual_deduction
         )
 
@@ -1413,14 +1408,6 @@ class EmployeeWalletTransaction(models.Model):
         decimal_places=2,
         default=0
     )
-
-    # --------------------------------------------------------
-    # IDEMPOTENCY / DUPLICATE PROTECTION
-    #
-    # reference already has db_index=True.
-    # Do NOT also add another standalone Meta index for reference,
-    # otherwise MySQL receives two indexes for the same field.
-    # --------------------------------------------------------
 
     reference = models.CharField(
         max_length=150,

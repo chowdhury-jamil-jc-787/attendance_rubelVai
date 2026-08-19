@@ -16,7 +16,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from accounts.models import AttendanceUserMap
-from attendance.decorators import admin_required
+from attendance.decorators import permission_required_custom
 from shifts.models import Shift
 
 from .forms import (
@@ -509,7 +509,9 @@ def _build_assignment_list_context(
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.view_shift_assignment_management"
+)
 def shift_assignment_list(request):
     context = (
         _build_assignment_list_context(
@@ -566,7 +568,9 @@ def shift_assignment_list(request):
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.sync_shift_suggestion_management"
+)
 def shift_assignment_sync_ajax(request):
     """
     Generate attendance-based temporary Shift suggestions.
@@ -746,7 +750,9 @@ def shift_assignment_sync_ajax(request):
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.create_shift_assignment_management"
+)
 def shift_assignment_create(request):
     """
     Create a temporary one-day Shift override.
@@ -982,7 +988,9 @@ def shift_assignment_create(request):
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.edit_shift_assignment_management"
+)
 def shift_assignment_update(
     request,
     assignment_id,
@@ -1285,7 +1293,9 @@ def shift_assignment_update(
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.delete_shift_assignment_management"
+)
 def shift_assignment_delete(
     request,
     assignment_id,
@@ -1551,7 +1561,9 @@ def _build_suggestion_list_context(
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.view_shift_suggestion_management"
+)
 def shift_suggestion_list(request):
     context = (
         _build_suggestion_list_context(
@@ -1623,7 +1635,9 @@ def shift_suggestion_list(request):
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.edit_shift_suggestion_management"
+)
 def shift_suggestion_update(
     request,
     suggestion_id,
@@ -1839,7 +1853,9 @@ def shift_suggestion_update(
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.approve_shift_suggestion_management"
+)
 def shift_suggestion_approve(
     request,
     suggestion_id,
@@ -2223,7 +2239,9 @@ def shift_suggestion_approve(
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.reject_shift_suggestion_management"
+)
 def shift_suggestion_reject(
     request,
     suggestion_id,
@@ -2384,7 +2402,9 @@ def shift_suggestion_reject(
 
 
 @login_required
-@admin_required
+@permission_required_custom(
+    "shift_assignment.delete_shift_suggestion_management"
+)
 def shift_suggestion_delete(
     request,
     suggestion_id,
