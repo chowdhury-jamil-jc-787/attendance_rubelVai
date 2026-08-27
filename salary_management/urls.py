@@ -6,6 +6,7 @@ from .views import (
     # ========================================================
     salary_list,
     salary_generate,
+    salary_export_pdf,
 
     # ========================================================
     # SALARY DETAIL / EDIT
@@ -88,6 +89,13 @@ urlpatterns = [
         'generate/',
         salary_generate,
         name='salary_generate',
+    ),
+
+
+    path(
+        'export/pdf/',
+        salary_export_pdf,
+        name='salary_export_pdf',
     ),
 
 

@@ -1,4 +1,5 @@
 from decimal import Decimal
+from io import BytesIO
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -6,7 +7,7 @@ from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q, Sum, Count
-from django.http import HttpResponseForbidden, JsonResponse
+from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -1655,6 +1656,38 @@ def get_salary_attendance_workflow_payload(
 # SALARY LIST FILTER
 # ============================================================
 
+def get_problem_employee_query():
+    """
+    One shared definition for Salary Sheets rows that need attention.
+
+    Normal workflow states such as Attendance Ready or Calculation Ready
+    are not problems. A row is a Problem Employee only when there is a
+    real correction/review blocker or warning message.
+    """
+    return (
+        Q(status='draft')
+        & (
+            Q(attendance_review_status='rejected')
+            | (
+                Q(attendance_pending_reason__isnull=False)
+                & ~Q(attendance_pending_reason='')
+            )
+            | Q(
+                calculation_review_status__in=[
+                    'exception',
+                    'rejected',
+                    'recalculation_required',
+                ]
+            )
+            | Q(is_recalculation_required=True)
+            | (
+                Q(review_message__isnull=False)
+                & ~Q(review_message='')
+            )
+        )
+    )
+
+
 def apply_salary_filters(request):
     search = (
         request.GET
@@ -1950,6 +1983,16 @@ def apply_salary_filters(request):
             status='approved'
         )
 
+    elif review == 'problem':
+        sheets = sheets.filter(
+            get_problem_employee_query()
+        )
+
+    elif review == 'ok':
+        sheets = sheets.exclude(
+            get_problem_employee_query()
+        )
+
     else:
         review = ''
 
@@ -2144,6 +2187,39 @@ def salary_list(request):
         )
     )
 
+
+    month_total_sheets = (
+        all_salary_sheets.count()
+    )
+
+    problem_employee_count = (
+        all_salary_sheets
+        .filter(
+            get_problem_employee_query()
+        )
+        .count()
+    )
+
+    all_ok_employee_count = max(
+        month_total_sheets
+        - problem_employee_count,
+        0,
+    )
+
+    month_approved_count = (
+        all_salary_sheets
+        .filter(
+            status='approved'
+        )
+        .count()
+    )
+
+    salary_pdf_ready = bool(
+        month_total_sheets
+        and month_approved_count
+        == month_total_sheets
+    )
+
     # --------------------------------------------------------
     # Safe action counts
     # --------------------------------------------------------
@@ -2286,6 +2362,18 @@ def salary_list(request):
 
             'all_salary_sheets':
                 all_salary_sheets,
+
+            'problem_employee_count':
+                problem_employee_count,
+
+            'all_ok_employee_count':
+                all_ok_employee_count,
+
+            'month_approved_count':
+                month_approved_count,
+
+            'salary_pdf_ready':
+                salary_pdf_ready,
 
             # ------------------------------------------------
             # BATCH / MONTH
@@ -2480,6 +2568,328 @@ def salary_list(request):
             **filtered_summary,
         }
     )
+
+
+# ============================================================
+# APPROVED MONTH SALARY PDF
+# ============================================================
+
+@login_required
+@permission_required_custom(
+    'salary_management.view_salary_management'
+)
+def salary_export_pdf(request):
+    """
+    Download the complete salary report for one month.
+
+    Server-side safety rule:
+    PDF generation is allowed only after every generated salary sheet
+    in the requested month is finally approved.
+    """
+    try:
+        year = int(
+            request.GET.get(
+                'year',
+                '',
+            )
+        )
+
+        month = int(
+            request.GET.get(
+                'month',
+                '',
+            )
+        )
+
+    except (TypeError, ValueError):
+        return HttpResponse(
+            'Valid payroll year and month are required.',
+            status=400,
+        )
+
+    if (
+        year < 2000
+        or year > 2100
+        or month < 1
+        or month > 12
+    ):
+        return HttpResponse(
+            'Valid payroll year and month are required.',
+            status=400,
+        )
+
+    sheets = list(
+        MonthlySalarySheet.objects
+        .select_related(
+            'employee',
+            'employee__profile',
+            'employee__attendance_map',
+        )
+        .filter(
+            year=year,
+            month=month,
+        )
+        .order_by(
+            'employee__first_name',
+            'employee__username',
+        )
+    )
+
+    if not sheets:
+        return HttpResponse(
+            'No generated salary records were found for this month.',
+            status=404,
+        )
+
+    not_approved = [
+        sheet
+        for sheet in sheets
+        if sheet.status != 'approved'
+    ]
+
+    if not_approved:
+        return HttpResponse(
+            (
+                'PDF is available only after every generated salary '
+                'record for this month is finally approved.'
+            ),
+            status=409,
+        )
+
+    try:
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4, landscape
+        from reportlab.lib.styles import getSampleStyleSheet
+        from reportlab.lib.units import inch
+        from reportlab.platypus import (
+            SimpleDocTemplate,
+            Table,
+            TableStyle,
+            Paragraph,
+            Spacer,
+        )
+    except Exception:
+        return HttpResponse(
+            (
+                'PDF export requires reportlab. '
+                'Install it using: pip install reportlab'
+            ),
+            status=500,
+        )
+
+    buffer = BytesIO()
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=landscape(A4),
+        rightMargin=0.22 * inch,
+        leftMargin=0.22 * inch,
+        topMargin=0.3 * inch,
+        bottomMargin=0.3 * inch,
+    )
+
+    styles = getSampleStyleSheet()
+
+    month_name = get_salary_month_name(
+        month
+    )
+
+    title = Paragraph(
+        f'{month_name} {year} Approved Salary Report',
+        styles['Title'],
+    )
+
+    total_base = sum(
+        (
+            sheet.approved_base_salary
+            if sheet.approved_base_salary is not None
+            else sheet.base_salary
+        )
+        for sheet in sheets
+    )
+
+    total_deduction = sum(
+        (
+            sheet.approved_total_deduction
+            if sheet.approved_total_deduction is not None
+            else sheet.total_deduction
+        )
+        for sheet in sheets
+    )
+
+    total_bonus = sum(
+        (
+            sheet.approved_bonus_amount
+            if sheet.approved_bonus_amount is not None
+            else sheet.bonus_amount
+        )
+        for sheet in sheets
+    )
+
+    total_final = sum(
+        (
+            sheet.approved_final_salary
+            if sheet.approved_final_salary is not None
+            else sheet.final_salary
+        )
+        for sheet in sheets
+    )
+
+    subtitle = Paragraph(
+        (
+            f'Employees: {len(sheets)} &nbsp;&nbsp; '
+            f'Base: {total_base:.2f} &nbsp;&nbsp; '
+            f'Deduction: {total_deduction:.2f} &nbsp;&nbsp; '
+            f'Bonus: {total_bonus:.2f} &nbsp;&nbsp; '
+            f'Final: {total_final:.2f}'
+        ),
+        styles['Normal'],
+    )
+
+    table_data = [[
+        'Employee',
+        'Enroll',
+        'Base',
+        'System Ded.',
+        'Final Ded.',
+        'Bonus',
+        'Final Salary',
+        'Attendance',
+        'Calculation',
+        'Wallet',
+    ]]
+
+    for sheet in sheets:
+        employee = sheet.employee
+
+        table_data.append([
+            get_employee_display_name(
+                employee
+            ),
+            get_employee_enrollid(
+                employee
+            ) or '-',
+            f'{sheet.base_salary:.2f}',
+            f'{sheet.system_total_deduction:.2f}',
+            f'{sheet.total_deduction:.2f}',
+            f'{sheet.bonus_amount:.2f}',
+            f'{sheet.final_salary:.2f}',
+            sheet.get_attendance_review_status_display(),
+            sheet.get_calculation_review_status_display(),
+            sheet.get_wallet_status_display(),
+        ])
+
+    table = Table(
+        table_data,
+        repeatRows=1,
+        colWidths=[
+            1.55 * inch,
+            .7 * inch,
+            .8 * inch,
+            .9 * inch,
+            .9 * inch,
+            .75 * inch,
+            .9 * inch,
+            1.15 * inch,
+            1.15 * inch,
+            .85 * inch,
+        ],
+    )
+
+    table.setStyle(
+        TableStyle([
+            (
+                'BACKGROUND',
+                (0, 0),
+                (-1, 0),
+                colors.HexColor('#1F2937'),
+            ),
+            (
+                'TEXTCOLOR',
+                (0, 0),
+                (-1, 0),
+                colors.white,
+            ),
+            (
+                'FONTNAME',
+                (0, 0),
+                (-1, 0),
+                'Helvetica-Bold',
+            ),
+            (
+                'FONTSIZE',
+                (0, 0),
+                (-1, 0),
+                8,
+            ),
+            (
+                'FONTSIZE',
+                (0, 1),
+                (-1, -1),
+                7,
+            ),
+            (
+                'ALIGN',
+                (1, 1),
+                (-1, -1),
+                'RIGHT',
+            ),
+            (
+                'ALIGN',
+                (0, 0),
+                (-1, 0),
+                'CENTER',
+            ),
+            (
+                'VALIGN',
+                (0, 0),
+                (-1, -1),
+                'MIDDLE',
+            ),
+            (
+                'GRID',
+                (0, 0),
+                (-1, -1),
+                .25,
+                colors.HexColor('#D1D5DB'),
+            ),
+            (
+                'ROWBACKGROUNDS',
+                (0, 1),
+                (-1, -1),
+                [
+                    colors.white,
+                    colors.HexColor('#F9FAFB'),
+                ],
+            ),
+        ])
+    )
+
+    document.build([
+        title,
+        Spacer(1, .08 * inch),
+        subtitle,
+        Spacer(1, .16 * inch),
+        table,
+    ])
+
+    pdf = buffer.getvalue()
+    buffer.close()
+
+    filename = (
+        f'salary_report_{year}_{month:02d}.pdf'
+    )
+
+    response = HttpResponse(
+        pdf,
+        content_type='application/pdf',
+    )
+
+    response['Content-Disposition'] = (
+        f'attachment; filename="{filename}"'
+    )
+
+    return response
 
 
 # ============================================================
@@ -4987,6 +5397,15 @@ def salary_bulk_final_approve(
             'salary_list'
         )
 
+    final_approval_comment = (
+        request.POST
+        .get(
+            'workflow_final_comment',
+            '',
+        )
+        .strip()
+    )
+
     salary_ids = (
         parse_salary_ids(
             request
@@ -5095,6 +5514,9 @@ def salary_bulk_final_approve(
                 approve_salary_sheet(
                     sheet=working_sheet,
                     approved_by=request.user,
+                    final_comment=(
+                        final_approval_comment
+                    ),
                 )
 
         except ValueError as error:

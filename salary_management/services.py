@@ -5127,6 +5127,7 @@ def validate_salary_before_final_approval(
 def approve_salary_sheet(
     sheet,
     approved_by,
+    final_comment='',
 ):
     """
     Approve and LOCK one salary, then immediately credit the
@@ -5160,6 +5161,12 @@ def approve_salary_sheet(
             id=sheet.id
         )
     )
+
+
+    final_comment = (
+        final_comment
+        or ''
+    ).strip()
 
     # --------------------------------------------------------
     # BACKWARD-COMPATIBLE CATCH-UP
@@ -5335,7 +5342,15 @@ def approve_salary_sheet(
             "wallet_credit": (
                 "automatic"
             ),
+
+            "final_approval_comment": (
+                final_comment
+            ),
         },
+        reason=(
+            final_comment
+            or None
+        ),
     )
 
     # --------------------------------------------------------

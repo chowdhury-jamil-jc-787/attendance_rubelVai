@@ -37,6 +37,56 @@ def normalize_device_id(device_id):
     return value or UNKNOWN_DEVICE_ID
 
 
+def normalize_optional_device_id(device_id):
+    """
+    Normalize an optional device value coming from the browser.
+
+    Missing / unknown device values are treated as UNKNOWN_DEVICE
+    internally.
+
+    The physical attendance table will use SQL NULL when a real
+    Device ID is not available.
+    """
+    value = str(
+        device_id
+        if device_id is not None
+        else ""
+    ).strip()
+
+    if not value:
+        return UNKNOWN_DEVICE_ID
+
+    if value.lower() in {
+        "unknown_device",
+        "unknown",
+        "null",
+        "none",
+        "-",
+    }:
+        return UNKNOWN_DEVICE_ID
+
+    return value
+
+
+def get_database_device_id(device_id):
+    """
+    Return the value that should be written to attendance.deviceid.
+
+    A real mapped Device ID is preserved.
+
+    UNKNOWN_DEVICE / missing device is written as SQL NULL instead
+    of the literal UNKNOWN_DEVICE string.
+    """
+    normalized_device_id = normalize_optional_device_id(
+        device_id
+    )
+
+    if normalized_device_id == UNKNOWN_DEVICE_ID:
+        return None
+
+    return normalized_device_id
+
+
 def get_unknown_device_query():
     return (
         Q(device_id__isnull=True)
@@ -3333,18 +3383,20 @@ def get_salary_correction_employee_map(
     request,
 ):
     """
-    Resolve and verify the exact attendance mapping used by the
+    Resolve and verify the attendance mapping used by the
     Salary Sheets correction popup.
 
-    Security / identity rule:
+    Identity rule:
 
-        Django user + enrollid + device_id
+        Django user + enrollid
 
-    must refer to the same AttendanceUserMap.
+    must match the AttendanceUserMap.
 
-    The user relation is OneToOne, but enrollid/device_id are
-    still checked so a tampered browser request cannot write a
-    punch for a different attendance-machine identity.
+    If a real Device ID is supplied, it must also match the map.
+
+    If Device ID is missing, NULL, UNKNOWN_DEVICE, None or blank,
+    the correction is still allowed. In that case a newly inserted
+    raw attendance punch uses SQL NULL for attendance.deviceid.
     """
     employee_id = parse_int_value(
         get_salary_correction_request_value(
@@ -3364,14 +3416,15 @@ def get_salary_correction_employee_map(
         None,
     )
 
-    requested_device_id = str(
-        get_salary_correction_request_value(
-            request,
-            "device_id",
-            "",
+    requested_device_id = (
+        normalize_optional_device_id(
+            get_salary_correction_request_value(
+                request,
+                "device_id",
+                "",
+            )
         )
-        or ""
-    ).strip()
+    )
 
     if not employee_id:
         return (
@@ -3417,36 +3470,32 @@ def get_salary_correction_employee_map(
             ),
         )
 
-    mapped_device_id = normalize_device_id(
-        getattr(
-            employee_map,
-            "device_id",
-            UNKNOWN_DEVICE_ID,
+    mapped_device_id = (
+        normalize_optional_device_id(
+            getattr(
+                employee_map,
+                "device_id",
+                None,
+            )
         )
     )
 
-    if requested_device_id:
-        normalized_requested_device_id = (
-            normalize_device_id(
-                requested_device_id
-            )
-        )
-
-        if (
-            normalized_requested_device_id
-            != mapped_device_id
-        ):
-            return (
-                None,
-                attendance_correction_error(
-                    (
-                        "The supplied Device ID does not "
-                        "match this employee's attendance "
-                        "mapping."
-                    ),
-                    status=409,
+    if (
+        requested_device_id != UNKNOWN_DEVICE_ID
+        and mapped_device_id != UNKNOWN_DEVICE_ID
+        and requested_device_id != mapped_device_id
+    ):
+        return (
+            None,
+            attendance_correction_error(
+                (
+                    "The supplied Device ID does not "
+                    "match this employee's attendance "
+                    "mapping."
                 ),
-            )
+                status=409,
+            ),
+        )
 
     return employee_map, None
 
@@ -3457,14 +3506,15 @@ def get_raw_attendance_punches(
     end_date,
 ):
     """
-    Read raw punches for one exact attendance-machine identity.
+    Read raw punches for one attendance-machine identity.
 
-    IMPORTANT:
     Attendance.deviceid exists in the physical database table but
     is intentionally not exposed by the unmanaged Attendance
     Django model. Therefore this helper uses parameterized raw SQL.
 
-    We do not query device_id/deviceid through the Django model.
+    When the employee mapping does not have a real Device ID,
+    NULL, blank and UNKNOWN_DEVICE raw rows are treated as the
+    same unknown-device identity for correction purposes.
     """
     if (
         not employee_map
@@ -3501,11 +3551,13 @@ def get_raw_attendance_punches(
         "time"
     )
 
-    normalized_device_id = normalize_device_id(
-        getattr(
-            employee_map,
-            "device_id",
-            UNKNOWN_DEVICE_ID,
+    normalized_device_id = (
+        normalize_optional_device_id(
+            getattr(
+                employee_map,
+                "device_id",
+                None,
+            )
         )
     )
 
@@ -3630,10 +3682,19 @@ def get_raw_attendance_punches(
         ):
             continue
 
+        normalized_punch_device_id = (
+            normalize_optional_device_id(
+                raw_row[1]
+            )
+        )
+
         punches.append({
             "id": raw_row[0],
-            "device_id": normalize_device_id(
-                raw_row[1]
+            "device_id": (
+                None
+                if normalized_punch_device_id
+                == UNKNOWN_DEVICE_ID
+                else normalized_punch_device_id
             ),
             "enrollid": raw_row[2],
             "name": str(
@@ -3691,6 +3752,8 @@ def get_salary_correction_snapshot(
     Cross-midnight shift:
         first punch on attendance_date = login
         a next-day punch inside the Shift logout window = logout
+
+    If there is no real Device ID, the API returns device_id=null.
     """
     user = employee_map.user
 
@@ -3701,12 +3764,21 @@ def get_salary_correction_snapshot(
         or user.username
     )
 
-    device_id = normalize_device_id(
-        getattr(
-            employee_map,
-            "device_id",
-            UNKNOWN_DEVICE_ID,
+    normalized_device_id = (
+        normalize_optional_device_id(
+            getattr(
+                employee_map,
+                "device_id",
+                None,
+            )
         )
+    )
+
+    response_device_id = (
+        None
+        if normalized_device_id
+        == UNKNOWN_DEVICE_ID
+        else normalized_device_id
     )
 
     try:
@@ -3921,7 +3993,7 @@ def get_salary_correction_snapshot(
         "employee_id": user.id,
         "employee_name": employee_name,
         "enrollid": employee_map.enrollid,
-        "device_id": device_id,
+        "device_id": response_device_id,
         "attendance_date": (
             attendance_date.isoformat()
         ),
@@ -3980,8 +4052,13 @@ def raw_attendance_punch_exists(
     punch_time,
 ):
     """
-    Check exact duplicate raw punch using
-    deviceid + enrollid + date + time.
+    Check an exact duplicate raw punch.
+
+    For employees with a real Device ID:
+        deviceid + enrollid + date + time
+
+    For employees without a real Device ID:
+        NULL/blank/UNKNOWN device rows + enrollid + date + time
     """
     punches = get_raw_attendance_punches(
         employee_map=employee_map,
@@ -4012,28 +4089,29 @@ def insert_raw_attendance_punch(
     the raw attendance row because deviceid is not exposed on the
     Attendance model.
 
-    The physical attendance table does contain `deviceid`, and
-    payroll identity depends on device_id + enrollid. Therefore we
-    use a parameterized raw SQL INSERT and write the actual database
-    column `deviceid` directly.
+    If a real Device ID is mapped, that Device ID is written.
+
+    If the employee does not have a Device ID or is mapped as
+    UNKNOWN_DEVICE, the physical attendance.deviceid value is
+    written as SQL NULL.
+
+    Existing raw punches are never deleted or overwritten.
     """
-    device_id = normalize_device_id(
-        getattr(
-            employee_map,
-            "device_id",
-            UNKNOWN_DEVICE_ID,
+    normalized_device_id = (
+        normalize_optional_device_id(
+            getattr(
+                employee_map,
+                "device_id",
+                None,
+            )
         )
     )
 
-    if device_id == UNKNOWN_DEVICE_ID:
-        raise ValueError(
-            (
-                "This employee has UNKNOWN_DEVICE as the "
-                "attendance Device ID. A raw attendance punch "
-                "cannot be inserted safely until the employee "
-                "is mapped to the correct device."
-            )
+    database_device_id = (
+        get_database_device_id(
+            normalized_device_id
         )
+    )
 
     if raw_attendance_punch_exists(
         employee_map=employee_map,
@@ -4043,7 +4121,7 @@ def insert_raw_attendance_punch(
         raise ValueError(
             (
                 "That exact attendance punch already exists "
-                "for this employee and device."
+                "for this employee."
             )
         )
 
@@ -4095,7 +4173,7 @@ def insert_raw_attendance_punch(
                     (%s, %s, %s, %s, %s)
             """,
             [
-                device_id,
+                database_device_id,
                 employee_map.enrollid,
                 employee_name,
                 punch_date,
@@ -4123,8 +4201,11 @@ def attendance_salary_correction(
     Add only missing raw punch(es).
 
     Safety rules:
-    - Authentication and the attendance-correction permission are required.
-    - employee_id + enrollid + device_id must match AttendanceUserMap.
+    - Authentication and attendance-correction permission required.
+    - employee_id + enrollid must match AttendanceUserMap.
+    - If a real Device ID is supplied, it must match the employee map.
+    - Missing / UNKNOWN Device ID does NOT block attendance correction.
+    - Missing Device ID is written as SQL NULL in attendance.deviceid.
     - Existing raw punches are never deleted or overwritten.
     - Exact duplicate punches are rejected.
     - deviceid is written with parameterized raw SQL, never through
@@ -4201,24 +4282,6 @@ def attendance_salary_correction(
     if action != "complete_day":
         return attendance_correction_error(
             "Unsupported attendance correction action.",
-        )
-
-    mapped_device_id = normalize_device_id(
-        getattr(
-            employee_map,
-            "device_id",
-            UNKNOWN_DEVICE_ID,
-        )
-    )
-
-    if mapped_device_id == UNKNOWN_DEVICE_ID:
-        return attendance_correction_error(
-            (
-                "This employee is mapped to UNKNOWN_DEVICE. "
-                "The system cannot safely write a raw attendance "
-                "punch until the correct Device ID is mapped."
-            ),
-            status=409,
         )
 
     submitted_login_time = parse_time_value(
@@ -4392,6 +4455,15 @@ def attendance_salary_correction(
                             "%H:%M:%S"
                         )
                     ),
+                    "device_id": (
+                        get_database_device_id(
+                            getattr(
+                                employee_map,
+                                "device_id",
+                                None,
+                            )
+                        )
+                    ),
                 })
 
             if needs_logout:
@@ -4420,6 +4492,15 @@ def attendance_salary_correction(
                         submitted_logout_time
                         .strftime(
                             "%H:%M:%S"
+                        )
+                    ),
+                    "device_id": (
+                        get_database_device_id(
+                            getattr(
+                                employee_map,
+                                "device_id",
+                                None,
+                            )
                         )
                     ),
                 })
