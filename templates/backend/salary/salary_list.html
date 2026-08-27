@@ -3267,7 +3267,7 @@
 
 
     /* =========================================================
-       EMPTY / PAGINATION
+       EMPTY / INFINITE SCROLL
        ========================================================= */
 
     .sml-empty {
@@ -3280,41 +3280,105 @@
         text-align: center;
     }
 
-    .sml-footer-tools {
-        padding: 2px 13px 13px;
+    .sml-infinite-wrap {
+        min-height: 54px;
+
+        padding: 8px 13px 14px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        gap: 5px;
+
+        color: var(--sml-muted);
+
+        font-size: .72rem;
+
+        text-align: center;
     }
 
-    .pagination
-    .page-link {
-        min-width: 31px;
-        min-height: 31px;
+    .sml-infinite-status {
+        min-height: 34px;
 
-        margin: 0 2px;
-        padding: 6px 8px;
+        padding: 6px 11px;
 
-        color: var(--sml-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
 
-        background: #ffffff;
+        gap: 7px;
+
+        background: #f8fafc;
 
         border:
             1px solid
-            var(--sml-border) !important;
+            var(--sml-border);
 
-        border-radius: 7px !important;
-
-        font-size: .69rem;
+        border-radius: 999px;
     }
 
-    .pagination
-    .page-item.active
-    .page-link {
-        color: #ffffff;
+    .sml-infinite-spinner {
+        display: none;
 
-        background:
+        width: 14px;
+        height: 14px;
+        min-width: 14px;
+
+        border:
+            2px solid
+            #cfd9e5;
+
+        border-top-color:
             var(--sml-primary);
 
+        border-radius: 50%;
+
+        animation:
+            smlInfiniteSpin
+            .7s linear infinite;
+    }
+
+    .sml-infinite-wrap.loading
+    .sml-infinite-spinner {
+        display: inline-block;
+    }
+
+    .sml-infinite-wrap.complete
+    .sml-infinite-status {
+        color: var(--sml-green);
+
+        background:
+            var(--sml-green-soft);
+
         border-color:
-            var(--sml-primary) !important;
+            #b9efc9;
+    }
+
+    .sml-infinite-wrap.error
+    .sml-infinite-status {
+        color: var(--sml-red);
+
+        background:
+            var(--sml-red-soft);
+
+        border-color:
+            #fecaca;
+
+        cursor: pointer;
+    }
+
+    .sml-infinite-sentinel {
+        width: 100%;
+        height: 1px;
+    }
+
+    @keyframes smlInfiniteSpin {
+        to {
+            transform:
+                rotate(360deg);
+        }
     }
 
 
@@ -5935,7 +5999,7 @@
                     </thead>
 
 
-                    <tbody>
+                    <tbody id="smlTableBody">
 
                         {% for sheet in page_obj %}
 
@@ -6507,91 +6571,43 @@
         </div>
 
 
-        {% if page_obj.has_other_pages %}
+        <div
+            class="sml-infinite-wrap{% if not page_obj.has_next %} complete{% endif %}"
+            id="smlInfiniteWrap"
+            data-has-next="{{ page_obj.has_next|yesno:'1,0' }}"
+            data-next-url="{% if page_obj.has_next %}?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&review={{ selected_review }}&page={{ page_obj.next_page_number }}{% endif %}"
+            aria-live="polite"
+        >
 
-            <div class="sml-footer-tools">
+            <div class="sml-infinite-status">
 
-                <nav>
+                <span class="sml-infinite-spinner"></span>
 
-                    <ul
-                        class="pagination justify-content-center flex-wrap mb-0"
-                    >
+                <span id="smlInfiniteText">
 
-                        {% if page_obj.has_previous %}
+                    {% if page_obj.has_next %}
 
-                            <li class="page-item">
-                                <a
-                                    class="page-link"
-                                    href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&review={{ selected_review }}&page=1"
-                                >
-                                    First
-                                </a>
-                            </li>
+                        Scroll to load more salary records
 
-                            <li class="page-item">
-                                <a
-                                    class="page-link"
-                                    href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&review={{ selected_review }}&page={{ page_obj.previous_page_number }}"
-                                >
-                                    Prev
-                                </a>
-                            </li>
+                    {% else %}
 
-                        {% endif %}
+                        All salary records loaded
 
+                    {% endif %}
 
-                        {% for num in page_obj.paginator.page_range %}
-
-                            {% if num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
-
-                                <li
-                                    class="
-                                        page-item
-                                        {% if page_obj.number == num %}active{% endif %}
-                                    "
-                                >
-                                    <a
-                                        class="page-link"
-                                        href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&review={{ selected_review }}&page={{ num }}"
-                                    >
-                                        {{ num }}
-                                    </a>
-                                </li>
-
-                            {% endif %}
-
-                        {% endfor %}
-
-
-                        {% if page_obj.has_next %}
-
-                            <li class="page-item">
-                                <a
-                                    class="page-link"
-                                    href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&review={{ selected_review }}&page={{ page_obj.next_page_number }}"
-                                >
-                                    Next
-                                </a>
-                            </li>
-
-                            <li class="page-item">
-                                <a
-                                    class="page-link"
-                                    href="?search={{ search }}&year={{ selected_year }}&month={{ selected_month }}&status={{ selected_status }}&review={{ selected_review }}&page={{ page_obj.paginator.num_pages }}"
-                                >
-                                    Last
-                                </a>
-                            </li>
-
-                        {% endif %}
-
-                    </ul>
-
-                </nav>
+                </span>
 
             </div>
 
-        {% endif %}
+
+            <div
+                class="sml-infinite-sentinel"
+                id="smlInfiniteSentinel"
+                aria-hidden="true"
+            ></div>
+
+        </div>
+
 
     </section>
 
@@ -6631,6 +6647,12 @@
         needsRefresh: false,
 
         busy: false,
+
+        infiniteObserver: null,
+        infiniteLoading: false,
+        infiniteHasNext: false,
+        infiniteNextUrl: "",
+        infiniteError: false,
 
 
         /* =====================================================
@@ -6679,6 +6701,8 @@
             this.bindConfirm();
 
             this.bindGlobal();
+
+            this.bindInfiniteScroll();
 
             this.updateSelection();
 
@@ -6738,6 +6762,30 @@
             this.selectedCount =
                 document.getElementById(
                     "smlSelectedCount"
+                );
+
+
+            this.tableBody =
+                document.getElementById(
+                    "smlTableBody"
+                );
+
+
+            this.infiniteWrap =
+                document.getElementById(
+                    "smlInfiniteWrap"
+                );
+
+
+            this.infiniteSentinel =
+                document.getElementById(
+                    "smlInfiniteSentinel"
+                );
+
+
+            this.infiniteText =
+                document.getElementById(
+                    "smlInfiniteText"
                 );
 
 
@@ -7724,6 +7772,459 @@
                 0
                 && selected.length <
                 checks.length;
+
+        },
+
+
+        /* =====================================================
+           INFINITE SCROLL
+           ===================================================== */
+
+        bindInfiniteScroll() {
+
+            if (
+                !this.infiniteWrap
+                || !this.infiniteSentinel
+                || !this.tableBody
+            ) {
+                return;
+            }
+
+
+            this.infiniteHasNext =
+                this.infiniteWrap
+                    .dataset
+                    .hasNext ===
+                "1";
+
+
+            this.infiniteNextUrl =
+                String(
+                    this.infiniteWrap
+                        .dataset
+                        .nextUrl
+                    || ""
+                );
+
+
+            this.infiniteError =
+                false;
+
+
+            this.updateInfiniteState();
+
+
+            this.infiniteWrap
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        if (
+                            !this.infiniteError
+                        ) {
+                            return;
+                        }
+
+
+                        this.infiniteError =
+                            false;
+
+
+                        this.updateInfiniteState();
+
+
+                        this.loadNextPage();
+
+                    }
+                );
+
+
+            if (
+                !this.infiniteHasNext
+                || !this.infiniteNextUrl
+            ) {
+
+                return;
+
+            }
+
+
+            if (
+                !(
+                    "IntersectionObserver"
+                    in window
+                )
+            ) {
+
+                const fallback =
+                    () => {
+
+                        if (
+                            this.infiniteLoading
+                            || !this.infiniteHasNext
+                        ) {
+                            return;
+                        }
+
+
+                        const rect =
+                            this.infiniteSentinel
+                                .getBoundingClientRect();
+
+
+                        if (
+                            rect.top <=
+                            window.innerHeight +
+                            350
+                        ) {
+
+                            this.loadNextPage();
+
+                        }
+
+                    };
+
+
+                window.addEventListener(
+                    "scroll",
+                    fallback,
+                    {
+                        passive: true
+                    }
+                );
+
+
+                fallback();
+
+
+                return;
+
+            }
+
+
+            this.infiniteObserver =
+                new IntersectionObserver(
+                    (
+                        entries
+                    ) => {
+
+                        entries.forEach(
+                            (
+                                entry
+                            ) => {
+
+                                if (
+                                    entry.isIntersecting
+                                ) {
+
+                                    this.loadNextPage();
+
+                                }
+
+                            }
+                        );
+
+                    },
+                    {
+                        root:
+                            null,
+
+                        rootMargin:
+                            "420px 0px",
+
+                        threshold:
+                            0
+                    }
+                );
+
+
+            this.infiniteObserver.observe(
+                this.infiniteSentinel
+            );
+
+        },
+
+
+        async loadNextPage() {
+
+            if (
+                this.infiniteLoading
+                || this.infiniteError
+                || !this.infiniteHasNext
+                || !this.infiniteNextUrl
+                || !this.tableBody
+            ) {
+                return;
+            }
+
+
+            this.infiniteLoading =
+                true;
+
+
+            this.updateInfiniteState();
+
+
+            const selectAllWasChecked =
+                Boolean(
+                    this.selectAll
+                    && this.selectAll.checked
+                    && !this.selectAll.indeterminate
+                );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        this.infiniteNextUrl,
+                        {
+                            method:
+                                "GET",
+
+                            credentials:
+                                "same-origin",
+
+                            cache:
+                                "no-store",
+
+                            headers: {
+                                "Accept":
+                                    "text/html"
+                            }
+                        }
+                    );
+
+
+                if (
+                    !response.ok
+                ) {
+
+                    throw new Error(
+                        "Unable to load more salary records."
+                    );
+
+                }
+
+
+                const html =
+                    await response.text();
+
+
+                const pageDocument =
+                    new DOMParser()
+                        .parseFromString(
+                            html,
+                            "text/html"
+                        );
+
+
+                const incomingRows =
+                    Array.from(
+                        pageDocument
+                            .querySelectorAll(
+                                "#smlTableBody .sml-row"
+                            )
+                    );
+
+
+                incomingRows.forEach(
+                    (
+                        row
+                    ) => {
+
+                        const importedRow =
+                            document.importNode(
+                                row,
+                                true
+                            );
+
+
+                        if (
+                            selectAllWasChecked
+                        ) {
+
+                            const check =
+                                importedRow
+                                    .querySelector(
+                                        ".sml-row-check"
+                                    );
+
+
+                            if (
+                                check
+                            ) {
+
+                                check.checked =
+                                    true;
+
+                            }
+
+                        }
+
+
+                        this.tableBody.appendChild(
+                            importedRow
+                        );
+
+                    }
+                );
+
+
+                const incomingInfinite =
+                    pageDocument
+                        .getElementById(
+                            "smlInfiniteWrap"
+                        );
+
+
+                this.infiniteHasNext =
+                    incomingInfinite
+                        ?.dataset
+                        .hasNext ===
+                    "1";
+
+
+                this.infiniteNextUrl =
+                    String(
+                        incomingInfinite
+                            ?.dataset
+                            .nextUrl
+                        || ""
+                    );
+
+
+                this.infiniteError =
+                    false;
+
+
+                if (
+                    !this.infiniteHasNext
+                    || !this.infiniteNextUrl
+                ) {
+
+                    this.infiniteObserver
+                        ?.disconnect();
+
+                }
+
+
+                this.updateSelection();
+
+            } catch (
+                error
+            ) {
+
+                this.infiniteError =
+                    true;
+
+
+                this.infiniteObserver
+                    ?.disconnect();
+
+
+                if (
+                    this.infiniteText
+                ) {
+
+                    this.infiniteText.textContent =
+                        "Could not load more salary records. Click to retry.";
+
+                }
+
+            } finally {
+
+                this.infiniteLoading =
+                    false;
+
+
+                this.updateInfiniteState();
+
+            }
+
+        },
+
+
+        updateInfiniteState() {
+
+            if (
+                !this.infiniteWrap
+                || !this.infiniteText
+            ) {
+                return;
+            }
+
+
+            this.infiniteWrap
+                .classList
+                .toggle(
+                    "loading",
+                    this.infiniteLoading
+                );
+
+
+            this.infiniteWrap
+                .classList
+                .toggle(
+                    "complete",
+                    !this.infiniteHasNext
+                    && !this.infiniteError
+                );
+
+
+            this.infiniteWrap
+                .classList
+                .toggle(
+                    "error",
+                    this.infiniteError
+                );
+
+
+            this.infiniteWrap
+                .dataset
+                .hasNext =
+                this.infiniteHasNext
+                    ? "1"
+                    : "0";
+
+
+            this.infiniteWrap
+                .dataset
+                .nextUrl =
+                this.infiniteNextUrl
+                || "";
+
+
+            if (
+                this.infiniteError
+            ) {
+
+                this.infiniteText.textContent =
+                    "Could not load more salary records. Click to retry.";
+
+
+                return;
+
+            }
+
+
+            if (
+                this.infiniteLoading
+            ) {
+
+                this.infiniteText.textContent =
+                    "Loading more salary records...";
+
+
+                return;
+
+            }
+
+
+            this.infiniteText.textContent =
+                this.infiniteHasNext
+                    ? "Scroll to load more salary records"
+                    : "All salary records loaded";
 
         },
 
