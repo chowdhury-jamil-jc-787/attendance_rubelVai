@@ -17,6 +17,11 @@
 
   <meta name="author" content="Jamil">
 
+  <meta
+    name="htmx-config"
+    content='{"allowScriptTags":true}'
+  >
+
   <link
     rel="icon"
     type="image/webp"
@@ -1680,6 +1685,204 @@
   </style>
 
   {% block extra_css %}{% endblock %}
+
+
+  <!-- =======================================================
+       GLOBAL LATE DOM READY COMPATIBILITY
+
+       Some existing pages use:
+
+       document.addEventListener("DOMContentLoaded", ...)
+
+       or:
+
+       window.addEventListener("load", ...)
+
+       When those scripts arrive later through HTMX, the real
+       DOMContentLoaded/load event has already happened.
+
+       This bridge keeps the existing page code working without
+       changing every individual page.
+  ======================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      if (
+        window.__masterLateLifecycleBridgeInstalled
+      ) {
+        return;
+      }
+
+      window.__masterLateLifecycleBridgeInstalled =
+        true;
+
+
+      const nativeDocumentAddEventListener =
+        document.addEventListener.bind(
+          document
+        );
+
+
+      const nativeWindowAddEventListener =
+        window.addEventListener.bind(
+          window
+        );
+
+
+      function getSignal(options) {
+        if (
+          options &&
+          typeof options === "object" &&
+          options.signal
+        ) {
+          return options.signal;
+        }
+
+        return null;
+      }
+
+
+      function invokeListener(
+        target,
+        listener,
+        eventType,
+        options
+      ) {
+        const signal =
+          getSignal(options);
+
+
+        if (
+          signal &&
+          signal.aborted
+        ) {
+          return;
+        }
+
+
+        window.requestAnimationFrame(
+          function () {
+            window.setTimeout(
+              function () {
+                if (
+                  signal &&
+                  signal.aborted
+                ) {
+                  return;
+                }
+
+
+                const event =
+                  new Event(
+                    eventType
+                  );
+
+
+                if (
+                  typeof listener ===
+                  "function"
+                ) {
+                  listener.call(
+                    target,
+                    event
+                  );
+
+                  return;
+                }
+
+
+                if (
+                  listener &&
+                  typeof listener.handleEvent ===
+                  "function"
+                ) {
+                  listener.handleEvent(
+                    event
+                  );
+                }
+              },
+              0
+            );
+          }
+        );
+      }
+
+
+      document.addEventListener =
+        function (
+          type,
+          listener,
+          options
+        ) {
+          if (
+            type === "DOMContentLoaded" &&
+            document.readyState !==
+              "loading" &&
+            listener
+          ) {
+            invokeListener(
+              document,
+              listener,
+              "DOMContentLoaded",
+              options
+            );
+
+            return;
+          }
+
+
+          return nativeDocumentAddEventListener(
+            type,
+            listener,
+            options
+          );
+        };
+
+
+      window.addEventListener =
+        function (
+          type,
+          listener,
+          options
+        ) {
+          if (
+            type === "load" &&
+            document.readyState ===
+              "complete" &&
+            listener
+          ) {
+            invokeListener(
+              window,
+              listener,
+              "load",
+              options
+            );
+
+            return;
+          }
+
+
+          return nativeWindowAddEventListener(
+            type,
+            listener,
+            options
+          );
+        };
+    })();
+  </script>
+
+
+  <!--
+    HTMX is intentionally loaded in HEAD.
+
+    Page-specific {% block extra_js %} is now inside
+    #master-page-content so it is included in every HTMX swap.
+    Loading HTMX here ensures those scripts can safely use HTMX
+    on both normal page load and boosted navigation.
+  -->
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+
 </head>
 
 <body
@@ -1785,6 +1988,20 @@
           </div>
 
           {% block content %}{% endblock %}
+
+
+          <!--
+            IMPORTANT:
+            Page-specific JavaScript is intentionally inside the
+            HTMX swap target.
+
+            Previously {% block extra_js %} was outside
+            #master-page-content, so hx-select removed it from
+            boosted page responses. That caused pages using the
+            extra_js block to load their HTML but never receive
+            their JavaScript.
+          -->
+          {% block extra_js %}{% endblock %}
         </div>
       </main>
 
@@ -1854,6 +2071,7 @@
         );
       }
 
+
       function openMobileSidebar() {
         master.classList.add(
           "sidebar-mobile-open"
@@ -1864,6 +2082,7 @@
         );
       }
 
+
       function closeMobileSidebar() {
         master.classList.remove(
           "sidebar-mobile-open"
@@ -1873,6 +2092,7 @@
           "no-scroll"
         );
       }
+
 
       function toggleSidebar() {
         if (isDesktop()) {
@@ -1903,6 +2123,7 @@
         }
       }
 
+
       window.AdminLayout = {
         toggleSidebar:
           toggleSidebar,
@@ -1913,6 +2134,7 @@
         closeMobileSidebar:
           closeMobileSidebar
       };
+
 
       document.addEventListener(
         "click",
@@ -1930,6 +2152,7 @@
             return;
           }
 
+
           const sidebarClose =
             event.target.closest(
               "[data-sidebar-close]"
@@ -1943,6 +2166,7 @@
         }
       );
 
+
       if (sidebarOverlay) {
         sidebarOverlay.addEventListener(
           "click",
@@ -1950,10 +2174,12 @@
         );
       }
 
+
       const savedSidebarState =
         localStorage.getItem(
           "masterSidebarCollapsed"
         );
+
 
       if (
         isDesktop() &&
@@ -1963,6 +2189,7 @@
           "sidebar-collapsed"
         );
       }
+
 
       window.addEventListener(
         "resize",
@@ -2000,36 +2227,48 @@
               "[data-submenu-toggle]"
             );
 
-          if (!submenuButton) return;
+          if (!submenuButton) {
+            return;
+          }
 
           event.preventDefault();
+
 
           const targetSelector =
             submenuButton.getAttribute(
               "data-submenu-toggle"
             );
 
+
           const submenu =
             master.querySelector(
               targetSelector
             );
 
-          if (!submenu) return;
+
+          if (!submenu) {
+            return;
+          }
+
 
           const isOpen =
             submenu.classList.contains(
               "is-open"
             );
 
+
           master
             .querySelectorAll(
               ".sidebar-submenu.is-open"
             )
             .forEach(function (openSubmenu) {
-              if (openSubmenu !== submenu) {
+              if (
+                openSubmenu !== submenu
+              ) {
                 openSubmenu.classList.remove(
                   "is-open"
                 );
+
 
                 const relatedButton =
                   master.querySelector(
@@ -2037,6 +2276,7 @@
                     openSubmenu.id +
                     '"]'
                   );
+
 
                 if (relatedButton) {
                   relatedButton.setAttribute(
@@ -2047,10 +2287,12 @@
               }
             });
 
+
           submenu.classList.toggle(
             "is-open",
             !isOpen
           );
+
 
           submenuButton.setAttribute(
             "aria-expanded",
@@ -2079,10 +2321,12 @@
                 "is-open"
               );
 
+
               const trigger =
                 dropdown.querySelector(
                   "[data-dropdown-toggle]"
                 );
+
 
               if (trigger) {
                 trigger.setAttribute(
@@ -2094,6 +2338,7 @@
           });
       }
 
+
       document.addEventListener(
         "click",
         function (event) {
@@ -2102,30 +2347,39 @@
               "[data-dropdown-toggle]"
             );
 
+
           if (dropdownTrigger) {
             event.preventDefault();
             event.stopPropagation();
+
 
             const dropdown =
               dropdownTrigger.closest(
                 ".dropdown"
               );
 
-            if (!dropdown) return;
+
+            if (!dropdown) {
+              return;
+            }
+
 
             const shouldOpen =
               !dropdown.classList.contains(
                 "is-open"
               );
 
+
             closeAllDropdowns(
               dropdown
             );
+
 
             dropdown.classList.toggle(
               "is-open",
               shouldOpen
             );
+
 
             dropdownTrigger.setAttribute(
               "aria-expanded",
@@ -2134,6 +2388,7 @@
 
             return;
           }
+
 
           if (
             !event.target.closest(
@@ -2151,25 +2406,32 @@
       ======================================================= */
 
       function openModal(modal) {
-        if (!modal) return;
+        if (!modal) {
+          return;
+        }
+
 
         modal.classList.add(
           "is-open"
         );
+
 
         modal.setAttribute(
           "aria-hidden",
           "false"
         );
 
+
         master.classList.add(
           "no-scroll"
         );
+
 
         const firstFocusable =
           modal.querySelector(
             "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"
           );
+
 
         if (firstFocusable) {
           window.setTimeout(
@@ -2181,22 +2443,29 @@
         }
       }
 
+
       function closeModal(modal) {
-        if (!modal) return;
+        if (!modal) {
+          return;
+        }
+
 
         modal.classList.remove(
           "is-open"
         );
+
 
         modal.setAttribute(
           "aria-hidden",
           "true"
         );
 
+
         master.classList.remove(
           "no-scroll"
         );
       }
+
 
       document.addEventListener(
         "click",
@@ -2206,13 +2475,16 @@
               "[data-modal-open]"
             );
 
+
           if (modalOpenButton) {
             event.preventDefault();
+
 
             const selector =
               modalOpenButton.getAttribute(
                 "data-modal-open"
               );
+
 
             openModal(
               master.querySelector(
@@ -2223,13 +2495,16 @@
             return;
           }
 
+
           const modalCloseButton =
             event.target.closest(
               "[data-modal-close]"
             );
 
+
           if (modalCloseButton) {
             event.preventDefault();
+
 
             closeModal(
               modalCloseButton.closest(
@@ -2246,12 +2521,18 @@
       ======================================================= */
 
       function removeAlert(alert) {
-        if (!alert) return;
+        if (!alert) {
+          return;
+        }
 
-        alert.style.opacity = "0";
+
+        alert.style.opacity =
+          "0";
+
 
         alert.style.transform =
           "translateX(30px)";
+
 
         window.setTimeout(
           function () {
@@ -2261,6 +2542,7 @@
         );
       }
 
+
       document.addEventListener(
         "click",
         function (event) {
@@ -2269,7 +2551,11 @@
               "[data-master-dismiss-alert]"
             );
 
-          if (!alertClose) return;
+
+          if (!alertClose) {
+            return;
+          }
+
 
           removeAlert(
             alertClose.closest(
@@ -2279,6 +2565,7 @@
         }
       );
 
+
       master
         .querySelectorAll(
           ".master-alert"
@@ -2287,7 +2574,9 @@
           window.setTimeout(
             function () {
               if (alert.isConnected) {
-                removeAlert(alert);
+                removeAlert(
+                  alert
+                );
               }
             },
             6000
@@ -2307,32 +2596,42 @@
               ".master .btn, .master .sidebar-link, .master [data-ripple]"
             );
 
-          if (!rippleTarget) return;
+
+          if (!rippleTarget) {
+            return;
+          }
+
 
           const bounds =
             rippleTarget.getBoundingClientRect();
+
 
           const ripple =
             document.createElement(
               "span"
             );
 
+
           ripple.className =
             "master-ripple";
+
 
           ripple.style.left =
             event.clientX -
             bounds.left +
             "px";
 
+
           ripple.style.top =
             event.clientY -
             bounds.top +
             "px";
 
+
           rippleTarget.appendChild(
             ripple
           );
+
 
           window.setTimeout(
             function () {
@@ -2349,13 +2648,17 @@
       ======================================================= */
 
       function updateScrollButton() {
-        if (!scrollToTop) return;
+        if (!scrollToTop) {
+          return;
+        }
+
 
         scrollToTop.classList.toggle(
           "is-visible",
           window.scrollY > 350
         );
       }
+
 
       window.addEventListener(
         "scroll",
@@ -2365,7 +2668,9 @@
         }
       );
 
+
       updateScrollButton();
+
 
       if (scrollToTop) {
         scrollToTop.addEventListener(
@@ -2393,15 +2698,20 @@
             return;
           }
 
+
           closeAllDropdowns();
+
           closeMobileSidebar();
+
 
           master
             .querySelectorAll(
               ".modal.is-open"
             )
             .forEach(function (modal) {
-              closeModal(modal);
+              closeModal(
+                modal
+              );
             });
         }
       );
@@ -2409,22 +2719,29 @@
   </script>
 
 
-  <script src="{% static 'js/htmx.min.js' %}"></script>
-
+  <!-- =========================================================
+       GLOBAL HTMX PAGE LIFECYCLE
+  ========================================================= -->
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       "use strict";
+
 
       function normalizePath(path) {
         if (!path) {
           return "/";
         }
 
+
         const cleanPath =
-          path.split("?")[0].replace(/\/+$/, "");
+          path
+            .split("?")[0]
+            .replace(/\/+$/, "");
+
 
         return cleanPath || "/";
       }
+
 
       function updateDynamicPageTitle() {
         const titleElement =
@@ -2432,20 +2749,25 @@
             "[data-page-title]"
           );
 
+
         if (!titleElement) {
           return;
         }
+
 
         const pageTitle =
           titleElement.getAttribute(
             "data-page-title"
           );
 
+
         if (pageTitle) {
           document.title =
-            pageTitle + " | Management System";
+            pageTitle +
+            " | Management System";
         }
       }
+
 
       function updateActiveSidebarLink() {
         const currentPath =
@@ -2453,31 +2775,47 @@
             window.location.pathname
           );
 
+
         document
           .querySelectorAll(
             ".modern-sidebar .sidebar-item"
           )
           .forEach(function (item) {
-            item.classList.remove("active");
+            item.classList.remove(
+              "active"
+            );
           });
+
 
         document
           .querySelectorAll(
             ".modern-sidebar .sidebar-link"
           )
           .forEach(function (link) {
-            link.classList.remove("active");
-            link.removeAttribute("aria-current");
+            link.classList.remove(
+              "active"
+            );
+
+            link.removeAttribute(
+              "aria-current"
+            );
           });
+
 
         document
           .querySelectorAll(
             ".modern-sidebar .sidebar-submenu-link"
           )
           .forEach(function (link) {
-            link.classList.remove("active");
-            link.removeAttribute("aria-current");
+            link.classList.remove(
+              "active"
+            );
+
+            link.removeAttribute(
+              "aria-current"
+            );
           });
+
 
         document
           .querySelectorAll(
@@ -2490,21 +2828,36 @@
                 window.location.origin
               );
 
-            const linkPath =
-              normalizePath(linkUrl.pathname);
 
-            if (linkPath !== currentPath) {
+            const linkPath =
+              normalizePath(
+                linkUrl.pathname
+              );
+
+
+            if (
+              linkPath !== currentPath
+            ) {
               return;
             }
 
-            link.classList.add("active");
+
+            link.classList.add(
+              "active"
+            );
+
+
             link.setAttribute(
               "aria-current",
               "page"
             );
 
+
             const sidebarItem =
-              link.closest(".sidebar-item");
+              link.closest(
+                ".sidebar-item"
+              );
+
 
             if (sidebarItem) {
               sidebarItem.classList.add(
@@ -2512,15 +2865,18 @@
               );
             }
 
+
             const submenu =
               link.closest(
                 ".sidebar-submenu"
               );
 
+
             if (submenu) {
               submenu.classList.add(
                 "is-open"
               );
+
 
               const trigger =
                 document.querySelector(
@@ -2528,6 +2884,7 @@
                   submenu.id +
                   '"]'
                 );
+
 
               if (trigger) {
                 trigger.setAttribute(
@@ -2539,25 +2896,207 @@
           });
       }
 
-      function runAfterPageChange() {
+
+      function clearMasterHtmxLoader() {
+        const loader =
+          document.getElementById(
+            "masterHtmxLoader"
+          );
+
+
+        if (loader) {
+          loader.classList.remove(
+            "htmx-request"
+          );
+
+
+          loader.removeAttribute(
+            "aria-busy"
+          );
+
+
+          loader.style.removeProperty(
+            "pointer-events"
+          );
+        }
+
+
+        const pageContent =
+          document.getElementById(
+            "master-page-content"
+          );
+
+
+        if (pageContent) {
+          pageContent.classList.remove(
+            "htmx-request"
+          );
+        }
+
+
+        document.body.classList.remove(
+          "htmx-request"
+        );
+
+
+        document.documentElement.classList.remove(
+          "htmx-request"
+        );
+      }
+
+
+      function dispatchBeforePageUnload(
+        target
+      ) {
+        document.dispatchEvent(
+          new CustomEvent(
+            "master:before-page-unload",
+            {
+              detail: {
+                target:
+                  target || null,
+
+                url:
+                  window.location.href
+              }
+            }
+          )
+        );
+      }
+
+
+      function dispatchPageLoaded(
+        target
+      ) {
+        const resolvedTarget =
+          target ||
+          document.getElementById(
+            "master-page-content"
+          ) ||
+          document;
+
+
+        document.dispatchEvent(
+          new CustomEvent(
+            "master:page-loaded",
+            {
+              detail: {
+                target:
+                  resolvedTarget,
+
+                url:
+                  window.location.href
+              }
+            }
+          )
+        );
+
+
+        document.dispatchEvent(
+          new CustomEvent(
+            "app:page-ready",
+            {
+              detail: {
+                target:
+                  resolvedTarget,
+
+                url:
+                  window.location.href
+              }
+            }
+          )
+        );
+      }
+
+
+      function runAfterPageChange(
+        target
+      ) {
         window.scrollTo({
           top: 0,
           behavior: "auto"
         });
 
+
         updateDynamicPageTitle();
+
         updateActiveSidebarLink();
 
-        document.dispatchEvent(
-          new CustomEvent(
-            "master:page-loaded"
-          )
+        clearMasterHtmxLoader();
+
+
+        /*
+         * HTMX already processes the swapped content, but this
+         * makes the master resilient if another custom loader
+         * inserts content into the same target.
+         */
+        if (
+          window.htmx &&
+          typeof window.htmx.process ===
+            "function" &&
+          target
+        ) {
+          window.htmx.process(
+            target
+          );
+        }
+      }
+
+
+      function finishPageChange(
+        target
+      ) {
+        window.requestAnimationFrame(
+          function () {
+            window.setTimeout(
+              function () {
+                clearMasterHtmxLoader();
+
+                dispatchPageLoaded(
+                  target
+                );
+              },
+              0
+            );
+          }
         );
       }
 
+
       updateDynamicPageTitle();
+
       updateActiveSidebarLink();
 
+      clearMasterHtmxLoader();
+
+
+      /*
+       * Tell the current page it is about to be replaced.
+       * Newer pages can use this event to abort observers,
+       * fetch requests and document-level listeners.
+       */
+      document.body.addEventListener(
+        "htmx:beforeSwap",
+        function (event) {
+          if (
+            event.detail.target &&
+            event.detail.target.id ===
+              "master-page-content"
+          ) {
+            dispatchBeforePageUnload(
+              event.detail.target
+            );
+          }
+        }
+      );
+
+
+      /*
+       * HTML has been inserted.
+       *
+       * Do the visual/master updates immediately, but wait until
+       * after settle before broadcasting master:page-loaded.
+       */
       document.body.addEventListener(
         "htmx:afterSwap",
         function (event) {
@@ -2566,17 +3105,71 @@
             event.detail.target.id ===
               "master-page-content"
           ) {
-            runAfterPageChange();
+            runAfterPageChange(
+              event.detail.target
+            );
           }
         }
       );
 
+
+      /*
+       * Page scripts have now had time to execute.
+       *
+       * This event is intentionally fired after settle so pages
+       * that register master:page-loaded from inside a late
+       * DOMContentLoaded callback can still receive it.
+       */
+      document.body.addEventListener(
+        "htmx:afterSettle",
+        function (event) {
+          if (
+            event.detail.target &&
+            event.detail.target.id ===
+              "master-page-content"
+          ) {
+            finishPageChange(
+              event.detail.target
+            );
+          }
+        }
+      );
+
+
+      /*
+       * HTMX history/back/forward restoration.
+       */
+      document.body.addEventListener(
+        "htmx:historyRestore",
+        function () {
+          const pageContent =
+            document.getElementById(
+              "master-page-content"
+            );
+
+
+          runAfterPageChange(
+            pageContent
+          );
+
+
+          finishPageChange(
+            pageContent
+          );
+        }
+      );
+
+
+      /*
+       * Response/network failure fallback.
+       */
       document.body.addEventListener(
         "htmx:responseError",
         function () {
           window.location.reload();
         }
       );
+
 
       document.body.addEventListener(
         "htmx:sendError",
@@ -2585,13 +3178,67 @@
         }
       );
 
+
+      /*
+       * If HTMX encounters an invalid/missing swap target,
+       * fall back to a normal page load instead of leaving the
+       * interface in a half-loaded state.
+       */
+      document.body.addEventListener(
+        "htmx:targetError",
+        function (event) {
+          console.error(
+            "HTMX target error:",
+            event.detail
+          );
+
+
+          window.location.reload();
+        }
+      );
+
+
       window.addEventListener(
         "popstate",
-        updateActiveSidebarLink
+        function () {
+          updateActiveSidebarLink();
+
+
+          window.requestAnimationFrame(
+            function () {
+              clearMasterHtmxLoader();
+            }
+          );
+        }
+      );
+
+
+      /*
+       * Browser back/forward cache safety.
+       */
+      window.addEventListener(
+        "pageshow",
+        function () {
+          const pageContent =
+            document.getElementById(
+              "master-page-content"
+            );
+
+
+          clearMasterHtmxLoader();
+
+
+          window.requestAnimationFrame(
+            function () {
+              dispatchPageLoaded(
+                pageContent
+              );
+            }
+          );
+        }
       );
     });
   </script>
 
-  {% block extra_js %}{% endblock %}
 </body>
 </html>
