@@ -1336,6 +1336,8 @@
 
 <div
   class="attendance-page"
+  id="attendanceManagementPage"
+  hx-boost="false"
   data-list-url="{% url 'attendance_list' %}"
   data-excel-url="{% url 'attendance_export_excel' %}"
   data-pdf-url="{% url 'attendance_export_pdf' %}"
@@ -1569,6 +1571,7 @@
         method="get"
         action="{% url 'attendance_list' %}"
         id="attendanceFilterForm"
+        hx-boost="false"
       >
         <input
           type="hidden"
@@ -2362,267 +2365,632 @@
 </div>
 
 <script>
-  (function () {
-    "use strict";
+(function () {
+  "use strict";
 
-    function initializeAttendancePage(root) {
-      const searchRoot =
-        root &&
-        typeof root.querySelector === "function"
-          ? root
-          : document;
+  function clearAttendanceMasterLoader() {
+    const loader =
+      document.getElementById(
+        "masterHtmxLoader"
+      );
 
-      const page =
-        searchRoot.matches &&
-        searchRoot.matches(".attendance-page")
-          ? searchRoot
-          : (
-              searchRoot.querySelector(".attendance-page") ||
-              document.querySelector(".attendance-page")
-            );
+    if (loader) {
+      loader.classList.remove(
+        "htmx-request"
+      );
 
-      if (
-        !page ||
-        page.dataset.javascriptInitialized === "true"
-      ) {
+      loader.removeAttribute(
+        "aria-busy"
+      );
+
+      loader.style.removeProperty(
+        "pointer-events"
+      );
+    }
+
+    if (document.body) {
+      document.body.classList.remove(
+        "htmx-request"
+      );
+    }
+
+    if (document.documentElement) {
+      document.documentElement.classList.remove(
+        "htmx-request"
+      );
+    }
+  }
+
+
+  function getAttendancePage(root) {
+    const searchRoot =
+      root &&
+      typeof root.querySelector ===
+        "function"
+        ? root
+        : document;
+
+    if (
+      searchRoot.matches &&
+      (
+        searchRoot.matches(
+          "#attendanceManagementPage"
+        ) ||
+        searchRoot.matches(
+          ".attendance-page"
+        )
+      )
+    ) {
+      return searchRoot;
+    }
+
+    return (
+      searchRoot.querySelector(
+        "#attendanceManagementPage"
+      ) ||
+      searchRoot.querySelector(
+        ".attendance-page"
+      ) ||
+      document.getElementById(
+        "attendanceManagementPage"
+      ) ||
+      document.querySelector(
+        ".attendance-page"
+      )
+    );
+  }
+
+
+  function destroyAttendanceRuntime() {
+    const runtime =
+      window.__attendanceManagementRuntime;
+
+    if (
+      runtime &&
+      typeof runtime.destroy ===
+        "function"
+    ) {
+      runtime.destroy();
+    }
+
+    window.__attendanceManagementRuntime =
+      null;
+
+    window.__attendanceManagementActivePage =
+      null;
+
+    if (document.body) {
+      document.body.classList.remove(
+        "attendance-modal-open"
+      );
+    }
+
+    clearAttendanceMasterLoader();
+  }
+
+
+  function initializeAttendancePage(root) {
+    const page =
+      getAttendancePage(root);
+
+    if (!page) {
+      return false;
+    }
+
+    clearAttendanceMasterLoader();
+
+    if (
+      page.dataset.javascriptInitialized ===
+        "true" &&
+      window.__attendanceManagementActivePage ===
+        page &&
+      window.__attendanceManagementRuntime
+    ) {
+      return true;
+    }
+
+    /*
+     * IMPORTANT:
+     * Do not mark the page as initialized until every required
+     * element exists. During master/HTMX loading this function
+     * can run before the swap has fully settled.
+     */
+
+    const listUrl =
+      page.dataset.listUrl;
+
+    const excelUrl =
+      page.dataset.excelUrl;
+
+    const pdfUrl =
+      page.dataset.pdfUrl;
+
+    const detailUrlTemplate =
+      page.dataset.detailUrlTemplate;
+
+
+    const employeeInput =
+      page.querySelector(
+        "#employeeSearchInput"
+      );
+
+    const employeeHidden =
+      page.querySelector(
+        "#employeeFilterValue"
+      );
+
+    const employeeDropdown =
+      page.querySelector(
+        "#employeeDropdown"
+      );
+
+    const employeeOptions =
+      page.querySelectorAll(
+        ".employee-option"
+      );
+
+    const noEmployeeFound =
+      page.querySelector(
+        "#noEmployeeFound"
+      );
+
+    const quickHidden =
+      page.querySelector(
+        "#quickFilterValue"
+      );
+
+    const quickButtons =
+      page.querySelectorAll(
+        ".attendance-quick-button"
+      );
+
+    const monthFilter =
+      page.querySelector(
+        "#monthFilter"
+      );
+
+    const yearFilter =
+      page.querySelector(
+        "#yearFilter"
+      );
+
+    const shiftFilter =
+      page.querySelector(
+        "#shiftFilter"
+      );
+
+    const factoryFilter =
+      page.querySelector(
+        "#factoryFilter"
+      );
+
+    const clearFilterBtn =
+      page.querySelector(
+        "#clearFilterBtn"
+      );
+
+    const tableLoader =
+      page.querySelector(
+        "#tableLoader"
+      );
+
+    const tableBody =
+      page.querySelector(
+        "#attendanceTableBody"
+      );
+
+    const mobileList =
+      page.querySelector(
+        "#mobileAttendanceList"
+      );
+
+    const infiniteSentinel =
+      page.querySelector(
+        "#attendanceInfiniteSentinel"
+      );
+
+    const infiniteText =
+      page.querySelector(
+        "#attendanceInfiniteText"
+      );
+
+    const resultCount =
+      page.querySelector(
+        "#resultCount"
+      );
+
+    const resultPlural =
+      page.querySelector(
+        "#resultPlural"
+      );
+
+    const dateRangeLabel =
+      page.querySelector(
+        "#dateRangeLabel"
+      );
+
+    const statTotalEmployee =
+      page.querySelector(
+        "#statTotalEmployee"
+      );
+
+    const statTotalPresent =
+      page.querySelector(
+        "#statTotalPresent"
+      );
+
+    const statTotalRecords =
+      page.querySelector(
+        "#statTotalRecords"
+      );
+
+    const statPendingLogout =
+      page.querySelector(
+        "#statPendingLogout"
+      );
+
+    const exportExcelBtn =
+      page.querySelector(
+        "#exportExcelBtn"
+      );
+
+    const exportPdfBtn =
+      page.querySelector(
+        "#exportPdfBtn"
+      );
+
+
+    const exportModalBackdrop =
+      document.getElementById(
+        "exportModalBackdrop"
+      );
+
+    const exportModalClose =
+      document.getElementById(
+        "exportModalClose"
+      );
+
+    const exportCancelBtn =
+      document.getElementById(
+        "exportCancelBtn"
+      );
+
+    const exportDownloadBtn =
+      document.getElementById(
+        "exportDownloadBtn"
+      );
+
+    const exportStartDate =
+      document.getElementById(
+        "exportStartDate"
+      );
+
+    const exportEndDate =
+      document.getElementById(
+        "exportEndDate"
+      );
+
+    const exportModalTitle =
+      document.getElementById(
+        "exportModalTitle"
+      );
+
+
+    const requiredElementsReady =
+      Boolean(
+        listUrl &&
+        employeeInput &&
+        employeeHidden &&
+        employeeDropdown &&
+        noEmployeeFound &&
+        quickHidden &&
+        monthFilter &&
+        yearFilter &&
+        shiftFilter &&
+        factoryFilter &&
+        clearFilterBtn &&
+        tableLoader &&
+        tableBody &&
+        mobileList &&
+        infiniteSentinel &&
+        infiniteText &&
+        resultCount &&
+        resultPlural &&
+        statTotalEmployee &&
+        statTotalPresent &&
+        statTotalRecords &&
+        statPendingLogout &&
+        exportModalBackdrop &&
+        exportModalClose &&
+        exportCancelBtn &&
+        exportDownloadBtn &&
+        exportStartDate &&
+        exportEndDate &&
+        exportModalTitle
+      );
+
+
+    if (!requiredElementsReady) {
+      page.dataset.javascriptInitialized =
+        "false";
+
+      return false;
+    }
+
+
+    if (
+      window.__attendanceManagementRuntime &&
+      window.__attendanceManagementRuntime.page !==
+        page
+    ) {
+      destroyAttendanceRuntime();
+    }
+
+
+    if (
+      window.__attendanceManagementRuntime &&
+      window.__attendanceManagementRuntime.page ===
+        page
+    ) {
+      window.__attendanceManagementRuntime
+        .destroy();
+    }
+
+
+    const lifecycleController =
+      new AbortController();
+
+    const lifecycleSignal =
+      lifecycleController.signal;
+
+
+    let debounceTimer =
+      null;
+
+    let requestController =
+      null;
+
+    let infiniteObserver =
+      null;
+
+    let attendanceLoading =
+      false;
+
+    let exportType =
+      "excel";
+
+    let destroyed =
+      false;
+
+    let requestSequence =
+      0;
+
+
+    let currentPage =
+      Number(
+        infiniteSentinel.dataset.currentPage
+      ) ||
+      1;
+
+
+    let hasNextPage =
+      infiniteSentinel.dataset.hasNext ===
+      "true";
+
+
+    function destroy() {
+      if (destroyed) {
         return;
       }
 
-      page.dataset.javascriptInitialized = "true";
+      destroyed =
+        true;
 
-      const listUrl = page.dataset.listUrl;
-      const excelUrl = page.dataset.excelUrl;
-      const pdfUrl = page.dataset.pdfUrl;
-      const detailUrlTemplate =
-        page.dataset.detailUrlTemplate;
+      lifecycleController.abort();
 
-      const employeeInput =
-        page.querySelector("#employeeSearchInput");
+      if (requestController) {
+        requestController.abort();
+        requestController =
+          null;
+      }
 
-      const employeeHidden =
-        page.querySelector("#employeeFilterValue");
+      if (infiniteObserver) {
+        infiniteObserver.disconnect();
+        infiniteObserver =
+          null;
+      }
 
-      const employeeDropdown =
-        page.querySelector("#employeeDropdown");
+      if (debounceTimer) {
+        window.clearTimeout(
+          debounceTimer
+        );
 
-      const employeeOptions =
-        page.querySelectorAll(".employee-option");
-
-      const noEmployeeFound =
-        page.querySelector("#noEmployeeFound");
-
-      const quickHidden =
-        page.querySelector("#quickFilterValue");
-
-      const quickButtons =
-        page.querySelectorAll(".attendance-quick-button");
-
-      const monthFilter =
-        page.querySelector("#monthFilter");
-
-      const yearFilter =
-        page.querySelector("#yearFilter");
-
-      const shiftFilter =
-        page.querySelector("#shiftFilter");
-
-      const factoryFilter =
-        page.querySelector("#factoryFilter");
-
-      const clearFilterBtn =
-        page.querySelector("#clearFilterBtn");
-
-      const tableLoader =
-        page.querySelector("#tableLoader");
-
-      const tableBody =
-        page.querySelector("#attendanceTableBody");
-
-      const mobileList =
-        page.querySelector("#mobileAttendanceList");
-
-      const infiniteSentinel =
-        page.querySelector("#attendanceInfiniteSentinel");
-
-      const infiniteText =
-        page.querySelector("#attendanceInfiniteText");
-
-      const resultCount =
-        page.querySelector("#resultCount");
-
-      const resultPlural =
-        page.querySelector("#resultPlural");
-
-      const dateRangeLabel =
-        page.querySelector("#dateRangeLabel");
-
-      const statTotalEmployee =
-        page.querySelector("#statTotalEmployee");
-
-      const statTotalPresent =
-        page.querySelector("#statTotalPresent");
-
-      const statTotalRecords =
-        page.querySelector("#statTotalRecords");
-
-      const statPendingLogout =
-        page.querySelector("#statPendingLogout");
-
-      const exportExcelBtn =
-        page.querySelector("#exportExcelBtn");
-
-      const exportPdfBtn =
-        page.querySelector("#exportPdfBtn");
-
-      const exportModalBackdrop =
-        document.getElementById("exportModalBackdrop");
-
-      const exportModalClose =
-        document.getElementById("exportModalClose");
-
-      const exportCancelBtn =
-        document.getElementById("exportCancelBtn");
-
-      const exportDownloadBtn =
-        document.getElementById("exportDownloadBtn");
-
-      const exportStartDate =
-        document.getElementById("exportStartDate");
-
-      const exportEndDate =
-        document.getElementById("exportEndDate");
-
-      const exportModalTitle =
-        document.getElementById("exportModalTitle");
+        debounceTimer =
+          null;
+      }
 
       if (
-        !listUrl ||
-        !employeeInput ||
-        !employeeHidden ||
-        !quickHidden ||
-        !monthFilter ||
-        !yearFilter ||
-        !shiftFilter ||
-        !factoryFilter ||
-        !tableLoader ||
-        !tableBody ||
-        !mobileList ||
-        !infiniteSentinel
+        exportModalBackdrop
       ) {
-        return;
-      }
+        exportModalBackdrop.classList.remove(
+          "show"
+        );
 
-      let debounceTimer = null;
-      let requestController = null;
-      let infiniteObserver = null;
-      let attendanceLoading = false;
-      let exportType = "excel";
-
-      let currentPage =
-        Number(infiniteSentinel.dataset.currentPage) || 1;
-
-      let hasNextPage =
-        infiniteSentinel.dataset.hasNext === "true";
-
-      function escapeHtml(value) {
-        if (
-          value === null ||
-          value === undefined
-        ) {
-          return "";
-        }
-
-        return String(value)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#039;");
-      }
-
-      function getShiftDisplay(row) {
-        return (
-          row.shift_name ||
-          row.effective_shift_name ||
-          row.shift_category_display ||
-          row.shift_category ||
-          "-"
+        exportModalBackdrop.setAttribute(
+          "aria-hidden",
+          "true"
         );
       }
 
-      function eyeIcon() {
-        return (
-          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-            '<path d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>' +
-            '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"></circle>' +
-          "</svg>"
+      if (document.body) {
+        document.body.classList.remove(
+          "attendance-modal-open"
         );
       }
 
-      function buildEmployeeDetailUrl(row) {
-        const path =
-          detailUrlTemplate.replace(
-            "999999999",
-            encodeURIComponent(row.enrollid || "")
-          );
+      if (
+        page &&
+        document.documentElement.contains(
+          page
+        )
+      ) {
+        page.dataset.javascriptInitialized =
+          "false";
+      }
+    }
 
-        const params =
-          new URLSearchParams();
 
-        if (row.device_id) {
-          params.set("device_id", row.device_id);
-        }
+    window.__attendanceManagementRuntime =
+      {
+        page: page,
+        destroy: destroy
+      };
 
-        return (
-          path +
-          (
-            params.toString()
-              ? "?" + params.toString()
-              : ""
+
+    window.__attendanceManagementActivePage =
+      page;
+
+
+    /*
+     * Only mark ready after all required DOM nodes have been
+     * confirmed and the new runtime has been created.
+     */
+    page.dataset.javascriptInitialized =
+      "true";
+
+
+    function escapeHtml(value) {
+      if (
+        value === null ||
+        value === undefined
+      ) {
+        return "";
+      }
+
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+
+    function getShiftDisplay(row) {
+      return (
+        row.shift_name ||
+        row.effective_shift_name ||
+        row.shift_category_display ||
+        row.shift_category ||
+        "-"
+      );
+    }
+
+
+    function eyeIcon() {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+          '<path d="M2 12C4.5 7.5 7.8 5 12 5C16.2 5 19.5 7.5 22 12C19.5 16.5 16.2 19 12 19C7.8 19 4.5 16.5 2 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>' +
+          '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"></circle>' +
+        "</svg>"
+      );
+    }
+
+
+    function buildEmployeeDetailUrl(row) {
+      const path =
+        detailUrlTemplate.replace(
+          "999999999",
+          encodeURIComponent(
+            row.enrollid ||
+            ""
           )
         );
+
+      const params =
+        new URLSearchParams();
+
+      if (row.device_id) {
+        params.set(
+          "device_id",
+          row.device_id
+        );
       }
 
-      function renderStatusPill(status) {
-        return status === "Pending"
-          ? '<span class="attendance-pill warning">Pending</span>'
-          : '<span class="attendance-pill success">Present</span>';
-      }
+      return (
+        path +
+        (
+          params.toString()
+            ? "?" +
+              params.toString()
+            : ""
+        )
+      );
+    }
 
-      function renderWarningPill(value) {
-        if (
-          value &&
-          value !== "-"
-        ) {
-          return (
-            '<span class="attendance-pill warning">' +
-              escapeHtml(value) +
-            "</span>"
-          );
-        }
 
-        return '<span class="attendance-pill success">-</span>';
-      }
+    function renderStatusPill(status) {
+      return status ===
+        "Pending"
+        ? '<span class="attendance-pill warning">Pending</span>'
+        : '<span class="attendance-pill success">Present</span>';
+    }
 
-      function renderShiftPill(row) {
+
+    function renderWarningPill(value) {
+      if (
+        value &&
+        value !== "-"
+      ) {
         return (
-          '<span class="attendance-pill shift">' +
-            '<span class="attendance-truncate">' +
-              escapeHtml(getShiftDisplay(row)) +
-            "</span>" +
+          '<span class="attendance-pill warning">' +
+            escapeHtml(
+              value
+            ) +
           "</span>"
         );
       }
 
-      function closeAllCustomSelects(exception) {
-        page
-          .querySelectorAll("[data-custom-select].is-open")
-          .forEach(function (customSelect) {
-            if (customSelect === exception) {
+      return (
+        '<span class="attendance-pill success">-</span>'
+      );
+    }
+
+
+    function renderShiftPill(row) {
+      return (
+        '<span class="attendance-pill shift">' +
+          '<span class="attendance-truncate">' +
+            escapeHtml(
+              getShiftDisplay(
+                row
+              )
+            ) +
+          "</span>" +
+        "</span>"
+      );
+    }
+
+
+    function closeAllCustomSelects(
+      exception
+    ) {
+      page
+        .querySelectorAll(
+          "[data-custom-select].is-open"
+        )
+        .forEach(
+          function (customSelect) {
+            if (
+              customSelect ===
+              exception
+            ) {
               return;
             }
 
-            customSelect.classList.remove("is-open");
+            customSelect.classList.remove(
+              "is-open"
+            );
 
             const trigger =
               customSelect.querySelector(
@@ -2635,21 +3003,33 @@
                 "false"
               );
             }
-          });
-      }
+          }
+        );
+    }
 
-      function hideEmployeeDropdown() {
-        employeeDropdown.classList.remove("is-open");
-      }
 
-      function showEmployeeDropdown() {
-        closeAllCustomSelects();
-        employeeDropdown.classList.add("is-open");
-      }
+    function hideEmployeeDropdown() {
+      employeeDropdown.classList.remove(
+        "is-open"
+      );
+    }
 
-      page
-        .querySelectorAll("[data-custom-select]")
-        .forEach(function (customSelect) {
+
+    function showEmployeeDropdown() {
+      closeAllCustomSelects();
+
+      employeeDropdown.classList.add(
+        "is-open"
+      );
+    }
+
+
+    page
+      .querySelectorAll(
+        "[data-custom-select]"
+      )
+      .forEach(
+        function (customSelect) {
           const trigger =
             customSelect.querySelector(
               ".attendance-select-trigger"
@@ -2682,9 +3062,13 @@
               hideEmployeeDropdown();
 
               const shouldOpen =
-                !customSelect.classList.contains("is-open");
+                !customSelect.classList.contains(
+                  "is-open"
+                );
 
-              closeAllCustomSelects(customSelect);
+              closeAllCustomSelects(
+                customSelect
+              );
 
               customSelect.classList.toggle(
                 "is-open",
@@ -2693,167 +3077,251 @@
 
               trigger.setAttribute(
                 "aria-expanded",
-                String(shouldOpen)
+                String(
+                  shouldOpen
+                )
               );
+            },
+            {
+              signal:
+                lifecycleSignal
             }
           );
 
+
           customSelect
-            .querySelectorAll(".attendance-select-option")
-            .forEach(function (option) {
-              option.addEventListener(
-                "click",
-                function (event) {
-                  event.preventDefault();
-                  event.stopPropagation();
+            .querySelectorAll(
+              ".attendance-select-option"
+            )
+            .forEach(
+              function (option) {
+                option.addEventListener(
+                  "click",
+                  function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
 
-                  hiddenInput.value =
-                    option.dataset.value || "";
+                    hiddenInput.value =
+                      option.dataset.value ||
+                      "";
 
-                  display.textContent =
-                    option.dataset.label ||
-                    option.textContent.trim();
+                    display.textContent =
+                      option.dataset.label ||
+                      option.textContent.trim();
 
-                  customSelect
-                    .querySelectorAll(".attendance-select-option")
-                    .forEach(function (item) {
-                      item.classList.remove("is-selected");
-                    });
+                    customSelect
+                      .querySelectorAll(
+                        ".attendance-select-option"
+                      )
+                      .forEach(
+                        function (item) {
+                          item.classList.remove(
+                            "is-selected"
+                          );
+                        }
+                      );
 
-                  option.classList.add("is-selected");
-                  customSelect.classList.remove("is-open");
+                    option.classList.add(
+                      "is-selected"
+                    );
 
-                  trigger.setAttribute(
-                    "aria-expanded",
-                    "false"
-                  );
+                    customSelect.classList.remove(
+                      "is-open"
+                    );
 
-                  if (
-                    hiddenInput === monthFilter ||
-                    hiddenInput === yearFilter
-                  ) {
-                    quickHidden.value = "";
+                    trigger.setAttribute(
+                      "aria-expanded",
+                      "false"
+                    );
 
-                    quickButtons.forEach(function (button) {
-                      button.classList.remove("active");
-                    });
+                    if (
+                      hiddenInput ===
+                        monthFilter ||
+                      hiddenInput ===
+                        yearFilter
+                    ) {
+                      quickHidden.value =
+                        "";
+
+                      quickButtons.forEach(
+                        function (button) {
+                          button.classList.remove(
+                            "active"
+                          );
+                        }
+                      );
+                    }
+
+                    resetAndLoadAttendance();
+                  },
+                  {
+                    signal:
+                      lifecycleSignal
                   }
+                );
+              }
+            );
+        }
+      );
 
-                  resetAndLoadAttendance();
-                }
-              );
-            });
-        });
 
-      function filterEmployeeDropdown(value) {
-        const keyword =
-          String(value || "")
-            .toLowerCase()
-            .trim();
+    function filterEmployeeDropdown(
+      value
+    ) {
+      const keyword =
+        String(
+          value ||
+          ""
+        )
+          .toLowerCase()
+          .trim();
 
-        let visibleCount = 0;
+      let visibleCount =
+        0;
 
-        employeeOptions.forEach(function (item) {
+      employeeOptions.forEach(
+        function (item) {
           const searchText =
-            String(item.dataset.search || "")
-              .toLowerCase();
+            String(
+              item.dataset.search ||
+              ""
+            ).toLowerCase();
 
           const visible =
-            searchText.includes(keyword);
+            searchText.includes(
+              keyword
+            );
 
           item.style.display =
-            visible ? "flex" : "none";
+            visible
+              ? "flex"
+              : "none";
 
           if (visible) {
-            visibleCount += 1;
+            visibleCount +=
+              1;
           }
-        });
-
-        noEmployeeFound.style.display =
-          visibleCount === 0
-            ? "block"
-            : "none";
-      }
-
-      function buildUrl(pageNumber) {
-        const params =
-          new URLSearchParams();
-
-        if (employeeInput.value.trim()) {
-          params.set(
-            "search",
-            employeeInput.value.trim()
-          );
         }
+      );
 
-        if (employeeHidden.value) {
-          params.set(
-            "employee",
-            employeeHidden.value
-          );
-        }
+      noEmployeeFound.style.display =
+        visibleCount === 0
+          ? "block"
+          : "none";
+    }
 
-        if (quickHidden.value) {
-          params.set(
-            "quick",
-            quickHidden.value
-          );
-        }
 
-        if (monthFilter.value) {
-          params.set(
-            "month",
-            monthFilter.value
-          );
-        }
+    function buildUrl(
+      pageNumber
+    ) {
+      const params =
+        new URLSearchParams();
 
-        if (yearFilter.value) {
-          params.set(
-            "year",
-            yearFilter.value
-          );
-        }
-
-        if (shiftFilter.value) {
-          params.set(
-            "shift",
-            shiftFilter.value
-          );
-        }
-
-        if (factoryFilter.value) {
-          params.set(
-            "factory",
-            factoryFilter.value
-          );
-        }
-
+      if (
+        employeeInput.value.trim()
+      ) {
         params.set(
-          "page",
-          pageNumber || 1
+          "search",
+          employeeInput.value.trim()
         );
-
-        return listUrl + "?" + params.toString();
       }
 
-      function renderTableRows(rows) {
-        return rows.map(function (row) {
+      if (
+        employeeHidden.value
+      ) {
+        params.set(
+          "employee",
+          employeeHidden.value
+        );
+      }
+
+      if (
+        quickHidden.value
+      ) {
+        params.set(
+          "quick",
+          quickHidden.value
+        );
+      }
+
+      if (
+        monthFilter.value
+      ) {
+        params.set(
+          "month",
+          monthFilter.value
+        );
+      }
+
+      if (
+        yearFilter.value
+      ) {
+        params.set(
+          "year",
+          yearFilter.value
+        );
+      }
+
+      if (
+        shiftFilter.value
+      ) {
+        params.set(
+          "shift",
+          shiftFilter.value
+        );
+      }
+
+      if (
+        factoryFilter.value
+      ) {
+        params.set(
+          "factory",
+          factoryFilter.value
+        );
+      }
+
+      params.set(
+        "page",
+        pageNumber ||
+        1
+      );
+
+      return (
+        listUrl +
+        "?" +
+        params.toString()
+      );
+    }
+
+
+    function renderTableRows(rows) {
+      return rows.map(
+        function (row) {
           return (
             "<tr>" +
+
               '<td class="col-enroll-device">' +
                 '<div class="attendance-enroll-cell">' +
                   "<span>#" +
-                    escapeHtml(row.enrollid) +
+                    escapeHtml(
+                      row.enrollid
+                    ) +
                   "</span>" +
                   "<small>" +
-                    escapeHtml(row.device_id || "-") +
+                    escapeHtml(
+                      row.device_id ||
+                      "-"
+                    ) +
                   "</small>" +
                 "</div>" +
               "</td>" +
 
               '<td class="col-machine">' +
                 '<span class="attendance-truncate">' +
-                  escapeHtml(row.machine_name || "-") +
+                  escapeHtml(
+                    row.machine_name ||
+                    "-"
+                  ) +
                 "</span>" +
               "</td>" +
 
@@ -2880,72 +3348,118 @@
               "</td>" +
 
               '<td class="col-shift">' +
-                renderShiftPill(row) +
+                renderShiftPill(
+                  row
+                ) +
               "</td>" +
 
               '<td class="col-time">' +
                 '<span class="attendance-pill time">' +
-                  escapeHtml(row.login_time || "-") +
+                  escapeHtml(
+                    row.login_time ||
+                    "-"
+                  ) +
                 "</span>" +
               "</td>" +
 
               '<td class="col-time">' +
                 '<span class="attendance-pill time">' +
-                  escapeHtml(row.logout_time || "-") +
+                  escapeHtml(
+                    row.logout_time ||
+                    "-"
+                  ) +
                 "</span>" +
               "</td>" +
 
               '<td class="col-duration">' +
                 '<span class="attendance-pill duration">' +
-                  escapeHtml(row.duration || "-") +
+                  escapeHtml(
+                    row.duration ||
+                    "-"
+                  ) +
                 "</span>" +
               "</td>" +
 
               '<td class="col-late">' +
-                renderWarningPill(row.late || "-") +
+                renderWarningPill(
+                  row.late ||
+                  "-"
+                ) +
               "</td>" +
 
               '<td class="col-early">' +
-                renderWarningPill(row.early_out || "-") +
+                renderWarningPill(
+                  row.early_out ||
+                  "-"
+                ) +
               "</td>" +
 
               '<td class="col-status">' +
-                renderStatusPill(row.status) +
+                renderStatusPill(
+                  row.status
+                ) +
               "</td>" +
 
               '<td class="col-action">' +
                 '<a href="' +
-                  buildEmployeeDetailUrl(row) +
+                  buildEmployeeDetailUrl(
+                    row
+                  ) +
                   '" class="attendance-view-button" hx-boost="false" title="View Details" aria-label="View attendance details">' +
                   eyeIcon() +
                 "</a>" +
               "</td>" +
+
             "</tr>"
           );
-        }).join("");
-      }
+        }
+      ).join("");
+    }
 
-      function renderMobileCards(rows) {
-        return rows.map(function (row) {
+
+    function renderMobileCards(rows) {
+      return rows.map(
+        function (row) {
           return (
             '<article class="attendance-mobile-card">' +
+
               '<div class="attendance-mobile-top">' +
+
                 "<div>" +
+
                   '<div class="attendance-mobile-name">' +
-                    escapeHtml(row.machine_name || "-") +
+                    escapeHtml(
+                      row.machine_name ||
+                      "-"
+                    ) +
                   "</div>" +
+
                   '<div class="attendance-mobile-meta">#' +
-                    escapeHtml(row.enrollid) +
+                    escapeHtml(
+                      row.enrollid
+                    ) +
                     " / " +
-                    escapeHtml(row.device_id || "-") +
+                    escapeHtml(
+                      row.device_id ||
+                      "-"
+                    ) +
                     " · " +
-                    escapeHtml(row.date_display || "") +
+                    escapeHtml(
+                      row.date_display ||
+                      ""
+                    ) +
                   "</div>" +
+
                 "</div>" +
-                renderStatusPill(row.status) +
+
+                renderStatusPill(
+                  row.status
+                ) +
+
               "</div>" +
 
               '<div class="attendance-mobile-grid">' +
+
                 '<div class="attendance-mobile-info">' +
                   '<div class="attendance-mobile-label">Factory</div>' +
                   '<div class="attendance-mobile-value">' +
@@ -2960,196 +3474,306 @@
                 '<div class="attendance-mobile-info">' +
                   '<div class="attendance-mobile-label">Shift</div>' +
                   '<div class="attendance-mobile-value">' +
-                    escapeHtml(getShiftDisplay(row)) +
+                    escapeHtml(
+                      getShiftDisplay(
+                        row
+                      )
+                    ) +
                   "</div>" +
                 "</div>" +
 
                 '<div class="attendance-mobile-info">' +
                   '<div class="attendance-mobile-label">Login</div>' +
                   '<div class="attendance-mobile-value">' +
-                    escapeHtml(row.login_time || "-") +
+                    escapeHtml(
+                      row.login_time ||
+                      "-"
+                    ) +
                   "</div>" +
                 "</div>" +
 
                 '<div class="attendance-mobile-info">' +
                   '<div class="attendance-mobile-label">Logout</div>' +
                   '<div class="attendance-mobile-value">' +
-                    escapeHtml(row.logout_time || "-") +
+                    escapeHtml(
+                      row.logout_time ||
+                      "-"
+                    ) +
                   "</div>" +
                 "</div>" +
 
                 '<div class="attendance-mobile-info">' +
                   '<div class="attendance-mobile-label">Duration</div>' +
                   '<div class="attendance-mobile-value">' +
-                    escapeHtml(row.duration || "-") +
+                    escapeHtml(
+                      row.duration ||
+                      "-"
+                    ) +
                   "</div>" +
                 "</div>" +
 
                 '<div class="attendance-mobile-info">' +
                   '<div class="attendance-mobile-label">Late / Early</div>' +
                   '<div class="attendance-mobile-value">' +
-                    escapeHtml(row.late || "-") +
+                    escapeHtml(
+                      row.late ||
+                      "-"
+                    ) +
                     " / " +
-                    escapeHtml(row.early_out || "-") +
+                    escapeHtml(
+                      row.early_out ||
+                      "-"
+                    ) +
                   "</div>" +
                 "</div>" +
+
               "</div>" +
 
               '<div class="attendance-mobile-action">' +
                 '<a href="' +
-                  buildEmployeeDetailUrl(row) +
+                  buildEmployeeDetailUrl(
+                    row
+                  ) +
                   '" class="attendance-mobile-view" hx-boost="false">' +
                   "View Details" +
                 "</a>" +
               "</div>" +
+
             "</article>"
           );
-        }).join("");
-      }
+        }
+      ).join("");
+    }
 
-      function renderTable(rows) {
-        if (!rows || rows.length === 0) {
-          tableBody.innerHTML =
-            '<tr><td colspan="12">' +
+
+    function renderTable(rows) {
+      if (
+        !rows ||
+        rows.length === 0
+      ) {
+        tableBody.innerHTML =
+          '<tr>' +
+            '<td colspan="12">' +
               '<div class="attendance-empty">' +
                 "No present or pending attendance records found." +
               "</div>" +
-            "</td></tr>";
+            "</td>" +
+          "</tr>";
 
-          return;
-        }
-
-        tableBody.innerHTML =
-          renderTableRows(rows);
+        return;
       }
 
-      function renderMobile(rows) {
-        if (!rows || rows.length === 0) {
-          mobileList.innerHTML =
-            '<div class="attendance-empty">' +
-              "No present or pending attendance records found." +
-            "</div>";
+      tableBody.innerHTML =
+        renderTableRows(
+          rows
+        );
+    }
 
-          return;
-        }
 
+    function renderMobile(rows) {
+      if (
+        !rows ||
+        rows.length === 0
+      ) {
         mobileList.innerHTML =
-          renderMobileCards(rows);
+          '<div class="attendance-empty">' +
+            "No present or pending attendance records found." +
+          "</div>";
+
+        return;
       }
 
-      function updateStats(data) {
-        statTotalEmployee.textContent =
-          data.total_employee ??
-          data.total_employees ??
-          0;
+      mobileList.innerHTML =
+        renderMobileCards(
+          rows
+        );
+    }
 
-        statTotalPresent.textContent =
-          data.total_present ?? 0;
 
-        statTotalRecords.textContent =
-          data.total_records ?? 0;
+    function updateStats(data) {
+      statTotalEmployee.textContent =
+        data.total_employee ??
+        data.total_employees ??
+        0;
 
-        statPendingLogout.textContent =
-          data.pending_logout ??
-          data.total_pending ??
-          0;
+      statTotalPresent.textContent =
+        data.total_present ??
+        0;
 
-        resultCount.textContent =
-          data.total_records ?? 0;
+      statTotalRecords.textContent =
+        data.total_records ??
+        0;
 
-        resultPlural.textContent =
-          Number(data.total_records) === 1
-            ? ""
-            : "s";
+      statPendingLogout.textContent =
+        data.pending_logout ??
+        data.total_pending ??
+        0;
 
-        if (
-          data.date_range_label &&
-          dateRangeLabel
-        ) {
-          dateRangeLabel.textContent =
-            data.date_range_label;
-        }
+      resultCount.textContent =
+        data.total_records ??
+        0;
+
+      resultPlural.textContent =
+        Number(
+          data.total_records
+        ) === 1
+          ? ""
+          : "s";
+
+      if (
+        data.date_range_label &&
+        dateRangeLabel
+      ) {
+        dateRangeLabel.textContent =
+          data.date_range_label;
+      }
+    }
+
+
+    function updateInfiniteState() {
+      infiniteSentinel.dataset.currentPage =
+        String(
+          currentPage
+        );
+
+      infiniteSentinel.dataset.hasNext =
+        String(
+          hasNextPage
+        );
+
+      infiniteSentinel.classList.toggle(
+        "is-complete",
+        !hasNextPage
+      );
+
+      infiniteSentinel.classList.remove(
+        "is-error"
+      );
+
+      infiniteText.textContent =
+        attendanceLoading
+          ? "Loading more attendance..."
+          : hasNextPage
+            ? "Scroll to load more attendance"
+            : "All attendance loaded";
+    }
+
+
+    function showInfiniteError(
+      message
+    ) {
+      infiniteSentinel.classList.add(
+        "is-error",
+        "is-complete"
+      );
+
+      infiniteText.textContent =
+        message ||
+        "Unable to load more attendance.";
+    }
+
+
+    function loadAttendance(
+      pageNumber,
+      appendMode
+    ) {
+      if (
+        destroyed
+      ) {
+        return;
       }
 
-      function updateInfiniteState() {
-        infiniteSentinel.dataset.currentPage =
-          String(currentPage);
-
-        infiniteSentinel.dataset.hasNext =
-          String(hasNextPage);
-
-        infiniteSentinel.classList.toggle(
-          "is-complete",
+      if (
+        appendMode &&
+        (
+          attendanceLoading ||
           !hasNextPage
-        );
-
-        infiniteSentinel.classList.remove(
-          "is-error"
-        );
-
-        infiniteText.textContent =
-          attendanceLoading
-            ? "Loading more attendance..."
-            : hasNextPage
-              ? "Scroll to load more attendance"
-              : "All attendance loaded";
-      }
-
-      function showInfiniteError(message) {
-        infiniteSentinel.classList.add(
-          "is-error",
-          "is-complete"
-        );
-
-        infiniteText.textContent =
-          message ||
-          "Unable to load more attendance.";
-      }
-
-      function loadAttendance(pageNumber, appendMode) {
-        if (attendanceLoading) {
-          return;
-        }
-
-        const requestedPage =
-          Number(pageNumber) || 1;
-
-        if (requestController) {
-          requestController.abort();
-        }
-
-        requestController =
-          new AbortController();
-
-        attendanceLoading = true;
-
-        if (!appendMode) {
-          tableLoader.classList.add("show");
-        }
-
-        updateInfiniteState();
-
-        fetch(
-          buildUrl(requestedPage),
-          {
-            headers: {
-              "X-Requested-With":
-                "XMLHttpRequest"
-            },
-            signal: requestController.signal
-          }
         )
-          .then(function (response) {
-            if (!response.ok) {
+      ) {
+        return;
+      }
+
+      const requestedPage =
+        Number(
+          pageNumber
+        ) ||
+        1;
+
+
+      /*
+       * A filter/search request must replace an older request.
+       * This also fixes rapid filter changes after HTMX loading.
+       */
+      if (
+        requestController
+      ) {
+        requestController.abort();
+      }
+
+
+      requestController =
+        new AbortController();
+
+
+      const localRequestSequence =
+        ++requestSequence;
+
+
+      attendanceLoading =
+        true;
+
+
+      if (
+        !appendMode
+      ) {
+        tableLoader.classList.add(
+          "show"
+        );
+      }
+
+
+      updateInfiniteState();
+
+
+      fetch(
+        buildUrl(
+          requestedPage
+        ),
+        {
+          headers: {
+            "X-Requested-With":
+              "XMLHttpRequest"
+          },
+
+          signal:
+            requestController.signal
+        }
+      )
+        .then(
+          function (response) {
+            if (
+              !response.ok
+            ) {
               throw new Error(
                 "Unable to load attendance."
               );
             }
 
             return response.json();
-          })
-          .then(function (data) {
-            if (!data.success) {
+          }
+        )
+        .then(
+          function (data) {
+            if (
+              localRequestSequence !==
+              requestSequence
+            ) {
+              return;
+            }
+
+            if (
+              !data.success
+            ) {
               throw new Error(
                 data.message ||
                 "Unable to load attendance."
@@ -3157,600 +3781,1101 @@
             }
 
             const rows =
-              data.rows || [];
+              data.rows ||
+              [];
 
-            if (appendMode) {
+
+            if (
+              appendMode
+            ) {
               tableBody.insertAdjacentHTML(
                 "beforeend",
-                renderTableRows(rows)
+                renderTableRows(
+                  rows
+                )
               );
 
               mobileList.insertAdjacentHTML(
                 "beforeend",
-                renderMobileCards(rows)
+                renderMobileCards(
+                  rows
+                )
               );
+
             } else {
-              renderTable(rows);
-              renderMobile(rows);
+
+              renderTable(
+                rows
+              );
+
+              renderMobile(
+                rows
+              );
             }
+
 
             currentPage =
               Number(
                 data.current_page ||
                 requestedPage
-              ) || requestedPage;
+              ) ||
+              requestedPage;
+
 
             hasNextPage =
-              Boolean(data.has_next);
+              Boolean(
+                data.has_next
+              );
 
-            updateStats(data);
+
+            updateStats(
+              data
+            );
+
 
             const historyUrl =
-              buildUrl(1).replace(
+              buildUrl(
+                1
+              ).replace(
                 /([?&])page=1(&|$)/,
                 function (
                   match,
                   prefix,
                   suffix
                 ) {
-                  return suffix === "&"
+                  return suffix ===
+                    "&"
                     ? prefix
                     : "";
                 }
               );
+
 
             window.history.replaceState(
               {},
               "",
               historyUrl
             );
-          })
-          .catch(function (error) {
-            if (error.name === "AbortError") {
+          }
+        )
+        .catch(
+          function (error) {
+            if (
+              error.name ===
+              "AbortError"
+            ) {
               return;
             }
 
-            if (appendMode) {
-              hasNextPage = false;
-              showInfiniteError(error.message);
+            if (
+              localRequestSequence !==
+              requestSequence
+            ) {
+              return;
+            }
+
+            if (
+              appendMode
+            ) {
+              hasNextPage =
+                false;
+
+              showInfiniteError(
+                error.message
+              );
+
             } else {
+
               tableBody.innerHTML =
-                '<tr><td colspan="12">' +
-                  '<div class="attendance-empty">' +
-                    escapeHtml(error.message) +
-                  "</div>" +
-                "</td></tr>";
+                '<tr>' +
+                  '<td colspan="12">' +
+                    '<div class="attendance-empty">' +
+                      escapeHtml(
+                        error.message
+                      ) +
+                    "</div>" +
+                  "</td>" +
+                "</tr>";
+
 
               mobileList.innerHTML =
                 '<div class="attendance-empty">' +
-                  escapeHtml(error.message) +
+                  escapeHtml(
+                    error.message
+                  ) +
                 "</div>";
             }
-          })
-          .finally(function () {
-            attendanceLoading = false;
-            tableLoader.classList.remove("show");
+          }
+        )
+        .finally(
+          function () {
+            if (
+              localRequestSequence !==
+              requestSequence
+            ) {
+              return;
+            }
+
+            attendanceLoading =
+              false;
+
+            tableLoader.classList.remove(
+              "show"
+            );
+
             updateInfiniteState();
-          });
+          }
+        );
+    }
+
+
+    function resetAndLoadAttendance() {
+      currentPage =
+        1;
+
+      hasNextPage =
+        true;
+
+      loadAttendance(
+        1,
+        false
+      );
+    }
+
+
+    function loadNextAttendancePage() {
+      if (
+        attendanceLoading ||
+        !hasNextPage ||
+        destroyed
+      ) {
+        return;
       }
 
-      function resetAndLoadAttendance() {
-        currentPage = 1;
-        hasNextPage = true;
-        loadAttendance(1, false);
-      }
+      loadAttendance(
+        currentPage + 1,
+        true
+      );
+    }
 
-      function loadNextAttendancePage() {
-        if (
-          attendanceLoading ||
-          !hasNextPage
-        ) {
-          return;
-        }
 
-        loadAttendance(
-          currentPage + 1,
-          true
+    function triggerAutoLoad() {
+      if (
+        debounceTimer
+      ) {
+        window.clearTimeout(
+          debounceTimer
         );
       }
 
-      function triggerAutoLoad() {
-        window.clearTimeout(debounceTimer);
+      debounceTimer =
+        window.setTimeout(
+          function () {
+            employeeHidden.value =
+              "";
 
-        debounceTimer =
-          window.setTimeout(
-            function () {
-              employeeHidden.value = "";
-              resetAndLoadAttendance();
-            },
-            280
-          );
-      }
-
-      employeeInput.addEventListener(
-        "focus",
-        function () {
-          showEmployeeDropdown();
-          filterEmployeeDropdown(
-            employeeInput.value
-          );
-        }
-      );
-
-      employeeInput.addEventListener(
-        "click",
-        function (event) {
-          event.stopPropagation();
-
-          showEmployeeDropdown();
-          filterEmployeeDropdown(
-            employeeInput.value
-          );
-        }
-      );
-
-      employeeInput.addEventListener(
-        "input",
-        function () {
-          showEmployeeDropdown();
-
-          filterEmployeeDropdown(
-            employeeInput.value
-          );
-
-          triggerAutoLoad();
-        }
-      );
-
-      employeeInput.addEventListener(
-        "search",
-        function () {
-          if (!employeeInput.value.trim()) {
-            employeeHidden.value = "";
             resetAndLoadAttendance();
-          }
-        }
-      );
+          },
+          280
+        );
+    }
 
-      employeeOptions.forEach(function (item) {
+
+    employeeInput.addEventListener(
+      "focus",
+      function () {
+        showEmployeeDropdown();
+
+        filterEmployeeDropdown(
+          employeeInput.value
+        );
+      },
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    employeeInput.addEventListener(
+      "click",
+      function (event) {
+        event.stopPropagation();
+
+        showEmployeeDropdown();
+
+        filterEmployeeDropdown(
+          employeeInput.value
+        );
+      },
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    employeeInput.addEventListener(
+      "input",
+      function () {
+        showEmployeeDropdown();
+
+        filterEmployeeDropdown(
+          employeeInput.value
+        );
+
+        triggerAutoLoad();
+      },
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    employeeInput.addEventListener(
+      "search",
+      function () {
+        if (
+          !employeeInput.value.trim()
+        ) {
+          employeeHidden.value =
+            "";
+
+          resetAndLoadAttendance();
+        }
+      },
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    employeeOptions.forEach(
+      function (item) {
         item.addEventListener(
           "click",
           function () {
             employeeHidden.value =
-              item.dataset.value || "";
+              item.dataset.value ||
+              "";
 
             employeeInput.value =
-              item.dataset.name || "";
+              item.dataset.name ||
+              "";
 
             hideEmployeeDropdown();
+
             resetAndLoadAttendance();
+          },
+          {
+            signal:
+              lifecycleSignal
           }
         );
-      });
+      }
+    );
 
-      quickButtons.forEach(function (button) {
+
+    quickButtons.forEach(
+      function (button) {
         button.addEventListener(
           "click",
           function () {
             quickHidden.value =
-              button.dataset.quick || "";
+              button.dataset.quick ||
+              "";
 
             quickButtons.forEach(
               function (item) {
-                item.classList.remove("active");
+                item.classList.remove(
+                  "active"
+                );
               }
             );
 
-            button.classList.add("active");
+            button.classList.add(
+              "active"
+            );
+
             resetAndLoadAttendance();
+          },
+          {
+            signal:
+              lifecycleSignal
           }
         );
-      });
+      }
+    );
 
-      function resetCustomSelect(
-        inputSelector,
-        value,
-        label
+
+    function resetCustomSelect(
+      inputSelector,
+      value,
+      label
+    ) {
+      const customSelect =
+        page.querySelector(
+          '[data-input="' +
+          inputSelector +
+          '"]'
+        );
+
+      const input =
+        page.querySelector(
+          inputSelector
+        );
+
+      if (
+        !customSelect ||
+        !input
       ) {
-        const customSelect =
-          page.querySelector(
-            '[data-input="' +
-            inputSelector +
-            '"]'
-          );
+        return;
+      }
 
-        const input =
-          page.querySelector(inputSelector);
+      input.value =
+        value;
+
+      const display =
+        customSelect.querySelector(
+          ".attendance-select-value"
+        );
+
+      if (
+        display
+      ) {
+        display.textContent =
+          label;
+      }
+
+      customSelect
+        .querySelectorAll(
+          ".attendance-select-option"
+        )
+        .forEach(
+          function (option) {
+            option.classList.toggle(
+              "is-selected",
+              option.dataset.value ===
+                String(
+                  value
+                )
+            );
+          }
+        );
+    }
+
+
+    clearFilterBtn.addEventListener(
+      "click",
+      function () {
+        employeeInput.value =
+          "";
+
+        employeeHidden.value =
+          "";
+
+        quickHidden.value =
+          "today";
+
+
+        resetCustomSelect(
+          "#monthFilter",
+          "",
+          "All Month"
+        );
+
+
+        resetCustomSelect(
+          "#shiftFilter",
+          "",
+          "All Shift"
+        );
+
+
+        resetCustomSelect(
+          "#factoryFilter",
+          "",
+          "All Factory"
+        );
+
+
+        quickButtons.forEach(
+          function (button) {
+            button.classList.toggle(
+              "active",
+              button.dataset.quick ===
+                "today"
+            );
+          }
+        );
+
+
+        closeAllCustomSelects();
+
+        hideEmployeeDropdown();
+
+        resetAndLoadAttendance();
+      },
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    function openExportModal(type) {
+      exportType =
+        type;
+
+      exportModalTitle.textContent =
+        type ===
+        "pdf"
+          ? "Download PDF Report"
+          : "Download Excel Report";
+
+
+      exportModalBackdrop.classList.add(
+        "show"
+      );
+
+
+      exportModalBackdrop.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+
+      document.body.classList.add(
+        "attendance-modal-open"
+      );
+    }
+
+
+    function closeExportModal() {
+      exportModalBackdrop.classList.remove(
+        "show"
+      );
+
+
+      exportModalBackdrop.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+
+      document.body.classList.remove(
+        "attendance-modal-open"
+      );
+    }
+
+
+    function buildExportUrl() {
+      const baseUrl =
+        exportType ===
+        "pdf"
+          ? pdfUrl
+          : excelUrl;
+
+
+      const params =
+        new URLSearchParams();
+
+
+      if (
+        employeeInput.value.trim()
+      ) {
+        params.set(
+          "search",
+          employeeInput.value.trim()
+        );
+      }
+
+
+      if (
+        employeeHidden.value
+      ) {
+        params.set(
+          "employee",
+          employeeHidden.value
+        );
+      }
+
+
+      if (
+        quickHidden.value
+      ) {
+        params.set(
+          "quick",
+          quickHidden.value
+        );
+      }
+
+
+      if (
+        monthFilter.value
+      ) {
+        params.set(
+          "month",
+          monthFilter.value
+        );
+      }
+
+
+      if (
+        yearFilter.value
+      ) {
+        params.set(
+          "year",
+          yearFilter.value
+        );
+      }
+
+
+      if (
+        shiftFilter.value
+      ) {
+        params.set(
+          "shift",
+          shiftFilter.value
+        );
+      }
+
+
+      if (
+        factoryFilter.value
+      ) {
+        params.set(
+          "factory",
+          factoryFilter.value
+        );
+      }
+
+
+      if (
+        exportStartDate.value
+      ) {
+        params.set(
+          "start_date",
+          exportStartDate.value
+        );
+      }
+
+
+      if (
+        exportEndDate.value
+      ) {
+        params.set(
+          "end_date",
+          exportEndDate.value
+        );
+      }
+
+
+      return (
+        baseUrl +
+        "?" +
+        params.toString()
+      );
+    }
+
+
+    if (
+      exportExcelBtn
+    ) {
+      exportExcelBtn.addEventListener(
+        "click",
+        function () {
+          openExportModal(
+            "excel"
+          );
+        },
+        {
+          signal:
+            lifecycleSignal
+        }
+      );
+    }
+
+
+    if (
+      exportPdfBtn
+    ) {
+      exportPdfBtn.addEventListener(
+        "click",
+        function () {
+          openExportModal(
+            "pdf"
+          );
+        },
+        {
+          signal:
+            lifecycleSignal
+        }
+      );
+    }
+
+
+    exportModalClose.addEventListener(
+      "click",
+      closeExportModal,
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    exportCancelBtn.addEventListener(
+      "click",
+      closeExportModal,
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    exportModalBackdrop.addEventListener(
+      "click",
+      function (event) {
+        if (
+          event.target ===
+          exportModalBackdrop
+        ) {
+          closeExportModal();
+        }
+      },
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    exportDownloadBtn.addEventListener(
+      "click",
+      function () {
+        window.location.href =
+          buildExportUrl();
+
+        closeExportModal();
+      },
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    if (
+      "IntersectionObserver" in
+      window
+    ) {
+      infiniteObserver =
+        new IntersectionObserver(
+          function (entries) {
+            entries.forEach(
+              function (entry) {
+                if (
+                  entry.isIntersecting
+                ) {
+                  loadNextAttendancePage();
+                }
+              }
+            );
+          },
+          {
+            root:
+              null,
+
+            rootMargin:
+              "260px 0px",
+
+            threshold:
+              0.01
+          }
+        );
+
+
+      infiniteObserver.observe(
+        infiniteSentinel
+      );
+    }
+
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        if (
+          !event.target.closest(
+            "[data-custom-select]"
+          )
+        ) {
+          closeAllCustomSelects();
+        }
+
 
         if (
-          !customSelect ||
-          !input
+          !event.target.closest(
+            ".attendance-search-wrap"
+          )
+        ) {
+          hideEmployeeDropdown();
+        }
+      },
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (
+          event.key !==
+          "Escape"
         ) {
           return;
         }
 
-        input.value = value;
 
-        const display =
-          customSelect.querySelector(
-            ".attendance-select-value"
-          );
+        closeAllCustomSelects();
 
-        if (display) {
-          display.textContent = label;
-        }
+        hideEmployeeDropdown();
 
-        customSelect
-          .querySelectorAll(".attendance-select-option")
-          .forEach(function (option) {
-            option.classList.toggle(
-              "is-selected",
-              option.dataset.value ===
-                String(value)
-            );
-          });
-      }
-
-      clearFilterBtn.addEventListener(
-        "click",
-        function () {
-          employeeInput.value = "";
-          employeeHidden.value = "";
-          quickHidden.value = "today";
-
-          resetCustomSelect(
-            "#monthFilter",
-            "",
-            "All Month"
-          );
-
-          resetCustomSelect(
-            "#shiftFilter",
-            "",
-            "All Shift"
-          );
-
-          resetCustomSelect(
-            "#factoryFilter",
-            "",
-            "All Factory"
-          );
-
-          quickButtons.forEach(function (button) {
-            button.classList.toggle(
-              "active",
-              button.dataset.quick === "today"
-            );
-          });
-
-          closeAllCustomSelects();
-          hideEmployeeDropdown();
-          resetAndLoadAttendance();
-        }
-      );
-
-      function openExportModal(type) {
-        exportType = type;
-
-        exportModalTitle.textContent =
-          type === "pdf"
-            ? "Download PDF Report"
-            : "Download Excel Report";
-
-        exportModalBackdrop.classList.add("show");
-
-        exportModalBackdrop.setAttribute(
-          "aria-hidden",
-          "false"
-        );
-
-        document.body.classList.add(
-          "attendance-modal-open"
-        );
-      }
-
-      function closeExportModal() {
-        exportModalBackdrop.classList.remove("show");
-
-        exportModalBackdrop.setAttribute(
-          "aria-hidden",
-          "true"
-        );
-
-        document.body.classList.remove(
-          "attendance-modal-open"
-        );
-      }
-
-      function buildExportUrl() {
-        const baseUrl =
-          exportType === "pdf"
-            ? pdfUrl
-            : excelUrl;
-
-        const params =
-          new URLSearchParams();
-
-        if (employeeInput.value.trim()) {
-          params.set(
-            "search",
-            employeeInput.value.trim()
-          );
-        }
-
-        if (employeeHidden.value) {
-          params.set(
-            "employee",
-            employeeHidden.value
-          );
-        }
-
-        if (quickHidden.value) {
-          params.set(
-            "quick",
-            quickHidden.value
-          );
-        }
-
-        if (monthFilter.value) {
-          params.set(
-            "month",
-            monthFilter.value
-          );
-        }
-
-        if (yearFilter.value) {
-          params.set(
-            "year",
-            yearFilter.value
-          );
-        }
-
-        if (shiftFilter.value) {
-          params.set(
-            "shift",
-            shiftFilter.value
-          );
-        }
-
-        if (factoryFilter.value) {
-          params.set(
-            "factory",
-            factoryFilter.value
-          );
-        }
 
         if (
-          exportStartDate &&
-          exportStartDate.value
+          exportModalBackdrop.classList.contains(
+            "show"
+          )
         ) {
-          params.set(
-            "start_date",
-            exportStartDate.value
-          );
-        }
-
-        if (
-          exportEndDate &&
-          exportEndDate.value
-        ) {
-          params.set(
-            "end_date",
-            exportEndDate.value
-          );
-        }
-
-        return (
-          baseUrl +
-          "?" +
-          params.toString()
-        );
-      }
-
-      if (exportExcelBtn) {
-        exportExcelBtn.addEventListener(
-          "click",
-          function () {
-            openExportModal("excel");
-          }
-        );
-      }
-
-      if (exportPdfBtn) {
-        exportPdfBtn.addEventListener(
-          "click",
-          function () {
-            openExportModal("pdf");
-          }
-        );
-      }
-
-      exportModalClose.addEventListener(
-        "click",
-        closeExportModal
-      );
-
-      exportCancelBtn.addEventListener(
-        "click",
-        closeExportModal
-      );
-
-      exportModalBackdrop.addEventListener(
-        "click",
-        function (event) {
-          if (
-            event.target ===
-            exportModalBackdrop
-          ) {
-            closeExportModal();
-          }
-        }
-      );
-
-      exportDownloadBtn.addEventListener(
-        "click",
-        function () {
-          window.location.href =
-            buildExportUrl();
-
           closeExportModal();
         }
+      },
+      {
+        signal:
+          lifecycleSignal
+      }
+    );
+
+
+    updateInfiniteState();
+
+    return true;
+  }
+
+
+  function bootAttendancePage(root) {
+    const page =
+      getAttendancePage(
+        root ||
+        document
       );
 
-      if ("IntersectionObserver" in window) {
-        infiniteObserver =
-          new IntersectionObserver(
-            function (entries) {
-              entries.forEach(
-                function (entry) {
-                  if (entry.isIntersecting) {
-                    loadNextAttendancePage();
-                  }
-                }
-              );
-            },
-            {
-              root: null,
-              rootMargin: "260px 0px",
-              threshold: 0.01
-            }
-          );
 
-        infiniteObserver.observe(
-          infiniteSentinel
-        );
+    if (!page) {
+      if (
+        window.__attendanceManagementActivePage &&
+        !document.documentElement.contains(
+          window.__attendanceManagementActivePage
+        )
+      ) {
+        destroyAttendanceRuntime();
       }
 
-      document.addEventListener(
-        "click",
-        function attendanceDocumentClick(event) {
-          if (!document.body.contains(page)) {
-            document.removeEventListener(
-              "click",
-              attendanceDocumentClick
-            );
-
-            if (infiniteObserver) {
-              infiniteObserver.disconnect();
-            }
-
-            if (requestController) {
-              requestController.abort();
-            }
-
-            return;
-          }
-
-          if (
-            !event.target.closest(
-              "[data-custom-select]"
-            )
-          ) {
-            closeAllCustomSelects();
-          }
-
-          if (
-            !event.target.closest(
-              ".attendance-search-wrap"
-            )
-          ) {
-            hideEmployeeDropdown();
-          }
-        }
-      );
-
-      document.addEventListener(
-        "keydown",
-        function attendanceDocumentKeydown(event) {
-          if (!document.body.contains(page)) {
-            document.removeEventListener(
-              "keydown",
-              attendanceDocumentKeydown
-            );
-
-            return;
-          }
-
-          if (event.key !== "Escape") {
-            return;
-          }
-
-          closeAllCustomSelects();
-          hideEmployeeDropdown();
-
-          if (
-            exportModalBackdrop.classList
-              .contains("show")
-          ) {
-            closeExportModal();
-          }
-        }
-      );
-
-      updateInfiniteState();
+      return;
     }
 
-    function bootAttendancePage(root) {
-      window.requestAnimationFrame(
-        function () {
+
+    clearAttendanceMasterLoader();
+
+
+    if (
+      window.__attendanceManagementActivePage &&
+      window.__attendanceManagementActivePage !==
+        page
+    ) {
+      destroyAttendanceRuntime();
+
+      page.dataset.javascriptInitialized =
+        "false";
+    }
+
+
+    window.requestAnimationFrame(
+      function () {
+        const initialized =
           initializeAttendancePage(
-            root || document
+            page
+          );
+
+
+        /*
+         * If master loading fired slightly too early, retry
+         * after the DOM has settled instead of permanently
+         * blocking the page.
+         */
+        if (
+          !initialized &&
+          document.documentElement.contains(
+            page
+          )
+        ) {
+          window.setTimeout(
+            function () {
+              initializeAttendancePage(
+                page
+              );
+            },
+            50
           );
         }
-      );
-    }
+      }
+    );
+  }
 
-    window.initializeAttendancePage =
-      initializeAttendancePage;
 
-    if (document.readyState === "loading") {
-      document.addEventListener(
-        "DOMContentLoaded",
+  window.initializeAttendancePage =
+    initializeAttendancePage;
+
+
+  window.__attendanceManagementBoot =
+    bootAttendancePage;
+
+
+  if (
+    document.readyState ===
+    "loading"
+  ) {
+    document.addEventListener(
+      "DOMContentLoaded",
+      function () {
+        window.__attendanceManagementBoot?.(
+          document
+        );
+      },
+      {
+        once:
+          true
+      }
+    );
+
+  } else {
+
+    window.__attendanceManagementBoot?.(
+      document
+    );
+  }
+
+
+  /*
+   * Persistent lifecycle events are bound only once.
+   * The handlers call the latest global boot function so a
+   * newly loaded template does not keep stale closures.
+   */
+  if (
+    !window.__attendanceManagementLifecycleBound
+  ) {
+    window.__attendanceManagementLifecycleBound =
+      true;
+
+
+    document.addEventListener(
+      "master:page-loaded",
+      function (event) {
+        window.__attendanceManagementBoot?.(
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : document
+        );
+      }
+    );
+
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      function (event) {
+        window.__attendanceManagementBoot?.(
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : document
+        );
+      }
+    );
+
+
+    document.addEventListener(
+      "htmx:afterSettle",
+      function (event) {
+        window.__attendanceManagementBoot?.(
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : document
+        );
+      }
+    );
+
+
+    document.addEventListener(
+      "htmx:load",
+      function (event) {
+        window.__attendanceManagementBoot?.(
+          event.detail &&
+          event.detail.elt
+            ? event.detail.elt
+            : document
+        );
+      }
+    );
+
+
+    document.addEventListener(
+      "htmx:historyRestore",
+      function () {
+        const page =
+          getAttendancePage(
+            document
+          );
+
+        if (page) {
+          page.dataset.javascriptInitialized =
+            "false";
+        }
+
+        window.__attendanceManagementBoot?.(
+          document
+        );
+      }
+    );
+
+
+    document.addEventListener(
+      "htmx:beforeCleanupElement",
+      function (event) {
+        const activePage =
+          window.__attendanceManagementActivePage;
+
+        if (
+          !activePage
+        ) {
+          return;
+        }
+
+        const cleanupElement =
+          event.detail &&
+          event.detail.elt
+            ? event.detail.elt
+            : null;
+
+        if (
+          cleanupElement &&
+          (
+            cleanupElement ===
+              activePage ||
+            cleanupElement.contains?.(
+              activePage
+            )
+          )
+        ) {
+          destroyAttendanceRuntime();
+        }
+      }
+    );
+
+
+    window.addEventListener(
+      "pageshow",
+      function (event) {
+        const page =
+          getAttendancePage(
+            document
+          );
+
+        if (
+          event.persisted &&
+          page
+        ) {
+          page.dataset.javascriptInitialized =
+            "false";
+        }
+
+        window.__attendanceManagementBoot?.(
+          document
+        );
+      }
+    );
+  }
+
+
+  /*
+   * This catches custom master-page DOM replacement even when
+   * the master loader does not emit the expected HTMX event.
+   * It only boots when a new/uninitialized page is detected.
+   */
+  if (
+    !window.__attendanceManagementMutationObserver
+  ) {
+    window.__attendanceManagementMutationObserver =
+      new MutationObserver(
         function () {
-          bootAttendancePage(document);
-        },
-        {
-          once: true
-        }
-      );
-    } else {
-      bootAttendancePage(document);
-    }
+          const page =
+            getAttendancePage(
+              document
+            );
 
-    if (!window.attendanceHtmxEventsBound) {
-      window.attendanceHtmxEventsBound = true;
 
-      document.addEventListener(
-        "htmx:afterSwap",
-        function (event) {
-          bootAttendancePage(
-            event.detail &&
-            event.detail.target
-              ? event.detail.target
-              : document
-          );
-        }
-      );
+          if (!page) {
+            if (
+              window.__attendanceManagementActivePage &&
+              !document.documentElement.contains(
+                window.__attendanceManagementActivePage
+              )
+            ) {
+              destroyAttendanceRuntime();
+            }
 
-      document.addEventListener(
-        "htmx:load",
-        function (event) {
-          bootAttendancePage(
-            event.detail &&
-            event.detail.elt
-              ? event.detail.elt
-              : document
-          );
+            return;
+          }
+
+
+          if (
+            page.dataset.javascriptInitialized !==
+              "true" ||
+            window.__attendanceManagementActivePage !==
+              page ||
+            !window.__attendanceManagementRuntime
+          ) {
+            window.__attendanceManagementBoot?.(
+              document
+            );
+          }
         }
       );
 
-      document.addEventListener(
-        "htmx:historyRestore",
-        function () {
-          bootAttendancePage(document);
-        }
-      );
-    }
-  })();
+
+    window.__attendanceManagementMutationObserver.observe(
+      document.documentElement,
+      {
+        childList:
+          true,
+
+        subtree:
+          true
+      }
+    );
+  }
+
+
+  window.__attendanceManagementBoot?.(
+    document
+  );
+})();
 </script>
 {% endblock %}

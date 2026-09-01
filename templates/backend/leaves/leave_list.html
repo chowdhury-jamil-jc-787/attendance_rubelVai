@@ -1891,7 +1891,11 @@
   }
 </style>
 
-<div class="container-fluid leave-list-p">
+<div
+  class="container-fluid leave-list-p"
+  id="leaveListManagementPage"
+  hx-boost="false"
+>
   <section class="leave-list-p-hero">
     <div class="leave-list-p-hero-inner">
       <div>
@@ -3327,111 +3331,262 @@
 (function () {
   "use strict";
 
-  const PAGE_SELECTOR = ".leave-list-p";
+  const PAGE_SELECTOR =
+    "#leaveListManagementPage, .leave-list-p";
 
-  function initializeLeaveListPage() {
-    const page = document.querySelector(
-      PAGE_SELECTOR
-    );
 
-    if (!page) {
-      return;
+  function clearLeaveListMasterLoader() {
+    const loader =
+      document.getElementById(
+        "masterHtmxLoader"
+      );
+
+    if (loader) {
+      loader.classList.remove(
+        "htmx-request"
+      );
+
+      loader.removeAttribute(
+        "aria-busy"
+      );
+
+      loader.style.removeProperty(
+        "pointer-events"
+      );
     }
+
+    if (document.body) {
+      document.body.classList.remove(
+        "htmx-request"
+      );
+    }
+
+    if (document.documentElement) {
+      document.documentElement.classList.remove(
+        "htmx-request"
+      );
+    }
+  }
+
+
+  function getLeaveListPage(root) {
+    const searchRoot =
+      root &&
+      typeof root.querySelector ===
+        "function"
+        ? root
+        : document;
 
     if (
-      page.dataset.leaveListInitialized ===
-      "true"
-    ) {
-      return;
-    }
-
-    page.dataset.leaveListInitialized =
-      "true";
-
-    if (window.leaveListPageController) {
-      window.leaveListPageController.abort();
-    }
-
-    const controller =
-      new AbortController();
-
-    const signal =
-      controller.signal;
-
-    window.leaveListPageController =
-      controller;
-
-    const filterForm =
-      document.getElementById(
-        "leaveListFilterForm"
-      );
-
-    const filterGrid =
-      document.getElementById(
-        "leaveListFilterGrid"
-      );
-
-    const dateFilter =
-      document.getElementById(
-        "leaveListDateFilter"
-      );
-
-    const dateSelect =
-      document.getElementById(
-        "leaveListDateSelect"
-      );
-
-    const dateSelectTrigger =
-      document.getElementById(
-        "leaveListDateSelectTrigger"
-      );
-
-    const dateSelectValue =
-      document.getElementById(
-        "leaveListDateSelectValue"
-      );
-
-    const dateSelectOptions = dateSelect
-      ? Array.from(
-          dateSelect.querySelectorAll(
-            ".leave-list-p-date-select-option"
-          )
+      searchRoot.matches &&
+      (
+        searchRoot.matches(
+          "#leaveListManagementPage"
+        ) ||
+        searchRoot.matches(
+          ".leave-list-p"
         )
-      : [];
+      )
+    ) {
+      return searchRoot;
+    }
 
-    const dateRange =
+    return (
+      searchRoot.querySelector(
+        "#leaveListManagementPage"
+      ) ||
+      searchRoot.querySelector(
+        ".leave-list-p"
+      ) ||
       document.getElementById(
-        "leaveListDateRange"
-      );
+        "leaveListManagementPage"
+      ) ||
+      document.querySelector(
+        ".leave-list-p"
+      )
+    );
+  }
 
-    const startDate =
-      document.getElementById(
-        "leaveListStartDate"
-      );
 
-    const endDate =
-      document.getElementById(
-        "leaveListEndDate"
+  function destroyLeaveListRuntime() {
+    const runtime =
+      window.__leaveListRuntime;
+
+    if (
+      runtime &&
+      typeof runtime.destroy ===
+        "function"
+    ) {
+      runtime.destroy();
+    }
+
+    window.__leaveListRuntime =
+      null;
+
+    window.__leaveListActivePage =
+      null;
+
+    if (document.body) {
+      document.body.classList.remove(
+        "leave-list-p-modal-open"
       );
+    }
 
     const loadingOverlay =
       document.getElementById(
         "leaveListLoadingOverlay"
       );
 
-    const filterButton =
+    if (loadingOverlay) {
+      loadingOverlay.classList.remove(
+        "show"
+      );
+
+      loadingOverlay.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+    }
+
+    const actionBackdrop =
       document.getElementById(
-        "leaveListFilterButton"
+        "leaveListActionBackdrop"
+      );
+
+    if (actionBackdrop) {
+      actionBackdrop.classList.remove(
+        "show"
+      );
+
+      actionBackdrop.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+    }
+
+    clearLeaveListMasterLoader();
+  }
+
+
+  function initializeLeaveListPage(root) {
+    const page =
+      getLeaveListPage(
+        root
+      );
+
+    if (!page) {
+      return false;
+    }
+
+
+    clearLeaveListMasterLoader();
+
+
+    if (
+      page.dataset.leaveListInitialized ===
+        "true" &&
+      window.__leaveListActivePage ===
+        page &&
+      window.__leaveListRuntime
+    ) {
+      return true;
+    }
+
+
+    /*
+     * IMPORTANT:
+     * Do not mark this page initialized yet.
+     *
+     * During master/HTMX navigation the page initializer can
+     * be called before the complete swapped DOM is available.
+     * The previous code marked the page initialized too early,
+     * which prevented the later lifecycle event from retrying.
+     */
+
+    const filterForm =
+      page.querySelector(
+        "#leaveListFilterForm"
+      );
+
+    const filterGrid =
+      page.querySelector(
+        "#leaveListFilterGrid"
+      );
+
+    const dateFilter =
+      page.querySelector(
+        "#leaveListDateFilter"
+      );
+
+    const dateSelect =
+      page.querySelector(
+        "#leaveListDateSelect"
+      );
+
+    const dateSelectTrigger =
+      page.querySelector(
+        "#leaveListDateSelectTrigger"
+      );
+
+    const dateSelectValue =
+      page.querySelector(
+        "#leaveListDateSelectValue"
+      );
+
+    const dateSelectOptions =
+      dateSelect
+        ? Array.from(
+            dateSelect.querySelectorAll(
+              ".leave-list-p-date-select-option"
+            )
+          )
+        : [];
+
+    const dateRange =
+      page.querySelector(
+        "#leaveListDateRange"
+      );
+
+    const startDate =
+      page.querySelector(
+        "#leaveListStartDate"
+      );
+
+    const endDate =
+      page.querySelector(
+        "#leaveListEndDate"
+      );
+
+    const filterButton =
+      page.querySelector(
+        "#leaveListFilterButton"
       );
 
     const resetButton =
+      page.querySelector(
+        "#leaveListResetButton"
+      );
+
+
+    /*
+     * The loading overlay and action modal are outside the
+     * main .leave-list-p page element, so query them from the
+     * document.
+     */
+
+    const loadingOverlay =
       document.getElementById(
-        "leaveListResetButton"
+        "leaveListLoadingOverlay"
       );
 
     const actionBackdrop =
       document.getElementById(
         "leaveListActionBackdrop"
+      );
+
+    const actionModal =
+      document.getElementById(
+        "leaveListActionModal"
       );
 
     const modalClose =
@@ -3525,50 +3680,184 @@
       );
 
     const modalCancelButtons =
-      document.querySelectorAll(
-        ".leave-list-p-modal-cancel-button"
+      actionBackdrop
+        ? actionBackdrop.querySelectorAll(
+            ".leave-list-p-modal-cancel-button"
+          )
+        : [];
+
+
+    /*
+     * Validate the complete DOM before setting the ready flag.
+     * If HTMX/master loading has not settled yet, return false
+     * so bootLeaveListPage() can retry.
+     */
+
+    const requiredElementsReady =
+      Boolean(
+        filterForm &&
+        filterGrid &&
+        dateFilter &&
+        dateSelect &&
+        dateSelectTrigger &&
+        dateSelectValue &&
+        dateRange &&
+        startDate &&
+        endDate &&
+        filterButton &&
+        resetButton &&
+        loadingOverlay &&
+        actionBackdrop &&
+        actionModal &&
+        modalClose &&
+        modalHeader &&
+        modalIcon &&
+        deleteIcon &&
+        lockIcon &&
+        modalTitle &&
+        modalText &&
+        modalEmployee &&
+        modalDates &&
+        modalState &&
+        modalStateText &&
+        modalWarning &&
+        deleteForm &&
+        unlockForm &&
+        lockForm &&
+        deleteConfirmButton &&
+        unlockConfirmButton &&
+        lockConfirmButton
       );
 
-    const deleteButtons =
-      page.querySelectorAll(
-        ".leave-list-p-delete-button"
-      );
 
-    const unlockButtons =
-      page.querySelectorAll(
-        ".leave-list-p-unlock-button"
-      );
+    if (!requiredElementsReady) {
+      page.dataset.leaveListInitialized =
+        "false";
 
-    const manualLockButtons =
-      page.querySelectorAll(
-        ".leave-list-p-manual-lock-button"
-      );
+      return false;
+    }
+
+
+    /*
+     * Destroy the previous page runtime before creating the
+     * new one. This prevents stale event handlers after
+     * master/HTMX navigation.
+     */
+
+    if (
+      window.__leaveListRuntime
+    ) {
+      window.__leaveListRuntime
+        .destroy();
+    }
+
+
+    const controller =
+      new AbortController();
+
+    const signal =
+      controller.signal;
+
+
+    let navigationStarted =
+      false;
+
+    let destroyed =
+      false;
+
 
     const originalFilterButtonHtml =
-      filterButton
-        ? filterButton.innerHTML
-        : "";
+      filterButton.innerHTML;
 
     const originalDeleteConfirmHtml =
-      deleteConfirmButton
-        ? deleteConfirmButton.innerHTML
-        : "";
+      deleteConfirmButton.innerHTML;
 
     const originalUnlockConfirmHtml =
-      unlockConfirmButton
-        ? unlockConfirmButton.innerHTML
-        : "";
+      unlockConfirmButton.innerHTML;
 
     const originalLockConfirmHtml =
-      lockConfirmButton
-        ? lockConfirmButton.innerHTML
-        : "";
+      lockConfirmButton.innerHTML;
 
-    let navigationStarted = false;
+
+    function destroy() {
+      if (destroyed) {
+        return;
+      }
+
+      destroyed =
+        true;
+
+      controller.abort();
+
+      navigationStarted =
+        false;
+
+
+      if (loadingOverlay) {
+        loadingOverlay.classList.remove(
+          "show"
+        );
+
+        loadingOverlay.setAttribute(
+          "aria-hidden",
+          "true"
+        );
+      }
+
+
+      if (actionBackdrop) {
+        actionBackdrop.classList.remove(
+          "show"
+        );
+
+        actionBackdrop.setAttribute(
+          "aria-hidden",
+          "true"
+        );
+      }
+
+
+      if (document.body) {
+        document.body.classList.remove(
+          "leave-list-p-modal-open"
+        );
+      }
+
+
+      if (
+        page &&
+        document.documentElement.contains(
+          page
+        )
+      ) {
+        page.dataset.leaveListInitialized =
+          "false";
+      }
+    }
+
+
+    window.__leaveListRuntime =
+      {
+        page: page,
+        destroy: destroy
+      };
+
+
+    window.__leaveListActivePage =
+      page;
+
+
+    /*
+     * We can now safely mark the page ready.
+     */
+
+    page.dataset.leaveListInitialized =
+      "true";
 
 
     function hideLoading() {
-      navigationStarted = false;
+      navigationStarted =
+        false;
 
       if (loadingOverlay) {
         loadingOverlay.classList.remove(
@@ -3582,7 +3871,8 @@
       }
 
       if (filterButton) {
-        filterButton.disabled = false;
+        filterButton.disabled =
+          false;
 
         filterButton.innerHTML =
           originalFilterButtonHtml;
@@ -3595,7 +3885,8 @@
         return;
       }
 
-      navigationStarted = true;
+      navigationStarted =
+        true;
 
       if (loadingOverlay) {
         loadingOverlay.classList.add(
@@ -3609,7 +3900,8 @@
       }
 
       if (filterButton) {
-        filterButton.disabled = true;
+        filterButton.disabled =
+          true;
 
         filterButton.innerHTML =
           '<span class="leave-list-p-spinner"></span>' +
@@ -3619,6 +3911,10 @@
 
 
     function navigateAfterPaint(url) {
+      if (!url) {
+        return;
+      }
+
       showLoading();
 
       window.requestAnimationFrame(
@@ -3659,13 +3955,6 @@
 
 
     function toggleDateRange() {
-      if (
-        !dateFilter ||
-        !dateRange
-      ) {
-        return;
-      }
-
       const isRange =
         dateFilter.value ===
         "date_range";
@@ -3675,38 +3964,31 @@
         isRange
       );
 
-      if (filterGrid) {
-        filterGrid.classList.toggle(
-          "date-range-active",
-          isRange
-        );
-      }
+      filterGrid.classList.toggle(
+        "date-range-active",
+        isRange
+      );
 
       if (!isRange) {
-        if (startDate) {
-          startDate.value = "";
-        }
+        startDate.value =
+          "";
 
-        if (endDate) {
-          endDate.value = "";
-        }
+        endDate.value =
+          "";
       }
     }
 
 
     function validateDateRange() {
       if (
-        !dateFilter ||
         dateFilter.value !==
-          "date_range"
+        "date_range"
       ) {
         return true;
       }
 
       if (
-        !startDate ||
         !startDate.value ||
-        !endDate ||
         !endDate.value
       ) {
         window.alert(
@@ -3731,18 +4013,7 @@
     }
 
 
-    hideLoading();
-    toggleDateRange();
-
-
     function closeDateSelect() {
-      if (
-        !dateSelect ||
-        !dateSelectTrigger
-      ) {
-        return;
-      }
-
       dateSelect.classList.remove(
         "open"
       );
@@ -3755,13 +4026,6 @@
 
 
     function openDateSelect() {
-      if (
-        !dateSelect ||
-        !dateSelectTrigger
-      ) {
-        return;
-      }
-
       dateSelect.classList.add(
         "open"
       );
@@ -3774,10 +4038,6 @@
 
 
     function toggleDateSelect() {
-      if (!dateSelect) {
-        return;
-      }
-
       if (
         dateSelect.classList.contains(
           "open"
@@ -3791,27 +4051,26 @@
 
 
     function selectDateFilter(option) {
-      if (
-        !option ||
-        !dateFilter
-      ) {
+      if (!option) {
         return;
       }
 
       const value =
-        option.dataset.value || "";
+        option.dataset.value ||
+        "";
 
       const label =
         option.dataset.label ||
         "All Dates";
 
+
       dateFilter.value =
         value;
 
-      if (dateSelectValue) {
-        dateSelectValue.textContent =
-          label;
-      }
+
+      dateSelectValue.textContent =
+        label;
+
 
       dateSelectOptions.forEach(
         function (item) {
@@ -3822,32 +4081,40 @@
         }
       );
 
+
       closeDateSelect();
+
       toggleDateRange();
     }
 
 
-    if (dateSelectTrigger) {
-      dateSelectTrigger.addEventListener(
-        "click",
-        function (event) {
-          event.preventDefault();
-          event.stopPropagation();
+    hideLoading();
 
-          toggleDateSelect();
-        },
-        {
-          signal: signal
-        }
-      );
-    }
+    toggleDateRange();
+
+
+    dateSelectTrigger.addEventListener(
+      "click",
+      function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        toggleDateSelect();
+      },
+      {
+        signal: signal
+      }
+    );
 
 
     dateSelectOptions.forEach(
       function (option) {
         option.addEventListener(
           "click",
-          function () {
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
             selectDateFilter(
               option
             );
@@ -3864,7 +4131,6 @@
       "click",
       function (event) {
         if (
-          dateSelect &&
           !dateSelect.contains(
             event.target
           )
@@ -3878,45 +4144,42 @@
     );
 
 
-    if (filterForm) {
-      filterForm.addEventListener(
-        "submit",
-        function (event) {
-          event.preventDefault();
-          event.stopPropagation();
+    filterForm.addEventListener(
+      "submit",
+      function (event) {
+        event.preventDefault();
+        event.stopPropagation();
 
-          if (
-            !validateDateRange()
-          ) {
-            hideLoading();
-            return;
-          }
+        if (
+          !validateDateRange()
+        ) {
+          hideLoading();
 
-          submitFilterAfterPaint();
-        },
-        {
-          signal: signal
+          return;
         }
-      );
-    }
+
+        submitFilterAfterPaint();
+      },
+      {
+        signal: signal
+      }
+    );
 
 
-    if (resetButton) {
-      resetButton.addEventListener(
-        "click",
-        function (event) {
-          event.preventDefault();
-          event.stopPropagation();
+    resetButton.addEventListener(
+      "click",
+      function (event) {
+        event.preventDefault();
+        event.stopPropagation();
 
-          navigateAfterPaint(
-            resetButton.href
-          );
-        },
-        {
-          signal: signal
-        }
-      );
-    }
+        navigateAfterPaint(
+          resetButton.href
+        );
+      },
+      {
+        signal: signal
+      }
+    );
 
 
     page
@@ -3944,114 +4207,102 @@
 
 
     function resetConfirmButtons() {
-      if (deleteConfirmButton) {
-        deleteConfirmButton.disabled =
-          false;
+      deleteConfirmButton.disabled =
+        false;
 
-        deleteConfirmButton.innerHTML =
-          originalDeleteConfirmHtml;
-      }
+      deleteConfirmButton.innerHTML =
+        originalDeleteConfirmHtml;
 
-      if (unlockConfirmButton) {
-        unlockConfirmButton.disabled =
-          false;
 
-        unlockConfirmButton.innerHTML =
-          originalUnlockConfirmHtml;
-      }
+      unlockConfirmButton.disabled =
+        false;
 
-      if (lockConfirmButton) {
-        lockConfirmButton.disabled =
-          false;
+      unlockConfirmButton.innerHTML =
+        originalUnlockConfirmHtml;
 
-        lockConfirmButton.innerHTML =
-          originalLockConfirmHtml;
-      }
+
+      lockConfirmButton.disabled =
+        false;
+
+      lockConfirmButton.innerHTML =
+        originalLockConfirmHtml;
     }
 
 
     function resetModal() {
       resetConfirmButtons();
 
-      if (deleteForm) {
-        deleteForm.action = "";
 
-        deleteForm.classList.remove(
-          "hidden"
-        );
-      }
+      deleteForm.action =
+        "";
 
-      if (unlockForm) {
-        unlockForm.action = "";
+      deleteForm.classList.remove(
+        "hidden"
+      );
 
-        unlockForm.classList.add(
-          "hidden"
-        );
-      }
 
-      if (lockForm) {
-        lockForm.action = "";
+      unlockForm.action =
+        "";
 
-        lockForm.classList.add(
-          "hidden"
-        );
-      }
+      unlockForm.classList.add(
+        "hidden"
+      );
 
-      if (modalHeader) {
-        modalHeader.classList.remove(
-          "locked"
-        );
-      }
 
-      if (modalIcon) {
-        modalIcon.classList.remove(
-          "locked"
-        );
-      }
+      lockForm.action =
+        "";
 
-      if (deleteIcon) {
-        deleteIcon.hidden =
-          false;
-      }
+      lockForm.classList.add(
+        "hidden"
+      );
 
-      if (lockIcon) {
-        lockIcon.hidden =
-          true;
-      }
 
-      if (modalTitle) {
-        modalTitle.textContent =
-          "Delete Leave?";
-      }
+      modalHeader.classList.remove(
+        "locked"
+      );
 
-      if (modalText) {
-        modalText.textContent =
-          "This leave record will be permanently removed.";
-      }
 
-      if (modalState) {
-        modalState.classList.remove(
-          "locked"
-        );
+      modalIcon.classList.remove(
+        "locked"
+      );
 
-        modalState.classList.add(
-          "unlocked"
-        );
-      }
 
-      if (modalStateText) {
-        modalStateText.textContent =
-          "Unlocked";
-      }
+      deleteIcon.hidden =
+        false;
 
-      if (modalWarning) {
-        modalWarning.classList.remove(
-          "locked"
-        );
 
-        modalWarning.textContent =
-          "This action cannot be undone.";
-      }
+      lockIcon.hidden =
+        true;
+
+
+      modalTitle.textContent =
+        "Delete Leave?";
+
+
+      modalText.textContent =
+        "This leave record will be permanently removed.";
+
+
+      modalState.classList.remove(
+        "locked"
+      );
+
+      modalState.classList.add(
+        "unlocked"
+      );
+
+
+      modalStateText.textContent =
+        "Unlocked";
+
+
+      modalWarning.classList.remove(
+        "locked"
+      );
+
+
+      modalWarning.textContent =
+        "This action cannot be undone.";
     }
 
 
@@ -4059,23 +4310,18 @@
       employeeName,
       leaveDates
     ) {
-      if (modalEmployee) {
-        modalEmployee.textContent =
-          employeeName || "---";
-      }
+      modalEmployee.textContent =
+        employeeName ||
+        "---";
 
-      if (modalDates) {
-        modalDates.textContent =
-          leaveDates || "---";
-      }
+
+      modalDates.textContent =
+        leaveDates ||
+        "---";
     }
 
 
     function showModal() {
-      if (!actionBackdrop) {
-        return;
-      }
-
       actionBackdrop.classList.add(
         "show"
       );
@@ -4089,263 +4335,242 @@
         "leave-list-p-modal-open"
       );
 
-      if (modalClose) {
-        window.requestAnimationFrame(
-          function () {
-            window.requestAnimationFrame(
-              function () {
-                modalClose.focus();
-              }
-            );
-          }
-        );
-      }
+
+      window.requestAnimationFrame(
+        function () {
+          window.requestAnimationFrame(
+            function () {
+              modalClose.focus();
+            }
+          );
+        }
+      );
     }
 
 
     function openDeleteModal(button) {
-      if (
-        !button ||
-        !deleteForm
-      ) {
+      if (!button) {
         return;
       }
 
+
       resetModal();
 
+
       deleteForm.action =
-        button.dataset.action || "";
+        button.dataset.action ||
+        "";
+
 
       populateModal(
         button.dataset.employee,
         button.dataset.dates
       );
+
 
       showModal();
     }
 
 
     function openUnlockModal(button) {
-      if (
-        !button ||
-        !unlockForm
-      ) {
+      if (!button) {
         return;
       }
 
+
       resetModal();
+
 
       unlockForm.action =
         button.dataset.unlockAction ||
         "";
 
+
       unlockForm.classList.remove(
         "hidden"
       );
 
-      if (deleteForm) {
-        deleteForm.classList.add(
-          "hidden"
-        );
-      }
 
-      if (modalHeader) {
-        modalHeader.classList.add(
-          "locked"
-        );
-      }
+      deleteForm.classList.add(
+        "hidden"
+      );
 
-      if (modalIcon) {
-        modalIcon.classList.add(
-          "locked"
-        );
-      }
 
-      if (deleteIcon) {
-        deleteIcon.hidden =
-          true;
-      }
+      modalHeader.classList.add(
+        "locked"
+      );
 
-      if (lockIcon) {
-        lockIcon.hidden =
-          false;
-      }
 
-      if (modalTitle) {
-        modalTitle.textContent =
-          "Leave is Locked";
-      }
+      modalIcon.classList.add(
+        "locked"
+      );
 
-      if (modalText) {
-        modalText.textContent =
-          "This leave has already been finalized and cannot be reviewed, edited or deleted.";
-      }
 
-      if (modalState) {
-        modalState.classList.remove(
-          "unlocked"
-        );
+      deleteIcon.hidden =
+        true;
 
-        modalState.classList.add(
-          "locked"
-        );
-      }
 
-      if (modalStateText) {
-        modalStateText.textContent =
-          "Locked";
-      }
+      lockIcon.hidden =
+        false;
 
-      if (modalWarning) {
-        modalWarning.classList.add(
-          "locked"
-        );
 
-        modalWarning.textContent =
-          "You need the unlock leave permission to unlock this record.";
-      }
+      modalTitle.textContent =
+        "Leave is Locked";
+
+
+      modalText.textContent =
+        "This leave has already been finalized and cannot be reviewed, edited or deleted.";
+
+
+      modalState.classList.remove(
+        "unlocked"
+      );
+
+      modalState.classList.add(
+        "locked"
+      );
+
+
+      modalStateText.textContent =
+        "Locked";
+
+
+      modalWarning.classList.add(
+        "locked"
+      );
+
+
+      modalWarning.textContent =
+        "You need the unlock leave permission to unlock this record.";
+
 
       populateModal(
         button.dataset.employee,
         button.dataset.dates
       );
+
 
       showModal();
     }
 
 
     function openLockModal(button) {
-      if (
-        !button ||
-        !lockForm
-      ) {
+      if (!button) {
         return;
       }
 
+
       resetModal();
+
 
       lockForm.action =
         button.dataset.lockAction ||
         "";
 
+
       lockForm.classList.remove(
         "hidden"
       );
 
-      if (deleteForm) {
-        deleteForm.classList.add(
-          "hidden"
-        );
-      }
 
-      if (unlockForm) {
-        unlockForm.classList.add(
-          "hidden"
-        );
-      }
+      deleteForm.classList.add(
+        "hidden"
+      );
 
-      if (modalHeader) {
-        modalHeader.classList.add(
-          "locked"
-        );
-      }
 
-      if (modalIcon) {
-        modalIcon.classList.add(
-          "locked"
-        );
-      }
+      unlockForm.classList.add(
+        "hidden"
+      );
 
-      if (deleteIcon) {
-        deleteIcon.hidden =
-          true;
-      }
 
-      if (lockIcon) {
-        lockIcon.hidden =
-          false;
-      }
+      modalHeader.classList.add(
+        "locked"
+      );
 
-      if (modalTitle) {
-        modalTitle.textContent =
-          "Lock Leave?";
-      }
 
-      if (modalText) {
-        modalText.textContent =
-          "After locking, this leave cannot be reviewed, edited or deleted until a user with unlock permission unlocks it.";
-      }
+      modalIcon.classList.add(
+        "locked"
+      );
 
-      if (modalState) {
-        modalState.classList.remove(
-          "unlocked"
-        );
 
-        modalState.classList.add(
-          "locked"
-        );
-      }
+      deleteIcon.hidden =
+        true;
 
-      if (modalStateText) {
-        modalStateText.textContent =
-          "Will be locked";
-      }
 
-      if (modalWarning) {
-        modalWarning.classList.add(
-          "locked"
-        );
+      lockIcon.hidden =
+        false;
 
-        modalWarning.textContent =
-          "The unlock leave permission will be required to unlock this record later.";
-      }
+
+      modalTitle.textContent =
+        "Lock Leave?";
+
+
+      modalText.textContent =
+        "After locking, this leave cannot be reviewed, edited or deleted until a user with unlock permission unlocks it.";
+
+
+      modalState.classList.remove(
+        "unlocked"
+      );
+
+      modalState.classList.add(
+        "locked"
+      );
+
+
+      modalStateText.textContent =
+        "Will be locked";
+
+
+      modalWarning.classList.add(
+        "locked"
+      );
+
+
+      modalWarning.textContent =
+        "The unlock leave permission will be required to unlock this record later.";
+
 
       populateModal(
         button.dataset.employee,
         button.dataset.dates
       );
 
+
       showModal();
     }
 
 
     function closeActionModal() {
-      if (!actionBackdrop) {
-        return;
-      }
-
       actionBackdrop.classList.remove(
         "show"
       );
+
 
       actionBackdrop.setAttribute(
         "aria-hidden",
         "true"
       );
 
+
       document.body.classList.remove(
         "leave-list-p-modal-open"
       );
 
+
       resetModal();
 
-      if (modalEmployee) {
-        modalEmployee.textContent =
-          "---";
-      }
 
-      if (modalDates) {
-        modalDates.textContent =
-          "---";
-      }
+      modalEmployee.textContent =
+        "---";
+
+
+      modalDates.textContent =
+        "---";
     }
 
 
     function protectPostForm(form) {
-      if (!form) {
-        return;
-      }
-
       form.addEventListener(
         "submit",
         function (event) {
@@ -4357,10 +4582,14 @@
         }
       );
 
+
       form.addEventListener(
         "keydown",
         function (event) {
-          if (event.key === "Enter") {
+          if (
+            event.key ===
+            "Enter"
+          ) {
             event.preventDefault();
             event.stopPropagation();
           }
@@ -4385,14 +4614,21 @@
         return;
       }
 
+
       button.disabled =
         true;
+
 
       button.innerHTML =
         '<span class="leave-list-p-spinner"></span>' +
         '<span>' +
         loadingText +
         '</span>';
+
+
+      /*
+       * Native form submission deliberately bypasses HTMX.
+       */
 
       HTMLFormElement.prototype
         .submit
@@ -4406,148 +4642,145 @@
       deleteForm
     );
 
+
     protectPostForm(
       unlockForm
     );
+
 
     protectPostForm(
       lockForm
     );
 
 
-    deleteButtons.forEach(
-      function (button) {
-        button.addEventListener(
-          "click",
-          function (event) {
-            event.preventDefault();
-            event.stopPropagation();
+    /*
+     * Use delegated action handling instead of binding every
+     * row button individually. This remains reliable if table
+     * content is replaced later.
+     */
 
-            openDeleteModal(
-              button
-            );
-          },
-          {
-            signal: signal
-          }
-        );
+    page.addEventListener(
+      "click",
+      function (event) {
+        const deleteButton =
+          event.target.closest(
+            ".leave-list-p-delete-button"
+          );
+
+        if (deleteButton) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          openDeleteModal(
+            deleteButton
+          );
+
+          return;
+        }
+
+
+        const unlockButton =
+          event.target.closest(
+            ".leave-list-p-unlock-button"
+          );
+
+        if (unlockButton) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          openUnlockModal(
+            unlockButton
+          );
+
+          return;
+        }
+
+
+        const lockButton =
+          event.target.closest(
+            ".leave-list-p-manual-lock-button"
+          );
+
+        if (lockButton) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          openLockModal(
+            lockButton
+          );
+        }
+      },
+      {
+        signal: signal
       }
     );
 
 
-    unlockButtons.forEach(
-      function (button) {
-        button.addEventListener(
-          "click",
-          function (event) {
-            event.preventDefault();
-            event.stopPropagation();
+    deleteConfirmButton.addEventListener(
+      "click",
+      function (event) {
+        event.preventDefault();
+        event.stopPropagation();
 
-            openUnlockModal(
-              button
-            );
-          },
-          {
-            signal: signal
-          }
+        submitProtectedForm(
+          deleteForm,
+          deleteConfirmButton,
+          "Deleting..."
         );
+      },
+      {
+        signal: signal
       }
     );
 
 
-    manualLockButtons.forEach(
-      function (button) {
-        button.addEventListener(
-          "click",
-          function (event) {
-            event.preventDefault();
-            event.stopPropagation();
+    unlockConfirmButton.addEventListener(
+      "click",
+      function (event) {
+        event.preventDefault();
+        event.stopPropagation();
 
-            openLockModal(
-              button
-            );
-          },
-          {
-            signal: signal
-          }
+        submitProtectedForm(
+          unlockForm,
+          unlockConfirmButton,
+          "Unlocking..."
         );
+      },
+      {
+        signal: signal
       }
     );
 
 
-    if (deleteConfirmButton) {
-      deleteConfirmButton.addEventListener(
-        "click",
-        function (event) {
-          event.preventDefault();
-          event.stopPropagation();
+    lockConfirmButton.addEventListener(
+      "click",
+      function (event) {
+        event.preventDefault();
+        event.stopPropagation();
 
-          submitProtectedForm(
-            deleteForm,
-            deleteConfirmButton,
-            "Deleting..."
-          );
-        },
-        {
-          signal: signal
-        }
-      );
-    }
+        submitProtectedForm(
+          lockForm,
+          lockConfirmButton,
+          "Locking..."
+        );
+      },
+      {
+        signal: signal
+      }
+    );
 
 
-    if (unlockConfirmButton) {
-      unlockConfirmButton.addEventListener(
-        "click",
-        function (event) {
-          event.preventDefault();
-          event.stopPropagation();
+    modalClose.addEventListener(
+      "click",
+      function (event) {
+        event.preventDefault();
 
-          submitProtectedForm(
-            unlockForm,
-            unlockConfirmButton,
-            "Unlocking..."
-          );
-        },
-        {
-          signal: signal
-        }
-      );
-    }
-
-
-    if (lockConfirmButton) {
-      lockConfirmButton.addEventListener(
-        "click",
-        function (event) {
-          event.preventDefault();
-          event.stopPropagation();
-
-          submitProtectedForm(
-            lockForm,
-            lockConfirmButton,
-            "Locking..."
-          );
-        },
-        {
-          signal: signal
-        }
-      );
-    }
-
-
-    if (modalClose) {
-      modalClose.addEventListener(
-        "click",
-        function (event) {
-          event.preventDefault();
-
-          closeActionModal();
-        },
-        {
-          signal: signal
-        }
-      );
-    }
+        closeActionModal();
+      },
+      {
+        signal: signal
+      }
+    );
 
 
     modalCancelButtons.forEach(
@@ -4567,53 +4800,54 @@
     );
 
 
-    if (actionBackdrop) {
-      actionBackdrop.addEventListener(
-        "mousedown",
-        function (event) {
-          if (
-            event.target ===
-            actionBackdrop
-          ) {
-            closeActionModal();
-          }
-        },
-        {
-          signal: signal
+    actionBackdrop.addEventListener(
+      "mousedown",
+      function (event) {
+        if (
+          event.target ===
+          actionBackdrop
+        ) {
+          closeActionModal();
         }
-      );
+      },
+      {
+        signal: signal
+      }
+    );
 
-      actionBackdrop.addEventListener(
-        "click",
-        function (event) {
-          if (
-            !event.target.closest(
-              ".leave-list-p-modal"
-            )
-          ) {
-            closeActionModal();
-          }
-        },
-        {
-          signal: signal
+
+    actionBackdrop.addEventListener(
+      "click",
+      function (event) {
+        if (
+          !event.target.closest(
+            ".leave-list-p-modal"
+          )
+        ) {
+          closeActionModal();
         }
-      );
-    }
+      },
+      {
+        signal: signal
+      }
+    );
 
 
     document.addEventListener(
       "keydown",
       function (event) {
         if (
-          event.key !== "Escape"
+          event.key !==
+          "Escape"
         ) {
           return;
         }
 
+
         closeDateSelect();
 
+
         if (
-          actionBackdrop &&
           actionBackdrop.classList.contains(
             "show"
           )
@@ -4634,47 +4868,342 @@
         signal: signal
       }
     );
+
+
+    return true;
   }
 
 
-  function reinitializeLeaveListPage() {
+  function bootLeaveListPage(root) {
     const page =
-      document.querySelector(
-        PAGE_SELECTOR
+      getLeaveListPage(
+        root ||
+        document
       );
 
-    if (page) {
+
+    if (!page) {
+      if (
+        window.__leaveListActivePage &&
+        !document.documentElement.contains(
+          window.__leaveListActivePage
+        )
+      ) {
+        destroyLeaveListRuntime();
+      }
+
+      return;
+    }
+
+
+    clearLeaveListMasterLoader();
+
+
+    if (
+      window.__leaveListActivePage &&
+      window.__leaveListActivePage !==
+        page
+    ) {
+      destroyLeaveListRuntime();
+
       page.dataset.leaveListInitialized =
         "false";
     }
 
-    initializeLeaveListPage();
+
+    window.requestAnimationFrame(
+      function () {
+        const initialized =
+          initializeLeaveListPage(
+            page
+          );
+
+
+        /*
+         * The first master/HTMX lifecycle event can occur
+         * before modal/filter nodes are completely inserted.
+         * Retry after the swap has settled.
+         */
+
+        if (
+          !initialized &&
+          document.documentElement.contains(
+            page
+          )
+        ) {
+          window.setTimeout(
+            function () {
+              if (
+                document.documentElement.contains(
+                  page
+                )
+              ) {
+                initializeLeaveListPage(
+                  page
+                );
+              }
+            },
+            60
+          );
+        }
+      }
+    );
   }
 
 
-  initializeLeaveListPage();
+  window.__leaveListBoot =
+    bootLeaveListPage;
+
+
+  /*
+   * Initial normal page load.
+   */
 
   if (
-    !window.leaveListGlobalListenersBound
+    document.readyState ===
+    "loading"
   ) {
-    window.leaveListGlobalListenersBound =
-      true;
-
     document.addEventListener(
       "DOMContentLoaded",
-      initializeLeaveListPage
+      function () {
+        window.__leaveListBoot?.(
+          document
+        );
+      },
+      {
+        once: true
+      }
     );
 
-    document.addEventListener(
-      "htmx:afterSwap",
-      reinitializeLeaveListPage
+  } else {
+
+    window.__leaveListBoot?.(
+      document
     );
+  }
+
+
+  /*
+   * Bind the global lifecycle listeners once.
+   *
+   * Every handler calls window.__leaveListBoot instead of
+   * closing over an old initializer. When this template is
+   * loaded again, window.__leaveListBoot points at the newest
+   * implementation.
+   */
+
+  if (
+    !window.__leaveListLifecycleBound
+  ) {
+    window.__leaveListLifecycleBound =
+      true;
+
 
     document.addEventListener(
       "master:page-loaded",
-      reinitializeLeaveListPage
+      function (event) {
+        window.__leaveListBoot?.(
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : document
+        );
+      }
+    );
+
+
+    document.addEventListener(
+      "htmx:afterSwap",
+      function (event) {
+        window.__leaveListBoot?.(
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : document
+        );
+      }
+    );
+
+
+    document.addEventListener(
+      "htmx:afterSettle",
+      function (event) {
+        window.__leaveListBoot?.(
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : document
+        );
+      }
+    );
+
+
+    document.addEventListener(
+      "htmx:load",
+      function (event) {
+        window.__leaveListBoot?.(
+          event.detail &&
+          event.detail.elt
+            ? event.detail.elt
+            : document
+        );
+      }
+    );
+
+
+    document.addEventListener(
+      "htmx:historyRestore",
+      function () {
+        const page =
+          getLeaveListPage(
+            document
+          );
+
+        if (page) {
+          page.dataset.leaveListInitialized =
+            "false";
+        }
+
+
+        window.__leaveListBoot?.(
+          document
+        );
+      }
+    );
+
+
+    /*
+     * Clean the active controller before HTMX removes the page.
+     */
+
+    document.addEventListener(
+      "htmx:beforeCleanupElement",
+      function (event) {
+        const activePage =
+          window.__leaveListActivePage;
+
+        if (!activePage) {
+          return;
+        }
+
+
+        const cleanupElement =
+          event.detail &&
+          event.detail.elt
+            ? event.detail.elt
+            : null;
+
+
+        if (
+          cleanupElement &&
+          (
+            cleanupElement ===
+              activePage ||
+            cleanupElement.contains?.(
+              activePage
+            )
+          )
+        ) {
+          destroyLeaveListRuntime();
+        }
+      }
+    );
+
+
+    window.addEventListener(
+      "pageshow",
+      function (event) {
+        const page =
+          getLeaveListPage(
+            document
+          );
+
+
+        if (
+          event.persisted &&
+          page
+        ) {
+          page.dataset.leaveListInitialized =
+            "false";
+        }
+
+
+        window.__leaveListBoot?.(
+          document
+        );
+      }
     );
   }
+
+
+  /*
+   * Some custom master loaders replace #master-main-content
+   * without emitting every normal HTMX lifecycle event.
+   *
+   * Observe only child-list changes and boot only when a new
+   * or uninitialized Leave Management page is present. It
+   * therefore does not continuously reinitialize the page.
+   */
+
+  if (
+    !window.__leaveListMutationObserver
+  ) {
+    window.__leaveListMutationObserver =
+      new MutationObserver(
+        function () {
+          const page =
+            getLeaveListPage(
+              document
+            );
+
+
+          if (!page) {
+            if (
+              window.__leaveListActivePage &&
+              !document.documentElement.contains(
+                window.__leaveListActivePage
+              )
+            ) {
+              destroyLeaveListRuntime();
+            }
+
+            return;
+          }
+
+
+          if (
+            page.dataset.leaveListInitialized !==
+              "true" ||
+            window.__leaveListActivePage !==
+              page ||
+            !window.__leaveListRuntime
+          ) {
+            window.__leaveListBoot?.(
+              document
+            );
+          }
+        }
+      );
+
+
+    window.__leaveListMutationObserver.observe(
+      document.documentElement,
+      {
+        childList: true,
+        subtree: true
+      }
+    );
+  }
+
+
+  /*
+   * Final immediate attempt. Safe because initialization is
+   * guarded by the current page/runtime reference.
+   */
+
+  window.__leaveListBoot?.(
+    document
+  );
 })();
 </script>
 {% endblock %}
