@@ -1545,9 +1545,10 @@
 </style>
 
 
-
 <div
   class="user-management-page"
+  id="userManagementPage"
+  hx-boost="false"
   data-user-list-url="{% url 'user_list' %}"
   data-current-user-id="{{ request.user.id }}"
   data-can-edit-user="{% if request.user.is_superuser or perms.auth.change_user %}true{% else %}false{% endif %}"
@@ -1586,6 +1587,7 @@
             href="{% url 'user_suggestion_list' %}"
             class="um-hero-button um-suggestion-button"
             id="viewSuggestionsBtn"
+            hx-boost="false"
             {% if pending_suggestions_count <= 0 %}
               style="display:none;"
             {% endif %}
@@ -1605,6 +1607,7 @@
           <a
             href="{% url 'user_create' %}"
             class="um-hero-button um-create-button"
+            hx-boost="false"
           >
             Create User
           </a>
@@ -1750,6 +1753,7 @@
         method="get"
         action="{% url 'user_list' %}"
         id="userFilterForm"
+        hx-boost="false"
       >
         <div class="um-filter-grid">
           <div class="um-filter-group search">
@@ -2475,107 +2479,355 @@
 (function () {
   "use strict";
 
+  function clearUserManagementMasterLoader() {
+    const loader =
+      document.getElementById(
+        "masterHtmxLoader"
+      );
+
+    if (loader) {
+      loader.classList.remove(
+        "htmx-request"
+      );
+
+      loader.removeAttribute(
+        "aria-busy"
+      );
+
+      loader.style.removeProperty(
+        "pointer-events"
+      );
+    }
+
+    if (document.body) {
+      document.body.classList.remove(
+        "htmx-request"
+      );
+    }
+
+    if (document.documentElement) {
+      document.documentElement.classList.remove(
+        "htmx-request"
+      );
+    }
+  }
+
+
+  function cleanupUserManagementRuntime() {
+    if (
+      window.userManagementAbortController
+    ) {
+      window.userManagementAbortController.abort();
+      window.userManagementAbortController = null;
+    }
+
+    if (
+      window.userManagementObserver
+    ) {
+      window.userManagementObserver.disconnect();
+      window.userManagementObserver = null;
+    }
+
+    if (
+      window.userManagementListRequestController
+    ) {
+      window.userManagementListRequestController.abort();
+      window.userManagementListRequestController = null;
+    }
+
+    document.body?.classList.remove(
+      "user-modal-open"
+    );
+
+    clearUserManagementMasterLoader();
+  }
+
+
   function initializeUserManagementPage() {
-    const userPage = document.querySelector(".user-management-page");
+    const userPage =
+      document.getElementById(
+        "userManagementPage"
+      ) ||
+      document.querySelector(
+        ".user-management-page"
+      );
 
     if (!userPage) {
       return;
     }
 
-    if (userPage.dataset.initialized === "true") {
+    clearUserManagementMasterLoader();
+
+    if (
+      userPage.dataset.initialized === "true" &&
+      window.__userManagementActivePage ===
+        userPage
+    ) {
       return;
     }
 
-    userPage.dataset.initialized = "true";
+    if (
+      window.__userManagementActivePage &&
+      window.__userManagementActivePage !==
+        userPage
+    ) {
+      cleanupUserManagementRuntime();
+    }
 
-    if (window.userManagementAbortController) {
+    userPage.dataset.initialized =
+      "true";
+
+    window.__userManagementActivePage =
+      userPage;
+
+    if (
+      window.userManagementAbortController
+    ) {
       window.userManagementAbortController.abort();
     }
 
-    if (window.userManagementObserver) {
+    if (
+      window.userManagementObserver
+    ) {
       window.userManagementObserver.disconnect();
     }
 
-    if (window.userManagementListRequestController) {
+    if (
+      window.userManagementListRequestController
+    ) {
       window.userManagementListRequestController.abort();
     }
 
-    const controller = new AbortController();
-    const signal = controller.signal;
+    const controller =
+      new AbortController();
 
-    window.userManagementAbortController = controller;
+    const signal =
+      controller.signal;
 
-    const userListUrl = userPage.dataset.userListUrl;
-    const currentUserId = Number(userPage.dataset.currentUserId || 0);
+    window.userManagementAbortController =
+      controller;
+
+    const userListUrl =
+      userPage.dataset.userListUrl;
+
+    const currentUserId =
+      Number(
+        userPage.dataset.currentUserId ||
+        0
+      );
 
     const permissions = {
-      can_edit: userPage.dataset.canEditUser === "true",
-      can_delete: userPage.dataset.canDeleteUser === "true"
+      can_edit:
+        userPage.dataset.canEditUser ===
+        "true",
+
+      can_delete:
+        userPage.dataset.canDeleteUser ===
+        "true"
     };
 
-    const searchInput = document.getElementById("userSearchInput");
-    const shiftFilter = document.getElementById("shiftFilter");
-    const factoryFilter = document.getElementById("factoryCategoryFilter");
-    const deviceFilter = document.getElementById("deviceFilter");
-    const clearButton = document.getElementById("clearUserFilterBtn");
+    const searchInput =
+      document.getElementById(
+        "userSearchInput"
+      );
 
-    const statCards = Array.from(
-      userPage.querySelectorAll(".um-stat-card")
-    );
+    const shiftFilter =
+      document.getElementById(
+        "shiftFilter"
+      );
 
-    const suggestions = document.getElementById("userSuggestions");
+    const factoryFilter =
+      document.getElementById(
+        "factoryCategoryFilter"
+      );
 
-    const suggestionItems = Array.from(
-      userPage.querySelectorAll(".user-suggestion-item")
-    );
+    const deviceFilter =
+      document.getElementById(
+        "deviceFilter"
+      );
 
-    const noSuggestion = document.getElementById("noSuggestion");
-    const tableLoader = document.getElementById("tableLoader");
-    const infiniteLoader = document.getElementById("infiniteLoader");
-    const infiniteSentinel = document.getElementById("infiniteSentinel");
-    const tableBody = document.getElementById("userTableBody");
-    const mobileList = document.getElementById("mobileUserList");
+    const clearButton =
+      document.getElementById(
+        "clearUserFilterBtn"
+      );
 
-    const statTotal = document.getElementById("statTotalUsers");
-    const statActive = document.getElementById("statActiveUsers");
-    const statInactive = document.getElementById("statInactiveUsers");
+    const statCards =
+      Array.from(
+        userPage.querySelectorAll(
+          ".um-stat-card"
+        )
+      );
 
-    const deleteBackdrop = document.getElementById("deleteModalBackdrop");
-    const deleteForm = document.getElementById("deleteUserForm");
-    const deleteClose = document.getElementById("deleteModalClose");
-    const deleteCancel = document.getElementById("deleteCancelBtn");
-    const deleteUsername = document.getElementById("deleteUsername");
+    const suggestions =
+      document.getElementById(
+        "userSuggestions"
+      );
 
-    const syncButton = document.getElementById("syncUsersBtn");
-    const syncBackdrop = document.getElementById("syncModalBackdrop");
-    const syncClose = document.getElementById("syncModalClose");
-    const syncDone = document.getElementById("syncDoneBtn");
-    const syncActions = document.getElementById("syncModalActions");
-    const syncProgress = document.getElementById("syncProgressBar");
-    const syncStatus = document.getElementById("syncStatusText");
-    const syncMessage = document.getElementById("syncSuccessBox");
+    const suggestionItems =
+      Array.from(
+        userPage.querySelectorAll(
+          ".user-suggestion-item"
+        )
+      );
 
-    const suggestionsButton = document.getElementById("viewSuggestionsBtn");
-    const suggestionBadge = document.getElementById(
-      "pendingSuggestionBadge"
-    );
+    const noSuggestion =
+      document.getElementById(
+        "noSuggestion"
+      );
 
-    const pageSize = 20;
-    const autoLoadMargin = 260;
+    const tableLoader =
+      document.getElementById(
+        "tableLoader"
+      );
 
-    let currentPage = 1;
-    let hasNextPage = false;
-    let isLoading = false;
-    let activeStatus = "";
-    let debounceTimer = null;
-    let listRequestController = null;
-    let requestSequence = 0;
-    let autoLoadTimer = null;
+    const infiniteLoader =
+      document.getElementById(
+        "infiniteLoader"
+      );
 
-    const loadedUserIds = new Set();
+    const infiniteSentinel =
+      document.getElementById(
+        "infiniteSentinel"
+      );
+
+    const tableBody =
+      document.getElementById(
+        "userTableBody"
+      );
+
+    const mobileList =
+      document.getElementById(
+        "mobileUserList"
+      );
+
+    const statTotal =
+      document.getElementById(
+        "statTotalUsers"
+      );
+
+    const statActive =
+      document.getElementById(
+        "statActiveUsers"
+      );
+
+    const statInactive =
+      document.getElementById(
+        "statInactiveUsers"
+      );
+
+    const deleteBackdrop =
+      document.getElementById(
+        "deleteModalBackdrop"
+      );
+
+    const deleteForm =
+      document.getElementById(
+        "deleteUserForm"
+      );
+
+    const deleteClose =
+      document.getElementById(
+        "deleteModalClose"
+      );
+
+    const deleteCancel =
+      document.getElementById(
+        "deleteCancelBtn"
+      );
+
+    const deleteUsername =
+      document.getElementById(
+        "deleteUsername"
+      );
+
+    const syncButton =
+      document.getElementById(
+        "syncUsersBtn"
+      );
+
+    const syncBackdrop =
+      document.getElementById(
+        "syncModalBackdrop"
+      );
+
+    const syncClose =
+      document.getElementById(
+        "syncModalClose"
+      );
+
+    const syncDone =
+      document.getElementById(
+        "syncDoneBtn"
+      );
+
+    const syncActions =
+      document.getElementById(
+        "syncModalActions"
+      );
+
+    const syncProgress =
+      document.getElementById(
+        "syncProgressBar"
+      );
+
+    const syncStatus =
+      document.getElementById(
+        "syncStatusText"
+      );
+
+    const syncMessage =
+      document.getElementById(
+        "syncSuccessBox"
+      );
+
+    const suggestionsButton =
+      document.getElementById(
+        "viewSuggestionsBtn"
+      );
+
+    const suggestionBadge =
+      document.getElementById(
+        "pendingSuggestionBadge"
+      );
+
+    const pageSize =
+      20;
+
+    const autoLoadMargin =
+      260;
+
+    let currentPage =
+      1;
+
+    let hasNextPage =
+      false;
+
+    let isLoading =
+      false;
+
+    let activeStatus =
+      "";
+
+    let debounceTimer =
+      null;
+
+    let listRequestController =
+      null;
+
+    let requestSequence =
+      0;
+
+    let autoLoadTimer =
+      null;
+
+    const loadedUserIds =
+      new Set();
+
 
     function escapeHtml(value) {
-      return String(value ?? "")
+      return String(
+        value ?? ""
+      )
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -2583,27 +2835,46 @@
         .replace(/'/g, "&#039;");
     }
 
+
     function getInitial(value) {
-      const text = String(value || "").trim();
+      const text =
+        String(
+          value || ""
+        ).trim();
 
       return text
         ? text.charAt(0).toUpperCase()
         : "?";
     }
 
+
     function getCookie(name) {
-      const cookies = document.cookie
-        .split(";")
-        .map(function (item) {
-          return item.trim();
-        });
+      const cookies =
+        document.cookie
+          .split(";")
+          .map(
+            function (item) {
+              return item.trim();
+            }
+          );
 
-      for (let index = 0; index < cookies.length; index += 1) {
-        const cookie = cookies[index];
+      for (
+        let index = 0;
+        index < cookies.length;
+        index += 1
+      ) {
+        const cookie =
+          cookies[index];
 
-        if (cookie.startsWith(name + "=")) {
+        if (
+          cookie.startsWith(
+            name + "="
+          )
+        ) {
           return decodeURIComponent(
-            cookie.substring(name.length + 1)
+            cookie.substring(
+              name.length + 1
+            )
           );
         }
       }
@@ -2611,194 +2882,279 @@
       return "";
     }
 
+
     function closeSuggestions() {
       if (suggestions) {
-        suggestions.classList.remove("show");
+        suggestions.classList.remove(
+          "show"
+        );
       }
     }
 
+
     function closeSelects(exception) {
       userPage
-        .querySelectorAll("[data-custom-select].open")
-        .forEach(function (select) {
-          if (select === exception) {
-            return;
-          }
+        .querySelectorAll(
+          "[data-custom-select].open"
+        )
+        .forEach(
+          function (select) {
+            if (
+              select === exception
+            ) {
+              return;
+            }
 
-          select.classList.remove("open");
-
-          const trigger = select.querySelector(
-            ".um-select-trigger"
-          );
-
-          if (trigger) {
-            trigger.setAttribute(
-              "aria-expanded",
-              "false"
+            select.classList.remove(
+              "open"
             );
+
+            const trigger =
+              select.querySelector(
+                ".um-select-trigger"
+              );
+
+            if (trigger) {
+              trigger.setAttribute(
+                "aria-expanded",
+                "false"
+              );
+            }
           }
-        });
+        );
     }
+
 
     function closeMenus() {
       closeSuggestions();
       closeSelects();
     }
 
+
     function filterSuggestions(value) {
-      const keyword = String(value || "")
-        .toLowerCase()
-        .trim();
-
-      let visible = 0;
-
-      suggestionItems.forEach(function (item) {
-        const matches = String(item.dataset.value || "")
+      const keyword =
+        String(
+          value || ""
+        )
           .toLowerCase()
-          .includes(keyword);
+          .trim();
 
-        item.style.display = matches
-          ? "flex"
-          : "none";
+      let visible =
+        0;
 
-        if (matches) {
-          visible += 1;
+      suggestionItems.forEach(
+        function (item) {
+          const matches =
+            String(
+              item.dataset.value || ""
+            )
+              .toLowerCase()
+              .includes(keyword);
+
+          item.style.display =
+            matches
+              ? "flex"
+              : "none";
+
+          if (matches) {
+            visible += 1;
+          }
         }
-      });
+      );
 
       if (noSuggestion) {
-        noSuggestion.style.display = visible === 0
-          ? "block"
-          : "none";
+        noSuggestion.style.display =
+          visible === 0
+            ? "block"
+            : "none";
       }
     }
 
+
     function refreshSelect(inputId) {
-      const box = userPage.querySelector(
-        '[data-custom-select][data-input="' +
-        inputId +
-        '"]'
-      );
+      const box =
+        userPage.querySelector(
+          '[data-custom-select][data-input="' +
+          inputId +
+          '"]'
+        );
 
-      const input = document.getElementById(inputId);
+      const input =
+        document.getElementById(
+          inputId
+        );
 
-      if (!box || !input) {
+      if (
+        !box ||
+        !input
+      ) {
         return;
       }
 
-      const options = box.querySelectorAll(
-        ".um-select-option"
-      );
-
-      const display = box.querySelector(
-        ".um-select-text"
-      );
-
-      let selected = null;
-
-      options.forEach(function (option) {
-        const active =
-          String(option.dataset.value || "") ===
-          String(input.value || "");
-
-        option.classList.toggle(
-          "active",
-          active
+      const options =
+        box.querySelectorAll(
+          ".um-select-option"
         );
 
-        if (active) {
-          selected = option;
+      const display =
+        box.querySelector(
+          ".um-select-text"
+        );
+
+      let selected =
+        null;
+
+      options.forEach(
+        function (option) {
+          const active =
+            String(
+              option.dataset.value ||
+              ""
+            ) ===
+            String(
+              input.value ||
+              ""
+            );
+
+          option.classList.toggle(
+            "active",
+            active
+          );
+
+          if (active) {
+            selected = option;
+          }
         }
-      });
+      );
 
       if (!selected) {
-        selected = box.querySelector(
-          '.um-select-option[data-value=""]'
-        );
+        selected =
+          box.querySelector(
+            '.um-select-option[data-value=""]'
+          );
 
-        input.value = "";
+        input.value =
+          "";
       }
 
-      if (selected && display) {
+      if (
+        selected &&
+        display
+      ) {
         display.textContent =
           selected.dataset.label ||
           selected.textContent.trim();
       }
     }
 
+
     userPage
-      .querySelectorAll("[data-custom-select]")
-      .forEach(function (box) {
-        const inputId = box.dataset.input;
-        const input = document.getElementById(inputId);
-        const trigger = box.querySelector(
-          ".um-select-trigger"
-        );
+      .querySelectorAll(
+        "[data-custom-select]"
+      )
+      .forEach(
+        function (box) {
+          const inputId =
+            box.dataset.input;
 
-        if (!input || !trigger) {
-          return;
-        }
-
-        refreshSelect(inputId);
-
-        trigger.addEventListener(
-          "click",
-          function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-
-            closeSuggestions();
-
-            const shouldOpen = !box.classList.contains(
-              "open"
+          const input =
+            document.getElementById(
+              inputId
             );
 
-            closeSelects(box);
-
-            box.classList.toggle(
-              "open",
-              shouldOpen
+          const trigger =
+            box.querySelector(
+              ".um-select-trigger"
             );
 
-            trigger.setAttribute(
-              "aria-expanded",
-              String(shouldOpen)
-            );
-          },
-          {
-            signal: signal
+          if (
+            !input ||
+            !trigger
+          ) {
+            return;
           }
-        );
 
-        box
-          .querySelectorAll(".um-select-option")
-          .forEach(function (option) {
-            option.addEventListener(
-              "click",
-              function (event) {
-                event.preventDefault();
-                event.stopPropagation();
+          refreshSelect(
+            inputId
+          );
 
-                input.value =
-                  option.dataset.value || "";
+          trigger.addEventListener(
+            "click",
+            function (event) {
+              event.preventDefault();
+              event.stopPropagation();
 
-                refreshSelect(inputId);
+              closeSuggestions();
 
-                box.classList.remove("open");
-
-                trigger.setAttribute(
-                  "aria-expanded",
-                  "false"
+              const shouldOpen =
+                !box.classList.contains(
+                  "open"
                 );
 
-                loadUsers(1, false);
-              },
-              {
-                signal: signal
+              closeSelects(
+                box
+              );
+
+              box.classList.toggle(
+                "open",
+                shouldOpen
+              );
+
+              trigger.setAttribute(
+                "aria-expanded",
+                String(
+                  shouldOpen
+                )
+              );
+            },
+            {
+              signal: signal
+            }
+          );
+
+          box
+            .querySelectorAll(
+              ".um-select-option"
+            )
+            .forEach(
+              function (option) {
+                option.addEventListener(
+                  "click",
+                  function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    input.value =
+                      option.dataset.value ||
+                      "";
+
+                    refreshSelect(
+                      inputId
+                    );
+
+                    box.classList.remove(
+                      "open"
+                    );
+
+                    trigger.setAttribute(
+                      "aria-expanded",
+                      "false"
+                    );
+
+                    loadUsers(
+                      1,
+                      false
+                    );
+                  },
+                  {
+                    signal: signal
+                  }
+                );
               }
             );
-          });
-      });
+        }
+      );
+
 
     function closeToast(toast) {
       if (toast) {
@@ -2806,46 +3162,79 @@
       }
     }
 
-    document
-      .querySelectorAll(".user-toast")
-      .forEach(function (toast) {
-        const closeButton = toast.querySelector(
-          ".user-toast-close"
-        );
 
-        if (closeButton) {
-          closeButton.addEventListener(
-            "click",
+    document
+      .querySelectorAll(
+        ".user-toast"
+      )
+      .forEach(
+        function (toast) {
+          const closeButton =
+            toast.querySelector(
+              ".user-toast-close"
+            );
+
+          if (closeButton) {
+            closeButton.addEventListener(
+              "click",
+              function () {
+                closeToast(
+                  toast
+                );
+              },
+              {
+                signal: signal
+              }
+            );
+          }
+
+          window.setTimeout(
             function () {
-              closeToast(toast);
+              closeToast(
+                toast
+              );
             },
-            {
-              signal: signal
-            }
+            4500
           );
         }
-
-        window.setTimeout(function () {
-          closeToast(toast);
-        }, 4500);
-      });
-
-    function createToast(type, title, message) {
-      let container = document.getElementById(
-        "userToastContainer"
       );
 
-      if (!container) {
-        container = document.createElement("div");
-        container.id = "userToastContainer";
-        container.className = "user-toast-container";
 
-        document.body.appendChild(container);
+    function createToast(
+      type,
+      title,
+      message
+    ) {
+      let container =
+        document.getElementById(
+          "userToastContainer"
+        );
+
+      if (!container) {
+        container =
+          document.createElement(
+            "div"
+          );
+
+        container.id =
+          "userToastContainer";
+
+        container.className =
+          "user-toast-container";
+
+        document.body.appendChild(
+          container
+        );
       }
 
-      const toast = document.createElement("div");
+      const toast =
+        document.createElement(
+          "div"
+        );
 
-      toast.className = "user-toast " + type;
+      toast.className =
+        "user-toast " +
+        type;
 
       toast.innerHTML =
         '<div class="user-toast-copy">' +
@@ -2858,11 +3247,14 @@
         "</div>" +
         '<button type="button" class="user-toast-close">×</button>';
 
-      container.appendChild(toast);
-
-      const closeButton = toast.querySelector(
-        ".user-toast-close"
+      container.appendChild(
+        toast
       );
+
+      const closeButton =
+        toast.querySelector(
+          ".user-toast-close"
+        );
 
       if (closeButton) {
         closeButton.addEventListener(
@@ -2873,13 +3265,18 @@
         );
       }
 
-      window.setTimeout(function () {
-        toast.remove();
-      }, 4500);
+      window.setTimeout(
+        function () {
+          toast.remove();
+        },
+        4500
+      );
     }
 
+
     function buildUrl(pageNumber) {
-      const params = new URLSearchParams();
+      const params =
+        new URLSearchParams();
 
       if (
         searchInput &&
@@ -2930,12 +3327,17 @@
 
       params.set(
         "page",
-        String(pageNumber || 1)
+        String(
+          pageNumber ||
+          1
+        )
       );
 
       params.set(
         "page_size",
-        String(pageSize)
+        String(
+          pageSize
+        )
       );
 
       return (
@@ -2945,8 +3347,10 @@
       );
     }
 
+
     function buildBrowserUrl() {
-      const params = new URLSearchParams();
+      const params =
+        new URLSearchParams();
 
       if (
         searchInput &&
@@ -2995,12 +3399,16 @@
         );
       }
 
-      const queryString = params.toString();
+      const queryString =
+        params.toString();
 
       return queryString
-        ? userListUrl + "?" + queryString
+        ? userListUrl +
+          "?" +
+          queryString
         : userListUrl;
     }
+
 
     function renderStatus(user) {
       return user.is_active
@@ -3008,14 +3416,22 @@
         : '<span class="um-pill um-status-inactive">Inactive</span>';
     }
 
-    function renderActions(user, userPermissions) {
+
+    function renderActions(
+      user,
+      userPermissions
+    ) {
       let html =
         '<div class="um-action-stack">';
 
-      if (userPermissions.can_edit) {
+      if (
+        userPermissions.can_edit
+      ) {
         html +=
           '<a href="' +
-          escapeHtml(user.edit_url) +
+          escapeHtml(
+            user.edit_url
+          ) +
           '" class="um-action-button um-edit-button" ' +
           'title="Edit user" aria-label="Edit user" ' +
           'hx-boost="false">✎</a>';
@@ -3024,307 +3440,453 @@
       if (
         userPermissions.can_delete &&
         !user.is_superuser &&
-        Number(user.id) !== currentUserId
+        Number(user.id) !==
+          currentUserId
       ) {
         html +=
           '<button type="button" ' +
           'class="um-action-button um-delete-button delete-user-btn" ' +
           'data-action="' +
-          escapeHtml(user.delete_url) +
+          escapeHtml(
+            user.delete_url
+          ) +
           '" data-username="' +
-          escapeHtml(user.username) +
+          escapeHtml(
+            user.username
+          ) +
           '" title="Delete user" aria-label="Delete user">×</button>';
       }
 
-      html += "</div>";
+      html +=
+        "</div>";
 
       return html;
     }
 
-    function renderRows(users, userPermissions) {
+
+    function renderRows(
+      users,
+      userPermissions
+    ) {
       return users
-        .map(function (user) {
-          const deviceText =
-            user.device_id ||
-            user.deviceid ||
-            "-";
+        .map(
+          function (user) {
+            const deviceText =
+              user.device_id ||
+              user.deviceid ||
+              "-";
 
-          const shiftText =
-            user.shift_display ||
-            user.shift_category ||
-            "-";
+            const shiftText =
+              user.shift_display ||
+              user.shift_category ||
+              "-";
 
-          return (
-            '<tr data-user-id="' +
-            escapeHtml(user.id) +
-            '">' +
-              '<td class="um-col-user">' +
-                '<div class="um-user-cell">' +
-                  '<div class="um-user-avatar">' +
-                    escapeHtml(
-                      getInitial(user.username)
-                    ) +
-                  "</div>" +
-                  '<div class="um-user-copy">' +
-                    '<div class="um-username">' +
-                      escapeHtml(user.username) +
-                    "</div>" +
-                    '<div class="um-fullname">' +
-                      escapeHtml(
-                        user.display_name ||
-                        "No Name"
-                      ) +
-                    "</div>" +
-                  "</div>" +
-                "</div>" +
-              "</td>" +
-              '<td class="um-col-enroll">' +
-                '<div class="um-enroll-box">' +
-                  '<div class="um-enroll-icon">◎</div>' +
-                  '<div class="um-enroll-copy">' +
-                    '<div class="um-enroll-id">' +
-                      escapeHtml(
-                        user.enrollid || "-"
-                      ) +
-                    "</div>" +
-                    '<div class="um-device-name">' +
-                      escapeHtml(deviceText) +
-                    "</div>" +
-                  "</div>" +
-                "</div>" +
-              "</td>" +
-              '<td class="um-col-role">' +
-                '<span class="um-pill um-role-pill">' +
-                  '<span class="um-pill-text">' +
-                    escapeHtml(
-                      user.groups_text ||
-                      "No Role"
-                    ) +
-                  "</span>" +
-                "</span>" +
-              "</td>" +
-              '<td class="um-col-shift">' +
-                '<span class="um-pill um-shift-pill">' +
-                  '<span class="um-pill-text">' +
-                    escapeHtml(shiftText) +
-                  "</span>" +
-                "</span>" +
-              "</td>" +
-              '<td class="um-col-factory">' +
-                '<span class="um-pill um-factory-pill">' +
-                  '<span class="um-pill-text">' +
-                    escapeHtml(
-                      user.factory_display ||
-                      "-"
-                    ) +
-                  "</span>" +
-                "</span>" +
-              "</td>" +
-              '<td class="um-col-status">' +
-                renderStatus(user) +
-              "</td>" +
-              '<td class="um-col-action">' +
-                renderActions(
-                  user,
-                  userPermissions
-                ) +
-              "</td>" +
-            "</tr>"
-          );
-        })
-        .join("");
-    }
-
-    function renderMobile(users, userPermissions) {
-      return users
-        .map(function (user) {
-          const deviceText =
-            user.device_id ||
-            user.deviceid ||
-            "-";
-
-          const shiftText =
-            user.shift_display ||
-            user.shift_category ||
-            "-";
-
-          let actionHtml = "";
-
-          if (userPermissions.can_edit) {
-            actionHtml +=
-              '<a href="' +
-              escapeHtml(user.edit_url) +
-              '" class="um-mobile-action um-edit-button" ' +
-              'hx-boost="false">Edit</a>';
-          }
-
-          if (
-            userPermissions.can_delete &&
-            !user.is_superuser &&
-            Number(user.id) !== currentUserId
-          ) {
-            actionHtml +=
-              '<button type="button" ' +
-              'class="um-mobile-action um-delete-button delete-user-btn" ' +
-              'data-action="' +
-              escapeHtml(user.delete_url) +
-              '" data-username="' +
-              escapeHtml(user.username) +
-              '">Delete</button>';
-          }
-
-          return (
-            '<article class="um-mobile-card" data-user-id="' +
-            escapeHtml(user.id) +
-            '">' +
-              '<div class="um-mobile-header">' +
-                '<div class="um-mobile-user">' +
-                  '<div class="um-user-avatar">' +
-                    escapeHtml(
-                      getInitial(user.username)
-                    ) +
-                  "</div>" +
-                  '<div class="um-user-copy">' +
-                    '<div class="um-username">' +
-                      escapeHtml(user.username) +
-                    "</div>" +
-                    '<div class="um-fullname">' +
-                      escapeHtml(
-                        user.display_name ||
-                        "No Name"
-                      ) +
-                    "</div>" +
-                  "</div>" +
-                "</div>" +
-                renderStatus(user) +
-              "</div>" +
-              '<div class="um-mobile-grid">' +
-                '<div class="um-mobile-item">' +
-                  '<div class="um-mobile-label">Enroll ID</div>' +
-                  '<div class="um-mobile-value">' +
-                    escapeHtml(
-                      user.enrollid || "-"
-                    ) +
-                  "</div>" +
-                "</div>" +
-                '<div class="um-mobile-item">' +
-                  '<div class="um-mobile-label">Device</div>' +
-                  '<div class="um-mobile-value">' +
-                    escapeHtml(deviceText) +
-                  "</div>" +
-                "</div>" +
-                '<div class="um-mobile-item">' +
-                  '<div class="um-mobile-label">Role</div>' +
-                  '<div class="um-mobile-value">' +
-                    escapeHtml(
-                      user.groups_text ||
-                      "No Role"
-                    ) +
-                  "</div>" +
-                "</div>" +
-                '<div class="um-mobile-item">' +
-                  '<div class="um-mobile-label">Shift</div>' +
-                  '<div class="um-mobile-value">' +
-                    escapeHtml(shiftText) +
-                  "</div>" +
-                "</div>" +
-                '<div class="um-mobile-item">' +
-                  '<div class="um-mobile-label">Factory</div>' +
-                  '<div class="um-mobile-value">' +
-                    escapeHtml(
-                      user.factory_display ||
-                      "-"
-                    ) +
-                  "</div>" +
-                "</div>" +
-              "</div>" +
-              (
-                actionHtml
-                  ? '<div class="um-mobile-actions">' +
-                    actionHtml +
-                    "</div>"
-                  : ""
+            return (
+              '<tr data-user-id="' +
+              escapeHtml(
+                user.id
               ) +
-            "</article>"
-          );
-        })
+              '">' +
+
+                '<td class="um-col-user">' +
+                  '<div class="um-user-cell">' +
+
+                    '<div class="um-user-avatar">' +
+                      escapeHtml(
+                        getInitial(
+                          user.username
+                        )
+                      ) +
+                    "</div>" +
+
+                    '<div class="um-user-copy">' +
+
+                      '<div class="um-username">' +
+                        escapeHtml(
+                          user.username
+                        ) +
+                      "</div>" +
+
+                      '<div class="um-fullname">' +
+                        escapeHtml(
+                          user.display_name ||
+                          "No Name"
+                        ) +
+                      "</div>" +
+
+                    "</div>" +
+
+                  "</div>" +
+                "</td>" +
+
+                '<td class="um-col-enroll">' +
+
+                  '<div class="um-enroll-box">' +
+
+                    '<div class="um-enroll-icon">◎</div>' +
+
+                    '<div class="um-enroll-copy">' +
+
+                      '<div class="um-enroll-id">' +
+                        escapeHtml(
+                          user.enrollid ||
+                          "-"
+                        ) +
+                      "</div>" +
+
+                      '<div class="um-device-name">' +
+                        escapeHtml(
+                          deviceText
+                        ) +
+                      "</div>" +
+
+                    "</div>" +
+
+                  "</div>" +
+
+                "</td>" +
+
+                '<td class="um-col-role">' +
+
+                  '<span class="um-pill um-role-pill">' +
+
+                    '<span class="um-pill-text">' +
+                      escapeHtml(
+                        user.groups_text ||
+                        "No Role"
+                      ) +
+                    "</span>" +
+
+                  "</span>" +
+
+                "</td>" +
+
+                '<td class="um-col-shift">' +
+
+                  '<span class="um-pill um-shift-pill">' +
+
+                    '<span class="um-pill-text">' +
+                      escapeHtml(
+                        shiftText
+                      ) +
+                    "</span>" +
+
+                  "</span>" +
+
+                "</td>" +
+
+                '<td class="um-col-factory">' +
+
+                  '<span class="um-pill um-factory-pill">' +
+
+                    '<span class="um-pill-text">' +
+                      escapeHtml(
+                        user.factory_display ||
+                        "-"
+                      ) +
+                    "</span>" +
+
+                  "</span>" +
+
+                "</td>" +
+
+                '<td class="um-col-status">' +
+                  renderStatus(
+                    user
+                  ) +
+                "</td>" +
+
+                '<td class="um-col-action">' +
+                  renderActions(
+                    user,
+                    userPermissions
+                  ) +
+                "</td>" +
+
+              "</tr>"
+            );
+          }
+        )
         .join("");
     }
+
+
+    function renderMobile(
+      users,
+      userPermissions
+    ) {
+      return users
+        .map(
+          function (user) {
+            const deviceText =
+              user.device_id ||
+              user.deviceid ||
+              "-";
+
+            const shiftText =
+              user.shift_display ||
+              user.shift_category ||
+              "-";
+
+            let actionHtml =
+              "";
+
+            if (
+              userPermissions.can_edit
+            ) {
+              actionHtml +=
+                '<a href="' +
+                escapeHtml(
+                  user.edit_url
+                ) +
+                '" class="um-mobile-action um-edit-button" ' +
+                'hx-boost="false">Edit</a>';
+            }
+
+            if (
+              userPermissions.can_delete &&
+              !user.is_superuser &&
+              Number(user.id) !==
+                currentUserId
+            ) {
+              actionHtml +=
+                '<button type="button" ' +
+                'class="um-mobile-action um-delete-button delete-user-btn" ' +
+                'data-action="' +
+                escapeHtml(
+                  user.delete_url
+                ) +
+                '" data-username="' +
+                escapeHtml(
+                  user.username
+                ) +
+                '">Delete</button>';
+            }
+
+            return (
+              '<article class="um-mobile-card" data-user-id="' +
+              escapeHtml(
+                user.id
+              ) +
+              '">' +
+
+                '<div class="um-mobile-header">' +
+
+                  '<div class="um-mobile-user">' +
+
+                    '<div class="um-user-avatar">' +
+                      escapeHtml(
+                        getInitial(
+                          user.username
+                        )
+                      ) +
+                    "</div>" +
+
+                    '<div class="um-user-copy">' +
+
+                      '<div class="um-username">' +
+                        escapeHtml(
+                          user.username
+                        ) +
+                      "</div>" +
+
+                      '<div class="um-fullname">' +
+                        escapeHtml(
+                          user.display_name ||
+                          "No Name"
+                        ) +
+                      "</div>" +
+
+                    "</div>" +
+
+                  "</div>" +
+
+                  renderStatus(
+                    user
+                  ) +
+
+                "</div>" +
+
+                '<div class="um-mobile-grid">' +
+
+                  '<div class="um-mobile-item">' +
+                    '<div class="um-mobile-label">Enroll ID</div>' +
+                    '<div class="um-mobile-value">' +
+                      escapeHtml(
+                        user.enrollid ||
+                        "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="um-mobile-item">' +
+                    '<div class="um-mobile-label">Device</div>' +
+                    '<div class="um-mobile-value">' +
+                      escapeHtml(
+                        deviceText
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="um-mobile-item">' +
+                    '<div class="um-mobile-label">Role</div>' +
+                    '<div class="um-mobile-value">' +
+                      escapeHtml(
+                        user.groups_text ||
+                        "No Role"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="um-mobile-item">' +
+                    '<div class="um-mobile-label">Shift</div>' +
+                    '<div class="um-mobile-value">' +
+                      escapeHtml(
+                        shiftText
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="um-mobile-item">' +
+                    '<div class="um-mobile-label">Factory</div>' +
+                    '<div class="um-mobile-value">' +
+                      escapeHtml(
+                        user.factory_display ||
+                        "-"
+                      ) +
+                    "</div>" +
+                  "</div>" +
+
+                "</div>" +
+
+                (
+                  actionHtml
+                    ? '<div class="um-mobile-actions">' +
+                      actionHtml +
+                      "</div>"
+                    : ""
+                ) +
+
+              "</article>"
+            );
+          }
+        )
+        .join("");
+    }
+
 
     function filterNewUsers(users) {
-      return users.filter(function (user) {
-        const id = String(user.id);
+      return users.filter(
+        function (user) {
+          const id =
+            String(
+              user.id
+            );
 
-        if (loadedUserIds.has(id)) {
-          return false;
+          if (
+            loadedUserIds.has(
+              id
+            )
+          ) {
+            return false;
+          }
+
+          loadedUserIds.add(
+            id
+          );
+
+          return true;
         }
-
-        loadedUserIds.add(id);
-
-        return true;
-      });
+      );
     }
+
 
     function updateStats(data) {
       if (statTotal) {
         statTotal.textContent =
-          data.total_users ?? 0;
+          data.total_users ??
+          0;
       }
 
       if (statActive) {
         statActive.textContent =
-          data.active_users_count ?? 0;
+          data.active_users_count ??
+          0;
       }
 
       if (statInactive) {
         statInactive.textContent =
-          data.inactive_users_count ?? 0;
+          data.inactive_users_count ??
+          0;
       }
     }
+
 
     function showInitialLoader() {
       if (tableLoader) {
-        tableLoader.classList.add("show");
+        tableLoader.classList.add(
+          "show"
+        );
       }
 
       if (infiniteLoader) {
-        infiniteLoader.classList.remove("show");
+        infiniteLoader.classList.remove(
+          "show"
+        );
       }
     }
+
 
     function showInfiniteLoader() {
       if (tableLoader) {
-        tableLoader.classList.remove("show");
+        tableLoader.classList.remove(
+          "show"
+        );
       }
 
       if (infiniteLoader) {
-        infiniteLoader.classList.add("show");
+        infiniteLoader.classList.add(
+          "show"
+        );
       }
     }
+
 
     function hideLoaders() {
       if (tableLoader) {
-        tableLoader.classList.remove("show");
+        tableLoader.classList.remove(
+          "show"
+        );
       }
 
       if (infiniteLoader) {
-        infiniteLoader.classList.remove("show");
+        infiniteLoader.classList.remove(
+          "show"
+        );
       }
     }
+
 
     function resetListContent() {
       if (tableBody) {
-        tableBody.innerHTML = "";
+        tableBody.innerHTML =
+          "";
       }
 
       if (mobileList) {
-        mobileList.innerHTML = "";
+        mobileList.innerHTML =
+          "";
       }
 
       loadedUserIds.clear();
-      currentPage = 1;
-      hasNextPage = false;
+
+      currentPage =
+        1;
+
+      hasNextPage =
+        false;
     }
+
 
     function renderEmptyState() {
       if (tableBody) {
@@ -3352,13 +3914,17 @@
       }
     }
 
+
     function sentinelIsNearViewport() {
-      if (!infiniteSentinel) {
+      if (
+        !infiniteSentinel
+      ) {
         return false;
       }
 
       const rect =
-        infiniteSentinel.getBoundingClientRect();
+        infiniteSentinel
+          .getBoundingClientRect();
 
       return (
         rect.top <=
@@ -3367,27 +3933,32 @@
       );
     }
 
+
     function scheduleAutomaticNextPage() {
-      window.clearTimeout(autoLoadTimer);
-
-      autoLoadTimer = window.setTimeout(
-        function () {
-          if (
-            !hasNextPage ||
-            isLoading ||
-            !sentinelIsNearViewport()
-          ) {
-            return;
-          }
-
-          loadUsers(
-            currentPage + 1,
-            true
-          );
-        },
-        120
+      window.clearTimeout(
+        autoLoadTimer
       );
+
+      autoLoadTimer =
+        window.setTimeout(
+          function () {
+            if (
+              !hasNextPage ||
+              isLoading ||
+              !sentinelIsNearViewport()
+            ) {
+              return;
+            }
+
+            loadUsers(
+              currentPage + 1,
+              true
+            );
+          },
+          120
+        );
     }
+
 
     function processLoadedContent() {
       if (
@@ -3395,27 +3966,35 @@
         typeof window.htmx.process ===
           "function"
       ) {
-        window.htmx.process(userPage);
+        window.htmx.process(
+          userPage
+        );
       }
 
       scheduleAutomaticNextPage();
     }
 
-    function loadUsers(pageNumber, append) {
-      if (!userListUrl) {
+
+    function loadUsers(
+      pageNumber,
+      append
+    ) {
+      if (
+        !userListUrl
+      ) {
         return;
       }
 
       const targetPage =
-        Number(pageNumber) || 1;
+        Number(
+          pageNumber
+        ) ||
+        1;
 
-      /*
-       * A new filter/search request must replace any older
-       * request. This prevents results from a previous filter
-       * being inserted after the user changes the selection.
-       */
       if (!append) {
-        if (listRequestController) {
+        if (
+          listRequestController
+        ) {
           listRequestController.abort();
         }
 
@@ -3425,13 +4004,22 @@
         window.userManagementListRequestController =
           listRequestController;
 
-        isLoading = false;
-        requestSequence += 1;
+        isLoading =
+          false;
+
+        requestSequence +=
+          1;
 
         resetListContent();
+
         showInitialLoader();
+
       } else {
-        if (isLoading || !hasNextPage) {
+
+        if (
+          isLoading ||
+          !hasNextPage
+        ) {
           return;
         }
 
@@ -3441,171 +4029,208 @@
       const localRequestSequence =
         requestSequence;
 
-      const requestSignal = append
-        ? (
-            listRequestController
-              ? listRequestController.signal
-              : signal
-          )
-        : listRequestController.signal;
+      const requestSignal =
+        append
+          ? (
+              listRequestController
+                ? listRequestController.signal
+                : signal
+            )
+          : listRequestController.signal;
 
-      isLoading = true;
+      isLoading =
+        true;
 
       fetch(
-        buildUrl(targetPage),
+        buildUrl(
+          targetPage
+        ),
         {
           headers: {
             "X-Requested-With":
               "XMLHttpRequest"
           },
-          signal: requestSignal
+
+          signal:
+            requestSignal
         }
       )
-        .then(function (response) {
-          if (!response.ok) {
-            throw new Error(
-              "Request failed"
-            );
-          }
-
-          return response.json();
-        })
-        .then(function (data) {
-          /*
-           * Ignore results from a request that belongs to an
-           * older filter state.
-           */
-          if (
-            localRequestSequence !==
-            requestSequence
-          ) {
-            return;
-          }
-
-          if (!data.success) {
-            throw new Error(
-              data.message ||
-              "Could not load users"
-            );
-          }
-
-          const currentPermissions =
-            data.permissions ||
-            permissions;
-
-          const receivedUsers =
-            Array.isArray(data.users)
-              ? data.users
-              : [];
-
-          const users =
-            filterNewUsers(
-              receivedUsers
-            );
-
-          const rows =
-            renderRows(
-              users,
-              currentPermissions
-            );
-
-          const cards =
-            renderMobile(
-              users,
-              currentPermissions
-            );
-
-          if (append) {
-            if (rows && tableBody) {
-              tableBody.insertAdjacentHTML(
-                "beforeend",
-                rows
+        .then(
+          function (response) {
+            if (
+              !response.ok
+            ) {
+              throw new Error(
+                "Request failed"
               );
             }
 
-            if (cards && mobileList) {
-              mobileList.insertAdjacentHTML(
-                "beforeend",
-                cards
+            return response.json();
+          }
+        )
+        .then(
+          function (data) {
+            if (
+              localRequestSequence !==
+              requestSequence
+            ) {
+              return;
+            }
+
+            if (
+              !data.success
+            ) {
+              throw new Error(
+                data.message ||
+                "Could not load users"
               );
             }
-          } else {
-            if (receivedUsers.length === 0) {
-              renderEmptyState();
+
+            const currentPermissions =
+              data.permissions ||
+              permissions;
+
+            const receivedUsers =
+              Array.isArray(
+                data.users
+              )
+                ? data.users
+                : [];
+
+            const users =
+              filterNewUsers(
+                receivedUsers
+              );
+
+            const rows =
+              renderRows(
+                users,
+                currentPermissions
+              );
+
+            const cards =
+              renderMobile(
+                users,
+                currentPermissions
+              );
+
+            if (append) {
+              if (
+                rows &&
+                tableBody
+              ) {
+                tableBody.insertAdjacentHTML(
+                  "beforeend",
+                  rows
+                );
+              }
+
+              if (
+                cards &&
+                mobileList
+              ) {
+                mobileList.insertAdjacentHTML(
+                  "beforeend",
+                  cards
+                );
+              }
+
             } else {
-              if (tableBody) {
-                tableBody.innerHTML = rows;
-              }
 
-              if (mobileList) {
-                mobileList.innerHTML = cards;
+              if (
+                receivedUsers.length ===
+                0
+              ) {
+                renderEmptyState();
+
+              } else {
+
+                if (
+                  tableBody
+                ) {
+                  tableBody.innerHTML =
+                    rows;
+                }
+
+                if (
+                  mobileList
+                ) {
+                  mobileList.innerHTML =
+                    cards;
+                }
               }
             }
-          }
 
-          currentPage =
-            Number(
-              data.current_page ||
-              targetPage
+            currentPage =
+              Number(
+                data.current_page ||
+                targetPage
+              );
+
+            hasNextPage =
+              Boolean(
+                data.has_next
+              );
+
+            updateStats(
+              data
             );
 
-          hasNextPage =
-            Boolean(data.has_next);
+            window.history.replaceState(
+              {},
+              "",
+              buildBrowserUrl()
+            );
 
-          updateStats(data);
-
-          window.history.replaceState(
-            {},
-            "",
-            buildBrowserUrl()
-          );
-
-          processLoadedContent();
-        })
-        .catch(function (error) {
-          if (
-            error.name ===
-            "AbortError"
-          ) {
-            return;
+            processLoadedContent();
           }
+        )
+        .catch(
+          function (error) {
+            if (
+              error.name ===
+              "AbortError"
+            ) {
+              return;
+            }
 
-          if (
-            localRequestSequence !==
-            requestSequence
-          ) {
-            return;
+            if (
+              localRequestSequence !==
+              requestSequence
+            ) {
+              return;
+            }
+
+            if (!append) {
+              renderEmptyState();
+            }
+
+            createToast(
+              "danger",
+              "Load Failed",
+              "Server error while loading users."
+            );
           }
+        )
+        .finally(
+          function () {
+            if (
+              localRequestSequence !==
+              requestSequence
+            ) {
+              return;
+            }
 
-          if (!append) {
-            renderEmptyState();
+            isLoading =
+              false;
+
+            hideLoaders();
+
+            scheduleAutomaticNextPage();
           }
-
-          createToast(
-            "danger",
-            "Load Failed",
-            "Server error while loading users."
-          );
-        })
-        .finally(function () {
-          if (
-            localRequestSequence !==
-            requestSequence
-          ) {
-            return;
-          }
-
-          isLoading = false;
-          hideLoaders();
-
-          /*
-           * When a filter has only a few rows, there may be no
-           * page scroll. Keep loading pages until either the
-           * viewport is filled or no next page remains.
-           */
-          scheduleAutomaticNextPage();
-        });
+        );
     }
+
 
     if (searchInput) {
       searchInput.addEventListener(
@@ -3662,88 +4287,122 @@
       );
     }
 
-    suggestionItems.forEach(function (item) {
-      item.addEventListener(
-        "click",
-        function () {
-          if (searchInput) {
-            searchInput.value =
-              item.dataset.value || "";
+
+    suggestionItems.forEach(
+      function (item) {
+        item.addEventListener(
+          "click",
+          function () {
+            if (
+              searchInput
+            ) {
+              searchInput.value =
+                item.dataset.value ||
+                "";
+            }
+
+            closeSuggestions();
+
+            loadUsers(
+              1,
+              false
+            );
+          },
+          {
+            signal: signal
           }
+        );
+      }
+    );
 
-          closeSuggestions();
 
-          loadUsers(
-            1,
-            false
-          );
-        },
-        {
-          signal: signal
-        }
-      );
-    });
+    statCards.forEach(
+      function (card) {
+        card.addEventListener(
+          "click",
+          function () {
+            activeStatus =
+              card.dataset.status ||
+              "";
 
-    statCards.forEach(function (card) {
-      card.addEventListener(
-        "click",
-        function () {
-          activeStatus =
-            card.dataset.status || "";
+            statCards.forEach(
+              function (item) {
+                item.classList.remove(
+                  "active"
+                );
+              }
+            );
 
-          statCards.forEach(function (item) {
-            item.classList.remove(
+            card.classList.add(
               "active"
             );
-          });
 
-          card.classList.add("active");
+            closeMenus();
 
-          closeMenus();
+            loadUsers(
+              1,
+              false
+            );
+          },
+          {
+            signal: signal
+          }
+        );
+      }
+    );
 
-          loadUsers(
-            1,
-            false
-          );
-        },
-        {
-          signal: signal
-        }
-      );
-    });
 
     if (clearButton) {
       clearButton.addEventListener(
         "click",
         function () {
           if (searchInput) {
-            searchInput.value = "";
+            searchInput.value =
+              "";
           }
 
           if (shiftFilter) {
-            shiftFilter.value = "";
+            shiftFilter.value =
+              "";
           }
 
           if (factoryFilter) {
-            factoryFilter.value = "";
+            factoryFilter.value =
+              "";
           }
 
           if (deviceFilter) {
-            deviceFilter.value = "";
+            deviceFilter.value =
+              "";
           }
 
-          activeStatus = "";
+          activeStatus =
+            "";
 
-          refreshSelect("shiftFilter");
-          refreshSelect("factoryCategoryFilter");
-          refreshSelect("deviceFilter");
+          refreshSelect(
+            "shiftFilter"
+          );
 
-          statCards.forEach(function (card) {
-            card.classList.toggle(
-              "active",
-              (card.dataset.status || "") === ""
-            );
-          });
+          refreshSelect(
+            "factoryCategoryFilter"
+          );
+
+          refreshSelect(
+            "deviceFilter"
+          );
+
+          statCards.forEach(
+            function (card) {
+              card.classList.toggle(
+                "active",
+                (
+                  card.dataset.status ||
+                  ""
+                ) ===
+                ""
+              );
+            }
+          );
 
           closeMenus();
 
@@ -3758,59 +4417,80 @@
       );
     }
 
-    const observer = new IntersectionObserver(
-      function (entries) {
-        const entry = entries[0];
 
-        if (
-          entry &&
-          entry.isIntersecting &&
-          hasNextPage &&
-          !isLoading
-        ) {
-          loadUsers(
-            currentPage + 1,
-            true
-          );
+    const observer =
+      new IntersectionObserver(
+        function (entries) {
+          const entry =
+            entries[0];
+
+          if (
+            entry &&
+            entry.isIntersecting &&
+            hasNextPage &&
+            !isLoading
+          ) {
+            loadUsers(
+              currentPage + 1,
+              true
+            );
+          }
+        },
+        {
+          root:
+            null,
+
+          rootMargin:
+            autoLoadMargin +
+            "px 0px",
+
+          threshold:
+            0
         }
-      },
-      {
-        root: null,
-        rootMargin:
-          autoLoadMargin + "px 0px",
-        threshold: 0
-      }
-    );
+      );
 
     window.userManagementObserver =
       observer;
 
-    if (infiniteSentinel) {
+    if (
+      infiniteSentinel
+    ) {
       observer.observe(
         infiniteSentinel
       );
     }
 
+
     window.addEventListener(
       "scroll",
       scheduleAutomaticNextPage,
       {
-        passive: true,
-        signal: signal
+        passive:
+          true,
+
+        signal:
+          signal
       }
     );
+
 
     window.addEventListener(
       "resize",
       scheduleAutomaticNextPage,
       {
-        passive: true,
-        signal: signal
+        passive:
+          true,
+
+        signal:
+          signal
       }
     );
 
+
     function closeDeleteModal() {
-      if (!deleteBackdrop) {
+      if (
+        !deleteBackdrop
+      ) {
         return;
       }
 
@@ -3840,25 +4520,30 @@
       }
     }
 
+
     if (deleteClose) {
       deleteClose.addEventListener(
         "click",
         closeDeleteModal,
         {
-          signal: signal
+          signal:
+            signal
         }
       );
     }
+
 
     if (deleteCancel) {
       deleteCancel.addEventListener(
         "click",
         closeDeleteModal,
         {
-          signal: signal
+          signal:
+            signal
         }
       );
     }
+
 
     if (deleteBackdrop) {
       deleteBackdrop.addEventListener(
@@ -3872,13 +4557,17 @@
           }
         },
         {
-          signal: signal
+          signal:
+            signal
         }
       );
     }
 
+
     function closeSyncModal() {
-      if (!syncBackdrop) {
+      if (
+        !syncBackdrop
+      ) {
         return;
       }
 
@@ -3895,6 +4584,7 @@
         "user-modal-open"
       );
     }
+
 
     if (syncButton) {
       syncButton.addEventListener(
@@ -3918,7 +4608,9 @@
             "user-modal-open"
           );
 
-          syncButton.disabled = true;
+          syncButton.disabled =
+            true;
+
           syncButton.textContent =
             "Syncing...";
 
@@ -3950,178 +4642,204 @@
           fetch(
             syncButton.dataset.url,
             {
-              method: "POST",
+              method:
+                "POST",
+
               headers: {
                 "X-CSRFToken":
-                  getCookie("csrftoken"),
+                  getCookie(
+                    "csrftoken"
+                  ),
+
                 "X-Requested-With":
                   "XMLHttpRequest"
               },
-              signal: signal
+
+              signal:
+                signal
             }
           )
-            .then(function (response) {
-              if (!response.ok) {
-                throw new Error(
-                  "Request failed"
+            .then(
+              function (response) {
+                if (
+                  !response.ok
+                ) {
+                  throw new Error(
+                    "Request failed"
+                  );
+                }
+
+                return response.json();
+              }
+            )
+            .then(
+              function (data) {
+                syncButton.disabled =
+                  false;
+
+                syncButton.textContent =
+                  originalText;
+
+                if (syncProgress) {
+                  syncProgress.style.width =
+                    "100%";
+                }
+
+                if (syncClose) {
+                  syncClose.style.display =
+                    "grid";
+                }
+
+                if (syncActions) {
+                  syncActions.style.display =
+                    "flex";
+                }
+
+                if (syncMessage) {
+                  syncMessage.style.display =
+                    "block";
+                }
+
+                if (
+                  !data.success
+                ) {
+                  throw new Error(
+                    data.message ||
+                    "Sync failed"
+                  );
+                }
+
+                if (syncStatus) {
+                  syncStatus.textContent =
+                    "Sync completed.";
+                }
+
+                if (syncMessage) {
+                  syncMessage.className =
+                    "user-sync-message success";
+
+                  syncMessage.textContent =
+                    data.message ||
+                    "Suggestions synced successfully.";
+                }
+
+                const count =
+                  Number(
+                    data.pending_suggestions_count ||
+                    0
+                  );
+
+                if (
+                  suggestionsButton &&
+                  suggestionBadge
+                ) {
+                  suggestionBadge.textContent =
+                    String(
+                      count
+                    );
+
+                  suggestionsButton.style.display =
+                    count > 0
+                      ? ""
+                      : "none";
+                }
+
+                createToast(
+                  "success",
+                  "Sync Complete",
+                  (
+                    syncMessage &&
+                    syncMessage.textContent
+                  ) ||
+                  "Suggestions synced successfully."
+                );
+
+                loadUsers(
+                  1,
+                  false
                 );
               }
+            )
+            .catch(
+              function (error) {
+                if (
+                  error.name ===
+                  "AbortError"
+                ) {
+                  return;
+                }
 
-              return response.json();
-            })
-            .then(function (data) {
-              syncButton.disabled =
-                false;
+                syncButton.disabled =
+                  false;
 
-              syncButton.textContent =
-                originalText;
+                syncButton.textContent =
+                  originalText;
 
-              if (syncProgress) {
-                syncProgress.style.width =
-                  "100%";
+                if (syncProgress) {
+                  syncProgress.style.width =
+                    "100%";
+                }
+
+                if (syncStatus) {
+                  syncStatus.textContent =
+                    "Sync failed.";
+                }
+
+                if (syncMessage) {
+                  syncMessage.style.display =
+                    "block";
+
+                  syncMessage.className =
+                    "user-sync-message error";
+
+                  syncMessage.textContent =
+                    error.message ||
+                    "Server error while syncing users.";
+                }
+
+                if (syncClose) {
+                  syncClose.style.display =
+                    "grid";
+                }
+
+                if (syncActions) {
+                  syncActions.style.display =
+                    "flex";
+                }
               }
-
-              if (syncClose) {
-                syncClose.style.display =
-                  "grid";
-              }
-
-              if (syncActions) {
-                syncActions.style.display =
-                  "flex";
-              }
-
-              if (syncMessage) {
-                syncMessage.style.display =
-                  "block";
-              }
-
-              if (!data.success) {
-                throw new Error(
-                  data.message ||
-                  "Sync failed"
-                );
-              }
-
-              if (syncStatus) {
-                syncStatus.textContent =
-                  "Sync completed.";
-              }
-
-              if (syncMessage) {
-                syncMessage.className =
-                  "user-sync-message success";
-
-                syncMessage.textContent =
-                  data.message ||
-                  "Suggestions synced successfully.";
-              }
-
-              const count = Number(
-                data.pending_suggestions_count ||
-                0
-              );
-
-              if (
-                suggestionsButton &&
-                suggestionBadge
-              ) {
-                suggestionBadge.textContent =
-                  String(count);
-
-                suggestionsButton.style.display =
-                  count > 0
-                    ? ""
-                    : "none";
-              }
-
-              createToast(
-                "success",
-                "Sync Complete",
-                (
-                  syncMessage &&
-                  syncMessage.textContent
-                ) ||
-                "Suggestions synced successfully."
-              );
-
-              loadUsers(
-                1,
-                false
-              );
-            })
-            .catch(function (error) {
-              if (
-                error.name ===
-                "AbortError"
-              ) {
-                return;
-              }
-
-              syncButton.disabled =
-                false;
-
-              syncButton.textContent =
-                originalText;
-
-              if (syncProgress) {
-                syncProgress.style.width =
-                  "100%";
-              }
-
-              if (syncStatus) {
-                syncStatus.textContent =
-                  "Sync failed.";
-              }
-
-              if (syncMessage) {
-                syncMessage.style.display =
-                  "block";
-
-                syncMessage.className =
-                  "user-sync-message error";
-
-                syncMessage.textContent =
-                  error.message ||
-                  "Server error while syncing users.";
-              }
-
-              if (syncClose) {
-                syncClose.style.display =
-                  "grid";
-              }
-
-              if (syncActions) {
-                syncActions.style.display =
-                  "flex";
-              }
-            });
+            );
         },
         {
-          signal: signal
+          signal:
+            signal
         }
       );
     }
+
 
     if (syncClose) {
       syncClose.addEventListener(
         "click",
         closeSyncModal,
         {
-          signal: signal
+          signal:
+            signal
         }
       );
     }
+
 
     if (syncDone) {
       syncDone.addEventListener(
         "click",
         closeSyncModal,
         {
-          signal: signal
+          signal:
+            signal
         }
       );
     }
+
 
     document.addEventListener(
       "click",
@@ -4143,14 +4861,19 @@
         }
       },
       {
-        signal: signal
+        signal:
+          signal
       }
     );
+
 
     document.addEventListener(
       "keydown",
       function (event) {
-        if (event.key !== "Escape") {
+        if (
+          event.key !==
+          "Escape"
+        ) {
           return;
         }
 
@@ -4178,19 +4901,18 @@
         }
       },
       {
-        signal: signal
+        signal:
+          signal
       }
     );
 
-    /*
-     * Always reload page 1 through the AJAX endpoint when this
-     * page initializes. This gives JavaScript the correct
-     * has_next value for Total, Active, Inactive and every
-     * dropdown filter. The automatic loader then continues
-     * until the viewport is filled or no pages remain.
-     */
-    loadUsers(1, false);
+
+    loadUsers(
+      1,
+      false
+    );
   }
+
 
   function bindPersistentUserDeleteHandler() {
     if (
@@ -4210,7 +4932,9 @@
             ".delete-user-btn"
           );
 
-        if (!deleteButton) {
+        if (
+          !deleteButton
+        ) {
           return;
         }
 
@@ -4225,7 +4949,8 @@
         const username =
           deleteButton.getAttribute(
             "data-username"
-          ) || "---";
+          ) ||
+          "---";
 
         const deleteBackdrop =
           document.getElementById(
@@ -4242,7 +4967,9 @@
             "deleteUsername"
           );
 
-        if (!deleteUrl) {
+        if (
+          !deleteUrl
+        ) {
           window.alert(
             "Delete URL was not found."
           );
@@ -4266,7 +4993,8 @@
           deleteUrl
         );
 
-        deleteForm.action = deleteUrl;
+        deleteForm.action =
+          deleteUrl;
 
         deleteForm.setAttribute(
           "hx-boost",
@@ -4286,7 +5014,9 @@
           "data-hx-post"
         );
 
-        if (deleteUsername) {
+        if (
+          deleteUsername
+        ) {
           deleteUsername.textContent =
             username;
         }
@@ -4307,6 +5037,7 @@
       true
     );
 
+
     document.addEventListener(
       "submit",
       function (event) {
@@ -4315,7 +5046,9 @@
             "#deleteUserForm"
           );
 
-        if (!form) {
+        if (
+          !form
+        ) {
           return;
         }
 
@@ -4324,7 +5057,9 @@
             "action"
           );
 
-        if (!deleteUrl) {
+        if (
+          !deleteUrl
+        ) {
           event.preventDefault();
 
           window.alert(
@@ -4351,8 +5086,11 @@
             "#deleteUserSubmitButton"
           );
 
-        if (submitButton) {
-          submitButton.disabled = true;
+        if (
+          submitButton
+        ) {
+          submitButton.disabled =
+            true;
 
           submitButton.innerHTML =
             '<span class="um-spinner"></span>' +
@@ -4363,56 +5101,219 @@
     );
   }
 
-  function reinitializeUserManagementPage() {
-    const userPage = document.querySelector(
-      ".user-management-page"
-    );
 
-    if (userPage) {
+  function bootUserManagementPage() {
+    const userPage =
+      document.getElementById(
+        "userManagementPage"
+      ) ||
+      document.querySelector(
+        ".user-management-page"
+      );
+
+    if (!userPage) {
+      if (
+        window.__userManagementActivePage &&
+        !document.documentElement.contains(
+          window.__userManagementActivePage
+        )
+      ) {
+        cleanupUserManagementRuntime();
+
+        window.__userManagementActivePage =
+          null;
+      }
+
+      return;
+    }
+
+    clearUserManagementMasterLoader();
+
+    if (
+      window.__userManagementActivePage &&
+      window.__userManagementActivePage !==
+        userPage
+    ) {
+      cleanupUserManagementRuntime();
+
       userPage.dataset.initialized =
         "false";
     }
 
-    initializeUserManagementPage();
-  }
+    window.__userManagementActivePage =
+      userPage;
 
-  bindPersistentUserDeleteHandler();
-  initializeUserManagementPage();
-
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      initializeUserManagementPage,
-      {
-        once: true
+    window.requestAnimationFrame(
+      function () {
+        initializeUserManagementPage();
       }
     );
   }
 
-  if (!window.userManagementListenerBound) {
-    window.userManagementListenerBound =
+
+  window.__userManagementBoot =
+    bootUserManagementPage;
+
+
+  bindPersistentUserDeleteHandler();
+
+
+  if (
+    document.readyState ===
+    "loading"
+  ) {
+    document.addEventListener(
+      "DOMContentLoaded",
+      function () {
+        window.__userManagementBoot?.();
+      },
+      {
+        once:
+          true
+      }
+    );
+
+  } else {
+
+    window.__userManagementBoot?.();
+  }
+
+
+  if (
+    !window.__userManagementLifecycleBound
+  ) {
+    window.__userManagementLifecycleBound =
       true;
 
     document.addEventListener(
       "master:page-loaded",
-      reinitializeUserManagementPage
+      function () {
+        window.__userManagementBoot?.();
+      }
     );
 
     document.addEventListener(
       "htmx:afterSwap",
-      reinitializeUserManagementPage
+      function () {
+        window.__userManagementBoot?.();
+      }
+    );
+
+    document.addEventListener(
+      "htmx:afterSettle",
+      function () {
+        window.__userManagementBoot?.();
+      }
+    );
+
+    document.addEventListener(
+      "htmx:load",
+      function () {
+        window.__userManagementBoot?.();
+      }
     );
 
     document.addEventListener(
       "htmx:historyRestore",
-      reinitializeUserManagementPage
+      function () {
+        const page =
+          document.getElementById(
+            "userManagementPage"
+          ) ||
+          document.querySelector(
+            ".user-management-page"
+          );
+
+        if (page) {
+          page.dataset.initialized =
+            "false";
+        }
+
+        window.__userManagementBoot?.();
+      }
     );
 
     window.addEventListener(
       "pageshow",
-      reinitializeUserManagementPage
+      function (event) {
+        if (
+          event.persisted
+        ) {
+          const page =
+            document.getElementById(
+              "userManagementPage"
+            ) ||
+            document.querySelector(
+              ".user-management-page"
+            );
+
+          if (page) {
+            page.dataset.initialized =
+              "false";
+          }
+        }
+
+        window.__userManagementBoot?.();
+      }
     );
   }
+
+
+  if (
+    !window.__userManagementMutationObserver
+  ) {
+    window.__userManagementMutationObserver =
+      new MutationObserver(
+        function () {
+          const page =
+            document.getElementById(
+              "userManagementPage"
+            ) ||
+            document.querySelector(
+              ".user-management-page"
+            );
+
+          if (!page) {
+            if (
+              window.__userManagementActivePage &&
+              !document.documentElement.contains(
+                window.__userManagementActivePage
+              )
+            ) {
+              cleanupUserManagementRuntime();
+
+              window.__userManagementActivePage =
+                null;
+            }
+
+            return;
+          }
+
+          if (
+            page.dataset.initialized !==
+              "true" ||
+            window.__userManagementActivePage !==
+              page
+          ) {
+            window.__userManagementBoot?.();
+          }
+        }
+      );
+
+    window.__userManagementMutationObserver.observe(
+      document.documentElement,
+      {
+        childList:
+          true,
+
+        subtree:
+          true
+      }
+    );
+  }
+
+
+  window.__userManagementBoot?.();
 })();
 </script>
 {% endblock %}
