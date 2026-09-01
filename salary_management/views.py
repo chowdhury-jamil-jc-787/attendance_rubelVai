@@ -1762,6 +1762,15 @@ def apply_salary_filters(request):
         .lower()
     )
 
+    factory = (
+        request.GET
+        .get(
+            'factory',
+            '',
+        )
+        .strip()
+    )
+
     today = timezone.localdate()
 
     try:
@@ -1863,6 +1872,35 @@ def apply_salary_filters(request):
                 employee__attendance_map__enrollid__icontains=search
             )
         )
+
+    # --------------------------------------------------------
+    # FACTORY FILTER
+    # --------------------------------------------------------
+
+    if factory:
+        try:
+            selected_factory_id = int(
+                factory
+            )
+
+        except (
+            TypeError,
+            ValueError,
+        ):
+            factory = ''
+
+        else:
+            if Factory.objects.filter(
+                id=selected_factory_id
+            ).exists():
+                sheets = sheets.filter(
+                    employee__profile__factory_id=(
+                        selected_factory_id
+                    )
+                )
+
+            else:
+                factory = ''
 
     # --------------------------------------------------------
     # NORMAL FILTERS
@@ -2015,6 +2053,9 @@ def apply_salary_filters(request):
 
         'review':
             review,
+
+        'factory':
+            factory,
     }
 
 
@@ -2165,6 +2206,10 @@ def salary_list(request):
         )
     ]
 
+    factory_choices = (
+        get_factory_options()
+    )
+
     # --------------------------------------------------------
     # Suggestions
     # --------------------------------------------------------
@@ -2186,6 +2231,18 @@ def salary_list(request):
             'employee__username',
         )
     )
+
+    if filters['factory']:
+        all_salary_sheets = (
+            all_salary_sheets
+            .filter(
+                employee__profile__factory_id=(
+                    int(
+                        filters['factory']
+                    )
+                )
+            )
+        )
 
 
     month_total_sheets = (
@@ -2325,6 +2382,11 @@ def salary_list(request):
                     'review'
                 ],
 
+            'selected_factory':
+                filters[
+                    'factory'
+                ],
+
             # ------------------------------------------------
             # FILTER OPTIONS
             # ------------------------------------------------
@@ -2339,6 +2401,9 @@ def salary_list(request):
 
             'month_options':
                 month_options,
+
+            'factory_choices':
+                factory_choices,
 
             'status_choices':
                 MonthlySalarySheet
@@ -2460,9 +2525,7 @@ def salary_list(request):
             # ------------------------------------------------
 
             'month_total_sheets':
-                month_summary[
-                    'total'
-                ],
+                month_total_sheets,
 
             'month_total_base_salary':
                 month_summary[
@@ -2618,11 +2681,52 @@ def salary_export_pdf(request):
             status=400,
         )
 
-    sheets = list(
+    factory_value = (
+        request.GET
+        .get(
+            'factory',
+            '',
+        )
+        .strip()
+    )
+
+    selected_factory = None
+
+    if factory_value:
+        try:
+            factory_id = int(
+                factory_value
+            )
+
+        except (
+            TypeError,
+            ValueError,
+        ):
+            return HttpResponse(
+                'Valid factory is required.',
+                status=400,
+            )
+
+        selected_factory = (
+            Factory.objects
+            .filter(
+                id=factory_id
+            )
+            .first()
+        )
+
+        if not selected_factory:
+            return HttpResponse(
+                'Selected factory was not found.',
+                status=404,
+            )
+
+    sheets_queryset = (
         MonthlySalarySheet.objects
         .select_related(
             'employee',
             'employee__profile',
+            'employee__profile__factory',
             'employee__attendance_map',
         )
         .filter(
@@ -2635,7 +2739,30 @@ def salary_export_pdf(request):
         )
     )
 
+    if selected_factory:
+        sheets_queryset = (
+            sheets_queryset
+            .filter(
+                employee__profile__factory=(
+                    selected_factory
+                )
+            )
+        )
+
+    sheets = list(
+        sheets_queryset
+    )
+
     if not sheets:
+        if selected_factory:
+            return HttpResponse(
+                (
+                    'No generated salary records were found for '
+                    'this factory in this month.'
+                ),
+                status=404,
+            )
+
         return HttpResponse(
             'No generated salary records were found for this month.',
             status=404,
@@ -2694,8 +2821,17 @@ def salary_export_pdf(request):
         month
     )
 
+    report_title = (
+        f'{month_name} {year} Approved Salary Report'
+    )
+
+    if selected_factory:
+        report_title = (
+            f'{report_title} - {selected_factory}'
+        )
+
     title = Paragraph(
-        f'{month_name} {year} Approved Salary Report',
+        report_title,
         styles['Title'],
     )
 
@@ -2735,8 +2871,15 @@ def salary_export_pdf(request):
         for sheet in sheets
     )
 
+    factory_text = (
+        f'Factory: {selected_factory} &nbsp;&nbsp; '
+        if selected_factory
+        else ''
+    )
+
     subtitle = Paragraph(
         (
+            f'{factory_text}'
             f'Employees: {len(sheets)} &nbsp;&nbsp; '
             f'Base: {total_base:.2f} &nbsp;&nbsp; '
             f'Deduction: {total_deduction:.2f} &nbsp;&nbsp; '
@@ -2876,9 +3019,16 @@ def salary_export_pdf(request):
     pdf = buffer.getvalue()
     buffer.close()
 
-    filename = (
-        f'salary_report_{year}_{month:02d}.pdf'
-    )
+    if selected_factory:
+        filename = (
+            f'salary_report_{year}_{month:02d}'
+            f'_factory_{selected_factory.id}.pdf'
+        )
+
+    else:
+        filename = (
+            f'salary_report_{year}_{month:02d}.pdf'
+        )
 
     response = HttpResponse(
         pdf,
