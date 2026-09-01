@@ -1876,8 +1876,9 @@
   <!--
     HTMX is intentionally loaded in HEAD.
 
-    Page-specific {% block extra_js %} is now inside
-    #master-page-content so it is included in every HTMX swap.
+    Page-specific JavaScript is included inside
+    #master-page-content so it is received in every HTMX swap.
+
     Loading HTMX here ensures those scripts can safely use HTMX
     on both normal page load and boosted navigation.
   -->
@@ -1995,12 +1996,12 @@
             Page-specific JavaScript is intentionally inside the
             HTMX swap target.
 
-            Previously {% block extra_js %} was outside
-            #master-page-content, so hx-select removed it from
-            boosted page responses. That caused pages using the
-            extra_js block to load their HTML but never receive
-            their JavaScript.
+            Previously the page-specific JavaScript block was
+            outside #master-page-content, so hx-select removed it
+            from boosted page responses. Pages could therefore
+            load their HTML without receiving their JavaScript.
           -->
+
           {% block extra_js %}{% endblock %}
         </div>
       </main>
@@ -3095,7 +3096,7 @@
        * HTML has been inserted.
        *
        * Do the visual/master updates immediately, but wait until
-       * after settle before broadcasting master:page-loaded.
+       * after settle before broadcasting the page-loaded event.
        */
       document.body.addEventListener(
         "htmx:afterSwap",
@@ -3117,7 +3118,7 @@
        * Page scripts have now had time to execute.
        *
        * This event is intentionally fired after settle so pages
-       * that register master:page-loaded from inside a late
+       * registering the page-loaded event from inside a late
        * DOMContentLoaded callback can still receive it.
        */
       document.body.addEventListener(
