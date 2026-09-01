@@ -2414,7 +2414,810 @@
         "[data-sidebar-toggle]"
       );
 
+    const dynamicTopbarPageTitle =
+      topbar.querySelector(
+        "#dynamicTopbarPageTitle"
+      );
+
+    const dynamicTopbarPageDescription =
+      topbar.querySelector(
+        "#dynamicTopbarPageDescription"
+      );
+
     let resizeFrame = null;
+
+
+    /* =========================================================
+       DYNAMIC TOPBAR LABEL SYNC
+       ---------------------------------------------------------
+       The topbar is outside #master-page-content.
+
+       HTMX therefore swaps the page body but does not replace
+       this topbar.
+
+       Every Django HTMX response still contains a freshly
+       rendered copy of the topbar with the correct
+       request.resolver_match.url_name.
+
+       We read the correct title and description from that
+       response and apply them to the existing topbar.
+    ========================================================= */
+
+    const TOPBAR_CACHE_PREFIX =
+      "master-topbar-label:";
+
+
+    function cleanTopbarText(value) {
+      return String(
+        value || ""
+      )
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+
+    function normalizeTopbarPath(urlValue) {
+      try {
+        const parsedUrl =
+          new URL(
+            urlValue ||
+              window.location.href,
+            window.location.origin
+          );
+
+        let pathname =
+          parsedUrl.pathname ||
+          "/";
+
+        pathname =
+          pathname.replace(
+            /\/+$/,
+            ""
+          );
+
+        return (
+          pathname ||
+          "/"
+        );
+      } catch (error) {
+        let pathname =
+          window.location.pathname ||
+          "/";
+
+        pathname =
+          pathname.replace(
+            /\/+$/,
+            ""
+          );
+
+        return (
+          pathname ||
+          "/"
+        );
+      }
+    }
+
+
+    function getTopbarCacheKey(urlValue) {
+      return (
+        TOPBAR_CACHE_PREFIX +
+        normalizeTopbarPath(
+          urlValue
+        )
+      );
+    }
+
+
+    function saveTopbarLabelCache(
+      urlValue,
+      title,
+      description
+    ) {
+      try {
+        const payload = {
+          title:
+            cleanTopbarText(
+              title
+            ),
+
+          description:
+            cleanTopbarText(
+              description
+            )
+        };
+
+        window.sessionStorage.setItem(
+          getTopbarCacheKey(
+            urlValue
+          ),
+          JSON.stringify(
+            payload
+          )
+        );
+      } catch (error) {
+        /*
+         * sessionStorage can be unavailable in some browser
+         * privacy modes. The label update itself must continue.
+         */
+      }
+    }
+
+
+    function readTopbarLabelCache(
+      urlValue
+    ) {
+      try {
+        const rawValue =
+          window.sessionStorage.getItem(
+            getTopbarCacheKey(
+              urlValue
+            )
+          );
+
+        if (!rawValue) {
+          return null;
+        }
+
+        const parsedValue =
+          JSON.parse(
+            rawValue
+          );
+
+        if (
+          !parsedValue ||
+          typeof parsedValue !==
+            "object"
+        ) {
+          return null;
+        }
+
+        return {
+          title:
+            cleanTopbarText(
+              parsedValue.title
+            ),
+
+          description:
+            cleanTopbarText(
+              parsedValue.description
+            )
+        };
+      } catch (error) {
+        return null;
+      }
+    }
+
+
+    function applyTopbarLabels(
+      title,
+      description,
+      cacheUrl
+    ) {
+      const cleanTitle =
+        cleanTopbarText(
+          title
+        );
+
+      const cleanDescription =
+        cleanTopbarText(
+          description
+        );
+
+
+      if (
+        cleanTitle &&
+        dynamicTopbarPageTitle
+      ) {
+        dynamicTopbarPageTitle.textContent =
+          cleanTitle;
+      }
+
+
+      if (
+        dynamicTopbarPageDescription
+      ) {
+        if (cleanDescription) {
+          dynamicTopbarPageDescription.textContent =
+            cleanDescription;
+        }
+      }
+
+
+      if (
+        cacheUrl &&
+        cleanTitle
+      ) {
+        saveTopbarLabelCache(
+          cacheUrl,
+          cleanTitle,
+          cleanDescription
+        );
+      }
+
+
+      requestTopbarMeasurement();
+    }
+
+
+    function extractTopbarLabelsFromHtml(
+      html
+    ) {
+      if (
+        !html ||
+        typeof html !==
+          "string"
+      ) {
+        return null;
+      }
+
+
+      try {
+        const parser =
+          new DOMParser();
+
+
+        const parsedDocument =
+          parser.parseFromString(
+            html,
+            "text/html"
+          );
+
+
+        const parsedTitle =
+          parsedDocument.querySelector(
+            "#dynamicTopbarPageTitle"
+          );
+
+
+        const parsedDescription =
+          parsedDocument.querySelector(
+            "#dynamicTopbarPageDescription"
+          );
+
+
+        const title =
+          parsedTitle
+            ? cleanTopbarText(
+                parsedTitle.textContent
+              )
+            : "";
+
+
+        const description =
+          parsedDescription
+            ? cleanTopbarText(
+                parsedDescription.textContent
+              )
+            : "";
+
+
+        if (!title) {
+          return null;
+        }
+
+
+        return {
+          title:
+            title,
+
+          description:
+            description
+        };
+      } catch (error) {
+        console.error(
+          "Unable to read topbar labels from HTMX response:",
+          error
+        );
+
+        return null;
+      }
+    }
+
+
+    function syncTopbarFromResponse(
+      responseHtml,
+      responseUrl
+    ) {
+      const labels =
+        extractTopbarLabelsFromHtml(
+          responseHtml
+        );
+
+
+      if (!labels) {
+        return false;
+      }
+
+
+      applyTopbarLabels(
+        labels.title,
+        labels.description,
+        responseUrl ||
+          window.location.href
+      );
+
+
+      return true;
+    }
+
+
+    function getContentTitleCandidate(
+      pageContent
+    ) {
+      if (!pageContent) {
+        return "";
+      }
+
+
+      const explicitElement =
+        pageContent.querySelector(
+          "[data-topbar-title]"
+        );
+
+
+      if (explicitElement) {
+        const explicitValue =
+          cleanTopbarText(
+            explicitElement.getAttribute(
+              "data-topbar-title"
+            ) ||
+            explicitElement.textContent
+          );
+
+        if (explicitValue) {
+          return explicitValue;
+        }
+      }
+
+
+      const pageTitleElement =
+        pageContent.querySelector(
+          "[data-page-title]"
+        );
+
+
+      if (pageTitleElement) {
+        const pageTitle =
+          cleanTopbarText(
+            pageTitleElement.getAttribute(
+              "data-page-title"
+            ) ||
+            pageTitleElement.textContent
+          );
+
+        if (pageTitle) {
+          return pageTitle;
+        }
+      }
+
+
+      const heading =
+        pageContent.querySelector(
+          "h1"
+        );
+
+
+      if (heading) {
+        return cleanTopbarText(
+          heading.textContent
+        );
+      }
+
+
+      return "";
+    }
+
+
+    function getContentDescriptionCandidate(
+      pageContent
+    ) {
+      if (!pageContent) {
+        return "";
+      }
+
+
+      const explicitElement =
+        pageContent.querySelector(
+          "[data-topbar-description]"
+        );
+
+
+      if (explicitElement) {
+        const explicitValue =
+          cleanTopbarText(
+            explicitElement.getAttribute(
+              "data-topbar-description"
+            ) ||
+            explicitElement.textContent
+          );
+
+        if (explicitValue) {
+          return explicitValue;
+        }
+      }
+
+
+      const pageDescriptionElement =
+        pageContent.querySelector(
+          "[data-page-description]"
+        );
+
+
+      if (pageDescriptionElement) {
+        const pageDescription =
+          cleanTopbarText(
+            pageDescriptionElement.getAttribute(
+              "data-page-description"
+            ) ||
+            pageDescriptionElement.textContent
+          );
+
+        if (pageDescription) {
+          return pageDescription;
+        }
+      }
+
+
+      const subtitle =
+        pageContent.querySelector(
+          ".page-subtitle"
+        );
+
+
+      if (subtitle) {
+        const subtitleText =
+          cleanTopbarText(
+            subtitle.textContent
+          );
+
+        if (subtitleText) {
+          return subtitleText;
+        }
+      }
+
+
+      const firstHeading =
+        pageContent.querySelector(
+          "h1"
+        );
+
+
+      if (firstHeading) {
+        let nextElement =
+          firstHeading.nextElementSibling;
+
+
+        while (
+          nextElement
+        ) {
+          if (
+            nextElement.matches(
+              "p, .subtitle, .description"
+            )
+          ) {
+            const text =
+              cleanTopbarText(
+                nextElement.textContent
+              );
+
+            if (text) {
+              return text;
+            }
+          }
+
+
+          nextElement =
+            nextElement.nextElementSibling;
+        }
+      }
+
+
+      return "";
+    }
+
+
+    function syncTopbarFromCurrentContent() {
+      const cachedLabels =
+        readTopbarLabelCache(
+          window.location.href
+        );
+
+
+      if (
+        cachedLabels &&
+        cachedLabels.title
+      ) {
+        applyTopbarLabels(
+          cachedLabels.title,
+          cachedLabels.description,
+          null
+        );
+
+        return true;
+      }
+
+
+      const pageContent =
+        document.getElementById(
+          "master-page-content"
+        );
+
+
+      if (!pageContent) {
+        return false;
+      }
+
+
+      const title =
+        getContentTitleCandidate(
+          pageContent
+        );
+
+
+      const description =
+        getContentDescriptionCandidate(
+          pageContent
+        );
+
+
+      if (!title) {
+        return false;
+      }
+
+
+      applyTopbarLabels(
+        title,
+        description,
+        window.location.href
+      );
+
+
+      return true;
+    }
+
+
+    function scheduleTopbarContentSync() {
+      window.requestAnimationFrame(
+        function () {
+          window.setTimeout(
+            function () {
+              syncTopbarFromCurrentContent();
+            },
+            0
+          );
+        }
+      );
+    }
+
+
+    /*
+     * Save the initially server-rendered topbar as well.
+     * This makes browser history restoration reliable.
+     */
+    if (
+      dynamicTopbarPageTitle
+    ) {
+      saveTopbarLabelCache(
+        window.location.href,
+        dynamicTopbarPageTitle.textContent,
+        dynamicTopbarPageDescription
+          ? dynamicTopbarPageDescription.textContent
+          : ""
+      );
+    }
+
+
+    /*
+     * This is the most important lifecycle event.
+     *
+     * beforeSwap still has access to xhr.responseText containing
+     * the FULL Django response, including the freshly rendered
+     * topbar that hx-select would otherwise discard.
+     */
+    document.body.addEventListener(
+      "htmx:beforeSwap",
+      function (event) {
+        const target =
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : null;
+
+
+        if (
+          !target ||
+          target.id !==
+            "master-page-content"
+        ) {
+          return;
+        }
+
+
+        const xhr =
+          event.detail
+            ? event.detail.xhr
+            : null;
+
+
+        if (
+          !xhr ||
+          !xhr.responseText
+        ) {
+          return;
+        }
+
+
+        syncTopbarFromResponse(
+          xhr.responseText,
+          xhr.responseURL ||
+            window.location.href
+        );
+      }
+    );
+
+
+    /*
+     * Additional response lifecycle fallback.
+     */
+    document.body.addEventListener(
+      "htmx:afterOnLoad",
+      function (event) {
+        const xhr =
+          event.detail
+            ? event.detail.xhr
+            : null;
+
+
+        if (
+          !xhr ||
+          !xhr.responseText
+        ) {
+          return;
+        }
+
+
+        syncTopbarFromResponse(
+          xhr.responseText,
+          xhr.responseURL ||
+            window.location.href
+        );
+      }
+    );
+
+
+    /*
+     * Once the new content is actually in the page, use the
+     * cached server label. If for any reason no server label
+     * was available, the new page's H1/data-page-title is used.
+     */
+    document.body.addEventListener(
+      "htmx:afterSwap",
+      function (event) {
+        const target =
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : null;
+
+
+        if (
+          !target ||
+          target.id !==
+            "master-page-content"
+        ) {
+          return;
+        }
+
+
+        window.requestAnimationFrame(
+          function () {
+            /*
+             * HTMX push-url normally updates the location around
+             * the swap lifecycle. The response label has already
+             * been applied above, so this is primarily a fallback.
+             */
+            const cachedLabels =
+              readTopbarLabelCache(
+                window.location.href
+              );
+
+
+            if (
+              cachedLabels &&
+              cachedLabels.title
+            ) {
+              applyTopbarLabels(
+                cachedLabels.title,
+                cachedLabels.description,
+                null
+              );
+
+              return;
+            }
+
+
+            syncTopbarFromCurrentContent();
+          }
+        );
+      }
+    );
+
+
+    document.body.addEventListener(
+      "htmx:afterSettle",
+      function (event) {
+        const target =
+          event.detail &&
+          event.detail.target
+            ? event.detail.target
+            : null;
+
+
+        if (
+          target &&
+          target.id !==
+            "master-page-content"
+        ) {
+          return;
+        }
+
+
+        scheduleTopbarContentSync();
+      }
+    );
+
+
+    /*
+     * Your master.html dispatches this after the page has
+     * finished loading.
+     */
+    document.addEventListener(
+      "master:page-loaded",
+      function () {
+        scheduleTopbarContentSync();
+      }
+    );
+
+
+    document.addEventListener(
+      "app:page-ready",
+      function () {
+        scheduleTopbarContentSync();
+      }
+    );
+
+
+    /*
+     * HTMX browser-history restore.
+     */
+    document.body.addEventListener(
+      "htmx:historyRestore",
+      function () {
+        scheduleTopbarContentSync();
+      }
+    );
+
+
+    /*
+     * Normal browser back/forward navigation.
+     */
+    window.addEventListener(
+      "popstate",
+      function () {
+        scheduleTopbarContentSync();
+      }
+    );
+
+
+    /*
+     * Browser back-forward cache restoration.
+     */
+    window.addEventListener(
+      "pageshow",
+      function () {
+        scheduleTopbarContentSync();
+      }
+    );
 
 
     function updateFixedTopbarHeight() {
@@ -2798,10 +3601,16 @@
        LOGOUT MODAL CONTROLS
     ========================================================= */
 
-    const logoutModal = document.getElementById("logoutModal");
-    const logoutOpenButtons = document.querySelectorAll(
-      '[data-modal-open="#logoutModal"]'
-    );
+    const logoutModal =
+      document.getElementById(
+        "logoutModal"
+      );
+
+    const logoutOpenButtons =
+      document.querySelectorAll(
+        '[data-modal-open="#logoutModal"]'
+      );
+
 
     function openLogoutModal() {
       if (!logoutModal) {
@@ -2810,65 +3619,118 @@
 
       closeAllTopbarDropdowns();
 
-      logoutModal.classList.add("show");
-      logoutModal.setAttribute("aria-hidden", "false");
-      document.body.classList.add("modal-open");
-
-      const cancelButton = logoutModal.querySelector(
-        "[data-modal-close]"
+      logoutModal.classList.add(
+        "show"
       );
 
-      window.setTimeout(function () {
-        if (cancelButton) {
-          cancelButton.focus();
-        }
-      }, 50);
+      logoutModal.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+      document.body.classList.add(
+        "modal-open"
+      );
+
+      const cancelButton =
+        logoutModal.querySelector(
+          "[data-modal-close]"
+        );
+
+      window.setTimeout(
+        function () {
+          if (cancelButton) {
+            cancelButton.focus();
+          }
+        },
+        50
+      );
     }
+
 
     function closeLogoutModal() {
       if (!logoutModal) {
         return;
       }
 
-      logoutModal.classList.remove("show");
-      logoutModal.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("modal-open");
+      logoutModal.classList.remove(
+        "show"
+      );
+
+      logoutModal.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      document.body.classList.remove(
+        "modal-open"
+      );
     }
 
-    logoutOpenButtons.forEach(function (button) {
-      button.addEventListener("click", function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        openLogoutModal();
-      });
-    });
+
+    logoutOpenButtons.forEach(
+      function (button) {
+        button.addEventListener(
+          "click",
+          function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            openLogoutModal();
+          }
+        );
+      }
+    );
+
 
     if (logoutModal) {
       logoutModal
-        .querySelectorAll("[data-modal-close]")
-        .forEach(function (button) {
-          button.addEventListener("click", function (event) {
-            event.preventDefault();
-            closeLogoutModal();
-          });
-        });
+        .querySelectorAll(
+          "[data-modal-close]"
+        )
+        .forEach(
+          function (button) {
+            button.addEventListener(
+              "click",
+              function (event) {
+                event.preventDefault();
 
-      logoutModal.addEventListener("click", function (event) {
-        if (event.target === logoutModal) {
-          closeLogoutModal();
+                closeLogoutModal();
+              }
+            );
+          }
+        );
+
+
+      logoutModal.addEventListener(
+        "click",
+        function (event) {
+          if (
+            event.target ===
+            logoutModal
+          ) {
+            closeLogoutModal();
+          }
         }
-      });
+      );
     }
 
-    document.addEventListener("keydown", function (event) {
-      if (
-        event.key === "Escape" &&
-        logoutModal &&
-        logoutModal.classList.contains("show")
-      ) {
-        closeLogoutModal();
+
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (
+          event.key ===
+            "Escape" &&
+          logoutModal &&
+          logoutModal.classList.contains(
+            "show"
+          )
+        ) {
+          closeLogoutModal();
+        }
       }
-    });
+    );
 
 
     window.addEventListener(
