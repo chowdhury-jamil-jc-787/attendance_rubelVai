@@ -1725,6 +1725,15 @@ def user_update(
             'user_obj': user_obj,
             'password_form': password_form,
             'attendance_map': attendance_map,
+            'department_manage_choices': (
+                Department.objects
+                .filter(
+                    department_status='active'
+                )
+                .order_by(
+                    'department_name'
+                )
+            ),
         }
     )
 
@@ -1864,6 +1873,14 @@ def quick_create_department_ajax(request):
         'text': (
             department.department_name
         ),
+        'update_url': reverse(
+            'quick_update_department_ajax',
+            args=[department.id]
+        ),
+        'delete_url': reverse(
+            'quick_delete_department_ajax',
+            args=[department.id]
+        ),
         'message': (
             'Department created successfully.'
             if created
@@ -1871,6 +1888,152 @@ def quick_create_department_ajax(request):
                 'Department already exists '
                 'and selected.'
             )
+        )
+    })
+
+
+@login_required
+@permission_required_custom(
+    'auth.change_user'
+)
+def quick_update_department_ajax(
+    request,
+    department_id
+):
+    if request.method != 'POST':
+        return JsonResponse({
+            'success': False,
+            'message': (
+                'Invalid request method.'
+            )
+        }, status=400)
+
+    department = get_object_or_404(
+        Department,
+        id=department_id
+    )
+
+    department_name = request.POST.get(
+        'department_name',
+        ''
+    ).strip()
+
+    if not department_name:
+        return JsonResponse({
+            'success': False,
+            'message': (
+                'Department name is required.'
+            )
+        }, status=400)
+
+    duplicate_exists = (
+        Department.objects
+        .filter(
+            department_name__iexact=(
+                department_name
+            )
+        )
+        .exclude(
+            id=department.id
+        )
+        .exists()
+    )
+
+    if duplicate_exists:
+        return JsonResponse({
+            'success': False,
+            'message': (
+                'Another department with this '
+                'name already exists.'
+            )
+        }, status=400)
+
+    department.department_name = (
+        department_name
+    )
+
+    department.save(
+        update_fields=[
+            'department_name',
+            'updated_at',
+        ]
+    )
+
+    return JsonResponse({
+        'success': True,
+        'id': department.id,
+        'text': (
+            department.department_name
+        ),
+        'update_url': reverse(
+            'quick_update_department_ajax',
+            args=[department.id]
+        ),
+        'delete_url': reverse(
+            'quick_delete_department_ajax',
+            args=[department.id]
+        ),
+        'message': (
+            'Department updated successfully.'
+        )
+    })
+
+
+@login_required
+@permission_required_custom(
+    'auth.change_user'
+)
+def quick_delete_department_ajax(
+    request,
+    department_id
+):
+    if request.method != 'POST':
+        return JsonResponse({
+            'success': False,
+            'message': (
+                'Invalid request method.'
+            )
+        }, status=400)
+
+    department = get_object_or_404(
+        Department,
+        id=department_id
+    )
+
+    employee_count = (
+        department.profiles.count()
+    )
+
+    if employee_count > 0:
+        employee_label = (
+            'employee'
+            if employee_count == 1
+            else 'employees'
+        )
+
+        return JsonResponse({
+            'success': False,
+            'message': (
+                f'Department '
+                f'"{department.department_name}" '
+                f'cannot be deleted because it '
+                f'is assigned to {employee_count} '
+                f'{employee_label}.'
+            )
+        }, status=400)
+
+    department_name = (
+        department.department_name
+    )
+
+    department.delete()
+
+    return JsonResponse({
+        'success': True,
+        'id': department_id,
+        'message': (
+            f'Department "{department_name}" '
+            f'deleted successfully.'
         )
     })
 

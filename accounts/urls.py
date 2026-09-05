@@ -21,6 +21,8 @@ from .views import (
 
     quick_create_factory_ajax,
     quick_create_department_ajax,
+    quick_update_department_ajax,
+    quick_delete_department_ajax,
 )
 
 
@@ -80,6 +82,16 @@ urlpatterns = [
         'ajax/department/create/',
         quick_create_department_ajax,
         name='quick_create_department_ajax'
+    ),
+    path(
+        'ajax/department/<int:department_id>/update/',
+        quick_update_department_ajax,
+        name='quick_update_department_ajax'
+    ),
+    path(
+        'ajax/department/<int:department_id>/delete/',
+        quick_delete_department_ajax,
+        name='quick_delete_department_ajax'
     ),
 
     # =========================

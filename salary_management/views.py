@@ -2727,6 +2727,7 @@ def salary_export_pdf(request):
             'employee',
             'employee__profile',
             'employee__profile__factory',
+            'employee__profile__department',
             'employee__attendance_map',
         )
         .filter(
@@ -2844,6 +2845,11 @@ def salary_export_pdf(request):
         for sheet in sheets
     )
 
+    total_system_deduction = sum(
+        sheet.system_total_deduction
+        for sheet in sheets
+    )
+
     total_deduction = sum(
         (
             sheet.approved_total_deduction
@@ -2890,8 +2896,10 @@ def salary_export_pdf(request):
     )
 
     table_data = [[
+        'SL',
         'Employee',
         'Enroll',
+        'Department',
         'Base',
         'System Ded.',
         'Final Ded.',
@@ -2900,18 +2908,49 @@ def salary_export_pdf(request):
         'Attendance',
         'Calculation',
         'Wallet',
+        'Sign',
     ]]
 
-    for sheet in sheets:
+    for serial_no, sheet in enumerate(
+        sheets,
+        start=1,
+    ):
         employee = sheet.employee
 
+        profile = getattr(
+            employee,
+            'profile',
+            None,
+        )
+
+        department = (
+            getattr(
+                profile,
+                'department',
+                None,
+            )
+            if profile
+            else None
+        )
+
+        department_name = (
+            getattr(
+                department,
+                'department_name',
+                None,
+            )
+            or '-'
+        )
+
         table_data.append([
+            serial_no,
             get_employee_display_name(
                 employee
             ),
             get_employee_enrollid(
                 employee
             ) or '-',
+            department_name,
             f'{sheet.base_salary:.2f}',
             f'{sheet.system_total_deduction:.2f}',
             f'{sheet.total_deduction:.2f}',
@@ -2920,22 +2959,46 @@ def salary_export_pdf(request):
             sheet.get_attendance_review_status_display(),
             sheet.get_calculation_review_status_display(),
             sheet.get_wallet_status_display(),
+            '',
         ])
+
+    total_row_index = len(
+        table_data
+    )
+
+    table_data.append([
+        '',
+        'TOTAL',
+        '',
+        '',
+        f'{total_base:.2f}',
+        f'{total_system_deduction:.2f}',
+        f'{total_deduction:.2f}',
+        f'{total_bonus:.2f}',
+        f'{total_final:.2f}',
+        '',
+        '',
+        '',
+        '',
+    ])
 
     table = Table(
         table_data,
         repeatRows=1,
         colWidths=[
-            1.55 * inch,
-            .7 * inch,
-            .8 * inch,
-            .9 * inch,
-            .9 * inch,
-            .75 * inch,
-            .9 * inch,
-            1.15 * inch,
-            1.15 * inch,
-            .85 * inch,
+            .32 * inch,
+            1.35 * inch,
+            .52 * inch,
+            1.10 * inch,
+            .72 * inch,
+            .78 * inch,
+            .72 * inch,
+            .62 * inch,
+            .80 * inch,
+            .82 * inch,
+            .82 * inch,
+            .68 * inch,
+            .95 * inch,
         ],
     )
 
@@ -2973,12 +3036,6 @@ def salary_export_pdf(request):
             ),
             (
                 'ALIGN',
-                (1, 1),
-                (-1, -1),
-                'RIGHT',
-            ),
-            (
-                'ALIGN',
                 (0, 0),
                 (-1, 0),
                 'CENTER',
@@ -2990,6 +3047,54 @@ def salary_export_pdf(request):
                 'MIDDLE',
             ),
             (
+                'TOPPADDING',
+                (0, 0),
+                (-1, 0),
+                5,
+            ),
+            (
+                'BOTTOMPADDING',
+                (0, 0),
+                (-1, 0),
+                5,
+            ),
+            (
+                'ALIGN',
+                (0, 1),
+                (0, -1),
+                'CENTER',
+            ),
+            (
+                'ALIGN',
+                (1, 1),
+                (1, -1),
+                'LEFT',
+            ),
+            (
+                'ALIGN',
+                (2, 1),
+                (2, -1),
+                'CENTER',
+            ),
+            (
+                'ALIGN',
+                (3, 1),
+                (3, -1),
+                'LEFT',
+            ),
+            (
+                'ALIGN',
+                (4, 1),
+                (8, -1),
+                'RIGHT',
+            ),
+            (
+                'ALIGN',
+                (9, 1),
+                (12, -1),
+                'CENTER',
+            ),
+            (
                 'GRID',
                 (0, 0),
                 (-1, -1),
@@ -2999,11 +3104,30 @@ def salary_export_pdf(request):
             (
                 'ROWBACKGROUNDS',
                 (0, 1),
-                (-1, -1),
+                (-1, total_row_index - 1),
                 [
                     colors.white,
                     colors.HexColor('#F9FAFB'),
                 ],
+            ),
+            (
+                'BACKGROUND',
+                (0, total_row_index),
+                (-1, total_row_index),
+                colors.HexColor('#F3F4F6'),
+            ),
+            (
+                'FONTNAME',
+                (0, total_row_index),
+                (-1, total_row_index),
+                'Helvetica-Bold',
+            ),
+            (
+                'LINEABOVE',
+                (0, total_row_index),
+                (-1, total_row_index),
+                .75,
+                colors.HexColor('#9CA3AF'),
             ),
         ])
     )
