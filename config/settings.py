@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'leave_management',
     'salary_management',
     'dashboard',
+    'companies',
 ]
 
 MIDDLEWARE = [

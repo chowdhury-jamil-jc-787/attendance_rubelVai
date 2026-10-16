@@ -44,14 +44,6 @@ urlpatterns = [
 
     # =========================================================
     # SINGLE DYNAMIC DASHBOARD
-    #
-    # /dashboard/
-    #
-    # Super Admin / Admin:
-    #     Full dashboard
-    #
-    # Other authenticated users:
-    #     Microsoft-style full-day leave calendar only
     # =========================================================
     path(
         "dashboard/",
@@ -112,6 +104,14 @@ urlpatterns = [
     path(
         "salary-management/",
         include("salary_management.urls"),
+    ),
+
+    # =========================================================
+    # NEW MULTI-COMPANY SYSTEM
+    # =========================================================
+    path(
+        "companies/",
+        include("companies.urls"),
     ),
 ]
 

@@ -1,0 +1,241 @@
+{% load static %}
+<style>
+  .modern-sidebar.erp-company-sidebar,
+  .modern-sidebar.erp-company-sidebar *,
+  .modern-sidebar.erp-company-sidebar *::before,
+  .modern-sidebar.erp-company-sidebar *::after { box-sizing: border-box; }
+
+  .modern-sidebar.erp-company-sidebar {
+    --ec-side-bg: #ffffff;
+    --ec-side-surface: #f7faff;
+    --ec-side-text: #172033;
+    --ec-side-muted: #64748b;
+    --ec-side-border: #e0e8f4;
+    --ec-side-primary: #2563eb;
+    --ec-side-accent: #eff6ff;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));
+    overflow: hidden;
+    color: var(--ec-side-text);
+    background: radial-gradient(circle at -15% -5%,rgba(37,99,235,.1),transparent 42%),var(--ec-side-bg);
+    border-right: 1px solid var(--ec-side-border);
+    box-shadow: 8px 0 30px rgba(15,23,42,.045);
+  }
+
+  .erp-company-sidebar a { text-decoration: none !important; }
+  .erp-company-sidebar button { font: inherit; }
+  .erp-company-sidebar svg { display: block; width: 19px; height: 19px; }
+  .erp-company-sidebar :is(a,button):focus-visible { outline: 3px solid rgba(37,99,235,.28); outline-offset: 2px; }
+
+  .erp-company-sidebar .ec-side-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 67px;
+    margin-bottom: 13px;
+    padding: 9px 8px;
+    background: linear-gradient(135deg,#eff6ff,#f8fbff);
+    border: 1px solid #c8ddff;
+    border-radius: 15px;
+    box-shadow: 0 7px 17px rgba(37,99,235,.07);
+  }
+  .erp-company-sidebar .ec-side-logo {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(135deg,#4f46e5,#2563eb,#0ea5e9);
+    border-radius: 13px;
+    box-shadow: 0 8px 17px rgba(37,99,235,.2);
+    font-size: 1rem;
+    font-weight: 700;
+    transition: transform .2s ease;
+  }
+  .erp-company-sidebar .ec-side-logo:hover { transform: rotate(-4deg) scale(1.03); }
+  .erp-company-sidebar .ec-side-logo img { width: 100%; height: 100%; padding: 5px; object-fit: contain; background: #fff; }
+  .erp-company-sidebar .ec-side-brand-copy { display: grid; gap: 3px; flex: 1; min-width: 0; }
+  .erp-company-sidebar .ec-side-brand-title { overflow: hidden; color: #172033; font-size: .78rem; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+  .erp-company-sidebar .ec-side-brand-subtitle { color: #2563eb; font-size: .59rem; letter-spacing: .045em; text-transform: uppercase; }
+  .erp-company-sidebar .ec-side-close { display: none; place-items: center; flex: 0 0 29px; width: 29px; height: 29px; padding: 0; color: #475569; background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; cursor: pointer; }
+  .erp-company-sidebar .ec-side-close svg { width: 16px; height: 16px; }
+
+  .erp-company-sidebar .ec-side-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; padding: 2px 1px 14px; }
+  .erp-company-sidebar .ec-side-section { margin-top: 18px; }
+  .erp-company-sidebar .ec-side-section:first-child { margin-top: 0; }
+  .erp-company-sidebar .ec-side-section-label { display: flex; align-items: center; gap: 8px; margin: 0 10px 7px; overflow: hidden; color: #94a3b8; font-size: .57rem; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  .erp-company-sidebar .ec-side-section-label::after { content: ""; flex: 1; height: 1px; background: var(--ec-side-border); }
+  .erp-company-sidebar .ec-side-nav-link,
+  .erp-company-sidebar .ec-side-group-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 43px;
+    padding: 9px 10px;
+    margin: 2px 0;
+    color: var(--ec-side-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: .76rem;
+    text-align: left;
+    cursor: pointer;
+    transition: transform .18s ease,color .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  .erp-company-sidebar .ec-side-nav-link:hover,
+  .erp-company-sidebar .ec-side-group-toggle:hover { color: var(--ec-side-primary); background: var(--ec-side-accent); border-color: #c8ddff; transform: translateX(2px); }
+  .erp-company-sidebar .ec-side-nav-link.is-current { color: #fff; background: linear-gradient(135deg,#4f46e5,#2563eb 75%,#0ea5e9); border-color: #2563eb; box-shadow: 0 9px 19px rgba(37,99,235,.24); }
+  .erp-company-sidebar .ec-side-nav-link svg,
+  .erp-company-sidebar .ec-side-group-toggle svg { flex: 0 0 19px; transition: transform .18s ease; }
+  .erp-company-sidebar .ec-side-nav-link:hover svg,
+  .erp-company-sidebar .ec-side-group-toggle:hover > svg:first-child { transform: translateY(-1px) scale(1.07); }
+  .erp-company-sidebar .ec-side-link-text { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .erp-company-sidebar .ec-side-count { min-width: 25px; padding: 3px 6px; color: #2563eb; background: #dbeafe; border: 1px solid #bfdbfe; border-radius: 8px; font-size: .61rem; text-align: center; }
+  .erp-company-sidebar .ec-side-chevron { margin-left: 1px; width: 15px !important; height: 15px !important; transition: transform .2s ease; }
+  .erp-company-sidebar .ec-side-group-toggle[aria-expanded="true"] .ec-side-chevron { transform: rotate(180deg); }
+  .erp-company-sidebar .ec-side-group-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .23s ease,opacity .2s ease; }
+  .erp-company-sidebar .ec-side-group-body.is-open { grid-template-rows: 1fr; opacity: 1; }
+  .erp-company-sidebar .ec-side-group-inner { min-height: 0; overflow: hidden; }
+  .erp-company-sidebar .ec-side-modules { display: grid; gap: 4px; margin: 4px 0 0 14px; padding: 4px 0 6px 11px; border-left: 2px solid #dbeafe; }
+  .erp-company-sidebar .ec-side-module { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; color: var(--ec-side-muted); background: var(--ec-side-surface); border: 1px solid var(--ec-side-border); border-radius: 9px; }
+  .erp-company-sidebar .ec-side-module-icon { flex: 0 0 24px; width: 24px; height: 24px; display: grid; place-items: center; color: #2563eb; background: #dbeafe; border-radius: 7px; font-weight: 700; font-size: .68rem; }
+  .erp-company-sidebar .ec-side-module-text { min-width: 0; flex: 1; display: grid; gap: 2px; }
+  .erp-company-sidebar .ec-side-module-name { overflow: hidden; color: var(--ec-side-text); font-size: .67rem; text-overflow: ellipsis; white-space: nowrap; }
+  .erp-company-sidebar .ec-side-module-status { color: #94a3b8; font-size: .56rem; }
+  .erp-company-sidebar .ec-side-no-modules { padding: 11px 8px; color: var(--ec-side-muted); font-size: .67rem; line-height: 1.5; }
+
+  .erp-company-sidebar .ec-side-bottom { padding-top: 12px; border-top: 1px solid var(--ec-side-border); }
+  .erp-company-sidebar .ec-side-status { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 10px; background: var(--ec-side-accent); border: 1px solid #bfdbfe; border-radius: 11px; }
+  .erp-company-sidebar .ec-side-status-dot { flex: 0 0 9px; width: 9px; height: 9px; background: #16a34a; border-radius: 100%; box-shadow: 0 0 0 4px rgba(22,163,74,.12); }
+  .erp-company-sidebar .ec-side-status-dot.inactive { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,.12); }
+  .erp-company-sidebar .ec-side-status-copy { display: grid; gap: 2px; min-width: 0; }
+  .erp-company-sidebar .ec-side-status-copy b { color: var(--ec-side-text); font-size: .66rem; font-weight: 600; }
+  .erp-company-sidebar .ec-side-status-copy small { color: var(--ec-side-muted); font-size: .57rem; }
+
+  body.dark .erp-company-sidebar, .dark-mode .erp-company-sidebar, [data-theme="dark"] .erp-company-sidebar { --ec-side-bg: #0f172a; --ec-side-surface: #172338; --ec-side-text: #f1f5f9; --ec-side-muted: #cbd5e1; --ec-side-border: #334155; --ec-side-accent: #1d3150; }
+  body.dark .erp-company-sidebar .ec-side-brand, .dark-mode .erp-company-sidebar .ec-side-brand, [data-theme="dark"] .erp-company-sidebar .ec-side-brand { background: linear-gradient(135deg,#182a4c,#101d35); border-color: #3a5271; }
+  body.dark .erp-company-sidebar .ec-side-brand-title, .dark-mode .erp-company-sidebar .ec-side-brand-title, [data-theme="dark"] .erp-company-sidebar .ec-side-brand-title { color: #f8fafc; }
+  body.dark .erp-company-sidebar .ec-side-module-icon, .dark-mode .erp-company-sidebar .ec-side-module-icon, [data-theme="dark"] .erp-company-sidebar .ec-side-module-icon { background: #213c67; color: #93c5fd; }
+  body.dark .erp-company-sidebar .ec-side-module-name, .dark-mode .erp-company-sidebar .ec-side-module-name, [data-theme="dark"] .erp-company-sidebar .ec-side-module-name { color: #f1f5f9; }
+  body.dark .erp-company-sidebar .ec-side-count, .dark-mode .erp-company-sidebar .ec-side-count, [data-theme="dark"] .erp-company-sidebar .ec-side-count { color: #93c5fd; background: #1e3a5f; border-color: #3b5577; }
+  body.dark .erp-company-sidebar .ec-side-status, .dark-mode .erp-company-sidebar .ec-side-status, [data-theme="dark"] .erp-company-sidebar .ec-side-status { border-color: #3b5577; }
+  body.dark .erp-company-sidebar .ec-side-status-copy b, .dark-mode .erp-company-sidebar .ec-side-status-copy b, [data-theme="dark"] .erp-company-sidebar .ec-side-status-copy b { color: #f1f5f9; }
+
+  @media (min-width: 992px) {
+    body.master.sidebar-collapsed .erp-company-sidebar { padding-inline: 7px; }
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-brand { justify-content: center; padding: 7px 4px; }
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-logo { flex-basis: 37px; width: 37px; height: 37px; }
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-brand-copy,
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-section-label,
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-link-text,
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-count,
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-chevron,
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-group-body,
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-status-copy { display: none !important; }
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-nav-link,
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-group-toggle { justify-content: center; gap: 0; padding: 10px 7px; }
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-section { margin-top: 9px; }
+    body.master.sidebar-collapsed .erp-company-sidebar .ec-side-status { justify-content: center; padding: 10px 6px; }
+  }
+  @media (max-width: 991.98px) { .erp-company-sidebar .ec-side-close { display: grid; } }
+  @media (prefers-reduced-motion: reduce) { .erp-company-sidebar, .erp-company-sidebar *, .erp-company-sidebar *::before, .erp-company-sidebar *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+
+<div class="modern-sidebar erp-company-sidebar" aria-label="{{ company.name }} workspace navigation">
+  <div class="ec-side-brand">
+    <a href="{% url 'companies:detail' company.slug %}" hx-boost="false" class="ec-side-logo" title="{{ company.name }} dashboard" aria-label="{{ company.name }} dashboard">
+      {% if company.logo %}<img src="{{ company.logo.url }}" alt="{{ company.name }} logo">{% else %}{{ company.name|slice:':1'|upper }}{% endif %}
+    </a>
+    <a href="{% url 'companies:detail' company.slug %}" hx-boost="false" class="ec-side-brand-copy" title="{{ company.name }}">
+      <span class="ec-side-brand-title">{{ company.name }}</span>
+      <span class="ec-side-brand-subtitle">Company workspace</span>
+    </a>
+    <button type="button" class="ec-side-close" data-sidebar-close aria-label="Close company sidebar" title="Close sidebar">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <nav class="ec-side-scroll" aria-label="Company pages">
+    <div class="ec-side-section">
+      <div class="ec-side-section-label">Workspace</div>
+      <a href="{% url 'companies:detail' company.slug %}" hx-boost="false" class="ec-side-nav-link is-current" aria-current="page" title="Company dashboard">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="ec-side-link-text">Dashboard</span>
+      </a>
+      <button type="button" class="ec-side-group-toggle" data-erp-apps-toggle aria-expanded="true" aria-controls="erpSidebarModuleBody" title="Enabled applications">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="ec-side-link-text">Applications</span>
+        <span class="ec-side-count">{{ module_count|default:0 }}</span>
+        <svg class="ec-side-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="ec-side-group-body is-open" id="erpSidebarModuleBody"><div class="ec-side-group-inner"><div class="ec-side-modules">
+        {% for module in modules %}
+          <div class="ec-side-module" title="{{ module.module_name }} — Application screens are not implemented yet">
+            <span class="ec-side-module-icon" aria-hidden="true">{{ module.module_name|slice:':1'|upper }}</span>
+            <span class="ec-side-module-text"><span class="ec-side-module-name">{{ module.module_name }}</span><span class="ec-side-module-status">Setup pending</span></span>
+          </div>
+        {% empty %}
+          <div class="ec-side-no-modules">No applications have been enabled for this company yet.</div>
+        {% endfor %}
+      </div></div></div>
+    </div>
+
+    <div class="ec-side-section">
+      <div class="ec-side-section-label">Company management</div>
+      <a href="{% url 'companies:update' company.slug %}" hx-boost="false" class="ec-side-nav-link" title="Edit company">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20H8L19 9C20 8 20 6 19 5S16 4 15 5L4 16V20Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5L17.5 10.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="ec-side-link-text">Edit Company</span>
+      </a>
+      <a href="{% url 'companies:list' %}" hx-boost="false" class="ec-side-nav-link" title="All companies">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21V6L9 3L15 6V21M15 10L21 7V21M6 10H8M6 14H8M11 10H13M11 14H13M17 13H19M9 21V17H12V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="ec-side-link-text">All Companies</span>
+      </a>
+      <a href="{% url 'dashboard' %}" hx-boost="false" class="ec-side-nav-link" title="Management System">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 10H21M9 10V20" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="ec-side-link-text">Management System</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ec-side-bottom"><div class="ec-side-status" title="Company {{ company.is_active|yesno:'active,inactive' }}">
+    <span class="ec-side-status-dot{% if not company.is_active %} inactive{% endif %}" aria-hidden="true"></span>
+    <span class="ec-side-status-copy"><b>{{ company.name|truncatechars:24 }}</b><small>{% if company.is_active %}Active workspace{% else %}Inactive company{% endif %}</small></span>
+  </div></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  const sidebar = document.querySelector(".erp-company-sidebar");
+  if (!sidebar || sidebar.dataset.erpReady === "1") return;
+  sidebar.dataset.erpReady = "1";
+  const toggle = sidebar.querySelector("[data-erp-apps-toggle]");
+  const body = sidebar.querySelector("#erpSidebarModuleBody");
+  if (toggle && body) {
+    toggle.addEventListener("click", function () {
+      if (window.innerWidth >= 992 && document.body.classList.contains("sidebar-collapsed")) {
+        const globalToggle = document.querySelector(".modern-topbar [data-sidebar-toggle]");
+        if (globalToggle) globalToggle.click();
+        return;
+      }
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      body.classList.toggle("is-open", open);
+    });
+  }
+  sidebar.querySelectorAll(".ec-side-nav-link").forEach(function (link) {
+    link.addEventListener("click", function () {
+      if (window.innerWidth < 992 && window.AdminLayout && typeof window.AdminLayout.closeMobileSidebar === "function") {
+        window.AdminLayout.closeMobileSidebar();
+      }
+    });
+  });
+})();
+</script>

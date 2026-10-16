@@ -1,0 +1,428 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}{{ company.name }} | Company Workspace{% endblock %}
+
+{% block content %}
+<style>
+  .erp-workspace,
+  .erp-workspace *,
+  .erp-workspace *::before,
+  .erp-workspace *::after { box-sizing: border-box; }
+
+  .erp-workspace {
+    --ew-text: #172033;
+    --ew-muted: #64748b;
+    --ew-subtle: #94a3b8;
+    --ew-surface: #ffffff;
+    --ew-surface-soft: #f8fbff;
+    --ew-border: #dce5f1;
+    --ew-border-blue: #bfdbfe;
+    --ew-blue: #2563eb;
+    --ew-blue-soft: #eff6ff;
+    --ew-shadow: 0 12px 32px rgba(15,23,42,.055);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 16px;
+    color: var(--ew-text);
+    animation: ew-page-enter .35s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .erp-workspace a { text-decoration: none !important; }
+  .erp-workspace button,.erp-workspace input { font: inherit; }
+  .erp-workspace svg { display: block; }
+  .erp-workspace :is(a,button,input):focus-visible { outline: 3px solid rgba(37,99,235,.29); outline-offset: 3px; }
+  .erp-workspace [hidden] { display: none !important; }
+
+  .erp-workspace .ew-crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 0 13px; color: var(--ew-muted); font-size: .73rem; }
+  .erp-workspace .ew-crumbs a { flex: 0 0 auto; color: var(--ew-blue); transition: color .16s ease; }
+  .erp-workspace .ew-crumbs a:hover { color: #1d4ed8; }
+  .erp-workspace .ew-crumbs svg { flex: 0 0 auto; width: 13px; height: 13px; color: var(--ew-subtle); }
+  .erp-workspace .ew-crumbs span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  .erp-workspace .ew-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 198px;
+    padding: clamp(22px,3vw,30px);
+    overflow: hidden;
+    color: #fff;
+    background: radial-gradient(circle at 82% -15%,rgba(255,255,255,.19),transparent 27%),radial-gradient(circle at 108% 120%,rgba(255,255,255,.12),transparent 37%),linear-gradient(118deg,#4338ca 0%,#2563eb 53%,#0ea5e9 100%);
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 22px;
+    box-shadow: 0 6px 0 rgba(30,64,175,.12),0 22px 48px rgba(37,99,235,.18);
+  }
+  .erp-workspace .ew-hero::after { content: ""; position: absolute; z-index: -1; width: 240px; height: 240px; top: -130px; right: 17%; border-radius: 50%; background: rgba(255,255,255,.075); animation: ew-floating 8s ease-in-out infinite; pointer-events: none; }
+  .erp-workspace .ew-hero-main { display: flex; align-items: center; gap: 17px; min-width: 0; flex: 1; }
+  .erp-workspace .ew-hero-logo { flex: 0 0 83px; width: 83px; height: 83px; display: grid; place-items: center; overflow: hidden; color: #2563eb; background: #fff; border: 1px solid rgba(255,255,255,.8); border-radius: 23px; box-shadow: 0 14px 30px rgba(15,23,42,.17); font-size: 2rem; font-weight: 800; }
+  .erp-workspace .ew-hero-logo img { width: 100%; height: 100%; padding: 11px; object-fit: contain; }
+  .erp-workspace .ew-hero-text { min-width: 0; }
+  .erp-workspace .ew-eyebrow { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; color: rgba(255,255,255,.8); font-size: .64rem; letter-spacing: .13em; text-transform: uppercase; }
+  .erp-workspace .ew-eyebrow-dot { flex: 0 0 7px; width: 7px; height: 7px; background: #86efac; border-radius: 100%; box-shadow: 0 0 0 4px rgba(134,239,172,.16); }
+  .erp-workspace .ew-hero h1 { margin: 0 !important; color: #fff !important; font-size: clamp(1.3rem,2.6vw,1.9rem) !important; font-weight: 700 !important; line-height: 1.18; letter-spacing: -.03em; overflow-wrap: anywhere; }
+  .erp-workspace .ew-hero-sub { margin: 9px 0 0; color: rgba(255,255,255,.82); font-size: .76rem; line-height: 1.5; }
+  .erp-workspace .ew-hero-code { display: inline-flex; align-items: center; margin-top: 11px; padding: 5px 9px; color: #fff; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.27); border-radius: 7px; font-size: .65rem; letter-spacing: .06em; }
+  .erp-workspace .ew-hero-actions { position: relative; z-index: 1; flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 9px; }
+  .erp-workspace .ew-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 14px; border: 1px solid transparent; border-radius: 12px; font-size: .74rem; font-weight: 650; cursor: pointer; white-space: nowrap; transition: transform .16s ease,background-color .16s ease,border-color .16s ease,box-shadow .16s ease; }
+  .erp-workspace .ew-button svg { width: 17px; height: 17px; }
+  .erp-workspace .ew-button:hover { transform: translateY(-2px); }
+  .erp-workspace .ew-button:active { transform: scale(.97); }
+  .erp-workspace .ew-button-light { color: #1d4ed8 !important; background: #fff; border-color: rgba(255,255,255,.9); box-shadow: 0 8px 20px rgba(15,23,42,.13); }
+  .erp-workspace .ew-button-ghost { color: #fff !important; background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.34); }
+  .erp-workspace .ew-button-ghost:hover { background: rgba(255,255,255,.21); }
+  .erp-workspace .ew-button-primary { color: #fff !important; background: linear-gradient(135deg,#2563eb,#1d4ed8); border-color: #1d4ed8; box-shadow: 0 8px 18px rgba(37,99,235,.17); }
+  .erp-workspace .ew-button-muted { color: var(--ew-text) !important; background: var(--ew-surface); border-color: var(--ew-border); }
+  .erp-workspace .ew-button:disabled { opacity: .57; cursor: not-allowed; transform: none; }
+
+  .erp-workspace .ew-kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 18px 0; }
+  .erp-workspace .ew-kpi { position: relative; display: flex; align-items: center; gap: 13px; min-width: 0; min-height: 100px; padding: 18px 15px; background: var(--ew-surface); border: 1px solid var(--ew-border); border-radius: 17px; box-shadow: var(--ew-shadow); transition: transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+  .erp-workspace .ew-kpi:hover { transform: translateY(-3px); border-color: var(--ew-border-blue); box-shadow: 0 17px 34px rgba(37,99,235,.1); }
+  .erp-workspace .ew-kpi-icon { flex: 0 0 46px; width: 46px; height: 46px; display: grid; place-items: center; color: #2563eb; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; }
+  .erp-workspace .ew-kpi-icon svg { width: 21px; height: 21px; }
+  .erp-workspace .ew-kpi-icon.violet { color: #7c3aed; background: #f5f3ff; border-color: #ddd6fe; }
+  .erp-workspace .ew-kpi-icon.green { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+  .erp-workspace .ew-kpi-icon.amber { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+  .erp-workspace .ew-kpi-copy { min-width: 0; }
+  .erp-workspace .ew-kpi-label { color: var(--ew-muted); font-size: .65rem; line-height: 1.35; }
+  .erp-workspace .ew-kpi-number { display: block; margin-top: 5px; color: var(--ew-text); font-size: 1.38rem; font-weight: 700; line-height: 1.12; overflow-wrap: anywhere; }
+  .erp-workspace .ew-kpi-number.textual { font-size: .92rem; }
+
+  .erp-workspace .ew-notice { display: flex; align-items: center; gap: 10px; margin-bottom: 17px; padding: 11px 14px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; font-size: .76rem; line-height: 1.5; }
+  .erp-workspace .ew-notice svg { flex: 0 0 20px; width: 20px; height: 20px; }
+
+  .erp-workspace .ew-section { min-width: 0; margin-top: 18px; overflow: hidden; background: var(--ew-surface); border: 1px solid var(--ew-border); border-radius: 19px; box-shadow: var(--ew-shadow); }
+  .erp-workspace .ew-section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 19px 20px; background: linear-gradient(180deg,var(--ew-surface),var(--ew-surface-soft)); border-bottom: 1px solid var(--ew-border); }
+  .erp-workspace .ew-section-heading { min-width: 0; }
+  .erp-workspace .ew-section h2 { margin: 0 !important; color: var(--ew-text) !important; font-size: .95rem !important; font-weight: 700 !important; }
+  .erp-workspace .ew-section-desc { margin: 5px 0 0; color: var(--ew-muted); font-size: .7rem; line-height: 1.5; }
+  .erp-workspace .ew-section-body { padding: 18px 20px 20px; }
+  .erp-workspace .ew-section-actions { display: flex; align-items: center; gap: 9px; }
+  .erp-workspace .ew-mini-count { display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; padding: 4px 9px; color: #1d4ed8; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 9px; font-size: .67rem; font-weight: 700; }
+  .erp-workspace .ew-search { width: min(280px,100%); min-height: 41px; padding: 9px 13px !important; color: var(--ew-text) !important; background: var(--ew-surface) !important; border: 1px solid var(--ew-border) !important; border-radius: 11px !important; outline: 0; font-size: .74rem; transition: border-color .16s ease,box-shadow .16s ease; }
+  .erp-workspace .ew-search:focus { border-color: #60a5fa !important; box-shadow: 0 0 0 4px rgba(37,99,235,.08); }
+  .erp-workspace .ew-search::placeholder { color: var(--ew-subtle); }
+
+  .erp-workspace .ew-app-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; min-width: 0; }
+  .erp-workspace .ew-app { position: relative; display: flex; flex-direction: column; gap: 13px; min-width: 0; min-height: 155px; padding: 16px; background: var(--ew-surface-soft); border: 1px solid var(--ew-border); border-radius: 15px; animation: ew-card-enter .28s ease both; transition: transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+  .erp-workspace .ew-app:hover { transform: translateY(-3px); border-color: #93c5fd; box-shadow: 0 12px 24px rgba(37,99,235,.085); }
+  .erp-workspace .ew-app-top { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+  .erp-workspace .ew-app-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; color: #2563eb; background: #dbeafe; border: 1px solid #bfdbfe; border-radius: 12px; font-size: 1rem; font-weight: 700; }
+  .erp-workspace .ew-app-icon.violet { color: #7c3aed; background: #ede9fe; border-color: #ddd6fe; }
+  .erp-workspace .ew-app-icon.cyan { color: #0e7490; background: #cffafe; border-color: #a5f3fc; }
+  .erp-workspace .ew-app-icon.green { color: #15803d; background: #dcfce7; border-color: #bbf7d0; }
+  .erp-workspace .ew-app-state { padding: 5px 8px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 999px; font-size: .6rem; white-space: nowrap; }
+  .erp-workspace .ew-app h3 { margin: 0 !important; color: var(--ew-text) !important; font-size: .83rem !important; font-weight: 700 !important; overflow-wrap: anywhere; }
+  .erp-workspace .ew-app p { margin: 5px 0 0; color: var(--ew-muted); font-size: .69rem; line-height: 1.55; overflow-wrap: anywhere; }
+  .erp-workspace .ew-app-footer { display: flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 9px; color: var(--ew-subtle); border-top: 1px solid var(--ew-border); font-size: .62rem; }
+  .erp-workspace .ew-app-footer svg { width: 14px; height: 14px; }
+
+  .erp-workspace .ew-loading { display: none; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 12px; }
+  .erp-workspace .ew-loading.visible { display: grid; }
+  .erp-workspace .ew-skeleton { height: 150px; background: linear-gradient(90deg,var(--ew-surface-soft) 25%,var(--ew-border) 50%,var(--ew-surface-soft) 75%); background-size: 200% 100%; border: 1px solid var(--ew-border); border-radius: 15px; animation: ew-shimmer 1.3s linear infinite; }
+  .erp-workspace .ew-state { display: none; padding: 32px 16px; color: var(--ew-muted); text-align: center; background: var(--ew-surface-soft); border: 1px dashed var(--ew-border-blue); border-radius: 15px; }
+  .erp-workspace .ew-state.visible { display: grid; justify-items: center; gap: 9px; }
+  .erp-workspace .ew-state svg { width: 30px; height: 30px; color: var(--ew-blue); }
+  .erp-workspace .ew-state strong { color: var(--ew-text); font-size: .85rem; }
+  .erp-workspace .ew-state p { max-width: 390px; margin: 0; font-size: .72rem; line-height: 1.6; }
+  .erp-workspace .ew-end { display: none; padding: 16px 8px 2px; color: var(--ew-subtle); font-size: .68rem; text-align: center; }
+  .erp-workspace .ew-end.visible { display: block; }
+  .erp-workspace .ew-sentinel { width: 100%; height: 2px; }
+
+  .erp-workspace .ew-bottom-grid { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 16px; margin-top: 18px; }
+  .erp-workspace .ew-bottom-grid .ew-section { margin-top: 0; }
+  .erp-workspace .ew-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .erp-workspace .ew-fact { min-width: 0; padding: 13px; background: var(--ew-surface-soft); border: 1px solid var(--ew-border); border-radius: 12px; }
+  .erp-workspace .ew-fact-label { display: block; margin-bottom: 5px; color: var(--ew-subtle); font-size: .61rem; text-transform: uppercase; letter-spacing: .05em; }
+  .erp-workspace .ew-fact-value { display: block; color: var(--ew-text); font-size: .73rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+  .erp-workspace .ew-fact-value a { color: var(--ew-blue) !important; }
+  .erp-workspace .ew-next-steps { display: grid; gap: 10px; }
+  .erp-workspace .ew-step { display: flex; align-items: flex-start; gap: 11px; padding: 12px; background: var(--ew-surface-soft); border: 1px solid var(--ew-border); border-radius: 12px; }
+  .erp-workspace .ew-step-num { flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center; color: var(--ew-blue); background: #dbeafe; border-radius: 9px; font-size: .67rem; font-weight: 700; }
+  .erp-workspace .ew-step strong { display: block; color: var(--ew-text); font-size: .71rem; font-weight: 700; }
+  .erp-workspace .ew-step span:last-child { display: block; margin-top: 3px; color: var(--ew-muted); font-size: .65rem; line-height: 1.5; }
+
+  body.dark .erp-workspace,.dark-mode .erp-workspace,[data-theme="dark"] .erp-workspace { --ew-text: #f8fafc; --ew-muted: #cbd5e1; --ew-subtle: #94a3b8; --ew-surface: #111e31; --ew-surface-soft: #19293e; --ew-border: #334155; --ew-border-blue: #456ba0; --ew-blue: #93c5fd; --ew-blue-soft: #1e3a5f; --ew-shadow: 0 12px 32px rgba(0,0,0,.14); }
+  body.dark .erp-workspace .ew-kpi-icon,.dark-mode .erp-workspace .ew-kpi-icon,[data-theme="dark"] .erp-workspace .ew-kpi-icon { color: #93c5fd; background: #183860; border-color: #365477; }
+  body.dark .erp-workspace .ew-kpi-icon.violet,.dark-mode .erp-workspace .ew-kpi-icon.violet,[data-theme="dark"] .erp-workspace .ew-kpi-icon.violet { color: #c4b5fd; background: #342b56; border-color: #534271; }
+  body.dark .erp-workspace .ew-kpi-icon.green,.dark-mode .erp-workspace .ew-kpi-icon.green,[data-theme="dark"] .erp-workspace .ew-kpi-icon.green { color: #86efac; background: #183b32; border-color: #2f5847; }
+  body.dark .erp-workspace .ew-kpi-icon.amber,.dark-mode .erp-workspace .ew-kpi-icon.amber,[data-theme="dark"] .erp-workspace .ew-kpi-icon.amber { color: #fcd34d; background: #43351d; border-color: #685027; }
+  body.dark .erp-workspace .ew-section-head,.dark-mode .erp-workspace .ew-section-head,[data-theme="dark"] .erp-workspace .ew-section-head { background: linear-gradient(180deg,#111e31,#19293e); }
+  body.dark .erp-workspace .ew-mini-count,.dark-mode .erp-workspace .ew-mini-count,[data-theme="dark"] .erp-workspace .ew-mini-count { color: #93c5fd; background: #1d3556; border-color: #385577; }
+  body.dark .erp-workspace .ew-app-icon,.dark-mode .erp-workspace .ew-app-icon,[data-theme="dark"] .erp-workspace .ew-app-icon { color: #93c5fd; background: #1e3a5f; border-color: #37547c; }
+  body.dark .erp-workspace .ew-app-icon.violet,.dark-mode .erp-workspace .ew-app-icon.violet,[data-theme="dark"] .erp-workspace .ew-app-icon.violet { color: #c4b5fd; background: #392c57; border-color: #574373; }
+  body.dark .erp-workspace .ew-app-icon.cyan,.dark-mode .erp-workspace .ew-app-icon.cyan,[data-theme="dark"] .erp-workspace .ew-app-icon.cyan { color: #67e8f9; background: #164355; border-color: #295c70; }
+  body.dark .erp-workspace .ew-app-icon.green,.dark-mode .erp-workspace .ew-app-icon.green,[data-theme="dark"] .erp-workspace .ew-app-icon.green { color: #86efac; background: #1a4333; border-color: #2c6249; }
+  body.dark .erp-workspace .ew-step-num,.dark-mode .erp-workspace .ew-step-num,[data-theme="dark"] .erp-workspace .ew-step-num { color: #93c5fd; background: #213957; }
+  body.dark .erp-workspace .ew-notice,.dark-mode .erp-workspace .ew-notice,[data-theme="dark"] .erp-workspace .ew-notice { color: #fde68a; background: #40331e; border-color: #775b2a; }
+
+  @media (max-width: 1240px) { .erp-workspace .ew-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); } .erp-workspace .ew-app-grid,.erp-workspace .ew-loading { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 850px) { .erp-workspace .ew-bottom-grid { grid-template-columns: minmax(0,1fr); } .erp-workspace .ew-hero { align-items: flex-start; flex-direction: column; } .erp-workspace .ew-hero-actions { width: 100%; } }
+  @media (max-width: 570px) { .erp-workspace .ew-hero { gap: 16px; padding: 20px 17px; border-radius: 17px; } .erp-workspace .ew-hero-logo { flex-basis: 58px; width: 58px; height: 58px; border-radius: 15px; font-size: 1.35rem; } .erp-workspace .ew-hero-main { gap: 11px; } .erp-workspace .ew-hero-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; } .erp-workspace .ew-hero-actions .ew-button { min-width: 0; padding-inline: 8px; font-size: .68rem; } .erp-workspace .ew-kpis { gap: 9px; } .erp-workspace .ew-kpi { gap: 8px; padding: 12px 9px; min-height: 88px; } .erp-workspace .ew-kpi-icon { flex-basis: 35px; width: 35px; height: 35px; border-radius: 11px; } .erp-workspace .ew-kpi-number { font-size: 1.12rem; } .erp-workspace .ew-kpi-label { font-size: .57rem; } .erp-workspace .ew-app-grid,.erp-workspace .ew-loading { grid-template-columns: 1fr; } .erp-workspace .ew-facts { grid-template-columns: 1fr; } .erp-workspace .ew-section-head { padding: 16px 14px; } .erp-workspace .ew-section-body { padding: 14px; } .erp-workspace .ew-search { width: 100%; font-size: 16px; } .erp-workspace .ew-section-actions { width: 100%; } .erp-workspace .ew-section-actions .ew-search { flex: 1; } }
+  @media (max-width: 360px) { .erp-workspace .ew-kpis { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .erp-workspace, .erp-workspace *, .erp-workspace *::before, .erp-workspace *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  @keyframes ew-page-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes ew-card-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes ew-floating { 0%,100% { transform: translateY(0); } 50% { transform: translateY(12px); } }
+  @keyframes ew-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+</style>
+
+<main class="erp-workspace" id="erpWorkspace" data-modules-url="{% url 'companies:modules_data' company.slug %}">
+  <nav class="ew-crumbs" aria-label="Breadcrumb">
+    <a href="{% url 'companies:list' %}" hx-boost="false">All Companies</a>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5L16 12L9 19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span aria-current="page">{{ company.name }}</span>
+  </nav>
+
+  <header class="ew-hero">
+    <div class="ew-hero-main">
+      <div class="ew-hero-logo">
+        {% if company.logo %}<img src="{{ company.logo.url }}" alt="{{ company.name }} logo">{% else %}{{ company.name|slice:':1'|upper }}{% endif %}
+      </div>
+      <div class="ew-hero-text">
+        <div class="ew-eyebrow"><span class="ew-eyebrow-dot"></span>Independent company workspace</div>
+        <h1>{{ company.name }}</h1>
+        <p class="ew-hero-sub">Manage this company's applications and business setup independently.</p>
+        <span class="ew-hero-code">{{ company.code }}</span>
+      </div>
+    </div>
+    <div class="ew-hero-actions">
+      <a href="{% url 'companies:update' company.slug %}" hx-boost="false" class="ew-button ew-button-light">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20H8L19 9C20 8 20 6 19 5S16 4 15 5L4 16V20Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5L17.5 10.5" stroke="currentColor" stroke-width="1.8"/></svg>Edit Company
+      </a>
+      <a href="{% url 'companies:list' %}" hx-boost="false" class="ew-button ew-button-ghost">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M12 5L5 12L12 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All Companies
+      </a>
+    </div>
+  </header>
+
+  <section class="ew-kpis" aria-label="Workspace status">
+    <article class="ew-kpi"><div class="ew-kpi-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg></div><div class="ew-kpi-copy"><span class="ew-kpi-label">Enabled Applications</span><strong class="ew-kpi-number">{{ module_count }}</strong></div></article>
+    <article class="ew-kpi"><div class="ew-kpi-icon violet"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M4 10H20M9 10V19" stroke="currentColor" stroke-width="1.8"/></svg></div><div class="ew-kpi-copy"><span class="ew-kpi-label">Configured Modules</span><strong class="ew-kpi-number">{{ configured_module_count }}</strong></div></article>
+    <article class="ew-kpi"><div class="ew-kpi-icon amber"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="ew-kpi-copy"><span class="ew-kpi-label">Disabled Modules</span><strong class="ew-kpi-number">{{ inactive_module_count }}</strong></div></article>
+    <article class="ew-kpi"><div class="ew-kpi-icon green"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ew-kpi-copy"><span class="ew-kpi-label">Company Status</span><strong class="ew-kpi-number textual">{% if company.is_active %}Active{% else %}Inactive{% endif %}</strong></div></article>
+  </section>
+
+  {% if not company.is_active %}
+  <div class="ew-notice" role="status">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L22 20H2L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9V14M12 17V18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    This company is inactive. You can review its setup as Super Admin, but operational access should remain disabled until it is reactivated.
+  </div>
+  {% endif %}
+
+  <section class="ew-section" id="workspaceApplications" aria-labelledby="ewApplicationsTitle">
+    <div class="ew-section-head">
+      <div class="ew-section-heading"><h2 id="ewApplicationsTitle">Company Applications</h2><p class="ew-section-desc">Only enabled modules configured for {{ company.name }} are shown. Business screens will be connected when developed.</p></div>
+      <div class="ew-section-actions"><span class="ew-mini-count" id="ewModuleCount" aria-label="Matching applications">{{ module_count }}</span><input class="ew-search" id="ewModuleSearch" type="search" placeholder="Find an application..." autocomplete="off" aria-label="Search company applications"></div>
+    </div>
+    <div class="ew-section-body">
+      <div class="ew-app-grid" id="ewModuleGrid" aria-live="polite" aria-busy="true"></div>
+      <div class="ew-loading visible" id="ewModuleLoading" aria-label="Loading applications" role="status"><div class="ew-skeleton"></div><div class="ew-skeleton"></div><div class="ew-skeleton"></div></div>
+      <div class="ew-state" id="ewModuleEmpty"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg><strong id="ewEmptyTitle">No enabled applications</strong><p id="ewEmptyMessage">Applications will appear here after they are configured and enabled for this company.</p></div>
+      <div class="ew-state" id="ewModuleError" role="alert"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L22 20H2L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9V14M12 17V18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><strong>Couldn't load applications</strong><p>Please check your connection and retry.</p><button type="button" class="ew-button ew-button-primary" id="ewModuleRetry">Retry</button></div>
+      <div class="ew-end" id="ewModuleEnd">All matching applications loaded</div>
+      <div class="ew-sentinel" id="ewModuleSentinel" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <div class="ew-bottom-grid">
+    <section class="ew-section" aria-labelledby="ewCompanyInfoTitle">
+      <div class="ew-section-head"><div class="ew-section-heading"><h2 id="ewCompanyInfoTitle">Company Information</h2><p class="ew-section-desc">Company profile from the existing company record.</p></div><a href="{% url 'companies:update' company.slug %}" hx-boost="false" class="ew-button ew-button-muted">Edit Details</a></div>
+      <div class="ew-section-body"><div class="ew-facts">
+        <div class="ew-fact"><span class="ew-fact-label">Company Code</span><span class="ew-fact-value">{{ company.code }}</span></div>
+        <div class="ew-fact"><span class="ew-fact-label">Company Name</span><span class="ew-fact-value">{{ company.name }}</span></div>
+        <div class="ew-fact"><span class="ew-fact-label">Email Address</span><span class="ew-fact-value">{% if company.email %}<a href="mailto:{{ company.email }}">{{ company.email }}</a>{% else %}Not provided{% endif %}</span></div>
+        <div class="ew-fact"><span class="ew-fact-label">Phone Number</span><span class="ew-fact-value">{{ company.phone|default:'Not provided' }}</span></div>
+        <div class="ew-fact"><span class="ew-fact-label">Website</span><span class="ew-fact-value">{% if company.website %}<a href="{{ company.website }}" rel="noopener noreferrer" target="_blank">{{ company.website }}</a>{% else %}Not provided{% endif %}</span></div>
+        <div class="ew-fact"><span class="ew-fact-label">Address</span><span class="ew-fact-value">{{ company.address|default:'Not provided'|linebreaksbr }}</span></div>
+        {% if company.description %}<div class="ew-fact" style="grid-column:1/-1"><span class="ew-fact-label">Description</span><span class="ew-fact-value">{{ company.description|linebreaksbr }}</span></div>{% endif %}
+      </div></div>
+    </section>
+
+    <section class="ew-section" aria-labelledby="ewNextTitle">
+      <div class="ew-section-head"><div class="ew-section-heading"><h2 id="ewNextTitle">Workspace Roadmap</h2><p class="ew-section-desc">Planned foundations, not yet active business features.</p></div></div>
+      <div class="ew-section-body"><div class="ew-next-steps">
+        <div class="ew-step"><span class="ew-step-num">01</span><div><strong>Application Management (C04-B)</strong><span>Enable, disable and order modules within this company.</span></div></div>
+        <div class="ew-step"><span class="ew-step-num">02</span><div><strong>Company Access (C05)</strong><span>Build independent company memberships and permission rules.</span></div></div>
+        <div class="ew-step"><span class="ew-step-num">03</span><div><strong>Business Modules (C06+)</strong><span>Build master data, purchasing and other company-specific workflows as needed.</span></div></div>
+      </div></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const root = document.getElementById("erpWorkspace");
+  if (!root || root.dataset.initialized === "1") return;
+  root.dataset.initialized = "1";
+
+  // The master template swaps only main content through HTMX. While inside a
+  // company workspace, toolbar/footer navigation must replace the whole shell.
+  document.querySelectorAll(".modern-topbar a, .modern-footer a, .erp-company-sidebar a").forEach(function (link) {
+    link.setAttribute("hx-boost", "false");
+  });
+  // Extra protection when HTMX bound a boosted anchor before this script ran.
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest(".modern-topbar a, .modern-footer a, .erp-company-sidebar a");
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        link.target === "_blank" || link.hasAttribute("download")) return;
+    const href = link.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    const destination = new URL(href, window.location.href);
+    if (destination.origin !== window.location.origin) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    window.location.assign(destination.href);
+  }, true);
+
+  const search = root.querySelector("#ewModuleSearch");
+  const grid = root.querySelector("#ewModuleGrid");
+  const loading = root.querySelector("#ewModuleLoading");
+  const empty = root.querySelector("#ewModuleEmpty");
+  const emptyTitle = root.querySelector("#ewEmptyTitle");
+  const emptyMessage = root.querySelector("#ewEmptyMessage");
+  const errorPanel = root.querySelector("#ewModuleError");
+  const retry = root.querySelector("#ewModuleRetry");
+  const end = root.querySelector("#ewModuleEnd");
+  const count = root.querySelector("#ewModuleCount");
+  const sentinel = root.querySelector("#ewModuleSentinel");
+  const state = { query: "", page: 1, hasMore: true, loading: false, failed: false, version: 0, controller: null, seen: new Set(), debounce: null };
+  const dataUrl = root.dataset.modulesUrl;
+
+  function escapeHtml(input) {
+    return String(input == null ? "" : input).replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+  }
+
+  function moduleCard(module) {
+    const id = Number(module.id);
+    const name = String(module.module_name || "Application");
+    const description = String(module.description || "Enabled for this company. Application functionality has not been built yet.");
+    const letter = Array.from(name.trim())[0] || "A";
+    const style = ["", "violet", "cyan", "green"][Math.abs(id) % 4];
+    return `
+      <article class="ew-app" data-module-id="${id}">
+        <div class="ew-app-top"><span class="ew-app-icon ${style}" aria-hidden="true">${escapeHtml(letter.toUpperCase())}</span><span class="ew-app-state">Setup pending</span></div>
+        <div><h3>${escapeHtml(name)}</h3><p>${escapeHtml(description)}</p></div>
+        <div class="ew-app-footer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 10V16M12 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Module configured · Screen not implemented</div>
+      </article>`;
+  }
+
+  function showLoading(on) {
+    state.loading = on;
+    loading.classList.toggle("visible", on);
+    grid.setAttribute("aria-busy", String(on));
+  }
+  function resetVisualStates() {
+    empty.classList.remove("visible");
+    errorPanel.classList.remove("visible");
+    end.classList.remove("visible");
+  }
+
+  async function loadModules(reset) {
+    if (reset) {
+      state.version += 1;
+      if (state.controller) state.controller.abort();
+      state.controller = null;
+      state.page = 1;
+      state.hasMore = true;
+      state.failed = false;
+      state.seen.clear();
+      grid.replaceChildren();
+      count.textContent = "0";
+      showLoading(false);
+    }
+    if (state.loading || state.failed || !state.hasMore || !state.page) return;
+
+    const requestVersion = state.version;
+    const page = state.page;
+    const controller = new AbortController();
+    state.controller = controller;
+    resetVisualStates();
+    showLoading(true);
+
+    const params = new URLSearchParams({ page: String(page) });
+    if (state.query) params.set("q", state.query);
+
+    try {
+      const response = await fetch(dataUrl + "?" + params.toString(), {
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error("Could not load modules");
+      const data = await response.json();
+      if (requestVersion !== state.version || controller !== state.controller) return;
+      if (!data.success || !Array.isArray(data.modules)) throw new Error("Invalid module response");
+
+      const newModules = [];
+      data.modules.forEach(function (module) {
+        const id = Number(module.id);
+        if (!Number.isSafeInteger(id) || state.seen.has(id)) return;
+        state.seen.add(id);
+        newModules.push(module);
+      });
+      if (newModules.length) grid.insertAdjacentHTML("beforeend", newModules.map(moduleCard).join(""));
+      count.textContent = String(data.filtered_count == null ? state.seen.size : data.filtered_count);
+      state.hasMore = Boolean(data.has_more);
+      state.page = data.next_page || null;
+
+      if (!state.hasMore && !state.seen.size) {
+        emptyTitle.textContent = state.query ? "No matching applications" : "No enabled applications";
+        emptyMessage.textContent = state.query ? "Try a different search to find an enabled company module." : "Applications will appear here after they are configured and enabled for this company.";
+        empty.classList.add("visible");
+      } else if (!state.hasMore && state.seen.size) {
+        end.classList.add("visible");
+      }
+    } catch (err) {
+      if (err.name !== "AbortError" && requestVersion === state.version && controller === state.controller) {
+        state.failed = true;
+        errorPanel.classList.add("visible");
+      }
+    } finally {
+      if (requestVersion === state.version && controller === state.controller) {
+        showLoading(false);
+        // Fill tall screens without relying on a second intersection event.
+        if (!state.failed && state.hasMore && state.page &&
+            sentinel.getBoundingClientRect().top < window.innerHeight + 300) {
+          window.requestAnimationFrame(function () {
+            if (!state.loading && !state.failed && state.hasMore) loadModules(false);
+          });
+        }
+      }
+    }
+  }
+
+  search.addEventListener("input", function () {
+    clearTimeout(state.debounce);
+    state.debounce = setTimeout(function () {
+      state.query = search.value.trim();
+      loadModules(true);
+    }, 190);
+  });
+  retry.addEventListener("click", function () {
+    state.failed = false;
+    loadModules(false);
+  });
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      if (entries.some(function (entry) { return entry.isIntersecting; }) && !state.loading && !state.failed && state.hasMore) loadModules(false);
+    }, { rootMargin: "300px 0px", threshold: 0 });
+    observer.observe(sentinel);
+  } else {
+    // A small explicit fallback when IntersectionObserver is unavailable.
+    end.classList.add("visible");
+    end.textContent = "Scroll loading requires a modern browser.";
+  }
+
+  loadModules(true);
+})();
+</script>
+{% endblock %}

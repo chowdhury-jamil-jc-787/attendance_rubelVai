@@ -1,0 +1,5143 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Companies{% endblock %}
+
+{% block content %}
+
+<style>
+  /* =========================================================
+     ROOT
+  ========================================================= */
+
+  .company-page,
+  .company-page *,
+  .company-page *::before,
+  .company-page *::after {
+    box-sizing: border-box;
+  }
+
+  .company-page {
+    --cp-primary: #2563eb;
+    --cp-primary-dark: #1d4ed8;
+    --cp-indigo: #4f46e5;
+    --cp-cyan: #22b7e9;
+
+    --cp-success: #16a34a;
+    --cp-success-dark: #15803d;
+    --cp-success-soft: #dcfce7;
+
+    --cp-danger: #dc2626;
+    --cp-danger-dark: #b91c1c;
+    --cp-danger-soft: #fee2e2;
+
+    --cp-text: #172033;
+    --cp-text-soft: #64748b;
+    --cp-text-muted: #94a3b8;
+
+    --cp-surface: #ffffff;
+    --cp-surface-soft: #f8fafc;
+
+    --cp-border: #d8e1ec;
+    --cp-border-strong: #b8c5d6;
+    --cp-border-blue: #bfdbfe;
+
+    width: 100%;
+    max-width: 100%;
+
+    color: var(--cp-text);
+
+    animation:
+      companyPageEnter
+      320ms
+      cubic-bezier(.2,.8,.2,1)
+      both;
+  }
+
+  .company-page a {
+    text-decoration: none !important;
+  }
+
+  .company-page button,
+  .company-page input {
+    font: inherit;
+  }
+
+  .company-page button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .company-page svg {
+    display: block;
+  }
+
+
+  /* =========================================================
+     HERO
+  ========================================================= */
+
+  .company-hero {
+    position: relative;
+    isolation: isolate;
+
+    min-height: 148px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+
+    margin-bottom: 14px;
+    padding: 22px 24px;
+
+    overflow: hidden;
+
+    color: #ffffff;
+
+    background:
+      radial-gradient(
+        circle at 79% 0%,
+        rgba(255,255,255,.17),
+        transparent 27%
+      ),
+      radial-gradient(
+        circle at 108% 115%,
+        rgba(255,255,255,.12),
+        transparent 34%
+      ),
+      linear-gradient(
+        120deg,
+        #4f46e5 0%,
+        #2563eb 53%,
+        #22b7e9 100%
+      );
+
+    border:
+      1px solid
+      rgba(255,255,255,.16);
+
+    border-radius: 21px;
+
+    box-shadow:
+      0 6px 0
+      rgba(30,64,175,.16),
+      0 22px 48px
+      rgba(37,99,235,.20);
+
+    transform:
+      perspective(1200px)
+      rotateX(.45deg);
+
+    transform-origin:
+      center bottom;
+  }
+
+  .company-hero::before {
+    content: "";
+
+    position: absolute;
+
+    top: -105px;
+    right: 12%;
+
+    width: 190px;
+    height: 190px;
+
+    border-radius: 50%;
+
+    background:
+      rgba(255,255,255,.10);
+
+    pointer-events: none;
+
+    animation:
+      companyFloat
+      7s
+      ease-in-out
+      infinite;
+  }
+
+  .company-hero::after {
+    content: "";
+
+    position: absolute;
+
+    right: -36px;
+    bottom: -84px;
+
+    width: 150px;
+    height: 150px;
+
+    border-radius: 50%;
+
+    background:
+      rgba(255,255,255,.08);
+
+    pointer-events: none;
+  }
+
+  .company-hero-copy {
+    position: relative;
+    z-index: 2;
+
+    min-width: 0;
+  }
+
+  .company-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 7px;
+
+    color:
+      rgba(255,255,255,.84);
+
+    font-size: .68rem;
+
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .company-eyebrow-dot {
+    width: 8px;
+    height: 8px;
+
+    border:
+      2px solid
+      rgba(255,255,255,.72);
+
+    border-radius: 50%;
+
+    background: #86efac;
+
+    box-shadow:
+      0 0 0 5px
+      rgba(134,239,172,.13);
+  }
+
+  .company-hero-title {
+    margin: 0 !important;
+
+    color: #ffffff !important;
+
+    font-size:
+      clamp(
+        1.45rem,
+        3vw,
+        1.95rem
+      ) !important;
+
+    font-weight: 650 !important;
+
+    line-height: 1.15;
+
+    letter-spacing: -.025em;
+  }
+
+  .company-hero-description {
+    max-width: 700px;
+
+    margin:
+      8px 0 0 !important;
+
+    color:
+      rgba(255,255,255,.88) !important;
+
+    font-size: .82rem !important;
+
+    line-height: 1.55;
+  }
+
+
+  /* =========================================================
+     ADD COMPANY BUTTON
+  ========================================================= */
+
+  .company-add-button {
+    position: relative !important;
+    z-index: 20 !important;
+
+    min-width: 158px !important;
+    min-height: 48px !important;
+
+    flex: 0 0 auto !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+
+    padding:
+      11px 17px !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    color: #172033 !important;
+
+    background:
+      linear-gradient(
+        180deg,
+        #ffffff,
+        #f8fbff
+      ) !important;
+
+    border:
+      1px solid
+      rgba(255,255,255,.94) !important;
+
+    border-radius:
+      14px !important;
+
+    box-shadow:
+      0 5px 0
+      rgba(15,23,42,.12),
+      0 15px 28px
+      rgba(15,23,42,.16) !important;
+
+    font-size:
+      .78rem !important;
+
+    font-weight:
+      650 !important;
+
+    line-height:
+      1 !important;
+
+    white-space: nowrap;
+
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease !important;
+  }
+
+  .company-add-button span {
+    display: inline !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    color: #172033 !important;
+
+    font-size: .78rem !important;
+    font-weight: 650 !important;
+  }
+
+  .company-add-button svg {
+    width: 18px !important;
+    height: 18px !important;
+
+    flex: 0 0 auto;
+
+    color: #2563eb !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .company-add-button:hover {
+    color: #172033 !important;
+
+    transform:
+      translateY(-3px);
+
+    box-shadow:
+      0 7px 0
+      rgba(15,23,42,.11),
+      0 20px 34px
+      rgba(15,23,42,.21) !important;
+  }
+
+  .company-add-button:active {
+    transform:
+      translateY(2px);
+
+    box-shadow:
+      0 2px 0
+      rgba(15,23,42,.12),
+      0 8px 18px
+      rgba(15,23,42,.15) !important;
+  }
+
+
+  /* =========================================================
+     KPI
+  ========================================================= */
+
+  .company-kpis {
+    display: grid;
+
+    grid-template-columns:
+      repeat(
+        3,
+        minmax(0,1fr)
+      );
+
+    gap: 11px;
+
+    margin-bottom: 14px;
+  }
+
+  .company-kpi {
+    position: relative;
+
+    min-height: 84px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 14px;
+
+    overflow: hidden;
+
+    background:
+      linear-gradient(
+        150deg,
+        #ffffff,
+        #fbfdff
+      );
+
+    border:
+      1px solid
+      var(--cp-border);
+
+    border-radius: 17px;
+
+    box-shadow:
+      0 4px 0
+      rgba(148,163,184,.11),
+      0 13px 32px
+      rgba(15,23,42,.055);
+
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .company-kpi::after {
+    content: "";
+
+    position: absolute;
+
+    top: -35px;
+    right: -25px;
+
+    width: 70px;
+    height: 70px;
+
+    border-radius: 50%;
+
+    background:
+      rgba(37,99,235,.045);
+
+    pointer-events: none;
+  }
+
+  .company-kpi:hover {
+    transform:
+      translateY(-4px);
+
+    border-color:
+      var(--cp-border-blue);
+
+    box-shadow:
+      0 6px 0
+      rgba(37,99,235,.07),
+      0 20px 38px
+      rgba(37,99,235,.10);
+  }
+
+  .company-kpi-icon {
+    width: 43px;
+    height: 43px;
+
+    min-width: 43px;
+
+    display: grid;
+    place-items: center;
+
+    color: #2563eb;
+
+    background:
+      linear-gradient(
+        145deg,
+        #eff6ff,
+        #dbeafe
+      );
+
+    border:
+      1px solid
+      #dbeafe;
+
+    border-radius: 13px;
+
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 7px 15px
+      rgba(37,99,235,.08);
+  }
+
+  .company-kpi-icon.green {
+    color: #15803d;
+
+    background:
+      linear-gradient(
+        145deg,
+        #f0fdf4,
+        #dcfce7
+      );
+
+    border-color:
+      #bbf7d0;
+  }
+
+  .company-kpi-icon.gray {
+    color: #64748b;
+
+    background:
+      linear-gradient(
+        145deg,
+        #f8fafc,
+        #eef2f7
+      );
+
+    border-color:
+      #e2e8f0;
+  }
+
+  .company-kpi-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .company-kpi-label {
+    color:
+      var(--cp-text-soft);
+
+    font-size: .64rem;
+
+    letter-spacing: .035em;
+    text-transform: uppercase;
+  }
+
+  .company-kpi-value {
+    margin-top: 4px;
+
+    color:
+      var(--cp-text);
+
+    font-size: 1.35rem;
+    font-weight: 550;
+
+    line-height: 1;
+  }
+
+
+  /* =========================================================
+     FILTER AREA
+  ========================================================= */
+
+  .company-controls {
+    position: relative;
+    z-index: 30;
+
+    display: grid;
+
+    grid-template-columns:
+      minmax(0,1fr)
+      220px;
+
+    gap: 10px;
+
+    margin-bottom: 14px;
+    padding: 11px;
+
+    background:
+      linear-gradient(
+        180deg,
+        #ffffff,
+        #fbfdff
+      );
+
+    border:
+      1px solid
+      var(--cp-border);
+
+    border-radius: 16px;
+
+    box-shadow:
+      0 4px 0
+      rgba(148,163,184,.10),
+      0 12px 30px
+      rgba(15,23,42,.055);
+  }
+
+
+  /* =========================================================
+     SEARCH
+  ========================================================= */
+
+  .company-search-wrap {
+    position: relative;
+
+    min-width: 0;
+  }
+
+  .company-search-input {
+    width: 100%;
+    height: 46px;
+
+    padding:
+      10px 42px 10px 14px !important;
+
+    color:
+      var(--cp-text) !important;
+
+    background:
+      #ffffff !important;
+
+    border:
+      1.5px solid
+      var(--cp-border-strong) !important;
+
+    outline:
+      none !important;
+
+    border-radius:
+      12px !important;
+
+    font-size:
+      .78rem !important;
+
+    box-shadow:
+      inset 0 1px 2px
+      rgba(15,23,42,.025) !important;
+
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .company-search-input:hover {
+    border-color:
+      #94a3b8 !important;
+  }
+
+  .company-search-input:focus {
+    border-color:
+      #3b82f6 !important;
+
+    box-shadow:
+      0 0 0 4px
+      rgba(37,99,235,.08),
+      0 8px 18px
+      rgba(37,99,235,.055) !important;
+
+    transform:
+      translateY(-1px);
+  }
+
+  .company-search-input::placeholder {
+    color:
+      #94a3b8;
+  }
+
+  .company-search-clear {
+    position: absolute;
+
+    top: 50%;
+    right: 9px;
+
+    z-index: 3;
+
+    width: 29px;
+    height: 29px;
+
+    display: none;
+    place-items: center;
+
+    padding: 0 !important;
+
+    color:
+      #64748b !important;
+
+    background:
+      #f1f5f9 !important;
+
+    border:
+      1px solid
+      #e2e8f0 !important;
+
+    border-radius:
+      9px !important;
+
+    cursor: pointer;
+
+    transform:
+      translateY(-50%);
+
+    transition:
+      color 140ms ease,
+      background 140ms ease,
+      transform 140ms ease;
+  }
+
+  .company-search-clear.visible {
+    display: grid;
+  }
+
+  .company-search-clear:hover {
+    color:
+      #dc2626 !important;
+
+    background:
+      #fee2e2 !important;
+
+    transform:
+      translateY(-50%)
+      scale(1.05);
+  }
+
+
+  /* =========================================================
+     SEARCH SUGGESTIONS
+  ========================================================= */
+
+  .company-suggestions {
+    position: absolute;
+
+    top:
+      calc(100% + 8px);
+
+    left: 0;
+    right: 0;
+
+    z-index: 120;
+
+    display: none;
+
+    max-height: 340px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    padding: 6px;
+
+    background:
+      rgba(255,255,255,.99);
+
+    border:
+      1.5px solid
+      var(--cp-border-strong);
+
+    border-radius: 14px;
+
+    box-shadow:
+      0 5px 0
+      rgba(148,163,184,.10),
+      0 22px 52px
+      rgba(15,23,42,.16);
+
+    backdrop-filter:
+      blur(14px);
+
+    -webkit-backdrop-filter:
+      blur(14px);
+
+    transform-origin:
+      top center;
+
+    animation:
+      companyDropdownEnter
+      170ms ease both;
+
+    scrollbar-width: thin;
+  }
+
+  .company-suggestions.open {
+    display: block;
+  }
+
+  .company-suggestion {
+    width: 100%;
+
+    min-height: 48px;
+
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+
+    padding:
+      7px 9px !important;
+
+    color:
+      var(--cp-text) !important;
+
+    background:
+      transparent !important;
+
+    border:
+      1px solid
+      transparent !important;
+
+    border-radius:
+      10px !important;
+
+    cursor: pointer;
+
+    text-align: left;
+
+    transition:
+      background 140ms ease,
+      border-color 140ms ease,
+      transform 140ms ease;
+  }
+
+  .company-suggestion:hover,
+  .company-suggestion.keyboard-active {
+    background:
+      #eff6ff !important;
+
+    border-color:
+      #dbeafe !important;
+
+    transform:
+      translateX(2px);
+  }
+
+  .company-suggestion-logo {
+    width: 36px;
+    height: 36px;
+
+    min-width: 36px;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    color:
+      #2563eb;
+
+    background:
+      linear-gradient(
+        145deg,
+        #eff6ff,
+        #dbeafe
+      );
+
+    border:
+      1px solid
+      #dbeafe;
+
+    border-radius: 10px;
+
+    font-size: .78rem;
+    font-weight: 650;
+  }
+
+  .company-suggestion-logo img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    padding: 4px;
+  }
+
+  .company-suggestion-content {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .company-suggestion-name {
+    display: block;
+
+    overflow: hidden;
+
+    color:
+      var(--cp-text);
+
+    font-size: .73rem;
+    font-weight: 600;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .company-suggestion-code {
+    display: block;
+
+    margin-top: 2px;
+
+    color:
+      var(--cp-text-soft);
+
+    font-size: .62rem;
+  }
+
+  .company-suggestion-status {
+    width: 8px;
+    height: 8px;
+
+    min-width: 8px;
+
+    background:
+      #16a34a;
+
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 0 3px
+      rgba(22,163,74,.08);
+  }
+
+  .company-suggestion-status.inactive {
+    background:
+      #dc2626;
+
+    box-shadow:
+      0 0 0 3px
+      rgba(220,38,38,.08);
+  }
+
+  .company-suggestion-empty {
+    padding:
+      15px 12px;
+
+    color:
+      var(--cp-text-soft);
+
+    font-size: .7rem;
+
+    text-align: center;
+  }
+
+
+  /* =========================================================
+     CUSTOM STATUS DROPDOWN
+  ========================================================= */
+
+  .company-status-dropdown {
+    position: relative;
+
+    min-width: 0;
+  }
+
+  .company-status-button {
+    width: 100% !important;
+    height: 46px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+
+    padding:
+      10px 12px !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    color:
+      var(--cp-text) !important;
+
+    background:
+      linear-gradient(
+        180deg,
+        #ffffff,
+        #f8fafc
+      ) !important;
+
+    /*
+      Forced visible border.
+      Shared template CSS cannot remove it.
+    */
+    border:
+      1.5px solid
+      var(--cp-border-strong) !important;
+
+    outline:
+      0 !important;
+
+    border-radius:
+      12px !important;
+
+    cursor: pointer !important;
+
+    box-shadow:
+      inset 0 0 0 1px
+      rgba(255,255,255,.85),
+      0 3px 0
+      rgba(148,163,184,.10),
+      0 7px 16px
+      rgba(15,23,42,.04) !important;
+
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease !important;
+  }
+
+  .company-status-button:hover {
+    border-color:
+      #93c5fd !important;
+
+    box-shadow:
+      inset 0 0 0 1px
+      rgba(255,255,255,.9),
+      0 0 0 4px
+      rgba(37,99,235,.055),
+      0 8px 18px
+      rgba(37,99,235,.06) !important;
+
+    transform:
+      translateY(-1px);
+  }
+
+  .company-status-button.open {
+    border-color:
+      #3b82f6 !important;
+
+    box-shadow:
+      inset 0 0 0 1px
+      rgba(255,255,255,.9),
+      0 0 0 4px
+      rgba(37,99,235,.09),
+      0 10px 22px
+      rgba(37,99,235,.08) !important;
+
+    transform:
+      translateY(-1px);
+  }
+
+  .company-status-button-value {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color:
+      var(--cp-text) !important;
+
+    font-size:
+      .75rem !important;
+  }
+
+  .company-status-dot {
+    width: 8px;
+    height: 8px;
+
+    min-width: 8px;
+
+    background:
+      #2563eb;
+
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 0 3px
+      rgba(37,99,235,.08);
+  }
+
+  .company-status-dot.active {
+    background:
+      #16a34a;
+
+    box-shadow:
+      0 0 0 3px
+      rgba(22,163,74,.08);
+  }
+
+  .company-status-dot.inactive {
+    background:
+      #dc2626;
+
+    box-shadow:
+      0 0 0 3px
+      rgba(220,38,38,.08);
+  }
+
+  .company-status-chevron {
+    width: 17px !important;
+    height: 17px !important;
+
+    flex: 0 0 auto;
+
+    color:
+      #64748b !important;
+
+    transition:
+      transform 170ms ease;
+  }
+
+  .company-status-button.open
+  .company-status-chevron {
+    transform:
+      rotate(180deg);
+  }
+
+  .company-status-menu {
+    position: absolute;
+
+    top:
+      calc(100% + 8px);
+
+    left: 0;
+    right: 0;
+
+    z-index: 130;
+
+    display: none;
+
+    padding: 6px;
+
+    background:
+      rgba(255,255,255,.99);
+
+    border:
+      1.5px solid
+      var(--cp-border-strong) !important;
+
+    border-radius:
+      13px;
+
+    box-shadow:
+      0 5px 0
+      rgba(148,163,184,.10),
+      0 20px 44px
+      rgba(15,23,42,.15);
+
+    backdrop-filter:
+      blur(14px);
+
+    -webkit-backdrop-filter:
+      blur(14px);
+
+    animation:
+      companyDropdownEnter
+      170ms ease both;
+  }
+
+  .company-status-menu.open {
+    display: block;
+  }
+
+  .company-status-option {
+    width: 100%;
+
+    min-height: 40px;
+
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+
+    padding:
+      8px 10px !important;
+
+    color:
+      var(--cp-text) !important;
+
+    background:
+      transparent !important;
+
+    border:
+      1px solid
+      transparent !important;
+
+    border-radius:
+      9px !important;
+
+    cursor: pointer;
+
+    font-size:
+      .72rem !important;
+
+    text-align: left;
+
+    transition:
+      background 140ms ease,
+      border-color 140ms ease,
+      transform 140ms ease;
+  }
+
+  .company-status-option:hover {
+    background:
+      #f8fbff !important;
+
+    border-color:
+      #dbeafe !important;
+
+    transform:
+      translateX(2px);
+  }
+
+  .company-status-option.selected {
+    color:
+      #1d4ed8 !important;
+
+    background:
+      #eff6ff !important;
+
+    border-color:
+      #bfdbfe !important;
+
+    box-shadow:
+      inset 3px 0 0
+      #3b82f6;
+  }
+
+
+  /* =========================================================
+     TABLE TITLE
+  ========================================================= */
+
+  .company-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 9px;
+  }
+
+  .company-results-title {
+    color:
+      var(--cp-text);
+
+    font-size: .76rem;
+    font-weight: 600;
+  }
+
+  .company-results-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 29px;
+    min-height: 25px;
+
+    padding:
+      3px 8px;
+
+    color:
+      #2563eb;
+
+    background:
+      #eff6ff;
+
+    border:
+      1px solid
+      #dbeafe;
+
+    border-radius:
+      999px;
+
+    font-size:
+      .63rem;
+  }
+
+
+  /* =========================================================
+     DESKTOP TABLE
+  ========================================================= */
+
+  .company-table-shell {
+    width: 100%;
+
+    overflow: hidden;
+
+    background:
+      #ffffff;
+
+    border:
+      1.5px solid
+      var(--cp-border-strong);
+
+    border-radius:
+      16px;
+
+    box-shadow:
+      0 4px 0
+      rgba(148,163,184,.10),
+      0 14px 34px
+      rgba(15,23,42,.055);
+  }
+
+  .company-table {
+    width: 100%;
+
+    table-layout: fixed;
+
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .company-table th,
+  .company-table td {
+    height: 65px;
+
+    padding: 9px;
+
+    text-align: center !important;
+    vertical-align: middle !important;
+
+    border-right:
+      1px solid
+      var(--cp-border);
+
+    border-bottom:
+      1px solid
+      var(--cp-border);
+  }
+
+  .company-table th:last-child,
+  .company-table td:last-child {
+    border-right: 0;
+  }
+
+  .company-table tbody
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .company-table thead th {
+    position: sticky;
+
+    top: 0;
+    z-index: 3;
+
+    height: 46px;
+
+    color:
+      #475569;
+
+    background:
+      linear-gradient(
+        180deg,
+        #f8fbff,
+        #eef3f8
+      );
+
+    font-size: .62rem;
+    font-weight: 650;
+
+    letter-spacing: .04em;
+
+    text-transform: uppercase;
+
+    box-shadow:
+      inset 0 -1px 0
+      var(--cp-border);
+  }
+
+  .company-table tbody tr {
+    background:
+      #ffffff;
+
+    animation:
+      companyRowEnter
+      250ms ease both;
+
+    transition:
+      background 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .company-table tbody tr:hover {
+    background:
+      #f8fbff;
+
+    box-shadow:
+      inset 4px 0 0
+      #60a5fa;
+  }
+
+
+  /* =========================================================
+     COMPANY CELL
+  ========================================================= */
+
+  .company-table-company {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-width: 0;
+  }
+
+  .company-logo {
+    width: 39px;
+    height: 39px;
+
+    min-width: 39px;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    color:
+      #2563eb;
+
+    background:
+      linear-gradient(
+        145deg,
+        #eff6ff,
+        #dbeafe
+      );
+
+    border:
+      1px solid
+      #dbeafe;
+
+    border-radius: 11px;
+
+    box-shadow:
+      0 4px 10px
+      rgba(37,99,235,.08);
+
+    font-size: .76rem;
+    font-weight: 650;
+  }
+
+  .company-logo img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    padding: 4px;
+  }
+
+  .company-table-company-copy {
+    min-width: 0;
+
+    text-align: left;
+  }
+
+  .company-table-company-name {
+    max-width: 190px;
+
+    overflow: hidden;
+
+    color:
+      var(--cp-text);
+
+    font-size:
+      .72rem;
+
+    font-weight:
+      600;
+
+    white-space: nowrap;
+
+    text-overflow:
+      ellipsis;
+  }
+
+  .company-table-company-code {
+    margin-top: 2px;
+
+    color:
+      #2563eb;
+
+    font-size:
+      .6rem;
+
+    letter-spacing:
+      .04em;
+  }
+
+  .company-table-text {
+    display: block;
+
+    overflow: hidden;
+
+    color:
+      var(--cp-text-soft);
+
+    font-size:
+      .68rem;
+
+    white-space: nowrap;
+
+    text-overflow:
+      ellipsis;
+  }
+
+  .company-app-count {
+    min-width: 34px;
+    height: 27px;
+
+    display: inline-grid;
+    place-items: center;
+
+    padding:
+      0 8px;
+
+    color:
+      #2563eb;
+
+    background:
+      #eff6ff;
+
+    border:
+      1px solid
+      #dbeafe;
+
+    border-radius:
+      9px;
+
+    font-size:
+      .65rem;
+  }
+
+
+  /* =========================================================
+     TABLE STATUS
+  ========================================================= */
+
+  .company-table-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding:
+      5px 9px;
+
+    color:
+      #15803d;
+
+    background:
+      #dcfce7;
+
+    border:
+      1px solid
+      #bbf7d0;
+
+    border-radius:
+      999px;
+
+    font-size:
+      .61rem;
+  }
+
+  .company-table-status.inactive {
+    color:
+      #b91c1c;
+
+    background:
+      #fee2e2;
+
+    border-color:
+      #fecaca;
+  }
+
+  .company-table-status-dot {
+    width: 6px;
+    height: 6px;
+
+    background:
+      currentColor;
+
+    border-radius:
+      50%;
+  }
+
+
+  /* =========================================================
+     ACTION BUTTONS
+  ========================================================= */
+
+  .company-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .company-action {
+    width: 35px !important;
+    height: 35px !important;
+
+    display: grid !important;
+    place-items: center !important;
+
+    padding: 0 !important;
+
+    color:
+      #2563eb !important;
+
+    background:
+      linear-gradient(
+        180deg,
+        #eff6ff,
+        #e8f1ff
+      ) !important;
+
+    border:
+      1px solid
+      #bfdbfe !important;
+
+    border-radius:
+      10px !important;
+
+    cursor: pointer;
+
+    box-shadow:
+      0 3px 0
+      rgba(37,99,235,.08);
+
+    transition:
+      transform 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .company-action:hover {
+    transform:
+      translateY(-2px);
+
+    box-shadow:
+      0 5px 0
+      rgba(37,99,235,.07),
+      0 8px 15px
+      rgba(37,99,235,.10);
+  }
+
+  .company-action:active {
+    transform:
+      translateY(1px);
+
+    box-shadow:
+      0 1px 0
+      rgba(37,99,235,.08);
+  }
+
+  .company-action.green {
+    color:
+      #15803d !important;
+
+    background:
+      #f0fdf4 !important;
+
+    border-color:
+      #bbf7d0 !important;
+  }
+
+  .company-action.red {
+    color:
+      #dc2626 !important;
+
+    background:
+      #fef2f2 !important;
+
+    border-color:
+      #fecaca !important;
+  }
+
+  .company-action svg {
+    width: 16px;
+    height: 16px;
+  }
+
+
+  /* =========================================================
+     MOBILE CARDS
+  ========================================================= */
+
+  .company-mobile-list {
+    display: none;
+  }
+
+  .company-mobile-card {
+    margin-bottom: 10px;
+
+    overflow: hidden;
+
+    background:
+      linear-gradient(
+        150deg,
+        #ffffff,
+        #fbfdff
+      );
+
+    border:
+      1.5px solid
+      var(--cp-border-strong);
+
+    border-radius:
+      16px;
+
+    box-shadow:
+      0 4px 0
+      rgba(148,163,184,.10),
+      0 12px 26px
+      rgba(15,23,42,.055);
+
+    animation:
+      companyRowEnter
+      250ms ease both;
+  }
+
+  .company-mobile-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px;
+
+    border-bottom:
+      1px solid
+      var(--cp-border);
+  }
+
+  .company-mobile-head-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .company-mobile-name {
+    overflow: hidden;
+
+    color:
+      var(--cp-text);
+
+    font-size:
+      .76rem;
+
+    font-weight:
+      650;
+
+    white-space:
+      nowrap;
+
+    text-overflow:
+      ellipsis;
+  }
+
+  .company-mobile-code {
+    margin-top: 2px;
+
+    color:
+      #2563eb;
+
+    font-size:
+      .61rem;
+  }
+
+  .company-mobile-fields {
+    display: grid;
+
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0,1fr)
+      );
+
+    border-bottom:
+      1px solid
+      var(--cp-border);
+  }
+
+  .company-mobile-field {
+    min-width: 0;
+
+    padding: 10px;
+
+    text-align: center;
+
+    border-right:
+      1px solid
+      var(--cp-border);
+
+    border-bottom:
+      1px solid
+      var(--cp-border);
+  }
+
+  .company-mobile-field:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .company-mobile-field:nth-last-child(-n+2) {
+    border-bottom: 0;
+  }
+
+  .company-mobile-label {
+    margin-bottom: 4px;
+
+    color:
+      var(--cp-text-muted);
+
+    font-size:
+      .57rem;
+
+    letter-spacing: .04em;
+
+    text-transform:
+      uppercase;
+  }
+
+  .company-mobile-value {
+    overflow-wrap:
+      anywhere;
+
+    color:
+      var(--cp-text-soft);
+
+    font-size:
+      .67rem;
+  }
+
+  .company-mobile-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 10px;
+  }
+
+
+  /* =========================================================
+     LOADING
+  ========================================================= */
+
+  .company-loading {
+    display: none;
+
+    margin-top: 10px;
+  }
+
+  .company-loading.visible {
+    display: block;
+  }
+
+  .company-loading-row {
+    height: 62px;
+
+    margin-bottom: 2px;
+
+    background:
+      linear-gradient(
+        90deg,
+        #f1f5f9 25%,
+        #e2e8f0 50%,
+        #f1f5f9 75%
+      );
+
+    background-size:
+      200% 100%;
+
+    animation:
+      companyShimmer
+      1.1s
+      linear
+      infinite;
+  }
+
+  .company-loading-card {
+    display: none;
+
+    height: 180px;
+
+    margin-bottom: 10px;
+
+    border-radius: 16px;
+
+    background:
+      linear-gradient(
+        90deg,
+        #f1f5f9 25%,
+        #e2e8f0 50%,
+        #f1f5f9 75%
+      );
+
+    background-size:
+      200% 100%;
+
+    animation:
+      companyShimmer
+      1.1s
+      linear
+      infinite;
+  }
+
+
+  /* =========================================================
+     EMPTY / ERROR
+  ========================================================= */
+
+  .company-state {
+    display: none;
+
+    margin-top: 10px;
+
+    padding:
+      34px 18px;
+
+    text-align: center;
+
+    background:
+      linear-gradient(
+        150deg,
+        #ffffff,
+        #fbfdff
+      );
+
+    border:
+      1.5px dashed
+      #bfdbfe;
+
+    border-radius:
+      16px;
+  }
+
+  .company-state.visible {
+    display: block;
+  }
+
+  .company-state-icon {
+    width: 48px;
+    height: 48px;
+
+    display: grid;
+    place-items: center;
+
+    margin:
+      0 auto 10px;
+
+    color:
+      #2563eb;
+
+    background:
+      #eff6ff;
+
+    border:
+      1px solid
+      #dbeafe;
+
+    border-radius:
+      14px;
+
+    box-shadow:
+      0 5px 0
+      rgba(37,99,235,.07);
+  }
+
+  .company-state-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .company-state-title {
+    color:
+      var(--cp-text);
+
+    font-size:
+      .78rem;
+
+    font-weight:
+      600;
+  }
+
+  .company-state-text {
+    margin-top: 5px;
+
+    color:
+      var(--cp-text-soft);
+
+    font-size:
+      .68rem;
+  }
+
+  .company-retry-button {
+    min-height: 36px;
+
+    margin-top: 10px;
+    padding:
+      7px 13px !important;
+
+    color:
+      #ffffff !important;
+
+    background:
+      linear-gradient(
+        135deg,
+        #2563eb,
+        #1d4ed8
+      ) !important;
+
+    border:
+      1px solid
+      #1d4ed8 !important;
+
+    border-radius:
+      9px !important;
+
+    cursor: pointer;
+  }
+
+  .company-end {
+    display: none;
+
+    padding: 13px;
+
+    color:
+      var(--cp-text-muted);
+
+    font-size:
+      .65rem;
+
+    text-align:
+      center;
+  }
+
+  .company-end.visible {
+    display: block;
+  }
+
+  #companyInfiniteSentinel {
+    width: 100%;
+    height: 2px;
+  }
+
+
+  /* =========================================================
+     TOAST
+  ========================================================= */
+
+  .company-toast {
+    position: fixed;
+
+    top: 90px;
+    right: 18px;
+
+    z-index: 99999;
+
+    max-width: 340px;
+
+    display: none;
+    align-items: center;
+    gap: 9px;
+
+    padding:
+      11px 13px;
+
+    color:
+      var(--cp-text);
+
+    background:
+      rgba(255,255,255,.98);
+
+    border:
+      1px solid
+      var(--cp-border-strong);
+
+    border-radius:
+      12px;
+
+    box-shadow:
+      0 18px 40px
+      rgba(15,23,42,.16);
+
+    font-size:
+      .7rem;
+
+    backdrop-filter:
+      blur(14px);
+
+    -webkit-backdrop-filter:
+      blur(14px);
+  }
+
+  .company-toast.visible {
+    display: flex;
+
+    animation:
+      companyToastEnter
+      220ms ease both;
+  }
+
+  .company-toast-dot {
+    width: 8px;
+    height: 8px;
+
+    min-width: 8px;
+
+    background:
+      #16a34a;
+
+    border-radius: 50%;
+  }
+
+  .company-toast.error
+  .company-toast-dot {
+    background:
+      #dc2626;
+  }
+
+
+  /* =========================================================
+     ANIMATION
+  ========================================================= */
+
+  @keyframes companyPageEnter {
+    from {
+      opacity: 0;
+
+      transform:
+        translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+
+      transform:
+        translateY(0);
+    }
+  }
+
+  @keyframes companyRowEnter {
+    from {
+      opacity: 0;
+
+      transform:
+        translateY(6px)
+        scale(.995);
+    }
+
+    to {
+      opacity: 1;
+
+      transform:
+        translateY(0)
+        scale(1);
+    }
+  }
+
+  @keyframes companyDropdownEnter {
+    from {
+      opacity: 0;
+
+      transform:
+        translateY(-5px)
+        scale(.985);
+    }
+
+    to {
+      opacity: 1;
+
+      transform:
+        translateY(0)
+        scale(1);
+    }
+  }
+
+  @keyframes companyToastEnter {
+    from {
+      opacity: 0;
+
+      transform:
+        translateX(14px);
+    }
+
+    to {
+      opacity: 1;
+
+      transform:
+        translateX(0);
+    }
+  }
+
+  @keyframes companyFloat {
+    0%,
+    100% {
+      transform:
+        translateY(0);
+    }
+
+    50% {
+      transform:
+        translateY(12px);
+    }
+  }
+
+  @keyframes companyShimmer {
+    from {
+      background-position:
+        200% 0;
+    }
+
+    to {
+      background-position:
+        -200% 0;
+    }
+  }
+
+
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
+
+  @media (
+    max-width: 900px
+  ) {
+    .company-table-shell {
+      display: none;
+    }
+
+    .company-mobile-list {
+      display: block;
+    }
+
+    .company-loading-row {
+      display: none;
+    }
+
+    .company-loading-card {
+      display: block;
+    }
+  }
+
+  @media (
+    max-width: 760px
+  ) {
+    .company-hero {
+      flex-direction: column;
+      align-items: stretch;
+
+      transform: none;
+    }
+
+    .company-add-button {
+      width: 100% !important;
+    }
+
+    .company-kpis {
+      grid-template-columns:
+        1fr;
+    }
+
+    .company-controls {
+      grid-template-columns:
+        1fr;
+    }
+
+    .company-status-dropdown {
+      z-index: 40;
+    }
+  }
+
+  @media (
+    max-width: 480px
+  ) {
+    .company-hero {
+      padding: 18px;
+    }
+
+    .company-mobile-fields {
+      grid-template-columns:
+        1fr;
+    }
+
+    .company-mobile-field,
+    .company-mobile-field:nth-child(2n),
+    .company-mobile-field:nth-last-child(-n+2) {
+      border-right: 0;
+
+      border-bottom:
+        1px solid
+        var(--cp-border);
+    }
+
+    .company-mobile-field:last-child {
+      border-bottom: 0;
+    }
+
+    .company-toast {
+      left: 12px;
+      right: 12px;
+
+      max-width: none;
+    }
+
+    .company-search-input {
+      font-size:
+        16px !important;
+    }
+  }
+
+  @media (
+    prefers-reduced-motion:
+    reduce
+  ) {
+    .company-page,
+    .company-page *,
+    .company-page *::before,
+    .company-page *::after {
+      animation-duration:
+        .01ms !important;
+
+      animation-iteration-count:
+        1 !important;
+
+      transition-duration:
+        .01ms !important;
+    }
+  }
+</style>
+
+
+<div class="company-page">
+
+  <!-- ======================================================
+       HERO
+  ======================================================= -->
+
+  <section class="company-hero">
+
+    <div class="company-hero-copy">
+
+      <div class="company-eyebrow">
+        <span class="company-eyebrow-dot"></span>
+
+        Company Management
+      </div>
+
+      <h1 class="company-hero-title">
+        Companies
+      </h1>
+
+      <p class="company-hero-description">
+        Create independent company workspaces.
+        Each company can have its own applications
+        and features without affecting the existing system.
+      </p>
+
+    </div>
+
+
+    <a
+      href="{% url 'companies:create' %}"
+      class="company-add-button"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 5V19M5 12H19"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+
+      <span>
+        Add Company
+      </span>
+    </a>
+
+  </section>
+
+
+  <!-- ======================================================
+       KPI
+  ======================================================= -->
+
+  <section class="company-kpis">
+
+    <article class="company-kpi">
+
+      <div class="company-kpi-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path
+            d="M4 21V5L12 2L20 5V21M8 8H10M14 8H16M8 12H10M14 12H16M9 21V16H15V21"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <div class="company-kpi-label">
+          Total Companies
+        </div>
+
+        <div class="company-kpi-value">
+          {{ total_companies }}
+        </div>
+      </div>
+
+    </article>
+
+
+    <article class="company-kpi">
+
+      <div class="company-kpi-icon green">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+
+          <path
+            d="M8 12L11 15L16 9"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <div class="company-kpi-label">
+          Active Companies
+        </div>
+
+        <div class="company-kpi-value">
+          {{ active_companies }}
+        </div>
+      </div>
+
+    </article>
+
+
+    <article class="company-kpi">
+
+      <div class="company-kpi-icon gray">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            stroke-width="1.9"
+          />
+
+          <path
+            d="M8 12H16"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <div class="company-kpi-label">
+          Inactive Companies
+        </div>
+
+        <div class="company-kpi-value">
+          {{ inactive_companies }}
+        </div>
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- ======================================================
+       SEARCH + STATUS
+  ======================================================= -->
+
+  <section class="company-controls">
+
+    <div class="company-search-wrap">
+
+      <input
+        type="text"
+        id="companySearchInput"
+        class="company-search-input"
+        value="{{ search }}"
+        placeholder="Search company, code, email or phone..."
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search companies"
+        aria-autocomplete="list"
+        aria-controls="companySuggestions"
+      >
+
+      <button
+        type="button"
+        id="companySearchClear"
+        class="company-search-clear"
+        title="Clear search"
+        aria-label="Clear search"
+      >
+        ×
+      </button>
+
+
+      <div
+        id="companySuggestions"
+        class="company-suggestions"
+        role="listbox"
+      ></div>
+
+    </div>
+
+
+    <div
+      class="company-status-dropdown"
+      id="companyStatusDropdown"
+    >
+
+      <button
+        type="button"
+        class="company-status-button"
+        id="companyStatusButton"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+      >
+
+        <span class="company-status-button-value">
+
+          <span
+            class="company-status-dot"
+            id="companyStatusDot"
+          ></span>
+
+          <span id="companyStatusText">
+            {% if status == 'active' %}
+              Active
+            {% elif status == 'inactive' %}
+              Inactive
+            {% else %}
+              All Status
+            {% endif %}
+          </span>
+
+        </span>
+
+
+        <svg
+          class="company-status-chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path
+            d="M7 10L12 15L17 10"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+      </button>
+
+
+      <div
+        class="company-status-menu"
+        id="companyStatusMenu"
+        role="listbox"
+      >
+
+        <button
+          type="button"
+          class="company-status-option"
+          data-company-status="all"
+        >
+          <span class="company-status-dot"></span>
+
+          All Status
+        </button>
+
+
+        <button
+          type="button"
+          class="company-status-option"
+          data-company-status="active"
+        >
+          <span class="company-status-dot active"></span>
+
+          Active
+        </button>
+
+
+        <button
+          type="button"
+          class="company-status-option"
+          data-company-status="inactive"
+        >
+          <span class="company-status-dot inactive"></span>
+
+          Inactive
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ======================================================
+       TABLE HEADER
+  ======================================================= -->
+
+  <div class="company-results-header">
+
+    <div class="company-results-title">
+      Company List
+    </div>
+
+    <div
+      class="company-results-count"
+      id="companyResultCount"
+    >
+      0
+    </div>
+
+  </div>
+
+
+  <!-- ======================================================
+       DESKTOP TABLE
+  ======================================================= -->
+
+  <section class="company-table-shell">
+
+    <table class="company-table">
+
+      <colgroup>
+        <col style="width:24%;">
+        <col style="width:18%;">
+        <col style="width:16%;">
+        <col style="width:12%;">
+        <col style="width:12%;">
+        <col style="width:18%;">
+      </colgroup>
+
+
+      <thead>
+
+        <tr>
+          <th>
+            Company
+          </th>
+
+          <th>
+            Contact
+          </th>
+
+          <th>
+            Website
+          </th>
+
+          <th>
+            Applications
+          </th>
+
+          <th>
+            Status
+          </th>
+
+          <th>
+            Actions
+          </th>
+        </tr>
+
+      </thead>
+
+
+      <tbody id="companyTableBody"></tbody>
+
+    </table>
+
+  </section>
+
+
+  <!-- ======================================================
+       MOBILE
+  ======================================================= -->
+
+  <section
+    class="company-mobile-list"
+    id="companyMobileList"
+  ></section>
+
+
+  <!-- ======================================================
+       LOADING
+  ======================================================= -->
+
+  <div
+    class="company-loading"
+    id="companyLoading"
+  >
+
+    <div class="company-loading-row"></div>
+    <div class="company-loading-row"></div>
+    <div class="company-loading-row"></div>
+
+    <div class="company-loading-card"></div>
+    <div class="company-loading-card"></div>
+
+  </div>
+
+
+  <!-- ======================================================
+       EMPTY
+  ======================================================= -->
+
+  <div
+    class="company-state"
+    id="companyEmpty"
+  >
+
+    <div class="company-state-icon">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+      >
+        <path
+          d="M4 21V5L12 2L20 5V21M8 8H10M14 8H16M9 21V16H15V21"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+
+    <div class="company-state-title">
+      No companies found
+    </div>
+
+    <div class="company-state-text">
+      Try another search or status filter.
+    </div>
+
+  </div>
+
+
+  <!-- ======================================================
+       ERROR
+  ======================================================= -->
+
+  <div
+    class="company-state"
+    id="companyError"
+  >
+
+    <div class="company-state-title">
+      Unable to load companies
+    </div>
+
+    <div class="company-state-text">
+      Please check the connection and try again.
+    </div>
+
+    <button
+      type="button"
+      class="company-retry-button"
+      id="companyRetryButton"
+    >
+      Retry
+    </button>
+
+  </div>
+
+
+  <div
+    class="company-end"
+    id="companyEnd"
+  >
+    All companies loaded
+  </div>
+
+
+  <div id="companyInfiniteSentinel"></div>
+
+</div>
+
+
+<!-- ========================================================
+     TOAST
+========================================================= -->
+
+<div
+  class="company-toast"
+  id="companyToast"
+>
+  <span class="company-toast-dot"></span>
+
+  <span id="companyToastText"></span>
+</div>
+
+
+<script>
+(function () {
+  "use strict";
+
+
+  /* ========================================================
+     SETTINGS
+  ======================================================== */
+
+  const DATA_URL =
+    "{% url 'companies:data' %}";
+
+  const INITIAL_SEARCH =
+    "{{ search|escapejs }}";
+
+  const INITIAL_STATUS =
+    "{{ status|escapejs }}";
+
+
+  /* ========================================================
+     DOM
+  ======================================================== */
+
+  const searchInput =
+    document.getElementById(
+      "companySearchInput"
+    );
+
+  const searchClear =
+    document.getElementById(
+      "companySearchClear"
+    );
+
+  const suggestionsBox =
+    document.getElementById(
+      "companySuggestions"
+    );
+
+  const statusDropdown =
+    document.getElementById(
+      "companyStatusDropdown"
+    );
+
+  const statusButton =
+    document.getElementById(
+      "companyStatusButton"
+    );
+
+  const statusMenu =
+    document.getElementById(
+      "companyStatusMenu"
+    );
+
+  const statusText =
+    document.getElementById(
+      "companyStatusText"
+    );
+
+  const statusDot =
+    document.getElementById(
+      "companyStatusDot"
+    );
+
+  const statusOptions =
+    Array.from(
+      document.querySelectorAll(
+        "[data-company-status]"
+      )
+    );
+
+  const tableBody =
+    document.getElementById(
+      "companyTableBody"
+    );
+
+  const mobileList =
+    document.getElementById(
+      "companyMobileList"
+    );
+
+  const loadingBox =
+    document.getElementById(
+      "companyLoading"
+    );
+
+  const emptyBox =
+    document.getElementById(
+      "companyEmpty"
+    );
+
+  const errorBox =
+    document.getElementById(
+      "companyError"
+    );
+
+  const retryButton =
+    document.getElementById(
+      "companyRetryButton"
+    );
+
+  const endBox =
+    document.getElementById(
+      "companyEnd"
+    );
+
+  const resultCount =
+    document.getElementById(
+      "companyResultCount"
+    );
+
+  const sentinel =
+    document.getElementById(
+      "companyInfiniteSentinel"
+    );
+
+  const toast =
+    document.getElementById(
+      "companyToast"
+    );
+
+  const toastText =
+    document.getElementById(
+      "companyToastText"
+    );
+
+
+  /* ========================================================
+     STATE
+  ======================================================== */
+
+  const state = {
+    search:
+      INITIAL_SEARCH.trim(),
+
+    status:
+      [
+        "all",
+        "active",
+        "inactive",
+      ].includes(
+        INITIAL_STATUS
+      )
+        ? INITIAL_STATUS
+        : "all",
+
+    nextPage:
+      1,
+
+    hasMore:
+      true,
+
+    isLoading:
+      false,
+
+    version:
+      0,
+
+    loadedIds:
+      new Set(),
+
+    companyCache:
+      new Map(),
+
+    listController:
+      null,
+
+    suggestionController:
+      null,
+
+    debounceTimer:
+      null,
+
+    toastTimer:
+      null,
+
+    suggestionIndex:
+      -1,
+  };
+
+
+  /* ========================================================
+     ESCAPE
+  ======================================================== */
+
+  function escapeHtml(
+    value
+  ) {
+    return String(
+      value ?? ""
+    )
+      .replaceAll(
+        "&",
+        "&amp;"
+      )
+      .replaceAll(
+        "<",
+        "&lt;"
+      )
+      .replaceAll(
+        ">",
+        "&gt;"
+      )
+      .replaceAll(
+        "\"",
+        "&quot;"
+      )
+      .replaceAll(
+        "'",
+        "&#039;"
+      );
+  }
+
+
+  /* ========================================================
+     INITIALS
+  ======================================================== */
+
+  function getInitials(
+    name
+  ) {
+    const words =
+      String(
+        name || ""
+      )
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    if (!words.length) {
+      return "C";
+    }
+
+    if (
+      words.length === 1
+    ) {
+      return (
+        words[0]
+        .slice(
+          0,
+          2
+        )
+        .toUpperCase()
+      );
+    }
+
+    return (
+      (
+        words[0][0]
+        + words[1][0]
+      )
+      .toUpperCase()
+    );
+  }
+
+
+  /* ========================================================
+     COOKIE
+  ======================================================== */
+
+  function getCookie(
+    name
+  ) {
+    const cookies =
+      document.cookie
+      ? document.cookie
+        .split(";")
+      : [];
+
+    for (
+      const rawCookie
+      of cookies
+    ) {
+      const cookie =
+        rawCookie.trim();
+
+      if (
+        cookie.startsWith(
+          name + "="
+        )
+      ) {
+        return decodeURIComponent(
+          cookie.slice(
+            name.length + 1
+          )
+        );
+      }
+    }
+
+    return "";
+  }
+
+
+  /* ========================================================
+     TOAST
+  ======================================================== */
+
+  function showToast(
+    message,
+    error = false
+  ) {
+    if (
+      state.toastTimer
+    ) {
+      clearTimeout(
+        state.toastTimer
+      );
+    }
+
+    toastText.textContent =
+      String(
+        message || ""
+      );
+
+    toast.classList.toggle(
+      "error",
+      error
+    );
+
+    toast.classList.add(
+      "visible"
+    );
+
+    state.toastTimer =
+      setTimeout(
+        function () {
+          toast.classList.remove(
+            "visible"
+          );
+        },
+        2600
+      );
+  }
+
+
+  /* ========================================================
+     LOGO
+  ======================================================== */
+
+  function logoHtml(
+    company
+  ) {
+    if (
+      company.logo_url
+    ) {
+      return `
+        <div class="company-logo">
+          <img
+            src="${escapeHtml(company.logo_url)}"
+            alt="${escapeHtml(company.name)}"
+            loading="lazy"
+          >
+        </div>
+      `;
+    }
+
+    return `
+      <div class="company-logo">
+        ${escapeHtml(
+          getInitials(
+            company.name
+          )
+        )}
+      </div>
+    `;
+  }
+
+
+  /* ========================================================
+     URL STATE
+  ======================================================== */
+
+  function syncUrl() {
+    const url =
+      new URL(
+        window.location.href
+      );
+
+    if (
+      state.search
+    ) {
+      url.searchParams.set(
+        "q",
+        state.search
+      );
+    } else {
+      url.searchParams.delete(
+        "q"
+      );
+    }
+
+    if (
+      state.status !== "all"
+    ) {
+      url.searchParams.set(
+        "status",
+        state.status
+      );
+    } else {
+      url.searchParams.delete(
+        "status"
+      );
+    }
+
+    window.history.replaceState(
+      {},
+      "",
+      url.toString()
+    );
+  }
+
+
+  /* ========================================================
+     STATUS
+  ======================================================== */
+
+  function statusLabel(
+    value
+  ) {
+    if (
+      value === "active"
+    ) {
+      return "Active";
+    }
+
+    if (
+      value === "inactive"
+    ) {
+      return "Inactive";
+    }
+
+    return "All Status";
+  }
+
+
+  function updateStatusUI() {
+    statusText.textContent =
+      statusLabel(
+        state.status
+      );
+
+    statusDot
+      .classList
+      .remove(
+        "active",
+        "inactive"
+      );
+
+    if (
+      state.status === "active"
+    ) {
+      statusDot
+        .classList
+        .add(
+          "active"
+        );
+    }
+
+    if (
+      state.status === "inactive"
+    ) {
+      statusDot
+        .classList
+        .add(
+          "inactive"
+        );
+    }
+
+    statusOptions.forEach(
+      function (
+        option
+      ) {
+        option.classList.toggle(
+          "selected",
+
+          option.dataset
+            .companyStatus
+          === state.status
+        );
+      }
+    );
+  }
+
+
+  function openStatusMenu() {
+    statusMenu.classList.add(
+      "open"
+    );
+
+    statusButton.classList.add(
+      "open"
+    );
+
+    statusButton.setAttribute(
+      "aria-expanded",
+      "true"
+    );
+  }
+
+
+  function closeStatusMenu() {
+    statusMenu.classList.remove(
+      "open"
+    );
+
+    statusButton.classList.remove(
+      "open"
+    );
+
+    statusButton.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+  }
+
+
+  statusButton.addEventListener(
+    "click",
+    function (
+      event
+    ) {
+      event.stopPropagation();
+
+      if (
+        statusMenu.classList
+          .contains(
+            "open"
+          )
+      ) {
+        closeStatusMenu();
+      } else {
+        openStatusMenu();
+      }
+    }
+  );
+
+
+  statusOptions.forEach(
+    function (
+      option
+    ) {
+      option.addEventListener(
+        "click",
+        function () {
+          const value =
+            option.dataset
+              .companyStatus;
+
+          if (
+            ![
+              "all",
+              "active",
+              "inactive",
+            ].includes(
+              value
+            )
+          ) {
+            return;
+          }
+
+          state.status =
+            value;
+
+          updateStatusUI();
+
+          closeStatusMenu();
+
+          closeSuggestions();
+
+          syncUrl();
+
+          resetList({
+            showSuggestions:
+              Boolean(
+                state.search
+              ),
+          });
+        }
+      );
+    }
+  );
+
+
+  /* ========================================================
+     SEARCH CLEAR
+  ======================================================== */
+
+  function updateSearchClear() {
+    searchClear.classList.toggle(
+      "visible",
+      Boolean(
+        searchInput.value.trim()
+      )
+    );
+  }
+
+
+  /* ========================================================
+     SUGGESTION HTML
+  ======================================================== */
+
+  function suggestionLogoHtml(
+    company
+  ) {
+    if (
+      company.logo_url
+    ) {
+      return `
+        <span class="company-suggestion-logo">
+          <img
+            src="${escapeHtml(company.logo_url)}"
+            alt="${escapeHtml(company.name)}"
+            loading="lazy"
+          >
+        </span>
+      `;
+    }
+
+    return `
+      <span class="company-suggestion-logo">
+        ${escapeHtml(
+          getInitials(
+            company.name
+          )
+        )}
+      </span>
+    `;
+  }
+
+
+  function renderSuggestions(
+    companies
+  ) {
+    const items =
+      Array.isArray(
+        companies
+      )
+        ? companies
+        : [];
+
+    state.suggestionIndex =
+      -1;
+
+    if (
+      !items.length
+    ) {
+      suggestionsBox.innerHTML = `
+        <div class="company-suggestion-empty">
+          ${
+            state.search
+              ? "No matching companies"
+              : "No companies available"
+          }
+        </div>
+      `;
+
+      suggestionsBox
+        .classList
+        .add(
+          "open"
+        );
+
+      return;
+    }
+
+    suggestionsBox.innerHTML =
+      items
+      .map(
+        function (
+          company
+        ) {
+          return `
+            <button
+              type="button"
+              class="company-suggestion"
+              data-company-suggestion
+              data-company-name="${escapeHtml(company.name)}"
+              role="option"
+            >
+              ${suggestionLogoHtml(company)}
+
+              <span class="company-suggestion-content">
+
+                <span class="company-suggestion-name">
+                  ${escapeHtml(company.name)}
+                </span>
+
+                <span class="company-suggestion-code">
+                  ${escapeHtml(company.code)}
+                </span>
+
+              </span>
+
+              <span
+                class="
+                  company-suggestion-status
+                  ${
+                    company.is_active
+                      ? ""
+                      : "inactive"
+                  }
+                "
+              ></span>
+            </button>
+          `;
+        }
+      )
+      .join("");
+
+    suggestionsBox
+      .classList
+      .add(
+        "open"
+      );
+  }
+
+
+  function closeSuggestions() {
+    suggestionsBox
+      .classList
+      .remove(
+        "open"
+      );
+
+    state.suggestionIndex =
+      -1;
+  }
+
+
+  /* ========================================================
+     SHOW ALL SUGGESTIONS ON CLICK
+  ======================================================== */
+
+  async function showAllSuggestions() {
+    const cached =
+      Array.from(
+        state.companyCache
+          .values()
+      );
+
+    if (
+      cached.length
+    ) {
+      renderSuggestions(
+        cached
+      );
+
+      return;
+    }
+
+    if (
+      state.suggestionController
+    ) {
+      state.suggestionController
+        .abort();
+    }
+
+    state.suggestionController =
+      new AbortController();
+
+    const params =
+      new URLSearchParams();
+
+    params.set(
+      "page",
+      "1"
+    );
+
+    params.set(
+      "status",
+      state.status
+    );
+
+    try {
+      const response =
+        await fetch(
+          DATA_URL
+          + "?"
+          + params.toString(),
+          {
+            headers: {
+              "X-Requested-With":
+                "XMLHttpRequest",
+            },
+
+            signal:
+              state
+              .suggestionController
+              .signal,
+          }
+        );
+
+      if (
+        !response.ok
+      ) {
+        throw new Error(
+          "Suggestion request failed."
+        );
+      }
+
+      const data =
+        await response.json();
+
+      const companies =
+        data.companies
+        || [];
+
+      companies.forEach(
+        function (
+          company
+        ) {
+          state.companyCache.set(
+            company.id,
+            company
+          );
+        }
+      );
+
+      if (
+        !state.search
+        && document.activeElement
+          === searchInput
+      ) {
+        renderSuggestions(
+          companies
+        );
+      }
+    }
+
+    catch (error) {
+      if (
+        error.name
+        === "AbortError"
+      ) {
+        return;
+      }
+    }
+  }
+
+
+  /* ========================================================
+     SUGGESTION CLICK
+  ======================================================== */
+
+  suggestionsBox.addEventListener(
+    "click",
+    function (
+      event
+    ) {
+      const option =
+        event.target.closest(
+          "[data-company-suggestion]"
+        );
+
+      if (!option) {
+        return;
+      }
+
+      const name =
+        String(
+          option.dataset
+            .companyName
+          || ""
+        ).trim();
+
+      if (!name) {
+        return;
+      }
+
+      searchInput.value =
+        name;
+
+      state.search =
+        name;
+
+      updateSearchClear();
+
+      closeSuggestions();
+
+      syncUrl();
+
+      resetList({
+        showSuggestions:
+          true,
+      });
+
+      searchInput.focus();
+    }
+  );
+
+
+  /* ========================================================
+     ROW HTML
+  ======================================================== */
+
+  function desktopRowHtml(
+    company
+  ) {
+    const contact =
+      company.email
+      || company.phone
+      || "—";
+
+    const website =
+      company.website
+      || "—";
+
+    const statusClass =
+      company.is_active
+        ? ""
+        : "inactive";
+
+    const statusText =
+      company.is_active
+        ? "Active"
+        : "Inactive";
+
+    const toggleClass =
+      company.is_active
+        ? "red"
+        : "green";
+
+    const toggleTitle =
+      company.is_active
+        ? "Deactivate"
+        : "Activate";
+
+    const toggleIcon =
+      company.is_active
+        ? `
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M8 8L16 16M16 8L8 16"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+        `
+        : `
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M8 12L11 15L16 9"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        `;
+
+    return `
+      <tr
+        data-company-id="${company.id}"
+      >
+
+        <td>
+
+          <div class="company-table-company">
+
+            ${logoHtml(company)}
+
+            <div class="company-table-company-copy">
+
+              <div class="company-table-company-name">
+                ${escapeHtml(company.name)}
+              </div>
+
+              <div class="company-table-company-code">
+                ${escapeHtml(company.code)}
+              </div>
+
+            </div>
+
+          </div>
+
+        </td>
+
+
+        <td>
+          <span
+            class="company-table-text"
+            title="${escapeHtml(contact)}"
+          >
+            ${escapeHtml(contact)}
+          </span>
+        </td>
+
+
+        <td>
+          <span
+            class="company-table-text"
+            title="${escapeHtml(website)}"
+          >
+            ${escapeHtml(website)}
+          </span>
+        </td>
+
+
+        <td>
+          <span class="company-app-count">
+            ${
+              Number(
+                company.module_count
+                || 0
+              )
+            }
+          </span>
+        </td>
+
+
+        <td>
+
+          <span
+            class="company-table-status ${statusClass}"
+          >
+            <span class="company-table-status-dot"></span>
+
+            ${statusText}
+          </span>
+
+        </td>
+
+
+        <td>
+
+          <div class="company-actions">
+
+            <a
+              href="${escapeHtml(company.detail_url)}"
+              class="company-action"
+              title="Open company"
+              aria-label="Open company"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M5 12H19M14 7L19 12L14 17"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+
+
+            <a
+              href="${escapeHtml(company.edit_url)}"
+              class="company-action"
+              title="Edit company"
+              aria-label="Edit company"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linejoin="round"
+                />
+
+                <path
+                  d="M13.5 6.5L17.5 10.5"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+              </svg>
+            </a>
+
+
+            <button
+              type="button"
+              class="company-action ${toggleClass}"
+              data-company-toggle
+              data-url="${escapeHtml(company.toggle_url)}"
+              title="${toggleTitle} company"
+              aria-label="${toggleTitle} company"
+            >
+              ${toggleIcon}
+            </button>
+
+          </div>
+
+        </td>
+
+      </tr>
+    `;
+  }
+
+
+  /* ========================================================
+     MOBILE HTML
+  ======================================================== */
+
+  function mobileCardHtml(
+    company
+  ) {
+    const contact =
+      company.email
+      || company.phone
+      || "—";
+
+    const website =
+      company.website
+      || "—";
+
+    const statusClass =
+      company.is_active
+        ? ""
+        : "inactive";
+
+    const statusText =
+      company.is_active
+        ? "Active"
+        : "Inactive";
+
+    const toggleClass =
+      company.is_active
+        ? "red"
+        : "green";
+
+    const toggleTitle =
+      company.is_active
+        ? "Deactivate"
+        : "Activate";
+
+    const toggleIcon =
+      company.is_active
+        ? `
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M8 8L16 16M16 8L8 16"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+        `
+        : `
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.9"
+            />
+
+            <path
+              d="M8 12L11 15L16 9"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        `;
+
+    return `
+      <article
+        class="company-mobile-card"
+        data-company-id="${company.id}"
+      >
+
+        <div class="company-mobile-head">
+
+          ${logoHtml(company)}
+
+          <div class="company-mobile-head-copy">
+
+            <div class="company-mobile-name">
+              ${escapeHtml(company.name)}
+            </div>
+
+            <div class="company-mobile-code">
+              ${escapeHtml(company.code)}
+            </div>
+
+          </div>
+
+
+          <span
+            class="company-table-status ${statusClass}"
+          >
+            <span class="company-table-status-dot"></span>
+
+            ${statusText}
+          </span>
+
+        </div>
+
+
+        <div class="company-mobile-fields">
+
+          <div class="company-mobile-field">
+
+            <div class="company-mobile-label">
+              Contact
+            </div>
+
+            <div class="company-mobile-value">
+              ${escapeHtml(contact)}
+            </div>
+
+          </div>
+
+
+          <div class="company-mobile-field">
+
+            <div class="company-mobile-label">
+              Website
+            </div>
+
+            <div class="company-mobile-value">
+              ${escapeHtml(website)}
+            </div>
+
+          </div>
+
+
+          <div class="company-mobile-field">
+
+            <div class="company-mobile-label">
+              Applications
+            </div>
+
+            <div class="company-mobile-value">
+              ${
+                Number(
+                  company.module_count
+                  || 0
+                )
+              }
+            </div>
+
+          </div>
+
+
+          <div class="company-mobile-field">
+
+            <div class="company-mobile-label">
+              Status
+            </div>
+
+            <div class="company-mobile-value">
+              ${statusText}
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="company-mobile-actions">
+
+          <a
+            href="${escapeHtml(company.detail_url)}"
+            class="company-action"
+            title="Open company"
+            aria-label="Open company"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M5 12H19M14 7L19 12L14 17"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+
+
+          <a
+            href="${escapeHtml(company.edit_url)}"
+            class="company-action"
+            title="Edit company"
+            aria-label="Edit company"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M4 20H8L19 9C20.1 7.9 20.1 6.1 19 5C17.9 3.9 16.1 3.9 15 5L4 16V20Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+
+              <path
+                d="M13.5 6.5L17.5 10.5"
+                stroke="currentColor"
+                stroke-width="1.9"
+              />
+            </svg>
+          </a>
+
+
+          <button
+            type="button"
+            class="company-action ${toggleClass}"
+            data-company-toggle
+            data-url="${escapeHtml(company.toggle_url)}"
+            title="${toggleTitle} company"
+            aria-label="${toggleTitle} company"
+          >
+            ${toggleIcon}
+          </button>
+
+        </div>
+
+      </article>
+    `;
+  }
+
+
+  /* ========================================================
+     CLEAR RESULT
+  ======================================================== */
+
+  function clearResults() {
+    tableBody.innerHTML =
+      "";
+
+    mobileList.innerHTML =
+      "";
+
+    state.loadedIds.clear();
+
+    state.companyCache.clear();
+  }
+
+
+  /* ========================================================
+     APPEND
+  ======================================================== */
+
+  function appendCompanies(
+    companies
+  ) {
+    if (
+      !Array.isArray(
+        companies
+      )
+      || !companies.length
+    ) {
+      return;
+    }
+
+    const newCompanies =
+      [];
+
+    companies.forEach(
+      function (
+        company
+      ) {
+        state.companyCache.set(
+          company.id,
+          company
+        );
+
+        if (
+          state.loadedIds.has(
+            company.id
+          )
+        ) {
+          return;
+        }
+
+        state.loadedIds.add(
+          company.id
+        );
+
+        newCompanies.push(
+          company
+        );
+      }
+    );
+
+    if (
+      !newCompanies.length
+    ) {
+      return;
+    }
+
+    tableBody.insertAdjacentHTML(
+      "beforeend",
+
+      newCompanies
+      .map(
+        desktopRowHtml
+      )
+      .join("")
+    );
+
+    mobileList.insertAdjacentHTML(
+      "beforeend",
+
+      newCompanies
+      .map(
+        mobileCardHtml
+      )
+      .join("")
+    );
+  }
+
+
+  /* ========================================================
+     STATES
+  ======================================================== */
+
+  function setLoading(
+    visible
+  ) {
+    state.isLoading =
+      visible;
+
+    loadingBox
+      .classList
+      .toggle(
+        "visible",
+        visible
+      );
+  }
+
+
+  function hideResultStates() {
+    emptyBox
+      .classList
+      .remove(
+        "visible"
+      );
+
+    errorBox
+      .classList
+      .remove(
+        "visible"
+      );
+
+    endBox
+      .classList
+      .remove(
+        "visible"
+      );
+  }
+
+
+  /* ========================================================
+     FETCH LIST
+  ======================================================== */
+
+  async function loadCompanies({
+    reset = false,
+    showSuggestions = false,
+  } = {}) {
+    if (
+      !reset
+      && (
+        state.isLoading
+        || !state.hasMore
+        || !state.nextPage
+      )
+    ) {
+      return;
+    }
+
+
+    if (
+      reset
+    ) {
+      if (
+        state.listController
+      ) {
+        state.listController
+          .abort();
+      }
+
+      state.listController =
+        new AbortController();
+
+      clearResults();
+
+      state.nextPage =
+        1;
+
+      state.hasMore =
+        true;
+    }
+
+
+    const version =
+      state.version;
+
+    const page =
+      reset
+        ? 1
+        : state.nextPage;
+
+
+    hideResultStates();
+
+    setLoading(
+      true
+    );
+
+
+    const params =
+      new URLSearchParams();
+
+    params.set(
+      "page",
+      String(
+        page
+      )
+    );
+
+    params.set(
+      "status",
+      state.status
+    );
+
+
+    if (
+      state.search
+    ) {
+      params.set(
+        "q",
+        state.search
+      );
+    }
+
+
+    /*
+      Existing backend returns suggestion data
+      when search text exists.
+    */
+    if (
+      showSuggestions
+      && state.search
+    ) {
+      params.set(
+        "suggestions",
+        "1"
+      );
+    }
+
+
+    try {
+      const response =
+        await fetch(
+          DATA_URL
+          + "?"
+          + params.toString(),
+          {
+            headers: {
+              "X-Requested-With":
+                "XMLHttpRequest",
+            },
+
+            signal:
+              reset
+                ? state
+                  .listController
+                  .signal
+                : undefined,
+          }
+        );
+
+
+      if (
+        !response.ok
+      ) {
+        throw new Error(
+          "Unable to load companies."
+        );
+      }
+
+
+      const data =
+        await response.json();
+
+
+      if (
+        version
+        !== state.version
+      ) {
+        return;
+      }
+
+
+      if (
+        !data.success
+      ) {
+        throw new Error(
+          "Unable to load companies."
+        );
+      }
+
+
+      const companies =
+        Array.isArray(
+          data.companies
+        )
+          ? data.companies
+          : [];
+
+
+      appendCompanies(
+        companies
+      );
+
+
+      resultCount.textContent =
+        String(
+          data.filtered_count
+          ?? companies.length
+        );
+
+
+      state.hasMore =
+        Boolean(
+          data.has_more
+        );
+
+
+      state.nextPage =
+        data.next_page
+        || null;
+
+
+      /*
+        User is typing:
+        show backend matching suggestions.
+      */
+      if (
+        showSuggestions
+        && state.search
+      ) {
+        renderSuggestions(
+          Array.isArray(
+            data.suggestions
+          )
+            ? data.suggestions
+            : companies
+        );
+      }
+
+
+      /*
+        Search field clicked while empty:
+        show all first-page companies.
+      */
+      if (
+        !state.search
+        && document.activeElement
+          === searchInput
+      ) {
+        renderSuggestions(
+          Array.from(
+            state.companyCache
+              .values()
+          )
+        );
+      }
+
+
+      if (
+        reset
+        && !companies.length
+      ) {
+        emptyBox
+          .classList
+          .add(
+            "visible"
+          );
+      }
+
+
+      if (
+        !state.hasMore
+        && state.loadedIds.size
+      ) {
+        endBox
+          .classList
+          .add(
+            "visible"
+          );
+      }
+    }
+
+    catch (error) {
+      if (
+        error.name
+        === "AbortError"
+      ) {
+        return;
+      }
+
+      if (
+        version
+        === state.version
+      ) {
+        errorBox
+          .classList
+          .add(
+            "visible"
+          );
+      }
+    }
+
+    finally {
+      if (
+        version
+        === state.version
+      ) {
+        setLoading(
+          false
+        );
+      }
+    }
+  }
+
+
+  /* ========================================================
+     RESET
+  ======================================================== */
+
+  function resetList({
+    showSuggestions = false,
+  } = {}) {
+    state.version += 1;
+
+    state.nextPage =
+      1;
+
+    state.hasMore =
+      true;
+
+    loadCompanies({
+      reset:
+        true,
+
+      showSuggestions:
+        showSuggestions,
+    });
+  }
+
+
+  /* ========================================================
+     SEARCH FOCUS
+  ======================================================== */
+
+  searchInput.addEventListener(
+    "focus",
+    function () {
+      if (
+        state.search
+      ) {
+        /*
+          Existing typed search.
+          Refresh suggestions.
+        */
+        resetList({
+          showSuggestions:
+            true,
+        });
+
+        return;
+      }
+
+
+      /*
+        Empty search:
+        clicking immediately opens dropdown
+        with available companies.
+      */
+      showAllSuggestions();
+    }
+  );
+
+
+  /* ========================================================
+     SEARCH CLICK
+  ======================================================== */
+
+  searchInput.addEventListener(
+    "click",
+    function () {
+      if (
+        state.search
+      ) {
+        if (
+          suggestionsBox
+            .children
+            .length
+        ) {
+          suggestionsBox
+            .classList
+            .add(
+              "open"
+            );
+        }
+
+        return;
+      }
+
+      showAllSuggestions();
+    }
+  );
+
+
+  /* ========================================================
+     SEARCH INPUT
+  ======================================================== */
+
+  searchInput.addEventListener(
+    "input",
+    function () {
+      state.search =
+        searchInput.value
+        .trim();
+
+      updateSearchClear();
+
+      syncUrl();
+
+
+      if (
+        state.debounceTimer
+      ) {
+        clearTimeout(
+          state.debounceTimer
+        );
+      }
+
+
+      /*
+        When user removes text:
+        table automatically returns to all records.
+
+        Dropdown also stays open and shows companies.
+      */
+      if (
+        !state.search
+      ) {
+        state.debounceTimer =
+          setTimeout(
+            function () {
+              resetList({
+                showSuggestions:
+                  false,
+              });
+            },
+            120
+          );
+
+        return;
+      }
+
+
+      /*
+        Live search:
+        suggestions + table change automatically.
+      */
+      state.debounceTimer =
+        setTimeout(
+          function () {
+            resetList({
+              showSuggestions:
+                true,
+            });
+          },
+          180
+        );
+    }
+  );
+
+
+  /* ========================================================
+     SEARCH CLEAR
+  ======================================================== */
+
+  searchClear.addEventListener(
+    "click",
+    function () {
+      if (
+        state.debounceTimer
+      ) {
+        clearTimeout(
+          state.debounceTimer
+        );
+      }
+
+
+      searchInput.value =
+        "";
+
+      state.search =
+        "";
+
+      updateSearchClear();
+
+      syncUrl();
+
+      resetList({
+        showSuggestions:
+          false,
+      });
+
+      searchInput.focus();
+    }
+  );
+
+
+  /* ========================================================
+     SEARCH KEYBOARD
+  ======================================================== */
+
+  searchInput.addEventListener(
+    "keydown",
+    function (
+      event
+    ) {
+      const options =
+        Array.from(
+          suggestionsBox
+          .querySelectorAll(
+            "[data-company-suggestion]"
+          )
+        );
+
+
+      if (
+        event.key === "Escape"
+      ) {
+        closeSuggestions();
+
+        return;
+      }
+
+
+      if (
+        !options.length
+      ) {
+        return;
+      }
+
+
+      if (
+        event.key === "ArrowDown"
+      ) {
+        event.preventDefault();
+
+        state.suggestionIndex =
+          Math.min(
+            state.suggestionIndex + 1,
+            options.length - 1
+          );
+      }
+
+      else if (
+        event.key === "ArrowUp"
+      ) {
+        event.preventDefault();
+
+        state.suggestionIndex =
+          Math.max(
+            state.suggestionIndex - 1,
+            0
+          );
+      }
+
+      else if (
+        event.key === "Enter"
+      ) {
+        if (
+          state.suggestionIndex
+          >= 0
+          && options[
+            state.suggestionIndex
+          ]
+        ) {
+          event.preventDefault();
+
+          options[
+            state.suggestionIndex
+          ].click();
+        }
+
+        return;
+      }
+
+      else {
+        return;
+      }
+
+
+      options.forEach(
+        function (
+          option,
+          index
+        ) {
+          option.classList.toggle(
+            "keyboard-active",
+            index
+            === state.suggestionIndex
+          );
+        }
+      );
+
+
+      if (
+        options[
+          state.suggestionIndex
+        ]
+      ) {
+        options[
+          state.suggestionIndex
+        ].scrollIntoView({
+          block:
+            "nearest",
+        });
+      }
+    }
+  );
+
+
+  /* ========================================================
+     TOGGLE COMPANY
+  ======================================================== */
+
+  async function toggleCompany(
+    button
+  ) {
+    const url =
+      String(
+        button.dataset.url
+        || ""
+      );
+
+    if (
+      !url
+      || button.disabled
+    ) {
+      return;
+    }
+
+
+    button.disabled =
+      true;
+
+
+    try {
+      const response =
+        await fetch(
+          url,
+          {
+            method:
+              "POST",
+
+            headers: {
+              "X-CSRFToken":
+                getCookie(
+                  "csrftoken"
+                ),
+
+              "X-Requested-With":
+                "XMLHttpRequest",
+            },
+          }
+        );
+
+
+      if (
+        !response.ok
+      ) {
+        throw new Error(
+          "Unable to update company."
+        );
+      }
+
+
+      const data =
+        await response.json();
+
+
+      if (
+        !data.success
+      ) {
+        throw new Error(
+          data.message
+          || "Unable to update company."
+        );
+      }
+
+
+      showToast(
+        data.message
+        || "Company updated."
+      );
+
+
+      closeSuggestions();
+
+
+      resetList({
+        showSuggestions:
+          false,
+      });
+    }
+
+    catch (error) {
+      showToast(
+        error.message
+        || "Unable to update company.",
+        true
+      );
+
+      button.disabled =
+        false;
+    }
+  }
+
+
+  /* ========================================================
+     GLOBAL CLICK
+  ======================================================== */
+
+  document.addEventListener(
+    "click",
+    function (
+      event
+    ) {
+      const toggle =
+        event.target.closest(
+          "[data-company-toggle]"
+        );
+
+
+      if (
+        toggle
+      ) {
+        toggleCompany(
+          toggle
+        );
+
+        return;
+      }
+
+
+      if (
+        !statusDropdown
+          .contains(
+            event.target
+          )
+      ) {
+        closeStatusMenu();
+      }
+
+
+      const clickInsideSearch =
+        searchInput.contains
+        ? searchInput.contains(
+            event.target
+          )
+        : event.target
+          === searchInput;
+
+
+      if (
+        !suggestionsBox
+          .contains(
+            event.target
+          )
+        && event.target
+          !== searchInput
+        && event.target
+          !== searchClear
+      ) {
+        closeSuggestions();
+      }
+    }
+  );
+
+
+  /* ========================================================
+     ESCAPE
+  ======================================================== */
+
+  document.addEventListener(
+    "keydown",
+    function (
+      event
+    ) {
+      if (
+        event.key
+        === "Escape"
+      ) {
+        closeStatusMenu();
+
+        closeSuggestions();
+      }
+    }
+  );
+
+
+  /* ========================================================
+     RETRY
+  ======================================================== */
+
+  retryButton.addEventListener(
+    "click",
+    function () {
+      resetList({
+        showSuggestions:
+          Boolean(
+            state.search
+          ),
+      });
+    }
+  );
+
+
+  /* ========================================================
+     INFINITE SCROLL
+  ======================================================== */
+
+  const observer =
+    new IntersectionObserver(
+      function (
+        entries
+      ) {
+        entries.forEach(
+          function (
+            entry
+          ) {
+            if (
+              !entry.isIntersecting
+            ) {
+              return;
+            }
+
+
+            if (
+              state.isLoading
+              || !state.hasMore
+              || !state.nextPage
+            ) {
+              return;
+            }
+
+
+            loadCompanies({
+              reset:
+                false,
+
+              showSuggestions:
+                false,
+            });
+          }
+        );
+      },
+      {
+        root:
+          null,
+
+        rootMargin:
+          "320px 0px 320px 0px",
+
+        threshold:
+          0,
+      }
+    );
+
+
+  observer.observe(
+    sentinel
+  );
+
+
+  /* ========================================================
+     INITIALISE
+  ======================================================== */
+
+  updateStatusUI();
+
+  updateSearchClear();
+
+  syncUrl();
+
+
+  resetList({
+    showSuggestions:
+      Boolean(
+        state.search
+      ),
+  });
+
+})();
+</script>
+
+{% endblock %}

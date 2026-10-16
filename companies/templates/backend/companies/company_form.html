@@ -1,0 +1,820 @@
+{% extends 'components/backend/layouts/master.html' %}
+
+{% block title %}
+  {% if is_edit %}
+    Edit Company
+  {% else %}
+    Add Company
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<style>
+  .company-form-page,
+  .company-form-page *,
+  .company-form-page *::before,
+  .company-form-page *::after {
+    box-sizing: border-box;
+  }
+
+  .company-form-page {
+    --cf-primary: #2563eb;
+    --cf-primary-dark: #1d4ed8;
+    --cf-primary-soft: #eff6ff;
+    --cf-border-blue: #bfdbfe;
+
+    --cf-success: #15803d;
+    --cf-danger: #dc2626;
+    --cf-danger-soft: #fee2e2;
+
+    --cf-text: #172033;
+    --cf-soft: #64748b;
+    --cf-muted: #94a3b8;
+    --cf-border: #e2e8f0;
+
+    color: var(--cf-text);
+
+    animation:
+      companyFormEnter
+      320ms ease both;
+  }
+
+  .company-form-page a {
+    text-decoration: none !important;
+  }
+
+  .company-form-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    margin-bottom: 14px;
+    padding: 18px 20px;
+
+    color: #ffffff;
+
+    background:
+      linear-gradient(
+        120deg,
+        #4f46e5,
+        #2563eb,
+        #0ea5e9
+      );
+
+    border-radius: 18px;
+
+    box-shadow:
+      0 16px 36px
+      rgba(37, 99, 235, 0.2);
+  }
+
+  .company-form-hero h1 {
+    margin: 0 !important;
+
+    color: #ffffff !important;
+
+    font-size:
+      clamp(
+        1.2rem,
+        3vw,
+        1.55rem
+      ) !important;
+
+    font-weight: 500 !important;
+  }
+
+  .company-form-hero p {
+    margin:
+      6px 0 0 !important;
+
+    color:
+      rgba(
+        255,
+        255,
+        255,
+        0.85
+      ) !important;
+
+    font-size: 0.77rem;
+  }
+
+  .company-back-button {
+    min-height: 40px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 8px 13px;
+
+    color:
+      var(--cf-primary-dark);
+
+    background: #ffffff;
+
+    border-radius: 11px;
+
+    box-shadow:
+      0 8px 18px
+      rgba(15, 23, 42, 0.15);
+  }
+
+  .company-form-card {
+    background: #ffffff;
+
+    border:
+      1px solid
+      var(--cf-border);
+
+    border-radius: 17px;
+
+    box-shadow:
+      0 10px 28px
+      rgba(15, 23, 42, 0.06);
+
+    overflow: hidden;
+  }
+
+  .company-form-card-header {
+    padding: 15px 17px;
+
+    background:
+      linear-gradient(
+        180deg,
+        #ffffff,
+        #fbfdff
+      );
+
+    border-bottom:
+      1px solid
+      var(--cf-border);
+  }
+
+  .company-form-card-title {
+    margin: 0 !important;
+
+    color:
+      var(--cf-text) !important;
+
+    font-size: 0.9rem !important;
+
+    font-weight: 600 !important;
+  }
+
+  .company-form-card-subtitle {
+    margin:
+      4px 0 0 !important;
+
+    color:
+      var(--cf-soft) !important;
+
+    font-size: 0.7rem !important;
+  }
+
+  .company-form-body {
+    padding: 17px;
+  }
+
+  .company-form-grid {
+    display: grid;
+
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+
+    gap: 13px;
+  }
+
+  .company-field {
+    min-width: 0;
+  }
+
+  .company-field.full {
+    grid-column: 1 / -1;
+  }
+
+  .company-field-label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color:
+      var(--cf-text);
+
+    font-size: 0.72rem;
+  }
+
+  .company-required {
+    color:
+      var(--cf-danger);
+  }
+
+  .company-input,
+  .company-file-input {
+    width: 100%;
+
+    color:
+      var(--cf-text);
+
+    background: #ffffff;
+
+    border:
+      1px solid
+      var(--cf-border);
+
+    border-radius: 11px;
+
+    outline: none;
+  }
+
+  .company-input {
+    min-height: 44px;
+
+    padding:
+      9px 11px;
+  }
+
+  .company-textarea {
+    min-height: 92px;
+
+    resize: vertical;
+  }
+
+  .company-file-input {
+    padding: 8px;
+  }
+
+  .company-input:focus,
+  .company-file-input:focus {
+    border-color:
+      var(--cf-primary);
+
+    box-shadow:
+      0 0 0 4px
+      rgba(37, 99, 235, 0.08);
+  }
+
+  .company-field-errors {
+    display: grid;
+    gap: 4px;
+
+    margin-top: 5px;
+  }
+
+  .company-field-error {
+    color:
+      var(--cf-danger);
+
+    font-size: 0.68rem;
+  }
+
+  .company-logo-preview {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    margin-bottom: 9px;
+  }
+
+  .company-logo-preview-box {
+    width: 55px;
+    height: 55px;
+
+    display: grid;
+    place-items: center;
+
+    overflow: hidden;
+
+    color:
+      var(--cf-primary);
+
+    background:
+      var(--cf-primary-soft);
+
+    border:
+      1px solid
+      var(--cf-border-blue);
+
+    border-radius: 13px;
+
+    font-size: 1.2rem;
+  }
+
+  .company-logo-preview-box img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    padding: 6px;
+  }
+
+  .company-logo-preview-text {
+    color:
+      var(--cf-soft);
+
+    font-size: 0.7rem;
+  }
+
+  .company-active-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    min-height: 62px;
+
+    padding: 12px 13px;
+
+    background:
+      #f8fafc;
+
+    border:
+      1px solid
+      var(--cf-border);
+
+    border-radius: 11px;
+  }
+
+  .company-active-title {
+    color:
+      var(--cf-text);
+
+    font-size: 0.76rem;
+  }
+
+  .company-active-text {
+    margin-top: 3px;
+
+    color:
+      var(--cf-soft);
+
+    font-size: 0.66rem;
+  }
+
+  .company-switch-input {
+    width: 42px;
+    height: 22px;
+
+    cursor: pointer;
+
+    accent-color:
+      var(--cf-primary);
+  }
+
+  .company-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    margin-top: 18px;
+    padding-top: 15px;
+
+    border-top:
+      1px solid
+      var(--cf-border);
+  }
+
+  .company-form-button {
+    min-height: 41px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding:
+      8px 14px;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .company-form-button:hover {
+    transform:
+      translateY(-2px);
+  }
+
+  .company-form-button.secondary {
+    color:
+      var(--cf-soft);
+
+    background: #ffffff;
+
+    border:
+      1px solid
+      var(--cf-border);
+  }
+
+  .company-form-button.primary {
+    color: #ffffff;
+
+    background:
+      linear-gradient(
+        135deg,
+        var(--cf-primary),
+        var(--cf-primary-dark)
+      );
+
+    border: 0;
+
+    box-shadow:
+      0 8px 18px
+      rgba(37, 99, 235, 0.22);
+  }
+
+  .company-form-button.primary:hover {
+    box-shadow:
+      0 12px 24px
+      rgba(37, 99, 235, 0.3);
+  }
+
+  .company-form-global-errors {
+    margin-bottom: 13px;
+
+    padding: 11px 12px;
+
+    color:
+      var(--cf-danger);
+
+    background:
+      var(--cf-danger-soft);
+
+    border:
+      1px solid #fecaca;
+
+    border-radius: 10px;
+
+    font-size: 0.72rem;
+  }
+
+  @keyframes companyFormEnter {
+    from {
+      opacity: 0;
+
+      transform:
+        translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+
+      transform:
+        translateY(0);
+    }
+  }
+
+  @media (
+    max-width: 720px
+  ) {
+    .company-form-hero {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .company-back-button {
+      justify-content: center;
+    }
+
+    .company-form-grid {
+      grid-template-columns:
+        1fr;
+    }
+
+    .company-field.full {
+      grid-column: auto;
+    }
+
+    .company-form-actions {
+      flex-direction: column-reverse;
+    }
+
+    .company-form-button {
+      width: 100%;
+    }
+  }
+
+  @media (
+    prefers-reduced-motion:
+    reduce
+  ) {
+    .company-form-page,
+    .company-form-page *,
+    .company-form-page *::before,
+    .company-form-page *::after {
+      animation-duration:
+        0.01ms !important;
+
+      transition-duration:
+        0.01ms !important;
+    }
+  }
+</style>
+
+<div class="company-form-page">
+
+  <section class="company-form-hero">
+    <div>
+      <h1>
+        {% if is_edit %}
+          Edit Company
+        {% else %}
+          Add Company
+        {% endif %}
+      </h1>
+
+      <p>
+        {% if is_edit %}
+          Update company information without affecting any existing system module.
+        {% else %}
+          Create a completely independent company workspace.
+        {% endif %}
+      </p>
+    </div>
+
+    <a
+      href="{% url 'companies:list' %}"
+      class="company-back-button"
+    >
+      ← All Companies
+    </a>
+  </section>
+
+  <section class="company-form-card">
+    <header class="company-form-card-header">
+      <h2 class="company-form-card-title">
+        Company Information
+      </h2>
+
+      <p class="company-form-card-subtitle">
+        Basic details used by the new multi-company area.
+      </p>
+    </header>
+
+    <div class="company-form-body">
+
+      {% if form.non_field_errors %}
+        <div class="company-form-global-errors">
+          {% for error in form.non_field_errors %}
+            <div>
+              {{ error }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form
+        method="post"
+        enctype="multipart/form-data"
+        novalidate
+      >
+        {% csrf_token %}
+
+        <div class="company-form-grid">
+
+          <div class="company-field">
+            <label
+              for="{{ form.name.id_for_label }}"
+              class="company-field-label"
+            >
+              Company Name
+              <span class="company-required">*</span>
+            </label>
+
+            {{ form.name }}
+
+            {% if form.name.errors %}
+              <div class="company-field-errors">
+                {% for error in form.name.errors %}
+                  <div class="company-field-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="company-field">
+            <label
+              for="{{ form.code.id_for_label }}"
+              class="company-field-label"
+            >
+              Company Code
+              <span class="company-required">*</span>
+            </label>
+
+            {{ form.code }}
+
+            {% if form.code.errors %}
+              <div class="company-field-errors">
+                {% for error in form.code.errors %}
+                  <div class="company-field-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="company-field full">
+            <label
+              for="{{ form.logo.id_for_label }}"
+              class="company-field-label"
+            >
+              Company Logo
+            </label>
+
+            {% if company and company.logo %}
+              <div class="company-logo-preview">
+                <div class="company-logo-preview-box">
+                  <img
+                    src="{{ company.logo.url }}"
+                    alt="{{ company.name }}"
+                  >
+                </div>
+
+                <div class="company-logo-preview-text">
+                  Current company logo
+                </div>
+              </div>
+            {% endif %}
+
+            {{ form.logo }}
+
+            {% if form.logo.errors %}
+              <div class="company-field-errors">
+                {% for error in form.logo.errors %}
+                  <div class="company-field-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="company-field">
+            <label
+              for="{{ form.email.id_for_label }}"
+              class="company-field-label"
+            >
+              Email
+            </label>
+
+            {{ form.email }}
+
+            {% if form.email.errors %}
+              <div class="company-field-errors">
+                {% for error in form.email.errors %}
+                  <div class="company-field-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="company-field">
+            <label
+              for="{{ form.phone.id_for_label }}"
+              class="company-field-label"
+            >
+              Phone
+            </label>
+
+            {{ form.phone }}
+
+            {% if form.phone.errors %}
+              <div class="company-field-errors">
+                {% for error in form.phone.errors %}
+                  <div class="company-field-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="company-field full">
+            <label
+              for="{{ form.website.id_for_label }}"
+              class="company-field-label"
+            >
+              Website
+            </label>
+
+            {{ form.website }}
+
+            {% if form.website.errors %}
+              <div class="company-field-errors">
+                {% for error in form.website.errors %}
+                  <div class="company-field-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="company-field full">
+            <label
+              for="{{ form.address.id_for_label }}"
+              class="company-field-label"
+            >
+              Address
+            </label>
+
+            {{ form.address }}
+
+            {% if form.address.errors %}
+              <div class="company-field-errors">
+                {% for error in form.address.errors %}
+                  <div class="company-field-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="company-field full">
+            <label
+              for="{{ form.description.id_for_label }}"
+              class="company-field-label"
+            >
+              Description
+            </label>
+
+            {{ form.description }}
+
+            {% if form.description.errors %}
+              <div class="company-field-errors">
+                {% for error in form.description.errors %}
+                  <div class="company-field-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="company-field full">
+            <div class="company-active-card">
+              <div>
+                <div class="company-active-title">
+                  Active Company
+                </div>
+
+                <div class="company-active-text">
+                  Inactive companies remain saved but can be disabled from normal use.
+                </div>
+              </div>
+
+              {{ form.is_active }}
+            </div>
+
+            {% if form.is_active.errors %}
+              <div class="company-field-errors">
+                {% for error in form.is_active.errors %}
+                  <div class="company-field-error">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+        </div>
+
+        <div class="company-form-actions">
+          <a
+            href="{% if company %}{% url 'companies:detail' company.slug %}{% else %}{% url 'companies:list' %}{% endif %}"
+            class="company-form-button secondary"
+          >
+            Cancel
+          </a>
+
+          <button
+            type="submit"
+            class="company-form-button primary"
+          >
+            {% if is_edit %}
+              Save Changes
+            {% else %}
+              Create Company
+            {% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
