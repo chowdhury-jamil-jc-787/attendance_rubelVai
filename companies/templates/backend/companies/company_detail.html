@@ -101,9 +101,9 @@
   .erp-workspace .ew-section h2 { margin: 0 !important; color: var(--ew-text) !important; font-size: .95rem !important; font-weight: 700 !important; }
   .erp-workspace .ew-section-desc { margin: 5px 0 0; color: var(--ew-muted); font-size: .7rem; line-height: 1.5; }
   .erp-workspace .ew-section-body { padding: 18px 20px 20px; }
-  .erp-workspace .ew-section-actions { display: flex; align-items: center; gap: 9px; }
+  .erp-workspace .ew-section-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
   .erp-workspace .ew-mini-count { display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; padding: 4px 9px; color: #1d4ed8; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 9px; font-size: .67rem; font-weight: 700; }
-  .erp-workspace .ew-search { width: min(280px,100%); min-height: 41px; padding: 9px 13px !important; color: var(--ew-text) !important; background: var(--ew-surface) !important; border: 1px solid var(--ew-border) !important; border-radius: 11px !important; outline: 0; font-size: .74rem; transition: border-color .16s ease,box-shadow .16s ease; }
+  .erp-workspace .ew-search { flex: 1 1 160px; min-width: 0; width: min(280px,100%); min-height: 41px; padding: 9px 13px !important; color: var(--ew-text) !important; background: var(--ew-surface) !important; border: 1px solid var(--ew-border) !important; border-radius: 11px !important; outline: 0; font-size: .74rem; transition: border-color .16s ease,box-shadow .16s ease; }
   .erp-workspace .ew-search:focus { border-color: #60a5fa !important; box-shadow: 0 0 0 4px rgba(37,99,235,.08); }
   .erp-workspace .ew-search::placeholder { color: var(--ew-subtle); }
 
@@ -163,17 +163,18 @@
   @media (max-width: 1240px) { .erp-workspace .ew-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); } .erp-workspace .ew-app-grid,.erp-workspace .ew-loading { grid-template-columns: repeat(2,minmax(0,1fr)); } }
   @media (max-width: 850px) { .erp-workspace .ew-bottom-grid { grid-template-columns: minmax(0,1fr); } .erp-workspace .ew-hero { align-items: flex-start; flex-direction: column; } .erp-workspace .ew-hero-actions { width: 100%; } }
   @media (max-width: 570px) { .erp-workspace .ew-hero { gap: 16px; padding: 20px 17px; border-radius: 17px; } .erp-workspace .ew-hero-logo { flex-basis: 58px; width: 58px; height: 58px; border-radius: 15px; font-size: 1.35rem; } .erp-workspace .ew-hero-main { gap: 11px; } .erp-workspace .ew-hero-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; } .erp-workspace .ew-hero-actions .ew-button { min-width: 0; padding-inline: 8px; font-size: .68rem; } .erp-workspace .ew-kpis { gap: 9px; } .erp-workspace .ew-kpi { gap: 8px; padding: 12px 9px; min-height: 88px; } .erp-workspace .ew-kpi-icon { flex-basis: 35px; width: 35px; height: 35px; border-radius: 11px; } .erp-workspace .ew-kpi-number { font-size: 1.12rem; } .erp-workspace .ew-kpi-label { font-size: .57rem; } .erp-workspace .ew-app-grid,.erp-workspace .ew-loading { grid-template-columns: 1fr; } .erp-workspace .ew-facts { grid-template-columns: 1fr; } .erp-workspace .ew-section-head { padding: 16px 14px; } .erp-workspace .ew-section-body { padding: 14px; } .erp-workspace .ew-search { width: 100%; font-size: 16px; } .erp-workspace .ew-section-actions { width: 100%; } .erp-workspace .ew-section-actions .ew-search { flex: 1; } }
-  @media (max-width: 360px) { .erp-workspace .ew-kpis { grid-template-columns: 1fr; } }
+  @media (max-width: 360px) { .erp-workspace .ew-kpis { grid-template-columns: 1fr; } .erp-workspace .ew-hero-actions .ew-button:last-child { grid-column: 1 / -1; } }
   @media (prefers-reduced-motion: reduce) { .erp-workspace, .erp-workspace *, .erp-workspace *::before, .erp-workspace *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   @keyframes ew-page-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes ew-card-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes ew-floating { 0%,100% { transform: translateY(0); } 50% { transform: translateY(12px); } }
   @keyframes ew-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 </style>
+<link rel="stylesheet" href="{% static 'companies/css/workspace_3d.css' %}">
 
-<main class="erp-workspace" id="erpWorkspace" data-modules-url="{% url 'companies:modules_data' company.slug %}">
+<main class="erp-workspace" id="erpWorkspace" data-modules-url="{% url 'companies:module_navigation_data' company.slug %}">
   <nav class="ew-crumbs" aria-label="Breadcrumb">
-    <a href="{% url 'companies:list' %}" hx-boost="false">All Companies</a>
+    {% if can_manage_company %}<a href="{% url 'companies:list' %}" hx-boost="false">All Companies</a>{% else %}<span>Company workspace</span>{% endif %}
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5L16 12L9 19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span aria-current="page">{{ company.name }}</span>
   </nav>
@@ -191,12 +192,22 @@
       </div>
     </div>
     <div class="ew-hero-actions">
+      {% if can_manage_modules %}
+      <a href="{% url 'companies:module_manage' company.slug %}" hx-boost="false" class="ew-button ew-button-light">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M12 17H20M16 13V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Manage Applications
+      </a>
+      {% endif %}
+      {% if can_view_access_center %}
+      <a href="{% url 'companies:access_center' company.slug %}" hx-boost="false" class="ew-button ew-button-light">Users &amp; Permissions</a>
+      {% endif %}
+      {% if can_manage_company %}
       <a href="{% url 'companies:update' company.slug %}" hx-boost="false" class="ew-button ew-button-light">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20H8L19 9C20 8 20 6 19 5S16 4 15 5L4 16V20Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5L17.5 10.5" stroke="currentColor" stroke-width="1.8"/></svg>Edit Company
       </a>
       <a href="{% url 'companies:list' %}" hx-boost="false" class="ew-button ew-button-ghost">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M12 5L5 12L12 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All Companies
       </a>
+      {% endif %}
     </div>
   </header>
 
@@ -216,8 +227,8 @@
 
   <section class="ew-section" id="workspaceApplications" aria-labelledby="ewApplicationsTitle">
     <div class="ew-section-head">
-      <div class="ew-section-heading"><h2 id="ewApplicationsTitle">Company Applications</h2><p class="ew-section-desc">Only enabled modules configured for {{ company.name }} are shown. Business screens will be connected when developed.</p></div>
-      <div class="ew-section-actions"><span class="ew-mini-count" id="ewModuleCount" aria-label="Matching applications">{{ module_count }}</span><input class="ew-search" id="ewModuleSearch" type="search" placeholder="Find an application..." autocomplete="off" aria-label="Search company applications"></div>
+      <div class="ew-section-heading"><h2 id="ewApplicationsTitle">Company Applications</h2><p class="ew-section-desc">Only enabled modules configured for {{ company.name }} are shown. Registered, ready modules open securely; modules without a completed screen remain in setup pending.</p></div>
+      <div class="ew-section-actions"><span class="ew-mini-count" id="ewModuleCount" aria-label="Matching applications">{{ module_count }}</span><input class="ew-search" id="ewModuleSearch" type="search" placeholder="Find an application..." autocomplete="off" aria-label="Search company applications">{% if can_manage_modules %}<a href="{% url 'companies:module_manage' company.slug %}" hx-boost="false" class="ew-button ew-button-primary">Configure</a>{% endif %}</div>
     </div>
     <div class="ew-section-body">
       <div class="ew-app-grid" id="ewModuleGrid" aria-live="polite" aria-busy="true"></div>
@@ -231,7 +242,7 @@
 
   <div class="ew-bottom-grid">
     <section class="ew-section" aria-labelledby="ewCompanyInfoTitle">
-      <div class="ew-section-head"><div class="ew-section-heading"><h2 id="ewCompanyInfoTitle">Company Information</h2><p class="ew-section-desc">Company profile from the existing company record.</p></div><a href="{% url 'companies:update' company.slug %}" hx-boost="false" class="ew-button ew-button-muted">Edit Details</a></div>
+      <div class="ew-section-head"><div class="ew-section-heading"><h2 id="ewCompanyInfoTitle">Company Information</h2><p class="ew-section-desc">Company profile from the existing company record.</p></div>{% if can_manage_company %}<a href="{% url 'companies:update' company.slug %}" hx-boost="false" class="ew-button ew-button-muted">Edit Details</a>{% endif %}</div>
       <div class="ew-section-body"><div class="ew-facts">
         <div class="ew-fact"><span class="ew-fact-label">Company Code</span><span class="ew-fact-value">{{ company.code }}</span></div>
         <div class="ew-fact"><span class="ew-fact-label">Company Name</span><span class="ew-fact-value">{{ company.name }}</span></div>
@@ -244,11 +255,12 @@
     </section>
 
     <section class="ew-section" aria-labelledby="ewNextTitle">
-      <div class="ew-section-head"><div class="ew-section-heading"><h2 id="ewNextTitle">Workspace Roadmap</h2><p class="ew-section-desc">Planned foundations, not yet active business features.</p></div></div>
+      <div class="ew-section-head"><div class="ew-section-heading"><h2 id="ewNextTitle">Workspace Roadmap</h2><p class="ew-section-desc">Application management is available. Business functionality will be developed in later phases.</p></div></div>
       <div class="ew-section-body"><div class="ew-next-steps">
-        <div class="ew-step"><span class="ew-step-num">01</span><div><strong>Application Management (C04-B)</strong><span>Enable, disable and order modules within this company.</span></div></div>
-        <div class="ew-step"><span class="ew-step-num">02</span><div><strong>Company Access (C05)</strong><span>Build independent company memberships and permission rules.</span></div></div>
-        <div class="ew-step"><span class="ew-step-num">03</span><div><strong>Business Modules (C06+)</strong><span>Build master data, purchasing and other company-specific workflows as needed.</span></div></div>
+        <div class="ew-step"><span class="ew-step-num">01</span><div><strong>Application Management (C04-B) — Available</strong><span>Add, edit, enable, disable and order company-specific modules.</span></div></div>
+        <div class="ew-step"><span class="ew-step-num">02</span><div><strong>Dynamic Route Guard (C04-C) — Available</strong><span>Only explicitly registered, enabled company apps can expose working links.</span></div></div>
+        <div class="ew-step"><span class="ew-step-num">03</span><div><strong>Company Access (C05) - Available</strong><span>Independent company memberships, roles and module permissions are now supported.</span></div></div>
+        <div class="ew-step"><span class="ew-step-num">04</span><div><strong>Business Modules (C06+)</strong><span>Build master data, purchasing and other company-specific workflows as needed.</span></div></div>
       </div></div>
     </section>
   </div>
@@ -307,11 +319,20 @@
     const description = String(module.description || "Enabled for this company. Application functionality has not been built yet.");
     const letter = Array.from(name.trim())[0] || "A";
     const style = ["", "violet", "cyan", "green"][Math.abs(id) % 4];
+    const canOpen = Boolean(module.is_implemented && typeof module.url === "string" &&
+      module.url.startsWith("/") && !module.url.startsWith("//"));
+    const action = canOpen
+      ? `<a href="${escapeHtml(module.url)}" hx-boost="false" class="ew-app-launch" aria-label="Open ${escapeHtml(name)}">
+          Open application <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>`
+      : `<span class="ew-app-pending-icon" aria-label="Business screen not implemented">
+           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.7"/></svg>
+         </span>`;
     return `
-      <article class="ew-app" data-module-id="${id}">
-        <div class="ew-app-top"><span class="ew-app-icon ${style}" aria-hidden="true">${escapeHtml(letter.toUpperCase())}</span><span class="ew-app-state">Setup pending</span></div>
+      <article class="ew-app ${canOpen ? "ew-app-ready" : "ew-app-waiting"}" data-module-id="${id}">
+        <div class="ew-app-top"><span class="ew-app-icon ${style}" aria-hidden="true">${escapeHtml(letter.toUpperCase())}</span><span class="ew-app-state ${canOpen ? "ready" : ""}">${canOpen ? "Ready" : "Setup pending"}</span></div>
         <div><h3>${escapeHtml(name)}</h3><p>${escapeHtml(description)}</p></div>
-        <div class="ew-app-footer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 10V16M12 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Module configured · Screen not implemented</div>
+        <div class="ew-app-footer">${canOpen ? "Verified company module route" : "Module configured · Business screen not yet implemented"}${action}</div>
       </article>`;
   }
 

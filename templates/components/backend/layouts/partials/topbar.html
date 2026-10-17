@@ -5,7 +5,7 @@
 {% static 'theme/img/man.png' as default_man_img %}
 {% static 'theme/img/girl.png' as default_girl_img %}
 
-{% if request.user.is_authenticated and request.user.is_superuser %}
+{% if request.user.is_authenticated %}
   {% topbar_company_workspaces as topbar_workspaces %}
 {% endif %}
 
@@ -2696,7 +2696,7 @@
     </div>
 
 
-    {% if request.user.is_authenticated and request.user.is_superuser %}
+    {% if request.user.is_authenticated and topbar_workspaces.show_switcher %}
       <div class="dropdown topbar-workspace-dropdown" id="topbarWorkspaceDropdown">
         <button
           type="button"
@@ -2809,8 +2809,10 @@
                 {% endif %}
               </a>
 
+              {% if topbar_workspaces.is_platform_admin %}
               <a
                 href="{% url 'companies:list' %}"
+                hx-boost="false"
                 class="topbar-workspace-option{% if topbar_workspaces.in_company_area and not topbar_workspaces.selected %} is-current{% endif %}"
                 {% if topbar_workspaces.in_company_area and not topbar_workspaces.selected %}aria-current="page"{% endif %}
               >
@@ -2829,6 +2831,7 @@
                   </svg>
                 {% endif %}
               </a>
+              {% endif %}
             </div>
 
             <div class="topbar-workspace-group-title">
@@ -2840,6 +2843,7 @@
               {% for workspace_company in topbar_workspaces.companies %}
                 <a
                   href="{% url 'companies:detail' workspace_company.slug %}"
+                  hx-boost="false"
                   class="topbar-workspace-company{% if topbar_workspaces.selected and workspace_company.pk == topbar_workspaces.selected.pk %} is-current{% endif %}"
                   data-workspace-company
                   data-workspace-search="{{ workspace_company.name|lower }} {{ workspace_company.code|lower }}"
@@ -2871,14 +2875,16 @@
               No companies match your search.
             </p>
 
+            {% if topbar_workspaces.is_platform_admin %}
             <div class="topbar-workspace-footer">
-              <a href="{% url 'companies:list' %}" class="topbar-workspace-manage">
+              <a href="{% url 'companies:list' %}" hx-boost="false" class="topbar-workspace-manage">
                 <span>Manage companies</span>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M5 12H19M14 7L19 12L14 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </a>
             </div>
+            {% endif %}
           </div>
         </div>
       </div>

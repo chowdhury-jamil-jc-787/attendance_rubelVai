@@ -1,0 +1,347 @@
+/* ================================================================
+   C04-C / Company Workspace Surface System
+   Pure CSS 3D depth. No WebGL, scroll handlers, layout animation or deps.
+   Scoped to the new company workspace only; legacy pages are untouched.
+   ================================================================ */
+
+.erp-workspace,
+.cm-page,
+.erp-company-sidebar {
+  --cwz-blue: #2563eb;
+  --cwz-ice: #e0efff;
+  --cwz-deep-shadow: rgba(21, 49, 109, .17);
+  --cwz-highlight: rgba(255,255,255,.9);
+  --cwz-accent-line: rgba(96,165,250,.40);
+}
+
+/* Sculpted hero surfaces. Orbital highlights are pseudo elements only. */
+.erp-workspace .ew-hero,
+.cm-page .cm-hero {
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 250px 230px at 84% -30%,rgba(255,255,255,.29),transparent 67%),
+    radial-gradient(ellipse 340px 310px at 104% 114%,rgba(34,211,238,.31),transparent 78%),
+    linear-gradient(117deg,#312e81 -16%,#4338ca 19%,#2563eb 61%,#0891b2 110%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.41),
+    inset 0 -1px 0 rgba(15,23,42,.10),
+    0 6px 0 rgba(49,46,129,.18),
+    0 9px 15px rgba(37,99,235,.12),
+    0 24px 44px rgba(37,99,235,.17);
+  transform: perspective(1300px) rotateX(.5deg) translateZ(0);
+  transform-origin: bottom center;
+  transition: transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease;
+}
+.erp-workspace .ew-hero::before,
+.cm-page .cm-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.14) 0%,transparent 26%,transparent 79%,rgba(255,255,255,.14) 100%),
+    repeating-linear-gradient(133deg,transparent 0,transparent 46px,rgba(255,255,255,.028) 47px,transparent 48px);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .erp-workspace .ew-hero:hover,
+  .cm-page .cm-hero:hover {
+    transform: perspective(1300px) rotateX(.05deg) translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.44),
+      0 7px 0 rgba(49,46,129,.15),
+      0 15px 22px rgba(37,99,235,.13),
+      0 30px 55px rgba(37,99,235,.18);
+  }
+}
+
+.erp-workspace .ew-hero-logo {
+  transform: perspective(600px) rotateY(-8deg) rotateX(4deg);
+  border: 1px solid rgba(255,255,255,.98);
+  background: linear-gradient(145deg,#fff 15%,#ecf5ff);
+  box-shadow:
+    inset 2px 2px 0 rgba(255,255,255,.85),
+    inset -4px -4px 12px rgba(37,99,235,.055),
+    5px 7px 0 rgba(15,23,42,.09),
+    10px 20px 28px rgba(15,23,42,.16);
+  transition: transform .25s ease,box-shadow .25s ease;
+}
+@media (hover: hover) {
+  .erp-workspace .ew-hero:hover .ew-hero-logo {
+    transform: perspective(600px) rotateY(0) rotateX(0) translateY(-3px);
+  }
+}
+
+/* Elevated KPI tiles - the lower shadow is a real-looking extrusion. */
+.erp-workspace .ew-kpi,
+.cm-page .cm-stat {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(158deg,var(--ew-surface,var(--cm-surface,#fff)) 0%,var(--ew-surface-soft,var(--cm-soft,#f8fbff)) 100%);
+  border: 1px solid var(--cwz-accent-line);
+  box-shadow:
+    inset 0 1px 0 var(--cwz-highlight),
+    0 4px 0 rgba(147,171,211,.25),
+    0 13px 27px rgba(23,55,103,.08);
+  transform: translateZ(0);
+  transition: transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.erp-workspace .ew-kpi::after,
+.cm-page .cm-stat::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:90px;
+  height:90px;
+  right:-34px;
+  top:-45px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,.12),transparent 72%);
+  pointer-events:none;
+}
+@media (hover:hover) and (pointer:fine) {
+  .erp-workspace .ew-kpi:hover,
+  .cm-page .cm-stat:hover {
+    transform: perspective(950px) rotateX(2deg) translateY(-4px);
+    border-color:#7cb2ff;
+    box-shadow:
+      inset 0 1px 0 var(--cwz-highlight),
+      0 6px 0 rgba(113,151,204,.24),
+      0 18px 32px rgba(37,99,235,.13);
+  }
+}
+.erp-workspace .ew-kpi-icon,
+.cm-page .cm-stat-icon {
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 0 rgba(37,99,235,.075),0 10px 15px rgba(37,99,235,.08);
+  transition: transform .22s ease;
+}
+.erp-workspace .ew-kpi:hover .ew-kpi-icon,
+.cm-page .cm-stat:hover .cm-stat-icon {
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+/* Modern panels with a tiny three-dimensional lower rim. */
+.erp-workspace .ew-section,
+.cm-page .cm-panel {
+  border-color: var(--ew-border,var(--cm-line,#dce5f1));
+  box-shadow:
+    inset 0 1px 0 var(--cwz-highlight),
+    0 4px 0 rgba(147,171,211,.13),
+    0 15px 32px rgba(15,23,42,.065);
+}
+.erp-workspace .ew-section-head,
+.cm-page .cm-panel-head {
+  background: linear-gradient(155deg,var(--ew-surface,var(--cm-surface,#fff)),var(--ew-surface-soft,var(--cm-soft,#f8fbff)));
+}
+.erp-workspace .ew-app,
+.cm-page .cm-card {
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--ew-border,var(--cm-line,#dae5f2));
+  box-shadow:
+    inset 0 1px 0 var(--cwz-highlight),
+    0 3px 0 rgba(160,181,213,.17),
+    0 8px 19px rgba(37,99,235,.047);
+  transform-origin:center 70%;
+  transition: transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,border-color .2s ease;
+}
+.erp-workspace .ew-app::before,
+.cm-page .cm-card::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(112deg,rgba(255,255,255,.16),transparent 38%,rgba(59,130,246,.035));
+  pointer-events:none;
+}
+@media (hover:hover) and (pointer:fine) {
+  .erp-workspace .ew-app:hover,
+  .cm-page .cm-card:hover {
+    transform:perspective(900px) rotateX(1.7deg) rotateY(-1.2deg) translateY(-5px);
+    border-color:#8ebaff;
+    box-shadow:
+      inset 0 1px 0 var(--cwz-highlight),
+      0 5px 0 rgba(100,145,211,.16),
+      0 20px 34px rgba(37,99,235,.12);
+  }
+}
+.erp-workspace .ew-app-icon {
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 0 rgba(37,99,235,.09),0 9px 17px rgba(37,99,235,.075);
+  transition:transform .18s ease;
+}
+.erp-workspace .ew-app:hover .ew-app-icon { transform:rotate(-5deg) translateY(-1px); }
+.erp-workspace .ew-app-state.ready {
+  color:#047857;
+  background:#d1fae5;
+  border-color:#a7f3d0;
+}
+.erp-workspace .ew-app-ready { border-color:rgba(16,185,129,.25); }
+.erp-workspace .ew-app-launch {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  flex-shrink:0;
+  margin-left:auto;
+  padding:7px 9px;
+  color:#fff !important;
+  background:linear-gradient(140deg,#2563eb,#1d4ed8);
+  border:1px solid #1d4ed8;
+  border-radius:9px;
+  box-shadow:0 3px 0 rgba(30,64,175,.22),0 6px 12px rgba(37,99,235,.14);
+  font-size:.64rem;
+  white-space:nowrap;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.erp-workspace .ew-app-launch svg { width:13px; height:13px; }
+.erp-workspace .ew-app-launch:hover { transform:translateY(-2px); box-shadow:0 5px 0 rgba(30,64,175,.17),0 11px 16px rgba(37,99,235,.2); }
+.erp-workspace .ew-app-launch:active { transform:translateY(1px); box-shadow:0 1px 0 rgba(30,64,175,.22); }
+.erp-workspace .ew-app-pending-icon {
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 29px;
+  width:29px;
+  height:29px;
+  margin-left:auto;
+  color:#b45309;
+  background:#fffbeb;
+  border:1px solid #fde68a;
+  border-radius:9px;
+}
+.erp-workspace .ew-app-pending-icon svg { width:15px; height:15px; }
+.erp-workspace .ew-app-footer { min-width:0; flex-wrap:wrap; gap:7px; line-height:1.4; }
+
+/* Accessible company module list: real routes are links, planned ones aren't. */
+.erp-company-sidebar .ec-side-brand {
+  background: linear-gradient(140deg,#eef5ff 5%,#f8fbff 72%,#e8f6ff);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 4px 0 rgba(115,153,207,.12),0 11px 22px rgba(37,99,235,.10);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .erp-company-sidebar .ec-side-brand:hover {
+    transform:translateY(-2px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 0 rgba(115,153,207,.11),0 14px 26px rgba(37,99,235,.12);
+  }
+}
+.erp-company-sidebar .ec-side-logo {
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 rgba(30,58,138,.13),0 9px 17px rgba(37,99,235,.22);
+}
+.erp-company-sidebar .ec-side-module-group { display:grid; min-width:0; gap:3px; }
+.erp-company-sidebar .ec-side-module-row { display:flex; align-items:stretch; min-width:0; gap:3px; }
+.erp-company-sidebar .ec-side-module-row > .ec-side-module { flex:1; min-width:0; }
+.erp-company-sidebar .ec-side-module { min-width:0; text-decoration:none !important; }
+.erp-company-sidebar .ec-side-module-link {
+  cursor:pointer;
+  border-color:#c7dbf6;
+  background:linear-gradient(150deg,#f5faff,#eaf3ff);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 0 rgba(147,171,211,.14);
+  transition:transform .16s ease,background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.erp-company-sidebar .ec-side-module-link:hover {
+  color:#1d4ed8;
+  background:#e9f2ff;
+  border-color:#93c5fd;
+  transform:translateX(2px);
+  box-shadow:0 4px 12px rgba(37,99,235,.12);
+}
+.erp-company-sidebar .ec-side-module-link.is-current {
+  background:linear-gradient(130deg,#4f46e5,#2563eb);
+  border-color:#2563eb;
+}
+.erp-company-sidebar .ec-side-module-link.is-current .ec-side-module-name,
+.erp-company-sidebar .ec-side-module-link.is-current .ec-side-module-status { color:#fff !important; }
+.erp-company-sidebar .ec-side-module-link.is-current .ec-side-module-icon {
+  background:rgba(255,255,255,.24);color:#fff;
+}
+.erp-company-sidebar .ec-side-module-link .ec-side-module-status { color:#2563eb; }
+.erp-company-sidebar .ec-side-module-disabled { opacity:.86; cursor:default; }
+.erp-company-sidebar .ec-side-external,
+.erp-company-sidebar .ec-side-lock { width:15px;height:15px;flex:0 0 15px;color:#94a3b8; }
+.erp-company-sidebar .ec-side-child-toggle {
+  flex:0 0 29px;width:29px;min-width:29px;align-self:center;display:grid;place-items:center;
+  min-height:34px;padding:0;border:1px solid #cfddf1;border-radius:9px;
+  color:#2563eb;background:#f5f9ff;cursor:pointer;
+  transition:transform .16s ease,background-color .16s ease;
+}
+.erp-company-sidebar .ec-side-child-toggle svg { width:14px;height:14px; transition:transform .16s ease; }
+.erp-company-sidebar .ec-side-child-toggle[aria-expanded="false"] svg { transform:rotate(-90deg); }
+.erp-company-sidebar .ec-side-child-toggle:hover { background:#e4efff;transform:translateY(-1px); }
+.erp-company-sidebar .ec-side-children {display:grid;gap:3px;margin:1px 0 6px 12px;padding-left:10px;border-left:2px solid #bfdbfe;}
+.erp-company-sidebar .ec-side-children[hidden] { display:none !important; }
+.erp-company-sidebar .ec-side-child-link {
+  min-width:0;display:block;overflow:hidden;padding:7px 8px;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--ec-side-muted);background:transparent;border:1px solid transparent;
+  border-radius:8px;font-size:.66rem;line-height:1.5;
+  transition:color .16s ease,border-color .16s ease,background-color .16s ease;
+}
+.erp-company-sidebar .ec-side-child-link:hover {color:#2563eb;background:var(--ec-side-accent);border-color:var(--ec-side-border);}
+.erp-company-sidebar .ec-side-child-link.is-current {color:#1d4ed8;background:#dbeafe;border-color:#bfdbfe;}
+
+/* Dark surfaces maintain separation, highlights and legible labels. */
+body.dark .erp-workspace,
+.dark-mode .erp-workspace,
+[data-theme="dark"] .erp-workspace,
+body.dark .cm-page,
+.dark-mode .cm-page,
+[data-theme="dark"] .cm-page,
+body.dark .erp-company-sidebar,
+.dark-mode .erp-company-sidebar,
+[data-theme="dark"] .erp-company-sidebar {
+  --cwz-highlight:rgba(148,163,184,.15);
+  --cwz-accent-line:rgba(96,165,250,.29);
+}
+body.dark .erp-workspace .ew-kpi,
+.dark-mode .erp-workspace .ew-kpi,
+[data-theme="dark"] .erp-workspace .ew-kpi,
+body.dark .cm-page .cm-stat,
+.dark-mode .cm-page .cm-stat,
+[data-theme="dark"] .cm-page .cm-stat {
+  border-color:#3d567a;
+  box-shadow:inset 0 1px 0 rgba(148,163,184,.13),0 4px 0 rgba(0,0,0,.18),0 14px 26px rgba(0,0,0,.2);
+}
+body.dark .erp-workspace .ew-app-state.ready,
+.dark-mode .erp-workspace .ew-app-state.ready,
+[data-theme="dark"] .erp-workspace .ew-app-state.ready {color:#a7f3d0;background:#064e3b;border-color:#047857;}
+body.dark .erp-company-sidebar .ec-side-brand,
+.dark-mode .erp-company-sidebar .ec-side-brand,
+[data-theme="dark"] .erp-company-sidebar .ec-side-brand {background:linear-gradient(135deg,#20365a,#15243a);border-color:#3d557a;}
+body.dark .erp-company-sidebar .ec-side-module-link,
+.dark-mode .erp-company-sidebar .ec-side-module-link,
+[data-theme="dark"] .erp-company-sidebar .ec-side-module-link {color:#dbeafe;background:linear-gradient(135deg,#1c3250,#203d5b);border-color:#365675;}
+body.dark .erp-company-sidebar .ec-side-module-link:hover,
+.dark-mode .erp-company-sidebar .ec-side-module-link:hover,
+[data-theme="dark"] .erp-company-sidebar .ec-side-module-link:hover {background:#284b76;border-color:#597bab;}
+body.dark .erp-company-sidebar .ec-side-module-link .ec-side-module-status,
+.dark-mode .erp-company-sidebar .ec-side-module-link .ec-side-module-status,
+[data-theme="dark"] .erp-company-sidebar .ec-side-module-link .ec-side-module-status {color:#93c5fd;}
+body.dark .erp-company-sidebar .ec-side-module-link.is-current .ec-side-module-status,
+.dark-mode .erp-company-sidebar .ec-side-module-link.is-current .ec-side-module-status,
+[data-theme="dark"] .erp-company-sidebar .ec-side-module-link.is-current .ec-side-module-status {color:#fff;}
+body.dark .erp-company-sidebar .ec-side-child-toggle,
+.dark-mode .erp-company-sidebar .ec-side-child-toggle,
+[data-theme="dark"] .erp-company-sidebar .ec-side-child-toggle {background:#1d3758;border-color:#385b7b;color:#bfdbfe;}
+body.dark .erp-company-sidebar .ec-side-child-link.is-current,
+.dark-mode .erp-company-sidebar .ec-side-child-link.is-current,
+[data-theme="dark"] .erp-company-sidebar .ec-side-child-link.is-current {background:#1e3a5f;color:#bfdbfe;border-color:#365475;}
+
+/* Small devices use flat geometry while keeping the premium depth shadows. */
+@media (max-width:767.98px), (hover:none) {
+  .erp-workspace .ew-hero,.cm-page .cm-hero {transform:none;border-radius:18px;}
+  .erp-workspace .ew-hero-logo {transform:none;box-shadow:0 8px 19px rgba(15,23,42,.14);}
+  .erp-workspace .ew-kpi:hover,.cm-page .cm-stat:hover,
+  .erp-workspace .ew-app:hover,.cm-page .cm-card:hover {transform:translateY(-2px);}
+}
+@media (max-width:420px) {
+  .erp-workspace .ew-app-footer {align-items:flex-start;}
+  .erp-workspace .ew-app-launch {margin-left:0;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .erp-workspace .ew-hero,.cm-page .cm-hero,
+  .erp-workspace .ew-kpi,.cm-page .cm-stat,
+  .erp-workspace .ew-app,.cm-page .cm-card,
+  .erp-workspace .ew-hero-logo,
+  .erp-company-sidebar .ec-side-brand,
+  .erp-company-sidebar .ec-side-module-link,
+  .erp-company-sidebar .ec-side-child-toggle {transform:none !important;animation:none !important;transition:none !important;}
+}

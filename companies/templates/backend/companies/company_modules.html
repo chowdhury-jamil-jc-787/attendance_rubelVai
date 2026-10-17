@@ -1,0 +1,699 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Manage Applications | {{ company.name }}{% endblock %}
+
+{% block content %}
+<style>
+  .cm-page, .cm-page *, .cm-page *::before, .cm-page *::after { box-sizing: border-box; }
+  .cm-page {
+    --cm-ink:#172033; --cm-muted:#64748b; --cm-subtle:#94a3b8;
+    --cm-surface:#fff; --cm-soft:#f8fbff; --cm-line:#dce5f1;
+    --cm-blue:#2563eb; --cm-blue-dark:#1d4ed8; --cm-blue-soft:#eff6ff;
+    --cm-green:#15803d; --cm-green-soft:#dcfce7;
+    --cm-red:#dc2626; --cm-red-soft:#fef2f2;
+    --cm-shadow:0 12px 30px rgba(15,23,42,.055);
+    width:100%; min-width:0; max-width:100%; padding-bottom:20px;
+    color:var(--cm-ink); animation:cm-enter .35s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .cm-page [hidden], .cm-dialog [hidden] { display:none !important; }
+  .cm-page a { text-decoration:none !important; }
+  .cm-page button, .cm-page input, .cm-page select, .cm-dialog button, .cm-dialog input, .cm-dialog textarea { font:inherit; }
+  .cm-page svg, .cm-dialog svg { display:block; flex-shrink:0; }
+  .cm-page :is(a,button,input,select):focus-visible, .cm-dialog :is(button,input,textarea):focus-visible {
+    outline:3px solid rgba(37,99,235,.24); outline-offset:2px;
+  }
+  .cm-crumb { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:0 0 13px; font-size:.71rem; color:var(--cm-muted); }
+  .cm-crumb a { color:var(--cm-blue); }
+  .cm-crumb a:hover { color:var(--cm-blue-dark); }
+  .cm-crumb svg { width:13px; height:13px; color:var(--cm-subtle); }
+  .cm-crumb span { overflow-wrap:anywhere; }
+  .cm-hero {
+    position:relative; isolation:isolate; display:flex; align-items:center; justify-content:space-between;
+    gap:20px; min-height:157px; padding:23px 25px; overflow:hidden;
+    color:#fff; background:radial-gradient(circle at 88% -20%,rgba(255,255,255,.18),transparent 34%),linear-gradient(120deg,#4338ca,#2563eb 54%,#0ea5e9);
+    border:1px solid rgba(255,255,255,.15); border-radius:21px;
+    box-shadow:0 6px 0 rgba(30,64,175,.12),0 20px 43px rgba(37,99,235,.17);
+  }
+  .cm-hero::after { content:""; position:absolute; z-index:-1; right:15%; top:-88px; width:170px; height:170px; background:rgba(255,255,255,.09); border-radius:50%; pointer-events:none; animation:cm-float 8s ease-in-out infinite; }
+  .cm-hero-copy { min-width:0; }
+  .cm-hero-eyebrow { display:inline-flex; align-items:center; gap:7px; margin-bottom:8px; font-size:.64rem; letter-spacing:.11em; text-transform:uppercase; color:rgba(255,255,255,.84); }
+  .cm-hero-eyebrow span { width:7px; height:7px; border-radius:100%; background:#86efac; box-shadow:0 0 0 4px rgba(134,239,172,.15); }
+  .cm-hero h1 { margin:0 !important; color:#fff !important; font-size:clamp(1.25rem,2.4vw,1.7rem) !important; font-weight:700 !important; line-height:1.24; overflow-wrap:anywhere; }
+  .cm-hero p { margin:8px 0 0; color:rgba(255,255,255,.85); font-size:.77rem; line-height:1.5; }
+  .cm-hero-buttons { display:flex; flex-wrap:wrap; gap:9px; flex-shrink:0; }
+  .cm-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:41px; padding:9px 14px; color:var(--cm-ink); background:#fff; border:1px solid var(--cm-line); border-radius:11px; font-size:.75rem; font-weight:650; cursor:pointer; transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease; }
+  .cm-btn svg { width:17px; height:17px; }
+  .cm-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 21px rgba(15,23,42,.10); }
+  .cm-btn:active:not(:disabled) { transform:scale(.97); }
+  .cm-btn:disabled { opacity:.59; cursor:not-allowed; }
+  .cm-btn-main { color:var(--cm-blue-dark) !important; border-color:#fff; }
+  .cm-btn-outline { color:#fff !important; border-color:rgba(255,255,255,.4); background:rgba(255,255,255,.11); }
+  .cm-btn-outline:hover { background:rgba(255,255,255,.2); }
+  .cm-btn-blue { color:#fff !important; background:linear-gradient(135deg,#2563eb,#1d4ed8); border-color:#1d4ed8; box-shadow:0 7px 17px rgba(37,99,235,.15); }
+  .cm-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:17px 0; }
+  .cm-stat { display:flex; align-items:center; gap:13px; min-width:0; min-height:95px; padding:16px; background:var(--cm-surface); border:1px solid var(--cm-line); border-radius:16px; box-shadow:var(--cm-shadow); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+  .cm-stat:hover { transform:translateY(-3px); border-color:#bfdbfe; box-shadow:0 16px 28px rgba(37,99,235,.09); }
+  .cm-stat-icon { display:grid; place-items:center; flex:0 0 43px; width:43px; height:43px; color:#2563eb; background:#eff6ff; border:1px solid #dbeafe; border-radius:13px; }
+  .cm-stat-icon.green { color:#15803d; background:#f0fdf4; border-color:#bbf7d0; }
+  .cm-stat-icon.gray { color:#64748b; background:#f1f5f9; border-color:#e2e8f0; }
+  .cm-stat-icon svg { width:20px; height:20px; }
+  .cm-stat-label { color:var(--cm-muted); font-size:.67rem; }
+  .cm-stat-number { display:block; margin-top:4px; font-size:1.38rem; font-weight:700; color:var(--cm-ink); line-height:1.15; }
+  .cm-info { display:flex; align-items:flex-start; gap:10px; padding:12px 14px; margin:0 0 15px; border:1px solid #bfdbfe; border-radius:12px; background:#eff6ff; color:#1e40af; font-size:.72rem; line-height:1.5; }
+  .cm-info svg { width:19px; height:19px; margin-top:1px; }
+  .cm-panel { overflow:hidden; min-width:0; background:var(--cm-surface); border:1px solid var(--cm-line); border-radius:18px; box-shadow:var(--cm-shadow); }
+  .cm-panel-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:18px 18px 15px; border-bottom:1px solid var(--cm-line); background:linear-gradient(180deg,var(--cm-surface),var(--cm-soft)); }
+  .cm-panel h2 { margin:0 !important; color:var(--cm-ink) !important; font-size:.97rem !important; font-weight:700 !important; }
+  .cm-panel-desc { margin:5px 0 0; color:var(--cm-muted); font-size:.69rem; line-height:1.55; }
+  .cm-result-count { padding:5px 10px; color:var(--cm-blue-dark); background:var(--cm-blue-soft); border:1px solid #dbeafe; border-radius:9px; font-size:.68rem; font-weight:650; }
+  .cm-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,212px); gap:10px; padding:15px 18px; border-bottom:1px solid var(--cm-line); }
+  .cm-field-icon { position:relative; min-width:0; }
+  .cm-field-icon svg { position:absolute; left:13px; top:50%; width:18px; height:18px; color:#94a3b8; transform:translateY(-50%); pointer-events:none; }
+  .cm-search, .cm-filter { display:block; width:100%; height:44px; padding:10px 12px; color:var(--cm-ink); background:var(--cm-surface); border:1px solid #cbd5e1; border-radius:11px; outline:none; font-size:.75rem; transition:border-color .17s ease,box-shadow .17s ease; }
+  .cm-search { padding-left:41px; }
+  .cm-search:focus, .cm-filter:focus { border-color:#60a5fa; box-shadow:0 0 0 4px rgba(37,99,235,.08); }
+  .cm-filter { cursor:pointer; }
+  .cm-sort-note { display:flex; align-items:center; gap:7px; min-height:0; padding:0 18px; color:var(--cm-muted); font-size:.65rem; }
+  .cm-sort-note:not([hidden]) { padding-block:10px; border-bottom:1px solid var(--cm-line); background:var(--cm-soft); }
+  .cm-sort-note svg { width:16px; height:16px; color:var(--cm-blue); }
+  .cm-table-wrap { width:100%; overflow:hidden; }
+  .cm-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; }
+  .cm-table th, .cm-table td { padding:12px 8px; text-align:center !important; vertical-align:middle !important; border-right:1px solid var(--cm-line); border-bottom:1px solid var(--cm-line); overflow-wrap:anywhere; }
+  .cm-table th:last-child, .cm-table td:last-child { border-right:0; }
+  .cm-table tbody tr:last-child td { border-bottom:0; }
+  .cm-table th { position:sticky; top:0; z-index:2; background:linear-gradient(180deg,#f8fbff,#eef3f9); color:#475569; text-transform:uppercase; letter-spacing:.045em; font-size:.61rem; font-weight:700; }
+  .cm-table td { height:77px; font-size:.69rem; }
+  .cm-table tbody tr { background:var(--cm-surface); animation:cm-row .27s ease both; transition:background-color .17s ease; }
+  .cm-table tbody tr:hover { background:var(--cm-soft); }
+  .cm-app-cell { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; }
+  .cm-avatar { display:grid; place-items:center; flex:0 0 37px; width:37px; height:37px; overflow:hidden; color:var(--cm-blue); background:var(--cm-blue-soft); border:1px solid #bfdbfe; border-radius:11px; font-size:.81rem; font-weight:750; }
+  .cm-app-cell-copy { min-width:0; text-align:left; }
+  .cm-app-name { display:block; overflow:hidden; max-width:185px; color:var(--cm-ink); font-size:.74rem; font-weight:700; white-space:nowrap; text-overflow:ellipsis; }
+  .cm-app-summary { display:block; overflow:hidden; max-width:185px; margin-top:3px; color:var(--cm-muted); font-size:.63rem; white-space:nowrap; text-overflow:ellipsis; }
+  .cm-code { display:inline-block; padding:5px 7px; color:var(--cm-blue-dark); background:var(--cm-blue-soft); border:1px solid #dbeafe; border-radius:7px; font-size:.63rem; overflow-wrap:anywhere; }
+  .cm-muted { color:var(--cm-muted); }
+  .cm-badge { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:5px 9px; border:1px solid #bbf7d0; border-radius:999px; color:var(--cm-green); background:var(--cm-green-soft); font-size:.62rem; white-space:nowrap; }
+  .cm-badge::before { content:""; flex:0 0 6px; width:6px; height:6px; background:currentColor; border-radius:50%; }
+  .cm-badge.inactive { background:#f1f5f9; border-color:#cbd5e1; color:#64748b; }
+  .cm-pending { display:inline-flex; padding:5px 8px; color:#a16207; background:#fffbeb; border:1px solid #fde68a; border-radius:9px; font-size:.61rem; white-space:nowrap; }
+  .cm-actions { display:flex; align-items:center; justify-content:center; gap:5px; flex-wrap:wrap; }
+  .cm-icon-button { display:grid; place-items:center; flex:0 0 32px; width:32px; height:32px; padding:0; color:var(--cm-blue); background:#eff6ff; border:1px solid #bfdbfe; border-radius:9px; cursor:pointer; transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease; }
+  .cm-icon-button svg { width:16px; height:16px; }
+  .cm-icon-button:hover:not(:disabled) { transform:translateY(-2px); background:#dbeafe; box-shadow:0 7px 15px rgba(37,99,235,.1); }
+  .cm-icon-button:active:not(:disabled) { transform:scale(.96); }
+  .cm-icon-button:disabled { opacity:.38; cursor:not-allowed; }
+  .cm-icon-button.red { color:var(--cm-red); border-color:#fecaca; background:var(--cm-red-soft); }
+  .cm-icon-button.red:hover:not(:disabled) { background:#fee2e2; }
+  .cm-icon-button.green { color:var(--cm-green); border-color:#bbf7d0; background:#f0fdf4; }
+  .cm-icon-button.green:hover:not(:disabled) { background:#dcfce7; }
+  .cm-mobile { display:none; padding:13px; }
+  .cm-card { margin-bottom:11px; overflow:hidden; border:1px solid var(--cm-line); border-radius:15px; background:var(--cm-surface); box-shadow:0 7px 18px rgba(15,23,42,.04); animation:cm-row .25s ease both; }
+  .cm-card-head { display:flex; align-items:center; gap:10px; padding:13px; border-bottom:1px solid var(--cm-line); }
+  .cm-card-head .cm-avatar { width:42px; height:42px; flex-basis:42px; }
+  .cm-card-head-copy { flex:1; min-width:0; }
+  .cm-card-head .cm-app-name { max-width:100%; }
+  .cm-card-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cm-card-field { min-width:0; min-height:62px; display:flex; flex-direction:column; justify-content:center; gap:5px; padding:11px; text-align:center; border-right:1px solid var(--cm-line); border-bottom:1px solid var(--cm-line); }
+  .cm-card-field:nth-child(even) { border-right:0; }
+  .cm-card-field:nth-last-child(-n+2) { border-bottom:0; }
+  .cm-card-label { font-size:.59rem; color:var(--cm-subtle); letter-spacing:.04em; text-transform:uppercase; }
+  .cm-card-value { color:var(--cm-ink); font-size:.71rem; overflow-wrap:anywhere; }
+  .cm-card-actions { display:flex; align-items:center; justify-content:center; gap:8px; padding:11px; border-top:1px solid var(--cm-line); }
+  .cm-card-actions .cm-icon-button { width:39px; height:39px; flex-basis:39px; }
+  .cm-skeleton-wrap { display:none; }
+  .cm-skeleton-wrap.visible { display:block; }
+  .cm-skeleton { height:73px; margin:2px 0; background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%); background-size:200% 100%; animation:cm-shimmer 1.15s linear infinite; }
+  .cm-skeleton-mobile { display:none; }
+  .cm-state { display:none; min-height:200px; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:30px 17px; text-align:center; }
+  .cm-state.visible { display:flex; }
+  .cm-state-icon { width:47px; height:47px; display:grid; place-items:center; color:var(--cm-blue); background:var(--cm-blue-soft); border:1px solid #bfdbfe; border-radius:14px; }
+  .cm-state-icon svg { width:23px; height:23px; }
+  .cm-state h3 { margin:0 !important; color:var(--cm-ink) !important; font-size:.88rem !important; font-weight:700 !important; }
+  .cm-state p { max-width:390px; margin:0; color:var(--cm-muted); font-size:.71rem; line-height:1.55; }
+  .cm-end { display:none; padding:12px; color:var(--cm-subtle); font-size:.66rem; text-align:center; border-top:1px solid var(--cm-line); }
+  .cm-end.visible { display:block; }
+  .cm-sentinel { height:2px; }
+  .cm-toast { position:fixed; z-index:99990; top:calc(var(--master-fixed-topbar-height,100px) + 12px); right:18px; display:none; align-items:center; gap:9px; max-width:min(350px,calc(100vw - 24px)); padding:12px 14px; color:#14532d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; box-shadow:0 17px 45px rgba(15,23,42,.16); font-size:.75rem; }
+  .cm-toast.show { display:flex; animation:cm-enter .22s ease both; }
+  .cm-toast.error { color:#991b1b; background:#fef2f2; border-color:#fecaca; }
+  .cm-toast svg { width:18px; height:18px; }
+  .cm-dialog { position:fixed; inset:0; z-index:100010; width:min(570px,calc(100% - 26px)); max-width:none; max-height:min(92dvh,830px); margin:auto; padding:0; overflow:hidden; color:#172033; background:#fff; border:1px solid #dbeafe; border-radius:20px; box-shadow:0 30px 85px rgba(15,23,42,.32); }
+  .cm-dialog::backdrop { background:rgba(15,23,42,.59); backdrop-filter:blur(6px); }
+  .cm-dialog[open] { animation:cm-modal .23s cubic-bezier(.2,.8,.2,1) both; }
+  .cm-dialog-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding:20px; background:linear-gradient(135deg,#eff6ff,#fff); border-bottom:1px solid #dce5f1; }
+  .cm-dialog h2 { margin:0 !important; color:#172033 !important; font-size:1.03rem !important; font-weight:750 !important; }
+  .cm-dialog p { margin:5px 0 0; color:#64748b; font-size:.72rem; line-height:1.5; }
+  .cm-dialog-close { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; padding:0; color:#64748b; background:#fff; border:1px solid #cbd5e1; border-radius:9px; cursor:pointer; transition:transform .15s ease; }
+  .cm-dialog-close:hover { transform:rotate(6deg); }
+  .cm-dialog-close svg { width:17px; height:17px; }
+  .cm-dialog-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; max-height:calc(92dvh - 195px); overflow-y:auto; padding:19px 20px; }
+  .cm-input-group { min-width:0; }
+  .cm-input-group.full { grid-column:1/-1; }
+  .cm-input-group label { display:block; margin-bottom:6px; color:#334155; font-size:.7rem; font-weight:650; }
+  .cm-input-group label em { color:#dc2626; font-style:normal; }
+  .cm-input, .cm-textarea { width:100%; min-height:43px; padding:10px 11px; color:#0f172a; background:#fff; border:1px solid #cbd5e1; border-radius:10px; outline:none; font-size:.78rem; transition:border-color .15s ease,box-shadow .15s ease; }
+  .cm-textarea { min-height:85px; resize:vertical; }
+  .cm-input:focus, .cm-textarea:focus { border-color:#60a5fa; box-shadow:0 0 0 4px rgba(37,99,235,.085); }
+  .cm-input[aria-invalid="true"], .cm-textarea[aria-invalid="true"] { border-color:#dc2626; }
+  .cm-input-help { margin-top:5px; color:#64748b; font-size:.65rem; line-height:1.45; }
+  .cm-input-error { display:block; margin-top:5px; color:#b91c1c; font-size:.68rem; }
+  .cm-form-alert { grid-column:1/-1; padding:10px 12px; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; font-size:.71rem; }
+  .cm-checkrow { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; background:#f8fafc; border:1px solid #dce5f1; border-radius:12px; }
+  .cm-checkrow strong { display:block; color:#334155; font-size:.73rem; }
+  .cm-checkrow span { display:block; margin-top:4px; font-size:.64rem; color:#64748b; }
+  .cm-checkrow input { width:21px; height:21px; flex:0 0 21px; accent-color:#2563eb; cursor:pointer; }
+  .cm-dialog-foot { display:flex; justify-content:flex-end; gap:9px; padding:14px 20px; background:#f8fafc; border-top:1px solid #dce5f1; }
+  body.dark .cm-page, .dark-mode .cm-page, [data-theme="dark"] .cm-page { --cm-ink:#f1f5f9; --cm-muted:#bac9dc; --cm-subtle:#94a3b8; --cm-surface:#111e31; --cm-soft:#17273d; --cm-line:#33465e; --cm-blue:#93c5fd; --cm-blue-dark:#93c5fd; --cm-blue-soft:#1a3657; }
+  body.dark .cm-page .cm-table th, .dark-mode .cm-page .cm-table th, [data-theme="dark"] .cm-page .cm-table th { color:#cbd5e1; background:linear-gradient(180deg,#22344c,#1b2b42); }
+  body.dark .cm-page .cm-search, body.dark .cm-page .cm-filter, .dark-mode .cm-page .cm-search, .dark-mode .cm-page .cm-filter, [data-theme="dark"] .cm-page .cm-search, [data-theme="dark"] .cm-page .cm-filter { background:#13243b; color:#f1f5f9; border-color:#40566c; }
+  body.dark .cm-page .cm-code, .dark-mode .cm-page .cm-code, [data-theme="dark"] .cm-page .cm-code { color:#93c5fd; background:#1a3657; border-color:#315678; }
+  body.dark .cm-page .cm-info, .dark-mode .cm-page .cm-info, [data-theme="dark"] .cm-page .cm-info { color:#bfdbfe; background:#1b3554; border-color:#355d86; }
+  body.dark .cm-page .cm-btn:not(.cm-btn-outline), .dark-mode .cm-page .cm-btn:not(.cm-btn-outline), [data-theme="dark"] .cm-page .cm-btn:not(.cm-btn-outline) { color:#1d4ed8; }
+  body.dark .cm-page .cm-btn-blue, .dark-mode .cm-page .cm-btn-blue, [data-theme="dark"] .cm-page .cm-btn-blue { color:#fff !important; }
+  body.dark .cm-page .cm-icon-button, .dark-mode .cm-page .cm-icon-button, [data-theme="dark"] .cm-page .cm-icon-button { color:#93c5fd; background:#1e3656; border-color:#405e83; }
+  body.dark .cm-page .cm-icon-button.red, .dark-mode .cm-page .cm-icon-button.red, [data-theme="dark"] .cm-page .cm-icon-button.red { color:#fca5a5; background:#442b33; border-color:#693c48; }
+  body.dark .cm-page .cm-icon-button.green, .dark-mode .cm-page .cm-icon-button.green, [data-theme="dark"] .cm-page .cm-icon-button.green { color:#86efac; background:#194233; border-color:#346b52; }
+  body.dark .cm-page .cm-stat-icon, .dark-mode .cm-page .cm-stat-icon, [data-theme="dark"] .cm-page .cm-stat-icon { color:#93c5fd; background:#1e3656; border-color:#405e83; }
+  body.dark .cm-page .cm-badge.inactive, .dark-mode .cm-page .cm-badge.inactive, [data-theme="dark"] .cm-page .cm-badge.inactive { color:#cbd5e1; background:#23334a; border-color:#48566b; }
+  body.dark .cm-page .cm-pending, .dark-mode .cm-page .cm-pending, [data-theme="dark"] .cm-page .cm-pending { color:#fde68a; background:#46371c; border-color:#76602b; }
+  body.dark .cm-dialog, .dark-mode .cm-dialog, [data-theme="dark"] .cm-dialog { color:#f1f5f9; background:#111e31; border-color:#40516b; }
+  body.dark .cm-dialog .cm-dialog-head, .dark-mode .cm-dialog .cm-dialog-head, [data-theme="dark"] .cm-dialog .cm-dialog-head { background:linear-gradient(135deg,#172b48,#111e31); border-color:#34465e; }
+  body.dark .cm-dialog :is(h2,label,.cm-checkrow strong), .dark-mode .cm-dialog :is(h2,label,.cm-checkrow strong), [data-theme="dark"] .cm-dialog :is(h2,label,.cm-checkrow strong) { color:#f1f5f9 !important; }
+  body.dark .cm-dialog :is(p,.cm-input-help,.cm-checkrow span), .dark-mode .cm-dialog :is(p,.cm-input-help,.cm-checkrow span), [data-theme="dark"] .cm-dialog :is(p,.cm-input-help,.cm-checkrow span) { color:#aebed1; }
+  body.dark .cm-dialog :is(.cm-input,.cm-textarea), .dark-mode .cm-dialog :is(.cm-input,.cm-textarea), [data-theme="dark"] .cm-dialog :is(.cm-input,.cm-textarea) { color:#f8fafc; background:#1b2c43; border-color:#40516b; }
+  body.dark .cm-dialog :is(.cm-dialog-foot,.cm-checkrow), .dark-mode .cm-dialog :is(.cm-dialog-foot,.cm-checkrow), [data-theme="dark"] .cm-dialog :is(.cm-dialog-foot,.cm-checkrow) { background:#17273d; border-color:#33465e; }
+  @media (max-width:1250px) { .cm-table-wrap { display:none; } .cm-mobile { display:block; } .cm-skeleton { display:none; } .cm-skeleton-mobile { display:block; height:178px; margin:10px 13px; border-radius:13px; background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%); background-size:200% 100%; animation:cm-shimmer 1.15s linear infinite; } }
+  @media (max-width:720px) { .cm-hero { flex-direction:column; align-items:stretch; padding:20px 18px; } .cm-hero-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .cm-stats { grid-template-columns:1fr; } .cm-controls { grid-template-columns:1fr; } }
+  @media (max-width:480px) { .cm-panel-head, .cm-controls { padding:14px; } .cm-hero-buttons .cm-btn { padding:8px; font-size:.68rem; } .cm-card-fields { grid-template-columns:1fr; } .cm-card-field, .cm-card-field:nth-child(even), .cm-card-field:nth-last-child(-n+2) { border-right:0; border-bottom:1px solid var(--cm-line); } .cm-card-field:last-child { border-bottom:0; } .cm-dialog-body { grid-template-columns:1fr; max-height:calc(92dvh - 200px); padding:15px; } .cm-dialog-head, .cm-dialog-foot { padding:15px; } .cm-toast { left:12px; right:12px; max-width:none; } .cm-search { font-size:16px; } }
+  @media (prefers-reduced-motion:reduce) { .cm-page, .cm-page *, .cm-page *::before, .cm-page *::after, .cm-dialog, .cm-dialog *, .cm-dialog *::before, .cm-dialog *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+  @keyframes cm-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes cm-row { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes cm-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
+  @keyframes cm-modal { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+  @keyframes cm-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(12px); } }
+</style>
+<link rel="stylesheet" href="{% static 'companies/css/workspace_3d.css' %}">
+
+<main class="cm-page" id="companyModulesPage"
+  data-list-url="{% url 'companies:module_manage_data' company.slug %}"
+  data-create-url="{% url 'companies:module_create' company.slug %}">
+  <nav class="cm-crumb" aria-label="Breadcrumb">
+    <a href="{% url 'companies:list' %}" hx-boost="false">Companies</a>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5L16 12L9 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <a href="{% url 'companies:detail' company.slug %}" hx-boost="false">{{ company.name }}</a>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5L16 12L9 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span aria-current="page">Manage Applications</span>
+  </nav>
+
+  <section class="cm-hero" aria-labelledby="cmPageTitle">
+    <div class="cm-hero-copy">
+      <div class="cm-hero-eyebrow"><span></span>Company configuration</div>
+      <h1 id="cmPageTitle">Manage Applications</h1>
+      <p>Add, edit and organize applications independently for {{ company.name }}.</p>
+    </div>
+    <div class="cm-hero-buttons">
+      <a class="cm-btn cm-btn-outline" href="{% url 'companies:detail' company.slug %}" hx-boost="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M12 5L5 12L12 19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Dashboard
+      </a>
+      <button class="cm-btn cm-btn-main" type="button" data-cm-create>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Add Application
+      </button>
+    </div>
+  </section>
+
+  <section class="cm-stats" aria-label="Application statistics">
+    <article class="cm-stat"><span class="cm-stat-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg></span><span><span class="cm-stat-label">Total Applications</span><strong class="cm-stat-number" id="cmTotalCount">{{ configured_module_count }}</strong></span></article>
+    <article class="cm-stat"><span class="cm-stat-icon green"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="cm-stat-label">Enabled Applications</span><strong class="cm-stat-number" id="cmActiveCount">{{ module_count }}</strong></span></article>
+    <article class="cm-stat"><span class="cm-stat-icon gray"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="cm-stat-label">Disabled Applications</span><strong class="cm-stat-number" id="cmInactiveCount">{{ inactive_module_count }}</strong></span></article>
+  </section>
+
+  <div class="cm-info" role="note">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11V17M12 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span>Enabling an application displays it in this company's workspace. Its business screens remain <strong>Setup pending</strong> until routes are implemented and registered. Enabling a module does not grant access to unfinished screens. Other companies and your existing Management System are not affected.</span>
+  </div>
+
+  <section class="cm-panel" aria-labelledby="cmListHeading">
+    <div class="cm-panel-head">
+      <div><h2 id="cmListHeading">Company Application List</h2><p class="cm-panel-desc">Search, configure status and arrange applications with the arrow controls.</p></div>
+      <span class="cm-result-count" id="cmResultCount">0 results</span>
+    </div>
+
+    <div class="cm-controls">
+      <div class="cm-field-icon">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M16.5 16.5L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="search" class="cm-search" id="cmSearch" placeholder="Search application, key or description..." autocomplete="off" aria-label="Search company applications">
+      </div>
+      <select class="cm-filter" id="cmStatusFilter" aria-label="Filter application status">
+        <option value="all">All Status</option>
+        <option value="active">Enabled</option>
+        <option value="inactive">Disabled</option>
+      </select>
+    </div>
+
+    <div class="cm-sort-note" id="cmSortNote" hidden>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 9L12 5L16 9M8 15L12 19L16 15M12 5V19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Clear search and select All Status to change application ordering.
+    </div>
+
+    <div class="cm-table-wrap">
+      <table class="cm-table" aria-label="Company applications">
+        <colgroup><col style="width:23%"><col style="width:13%"><col style="width:9%"><col style="width:7%"><col style="width:10%"><col style="width:13%"><col style="width:11%"><col style="width:14%"></colgroup>
+        <thead><tr><th>Application</th><th>Key</th><th>Icon</th><th>Order</th><th>Status</th><th>Availability</th><th>Updated</th><th>Actions</th></tr></thead>
+        <tbody id="cmTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="cm-mobile" id="cmMobileList" aria-label="Application cards"></div>
+
+    <div class="cm-skeleton-wrap" id="cmLoading" aria-label="Loading applications" role="status">
+      <div class="cm-skeleton"></div><div class="cm-skeleton"></div><div class="cm-skeleton"></div>
+      <div class="cm-skeleton-mobile"></div><div class="cm-skeleton-mobile"></div>
+    </div>
+
+    <div class="cm-state" id="cmEmpty">
+      <span class="cm-state-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 8V16M8 12H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <h3 id="cmEmptyTitle">No applications found</h3>
+      <p id="cmEmptyDescription">Add an application to configure this company.</p>
+      <button type="button" class="cm-btn cm-btn-blue" data-cm-create>Add Application</button>
+    </div>
+
+    <div class="cm-state" id="cmError" role="alert">
+      <span class="cm-state-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L22 20H2L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9V14M12 17V18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <h3>Unable to load applications</h3><p>Please check your connection and try again. Existing records are safe.</p>
+      <button type="button" class="cm-btn cm-btn-blue" id="cmRetry">Retry loading</button>
+    </div>
+
+    <div class="cm-end" id="cmEnd">All matching applications loaded</div>
+    <div class="cm-sentinel" id="cmSentinel" aria-hidden="true"></div>
+  </section>
+
+  <div class="cm-toast" id="cmToast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="cmToastText"></span>
+  </div>
+</main>
+
+<dialog class="cm-dialog" id="cmEditorDialog" aria-labelledby="cmModalTitle">
+  <form method="post" id="cmEditorForm" novalidate>
+    {% csrf_token %}
+    <div class="cm-dialog-head">
+      <div><h2 id="cmModalTitle">Add Application</h2><p>Configure this application's identity for the selected company.</p></div>
+      <button type="button" class="cm-dialog-close" id="cmModalClose" aria-label="Close dialog" title="Close"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="cm-dialog-body">
+      <div class="cm-form-alert" id="cmFormAlert" role="alert" hidden></div>
+      <div class="cm-input-group full">
+        <label for="cmModuleName">Application Name <em>*</em></label>
+        <input class="cm-input" id="cmModuleName" name="module_name" maxlength="120" placeholder="e.g. Purchasing" autocomplete="off" required>
+        <span class="cm-input-error" data-field-error="module_name" hidden></span>
+      </div>
+      <div class="cm-input-group">
+        <label for="cmModuleKey">Application Key</label>
+        <input class="cm-input" id="cmModuleKey" name="module_key" maxlength="100" placeholder="e.g. purchasing" autocomplete="off" spellcheck="false">
+        <div class="cm-input-help">Unique within this company. Generated from name if left blank.</div>
+        <span class="cm-input-error" data-field-error="module_key" hidden></span>
+      </div>
+      <div class="cm-input-group">
+        <label for="cmIconName">Icon Name</label>
+        <input class="cm-input" id="cmIconName" name="icon_name" maxlength="60" placeholder="e.g. package" list="cmIconHints" autocomplete="off">
+        <datalist id="cmIconHints"><option value="package"><option value="shopping-cart"><option value="warehouse"><option value="receipt"><option value="truck"><option value="users"><option value="chart-no-axes-combined"><option value="settings"><option value="calculator"><option value="building-2"></datalist>
+        <div class="cm-input-help">Visual identifier for this company. A module becomes clickable only after its real Django route is explicitly registered.</div>
+        <span class="cm-input-error" data-field-error="icon_name" hidden></span>
+      </div>
+      <div class="cm-input-group full">
+        <label for="cmModuleDescription">Description</label>
+        <textarea class="cm-textarea" id="cmModuleDescription" name="description" maxlength="255" rows="3" placeholder="Describe what this application will do..."></textarea>
+        <span class="cm-input-error" data-field-error="description" hidden></span>
+      </div>
+      <div class="cm-input-group full">
+        <label class="cm-checkrow" for="cmModuleEnabled"><span><strong>Enabled in Workspace</strong><span>Show this application as configured and awaiting implementation.</span></span><input id="cmModuleEnabled" type="checkbox" name="is_active" checked></label>
+        <span class="cm-input-error" data-field-error="is_active" hidden></span>
+      </div>
+    </div>
+    <div class="cm-dialog-foot">
+      <button type="button" class="cm-btn" id="cmCancel">Cancel</button>
+      <button type="submit" class="cm-btn cm-btn-blue" id="cmSave">Create Application</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+  const root = document.getElementById("companyModulesPage");
+  if (!root || root.dataset.ready === "1") return;
+  root.dataset.ready = "1";
+
+  // Navigation between company and legacy shells must replace the full page.
+  document.querySelectorAll(".modern-topbar a, .modern-footer a, .erp-company-sidebar a").forEach(function (link) {
+    link.setAttribute("hx-boost", "false");
+  });
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest(".modern-topbar a, .modern-footer a, .erp-company-sidebar a");
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey || link.target === "_blank" ||
+        link.hasAttribute("download")) return;
+    const href = link.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    const target = new URL(href, window.location.href);
+    if (target.origin !== window.location.origin) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    window.location.assign(target.href);
+  }, true);
+
+  const $ = function (selector) { return root.querySelector(selector); };
+  const table = $("#cmTableBody"), mobile = $("#cmMobileList");
+  const loading = $("#cmLoading"), empty = $("#cmEmpty"), error = $("#cmError");
+  const end = $("#cmEnd"), sentinel = $("#cmSentinel");
+  const resultCount = $("#cmResultCount"), search = $("#cmSearch");
+  const filter = $("#cmStatusFilter"), sortNote = $("#cmSortNote");
+  const toast = $("#cmToast"), toastText = $("#cmToastText");
+  const dialog = document.getElementById("cmEditorDialog");
+  const form = document.getElementById("cmEditorForm");
+  const saveButton = document.getElementById("cmSave");
+  const modalTitle = document.getElementById("cmModalTitle");
+  const nameInput = document.getElementById("cmModuleName");
+  const keyInput = document.getElementById("cmModuleKey");
+  const iconInput = document.getElementById("cmIconName");
+  const descriptionInput = document.getElementById("cmModuleDescription");
+  const enabledInput = document.getElementById("cmModuleEnabled");
+  const formAlert = document.getElementById("cmFormAlert");
+  const csrfField = form.querySelector("[name=csrfmiddlewaretoken]");
+  const state = {
+    query:"", status:"all", page:1, more:true, loading:false,
+    error:false, version:0, controller:null, seen:new Set(), records:new Map(),
+    searchTimer:null, toastTimer:null, requestLocked:false,
+    editUrl:"", editing:false, keyTouched:false
+  };
+  const icons = {
+    up:'<path d="M12 19V5M5 12L12 5L19 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    down:'<path d="M12 5V19M5 12L12 19L19 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    edit:'<path d="M4 20H8L19 9C20 8 20 6 19 5S16 4 15 5L4 16V20Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5L17.5 10.5" stroke="currentColor" stroke-width="1.8"/>',
+    disable:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 8L16 16M16 8L8 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    enable:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
+      return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[character];
+    });
+  }
+  function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' + icons[name] + '</svg>'; }
+  function showToast(message, failed) {
+    clearTimeout(state.toastTimer);
+    toastText.textContent = String(message || "");
+    toast.classList.toggle("error", Boolean(failed));
+    toast.classList.add("show");
+    state.toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
+  }
+  function isFiltered() { return Boolean(state.query) || state.status !== "all"; }
+  function actionButtons(module) {
+    const id = Number(module.id), safeId = Number.isSafeInteger(id) ? id : 0;
+    const locked = isFiltered();
+    const upDisabled = locked || module.is_first;
+    const downDisabled = locked || module.is_last;
+    const toggleName = module.is_active ? "Disable" : "Enable";
+    return '<div class="cm-actions">' +
+      '<button type="button" class="cm-icon-button" data-action="up" data-id="' + safeId + '" title="Move up" aria-label="Move ' + escapeHtml(module.module_name) + ' up"' + (upDisabled ? ' disabled' : '') + '>' + svg("up") + '</button>' +
+      '<button type="button" class="cm-icon-button" data-action="down" data-id="' + safeId + '" title="Move down" aria-label="Move ' + escapeHtml(module.module_name) + ' down"' + (downDisabled ? ' disabled' : '') + '>' + svg("down") + '</button>' +
+      '<button type="button" class="cm-icon-button" data-action="edit" data-id="' + safeId + '" title="Edit application" aria-label="Edit ' + escapeHtml(module.module_name) + '">' + svg("edit") + '</button>' +
+      '<button type="button" class="cm-icon-button ' + (module.is_active ? 'red' : 'green') + '" data-action="toggle" data-id="' + safeId + '" title="' + toggleName + ' application" aria-label="' + toggleName + ' ' + escapeHtml(module.module_name) + '">' + svg(module.is_active ? "disable" : "enable") + '</button></div>';
+  }
+  function commonFields(module) {
+    const name = escapeHtml(module.module_name), description = escapeHtml(module.description || "No description added");
+    const icon = escapeHtml(module.icon_name || "Default");
+    const key = escapeHtml(module.module_key);
+    const order = String(Number(module.sort_order) || 0);
+    const status = module.is_active ? '<span class="cm-badge">Enabled</span>' : '<span class="cm-badge inactive">Disabled</span>';
+    return { name, description, icon, key, order, status };
+  }
+  function desktopRow(module) {
+    const f = commonFields(module);
+    return '<tr data-module-id="' + module.id + '">' +
+      '<td><div class="cm-app-cell"><span class="cm-avatar" aria-hidden="true">' + f.name.slice(0,1) + '</span><span class="cm-app-cell-copy"><span class="cm-app-name" title="' + f.name + '">' + f.name + '</span><span class="cm-app-summary" title="' + f.description + '">' + f.description + '</span></span></div></td>' +
+      '<td><span class="cm-code">' + f.key + '</span></td><td><span class="cm-muted">' + f.icon + '</span></td><td>' + f.order + '</td>' +
+      '<td>' + f.status + '</td><td><span class="cm-pending">Setup pending</span></td>' +
+      '<td><span class="cm-muted">' + escapeHtml(module.updated_at) + '</span></td><td>' + actionButtons(module) + '</td></tr>';
+  }
+  function mobileCard(module) {
+    const f = commonFields(module);
+    function item(label, value) { return '<div class="cm-card-field"><span class="cm-card-label">' + label + '</span><span class="cm-card-value">' + value + '</span></div>'; }
+    return '<article class="cm-card" data-module-id="' + module.id + '">' +
+      '<div class="cm-card-head"><span class="cm-avatar" aria-hidden="true">' + f.name.slice(0,1) + '</span><span class="cm-card-head-copy"><span class="cm-app-name">' + f.name + '</span><span class="cm-app-summary">' + f.description + '</span></span>' + f.status + '</div>' +
+      '<div class="cm-card-fields">' +
+      item("Application key", '<span class="cm-code">' + f.key + '</span>') + item("Icon name",f.icon) +
+      item("Sort order",f.order) + item("Status",module.is_active ? "Enabled" : "Disabled") +
+      item("Availability",'<span class="cm-pending">Setup pending</span>') + item("Updated",escapeHtml(module.updated_at)) +
+      item("Description", f.description) + item("Application",f.name) + '</div>' +
+      '<div class="cm-card-actions">' + actionButtons(module) + '</div></article>';
+  }
+  function displayLoading(visible) {
+    state.loading = visible;
+    loading.classList.toggle("visible",visible);
+    table.setAttribute("aria-busy",String(visible));
+    mobile.setAttribute("aria-busy",String(visible));
+  }
+  function hideStates() { empty.classList.remove("visible"); error.classList.remove("visible"); end.classList.remove("visible"); }
+  function updateUrl() {
+    const url = new URL(window.location.href);
+    if (state.query) url.searchParams.set("q",state.query); else url.searchParams.delete("q");
+    if (state.status !== "all") url.searchParams.set("status",state.status); else url.searchParams.delete("status");
+    window.history.replaceState(window.history.state, "", url.toString());
+  }
+  function startNewList() {
+    state.version++;
+    if (state.controller) state.controller.abort();
+    state.controller = null;
+    state.page = 1; state.more = true; state.error = false;
+    state.seen.clear(); state.records.clear();
+    table.replaceChildren(); mobile.replaceChildren();
+    resultCount.textContent = "0 results";
+    displayLoading(false); hideStates();
+    sortNote.hidden = !isFiltered();
+    updateUrl();
+    loadPage();
+  }
+  async function loadPage() {
+    if (state.loading || state.error || !state.more || !state.page) return;
+    const version = state.version, page = state.page;
+    const controller = new AbortController();
+    state.controller = controller;
+    hideStates(); displayLoading(true);
+    const params = new URLSearchParams({page:String(page), status:state.status});
+    if (state.query) params.set("q",state.query);
+    try {
+      const response = await fetch(root.dataset.listUrl + "?" + params.toString(), {
+        headers:{"X-Requested-With":"XMLHttpRequest"}, signal:controller.signal
+      });
+      if (!response.ok) throw new Error("Unable to load applications");
+      const payload = await response.json();
+      if (version !== state.version || controller !== state.controller) return;
+      if (!payload.success || !Array.isArray(payload.modules)) throw new Error("Invalid response");
+      const rows = [];
+      payload.modules.forEach(function (module) {
+        const id = Number(module.id);
+        if (!Number.isSafeInteger(id) || state.seen.has(id)) return;
+        state.seen.add(id); state.records.set(id,module); rows.push(module);
+      });
+      if (rows.length) {
+        table.insertAdjacentHTML("beforeend",rows.map(desktopRow).join(""));
+        mobile.insertAdjacentHTML("beforeend",rows.map(mobileCard).join(""));
+      }
+      const count = Number(payload.filtered_count) || 0;
+      resultCount.textContent = count + (count === 1 ? " result" : " results");
+      if (payload.counts) {
+        $("#cmTotalCount").textContent = String(payload.counts.total || 0);
+        $("#cmActiveCount").textContent = String(payload.counts.active || 0);
+        $("#cmInactiveCount").textContent = String(payload.counts.inactive || 0);
+      }
+      state.more = Boolean(payload.has_more);
+      state.page = payload.next_page || null;
+      if (!state.more && !state.seen.size) {
+        $("#cmEmptyTitle").textContent = isFiltered() ? "No matching applications" : "No applications configured";
+        $("#cmEmptyDescription").textContent = isFiltered() ? "Try adjusting the search or status filter." : "Add your first company application to get started.";
+        empty.classList.add("visible");
+      } else if (!state.more && state.seen.size) end.classList.add("visible");
+    } catch (reason) {
+      if (reason.name !== "AbortError" && version === state.version && controller === state.controller) {
+        state.error = true;
+        error.classList.add("visible");
+      }
+    } finally {
+      if (version === state.version && controller === state.controller) {
+        displayLoading(false);
+        if (!state.error && state.more && state.page && sentinel.getBoundingClientRect().top < window.innerHeight + 300) {
+          requestAnimationFrame(function () { if (!state.loading && !state.error && state.more) loadPage(); });
+        }
+      }
+    }
+  }
+  function clearErrors() {
+    formAlert.hidden = true; formAlert.textContent = "";
+    form.querySelectorAll("[data-field-error]").forEach(function (el) { el.textContent = ""; el.hidden = true; });
+    form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+  }
+  function normalizeKey(value) {
+    return String(value || "").normalize("NFKD").toLowerCase()
+      .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_-]+/g,"-")
+      .replace(/^-+|-+$/g, "").slice(0,100);
+  }
+  function openEditor(module) {
+    if (state.requestLocked) return;
+    form.reset(); clearErrors();
+    state.editing = Boolean(module);
+    state.editUrl = module ? module.edit_url : root.dataset.createUrl;
+    state.keyTouched = Boolean(module);
+    modalTitle.textContent = module ? "Edit Application" : "Add Application";
+    saveButton.textContent = module ? "Save Changes" : "Create Application";
+    if (module) {
+      nameInput.value = module.module_name || "";
+      keyInput.value = module.module_key || "";
+      iconInput.value = module.icon_name || "";
+      descriptionInput.value = module.description || "";
+      enabledInput.checked = Boolean(module.is_active);
+    } else enabledInput.checked = true;
+    dialog.showModal();
+    nameInput.focus();
+  }
+  function closeEditor() { if (!state.requestLocked && dialog.open) dialog.close(); }
+  function applyErrors(errors) {
+    if (!errors || typeof errors !== "object") return;
+    Object.keys(errors).forEach(function (key) {
+      const message = (errors[key] || []).join(" ");
+      if (key === "__all__") { formAlert.textContent = message; formAlert.hidden = false; return; }
+      const output = Array.from(form.querySelectorAll("[data-field-error]")).find(function (el) { return el.dataset.fieldError === key; });
+      if (output) { output.textContent = message; output.hidden = false; }
+      const input = form.elements.namedItem(key);
+      if (input && input.setAttribute) input.setAttribute("aria-invalid","true");
+    });
+  }
+  function getToken() { return csrfField ? csrfField.value : ""; }
+  async function post(url, data) {
+    const response = await fetch(url, {
+      method:"POST", body:data,
+      headers:{"X-CSRFToken":getToken(),"X-Requested-With":"XMLHttpRequest"}
+    });
+    const type = response.headers.get("Content-Type") || "";
+    if (!type.includes("application/json")) throw new Error("Session expired or server returned an unexpected response. Please refresh.");
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      const problem = new Error(result.message || "Unable to save changes.");
+      problem.errors = result.errors || null;
+      throw problem;
+    }
+    return result;
+  }
+  function syncSidebar(modules) {
+    if (!Array.isArray(modules)) return;
+    const list = document.querySelector(".erp-company-sidebar .ec-side-modules");
+    if (!list) return;
+    if (!modules.length) {
+      list.innerHTML = '<div class="ec-side-no-modules">No applications have been enabled for this company yet.</div>';
+    } else {
+      list.innerHTML = modules.map(function (module) {
+        const label = escapeHtml(module.module_name || "Application");
+        return '<div class="ec-side-module" title="' + label + ' - Application screens are not implemented yet">' +
+          '<span class="ec-side-module-icon" aria-hidden="true">' + label.slice(0,1) + '</span>' +
+          '<span class="ec-side-module-text"><span class="ec-side-module-name">' + label + '</span><span class="ec-side-module-status">Setup pending</span></span></div>';
+      }).join("");
+    }
+    const counter = document.querySelector(".erp-company-sidebar .ec-side-count");
+    if (counter) counter.textContent = String(modules.length);
+  }
+  function afterMutation(result) {
+    // C04-C: server-verified links and nested submenus, without a reload.
+    // Retain the previous syncSidebar helper for backward compatibility if
+    // a consuming layout doesn't include the C04-C sidebar.
+    if (document.querySelector(".erp-company-sidebar")) {
+      document.dispatchEvent(new CustomEvent("company:navigation-updated"));
+    } else {
+      syncSidebar(result.navigation_modules);
+    }
+    showToast(result.message || "Application updated.",false);
+    startNewList();
+  }
+  form.addEventListener("submit",async function (event) {
+    event.preventDefault();
+    if (state.requestLocked) return;
+    clearErrors();
+    state.requestLocked = true;
+    saveButton.disabled = true;
+    saveButton.textContent = state.editing ? "Saving..." : "Creating...";
+    try {
+      const result = await post(state.editUrl,new FormData(form));
+      dialog.close();
+      afterMutation(result);
+    } catch (reason) {
+      formAlert.textContent = reason.message || "Unable to save. Please try again.";
+      formAlert.hidden = false;
+      applyErrors(reason.errors);
+    } finally {
+      state.requestLocked = false;
+      saveButton.disabled = false;
+      saveButton.textContent = state.editing ? "Save Changes" : "Create Application";
+    }
+  });
+  nameInput.addEventListener("input",function () {
+    if (!state.keyTouched && !state.editing) keyInput.value = normalizeKey(nameInput.value);
+  });
+  keyInput.addEventListener("input",function () { state.keyTouched = Boolean(keyInput.value.trim()); });
+  root.addEventListener("click",async function (event) {
+    const create = event.target.closest("[data-cm-create]");
+    if (create) { openEditor(null); return; }
+    const action = event.target.closest("[data-action]");
+    if (!action || action.disabled || state.requestLocked) return;
+    const module = state.records.get(Number(action.dataset.id));
+    if (!module) return;
+    const mode = action.dataset.action;
+    if (mode === "edit") { openEditor(module); return; }
+    if (mode === "up" || mode === "down") {
+      if (isFiltered()) { showToast("Clear filters before changing the order.",true); return; }
+    }
+    state.requestLocked = true;
+    action.disabled = true;
+    try {
+      const data = new FormData();
+      if (mode === "up" || mode === "down") data.append("direction",mode);
+      const endpoint = mode === "toggle" ? module.toggle_url : module.move_url;
+      const result = await post(endpoint,data);
+      afterMutation(result);
+    } catch (reason) {
+      showToast(reason.message || "Unable to update application.",true);
+    } finally {
+      state.requestLocked = false;
+      action.disabled = false;
+    }
+  });
+  document.getElementById("cmModalClose").addEventListener("click",closeEditor);
+  document.getElementById("cmCancel").addEventListener("click",closeEditor);
+  dialog.addEventListener("click",function (event) {
+    if (event.target === dialog) closeEditor();
+  });
+  dialog.addEventListener("cancel",function (event) {
+    if (state.requestLocked) event.preventDefault();
+  });
+  search.addEventListener("input",function () {
+    clearTimeout(state.searchTimer);
+    state.searchTimer = setTimeout(function () { state.query = search.value.trim(); startNewList(); },230);
+  });
+  filter.addEventListener("change",function () { state.status = filter.value; startNewList(); });
+  $("#cmRetry").addEventListener("click",function () { state.error = false; loadPage(); });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      if (entries.some(function (entry) { return entry.isIntersecting; }) && !state.loading && !state.error && state.more) loadPage();
+    }, {rootMargin:"300px 0px",threshold:0});
+    observer.observe(sentinel);
+  }
+  const url = new URL(window.location.href);
+  search.value = url.searchParams.get("q") || "";
+  state.query = search.value.trim();
+  state.status = ["all","active","inactive"].includes(url.searchParams.get("status")) ? url.searchParams.get("status") : "all";
+  filter.value = state.status;
+  startNewList();
+})();
+</script>
+{% endblock %}

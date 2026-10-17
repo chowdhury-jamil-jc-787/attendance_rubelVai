@@ -1,0 +1,76 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+{% block title %}Users &amp; Permissions | {{ company.name }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'companies/css/company_access_3d.css' %}">
+<main id="companyAccessCenter" class="access-center" data-can-members="{% if can_view_members or can_manage_members %}1{% else %}0{% endif %}" data-can-roles="{% if can_view_roles or can_manage_roles %}1{% else %}0{% endif %}" data-manage-members="{{ can_manage_members|yesno:'1,0' }}" data-manage-roles="{{ can_manage_roles|yesno:'1,0' }}" data-platform-admin="{{ can_manage_company|yesno:'1,0' }}" data-members-url="{% url 'companies:members_data' company.slug %}" data-roles-url="{% url 'companies:roles_data' company.slug %}" data-user-url="{% url 'companies:member_user_search' company.slug %}" data-member-create-url="{% url 'companies:member_assign' company.slug %}" data-member-update-template="{% url 'companies:member_update' company.slug 999999999 %}" data-role-create-url="{% url 'companies:role_create' company.slug %}" data-role-update-template="{% url 'companies:role_update' company.slug 999999999 %}" data-role-delete-template="{% url 'companies:role_delete' company.slug 999999999 %}">
+  <nav class="ac-crumbs" aria-label="Breadcrumb"><a href="{% url 'companies:detail' company.slug %}" hx-boost="false">{{ company.name }}</a><span aria-hidden="true">/</span><span>Users &amp; Permissions</span></nav>
+  <header class="ac-hero">
+    <div class="ac-hero-copy">
+      <div class="ac-kicker"><span class="ac-live-dot"></span>Secure company administration</div>
+      <h1>People &amp; access</h1>
+      <p>Invite existing users into this workspace, assign independent company roles and control each application's capabilities.</p>
+      <div class="ac-hero-chips"><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6l9-4zM8 12l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Company-scoped permissions</span><span>Separate from attendance &amp; payroll</span></div>
+    </div>
+    <div class="ac-hero-visual" aria-hidden="true"><div class="ac-orbit ac-orbit-one"></div><div class="ac-orbit ac-orbit-two"></div><div class="ac-hero-glyph"><svg viewBox="0 0 88 88" fill="none"><rect x="12" y="25" width="64" height="50" rx="15" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="43" r="9" stroke="currentColor" stroke-width="3"/><path d="M18 65c1-10 9-15 14-15s13 5 14 15M55 45l7 7 13-15" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+  </header>
+  <section class="ac-stats" aria-label="Company access overview">
+    <article class="ac-stat"><span class="ac-stat-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 11a4 4 0 0 0 0-8M19 15a6 6 0 0 1 3 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><small>Company members</small><strong id="acMemberTotal">{{ member_total }}</strong></span></article>
+    <article class="ac-stat"><span class="ac-stat-icon violet"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span><small>Company roles</small><strong id="acRoleTotal">{{ role_total }}</strong></span></article>
+    <article class="ac-stat"><span class="ac-stat-icon cyan"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3M9 16l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><small>Active members</small><strong id="acActiveTotal">{{ active_member_total }}</strong></span></article>
+  </section>
+  <section class="ac-shell" aria-label="Company access management">
+    <div class="ac-shell-head">
+      <div><h2>Company access</h2><p>Changes apply only to <strong>{{ company.name }}</strong>.</p></div>
+      <div class="ac-head-actions">
+        {% if can_manage_members %}<button class="ac-button ac-button-outline" id="acAddMember" type="button">+ Assign user</button>{% endif %}
+        {% if can_manage_roles %}<button class="ac-button ac-button-primary" id="acAddRole" type="button">+ New role</button>{% endif %}
+      </div>
+    </div>
+    <div class="ac-tabs" role="tablist" aria-label="Manage access">
+      {% if can_view_members or can_manage_members %}<button type="button" class="ac-tab is-active" data-ac-tab="members" role="tab" aria-selected="true">Company members</button>{% endif %}
+      {% if can_view_roles or can_manage_roles %}<button type="button" class="ac-tab{% if not can_view_members and not can_manage_members %} is-active{% endif %}" data-ac-tab="roles" role="tab" aria-selected="{% if can_view_members or can_manage_members %}false{% else %}true{% endif %}">Roles &amp; permissions</button>{% endif %}
+    </div>
+    <div class="ac-toolbar"><label class="ac-search-wrap"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.9"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><input id="acSearch" type="search" autocomplete="off" placeholder="Search by name, username or role..." aria-label="Search company access records"></label><select id="acStatus" aria-label="Filter member status"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span class="ac-results" id="acResultTotal">0 results</span></div>
+    <div class="ac-table-frame"><table class="ac-table"><thead><tr id="acTableHeader"><th>Member</th><th>Email</th><th>Company role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="acTableBody"></tbody></table></div>
+    <div class="ac-mobile-results" id="acMobileResults"></div>
+    <div class="ac-skeleton is-visible" id="acLoading" role="status" aria-label="Loading access records"><span></span><span></span><span></span></div>
+    <div class="ac-state" id="acEmpty"><div class="ac-state-icon">&#9679;</div><h3>No records found</h3><p>Try another search, or add your first company member or role.</p></div>
+    <div class="ac-state" id="acError" role="alert"><div class="ac-state-icon">!</div><h3>Unable to load access records</h3><p>Please check the connection and retry.</p><button class="ac-button ac-button-primary" id="acRetry" type="button">Retry loading</button></div>
+    <div id="acEnd" class="ac-end">All matching records loaded</div><div id="acSentinel" class="ac-sentinel" aria-hidden="true"></div>
+  </section>
+  <p class="ac-footnote">Access permissions apply only within company workspaces. Existing Management System roles and permissions remain unchanged.</p>
+
+  <div class="ac-modal" id="acMemberModal" hidden role="dialog" aria-modal="true" aria-labelledby="acMemberModalTitle">
+    <div class="ac-backdrop" data-ac-close></div><section class="ac-modal-panel">
+      <div class="ac-modal-head"><div><span class="ac-modal-eyebrow">COMPANY MEMBERSHIP</span><h2 id="acMemberModalTitle">Assign existing user</h2></div><button type="button" class="ac-icon-btn" data-ac-close aria-label="Close dialog">&times;</button></div>
+      <form id="acMemberForm" novalidate>{% csrf_token %}<input type="hidden" name="user_id" id="acUserId"><input type="hidden" name="member_id" id="acMemberId"><div class="ac-modal-body">
+        <div id="acMemberUserPicker"><label for="acUserSearch">Find existing user <b>*</b></label><input id="acUserSearch" type="search" placeholder="Type at least 2 characters..." autocomplete="off"><div id="acUserSuggestions" class="ac-user-suggestions" hidden></div><small>Only existing, active system accounts can be assigned. Passwords are not changed.</small></div>
+        <div id="acMemberSelected" class="ac-selected-user" hidden></div>
+        <label for="acMemberRole">Company role <b>*</b></label><select name="role_id" id="acMemberRole" required><option value="">Choose a company role</option>{% for role in roles %}<option value="{{ role.pk }}">{{ role.name }}</option>{% endfor %}</select>
+        <label for="acMemberStatus">Membership status</label><select name="is_active" id="acMemberStatus"><option value="1">Active</option><option value="0">Inactive</option></select>
+        <div class="ac-form-error" id="acMemberError" role="alert" hidden></div>
+      </div><div class="ac-modal-actions"><button class="ac-button ac-button-muted" type="button" data-ac-close>Cancel</button><button class="ac-button ac-button-primary" type="submit" id="acMemberSubmit">Save membership</button></div></form>
+    </section>
+  </div>
+
+  <div class="ac-modal" id="acRoleModal" hidden role="dialog" aria-modal="true" aria-labelledby="acRoleModalTitle">
+    <div class="ac-backdrop" data-ac-close></div><section class="ac-modal-panel ac-wide-panel">
+      <div class="ac-modal-head"><div><span class="ac-modal-eyebrow">COMPANY-SPECIFIC ROLE</span><h2 id="acRoleModalTitle">Create company role</h2></div><button type="button" class="ac-icon-btn" data-ac-close aria-label="Close dialog">&times;</button></div>
+      <form id="acRoleForm" novalidate>{% csrf_token %}<input type="hidden" id="acRoleId"><div class="ac-modal-body">
+        <div class="ac-form-grid"><div><label for="acRoleName">Role name <b>*</b></label><input id="acRoleName" name="name" required maxlength="100" placeholder="e.g. Store Supervisor"></div><div><label for="acRoleCode">Role code</label><input id="acRoleCode" name="code" maxlength="100" placeholder="Auto generated"></div></div>
+        <label for="acRoleDescription">Description</label><textarea id="acRoleDescription" name="description" rows="2" maxlength="255" placeholder="What is this role responsible for?"></textarea>
+        <div class="ac-permission-heading"><h3>Workspace permissions</h3><p>Check the company-level actions this role may perform.</p></div>
+        <div class="ac-permission-grid" id="acRolePermissions">{% for code,label in erp_permission_labels.items %}<label class="ac-check"><input type="checkbox" value="{{ code }}" data-ac-permission><span><strong>{{ label }}</strong><small>{{ code }}</small></span></label>{% endfor %}</div>
+        <div class="ac-permission-heading"><h3>Application permissions</h3><p>Only explicitly registered and enabled business applications can be opened. Set per-module grants below, or use a wildcard for future enabled modules.</p></div>
+        <div class="ac-module-permissions"><div class="ac-module-permission-row ac-module-wildcard"><strong>All company applications (*)</strong><div class="ac-action-options">{% for action in module_actions %}<label><input type="checkbox" data-ac-module="*" value="{{ action }}">{{ action|capfirst }}</label>{% endfor %}</div></div>
+          {% for module in all_modules %}<div class="ac-module-permission-row"><div class="ac-module-label"><strong>{{ module.module_name }}</strong><small>{{ module.module_key }}{% if not module.is_active %} (disabled){% endif %}</small></div><div class="ac-action-options">{% for action in module_actions %}<label><input type="checkbox" data-ac-module="{{ module.module_key }}" value="{{ action }}">{{ action|capfirst }}</label>{% endfor %}</div></div>{% endfor %}
+        </div>
+        <div class="ac-form-error" id="acRoleError" role="alert" hidden></div>
+      </div><div class="ac-modal-actions"><button class="ac-button ac-button-muted" type="button" data-ac-close>Cancel</button><button class="ac-button ac-button-primary" type="submit" id="acRoleSubmit">Save role</button></div></form>
+    </section>
+  </div>
+  <div id="acToast" class="ac-toast" role="status" aria-live="polite"></div>
+</main>
+<script src="{% static 'companies/js/company_access.js' %}" defer></script>
+{% endblock %}

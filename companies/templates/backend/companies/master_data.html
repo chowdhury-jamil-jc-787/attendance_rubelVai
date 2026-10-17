@@ -1,0 +1,68 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+{% block title %}Product Information | {{ company.name }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'companies/css/master_data_3d.css' %}">
+<section id="riceMasterData" class="rmd" data-root="{% url 'companies:detail' company.slug %}master-data/" data-create="{% if can_create_master %}1{% else %}0{% endif %}" data-edit="{% if can_edit_master %}1{% else %}0{% endif %}" data-delete="{% if can_delete_master %}1{% else %}0{% endif %}" data-company="{{ company.name }}" data-initial-kind="{{ initial_tab }}">
+  {% csrf_token %}
+  <nav class="rmd-breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'companies:list' %}" hx-boost="false">Companies</a><span>/</span>
+    <a href="{% url 'companies:detail' company.slug %}" hx-boost="false">{{ company.name }}</a><span>/</span>
+    <strong>Product Information</strong>
+  </nav>
+  <header class="rmd-hero">
+    <div class="rmd-hero-copy">
+      <span class="rmd-eyebrow">RICE MILL ERP · PRODUCT INFORMATION</span>
+      <h1>Product &amp; business master data</h1>
+      <p>Manage categories, products, price information, suppliers and godowns for {{ company.name }}. Each record keeps its creator's username.</p>
+    </div>
+    <div class="rmd-orb" aria-hidden="true"><div></div><div></div><div></div></div>
+  </header>
+
+  <div class="rmd-metrics" role="group" aria-label="Product information sections">
+    <button type="button" data-kind="categories" aria-pressed="false"><span>Category / Item</span><strong>{{ counts.categories }}</strong><small>Bag, card and product type</small></button>
+    <button type="button" data-kind="products" aria-pressed="true" class="is-active"><span>Product / Subitem</span><strong>{{ counts.products }}</strong><small>Registration and configuration</small></button>
+    <button type="button" data-kind="sales-rates" aria-pressed="false"><span>Sales Rate Information</span><strong>{{ counts.sales_rates }}</strong><small>Product-wise selling rates</small></button>
+    <button type="button" data-kind="purchase-rates" aria-pressed="false"><span>Purchase Rate Information</span><strong>{{ counts.purchase_rates }}</strong><small>Product-wise purchase rates</small></button>
+    <button type="button" data-kind="godowns" aria-pressed="false"><span>Godown Information</span><strong>{{ counts.godowns }}</strong><small>Warehouse registration</small></button>
+    <button type="button" data-kind="suppliers" aria-pressed="false"><span>Suppliers</span><strong>{{ counts.suppliers }}</strong><small>Purchase counterparties</small></button>
+  </div>
+
+  <section class="rmd-panel" aria-labelledby="rmdHeading">
+    <div class="rmd-toolbar">
+      <div><span class="rmd-eyebrow">COMPANY MASTER RECORDS</span><h2 id="rmdHeading">Product / Subitem Information</h2></div>
+      {% if can_create_master %}<button class="rmd-btn rmd-primary" id="rmdAdd" type="button">＋ New record</button>{% endif %}
+    </div>
+    <div class="rmd-controls">
+      <label class="rmd-search"><span class="rmd-sr">Search records</span><input id="rmdSearch" type="search" placeholder="Search by item, code or username..." autocomplete="off"></label>
+      <select id="rmdStatus" aria-label="Filter by status"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+      <span id="rmdCount" aria-live="polite">Loading…</span>
+    </div>
+    <div class="rmd-table-wrap"><table class="rmd-table"><thead id="rmdHead"></thead><tbody id="rmdRows"></tbody></table></div>
+    <div class="rmd-cards" id="rmdCards"></div>
+    <div class="rmd-state" id="rmdLoading" aria-live="polite"><div class="rmd-skeleton"></div><div class="rmd-skeleton"></div><div class="rmd-skeleton"></div></div>
+    <div class="rmd-state" id="rmdEmpty" hidden><strong>No records yet</strong><p>Add a company record, or change your search and filters.</p></div>
+    <div class="rmd-state" id="rmdError" hidden><strong>Unable to load records</strong><button type="button" id="rmdRetry" class="rmd-btn">Retry</button></div>
+    <div id="rmdEnd" class="rmd-end" hidden>All records loaded</div>
+    <div id="rmdSentinel" aria-hidden="true"></div>
+    <button id="rmdLoadMore" type="button" class="rmd-btn" hidden>Load more records</button>
+  </section>
+
+  <div id="rmdModal" class="rmd-modal" hidden role="dialog" aria-modal="true" aria-labelledby="rmdModalTitle">
+    <div class="rmd-backdrop" data-close></div>
+    <section class="rmd-dialog">
+      <div class="rmd-dialog-head">
+        <div><span class="rmd-eyebrow">COMPANY MASTER ENTRY</span><h2 id="rmdModalTitle">New record</h2></div>
+        <button type="button" class="rmd-close" data-close aria-label="Close">×</button>
+      </div>
+      <form id="rmdForm">
+        <div id="rmdFields" class="rmd-fields"></div>
+        <p class="rmd-form-error" id="rmdFormError" role="alert" hidden></p>
+        <footer class="rmd-dialog-actions"><button type="button" class="rmd-btn" data-close>Cancel</button><button type="submit" class="rmd-btn rmd-primary" id="rmdSubmit">Save changes</button></footer>
+      </form>
+    </section>
+  </div>
+  <p id="rmdToast" class="rmd-toast" role="status" hidden></p>
+</section>
+<script src="{% static 'companies/js/master_data.js' %}" defer></script>
+{% endblock %}
