@@ -421,6 +421,10 @@ class MasterCategory(MasterAuditMixin, models.Model):
     is_card = models.BooleanField(default=False)
     product_type = models.CharField(max_length=8, choices=ProductType.choices, default=ProductType.MAIN)
     is_sale_item = models.BooleanField(default=False)
+    # Reference fields from the Rice Mill Category / Item registration.
+    # Stored as metadata; no interest calculation or reporting formula is inferred.
+    interest_rate = models.DecimalField(max_digits=9, decimal_places=4, default=0, null=True, blank=True)
+    report_type_sl = models.CharField(max_length=30, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -472,6 +476,11 @@ class MasterProduct(MasterAuditMixin, models.Model):
     code = models.CharField(max_length=60)
     category = models.ForeignKey(MasterCategory, on_delete=models.PROTECT, related_name="products")
     unit = models.ForeignKey(MasterUnit, on_delete=models.PROTECT, related_name="products")
+    # The second "Category" selection in the legacy product editor.
+    additional_category = models.ForeignKey(
+        MasterCategory, on_delete=models.PROTECT, related_name="additional_products",
+        blank=True, null=True,
+    )
     # Additional product/subitem fields from the legacy registration screenshot.
     secondary_unit = models.CharField(max_length=80, blank=True)
     units_per_bag = models.DecimalField(max_digits=12, decimal_places=3, default=1)
@@ -485,6 +494,9 @@ class MasterProduct(MasterAuditMixin, models.Model):
         related_name="filled_bag_products",
     )
     insert_card = models.BooleanField(default=False)
+    insert_bag = models.BooleanField(default=False)
+    purchase_rate_bag = models.DecimalField(max_digits=14, decimal_places=2, default=0, null=True, blank=True)
+    sales_rate_bag = models.DecimalField(max_digits=14, decimal_places=2, default=0, null=True, blank=True)
     bag_size = models.DecimalField(max_digits=12, decimal_places=3, null=True, blank=True)
     purchase_rate = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     sales_rate = models.DecimalField(max_digits=14, decimal_places=2, default=0)
@@ -502,6 +514,10 @@ class MasterProduct(MasterAuditMixin, models.Model):
             errors["category"] = "Category must belong to the selected company."
         if self.unit_id and self.company_id and not MasterUnit.objects.filter(pk=self.unit_id, company_id=self.company_id).exists():
             errors["unit"] = "Unit must belong to the selected company."
+        if self.additional_category_id and self.company_id and not MasterCategory.objects.filter(
+            pk=self.additional_category_id, company_id=self.company_id
+        ).exists():
+            errors["additional_category"] = "Additional category must belong to this company."
         if self.empty_bag_product_id and self.company_id:
             if self.pk and self.empty_bag_product_id == self.pk:
                 errors["empty_bag_product"] = "A product cannot reference itself."

@@ -2,1559 +2,1578 @@
 (() => {
   "use strict";
 
-  /*
-   * Company ERP / Master Data UI v4.
-   * All writes, permissions, company scoping and audit logging stay server-side.
-   * One file handles the independent list and create/edit page templates.
-   */
-  const root = document.getElementById("riceMasterData");
-  if (!root || root.dataset.booted === "1") return;
-
-  const mode = root.dataset.mode;
-  const kind = root.dataset.kind;
-  const sections = new Set([
+  const KINDS = new Set([
     "categories", "products", "sales-rates", "purchase-rates", "godowns", "suppliers"
   ]);
-  if (!sections.has(kind) || !["list", "form"].includes(mode)) return;
-  root.dataset.booted = "1";
-
-  const $ = (id) => root.querySelector(`#${id}`);
-  const apiRoot = root.dataset.root || "";
-  const route = (tail = "") => `${apiRoot}${kind}/${tail}`;
-  const isRate = kind === "sales-rates" || kind === "purchase-rates";
-  const capabilities = {
-    create: root.dataset.create === "1",
-    edit: root.dataset.edit === "1",
-    delete: root.dataset.delete === "1"
-  };
-  const moneyFields = new Set(["purchase_rate", "sales_rate", "minimum_price"]);
-  const booleanFields = new Set(["is_active", "is_bag", "is_card", "is_sale_item", "insert_card"]);
-  const columns = {
-    categories: [
-      ["name", "Category / Item"], ["is_bag", "Bag?"], ["is_card", "Card?"],
-      ["product_type", "Product Type"], ["is_sale_item", "Sale Item"],
-      ["is_active", "Enabled"], ["description", "Description"],
-      ["created_by_username", "Created By"], ["updated_by_username", "Last Edited By"],
-      ["created_at", "Entry Date"]
-    ],
-    products: [
-      ["name", "Product / Subitem"], ["code", "Short Name / ID"],
-      ["category_label", "Category"], ["unit_label", "Unit"],
-      ["secondary_unit", "Secondary Unit"], ["units_per_bag", "Unit / Bag"],
-      ["units_per_mon", "Unit / Mon"], ["kg_weight", "Kg Weight"],
-      ["bag_size", "Bag Size"], ["minimum_price", "Minimum Price"],
-      ["alert_quantity", "Alert Qty"], ["unit_project_name", "Unit / Project"],
-      ["empty_bag_product_label", "Empty Bag"], ["insert_card", "Insert Card"],
+  const TRUE_FIELDS = new Set([
+    "is_active", "is_bag", "is_card", "is_sale_item", "insert_bag", "insert_card"
+  ]);
+  const PRICE_FIELDS = new Set([
+    "purchase_rate", "sales_rate", "purchase_rate_bag", "sales_rate_bag", "minimum_price"
+  ]);
+  const COLUMNS = {
+    categories: [["name", "Category / Item"], ["is_bag", "Bag?"], ["is_card", "Card?"],
+      ["product_type", "Product Type"], ["interest_rate", "Interest Rate"],
+      ["report_type_sl", "Report Type SL"], ["is_sale_item", "Sale Item"],
+      ["is_active", "Enabled"], ["created_by_username", "Created By"],
+      ["updated_by_username", "Last Edited By"], ["created_at", "Entry Date"]],
+    products: [["name", "Product"], ["code", "Short ID"], ["category_label", "Category"],
+      ["unit_label", "Unit"], ["secondary_unit", "Secondary Unit"],
+      ["units_per_bag", "Unit / Bag"], ["units_per_mon", "KG / Mon"],
+      ["kg_weight", "Kg Weight"], ["bag_size", "Bag Size"],
+      ["minimum_price", "Minimum Price"], ["alert_quantity", "Alert Qty"],
+      ["unit_project_name", "Unit / Project"],
+      ["empty_bag_product_label", "Empty Bag"],
+      ["insert_bag", "Insert Bag"], ["insert_card", "Insert Card"],
+      ["purchase_rate_bag", "Purchase Rate Bag"], ["sales_rate_bag", "Sales Rate Bag"],
       ["purchase_rate", "Purchase Rate"], ["sales_rate", "Sales Rate"],
       ["is_active", "Enabled"], ["created_by_username", "Created By"],
-      ["updated_by_username", "Last Edited By"], ["created_at", "Entry Date"]
-    ],
-    "sales-rates": [
-      ["name", "Product / Subitem"], ["code", "Short Name"],
+      ["updated_by_username", "Last Edited By"], ["created_at", "Entry Date"]],
+    "sales-rates": [["name", "Product"], ["code", "Short ID"],
       ["category_label", "Category"], ["unit_label", "Unit"],
-      ["sales_rate", "Piece Rate"], ["created_by_username", "Created By"],
-      ["updated_by_username", "Last Edited By"], ["created_at", "Entry Date"]
-    ],
-    "purchase-rates": [
-      ["name", "Product / Subitem"], ["code", "Short Name"],
+      ["sales_rate", "Sales Rate"], ["created_by_username", "Created By"],
+      ["updated_by_username", "Last Edited By"]],
+    "purchase-rates": [["name", "Product"], ["code", "Short ID"],
       ["category_label", "Category"], ["unit_label", "Unit"],
-      ["purchase_rate", "Piece / Kg / Box"], ["created_by_username", "Created By"],
-      ["updated_by_username", "Last Edited By"], ["created_at", "Entry Date"]
-    ],
-    godowns: [
-      ["number", "Godown No."], ["name", "Godown Name"],
-      ["address", "Address"], ["incharge", "Incharge"],
+      ["purchase_rate", "Purchase Rate"], ["created_by_username", "Created By"],
+      ["updated_by_username", "Last Edited By"]],
+    godowns: [["number", "Godown No."], ["name", "Godown"],
+      ["incharge", "Incharge"], ["address", "Address"],
       ["is_active", "Enabled"], ["created_by_username", "Created By"],
-      ["updated_by_username", "Last Edited By"], ["created_at", "Entry Date"]
-    ],
-    suppliers: [
-      ["name", "Supplier Name"], ["phone", "Phone"],
-      ["email", "Email"], ["address", "Address"], ["is_active", "Enabled"],
+      ["updated_by_username", "Last Edited By"], ["created_at", "Entry Date"]],
+    suppliers: [["name", "Supplier"], ["phone", "Phone"], ["email", "Email"],
+      ["address", "Address"], ["is_active", "Enabled"],
       ["created_by_username", "Created By"], ["updated_by_username", "Last Edited By"],
-      ["created_at", "Entry Date"]
-    ]
+      ["created_at", "Entry Date"]]
   };
-  const headings = {
+  const HEADERS = {
     categories: ["Category / Item", "Product Type", "Status", "Created By"],
-    products: ["Product / ID", "Category / Unit", "Current Rates", "Status", "Created By"],
+    products: ["Product / ID", "Category / Unit", "Status", "Created By"],
     "sales-rates": ["Product / ID", "Category", "Unit", "Sales Rate", "Created By"],
     "purchase-rates": ["Product / ID", "Category", "Unit", "Purchase Rate", "Created By"],
     godowns: ["Godown", "Location", "Incharge", "Status", "Created By"],
     suppliers: ["Supplier", "Contact", "Status", "Created By"]
   };
-  const svg = {
-    view: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
-    edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h5L20 9l-5-5L4 15v5Zm9-14 5 5"/></svg>',
-    delete: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 .8 13h10.4L18 7M10 11v6m4-6v6"/></svg>',
-    chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+  const ICONS = {
+    view: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h5L20 9l-5-5L4 15v5Zm9-14 5 5"/></svg>',
+    delete: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 .8 13h10.4L18 7M10 11v6m4-6v6"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
   };
-  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+  const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[c]);
-  const show = (node, yes) => { if (node) node.hidden = !yes; };
-  const csrf = () => root.querySelector('input[name="csrfmiddlewaretoken"]')?.value || "";
-  const preferReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
+  })[char]);
+  const isValidId = (id) => Number.isSafeInteger(Number(id)) && Number(id) > 0;
+  const show = (node, visible) => { if (node) node.hidden = !visible; };
 
-  const state = {
-    query: "", status: "all", sort: "name", page: 1, hasMore: true,
-    fetching: false, generation: 0, request: null, rows: new Map(), observer: null,
-    searchTimer: 0, toastTimer: 0, toastNode: null, tooltipTrigger: null,
-    dropdown: null, deleting: null, lastFocused: null, savedOverflow: "",
-    hints: {
-      open: false, busy: false, generation: 0, controller: null,
-      query: "", page: 1, more: true, items: new Map(), index: -1, timer: 0
-    },
-    audit: {
-      page: 1, hasMore: true, busy: false, generation: 0,
-      controller: null, seen: new Set()
-    }
-  };
-
-  function dateOnly(value) {
-    if (!value) return "—";
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(undefined, {
-      year: "numeric", month: "short", day: "2-digit"
-    });
-  }
-
-  function dateAndTime(value) {
-    const date = value ? new Date(value) : null;
-    if (!date || Number.isNaN(date.getTime())) return { day: "—", clock: "" };
-    return {
-      day: date.toLocaleDateString(undefined, {
-        year: "numeric", month: "short", day: "2-digit"
-      }),
-      clock: date.toLocaleTimeString(undefined, {
-        hour: "2-digit", minute: "2-digit"
-      })
+  function boot() {
+    const root = document.getElementById("riceMasterData");
+    if (!root || root.dataset.booted === "1") return;
+    const kind = root.dataset.kind;
+    const mode = root.dataset.mode;
+    if (!KINDS.has(kind) || !["list", "form"].includes(mode)) return;
+    root.dataset.booted = "1";
+    const $ = (id) => root.querySelector(`#${id}`);
+    const base = root.dataset.root || "";
+    const route = (path) => `${base}${kind}/${path}`;
+    const ratePage = kind === "sales-rates" || kind === "purchase-rates";
+    const can = {
+      create: root.dataset.create === "1",
+      edit: root.dataset.edit === "1",
+      delete: root.dataset.delete === "1"
     };
-  }
-
-  function fieldValue(item, key) {
-    if (booleanFields.has(key)) return item[key] ? "Yes" : "No";
-    if (key === "product_type") return item[key] === "sub" ? "Sub Product" : "Main Product";
-    if (key === "created_at") return dateOnly(item[key]);
-    const value = item[key];
-    if (value === "" || value === null || value === undefined) return "—";
-    if (moneyFields.has(key)) {
-      const num = Number(value);
-      return Number.isFinite(num) ? num.toFixed(2) : "—";
-    }
-    return String(value);
-  }
-
-  async function json(url, options = {}) {
-    const method = (options.method || "GET").toUpperCase();
-    const response = await fetch(url, {
-      ...options,
-      credentials: "same-origin",
-      headers: {
-        "X-Requested-With": "XMLHttpRequest",
-        ...(method === "POST" ? { "X-CSRFToken": csrf() } : {}),
-        ...(options.headers || {})
+    const state = {
+      query: "", status: "all", sort: "name", page: 1, hasMore: true,
+      loading: false, generation: 0, controller: null, items: new Map(),
+      observer: null, dropdown: null, editing: false, deleting: null,
+      searchTimer: 0, suggestionTimer: 0, toastTimer: 0, toastLast: "",
+      suggestionController: null, suggestionGeneration: 0,
+      suggestionOpen: false, suggestionPage: 1, suggestionHasMore: true,
+      suggestionLoading: false, suggestions: new Map(), suggestionIndex: -1,
+      auditPage: 1, auditHasMore: true, auditLoading: false,
+      auditGeneration: 0, auditController: null, auditItems: new Set(),
+      previousFocus: null, previousOverflow: ""
+    };
+    const csrf = () => root.querySelector('[name="csrfmiddlewaretoken"]')?.value || "";
+    const prettyDate = (raw, full = false) => {
+      if (!raw) return "—";
+      const date = new Date(raw);
+      if (!Number.isFinite(date.getTime())) return "—";
+      return full ? date.toLocaleString() : date.toLocaleDateString();
+    };
+    const valueText = (item, key) => {
+      if (TRUE_FIELDS.has(key)) return item[key] ? "Yes" : "No";
+      if (key === "product_type") return item[key] === "sub" ? "Sub Product" : "Main Product";
+      if (key === "created_at") return prettyDate(item[key]);
+      const value = item[key];
+      if (value === "" || value == null) return "—";
+      if (key === "interest_rate") {
+        const n = Number(value);
+        return Number.isFinite(n) ? `${n.toFixed(4)}%` : "—";
       }
-    });
-
-    let payload;
-    try {
-      payload = await response.json();
-    } catch {
-      throw new Error(`Invalid response from server (${response.status}).`);
-    }
-
-    if (!response.ok || !payload.success) {
-      let message = payload.message || `Request failed (${response.status}).`;
-      if (payload.errors) {
-        const explanation = Object.entries(payload.errors).map(([field, errors]) => {
-          const entries = Array.isArray(errors) ? errors : [errors];
-          return `${field}: ${entries.map((item) =>
-            item?.message || String(item)
-          ).join(", ")}`;
-        }).join("\n");
-        if (explanation) message += "\n" + explanation;
+      if (PRICE_FIELDS.has(key)) {
+        const n = Number(value);
+        return Number.isFinite(n) ? n.toFixed(2) : "—";
       }
-      const error = new Error(message);
-      error.status = response.status;
-      throw error;
-    }
-    return payload;
-  }
+      return String(value);
+    };
 
-  // Success/error messages
-  function toast(message, error = false) {
-    const box = $("rmdToast");
-    if (!box) return;
-    clearTimeout(state.toastTimer);
-
-    const title = document.createElement("strong");
-    title.textContent = error ? "Action failed" : "Success";
-
-    const body = document.createElement("span");
-    body.textContent = message;
-
-    const symbol = document.createElement("span");
-    symbol.className = "rmd-toast-symbol";
-    symbol.textContent = error ? "!" : "✓";
-    symbol.setAttribute("aria-hidden", "true");
-
-    const content = document.createElement("span");
-    content.className = "rmd-toast-copy";
-    content.append(title, body);
-
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "rmd-toast-close";
-    close.setAttribute("aria-label", "Dismiss message");
-    close.textContent = "×";
-    close.addEventListener("click", () => show(box, false));
-
-    box.replaceChildren(symbol, content, close);
-    box.classList.toggle("is-error", error);
-    box.setAttribute("role", error ? "alert" : "status");
-    show(box, true);
-    state.toastTimer = window.setTimeout(
-      () => show(box, false),
-      error ? 6300 : 4300
-    );
-  }
-
-  // Floating tooltips avoid clipping in table cells.
-  const tip = document.createElement("div");
-  tip.className = "rmd-global-tooltip";
-  tip.id = "rmdGlobalTooltip";
-  tip.setAttribute("role", "tooltip");
-  tip.hidden = true;
-  document.body.append(tip);
-
-  function positionTip() {
-    const trigger = state.tooltipTrigger;
-    if (!trigger || tip.hidden || !trigger.isConnected) return;
-    const rect = trigger.getBoundingClientRect();
-    const tipRect = tip.getBoundingClientRect();
-    const left = Math.min(
-      window.innerWidth - tipRect.width - 8,
-      Math.max(8, rect.left + rect.width / 2 - tipRect.width / 2)
-    );
-    const top = rect.top >= tipRect.height + 13
-      ? rect.top - tipRect.height - 9
-      : rect.bottom + 9;
-    tip.style.left = `${Math.round(left)}px`;
-    tip.style.top = `${Math.round(top)}px`;
-  }
-
-  function hideTip() {
-    state.tooltipTrigger = null;
-    tip.hidden = true;
-  }
-
-  function showTip(trigger) {
-    const label = trigger?.dataset.rmdTip;
-    if (!label) return;
-    state.tooltipTrigger = trigger;
-    tip.textContent = label;
-    tip.hidden = false;
-    positionTip();
-  }
-
-  root.addEventListener("pointerover", (event) => {
-    const button = event.target.closest("[data-rmd-tip]");
-    if (button && root.contains(button) && button !== state.tooltipTrigger) {
-      showTip(button);
-    }
-  });
-
-  root.addEventListener("pointerout", (event) => {
-    if (
-      state.tooltipTrigger &&
-      !state.tooltipTrigger.contains(event.relatedTarget)
-    ) hideTip();
-  });
-
-  root.addEventListener("focusin", (event) => {
-    const button = event.target.closest("[data-rmd-tip]");
-    if (button && root.contains(button)) showTip(button);
-  });
-
-  root.addEventListener("focusout", (event) => {
-    if (state.tooltipTrigger === event.target) hideTip();
-  });
-
-  window.addEventListener("scroll", positionTip, {
-    passive: true,
-    capture: true
-  });
-  window.addEventListener("resize", positionTip, { passive: true });
-
-  // Custom dropdowns retain real <select> values for Django.
-  function enhanceSelect(select, index) {
-    if (select.dataset.enhanced === "1") return;
-    select.dataset.enhanced = "1";
-
-    const shell = document.createElement("div");
-    shell.className = "rmd-select";
-    select.before(shell);
-    shell.append(select);
-    select.classList.add("rmd-native-select");
-    select.tabIndex = -1;
-    select.setAttribute("aria-hidden", "true");
-
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "rmd-select-button";
-    button.setAttribute("role", "combobox");
-    button.setAttribute("aria-haspopup", "listbox");
-    button.setAttribute("aria-expanded", "false");
-
-    const listId = `rmdSelectList${index}`;
-    button.setAttribute("aria-controls", listId);
-
-    const text = document.createElement("span");
-    text.className = "rmd-select-caption";
-    const arrow = document.createElement("span");
-    arrow.innerHTML = svg.chevron;
-    button.append(text, arrow);
-    shell.append(button);
-
-    const panel = document.createElement("div");
-    panel.className = "rmd-select-panel";
-    panel.hidden = true;
-    let search = null;
-
-    if (select.dataset.rmdSearchable !== "false") {
-      search = document.createElement("input");
-      search.type = "search";
-      search.className = "rmd-select-search";
-      search.placeholder = "Search options...";
-      search.setAttribute("aria-label", "Filter options");
-      search.autocomplete = "off";
-      panel.append(search);
+    // Attach submission before optional UI enhancements.
+    if (mode === "form") {
+      const form = $("rmdForm");
+      if (form) {
+        form.noValidate = true;
+        form.addEventListener("submit", submitForm, { capture: true });
+      }
     }
 
-    const choices = document.createElement("div");
-    choices.className = "rmd-select-options";
-    choices.id = listId;
-    choices.setAttribute("role", "listbox");
-    panel.append(choices);
-    shell.append(panel);
-
-    let highlighted = 0;
-
-    function options() {
-      return [...choices.querySelectorAll('[role="option"]')];
-    }
-
-    function updateCaption() {
-      text.textContent =
-        select.selectedOptions[0]?.textContent?.trim() || "Select";
-      text.title = text.textContent;
-      button.disabled = select.disabled;
-      button.setAttribute(
-        "aria-invalid",
-        String(select.required && !select.value)
-      );
-    }
-
-    function close(focus = false) {
-      show(panel, false);
-      button.setAttribute("aria-expanded", "false");
-      if (state.dropdown === shell) state.dropdown = null;
-      if (focus) button.focus();
-    }
-
-    function highlight(n) {
-      const items = options();
-      if (!items.length) return;
-      highlighted = (n + items.length) % items.length;
-      items.forEach((element, i) => {
-        element.classList.toggle("is-highlighted", i === highlighted);
-        element.setAttribute(
-          "aria-selected",
-          String(element.dataset.value === select.value)
-        );
+    function toast(message, error = false) {
+      let host = $("rmdToast");
+      if (!host) {
+        host = document.createElement("div");
+        host.id = "rmdToast";
+        root.append(host);
+      }
+      clearTimeout(state.toastTimer);
+      const marker = document.createElement("span");
+      marker.className = "rmd-toast-symbol";
+      marker.textContent = error ? "!" : "✓";
+      const copy = document.createElement("span");
+      copy.className = "rmd-toast-copy";
+      const title = document.createElement("strong");
+      title.textContent = error ? "Unable to complete" : "Success";
+      const description = document.createElement("span");
+      description.textContent = message;
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "rmd-toast-close";
+      close.textContent = "×";
+      close.setAttribute("aria-label", "Dismiss notification");
+      close.addEventListener("click", () => show(host, false));
+      copy.append(title, description);
+      host.replaceChildren(marker, copy, close);
+      host.classList.toggle("is-error", error);
+      host.setAttribute("role", error ? "alert" : "status");
+      host.setAttribute("aria-live", error ? "assertive" : "polite");
+      Object.assign(host.style, {
+        position: "fixed",
+        top: window.innerWidth <= 760 ? "10px" : "18px",
+        right: window.innerWidth <= 760 ? "10px" : "18px",
+        left: "auto",
+        bottom: "auto",
+        zIndex: "2147482000"
       });
-      items[highlighted].scrollIntoView({ block: "nearest" });
-    }
-
-    function build(filter = "") {
-      choices.replaceChildren();
-      const term = filter.trim().toLocaleLowerCase();
-      const matched = [...select.options].filter(
-        (entry) =>
-          !entry.disabled &&
-          entry.textContent.toLocaleLowerCase().includes(term)
-      );
-
-      matched.forEach((entry) => {
-        const choice = document.createElement("button");
-        choice.type = "button";
-        choice.className = "rmd-option";
-        choice.dataset.value = entry.value;
-        choice.setAttribute("role", "option");
-        choice.textContent = entry.textContent.trim();
-        choice.setAttribute(
-          "aria-selected",
-          String(entry.value === select.value)
-        );
-        if (entry.value === select.value) {
-          choice.classList.add("is-selected");
-        }
-        choice.addEventListener("click", () => {
-          select.value = entry.value;
-          select.dispatchEvent(
-            new Event("change", { bubbles: true })
-          );
-          updateCaption();
-          close(true);
-        });
-        choices.append(choice);
-      });
-
-      if (!matched.length) {
-        const empty = document.createElement("p");
-        empty.className = "rmd-option-empty";
-        empty.textContent = "No matching options";
-        choices.append(empty);
-      }
-
-      highlighted = Math.max(
-        0,
-        matched.findIndex((entry) => entry.value === select.value)
-      );
-      highlight(highlighted);
-    }
-
-    function open() {
-      if (state.dropdown && state.dropdown !== shell) {
-        show(
-          state.dropdown.querySelector(".rmd-select-panel"),
-          false
-        );
-        state.dropdown.querySelector(".rmd-select-button")
-          ?.setAttribute("aria-expanded", "false");
-      }
-      state.dropdown = shell;
-      show(panel, true);
-      button.setAttribute("aria-expanded", "true");
-      if (search) search.value = "";
-      build();
-      (search || button).focus();
-    }
-
-    button.addEventListener("click", () =>
-      panel.hidden ? open() : close()
-    );
-    search?.addEventListener("input", () => build(search.value));
-    select.addEventListener("change", updateCaption);
-
-    if (select.id) {
-      const label = [...root.querySelectorAll("label[for]")]
-        .find((item) => item.htmlFor === select.id);
-      label?.addEventListener("click", (event) => {
-        event.preventDefault();
-        button.focus();
-        open();
-      });
-    }
-
-    shell.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !panel.hidden) {
-        event.preventDefault();
-        close(true);
-      } else if (
-        event.key === "ArrowDown" ||
-        event.key === "ArrowUp"
-      ) {
-        event.preventDefault();
-        if (panel.hidden) open();
-        else highlight(
-          highlighted + (event.key === "ArrowDown" ? 1 : -1)
-        );
-      } else if (event.key === "Enter" && !panel.hidden) {
-        event.preventDefault();
-        options()[highlighted]?.click();
-      } else if (event.key === "Tab" && !panel.hidden) {
-        close();
-      }
-    });
-
-    updateCaption();
-  }
-
-  root.querySelectorAll("select[data-rmd-select]")
-    .forEach(enhanceSelect);
-
-  document.addEventListener("pointerdown", (event) => {
-    if (state.dropdown && !state.dropdown.contains(event.target)) {
-      show(
-        state.dropdown.querySelector(".rmd-select-panel"),
-        false
-      );
-      state.dropdown.querySelector(".rmd-select-button")
-        ?.setAttribute("aria-expanded", "false");
-      state.dropdown = null;
-    }
-  });
-
-  function statusHTML(active) {
-    return `<span class="rmd-status${active ? "" : " is-off"}">${
-      active ? "Active" : "Inactive"
-    }</span>`;
-  }
-
-  function primaryCells(item) {
-    const name = esc(item.name || "—");
-    const code = esc(item.code || "");
-    const author = esc(item.created_by_username || "Legacy record");
-    const category = esc(item.category_label || "—");
-    const unit = esc(item.unit_label || "—");
-    const rate = (field) => esc(fieldValue(item, field));
-
-    if (kind === "categories") return [
-      `<strong class="rmd-row-title">${name}</strong>`,
-      esc(fieldValue(item, "product_type")),
-      statusHTML(item.is_active),
-      author
-    ];
-
-    if (kind === "products") return [
-      `<strong class="rmd-row-title">${name}</strong>
-       <small class="rmd-row-subtitle">${code}</small>`,
-      `<strong>${category}</strong>
-       <small class="rmd-row-subtitle">${unit}</small>`,
-      `<span class="rmd-cell-rate">
-         <span><small>Buy</small> ${rate("purchase_rate")}</span>
-         <span><small>Sell</small> ${rate("sales_rate")}</span>
-       </span>`,
-      statusHTML(item.is_active),
-      author
-    ];
-
-    if (isRate) return [
-      `<strong class="rmd-row-title">${name}</strong>
-       <small class="rmd-row-subtitle">${code}</small>`,
-      category,
-      unit,
-      `<strong>${rate(
-        kind === "sales-rates" ? "sales_rate" : "purchase_rate"
-      )}</strong>`,
-      author
-    ];
-
-    if (kind === "godowns") return [
-      `<strong class="rmd-row-title">${esc(item.number || "")}</strong>
-       <small class="rmd-row-subtitle">${name}</small>`,
-      esc(item.address || "—"),
-      esc(item.incharge || "—"),
-      statusHTML(item.is_active),
-      author
-    ];
-
-    return [
-      `<strong class="rmd-row-title">${name}</strong>`,
-      `${esc(item.phone || "—")}
-       <small class="rmd-row-subtitle">${esc(item.email || "")}</small>`,
-      statusHTML(item.is_active),
-      author
-    ];
-  }
-
-  function detailsHTML(item) {
-    return columns[kind].map(([field, title]) =>
-      `<div class="rmd-detail-field">
-         <dt>${esc(title)}</dt>
-         <dd>${esc(fieldValue(item, field))}</dd>
-       </div>`
-    ).join("");
-  }
-
-  function editURL(id) {
-    return (root.dataset.editUrl || "").replace(
-      "999999999",
-      String(id)
-    );
-  }
-
-  function actions(item) {
-    const id = Number(item.id);
-    if (!Number.isSafeInteger(id) || id < 1) return "";
-
-    let result = `
-      <button class="rmd-icon-btn" type="button"
-        data-rmd-tip="View all fields"
-        data-rmd-action="details"
-        data-id="${id}"
-        aria-label="View all fields"
-        aria-expanded="false">${svg.view}</button>
-    `;
-
-    if (capabilities.edit) {
-      result += `
-        <a class="rmd-icon-btn"
-          href="${esc(editURL(id))}"
-          hx-boost="false"
-          data-rmd-tip="Edit record"
-          aria-label="Edit record">${svg.edit}</a>
-      `;
-    }
-
-    if (capabilities.delete && !isRate) {
-      result += `
-        <button class="rmd-icon-btn is-danger"
-          type="button"
-          data-rmd-tip="Delete record"
-          data-rmd-action="delete"
-          data-id="${id}"
-          aria-label="Delete record">${svg.delete}</button>
-      `;
-    }
-
-    return `<div class="rmd-row-actions">${result}</div>`;
-  }
-
-  function renderRecord(item) {
-    const id = Number(item.id);
-    const cells = primaryCells(item);
-
-    const row = document.createElement("tr");
-    row.dataset.recordId = String(id);
-    row.innerHTML = cells.map(
-      (content) => `<td>${content}</td>`
-    ).join("") + `<td>${actions(item)}</td>`;
-    $("rmdRows").append(row);
-
-    const detailRow = document.createElement("tr");
-    detailRow.className = "rmd-detail-row";
-    detailRow.id = `rmdDetail${id}`;
-    detailRow.hidden = true;
-    detailRow.innerHTML = `
-      <td colspan="${headings[kind].length + 1}"
-        class="rmd-detail-cell">
-        <dl class="rmd-detail-grid">${detailsHTML(item)}</dl>
-      </td>
-    `;
-    $("rmdRows").append(detailRow);
-
-    const card = document.createElement("article");
-    card.className = "rmd-card";
-    card.dataset.recordId = String(id);
-
-    card.innerHTML = `
-      <div class="rmd-card-head">
-        <div>
-          <strong>${esc(item.name || "—")}</strong>
-          <small>${esc(item.code || item.number || "")}</small>
-        </div>
-        ${statusHTML(item.is_active)}
-      </div>
-      <dl class="rmd-card-fields rmd-card-preview">
-        <div>
-          <dt>Created By</dt>
-          <dd>${esc(item.created_by_username || "Legacy record")}</dd>
-        </div>
-        <div>
-          <dt>Entry Date</dt>
-          <dd>${esc(fieldValue(item, "created_at"))}</dd>
-        </div>
-      </dl>
-      <details>
-        <summary>All record details</summary>
-        <dl class="rmd-card-fields">
-          ${columns[kind].map(([field, label]) => `
-            <div>
-              <dt>${esc(label)}</dt>
-              <dd>${esc(fieldValue(item, field))}</dd>
-            </div>
-          `).join("")}
-        </dl>
-      </details>
-      <div class="rmd-card-actions">
-        ${
-          capabilities.edit
-            ? `<a class="rmd-btn"
-                href="${esc(editURL(id))}"
-                hx-boost="false">Edit record</a>`
-            : ""
-        }
-        ${
-          capabilities.delete && !isRate
-            ? `<button type="button"
-                class="rmd-icon-btn is-danger"
-                data-rmd-tip="Delete record"
-                aria-label="Delete record"
-                data-rmd-action="delete"
-                data-id="${id}">${svg.delete}</button>`
-            : ""
-        }
-      </div>
-    `;
-    $("rmdCards").append(card);
-  }
-
-  // Infinite scroll
-  function resetList() {
-    state.generation++;
-    state.request?.abort();
-    state.request = null;
-    state.rows.clear();
-    state.page = 1;
-    state.hasMore = true;
-    state.fetching = false;
-    state.query = $("rmdSearch").value.trim().slice(0, 100);
-
-    $("rmdRows").replaceChildren();
-    $("rmdCards").replaceChildren();
-    $("rmdHead").innerHTML = `
-      <tr>
-        ${[...headings[kind], "Actions"]
-          .map((heading) =>
-            `<th scope="col">${esc(heading)}</th>`
-          ).join("")}
-      </tr>
-    `;
-    $("rmdCount").textContent = "Loading records...";
-    show($("rmdEmpty"), false);
-    show($("rmdError"), false);
-    show($("rmdEnd"), false);
-    show($("rmdLoadMore"), false);
-    show($("rmdLoading"), true);
-    root.classList.add("rmd-is-loading");
-    loadNext();
-  }
-
-  async function loadNext() {
-    if (
-      state.fetching ||
-      !state.hasMore ||
-      !state.page ||
-      !$("rmdError").hidden
-    ) return;
-
-    state.fetching = true;
-    const generation = state.generation;
-    const page = state.page;
-    const controller = new AbortController();
-    state.request = controller;
-    show($("rmdLoading"), true);
-
-    try {
-      const params = new URLSearchParams({
-        q: state.query,
-        status: state.status,
-        sort: state.sort,
-        page: String(page)
-      });
-      const payload = await json(
-        `${route("data/")}?${params}`,
-        { signal: controller.signal }
-      );
-
-      if (generation !== state.generation) return;
-      if (!Array.isArray(payload.items)) {
-        throw new Error("The server returned an invalid record list.");
-      }
-
-      for (const item of payload.items) {
-        const id = Number(item.id);
-        if (!Number.isSafeInteger(id) || state.rows.has(id)) continue;
-        state.rows.set(id, item);
-        renderRecord(item);
-      }
-
-      state.hasMore = Boolean(payload.has_more);
-      const nextPage = Number(payload.next_page);
-      state.page =
-        state.hasMore &&
-        Number.isSafeInteger(nextPage) &&
-        nextPage > page
-          ? nextPage
-          : null;
-
-      if (!state.page) state.hasMore = false;
-
-      $("rmdCount").textContent =
-        `${Number(payload.count || 0)} records`;
-      show($("rmdEmpty"), state.rows.size === 0);
-      show(
-        $("rmdEnd"),
-        !state.hasMore && state.rows.size > 0
-      );
-      show(
-        $("rmdLoadMore"),
-        state.hasMore && !state.observer
-      );
-    } catch (error) {
-      if (
-        generation === state.generation &&
-        error.name !== "AbortError"
-      ) {
-        show($("rmdError"), true);
-        toast(error.message || "Unable to load records.", true);
-      }
-    } finally {
-      if (generation === state.generation) {
-        state.fetching = false;
-        show($("rmdLoading"), false);
-        root.classList.remove("rmd-is-loading");
-
-        if (
-          state.hasMore &&
-          state.observer &&
-          $("rmdError").hidden &&
-          $("rmdSentinel").getBoundingClientRect().top <
-            window.innerHeight + 260
-        ) {
-          queueMicrotask(loadNext);
-        }
-      }
-    }
-  }
-
-  // Search dropdown with immediate results and pagination
-  const suggestions = () => $("rmdSuggestions");
-
-  function clearHints(hide = true) {
-    const box = suggestions();
-    if (!box) return;
-    if (hide) {
-      state.hints.open = false;
-      show(box, false);
-      $("rmdSearch").setAttribute("aria-expanded", "false");
-    }
-    state.hints.index = -1;
-  }
-
-  function changeHintHighlight(index) {
-    const choices = [
-      ...suggestions().querySelectorAll("[data-rmd-hint-id]")
-    ];
-    if (!choices.length) return;
-
-    state.hints.index = (index + choices.length) % choices.length;
-    choices.forEach((node, i) => {
-      node.classList.toggle(
-        "is-highlighted",
-        i === state.hints.index
-      );
-      node.setAttribute(
-        "aria-selected",
-        String(i === state.hints.index)
-      );
-    });
-    choices[state.hints.index].scrollIntoView({
-      block: "nearest"
-    });
-  }
-
-  function chooseHint(item) {
-    $("rmdSearch").value = item.name || "";
-    show(
-      $("rmdClearSearch"),
-      Boolean($("rmdSearch").value)
-    );
-    state.hints.controller?.abort();
-    clearHints();
-    resetList();
-    $("rmdSearch").focus({ preventScroll: true });
-  }
-
-  function drawHints() {
-    const box = suggestions();
-    if (!box || !state.hints.open) return;
-    box.className = "rmd-suggestions rmd-suggestion-panel";
-    box.replaceChildren();
-
-    const caption = document.createElement("div");
-    caption.className = "rmd-suggestions-caption";
-    caption.textContent = state.hints.query
-      ? "Matching records"
-      : "All records · select or start typing";
-    box.append(caption);
-
-    const items = [...state.hints.items.values()];
-    if (!items.length && !state.hints.busy) {
-      const empty = document.createElement("div");
-      empty.className = "rmd-suggestion-empty";
-      empty.textContent = "No records match. Try another search.";
-      box.append(empty);
-    }
-
-    items.forEach((item) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "rmd-suggestion";
-      button.setAttribute("role", "option");
-      button.dataset.rmdHintId = String(item.id);
-      button.setAttribute("aria-selected", "false");
-
-      const name = document.createElement("strong");
-      name.textContent = item.name || "Record";
-
-      const note = document.createElement("small");
-      note.textContent = [
-        item.code,
-        item.category_label || item.number,
-        item.created_by_username
-      ].filter(Boolean).join(" · ") || "Available record";
-
-      button.append(name, note);
-      button.addEventListener("click", () => chooseHint(item));
-      box.append(button);
-    });
-
-    if (state.hints.busy) {
-      const spinner = document.createElement("div");
-      spinner.className = "rmd-suggestion-loading";
-      spinner.textContent = "Loading suggestions...";
-      box.append(spinner);
-    }
-
-    const footer = document.createElement("div");
-    footer.className = "rmd-suggestion-footer";
-
-    const view = document.createElement("button");
-    view.type = "button";
-    view.className = "rmd-suggestion-footer-btn";
-    view.textContent = state.hints.query
-      ? `Search all for “${state.hints.query}”`
-      : "View complete register";
-    view.addEventListener("click", () => {
-      clearHints();
-      resetList();
-    });
-    footer.append(view);
-
-    if (state.hints.more && !state.hints.busy) {
-      const more = document.createElement("button");
-      more.type = "button";
-      more.className = "rmd-suggestion-footer-btn rmd-hint-more";
-      more.textContent = "Load more";
-      more.addEventListener("click", () => loadHints(true));
-      footer.append(more);
-    }
-
-    box.append(footer);
-  }
-
-  async function loadHints(append = false) {
-    if (!append) {
-      state.hints.generation++;
-      state.hints.controller?.abort();
-      state.hints.items.clear();
-      state.hints.page = 1;
-      state.hints.more = true;
-      state.hints.busy = false;
-    }
-    if (
-      !state.hints.open ||
-      state.hints.busy ||
-      !state.hints.more
-    ) return;
-
-    const generation = state.hints.generation;
-    const query = $("rmdSearch").value.trim().slice(0, 100);
-    state.hints.query = query;
-    state.hints.busy = true;
-
-    const controller = new AbortController();
-    state.hints.controller = controller;
-    drawHints();
-
-    try {
-      const page = state.hints.page;
-      const params = new URLSearchParams({
-        q: query,
-        page: String(page),
-        status: "all",
-        sort: "name"
-      });
-      const payload = await json(
-        `${route("data/")}?${params}`,
-        { signal: controller.signal }
-      );
-
-      if (
-        generation !== state.hints.generation ||
-        !state.hints.open ||
-        state.hints.query !==
-          $("rmdSearch").value.trim().slice(0, 100)
-      ) return;
-
-      for (const item of payload.items || []) {
-        const id = Number(item.id);
-        if (
-          Number.isSafeInteger(id) &&
-          !state.hints.items.has(id)
-        ) state.hints.items.set(id, item);
-      }
-
-      state.hints.more = Boolean(payload.has_more);
-      const nextPage = Number(payload.next_page);
-      state.hints.page =
-        state.hints.more &&
-        Number.isSafeInteger(nextPage) &&
-        nextPage > page
-          ? nextPage
-          : null;
-      if (!state.hints.page) state.hints.more = false;
-    } catch (error) {
-      if (
-        generation === state.hints.generation &&
-        error.name !== "AbortError"
-      ) {
-        state.hints.more = false;
-        toast(error.message || "Could not load suggestions.", true);
-      }
-    } finally {
-      if (generation === state.hints.generation) {
-        state.hints.busy = false;
-        drawHints();
-      }
-    }
-  }
-
-  function openHints() {
-    const box = suggestions();
-    if (!box) return;
-    state.hints.open = true;
-    show(box, true);
-    $("rmdSearch").setAttribute("aria-expanded", "true");
-    loadHints(false);
-  }
-
-  // Activity History
-  function auditChanges(fields) {
-    if (!Array.isArray(fields) || fields.length === 0) return "—";
-    const tags = fields.map(
-      (field) =>
-        `<span class="rmd-audit-tag">${
-          esc(field.replace(/_/g, " "))
-        }</span>`
-    ).join("");
-    return `
-      <details class="rmd-audit-changes">
-        <summary>
-          ${fields.length} field${fields.length === 1 ? "" : "s"} changed
-        </summary>
-        <div class="rmd-audit-tags">${tags}</div>
-      </details>
-    `;
-  }
-
-  function auditWhen(value) {
-    const stamp = dateAndTime(value);
-    return `
-      <time class="rmd-audit-time"
-        datetime="${esc(value || "")}">
-        <strong>${esc(stamp.day)}</strong>
-        <span>${esc(stamp.clock)}</span>
-      </time>
-    `;
-  }
-
-  function resetAudit() {
-    const audit = state.audit;
-    audit.generation++;
-    audit.controller?.abort();
-    audit.page = 1;
-    audit.hasMore = true;
-    audit.busy = false;
-    audit.seen.clear();
-
-    $("rmdAuditRows").replaceChildren();
-    $("rmdAuditCards").replaceChildren();
-    show($("rmdAuditEmpty"), false);
-    show($("rmdAuditError"), false);
-    show($("rmdAuditMore"), false);
-
-    if ($("rmdActivityDetails")?.open) loadAudit();
-  }
-
-  function renderAudit(item) {
-    const fields = Array.isArray(item.changed_fields)
-      ? item.changed_fields
-      : [];
-
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>
-        <span class="rmd-audit-action">${esc(item.action || "—")}</span>
-      </td>
-      <td>
-        <strong class="rmd-audit-name">${esc(item.record_label || "—")}</strong>
-      </td>
-      <td>${esc(item.username || "—")}</td>
-      <td>${auditChanges(fields)}</td>
-      <td>${auditWhen(item.date)}</td>
-    `;
-    $("rmdAuditRows").append(row);
-
-    const card = document.createElement("article");
-    card.className = "rmd-card rmd-audit-card";
-    card.innerHTML = `
-      <div class="rmd-card-head">
-        <strong>${esc(item.record_label || "—")}</strong>
-        <span class="rmd-audit-action">${esc(item.action || "—")}</span>
-      </div>
-      <dl class="rmd-card-fields">
-        <div>
-          <dt>Username</dt>
-          <dd>${esc(item.username || "—")}</dd>
-        </div>
-        <div>
-          <dt>When</dt>
-          <dd>${auditWhen(item.date)}</dd>
-        </div>
-      </dl>
-      <div class="rmd-audit-card-changes">
-        ${auditChanges(fields)}
-      </div>
-    `;
-    $("rmdAuditCards").append(card);
-  }
-
-  async function loadAudit() {
-    const audit = state.audit;
-    if (
-      audit.busy ||
-      !audit.hasMore ||
-      !audit.page ||
-      !root.dataset.audit
-    ) return;
-
-    audit.busy = true;
-    const generation = audit.generation;
-    const page = audit.page;
-    const controller = new AbortController();
-    audit.controller = controller;
-
-    show($("rmdAuditLoading"), true);
-    show($("rmdAuditError"), false);
-
-    try {
-      const params = new URLSearchParams({
-        kind,
-        page: String(page)
-      });
-      const payload = await json(
-        `${root.dataset.audit}?${params}`,
-        { signal: controller.signal }
-      );
-      if (generation !== audit.generation) return;
-      if (!Array.isArray(payload.items)) {
-        throw new Error("Invalid activity response.");
-      }
-
-      for (const item of payload.items) {
-        const id = Number(item.id);
-        if (
-          !Number.isSafeInteger(id) ||
-          audit.seen.has(id)
-        ) continue;
-
-        audit.seen.add(id);
-        renderAudit(item);
-      }
-
-      audit.hasMore = Boolean(payload.has_more);
-      const nextPage = Number(payload.next_page);
-      audit.page =
-        audit.hasMore &&
-        Number.isSafeInteger(nextPage) &&
-        nextPage > page
-          ? nextPage
-          : null;
-      if (!audit.page) audit.hasMore = false;
-
-      show($("rmdAuditEmpty"), audit.seen.size === 0);
-      show($("rmdAuditMore"), audit.hasMore);
-    } catch (error) {
-      if (
-        generation === audit.generation &&
-        error.name !== "AbortError"
-      ) {
-        show($("rmdAuditError"), true);
-        toast(error.message || "Unable to load activity.", true);
-      }
-    } finally {
-      if (generation === audit.generation) {
-        audit.busy = false;
-        show($("rmdAuditLoading"), false);
-      }
-    }
-  }
-
-  // Delete dialog
-  function closeDelete() {
-    const modal = $("rmdDeleteModal");
-    if (!modal) return;
-    show(modal, false);
-    document.body.style.overflow = state.savedOverflow;
-    state.deleting = null;
-    show($("rmdDeleteError"), false);
-    state.lastFocused?.focus?.();
-  }
-
-  function askDelete(item) {
-    if (!capabilities.delete || isRate) return;
-    state.deleting = item;
-    state.lastFocused = document.activeElement;
-    state.savedOverflow = document.body.style.overflow;
-
-    $("rmdDeleteMessage").textContent =
-      `Delete “${item.name || item.number}”? The username, ` +
-      "timestamp and old values remain in Activity History. " +
-      "Records used by transactions cannot be deleted.";
-
-    show($("rmdDeleteError"), false);
-    show($("rmdDeleteModal"), true);
-    document.body.style.overflow = "hidden";
-    $("rmdDeleteConfirm").focus();
-  }
-
-  async function deleteRecord() {
-    if (!state.deleting || !capabilities.delete) return;
-    const button = $("rmdDeleteConfirm");
-    button.disabled = true;
-
-    try {
-      const id = Number(state.deleting.id);
-      const payload = await json(
-        route(`${id}/delete/`),
-        { method: "POST", body: new FormData() }
-      );
-      closeDelete();
-      toast(payload.message || "Record deleted. Activity retained.");
-      resetList();
-      resetAudit();
-    } catch (error) {
-      const box = $("rmdDeleteError");
-      box.textContent =
-        error.message || "Unable to delete record.";
-      show(box, true);
-      toast(box.textContent, true);
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  function setupList() {
-    const search = $("rmdSearch");
-    const clear = $("rmdClearSearch");
-
-    search.addEventListener("focus", openHints);
-    search.addEventListener("click", () => {
-      if (!state.hints.open) openHints();
-    });
-
-    search.addEventListener("input", () => {
-      clearTimeout(state.searchTimer);
-      clearTimeout(state.hints.timer);
-      state.hints.controller?.abort();
-      show(clear, Boolean(search.value));
-
-      state.searchTimer = window.setTimeout(resetList, 240);
-      state.hints.timer = window.setTimeout(() => {
-        if (!state.hints.open) {
-          state.hints.open = true;
-          show(suggestions(), true);
-          search.setAttribute("aria-expanded", "true");
-        }
-        loadHints(false);
-      }, 175);
-    });
-
-    search.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        state.hints.controller?.abort();
-        clearHints();
-      } else if (event.key === "ArrowDown") {
-        event.preventDefault();
-        if (!state.hints.open) openHints();
-        else changeHintHighlight(state.hints.index + 1);
-      } else if (
-        event.key === "ArrowUp" &&
-        state.hints.open
-      ) {
-        event.preventDefault();
-        changeHintHighlight(state.hints.index - 1);
-      } else if (event.key === "Enter") {
-        event.preventDefault();
-        const choices = [
-          ...suggestions().querySelectorAll("[data-rmd-hint-id]")
-        ];
-        const selected = choices[state.hints.index];
-        if (state.hints.open && selected) selected.click();
-        else {
-          clearHints();
-          resetList();
-        }
-      }
-    });
-
-    root.addEventListener("pointerdown", (event) => {
-      if (!event.target.closest(".rmd-search-wrap")) {
-        state.hints.controller?.abort();
-        clearHints();
-      }
-    });
-
-    clear.addEventListener("click", () => {
-      search.value = "";
-      clearTimeout(state.searchTimer);
-      clearTimeout(state.hints.timer);
-      show(clear, false);
-      resetList();
-      search.focus();
-      openHints();
-    });
-
-    $("rmdStatus").addEventListener("change", (event) => {
-      state.status = event.target.value;
-      resetList();
-    });
-    $("rmdSort").addEventListener("change", (event) => {
-      state.sort = event.target.value;
-      resetList();
-    });
-    $("rmdRetry").addEventListener("click", () => {
-      show($("rmdError"), false);
-      loadNext();
-    });
-    $("rmdLoadMore").addEventListener("click", loadNext);
-
-    root.addEventListener("click", (event) => {
-      if (event.target.closest("[data-rmd-delete-close]")) {
-        closeDelete();
-        return;
-      }
-      const button = event.target.closest("[data-rmd-action]");
-      if (!button) return;
-      const item = state.rows.get(Number(button.dataset.id));
-      if (!item) return;
-
-      if (button.dataset.rmdAction === "delete") {
-        askDelete(item);
-      }
-      if (button.dataset.rmdAction === "details") {
-        const detail = $(`rmdDetail${item.id}`);
-        if (!detail) return;
-        show(detail, detail.hidden);
-        button.setAttribute(
-          "aria-expanded",
-          String(!detail.hidden)
-        );
-      }
-    });
-
-    $("rmdDeleteConfirm")?.addEventListener(
-      "click",
-      deleteRecord
-    );
-
-    $("rmdActivityDetails").addEventListener("toggle", () => {
-      if (
-        $("rmdActivityDetails").open &&
-        !state.audit.seen.size
-      ) resetAudit();
-    });
-
-    $("rmdAuditMore").addEventListener("click", loadAudit);
-    $("rmdAuditRetry").addEventListener("click", () => {
-      show($("rmdAuditError"), false);
-      loadAudit();
-    });
-
-    document.addEventListener("keydown", (event) => {
-      const dialog = $("rmdDeleteModal");
-      if (!dialog || dialog.hidden) return;
-
-      if (event.key === "Escape") {
-        closeDelete();
-        return;
-      }
-      if (event.key !== "Tab") return;
-
-      const controls = [
-        ...dialog.querySelectorAll("button:not(:disabled)")
-      ];
-      if (!controls.length) return;
-
-      if (
-        event.shiftKey &&
-        document.activeElement === controls[0]
-      ) {
-        event.preventDefault();
-        controls.at(-1).focus();
-      } else if (
-        !event.shiftKey &&
-        document.activeElement === controls.at(-1)
-      ) {
-        event.preventDefault();
-        controls[0].focus();
-      }
-    });
-
-    if ("IntersectionObserver" in window) {
-      state.observer = new IntersectionObserver(
-        (entries) => {
-          if (
-            entries.some((entry) => entry.isIntersecting) &&
-            $("rmdError").hidden
-          ) loadNext();
-        },
-        { rootMargin: "260px 0px" }
-      );
-      state.observer.observe($("rmdSentinel"));
-    } else {
-      show($("rmdLoadMore"), true);
-    }
-
-    const result = new URLSearchParams(
-      window.location.search
-    ).get("result");
-
-    if (result === "created" || result === "updated") {
-      toast(
-        result === "created"
-          ? "Record created successfully."
-          : "Record updated successfully."
-      );
-      const next = new URL(window.location.href);
-      next.searchParams.delete("result");
-      window.history.replaceState({}, "", next.toString());
-    }
-
-    resetList();
-  }
-
-  // Create/Edit pages
-  function updateInlineUnit() {
-    const group = $("rmdInlineUnit");
-    const select = $("rmdUnit");
-    if (!group || !select) return;
-
-    const adding = select.value === "__new__";
-    show(group, adding);
-    group.querySelectorAll("input").forEach((input) => {
-      input.required = adding;
-      if (!adding) input.value = "";
-    });
-  }
-
-  function checkForm(form) {
-    for (const select of form.querySelectorAll("select[required]")) {
-      if (!select.value) {
-        select.closest(".rmd-select")
-          ?.querySelector(".rmd-select-button")
-          ?.focus();
-        throw new Error(
-          `Please choose ${
-            select.closest(".rmd-field")
-              ?.querySelector("label")
-              ?.textContent.trim() || "an option"
-          }.`
-        );
-      }
-    }
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      throw new Error(
-        "Review the highlighted fields and numeric values."
+      show(host, true);
+      state.toastTimer = setTimeout(
+        () => show(host, false),
+        error ? 6500 : 4000
       );
     }
-  }
 
-  function setupForm() {
-    const form = $("rmdForm");
-    if (!form) return;
-
-    $("rmdUnit")?.addEventListener(
-      "change",
-      updateInlineUnit
-    );
-    updateInlineUnit();
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const errorBox = $("rmdFormError");
-      const submit = $("rmdSubmit");
-      show(errorBox, false);
-
+    async function apiJSON(endpoint, options = {}) {
+      const method = (options.method || "GET").toUpperCase();
+      const { headers: extraHeaders, ...rest } = options;
+      let response;
       try {
-        checkForm(form);
+        response = await fetch(endpoint, {
+          credentials: "same-origin",
+          ...rest,
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            ...(method !== "GET" ? { "X-CSRFToken": csrf() } : {}),
+            ...(extraHeaders || {})
+          }
+        });
       } catch (error) {
-        errorBox.textContent = error.message;
-        show(errorBox, true);
-        toast(error.message, true);
-        return;
+        if (error.name === "AbortError") throw error;
+        throw new Error("Network error. Check your connection and try again.");
       }
+      const raw = await response.text();
+      let result;
+      try { result = JSON.parse(raw); }
+      catch {
+        if (response.status === 403) {
+          throw new Error("Access denied or session expired. Sign in again, then retry.");
+        }
+        if (response.status === 404) {
+          throw new Error("The save endpoint was not found. Verify your Django routes.");
+        }
+        if (response.status >= 500) {
+          throw new Error("A server error occurred. Check the Django terminal traceback.");
+        }
+        throw new Error(`Unexpected server response (${response.status}).`);
+      }
+      if (!response.ok || !result.success) {
+        const error = new Error(
+          result.message || `Request failed (${response.status}).`
+        );
+        error.fields = result.errors || {};
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    }
 
-      submit.disabled = true;
-      submit.setAttribute("aria-busy", "true");
-      show(
-        submit.querySelector(".rmd-button-spinner"),
+    function clearFieldErrors(form) {
+      if (!form) return;
+      form.querySelectorAll(".rmd-field.has-error").forEach(
+        (field) => field.classList.remove("has-error")
+      );
+      form.querySelectorAll(".rmd-field-error-message").forEach(
+        (message) => message.remove()
+      );
+      form.querySelectorAll('[aria-invalid="true"]').forEach(
+        (control) => control.removeAttribute("aria-invalid")
+      );
+      show($("rmdFormError"), false);
+    }
+
+    function focusField(control) {
+      const button = control?.closest(".rmd-select")
+        ?.querySelector(".rmd-select-button");
+      if (button) button.focus();
+      else control?.focus?.();
+    }
+
+    function markField(form, name, message) {
+      const control = Array.from(form.elements).find(
+        (el) => el.name === name
+      );
+      if (!control) return null;
+      const field = control.closest(".rmd-field") ||
+        control.closest(".rmd-inline-unit");
+      if (field) {
+        field.classList.add("has-error");
+        if (!field.querySelector(".rmd-field-error-message")) {
+          const inline = document.createElement("span");
+          inline.className = "rmd-field-error-message";
+          inline.textContent = message;
+          field.append(inline);
+        }
+      }
+      control.setAttribute("aria-invalid", "true");
+      return control;
+    }
+
+    function explainErrors(form, message, fields = {}) {
+      const summary = $("rmdFormError");
+      const messages = [];
+      let first = null;
+      for (const [name, raw] of Object.entries(fields)) {
+        const values = Array.isArray(raw) ? raw : [raw];
+        for (const item of values) {
+          const detail = String(item?.message || item || "Invalid value");
+          messages.push(`${name.replace(/_/g, " ")}: ${detail}`);
+          const control = markField(form, name, detail);
+          if (!first && control) first = control;
+        }
+      }
+      if (summary) {
+        summary.textContent = [message, ...messages].filter(Boolean).join("\n");
+        show(summary, true);
+      }
+      toast(
+        [message, ...messages.slice(0, 2)].filter(Boolean).join("\n"),
         true
       );
+      if (first) focusField(first);
+      else summary?.scrollIntoView({
+        behavior: "auto",
+        block: "nearest"
+      });
+    }
 
+    function validateForm(form) {
+      const errors = {};
+      for (const control of Array.from(form.elements)) {
+        if (!control.name || control.disabled || control.type === "hidden") {
+          continue;
+        }
+        if (control.validity.valid) continue;
+        let message = control.validationMessage ||
+          "Please enter a valid value.";
+        if (control.validity.valueMissing) {
+          message = "This field is required.";
+        }
+        if (control.validity.rangeUnderflow) {
+          message = `Minimum value is ${control.min}.`;
+        }
+        if (control.validity.rangeOverflow) {
+          message = `Maximum value is ${control.max}.`;
+        }
+        errors[control.name] = [message];
+      }
+      const unit = $("rmdUnit");
+      if (unit?.value === "__new__") {
+        for (const [id, name] of [
+          ["rmdNewUnitName", "new_unit_name"],
+          ["rmdNewUnitSymbol", "new_unit_symbol"]
+        ]) {
+          if (!($(id)?.value || "").trim()) {
+            errors[name] = [
+              "Complete the new unit details, or select an existing unit."
+            ];
+          }
+        }
+      }
+      if (Object.keys(errors).length) {
+        explainErrors(
+          form,
+          "Please correct the highlighted fields before submitting.",
+          errors
+        );
+        return false;
+      }
+      return true;
+    }
+
+    function saving(button, busy) {
+      if (!button) return;
+      button.disabled = busy;
+      if (busy) button.setAttribute("aria-busy", "true");
+      else button.removeAttribute("aria-busy");
+      show(button.querySelector(".rmd-button-spinner"), busy);
+    }
+
+    async function submitForm(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const form = $("rmdForm");
+      if (!form) return;
+      const button = $("rmdSubmit");
+      if (button?.disabled) return;
+      clearFieldErrors(form);
+      if (!validateForm(form)) return;
+
+      const body = new FormData(form);
+      if (!root.dataset.recordId) body.delete("id");
+      body.delete("company");
+      body.delete("created_by_username");
+      body.delete("updated_by_username");
+
+      saving(button, true);
       try {
-        const body = new FormData(form);
-        if (!root.dataset.recordId) body.delete("id");
-
-        // Authenticated user and company are determined by Django.
-        body.delete("created_by_username");
-        body.delete("updated_by_username");
-        body.delete("company");
-
-        const result = await json(
-          route("save/"),
+        const result = await apiJSON(
+          form.action || route("save/"),
           { method: "POST", body }
         );
-
-        toast(result.message || "Changes saved successfully.");
-
-        const target = new URL(
-          root.dataset.listUrl,
+        toast(result.message || "Record saved successfully.");
+        const next = new URL(
+          root.dataset.listUrl || "./",
           window.location.origin
         );
-        target.searchParams.set(
+        next.searchParams.set(
           "result",
           root.dataset.recordId ? "updated" : "created"
         );
-        window.location.assign(target.toString());
+        window.location.assign(next.toString());
       } catch (error) {
-        errorBox.textContent =
-          error.message || "Unable to save record.";
-        show(errorBox, true);
-        toast(errorBox.textContent, true);
-        errorBox.scrollIntoView({
-          block: "nearest",
-          behavior: preferReduced ? "auto" : "smooth"
-        });
-      } finally {
-        submit.disabled = false;
-        submit.removeAttribute("aria-busy");
-        show(
-          submit.querySelector(".rmd-button-spinner"),
-          false
+        explainErrors(
+          form,
+          error.message || "Unable to save record.",
+          error.fields || {}
         );
+      } finally {
+        saving(button, false);
+      }
+    }
+
+    function updateInlineUnit() {
+      const unit = $("rmdUnit");
+      const panel = $("rmdInlineUnit");
+      if (!unit || !panel) return;
+      const active = unit.value === "__new__";
+      show(panel, active);
+      panel.querySelectorAll("input").forEach((input) => {
+        input.required = active;
+        if (!active) input.value = "";
+      });
+      const note = $("rmdUnitMessage");
+      if (active && note) {
+        note.textContent =
+          "Submit new unit first, or submit the product to save both together.";
+      }
+    }
+
+    async function submitNewUnit() {
+      const unitSelect = $("rmdUnit");
+      const name = $("rmdNewUnitName");
+      const symbol = $("rmdNewUnitSymbol");
+      const button = $("rmdAddUnit");
+      if (!button || !unitSelect || unitSelect.value !== "__new__") {
+        return;
+      }
+      const form = $("rmdForm");
+      clearFieldErrors(form);
+      const errors = {};
+      if (!name?.value.trim()) {
+        errors.new_unit_name = ["Unit name is required."];
+      }
+      if (!symbol?.value.trim()) {
+        errors.new_unit_symbol = ["Unit symbol is required."];
+      }
+      if (Object.keys(errors).length) {
+        explainErrors(
+          form,
+          "Complete both unit fields before submitting.",
+          errors
+        );
+        return;
+      }
+
+      saving(button, true);
+      try {
+        const body = new FormData();
+        body.set("name", name.value.trim());
+        body.set("symbol", symbol.value.trim());
+        body.set("is_active", "true");
+        const result = await apiJSON(
+          `${base}units/save/`,
+          { method: "POST", body }
+        );
+        if (!isValidId(result.item?.id)) {
+          throw new Error(
+            "Unit saved but the server did not return its ID. Reload the page."
+          );
+        }
+        const item = result.item;
+        unitSelect.add(
+          new Option(
+            `${item.name} (${item.symbol || ""})`,
+            String(item.id)
+          )
+        );
+        unitSelect.value = String(item.id);
+        unitSelect.dispatchEvent(
+          new Event("change", { bubbles: true })
+        );
+        name.value = "";
+        symbol.value = "";
+        const note = $("rmdUnitMessage");
+        if (note) {
+          note.textContent =
+            `Unit ${item.name} saved and selected. You can now submit the product.`;
+        }
+        toast(result.message || "New unit created successfully.");
+      } catch (error) {
+        explainErrors(
+          form,
+          error.message || "Unable to create unit.",
+          error.fields || {}
+        );
+      } finally {
+        saving(button, false);
+      }
+    }
+
+    function enhanceSelect(select, index) {
+      if (select.dataset.enhanced === "1") return;
+      select.dataset.enhanced = "1";
+      const wrapper = document.createElement("div");
+      wrapper.className = "rmd-select";
+      select.before(wrapper);
+      wrapper.append(select);
+      select.classList.add("rmd-native-select");
+      select.tabIndex = -1;
+      select.setAttribute("aria-hidden", "true");
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "rmd-select-button";
+      button.setAttribute("role", "combobox");
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-haspopup", "listbox");
+
+      const label = document.createElement("span");
+      label.className = "rmd-select-caption";
+      const caret = document.createElement("span");
+      caret.innerHTML = ICONS.chevron;
+      button.append(label, caret);
+      wrapper.append(button);
+
+      const panel = document.createElement("div");
+      panel.className = "rmd-select-panel";
+      panel.hidden = true;
+      let filter = null;
+      if (select.dataset.rmdSearchable !== "false") {
+        filter = document.createElement("input");
+        filter.type = "search";
+        filter.className = "rmd-select-search";
+        filter.placeholder = "Search options...";
+        filter.setAttribute(
+          "aria-label",
+          "Search dropdown options"
+        );
+        panel.append(filter);
+      }
+
+      const list = document.createElement("div");
+      list.className = "rmd-select-options";
+      list.id = `rmdSelectChoices${index}`;
+      list.setAttribute("role", "listbox");
+      panel.append(list);
+      wrapper.append(panel);
+      button.setAttribute("aria-controls", list.id);
+
+      let indexNow = 0;
+      const choices = () => [
+        ...list.querySelectorAll("[data-select-value]")
+      ];
+
+      function sync() {
+        label.textContent =
+          select.selectedOptions[0]?.textContent?.trim() || "Select";
+        label.title = label.textContent;
+        button.disabled = select.disabled;
+      }
+
+      function close(focusButton = false) {
+        show(panel, false);
+        button.setAttribute("aria-expanded", "false");
+        if (state.dropdown?.wrapper === wrapper) {
+          state.dropdown = null;
+        }
+        if (focusButton) button.focus();
+      }
+
+      function highlight(next) {
+        const items = choices();
+        if (!items.length) return;
+        indexNow = (next + items.length) % items.length;
+        items.forEach((item, i) =>
+          item.classList.toggle("is-highlighted", i === indexNow)
+        );
+        items[indexNow].scrollIntoView({
+          block: "nearest"
+        });
+      }
+
+      function render(filterText = "") {
+        list.replaceChildren();
+        const search = filterText.trim().toLocaleLowerCase();
+        const matches = [...select.options].filter(
+          (option) =>
+            !option.disabled &&
+            option.textContent.toLocaleLowerCase().includes(search)
+        );
+        matches.forEach((option) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "rmd-option";
+          item.dataset.selectValue = option.value;
+          item.setAttribute("role", "option");
+          item.setAttribute(
+            "aria-selected",
+            String(option.value === select.value)
+          );
+          item.textContent = option.textContent.trim();
+          if (option.value === select.value) {
+            item.classList.add("is-selected");
+          }
+          item.addEventListener("click", () => {
+            select.value = option.value;
+            select.dispatchEvent(
+              new Event("change", { bubbles: true })
+            );
+            sync();
+            close(true);
+          });
+          list.append(item);
+        });
+        if (!matches.length) {
+          const empty = document.createElement("div");
+          empty.className = "rmd-option-empty";
+          empty.textContent = "No matching options";
+          list.append(empty);
+        }
+        indexNow = Math.max(
+          0,
+          matches.findIndex(
+            (item) => item.value === select.value
+          )
+        );
+        highlight(indexNow);
+      }
+
+      function open() {
+        state.dropdown?.close();
+        state.dropdown = { wrapper, close };
+        show(panel, true);
+        button.setAttribute("aria-expanded", "true");
+        if (filter) filter.value = "";
+        render();
+        (filter || button).focus();
+      }
+
+      button.addEventListener(
+        "click",
+        () => panel.hidden ? open() : close()
+      );
+      filter?.addEventListener(
+        "input",
+        () => render(filter.value)
+      );
+      select.addEventListener("change", sync);
+      wrapper.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !panel.hidden) {
+          event.preventDefault();
+          close(true);
+        } else if (
+          event.key === "ArrowDown" ||
+          event.key === "ArrowUp"
+        ) {
+          event.preventDefault();
+          if (panel.hidden) open();
+          else {
+            highlight(
+              indexNow + (event.key === "ArrowDown" ? 1 : -1)
+            );
+          }
+        } else if (event.key === "Enter" && !panel.hidden) {
+          event.preventDefault();
+          choices()[indexNow]?.click();
+        } else if (event.key === "Tab" && !panel.hidden) {
+          close();
+        }
+      });
+
+      if (select.id) {
+        const inputLabel = [
+          ...root.querySelectorAll("label[for]")
+        ].find((element) => element.htmlFor === select.id);
+        inputLabel?.addEventListener("click", (event) => {
+          event.preventDefault();
+          button.focus();
+        });
+      }
+      sync();
+    }
+
+    function statusMarkup(active) {
+      return `<span class="rmd-status${active ? "" : " is-off"}">${
+        active ? "Active" : "Inactive"
+      }</span>`;
+    }
+
+    function editURL(id) {
+      return (root.dataset.editUrl || "").replace(
+        "999999999",
+        String(id)
+      );
+    }
+
+    function actions(item) {
+      const id = Number(item.id);
+      let html = `
+        <button type="button" class="rmd-icon-btn"
+          data-rmd-action="details" data-id="${id}"
+          title="View all fields" aria-label="View all fields"
+          aria-expanded="false">${ICONS.view}</button>
+      `;
+      if (can.edit) {
+        html += `
+          <a class="rmd-icon-btn"
+            href="${escapeHTML(editURL(id))}"
+            hx-boost="false"
+            title="Edit record" aria-label="Edit record">
+            ${ICONS.edit}
+          </a>
+        `;
+      }
+      if (can.delete && !ratePage) {
+        html += `
+          <button class="rmd-icon-btn is-danger" type="button"
+            data-rmd-action="delete" data-id="${id}"
+            title="Delete record" aria-label="Delete record">
+            ${ICONS.delete}
+          </button>
+        `;
+      }
+      return `<div class="rmd-row-actions">${html}</div>`;
+    }
+
+    function cells(item) {
+      const name = escapeHTML(item.name || "—");
+      const code = escapeHTML(item.code || "");
+      const author = escapeHTML(
+        item.created_by_username || "Legacy record"
+      );
+      const title = `<strong class="rmd-row-title">${name}</strong>${
+        code ? `<small class="rmd-row-subtitle">${code}</small>` : ""
+      }`;
+
+      if (kind === "categories") {
+        return [
+          title,
+          escapeHTML(valueText(item, "product_type")),
+          statusMarkup(item.is_active),
+          author
+        ];
+      }
+      if (kind === "products") {
+        return [
+          title,
+          `${escapeHTML(item.category_label || "—")}
+           <small class="rmd-row-subtitle">${
+             escapeHTML(item.unit_label || "—")
+           }</small>`,
+          statusMarkup(item.is_active),
+          author
+        ];
+      }
+      if (ratePage) {
+        return [
+          title,
+          escapeHTML(item.category_label || "—"),
+          escapeHTML(item.unit_label || "—"),
+          escapeHTML(
+            valueText(
+              item,
+              kind === "sales-rates" ? "sales_rate" : "purchase_rate"
+            )
+          ),
+          author
+        ];
+      }
+      if (kind === "godowns") {
+        return [
+          escapeHTML(item.number || "—") +
+            `<small class="rmd-row-subtitle">${name}</small>`,
+          escapeHTML(item.address || "—"),
+          escapeHTML(item.incharge || "—"),
+          statusMarkup(item.is_active),
+          author
+        ];
+      }
+      return [
+        title,
+        `${escapeHTML(item.phone || "—")}
+         <small class="rmd-row-subtitle">${
+           escapeHTML(item.email || "")
+         }</small>`,
+        statusMarkup(item.is_active),
+        author
+      ];
+    }
+
+    function detailMarkup(item) {
+      return COLUMNS[kind].map(
+        ([key, label]) => `
+          <div class="rmd-detail-field">
+            <dt>${escapeHTML(label)}</dt>
+            <dd>${escapeHTML(valueText(item, key))}</dd>
+          </div>
+        `
+      ).join("");
+    }
+
+    function renderRecord(item) {
+      const id = Number(item.id);
+      const row = document.createElement("tr");
+      row.dataset.recordId = String(id);
+      row.innerHTML = cells(item).map(
+        (value) => `<td>${value}</td>`
+      ).join("") + `<td>${actions(item)}</td>`;
+      $("rmdRows").append(row);
+
+      const detail = document.createElement("tr");
+      detail.id = `rmdDetail${id}`;
+      detail.className = "rmd-detail-row";
+      detail.hidden = true;
+      detail.innerHTML = `
+        <td class="rmd-detail-cell"
+          colspan="${HEADERS[kind].length + 1}">
+          <dl class="rmd-detail-grid">
+            ${detailMarkup(item)}
+          </dl>
+        </td>
+      `;
+      $("rmdRows").append(detail);
+
+      const card = document.createElement("article");
+      card.className = "rmd-card";
+      card.dataset.recordId = String(id);
+      card.innerHTML = `
+        <div class="rmd-card-head">
+          <div>
+            <strong>${escapeHTML(item.name || "—")}</strong>
+            <small>${escapeHTML(item.code || item.number || "")}</small>
+          </div>
+          ${statusMarkup(item.is_active)}
+        </div>
+        <dl class="rmd-card-fields">
+          <div>
+            <dt>Created by</dt>
+            <dd>${escapeHTML(item.created_by_username || "Legacy record")}</dd>
+          </div>
+          <div>
+            <dt>Entry Date</dt>
+            <dd>${escapeHTML(valueText(item, "created_at"))}</dd>
+          </div>
+        </dl>
+        <details>
+          <summary>All record details</summary>
+          <dl class="rmd-card-fields">
+            ${COLUMNS[kind].map(([key, label]) => `
+              <div>
+                <dt>${escapeHTML(label)}</dt>
+                <dd>${escapeHTML(valueText(item, key))}</dd>
+              </div>
+            `).join("")}
+          </dl>
+        </details>
+        <div class="rmd-card-actions">
+          ${can.edit
+            ? `<a href="${escapeHTML(editURL(id))}"
+                 class="rmd-btn" hx-boost="false">Edit</a>`
+            : ""}
+          ${can.delete && !ratePage
+            ? `<button type="button" class="rmd-icon-btn is-danger"
+                 data-rmd-action="delete" data-id="${id}"
+                 aria-label="Delete" title="Delete">
+                 ${ICONS.delete}
+               </button>`
+            : ""}
+        </div>
+      `;
+      $("rmdCards").append(card);
+    }
+
+    function resetList() {
+      state.generation++;
+      state.controller?.abort();
+      state.controller = null;
+      state.loading = false;
+      state.page = 1;
+      state.hasMore = true;
+      state.items.clear();
+      state.query = $("rmdSearch").value.trim().slice(0, 100);
+      $("rmdRows").replaceChildren();
+      $("rmdCards").replaceChildren();
+      $("rmdHead").innerHTML = `
+        <tr>
+          ${[...HEADERS[kind], "Actions"].map(
+            (title) => `<th scope="col">${escapeHTML(title)}</th>`
+          ).join("")}
+        </tr>
+      `;
+      $("rmdCount").textContent = "Loading records...";
+      show($("rmdEmpty"), false);
+      show($("rmdError"), false);
+      show($("rmdEnd"), false);
+      show($("rmdLoadMore"), false);
+      show($("rmdLoading"), true);
+      loadNext();
+    }
+
+    async function loadNext() {
+      if (
+        state.loading ||
+        !state.hasMore ||
+        !state.page ||
+        !$("rmdError").hidden
+      ) return;
+
+      state.loading = true;
+      const token = state.generation;
+      const page = state.page;
+      const controller = new AbortController();
+      state.controller = controller;
+      show($("rmdLoading"), true);
+
+      try {
+        const params = new URLSearchParams({
+          q: state.query,
+          status: state.status,
+          sort: state.sort,
+          page: String(page)
+        });
+        const payload = await apiJSON(
+          `${route("data/")}?${params}`,
+          { signal: controller.signal }
+        );
+        if (token !== state.generation) return;
+        if (!Array.isArray(payload.items)) {
+          throw new Error("Invalid register response.");
+        }
+
+        for (const item of payload.items) {
+          if (!isValidId(item.id) || state.items.has(Number(item.id))) {
+            continue;
+          }
+          state.items.set(Number(item.id), item);
+          renderRecord(item);
+        }
+
+        state.hasMore = Boolean(payload.has_more);
+        const next = Number(payload.next_page);
+        state.page =
+          state.hasMore && Number.isSafeInteger(next) && next > page
+            ? next : null;
+        if (!state.page) state.hasMore = false;
+        $("rmdCount").textContent =
+          `${Number(payload.count || 0)} records`;
+        show($("rmdEmpty"), state.items.size === 0);
+        show(
+          $("rmdEnd"),
+          !state.hasMore && state.items.size > 0
+        );
+        show(
+          $("rmdLoadMore"),
+          state.hasMore && !state.observer
+        );
+      } catch (error) {
+        if (
+          token === state.generation &&
+          error.name !== "AbortError"
+        ) {
+          show($("rmdError"), true);
+          toast(
+            error.message || "Unable to load records.",
+            true
+          );
+        }
+      } finally {
+        if (token === state.generation) {
+          state.loading = false;
+          show($("rmdLoading"), false);
+          if (
+            state.hasMore &&
+            state.observer &&
+            $("rmdError").hidden &&
+            $("rmdSentinel").getBoundingClientRect().top <
+              window.innerHeight + 250
+          ) {
+            queueMicrotask(loadNext);
+          }
+        }
+      }
+    }
+
+    function closeSuggestions() {
+      state.suggestionOpen = false;
+      state.suggestionController?.abort();
+      show($("rmdSuggestions"), false);
+      $("rmdSearch")?.setAttribute("aria-expanded", "false");
+      state.suggestionIndex = -1;
+    }
+
+    function renderSuggestions() {
+      const host = $("rmdSuggestions");
+      if (!host || !state.suggestionOpen) return;
+      host.replaceChildren();
+
+      const caption = document.createElement("div");
+      caption.className = "rmd-suggestions-caption";
+      caption.textContent = $("rmdSearch").value.trim()
+        ? "Matching records" : "Available records";
+      host.append(caption);
+
+      const items = [...state.suggestions.values()];
+      if (!items.length && !state.suggestionLoading) {
+        const empty = document.createElement("p");
+        empty.textContent = "No matching records";
+        host.append(empty);
+      }
+
+      for (const item of items) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "rmd-suggestion";
+        button.dataset.suggestionId = String(item.id);
+
+        const title = document.createElement("strong");
+        title.textContent = item.name || item.number || "Record";
+
+        const subtitle = document.createElement("small");
+        subtitle.textContent = [
+          item.code,
+          item.category_label,
+          item.created_by_username
+        ].filter(Boolean).join(" · ") || "Master Data";
+
+        button.append(title, subtitle);
+        button.addEventListener("click", () => {
+          $("rmdSearch").value =
+            item.name || item.number || "";
+          show(
+            $("rmdClearSearch"),
+            Boolean($("rmdSearch").value)
+          );
+          closeSuggestions();
+          resetList();
+        });
+        host.append(button);
+      }
+
+      if (state.suggestionLoading) {
+        const loading = document.createElement("div");
+        loading.className = "rmd-suggestion-loading";
+        loading.textContent = "Loading suggestions...";
+        host.append(loading);
+      }
+      if (state.suggestionHasMore && !state.suggestionLoading) {
+        const more = document.createElement("button");
+        more.type = "button";
+        more.className = "rmd-suggestion-footer-btn";
+        more.textContent = "Load more results";
+        more.addEventListener(
+          "click",
+          () => loadSuggestions(true)
+        );
+        host.append(more);
+      }
+    }
+
+    async function loadSuggestions(append = false) {
+      if (!state.suggestionOpen) return;
+
+      if (!append) {
+        state.suggestionGeneration++;
+        state.suggestionController?.abort();
+        state.suggestions.clear();
+        state.suggestionPage = 1;
+        state.suggestionHasMore = true;
+        state.suggestionLoading = false;
+      }
+      if (
+        state.suggestionLoading ||
+        !state.suggestionHasMore ||
+        !state.suggestionPage
+      ) return;
+
+      const token = state.suggestionGeneration;
+      const page = state.suggestionPage;
+      const query = $("rmdSearch").value.trim().slice(0, 100);
+      state.suggestionLoading = true;
+
+      const controller = new AbortController();
+      state.suggestionController = controller;
+      renderSuggestions();
+
+      try {
+        const params = new URLSearchParams({
+          page: String(page),
+          q: query,
+          status: "all",
+          sort: "name"
+        });
+        const result = await apiJSON(
+          `${route("data/")}?${params}`,
+          { signal: controller.signal }
+        );
+        if (
+          token !== state.suggestionGeneration ||
+          !state.suggestionOpen ||
+          $("rmdSearch").value.trim().slice(0, 100) !== query
+        ) return;
+
+        for (const item of result.items || []) {
+          if (isValidId(item.id)) {
+            state.suggestions.set(Number(item.id), item);
+          }
+        }
+
+        state.suggestionHasMore = Boolean(result.has_more);
+        const next = Number(result.next_page);
+        state.suggestionPage =
+          state.suggestionHasMore &&
+          Number.isSafeInteger(next) && next > page
+            ? next : null;
+        if (!state.suggestionPage) {
+          state.suggestionHasMore = false;
+        }
+      } catch (error) {
+        if (
+          error.name !== "AbortError" &&
+          token === state.suggestionGeneration
+        ) {
+          state.suggestionHasMore = false;
+          toast(
+            error.message || "Unable to load suggestions.",
+            true
+          );
+        }
+      } finally {
+        if (token === state.suggestionGeneration) {
+          state.suggestionLoading = false;
+          renderSuggestions();
+        }
+      }
+    }
+
+    function openSuggestions() {
+      state.suggestionOpen = true;
+      show($("rmdSuggestions"), true);
+      $("rmdSearch").setAttribute("aria-expanded", "true");
+      loadSuggestions();
+    }
+
+    function auditFields(names) {
+      if (!Array.isArray(names) || !names.length) {
+        return "—";
+      }
+      return `
+        <details class="rmd-audit-changes">
+          <summary>
+            ${names.length} field${names.length === 1 ? "" : "s"} changed
+          </summary>
+          <div class="rmd-audit-tags">
+            ${names.map((field) => `
+              <span class="rmd-audit-tag">${
+                escapeHTML(field.replace(/_/g, " "))
+              }</span>
+            `).join("")}
+          </div>
+        </details>
+      `;
+    }
+
+    function renderAudit(event) {
+      const date = new Date(event.date);
+      const stamp = Number.isFinite(date.getTime())
+        ? `<time class="rmd-audit-time">
+             <strong>${
+               escapeHTML(date.toLocaleDateString())
+             }</strong>
+             <span>${
+               escapeHTML(date.toLocaleTimeString())
+             }</span>
+           </time>`
+        : "—";
+      const action = escapeHTML(event.action || "—");
+      const record = escapeHTML(event.record_label || "—");
+      const username = escapeHTML(event.username || "—");
+      const changes = auditFields(event.changed_fields);
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${action}</td>
+        <td>${record}</td>
+        <td>${username}</td>
+        <td>${changes}</td>
+        <td>${stamp}</td>
+      `;
+      $("rmdAuditRows").append(row);
+
+      const card = document.createElement("article");
+      card.className = "rmd-card rmd-audit-card";
+      card.innerHTML = `
+        <div class="rmd-card-head">
+          <strong>${record}</strong>
+          <span>${action}</span>
+        </div>
+        <dl class="rmd-card-fields">
+          <div>
+            <dt>User</dt>
+            <dd>${username}</dd>
+          </div>
+          <div>
+            <dt>When</dt>
+            <dd>${stamp}</dd>
+          </div>
+        </dl>
+        ${changes}
+      `;
+      $("rmdAuditCards").append(card);
+    }
+
+    function resetAudit() {
+      state.auditGeneration++;
+      state.auditController?.abort();
+      state.auditPage = 1;
+      state.auditHasMore = true;
+      state.auditLoading = false;
+      state.auditItems.clear();
+      $("rmdAuditRows").replaceChildren();
+      $("rmdAuditCards").replaceChildren();
+      show($("rmdAuditError"), false);
+      show($("rmdAuditMore"), false);
+      show($("rmdAuditEmpty"), false);
+      if ($("rmdActivityDetails")?.open) {
+        loadAudit();
+      }
+    }
+
+    async function loadAudit() {
+      if (
+        !root.dataset.audit ||
+        state.auditLoading ||
+        !state.auditHasMore ||
+        !state.auditPage
+      ) return;
+
+      state.auditLoading = true;
+      const token = state.auditGeneration;
+      const page = state.auditPage;
+      const controller = new AbortController();
+      state.auditController = controller;
+      show($("rmdAuditLoading"), true);
+
+      try {
+        const params = new URLSearchParams({
+          kind,
+          page: String(page)
+        });
+        const data = await apiJSON(
+          `${root.dataset.audit}?${params}`,
+          { signal: controller.signal }
+        );
+        if (token !== state.auditGeneration) return;
+
+        for (const item of data.items || []) {
+          if (
+            !isValidId(item.id) ||
+            state.auditItems.has(Number(item.id))
+          ) continue;
+          state.auditItems.add(Number(item.id));
+          renderAudit(item);
+        }
+
+        state.auditHasMore = Boolean(data.has_more);
+        const next = Number(data.next_page);
+        state.auditPage =
+          state.auditHasMore &&
+          Number.isSafeInteger(next) && next > page
+            ? next : null;
+        if (!state.auditPage) {
+          state.auditHasMore = false;
+        }
+        show(
+          $("rmdAuditEmpty"),
+          state.auditItems.size === 0
+        );
+        show(
+          $("rmdAuditMore"),
+          state.auditHasMore
+        );
+      } catch (error) {
+        if (
+          token === state.auditGeneration &&
+          error.name !== "AbortError"
+        ) {
+          show($("rmdAuditError"), true);
+          toast(
+            error.message || "Unable to load activity.",
+            true
+          );
+        }
+      } finally {
+        if (token === state.auditGeneration) {
+          state.auditLoading = false;
+          show($("rmdAuditLoading"), false);
+        }
+      }
+    }
+
+    function closeDelete() {
+      show($("rmdDeleteModal"), false);
+      document.body.style.overflow = state.previousOverflow;
+      state.deleting = null;
+      show($("rmdDeleteError"), false);
+      state.previousFocus?.focus?.();
+    }
+
+    function askDelete(item) {
+      if (!can.delete || ratePage || !$("rmdDeleteModal")) {
+        return;
+      }
+      state.deleting = item;
+      state.previousFocus = document.activeElement;
+      state.previousOverflow =
+        document.body.style.overflow;
+      $("rmdDeleteMessage").textContent =
+        `Delete “${item.name || item.number}”? Username and ` +
+        "record details remain in Activity History.";
+      show($("rmdDeleteModal"), true);
+      document.body.style.overflow = "hidden";
+      $("rmdDeleteConfirm").focus();
+    }
+
+    async function deleteRecord() {
+      if (!state.deleting) return;
+      const button = $("rmdDeleteConfirm");
+      saving(button, true);
+
+      try {
+        const response = await apiJSON(
+          route(`${Number(state.deleting.id)}/delete/`),
+          { method: "POST", body: new FormData() }
+        );
+        closeDelete();
+        toast(
+          response.message || "Record deleted successfully."
+        );
+        resetList();
+        resetAudit();
+      } catch (error) {
+        $("rmdDeleteError").textContent = error.message;
+        show($("rmdDeleteError"), true);
+        toast(error.message, true);
+      } finally {
+        saving(button, false);
+      }
+    }
+
+    function initList() {
+      const search = $("rmdSearch");
+      const clear = $("rmdClearSearch");
+      if (!search) return;
+
+      search.addEventListener("focus", openSuggestions);
+      search.addEventListener("click", () => {
+        if (!state.suggestionOpen) openSuggestions();
+      });
+      search.addEventListener("input", () => {
+        clearTimeout(state.searchTimer);
+        clearTimeout(state.suggestionTimer);
+        state.suggestionController?.abort();
+        show(clear, Boolean(search.value));
+
+        state.searchTimer = setTimeout(
+          resetList,
+          240
+        );
+        state.suggestionTimer = setTimeout(() => {
+          if (!state.suggestionOpen) {
+            openSuggestions();
+          } else {
+            loadSuggestions();
+          }
+        }, 210);
+      });
+
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeSuggestions();
+          return;
+        }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          const options = [
+            ...$("rmdSuggestions").querySelectorAll(
+              "[data-suggestion-id]"
+            )
+          ];
+          const chosen = options[state.suggestionIndex];
+          if (chosen) chosen.click();
+          else {
+            closeSuggestions();
+            resetList();
+          }
+        }
+        if (
+          event.key === "ArrowDown" ||
+          event.key === "ArrowUp"
+        ) {
+          event.preventDefault();
+          const options = [
+            ...$("rmdSuggestions").querySelectorAll(
+              "[data-suggestion-id]"
+            )
+          ];
+          if (!options.length) {
+            openSuggestions();
+            return;
+          }
+          state.suggestionIndex = (
+            state.suggestionIndex +
+            (event.key === "ArrowDown" ? 1 : -1) +
+            options.length
+          ) % options.length;
+
+          options.forEach((option, i) =>
+            option.classList.toggle(
+              "is-highlighted",
+              i === state.suggestionIndex
+            )
+          );
+        }
+      });
+
+      clear?.addEventListener("click", () => {
+        search.value = "";
+        clearTimeout(state.searchTimer);
+        show(clear, false);
+        resetList();
+        search.focus();
+      });
+
+      root.addEventListener("pointerdown", (event) => {
+        if (!event.target.closest(".rmd-search-wrap")) {
+          closeSuggestions();
+        }
+      });
+
+      $("rmdStatus")?.addEventListener("change", (event) => {
+        state.status = event.target.value;
+        resetList();
+      });
+      $("rmdSort")?.addEventListener("change", (event) => {
+        state.sort = event.target.value;
+        resetList();
+      });
+      $("rmdRetry")?.addEventListener("click", () => {
+        show($("rmdError"), false);
+        loadNext();
+      });
+      $("rmdLoadMore")?.addEventListener(
+        "click",
+        loadNext
+      );
+
+      root.addEventListener("click", (event) => {
+        if (event.target.closest("[data-rmd-delete-close]")) {
+          closeDelete();
+          return;
+        }
+        const button = event.target.closest("[data-rmd-action]");
+        if (!button) return;
+        const item = state.items.get(Number(button.dataset.id));
+        if (!item) return;
+
+        if (button.dataset.rmdAction === "delete") {
+          askDelete(item);
+        } else if (button.dataset.rmdAction === "details") {
+          const row = $(`rmdDetail${item.id}`);
+          if (!row) return;
+          show(row, row.hidden);
+          button.setAttribute(
+            "aria-expanded",
+            String(!row.hidden)
+          );
+        }
+      });
+
+      $("rmdDeleteConfirm")?.addEventListener(
+        "click",
+        deleteRecord
+      );
+
+      $("rmdActivityDetails")?.addEventListener("toggle", () => {
+        if (
+          $("rmdActivityDetails").open &&
+          !state.auditItems.size
+        ) {
+          resetAudit();
+        }
+      });
+      $("rmdAuditMore")?.addEventListener(
+        "click",
+        loadAudit
+      );
+      $("rmdAuditRetry")?.addEventListener("click", () => {
+        show($("rmdAuditError"), false);
+        loadAudit();
+      });
+
+      if ("IntersectionObserver" in window) {
+        state.observer = new IntersectionObserver(
+          (entries) => {
+            if (
+              entries.some(
+                (entry) => entry.isIntersecting
+              ) &&
+              $("rmdError").hidden
+            ) {
+              loadNext();
+            }
+          },
+          { rootMargin: "250px" }
+        );
+        state.observer.observe($("rmdSentinel"));
+      } else {
+        show($("rmdLoadMore"), true);
+      }
+
+      const result = new URLSearchParams(
+        window.location.search
+      ).get("result");
+
+      if (["created", "updated"].includes(result)) {
+        toast(
+          result === "created"
+            ? "Record created successfully."
+            : "Record updated successfully."
+        );
+        const current = new URL(window.location.href);
+        current.searchParams.delete("result");
+        history.replaceState({}, "", current.toString());
+      }
+      resetList();
+    }
+
+    root.querySelectorAll("select[data-rmd-select]").forEach(
+      (select, i) => enhanceSelect(select, i + 1)
+    );
+    document.addEventListener("pointerdown", (event) => {
+      if (
+        state.dropdown &&
+        !state.dropdown.wrapper.contains(event.target)
+      ) {
+        state.dropdown.close();
       }
     });
+
+    if (mode === "form") {
+      $("rmdUnit")?.addEventListener(
+        "change",
+        updateInlineUnit
+      );
+      $("rmdAddUnit")?.addEventListener(
+        "click",
+        submitNewUnit
+      );
+      updateInlineUnit();
+
+      $("rmdForm")?.addEventListener("input", (event) => {
+        const field = event.target.closest(".rmd-field");
+        if (field?.classList.contains("has-error")) {
+          field.classList.remove("has-error");
+          field.querySelector(".rmd-field-error-message")?.remove();
+          event.target.removeAttribute("aria-invalid");
+        }
+      });
+    } else {
+      initList();
+    }
+
+    window.addEventListener("pagehide", () => {
+      clearTimeout(state.searchTimer);
+      clearTimeout(state.suggestionTimer);
+      clearTimeout(state.toastTimer);
+      state.controller?.abort();
+      state.suggestionController?.abort();
+      state.auditController?.abort();
+      state.observer?.disconnect();
+    }, { once: true });
   }
 
-  if (mode === "list") setupList();
-  else setupForm();
+  function safeBoot() {
+    try {
+      boot();
+    } catch (error) {
+      console.error("Master Data failed to initialize:", error);
+      const root = document.getElementById("riceMasterData");
+      const box = root?.querySelector("#rmdFormError");
+      if (box) {
+        box.textContent =
+          "An interface script failed to initialize. The form can still " +
+          "be submitted securely using the Submit button.";
+        box.hidden = false;
+      }
+    }
+  }
 
-  window.addEventListener("pagehide", () => {
-    clearTimeout(state.searchTimer);
-    clearTimeout(state.hints.timer);
-    clearTimeout(state.toastTimer);
-    state.request?.abort();
-    state.hints.controller?.abort();
-    state.audit.controller?.abort();
-    state.observer?.disconnect();
-    tip.remove();
-  }, { once: true });
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      safeBoot,
+      { once: true }
+    );
+  } else {
+    safeBoot();
+  }
+
+  document.addEventListener("htmx:afterSwap", safeBoot);
 })();

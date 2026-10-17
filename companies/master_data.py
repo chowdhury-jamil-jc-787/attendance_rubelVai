@@ -5,6 +5,8 @@ contracts and C07/C08 foreign keys remain intact. Master writes and activity
 logs share one atomic transaction; usernames are always taken from request.user.
 """
 
+from uuid import uuid4
+
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -12,7 +14,7 @@ from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError, RestrictedError
-from django.http import Http404, JsonResponse
+from django.http import Http404, JsonResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_POST
 
@@ -33,17 +35,17 @@ MODULE_KEY = "master-data"
 KINDS = {
     "categories": (
         MasterCategory,
-        ("name", "description", "is_bag", "is_card", "product_type", "is_sale_item", "is_active"),
+        ("name", "description", "is_bag", "is_card", "product_type", "interest_rate", "report_type_sl", "is_sale_item", "is_active"),
     ),
     # Units are retained as a data dependency but have no standalone screen.
     "units": (MasterUnit, ("name", "symbol", "is_active")),
     "products": (
         MasterProduct,
         (
-            "name", "code", "category", "unit", "secondary_unit", "units_per_bag",
+            "name", "code", "category", "unit", "additional_category", "secondary_unit", "units_per_bag",
             "units_per_mon", "kg_weight", "minimum_price", "alert_quantity",
-            "unit_project_name", "empty_bag_product", "insert_card", "bag_size",
-            "purchase_rate", "sales_rate", "is_active",
+            "unit_project_name", "empty_bag_product", "insert_card", "insert_bag", "bag_size",
+            "purchase_rate", "sales_rate", "purchase_rate_bag", "sales_rate_bag", "is_active",
         ),
     ),
     "suppliers": (MasterSupplier, ("name", "phone", "email", "address", "is_active")),
@@ -71,15 +73,15 @@ SECTION_TITLES = {
     "suppliers": "Supplier Information",
 }
 SECTION_DESCRIPTIONS = {
-    "categories": "Create categories and define bag, card, sale-item and product-type settings.",
-    "products": "Register products, weights, conversion quantities, stock alerts and rates.",
+    "categories": "Set category type, bag/card rules, interest metadata and report classification.",
+    "products": "Register products, bag and unit pricing, conversions, stock alerts and packaging.",
     "sales-rates": "Review and edit sales rates for products in this company.",
     "purchase-rates": "Review and edit purchase rates for products in this company.",
     "godowns": "Register godowns with their number, name, location and incharge.",
     "suppliers": "Maintain company-specific supplier information.",
 }
-BOOL_FIELDS = {"is_active", "is_bag", "is_card", "is_sale_item", "insert_card"}
-RELATED_FIELDS = {"category", "unit", "empty_bag_product"}
+BOOL_FIELDS = {"is_active", "is_bag", "is_card", "is_sale_item", "insert_card", "insert_bag"}
+RELATED_FIELDS = {"category", "unit", "empty_bag_product", "additional_category"}
 
 
 class _FormRejected(Exception):
@@ -127,11 +129,15 @@ def _form(kind, company, *args, **kwargs):
     if kind == "products":
         selected = form.instance
         category_id = getattr(selected, "category_id", None)
+        additional_category_id = getattr(selected, "additional_category_id", None)
         unit_id = getattr(selected, "unit_id", None)
         empty_bag_id = getattr(selected, "empty_bag_product_id", None)
         form.fields["category"].queryset = MasterCategory.objects.filter(
             company=company,
         ).filter(Q(is_active=True) | Q(pk=category_id))
+        form.fields["additional_category"].queryset = MasterCategory.objects.filter(
+            company=company,
+        ).filter(Q(is_active=True) | Q(pk=additional_category_id))
         form.fields["unit"].queryset = MasterUnit.objects.filter(
             company=company,
         ).filter(Q(is_active=True) | Q(pk=unit_id))
@@ -212,6 +218,13 @@ def master_data_home(request, slug):
     )
     return render(request, "backend/companies/master_data.html", {
         "company": company,
+        "server_notice": (
+            "Record created successfully."
+            if request.GET.get("result") == "created"
+            else "Record updated successfully."
+            if request.GET.get("result") == "updated"
+            else ""
+        ),
         "initial_tab": section,
         "section_title": SECTION_TITLES[section],
         "section_description": SECTION_DESCRIPTIONS[section],
@@ -305,6 +318,63 @@ def _new_inline_unit(request, access, form_data):
     return data
 
 
+def _browser_form_post(request):
+    """Accept direct browser form posts without changing existing JSON APIs."""
+    return (
+        "text/html" in request.headers.get("Accept", "")
+        and request.headers.get("X-Requested-With", "") != "XMLHttpRequest"
+    )
+
+
+def _save_validation_response(request, access, kind, instance, errors, message, status):
+    """Render server-side validation when JavaScript was blocked or failed."""
+    if not _browser_form_post(request) or kind == "units":
+        return JsonResponse({
+            "success": False, "message": message, "errors": errors,
+        }, status=status)
+
+    # Retain user-entered data without copying user-controlled audit fields.
+    # The real saved instance is not modified by this presentation object.
+    from types import SimpleNamespace
+    preview = {}
+    base_keys = set(KINDS.get(kind, (None, ()))[1]) | {
+        "id", "pk", "created_at", "created_by_username", "updated_by_username",
+        "category", "unit", "name", "code", "number", "incharge",
+        "purchase_rate", "sales_rate",
+    }
+    for key in base_keys:
+        preview[key] = getattr(instance, key, None) if instance is not None else None
+    for key in (KINDS[kind][1] if kind in KINDS else ()):
+        if key not in request.POST:
+            continue
+        value = request.POST.get(key, "")
+        if key in BOOL_FIELDS:
+            preview[key] = value.lower() in ("1", "true", "yes", "on")
+        elif key in RELATED_FIELDS:
+            try:
+                preview[key + "_id"] = int(value)
+            except (ValueError, TypeError):
+                preview[key + "_id"] = None
+        else:
+            preview[key] = value
+    if instance is not None:
+        preview["pk"] = instance.pk
+        preview["id"] = instance.pk
+    context = _edit_context(access, kind, instance)
+    context["record"] = SimpleNamespace(**preview)
+    context["form_error_message"] = message
+    context["form_error_fields"] = {
+        field: [
+            item.get("message", str(item)) if isinstance(item, dict) else str(item)
+            for item in (values if isinstance(values, (list, tuple)) else [values])
+        ]
+        for field, values in (errors or {}).items()
+    }
+    return render(
+        request, "backend/companies/master_data_form.html", context, status=status,
+    )
+
+
 @login_required
 @require_POST
 def master_data_save(request, slug, kind):
@@ -322,6 +392,7 @@ def master_data_save(request, slug, kind):
     access = _access(request, slug, "edit" if record_id else "create")
     model = _model_for(kind)
 
+    instance = None
     try:
         with transaction.atomic():
             instance = (
@@ -333,6 +404,48 @@ def master_data_save(request, slug, kind):
             before = _serialize(instance, kind) if instance else None
             data = request.POST
             if kind == "products":
+                # A Short Name / ID is optional in the registration form, but
+                # existing purchases and stock movements rely on a stable,
+                # unique product code. Generate one only when a new record
+                # omits it; never overwrite an existing code on an edit.
+                data = data.copy()
+                if not str(data.get("code", "")).strip():
+                    data["code"] = (
+                        instance.code if instance is not None and instance.code
+                        else "PRD-" + uuid4().hex.upper()
+                    )
+
+                # The legacy additional-category field remains in the model
+                # and older JSON API. It is no longer displayed in the new UI.
+                # If absent from a submitted form, preserve any existing value
+                # instead of silently deleting an older record's association.
+                if instance is not None and "additional_category" not in data:
+                    data["additional_category"] = str(instance.additional_category_id or "")
+
+                # On initial registration, rates are configured later in their
+                # dedicated pages. Keep old prices intact when editing.
+                if not record_id:
+                    for field, default in (
+                        ("purchase_rate", "0.00"), ("sales_rate", "0.00"),
+                        ("purchase_rate_bag", "0.00"), ("sales_rate_bag", "0.00"),
+                        ("units_per_bag", "1"), ("units_per_mon", "40"),
+                    ):
+                        if not str(data.get(field, "")).strip():
+                            data[field] = default
+                else:
+                    # The normal Product edit form or older API clients may
+                    # omit rates. A ModelForm otherwise treats missing required
+                    # rates as blank and rejects the update (or clears optional
+                    # bag rates). Only explicitly submitted rates may change.
+                    # The Sales/Purchase Rate screens still edit their single
+                    # respective rate through RATE_KINDS above.
+                    for field in (
+                        "purchase_rate", "sales_rate",
+                        "purchase_rate_bag", "sales_rate_bag",
+                    ):
+                        if field not in data:
+                            current_value = getattr(instance, field)
+                            data[field] = "" if current_value is None else str(current_value)
                 data = _new_inline_unit(request, access, data)
             form = _form(kind, access.company, data, instance=instance)
             if not form.is_valid():
@@ -357,20 +470,24 @@ def master_data_save(request, slug, kind):
                 action=action, before=before, after=after,
             )
     except _FormRejected as exc:
-        return JsonResponse({
-            "success": False, "message": exc.message, "errors": exc.errors,
-        }, status=400)
+        return _save_validation_response(
+            request, access, kind, instance, exc.errors, exc.message, 400,
+        )
     except ValidationError as exc:
-        return JsonResponse({
-            "success": False,
-            "message": "Please review the entered values.",
-            "errors": exc.message_dict if hasattr(exc, "message_dict") else {"__all__": exc.messages},
-        }, status=400)
+        return _save_validation_response(
+            request, access, kind, instance,
+            exc.message_dict if hasattr(exc, "message_dict") else {"__all__": exc.messages},
+            "Please review the entered values.", 400,
+        )
     except IntegrityError:
-        return JsonResponse({
-            "success": False,
-            "message": "A record with the same identifying information already exists.",
-        }, status=409)
+        return _save_validation_response(
+            request, access, kind, instance, {},
+            "A record with the same identifying information already exists.", 409,
+        )
+    if _browser_form_post(request) and kind != "units":
+        from django.urls import reverse
+        target = reverse(_list_route_name(kind), kwargs={"slug": access.company.slug})
+        return HttpResponseRedirect(target + ("?result=updated" if record_id else "?result=created"))
     return JsonResponse({
         "success": True,
         "item": after,
@@ -484,6 +601,7 @@ def _edit_context(access, kind, record=None):
         "can_create_master": access.can_module(MODULE_KEY, "create"),
         "can_edit_master": access.can_module(MODULE_KEY, "edit"),
         "category_options": model_form.fields["category"].queryset if kind == "products" else (),
+        "additional_category_options": model_form.fields["additional_category"].queryset if kind == "products" else (),
         "unit_options": model_form.fields["unit"].queryset if kind == "products" else (),
         "empty_bag_options": model_form.fields["empty_bag_product"].queryset if kind == "products" else (),
         "incharge_options": [
