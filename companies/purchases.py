@@ -14,6 +14,7 @@ from django.core.paginator import Paginator
 from django.views.decorators.http import require_GET, require_POST
 
 from .company_access import get_company_access
+from .activity_audit import record_company_activity
 from .models import CompanyModule, MasterGodown, MasterProduct, MasterSupplier, PurchaseOrder, PurchaseOrderItem
 
 MODULE_KEY = "purchasing"
@@ -163,7 +164,9 @@ def purchase_save(request, slug):
                 purchase = get_object_or_404(PurchaseOrder.objects.select_for_update(), company=company, pk=purchase_id)
                 if purchase.status != PurchaseOrder.Status.DRAFT:
                     return _json_error("Only draft purchases can be edited.", 409)
+                audit_before = _serialize(purchase, with_items=True)
             else:
+                audit_before = None
                 # Per-company sequence is allocated under a company row lock.
                 from .models import Company
                 Company.objects.select_for_update().get(pk=company.pk)
@@ -187,6 +190,14 @@ def purchase_save(request, slug):
                                   quantity=qty, rate=rate, line_total=line_total, sort_order=index)
                 for index, (product, qty, rate, line_total) in enumerate(items)
             ])
+            record_company_activity(
+                company=company, actor=request.user, module_key=MODULE_KEY,
+                entity_type="purchases", record_pk=purchase.pk,
+                record_label=purchase.number,
+                action="update" if purchase_id else "create",
+                before=audit_before,
+                after=_serialize(purchase, with_items=True),
+            )
     except IntegrityError:
         return _json_error("Could not save this purchase. Please retry.", 409)
     return JsonResponse({"success": True, "message": "Draft saved successfully.", "id": purchase.pk})
@@ -204,6 +215,7 @@ def purchase_transition(request, slug, purchase_id, operation):
             return _json_error("Only a draft purchase can change status.", 409)
         if not purchase.items.exists():
             return _json_error("Cannot confirm an empty purchase.")
+        audit_before = _serialize(purchase)
         if operation == "confirm":
             purchase.status = PurchaseOrder.Status.CONFIRMED
             purchase.confirmed_by = request.user
@@ -217,4 +229,10 @@ def purchase_transition(request, slug, purchase_id, operation):
             purchase.updated_by = request.user
             purchase.updated_by_username = request.user.get_username()
             purchase.save(update_fields=["status", "updated_by", "updated_by_username", "updated_at"])
+        record_company_activity(
+            company=access.company, actor=request.user, module_key=MODULE_KEY,
+            entity_type="purchases", record_pk=purchase.pk,
+            record_label=purchase.number, action=operation,
+            before=audit_before, after=_serialize(purchase),
+        )
     return JsonResponse({"success": True, "message": f"Purchase {purchase.status}."})

@@ -649,3 +649,53 @@ class StockMovement(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValueError("Stock movements cannot be deleted.")
+
+
+class CompanyActivityEvent(models.Model):
+    """Append-only activity history for company ERP data writes.
+
+    A username snapshot survives account rename/removal. Model-level controls
+    prevent normal save/delete changes; business code must not bulk-update or
+    bulk-delete these events.
+    """
+
+    company = models.ForeignKey(
+        Company, on_delete=models.PROTECT, related_name="erp_activity_events",
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="erp_data_activity_events",
+    )
+    actor_username = models.CharField(max_length=150)
+    module_key = models.SlugField(max_length=100)
+    entity_type = models.CharField(max_length=50)
+    record_pk = models.PositiveBigIntegerField()
+    record_label = models.CharField(max_length=200)
+    action = models.CharField(max_length=30)
+    before = models.JSONField(default=dict, blank=True)
+    after = models.JSONField(default=dict, blank=True)
+    changed_fields = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [
+            models.Index(
+                fields=("company", "module_key", "-created_at"),
+                name="erp_activity_company_idx",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.pk is not None:
+            raise ValueError("Company activity events cannot be modified.")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValueError("Company activity events cannot be deleted.")
+
+    def __str__(self):
+        return (
+            f"{self.company.code}: {self.actor_username} "
+            f"{self.action} {self.entity_type} #{self.record_pk}"
+        )

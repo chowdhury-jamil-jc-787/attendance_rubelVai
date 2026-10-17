@@ -15,6 +15,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_POST
 
 from .company_access import get_company_access
+from .activity_audit import record_company_activity
 from .models import (
     Company, CompanyModule, MasterProduct, PurchaseOrder,
     StockBalance, StockMovement,
@@ -158,4 +159,19 @@ def inventory_receive_purchase(request, slug, purchase_id):
                 created_by=request.user,
                 created_by_username=request.user.get_username(),
             )
+        record_company_activity(
+            company=company, actor=request.user, module_key=MODULE_KEY,
+            entity_type="purchase-receipt", record_pk=purchase.pk,
+            record_label=purchase.number, action="receive",
+            after={
+                "purchase_id": purchase.pk,
+                "number": purchase.number,
+                "godown_id": purchase.godown_id,
+                "godown_name": purchase.godown.name,
+                "lines": [
+                    {"item_id": line.pk, "product_id": line.product_id,
+                     "quantity": str(line.quantity)} for line in lines
+                ],
+            },
+        )
     return JsonResponse({"success": True, "message": f"{purchase.number} received into {purchase.godown.name}."})

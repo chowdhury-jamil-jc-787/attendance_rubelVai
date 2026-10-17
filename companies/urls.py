@@ -1,7 +1,7 @@
 from .inventory import inventory_home, inventory_balances, inventory_movements, inventory_receivable, inventory_receive_purchase
 from .purchases import purchase_home, purchase_list, purchase_lookups, purchase_detail, purchase_save, purchase_transition
 from django.urls import path
-from .master_data import master_data_home, master_data_list, master_data_save, master_data_delete
+from .master_data import master_data_home, master_data_list, master_data_save, master_data_delete, master_data_activity, master_data_create, master_data_edit, master_data_suggestions
 
 from .views import (
     company_create,
@@ -49,12 +49,16 @@ urlpatterns = [
     path("<slug:slug>/purchases/<int:purchase_id>/", purchase_detail, name="purchase_detail"),
     path("<slug:slug>/purchases/<int:purchase_id>/<slug:operation>/", purchase_transition, name="purchase_transition"),
     path("<slug:slug>/master-data/", master_data_home, name="master_data"),
+    path("<slug:slug>/master-data/activity/data/", master_data_activity, name="master_data_activity"),
     path("<slug:slug>/master-data/categories/", master_data_home, name="master_data_categories"),
     path("<slug:slug>/master-data/products/", master_data_home, name="master_data_products"),
     path("<slug:slug>/master-data/sales-rates/", master_data_home, name="master_data_sales_rates"),
     path("<slug:slug>/master-data/purchase-rates/", master_data_home, name="master_data_purchase_rates"),
     path("<slug:slug>/master-data/godowns/", master_data_home, name="master_data_godowns"),
     path("<slug:slug>/master-data/suppliers/", master_data_home, name="master_data_suppliers"),
+    path("<slug:slug>/master-data/<slug:kind>/create/", master_data_create, name="master_data_create"),
+    path("<slug:slug>/master-data/<slug:kind>/<int:item_id>/edit/", master_data_edit, name="master_data_edit"),
+    path("<slug:slug>/master-data/<slug:kind>/suggestions/", master_data_suggestions, name="master_data_suggestions"),
     path("<slug:slug>/master-data/<slug:kind>/data/", master_data_list, name="master_data_list"),
     path("<slug:slug>/master-data/<slug:kind>/save/", master_data_save, name="master_data_save"),
     path("<slug:slug>/master-data/<slug:kind>/<int:item_id>/delete/", master_data_delete, name="master_data_delete"),

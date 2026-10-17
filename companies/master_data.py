@@ -1,7 +1,8 @@
-"""Company-scoped rice mill master data with immutable creator username snapshots.
+"""Company-scoped Rice Mill Master Data.
 
-Units remain an internal dependency of products, purchasing, and inventory;
-there is intentionally no separate Product Unit management screen.
+Each visible URL resolves its own server-rendered section. Existing JSON
+contracts and C07/C08 foreign keys remain intact. Master writes and activity
+logs share one atomic transaction; usernames are always taken from request.user.
 """
 
 from django import forms
@@ -10,12 +11,16 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.db.models.deletion import ProtectedError, RestrictedError
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_POST
 
+from .activity_audit import record_company_activity
 from .company_access import get_company_access
 from .models import (
+    CompanyActivityEvent,
+    CompanyMembership,
     CompanyModule,
     MasterCategory,
     MasterGodown,
@@ -30,26 +35,58 @@ KINDS = {
         MasterCategory,
         ("name", "description", "is_bag", "is_card", "product_type", "is_sale_item", "is_active"),
     ),
+    # Units are retained as a data dependency but have no standalone screen.
     "units": (MasterUnit, ("name", "symbol", "is_active")),
     "products": (
         MasterProduct,
         (
-            "name", "code", "category", "unit", "secondary_unit",
-            "units_per_bag", "units_per_mon", "kg_weight", "minimum_price",
-            "alert_quantity", "unit_project_name", "empty_bag_product",
-            "insert_card", "bag_size", "purchase_rate", "sales_rate", "is_active",
+            "name", "code", "category", "unit", "secondary_unit", "units_per_bag",
+            "units_per_mon", "kg_weight", "minimum_price", "alert_quantity",
+            "unit_project_name", "empty_bag_product", "insert_card", "bag_size",
+            "purchase_rate", "sales_rate", "is_active",
         ),
     ),
     "suppliers": (MasterSupplier, ("name", "phone", "email", "address", "is_active")),
     "godowns": (MasterGodown, ("number", "name", "address", "incharge", "is_active")),
 }
-RATE_KINDS = {
-    "sales-rates": "sales_rate",
-    "purchase-rates": "purchase_rate",
+RATE_KINDS = {"sales-rates": "sales_rate", "purchase-rates": "purchase_rate"}
+VISIBLE_KINDS = (
+    "categories", "products", "sales-rates", "purchase-rates", "godowns", "suppliers",
+)
+SECTION_ROUTES = {
+    "master_data": "products",
+    "master_data_categories": "categories",
+    "master_data_products": "products",
+    "master_data_sales_rates": "sales-rates",
+    "master_data_purchase_rates": "purchase-rates",
+    "master_data_godowns": "godowns",
+    "master_data_suppliers": "suppliers",
 }
-VISIBLE_KINDS = ("categories", "products", "sales-rates", "purchase-rates", "suppliers", "godowns")
+SECTION_TITLES = {
+    "categories": "Category / Item Information",
+    "products": "Product / Subitem Information",
+    "sales-rates": "Sales Rate Information",
+    "purchase-rates": "Purchase Rate Information",
+    "godowns": "Godown Information",
+    "suppliers": "Supplier Information",
+}
+SECTION_DESCRIPTIONS = {
+    "categories": "Create categories and define bag, card, sale-item and product-type settings.",
+    "products": "Register products, weights, conversion quantities, stock alerts and rates.",
+    "sales-rates": "Review and edit sales rates for products in this company.",
+    "purchase-rates": "Review and edit purchase rates for products in this company.",
+    "godowns": "Register godowns with their number, name, location and incharge.",
+    "suppliers": "Maintain company-specific supplier information.",
+}
 BOOL_FIELDS = {"is_active", "is_bag", "is_card", "is_sale_item", "insert_card"}
 RELATED_FIELDS = {"category", "unit", "empty_bag_product"}
+
+
+class _FormRejected(Exception):
+    def __init__(self, errors, message="Please correct the highlighted fields."):
+        self.errors = errors
+        self.message = message
+        super().__init__(message)
 
 
 def _access(request, slug, action="view"):
@@ -58,7 +95,7 @@ def _access(request, slug, action="view"):
     if (
         not company.is_active
         or not CompanyModule.objects.filter(
-            company=company, module_key=MODULE_KEY, is_active=True
+            company=company, module_key=MODULE_KEY, is_active=True,
         ).exists()
         or not access.can_module(MODULE_KEY, action)
     ):
@@ -72,35 +109,40 @@ def _kind(kind):
     return kind
 
 
+def _model_for(kind):
+    return MasterProduct if kind in RATE_KINDS else KINDS[kind][0]
+
+
 def _form(kind, company, *args, **kwargs):
     if kind in RATE_KINDS:
         model, fields = MasterProduct, (RATE_KINDS[kind],)
     else:
         model, fields = KINDS[kind]
-    form_type = type(
-        "Scoped" + model.__name__ + "Form",
+    form_class = type(
+        "Company" + model.__name__ + "Form",
         (forms.ModelForm,),
         {"Meta": type("Meta", (), {"model": model, "fields": fields})},
     )
-    form = form_type(*args, **kwargs)
+    form = form_class(*args, **kwargs)
     if kind == "products":
-        category_id = getattr(form.instance, "category_id", None)
-        unit_id = getattr(form.instance, "unit_id", None)
-        empty_bag_id = getattr(form.instance, "empty_bag_product_id", None)
+        selected = form.instance
+        category_id = getattr(selected, "category_id", None)
+        unit_id = getattr(selected, "unit_id", None)
+        empty_bag_id = getattr(selected, "empty_bag_product_id", None)
         form.fields["category"].queryset = MasterCategory.objects.filter(
-            company=company
+            company=company,
         ).filter(Q(is_active=True) | Q(pk=category_id))
         form.fields["unit"].queryset = MasterUnit.objects.filter(
-            company=company
+            company=company,
         ).filter(Q(is_active=True) | Q(pk=unit_id))
         form.fields["empty_bag_product"].queryset = MasterProduct.objects.filter(
-            company=company
+            company=company,
         ).filter(Q(is_active=True) | Q(pk=empty_bag_id))
     return form
 
 
 def _serialize(obj, kind):
-    result = {
+    data = {
         "id": obj.pk,
         "name": obj.name,
         "is_active": obj.is_active,
@@ -114,20 +156,25 @@ def _serialize(obj, kind):
             continue
         if field in RELATED_FIELDS:
             related = getattr(obj, field)
-            result[field] = getattr(obj, field + "_id") or ""
-            result[field + "_label"] = related.name if related else ""
+            data[field] = getattr(obj, field + "_id") or ""
+            data[field + "_label"] = related.name if related else ""
         elif field in BOOL_FIELDS:
-            result[field] = bool(getattr(obj, field))
+            data[field] = bool(getattr(obj, field))
         else:
             value = getattr(obj, field)
-            result[field] = "" if value is None else str(value)
-    if kind in RATE_KINDS:
-        result.update({
+            data[field] = "" if value is None else str(value)
+    if isinstance(obj, MasterProduct):
+        data.update({
+            "name": obj.name,
             "code": obj.code,
+            "category": obj.category_id,
             "category_label": obj.category.name,
+            "unit": obj.unit_id,
             "unit_label": obj.unit.name,
         })
-    return result
+        if kind in RATE_KINDS:
+            data["rate"] = str(getattr(obj, RATE_KINDS[kind]))
+    return data
 
 
 def _lookups(company):
@@ -152,29 +199,41 @@ def _lookups(company):
 def master_data_home(request, slug):
     access = _access(request, slug)
     company = access.company
-    counts = {
-        kind: model.objects.filter(company=company).count()
-        for kind, (model, _) in KINDS.items() if kind != "units"
-    }
-    initial_tab = {
-        "master_data_categories": "categories",
-        "master_data_products": "products",
-        "master_data_sales_rates": "sales-rates",
-        "master_data_purchase_rates": "purchase-rates",
-        "master_data_godowns": "godowns",
-        "master_data_suppliers": "suppliers",
-    }.get(getattr(request.resolver_match, "url_name", ""), "products")
-    counts["sales_rates"] = counts["products"]
-    counts["purchase_rates"] = counts["products"]
+    url_name = getattr(request.resolver_match, "url_name", "master_data")
+    section = SECTION_ROUTES.get(url_name, "products")
+    if section not in VISIBLE_KINDS:
+        section = "products"
+    # These are separate server-rendered sections, not an all-products page
+    # that relies on JavaScript to select the correct tab later.
+    incharges = list(
+        CompanyMembership.objects.filter(company=company, is_active=True)
+        .select_related("user")
+        .order_by("user_id")
+    )
     return render(request, "backend/companies/master_data.html", {
         "company": company,
-        "counts": counts,
-        "initial_tab": initial_tab,
+        "initial_tab": section,
+        "section_title": SECTION_TITLES[section],
+        "section_description": SECTION_DESCRIPTIONS[section],
+        "is_rate_view": section in RATE_KINDS,
         "can_edit_master": access.can_module(MODULE_KEY, "edit"),
         "can_create_master": access.can_module(MODULE_KEY, "create"),
         "can_delete_master": access.can_module(MODULE_KEY, "delete"),
-        "page_heading": "Product Information",
+        "category_options": MasterCategory.objects.filter(
+            company=company, is_active=True,
+        ).order_by("name"),
+        "unit_options": MasterUnit.objects.filter(
+            company=company, is_active=True,
+        ).order_by("name"),
+        "empty_bag_options": MasterProduct.objects.filter(
+            company=company, is_active=True,
+        ).order_by("name"),
+        "incharge_options": [
+            membership.user.get_username() for membership in incharges
+        ],
+        "page_heading": SECTION_TITLES[section],
         "page_description": company.name + " | Rice Mill ERP",
+        "company_workspace_mode": True,
     })
 
 
@@ -183,22 +242,31 @@ def master_data_home(request, slug):
 def master_data_list(request, slug, kind):
     access = _access(request, slug)
     kind = _kind(kind)
-    model = MasterProduct if kind in RATE_KINDS else KINDS[kind][0]
+    model = _model_for(kind)
     queryset = model.objects.filter(company=access.company)
     if model is MasterProduct:
         queryset = queryset.select_related("category", "unit", "empty_bag_product")
-    search = request.GET.get("q", "").strip()[:100]
-    if search:
-        query = Q(name__icontains=search) | Q(created_by_username__icontains=search)
+    query = request.GET.get("q", "").strip()[:100]
+    if query:
+        condition = Q(name__icontains=query) | Q(created_by_username__icontains=query)
         if model is MasterProduct:
-            query |= Q(code__icontains=search) | Q(category__name__icontains=search)
+            condition |= Q(code__icontains=query) | Q(category__name__icontains=query)
         if kind == "godowns":
-            query |= Q(number__icontains=search) | Q(incharge__icontains=search)
-        queryset = queryset.filter(query)
+            condition |= Q(number__icontains=query) | Q(incharge__icontains=query)
+        if model is MasterSupplier:
+            condition |= Q(phone__icontains=query) | Q(email__icontains=query)
+        queryset = queryset.filter(condition)
     status = request.GET.get("status", "all")
     if status in ("active", "inactive"):
         queryset = queryset.filter(is_active=(status == "active"))
-    page = Paginator(queryset.order_by("name", "pk"), 20).get_page(
+    sort = request.GET.get("sort", "name")
+    ordering = {
+        "name": ("name", "id"),
+        "name-desc": ("-name", "-id"),
+        "newest": ("-created_at", "-id"),
+        "oldest": ("created_at", "id"),
+    }.get(sort, ("name", "id"))
+    page = Paginator(queryset.order_by(*ordering), 20).get_page(
         request.GET.get("page", "1")
     )
     return JsonResponse({
@@ -211,24 +279,65 @@ def master_data_list(request, slug, kind):
     })
 
 
+def _new_inline_unit(request, access, form_data):
+    if form_data.get("unit") != "__new__":
+        return form_data
+    if not access.can_module(MODULE_KEY, "create"):
+        raise PermissionDenied
+    name = form_data.get("new_unit_name", "").strip()
+    symbol = form_data.get("new_unit_symbol", "").strip()
+    if not name or not symbol:
+        raise _FormRejected({"unit": [{"message": "Provide the new unit name and symbol."}]})
+    unit = MasterUnit(company=access.company, name=name, symbol=symbol)
+    unit.created_by = request.user
+    unit.created_by_username = request.user.get_username()
+    unit.updated_by = request.user
+    unit.updated_by_username = request.user.get_username()
+    unit.full_clean()
+    unit.save()
+    record_company_activity(
+        company=access.company, actor=request.user, module_key=MODULE_KEY,
+        entity_type="units", record_pk=unit.pk, record_label=unit.name,
+        action="create", after=_serialize(unit, "units"),
+    )
+    data = form_data.copy()
+    data["unit"] = str(unit.pk)
+    return data
+
+
 @login_required
 @require_POST
 def master_data_save(request, slug, kind):
     kind = _kind(kind)
     record_id = request.POST.get("id", "").strip()
     if record_id and not record_id.isdecimal():
-        return JsonResponse({"success": False, "message": "Invalid record identifier."}, status=400)
+        return JsonResponse({
+            "success": False, "message": "Invalid record identifier.",
+        }, status=400)
     if kind in RATE_KINDS and not record_id:
-        return JsonResponse({"success": False, "message": "Select an existing product to update its rate."}, status=400)
-    action = "edit" if record_id else "create"
-    access = _access(request, slug, action)
-    model = MasterProduct if kind in RATE_KINDS else KINDS[kind][0]
-    instance = get_object_or_404(model, pk=record_id, company=access.company) if record_id else None
-    form = _form(kind, access.company, request.POST, instance=instance)
-    if not form.is_valid():
-        return JsonResponse({"success": False, "errors": form.errors.get_json_data()}, status=400)
+        return JsonResponse({
+            "success": False, "message": "Choose an existing product to update its rate.",
+        }, status=400)
+    action = "update" if record_id else "create"
+    access = _access(request, slug, "edit" if record_id else "create")
+    model = _model_for(kind)
+
     try:
         with transaction.atomic():
+            instance = (
+                get_object_or_404(
+                    model.objects.select_for_update(),
+                    pk=record_id, company=access.company,
+                ) if record_id else None
+            )
+            before = _serialize(instance, kind) if instance else None
+            data = request.POST
+            if kind == "products":
+                data = _new_inline_unit(request, access, data)
+            form = _form(kind, access.company, data, instance=instance)
+            if not form.is_valid():
+                raise _FormRejected(form.errors.get_json_data())
+
             item = form.save(commit=False)
             item.company = access.company
             username = request.user.get_username()
@@ -237,16 +346,35 @@ def master_data_save(request, slug, kind):
                 item.created_by_username = username
             item.updated_by = request.user
             item.updated_by_username = username
+            item.full_clean()
             item.save()
-    except (IntegrityError, ValueError, ValidationError) as exc:
+            after = _serialize(item, kind)
+            record_company_activity(
+                company=access.company, actor=request.user,
+                module_key=MODULE_KEY, entity_type=kind,
+                record_pk=item.pk,
+                record_label=getattr(item, "name", str(item.pk)),
+                action=action, before=before, after=after,
+            )
+    except _FormRejected as exc:
+        return JsonResponse({
+            "success": False, "message": exc.message, "errors": exc.errors,
+        }, status=400)
+    except ValidationError as exc:
         return JsonResponse({
             "success": False,
-            "message": "Duplicate or invalid record. Check the company-specific fields.",
+            "message": "Please review the entered values.",
+            "errors": exc.message_dict if hasattr(exc, "message_dict") else {"__all__": exc.messages},
         }, status=400)
+    except IntegrityError:
+        return JsonResponse({
+            "success": False,
+            "message": "A record with the same identifying information already exists.",
+        }, status=409)
     return JsonResponse({
         "success": True,
-        "item": _serialize(item, kind),
-        "message": "Saved successfully.",
+        "item": after,
+        "message": "Record updated successfully." if record_id else "Record created successfully.",
     })
 
 
@@ -255,14 +383,177 @@ def master_data_save(request, slug, kind):
 def master_data_delete(request, slug, kind, item_id):
     kind = _kind(kind)
     if kind in RATE_KINDS:
-        return JsonResponse({"success": False, "message": "Rate records cannot be deleted."}, status=405)
+        return JsonResponse({
+            "success": False, "message": "Rates belong to products and cannot be deleted here.",
+        }, status=405)
     access = _access(request, slug, "delete")
-    item = get_object_or_404(KINDS[kind][0], company=access.company, pk=item_id)
     try:
-        item.delete()
-    except IntegrityError:
+        with transaction.atomic():
+            item = get_object_or_404(
+                KINDS[kind][0].objects.select_for_update(),
+                company=access.company, pk=item_id,
+            )
+            before = _serialize(item, kind)
+            record_name = item.name
+            item.delete()
+            record_company_activity(
+                company=access.company, actor=request.user,
+                module_key=MODULE_KEY, entity_type=kind,
+                record_pk=item_id, record_label=record_name,
+                action="delete", before=before,
+            )
+    except (IntegrityError, ProtectedError, RestrictedError):
         return JsonResponse({
             "success": False,
             "message": "This record is in use and cannot be deleted.",
         }, status=409)
-    return JsonResponse({"success": True, "message": "Record deleted."})
+    return JsonResponse({"success": True, "message": "Record deleted successfully."})
+
+
+@login_required
+@require_GET
+def master_data_activity(request, slug):
+    access = _access(request, slug)
+    kind = request.GET.get("kind", "").strip()
+    queryset = CompanyActivityEvent.objects.filter(
+        company=access.company, module_key=MODULE_KEY,
+    )
+    if kind == "products":
+        # A unit created inline with a product belongs in this page's history.
+        queryset = queryset.filter(entity_type__in=("products", "units"))
+    elif kind in KINDS or kind in RATE_KINDS:
+        queryset = queryset.filter(entity_type=kind)
+    elif kind:
+        raise Http404("Unknown master-data section.")
+    page = Paginator(queryset.order_by("-created_at", "-id"), 15).get_page(
+        request.GET.get("page", "1")
+    )
+    return JsonResponse({
+        "success": True,
+        "items": [{
+            "id": event.pk,
+            "action": event.action,
+            "entity_type": event.entity_type,
+            "record_id": event.record_pk,
+            "record_label": event.record_label,
+            "username": event.actor_username,
+            "date": event.created_at.isoformat(),
+            "changed_fields": list(event.changed_fields.keys()),
+        } for event in page.object_list],
+        "count": page.paginator.count,
+        "has_more": page.has_next(),
+        "next_page": page.next_page_number() if page.has_next() else None,
+    })
+
+
+def _visible_kind(kind):
+    if kind not in VISIBLE_KINDS:
+        raise Http404("Unknown Master Data section.")
+    return kind
+
+
+def _list_route_name(kind):
+    route_by_kind = {
+        "categories": "master_data_categories",
+        "products": "master_data_products",
+        "sales-rates": "master_data_sales_rates",
+        "purchase-rates": "master_data_purchase_rates",
+        "godowns": "master_data_godowns",
+        "suppliers": "master_data_suppliers",
+    }
+    return "companies:" + route_by_kind[kind]
+
+
+def _edit_context(access, kind, record=None):
+    from django.urls import reverse
+    company = access.company
+    if kind in RATE_KINDS and record is None:
+        raise Http404("Rates can only be edited on an existing product.")
+    model_form = _form(kind, company, instance=record) if record is not None else _form(kind, company)
+    return {
+        "company": company,
+        "initial_tab": kind,
+        "section_title": SECTION_TITLES[kind],
+        "section_description": SECTION_DESCRIPTIONS[kind],
+        "is_rate_view": kind in RATE_KINDS,
+        "record": record,
+        "edit_form": model_form,
+        "record_id": record.pk if record else None,
+        "is_editing": bool(record),
+        "list_url": reverse(_list_route_name(kind), kwargs={"slug": company.slug}),
+        "can_create_master": access.can_module(MODULE_KEY, "create"),
+        "can_edit_master": access.can_module(MODULE_KEY, "edit"),
+        "category_options": model_form.fields["category"].queryset if kind == "products" else (),
+        "unit_options": model_form.fields["unit"].queryset if kind == "products" else (),
+        "empty_bag_options": model_form.fields["empty_bag_product"].queryset if kind == "products" else (),
+        "incharge_options": [
+            membership.user.get_username()
+            for membership in CompanyMembership.objects.filter(
+                company=company, is_active=True,
+            ).select_related("user").order_by("user_id")
+        ] if kind == "godowns" else (),
+        "page_heading": ("Edit " if record else "New ") + SECTION_TITLES[kind],
+        "page_description": company.name + " | Rice Mill ERP",
+        "company_workspace_mode": True,
+    }
+
+
+@login_required
+@require_GET
+def master_data_create(request, slug, kind):
+    kind = _visible_kind(kind)
+    if kind in RATE_KINDS:
+        raise Http404("Add products from Product / Subitem registration.")
+    access = _access(request, slug, "create")
+    return render(request, "backend/companies/master_data_form.html", _edit_context(access, kind))
+
+
+@login_required
+@require_GET
+def master_data_edit(request, slug, kind, item_id):
+    kind = _visible_kind(kind)
+    access = _access(request, slug, "edit")
+    model = _model_for(kind)
+    record = get_object_or_404(model.objects.filter(company=access.company), pk=item_id)
+    return render(request, "backend/companies/master_data_form.html", _edit_context(access, kind, record))
+
+
+@login_required
+@require_GET
+def master_data_suggestions(request, slug, kind):
+    kind = _visible_kind(kind)
+    access = _access(request, slug)
+    model = _model_for(kind)
+    query = (request.GET.get("q", "") or "").strip()[:100]
+    if len(query) < 2:
+        return JsonResponse({"success": True, "suggestions": []})
+
+    entries = model.objects.filter(company=access.company)
+    filters = Q(name__icontains=query)
+    if model is MasterProduct:
+        filters |= Q(code__icontains=query) | Q(category__name__icontains=query)
+        entries = entries.select_related("category", "unit")
+    elif model is MasterGodown:
+        filters |= Q(number__icontains=query) | Q(incharge__icontains=query)
+    elif model is MasterSupplier:
+        filters |= Q(phone__icontains=query) | Q(email__icontains=query)
+    entries = entries.filter(filters).order_by("name", "id")[:8]
+
+    suggestions = []
+    for item in entries:
+        subtitle = ""
+        if model is MasterProduct:
+            subtitle = "{} · {}".format(item.code, item.category.name)
+        elif model is MasterGodown:
+            subtitle = item.number
+        elif model is MasterSupplier:
+            subtitle = item.phone or item.email or "Supplier"
+        else:
+            subtitle = "Category / Item"
+        suggestions.append({
+            "id": item.pk,
+            "label": item.name,
+            "subtitle": subtitle,
+            "query": item.name,
+        })
+    return JsonResponse({"success": True, "suggestions": suggestions})
