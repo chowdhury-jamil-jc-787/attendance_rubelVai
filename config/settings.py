@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -30,6 +31,7 @@ ALLOWED_HOSTS = ["*"]
 
 # Application definition
 
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -37,6 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # Existing Management System
     'attendance',
     'accounts',
     'shifts',
@@ -45,8 +49,14 @@ INSTALLED_APPS = [
     'leave_management',
     'salary_management',
     'dashboard',
+
+    # Multi-Tenant ERP Foundation
     'companies',
+
+    # Company-Specific Accounting Module
+    'erp_accounting',
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -143,3 +153,45 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Media files (Images, uploads)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# A06: Private Account Information photo storage.
+#
+# Existing MEDIA_ROOT / MEDIA_URL are intentionally unchanged. They may serve
+# legacy/public uploads and MUST NOT be used to expose private account photos.
+# The Accounting photo service will use the separate path below; it must only
+# return photo bytes through an authenticated, company-scoped Django view.
+#
+# This location must be writable by the application process, persistent across
+# deployments, excluded from static/media web-server aliases and source control,
+# and included in private backups. For production, set an absolute path outside
+# the site's document root with ACCOUNTING_PRIVATE_MEDIA_ROOT.
+ACCOUNTING_PRIVATE_MEDIA_ROOT = Path(
+    os.environ.get(
+        "ACCOUNTING_PRIVATE_MEDIA_ROOT",
+        str(BASE_DIR / "private_uploads" / "accounting_photos"),
+    )
+).expanduser().resolve()
+
+# Refuse a storage location nested inside Django's explicitly public roots.
+# This is a configuration safety check, not a substitute for a web-server deny
+# rule and a permission-checked photo download endpoint.
+for _public_path in (MEDIA_ROOT, STATIC_ROOT, *STATICFILES_DIRS):
+    _public_root = Path(_public_path).resolve()
+    if (
+        ACCOUNTING_PRIVATE_MEDIA_ROOT == _public_root
+        or _public_root in ACCOUNTING_PRIVATE_MEDIA_ROOT.parents
+    ):
+        raise ValueError(
+            "ACCOUNTING_PRIVATE_MEDIA_ROOT must be outside MEDIA_ROOT, "
+            "STATIC_ROOT, and STATICFILES_DIRS."
+        )
+del _public_path, _public_root
+
+# These limits will be enforced by the A06 photo validation service; declaring
+# them here alone does not enable uploads or enforce validation.
+ACCOUNTING_PHOTO_MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+ACCOUNTING_PHOTO_MAX_PIXELS = 16_000_000
+ACCOUNTING_PHOTO_MAX_DIMENSION = 6000
+ACCOUNTING_PHOTO_OUTPUT_MAX_DIMENSION = 1800
+ACCOUNTING_PHOTO_ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP")

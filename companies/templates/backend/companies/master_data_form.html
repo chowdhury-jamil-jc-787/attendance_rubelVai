@@ -2,14 +2,343 @@
 {% load static %}
 {% block title %}{{ page_heading }} | {{ company.name }}{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{% static 'companies/css/master_data_3d.css' %}?v=c06-product-optional-code-20261018">
+<link rel="stylesheet" href="{% static 'companies/css/master_data_3d.css' %}?v=c10-simplified-bag-popup-20261107">
+
+<style>
+  /* Empty Bag picker: scoped to the existing Company ERP Master Data form. */
+  #riceMasterData .rmd-bag-field { min-width:0; }
+  #riceMasterData .rmd-bag-input-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;}
+  #riceMasterData .rmd-bag-select-area {min-width:0;}
+  #riceMasterData .rmd-bag-select-area select {width:100%;min-width:0;}
+  #riceMasterData .rmd-bag-browse {display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:45px;padding:10px 15px;border:1.5px solid #a6bde3;border-radius:13px;background:linear-gradient(145deg,#fff,#eef4ff);color:#25477a;font-family:inherit;font-size:12px;line-height:1.3;font-weight:700;cursor:pointer;box-shadow:0 5px 0 #dce6f7,0 12px 20px rgba(32,74,143,.09);transition:transform .18s,box-shadow .18s,border-color .18s;white-space:nowrap;}
+  #riceMasterData .rmd-bag-browse svg {width:17px;height:17px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex:none;}
+  #riceMasterData .rmd-bag-browse:hover {transform:translateY(-2px);border-color:#628ceb;box-shadow:0 7px 0 #dce6f7,0 17px 24px rgba(32,74,143,.13);}
+  #riceMasterData .rmd-bag-browse:active {transform:translateY(1px);box-shadow:0 3px 0 #dce6f7;}
+  #riceMasterData .rmd-bag-help {display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.5;color:#68809e;margin-top:5px;}
+  #riceMasterData .rmd-bag-help-dot {flex:0 0 7px;height:7px;margin-top:5px;border-radius:50%;background:#29b7a7;box-shadow:0 0 0 4px rgba(41,183,167,.1);}
+  #riceMasterData .rmd-bag-selection {font-size:12px;font-weight:650;color:#116d67;border:1px solid #97ded6;border-radius:11px;background:rgba(33,187,165,.08);padding:10px 13px;}
+  #riceMasterData .rmd-bag-overlay[hidden],#riceMasterData .rmd-bag-state[hidden],#riceMasterData .rmd-bag-cards[hidden],#riceMasterData .rmd-bag-table-shell[hidden] {display:none!important;}
+  #riceMasterData .rmd-bag-overlay {position:fixed;inset:0;z-index:200000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(7,19,42,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:rmdBagFade .2s both;}
+  #riceMasterData .rmd-bag-dialog {container-type:inline-size;position:relative;display:flex;flex-direction:column;max-height:min(810px,94dvh);width:min(920px,100%);min-width:0;border:1px solid #9aadd1;border-radius:22px;background:linear-gradient(150deg,#fff 0%,#f5f8ff 63%,#edf5ff 100%);box-shadow:0 3px 0 #a9bddd,0 22px 75px rgba(0,16,53,.35),inset 0 1px rgba(255,255,255,.85);overflow:hidden;animation:rmdBagEnter .27s cubic-bezier(.2,.8,.2,1) both;}
+  #riceMasterData .rmd-bag-dialog:before {content:"";position:absolute;top:-70px;right:16%;width:160px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(70,137,243,.17),transparent 69%);pointer-events:none;}
+  #riceMasterData .rmd-bag-dialog-head {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 23px 16px;border-bottom:1px solid #d1dced;}
+  #riceMasterData .rmd-bag-eyebrow {display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:#4275d7;margin-bottom:6px;}
+  #riceMasterData .rmd-bag-dialog h2 {margin:0;font-size:18px;font-weight:800;letter-spacing:-.025em;color:#152c53;}
+  #riceMasterData .rmd-bag-dialog-head p {margin:6px 0 0;color:#657b9b;font-size:12px;line-height:1.5;}
+  #riceMasterData .rmd-bag-close {flex:none;width:36px;height:36px;border:1px solid #bbcce6;border-radius:11px;background:white;font-size:22px;color:#375474;cursor:pointer;}
+  #riceMasterData .rmd-bag-close:hover {background:#eff4ff;border-color:#769eee;}
+  #riceMasterData .rmd-bag-toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px 23px;border-bottom:1px solid #d5e1f1;}
+  #riceMasterData .rmd-bag-search {display:flex;align-items:center;gap:8px;min-width:0;border:1.5px solid #9cb5de;border-radius:12px;background:white;box-shadow:inset 0 1px 3px rgba(27,59,110,.04);padding:0 12px;min-height:43px;transition:box-shadow .2s,border-color .2s;}
+  #riceMasterData .rmd-bag-search:focus-within {border-color:#4c82e9;box-shadow:0 0 0 4px rgba(66,116,220,.12);}
+  #riceMasterData .rmd-bag-search svg {flex:none;stroke:#5274a3;stroke-width:1.7;width:16px;height:16px;}
+  #riceMasterData .rmd-bag-search input {height:40px;min-height:0;width:100%;min-width:0;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;outline:0!important;padding:0!important;color:#152d50!important;font-size:13px;}
+  #riceMasterData .rmd-bag-count {font-size:11px;white-space:nowrap;font-weight:750;color:#496993;}
+  #riceMasterData .rmd-bag-list {padding:0 23px 20px;overflow-y:auto;min-height:160px;overscroll-behavior:contain;}
+  #riceMasterData .rmd-bag-table-shell {border:1.5px solid #afc1dc;border-radius:13px;overflow:hidden;background:white;margin-top:14px;}
+  #riceMasterData .rmd-bag-table {border-collapse:collapse;table-layout:fixed;width:100%;font-size:12px;}
+  #riceMasterData .rmd-bag-table th,#riceMasterData .rmd-bag-table td {border:1px solid #cbd8ec;text-align:center;vertical-align:middle;overflow-wrap:anywhere;padding:11px 8px;}
+  #riceMasterData .rmd-bag-table th {background:linear-gradient(180deg,#f2f6fc,#e7effc);color:#3f5c84;font-size:11px;font-weight:800;}
+  #riceMasterData .rmd-bag-table th:first-child,#riceMasterData .rmd-bag-table td:first-child {border-left:0;width:25%;}
+  #riceMasterData .rmd-bag-table th:last-child,#riceMasterData .rmd-bag-table td:last-child {border-right:0;width:100px;}
+  #riceMasterData .rmd-bag-table tbody tr:last-child td {border-bottom:0;}
+  #riceMasterData .rmd-bag-table tbody tr {transition:background .18s;}
+  #riceMasterData .rmd-bag-table tbody tr:hover {background:#f5f9ff;}
+  #riceMasterData .rmd-bag-select-btn {border:1px solid #7b9ee9;background:linear-gradient(130deg,#e7efff,#fafcff);border-radius:9px;color:#265cc6;font-size:11px;font-weight:800;padding:8px 11px;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+  #riceMasterData .rmd-bag-select-btn:hover {transform:translateY(-2px);box-shadow:0 5px 14px rgba(28,84,180,.15);}
+  #riceMasterData .rmd-bag-cards {display:none;gap:9px;margin-top:14px;}
+  #riceMasterData .rmd-bag-card {border:1.5px solid #bbcde9;background:white;border-radius:13px;padding:13px;box-shadow:0 5px 13px rgba(33,77,140,.06);}
+  #riceMasterData .rmd-bag-card h3 {font-size:13px;color:#1e385c;margin:0 0 10px;}
+  #riceMasterData .rmd-bag-card-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  #riceMasterData .rmd-bag-card-fields div {display:grid;gap:3px;min-width:0;}
+  #riceMasterData .rmd-bag-card-fields small {font-size:10px;color:#647e9f;}
+  #riceMasterData .rmd-bag-card-fields span {font-size:12px;overflow-wrap:anywhere;color:#203857;}
+  #riceMasterData .rmd-bag-card .rmd-bag-select-btn {display:block;margin-top:11px;width:100%;}
+  #riceMasterData .rmd-bag-state {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:30px 12px;color:#546b8a;font-size:12px;}
+  #riceMasterData .rmd-bag-state p {margin:0;line-height:1.5;}
+  #riceMasterData .rmd-bag-skeleton {height:38px;width:100%;border:1px solid #d6e3f3;border-radius:9px;background:linear-gradient(100deg,#e8f0fd 20%,#fff 42%,#e8f0fd 66%);background-size:230% 100%;animation:rmdBagShimmer 1.45s linear infinite;}
+  #riceMasterData .rmd-bag-spinner {display:inline-block;width:25px;height:25px;border:3px solid #d0e1fd;border-top-color:#3c73dc;border-radius:50%;animation:rmdBagSpin .8s linear infinite;}
+  #riceMasterData .rmd-bag-error {color:#a12e42;}
+  #riceMasterData .rmd-bag-retry {border:1px solid #e6a5af;border-radius:9px;background:#fff4f6;color:#9b2338;padding:8px 15px;cursor:pointer;font-weight:750;}
+  #riceMasterData .rmd-bag-dialog-foot {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 23px 17px;border-top:1px solid #d0deef;color:#677e9b;font-size:11px;}
+  #riceMasterData .rmd-bag-modal-end {text-align:center;margin-top:10px;font-size:11px;color:#6680a0;}
+  #riceMasterData .rmd-bag-loader {margin-top:13px;}
+  #riceMasterData .rmd-bag-loader[hidden],#riceMasterData .rmd-bag-modal-end[hidden],#riceMasterData #rmdBagMore[hidden] {display:none!important;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-dialog {background:linear-gradient(145deg,#162640,#102036);border-color:#435b79;color:#e5ecfa;box-shadow:0 3px 0 #263c60,0 24px 80px rgba(0,0,0,.5);}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-dialog h2 {color:#f5f8ff;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-dialog-head, :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-toolbar, :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-dialog-foot {border-color:#344b69;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-browse, :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-close, :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-table-shell, :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-card, :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-search {background:#172c48;border-color:#466388;color:#eff5ff;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-table th {background:#203657;color:#dbe9fd;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-table td, :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-table th {border-color:#3c5271;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-card h3, :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-card-fields span, :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-search input {color:#f5f8ff!important;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-table tbody tr:hover {background:#243d5c;}
+  @container (max-width:700px) {#riceMasterData .rmd-bag-table-shell {display:none!important;}#riceMasterData .rmd-bag-cards {display:grid!important;}}
+  @media(max-width:850px) {#riceMasterData .rmd-bag-table-shell {display:none!important;}#riceMasterData .rmd-bag-cards {display:grid!important;}}
+  @media(max-width:600px) {#riceMasterData .rmd-bag-input-row {grid-template-columns:minmax(0,1fr);}#riceMasterData .rmd-bag-browse {width:100%;}#riceMasterData .rmd-bag-overlay {padding:8px;}#riceMasterData .rmd-bag-dialog {max-height:95dvh;border-radius:16px;}#riceMasterData .rmd-bag-dialog-head,#riceMasterData .rmd-bag-toolbar,#riceMasterData .rmd-bag-dialog-foot {padding-left:14px;padding-right:14px;}#riceMasterData .rmd-bag-list {padding:0 14px 14px;}#riceMasterData .rmd-bag-card-fields {grid-template-columns:minmax(0,1fr);}}
+  @keyframes rmdBagShimmer {to {background-position-x:-230%;}}@keyframes rmdBagSpin {to {transform:rotate(360deg);}}@keyframes rmdBagFade {from {opacity:0;}to {opacity:1;}}@keyframes rmdBagEnter {from {opacity:0;transform:translateY(13px) scale(.975);}to {opacity:1;transform:translateY(0) scale(1);}}
+  @media(prefers-reduced-motion:reduce) {#riceMasterData .rmd-bag-overlay,#riceMasterData .rmd-bag-dialog,#riceMasterData .rmd-bag-skeleton,#riceMasterData .rmd-bag-spinner {animation:none!important;}#riceMasterData .rmd-bag-browse,#riceMasterData .rmd-bag-select-btn {transition:none!important;}}
+
+  /* Popup management: Add/Edit/Delete lives inside the existing Empty Bag lookup. */
+  #riceMasterData .rmd-bag-toolbar-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex-wrap:wrap;}
+  #riceMasterData .rmd-bag-toolbar-actions select {width:auto;min-width:106px;min-height:42px;padding:8px 30px 8px 10px;font-size:11px;border:1.5px solid var(--rmd-line-strong);border-radius:10px;background:var(--rmd-bg);color:var(--rmd-text);}
+  #riceMasterData .rmd-bag-primary {display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:42px;padding:9px 13px;border:1px solid #5e8de8;border-radius:10px;background:linear-gradient(135deg,#6159e6,#247adc);color:#fff;font-family:inherit;font-size:11.5px;font-weight:750;line-height:1.3;cursor:pointer;box-shadow:0 4px 0 #1f4fa02a,0 9px 19px #3467c225;transition:transform .17s,box-shadow .17s;white-space:nowrap;}
+  #riceMasterData .rmd-bag-primary:hover:not(:disabled) {transform:translateY(-2px);box-shadow:0 6px 0 #1f4fa029,0 13px 23px #3467c22b;}
+  #riceMasterData .rmd-bag-primary:disabled {opacity:.58;cursor:wait;}
+  #riceMasterData .rmd-bag-count {margin:0 23px;padding:8px 0;font-weight:680;}
+  #riceMasterData .rmd-bag-table th:last-child,#riceMasterData .rmd-bag-table td:last-child {width:205px;}
+  #riceMasterData .rmd-bag-table th:first-child,#riceMasterData .rmd-bag-table td:first-child {width:28%;}
+  #riceMasterData .rmd-bag-action-group {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;}
+  #riceMasterData .rmd-bag-action-btn {display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 9px;border:1px solid var(--rmd-line-strong);border-radius:8px;background:var(--rmd-bg);color:var(--rmd-accent);font-size:10.5px;font-weight:750;line-height:1.2;cursor:pointer;transition:transform .15s ease,background .15s ease,border-color .15s ease;}
+  #riceMasterData .rmd-bag-action-btn:hover:not(:disabled) {transform:translateY(-1px);background:var(--rmd-blue-soft);border-color:#6d9ee4;}
+  #riceMasterData .rmd-bag-action-btn.is-danger {border-color:#edb0bc;color:#be3152;background:#fff3f5;}
+  #riceMasterData .rmd-bag-action-btn:disabled {opacity:.6;cursor:not-allowed;}
+  #riceMasterData .rmd-bag-status {display:inline-flex;justify-content:center;align-items:center;gap:5px;padding:4px 8px;border:1px solid #9dd9bd;border-radius:99px;background:#e6f9f0;color:#13865b;font-size:10px;font-weight:770;}
+  #riceMasterData .rmd-bag-status.is-inactive {border-color:#e8b0bd;background:#fff1f3;color:#b43c52;}
+  #riceMasterData .rmd-bag-card .rmd-bag-action-group {justify-content:stretch;margin-top:11px;}
+  #riceMasterData .rmd-bag-card .rmd-bag-action-btn {flex:1 1 auto;}
+  #riceMasterData .rmd-bag-editor,#riceMasterData .rmd-bag-confirm {position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--rmd-surface);color:var(--rmd-text);animation:rmdBagEnter .2s ease both;}
+  #riceMasterData .rmd-bag-editor[hidden],#riceMasterData .rmd-bag-confirm[hidden] {display:none!important;}
+  #riceMasterData .rmd-bag-editor-head {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:19px 23px 15px;border-bottom:1px solid var(--rmd-line);flex:none;}
+  #riceMasterData .rmd-bag-editor-head h3 {margin:3px 0 4px;color:var(--rmd-text)!important;font-size:17px!important;line-height:1.35;}
+  #riceMasterData .rmd-bag-editor-head p {margin:0;color:var(--rmd-muted);font-size:11px;}
+  #riceMasterData .rmd-bag-editor form {display:flex;flex:1 1 auto;min-height:0;flex-direction:column;}
+  #riceMasterData .rmd-bag-editor-body {flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 23px;}
+  #riceMasterData .rmd-bag-editor-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;}
+  #riceMasterData .rmd-bag-editor-field {min-width:0;}
+  #riceMasterData .rmd-bag-editor-field.is-wide {grid-column:1/-1;}
+  #riceMasterData .rmd-bag-editor-field label {display:block;margin-bottom:6px;color:var(--rmd-text);font-size:11px;font-weight:760;}
+  #riceMasterData .rmd-bag-editor-field input,#riceMasterData .rmd-bag-editor-field select {width:100%;min-width:0;min-height:42px;border:1.5px solid var(--rmd-line-strong);border-radius:10px;padding:9px 11px;background:var(--rmd-bg);color:var(--rmd-text);font-size:12px;}
+  #riceMasterData .rmd-bag-editor-field :is(input,select):focus {outline:2px solid #77a6ed;outline-offset:1px;}
+  #riceMasterData .rmd-bag-editor-field small {display:block;margin-top:5px;color:var(--rmd-muted);font-size:10.5px;line-height:1.5;}
+  #riceMasterData .rmd-bag-editor-error {margin-bottom:14px;padding:10px 12px;border:1px solid #e6a5af;border-radius:9px;background:#fff3f5;color:#b02c44;font-size:11px;line-height:1.5;overflow-wrap:anywhere;}
+  #riceMasterData .rmd-bag-editor-error[hidden] {display:none!important;}
+  #riceMasterData .rmd-bag-editor-error ul {padding-left:20px;margin:5px 0 0;}
+  #riceMasterData .rmd-bag-editor-note {margin-top:15px;padding:10px 12px;border:1px solid var(--rmd-line);border-radius:9px;background:var(--rmd-blue-soft);color:var(--rmd-muted);font-size:10.5px;line-height:1.55;}
+  #riceMasterData .rmd-bag-editor-actions {flex:none;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;padding:14px 23px;border-top:1px solid var(--rmd-line);}
+  #riceMasterData .rmd-bag-confirm {justify-content:center;align-items:center;padding:22px;text-align:center;}
+  #riceMasterData .rmd-bag-confirm-icon {display:grid;place-items:center;width:56px;height:56px;margin-bottom:13px;border:1px solid #f3b6bd;border-radius:17px;background:#fff0f2;color:#c42d49;font-size:25px;}
+  #riceMasterData .rmd-bag-confirm h3 {margin:0 0 9px;font-size:19px!important;}
+  #riceMasterData .rmd-bag-confirm p {max-width:410px;color:var(--rmd-muted);font-size:12px;line-height:1.55;overflow-wrap:anywhere;}
+  #riceMasterData .rmd-bag-confirm-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:13px;}
+  #riceMasterData .rmd-bag-confirm-delete {min-height:40px;padding:9px 14px;border:1px solid #d64057;border-radius:10px;background:linear-gradient(135deg,#e54b62,#bd2544);color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;}
+  #riceMasterData .rmd-bag-confirm-delete:disabled {opacity:.55;cursor:wait;}
+  #riceMasterData .rmd-bag-count[hidden],#riceMasterData .rmd-bag-toolbar-actions [hidden] {display:none!important;}
+  @media(max-width:850px) {#riceMasterData .rmd-bag-toolbar {grid-template-columns:1fr;}#riceMasterData .rmd-bag-toolbar-actions {justify-content:space-between;}#riceMasterData .rmd-bag-count {margin:0 14px;}#riceMasterData .rmd-bag-card .rmd-bag-select-btn {width:auto;margin:0;}}
+  @media(max-width:550px) {#riceMasterData .rmd-bag-toolbar-actions {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);}#riceMasterData .rmd-bag-toolbar-actions select {min-width:0;width:100%;}#riceMasterData .rmd-bag-primary {width:100%;white-space:normal;}#riceMasterData .rmd-bag-editor-grid {grid-template-columns:1fr;}#riceMasterData .rmd-bag-editor-field.is-wide {grid-column:auto;}#riceMasterData .rmd-bag-editor-head,#riceMasterData .rmd-bag-editor-actions {padding-left:14px;padding-right:14px;}#riceMasterData .rmd-bag-editor-body {padding:15px 14px;}#riceMasterData .rmd-bag-action-group {gap:6px;}}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-editor,:is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-confirm {background:#172a44;color:#f1f6ff;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-action-btn {background:#203958;color:#d5e6ff;border-color:#54749a;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-action-btn.is-danger {background:#512c3b;color:#ffb6c1;border-color:#a96674;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-status {background:#174d3e;color:#8aebc3;border-color:#3b9a75;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-status.is-inactive {background:#512d3d;color:#ffb5c5;border-color:#a86578;}
+  :is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-editor-error {background:#582b40;color:#ffcad4;border-color:#b25b6b;}
+  @media(prefers-reduced-motion:reduce) {#riceMasterData .rmd-bag-editor,#riceMasterData .rmd-bag-confirm,#riceMasterData .rmd-bag-primary,#riceMasterData .rmd-bag-action-btn {animation:none!important;transition:none!important;}}
+
+/* C09: Product form polish — premium but readable, no forced narrow stack. */
+#riceMasterData input[type="hidden"] {display:none!important;}
+#riceMasterData[data-kind="products"] .rmd-form-panel {
+  --rmd-line: #a3b8d8;
+  --rmd-line-strong: #839fca;
+  padding: clamp(16px, 2.1vw, 28px);
+  border: 1.5px solid var(--rmd-line-strong);
+  background: var(--rmd-surface);
+  box-shadow: 0 8px 35px rgba(25, 64, 115, .075);
+}
+#riceMasterData[data-kind="products"] .rmd-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px 22px;
+  width: 100%;
+  max-width: none;
+}
+#riceMasterData[data-kind="products"] .rmd-form-grid > .rmd-col-full {grid-column: 1 / -1;}
+#riceMasterData[data-kind="products"] .rmd-field {min-width: 0;}
+#riceMasterData[data-kind="products"] .rmd-field > label {
+  margin-bottom: 7px;
+  font-size: 12px;
+  font-weight: 760;
+  letter-spacing: .005em;
+}
+#riceMasterData[data-kind="products"] .rmd-field > :is(input, textarea, select),
+#riceMasterData[data-kind="products"] .rmd-field .rmd-select-button,
+#riceMasterData[data-kind="products"] .rmd-readonly {
+  min-height: 46px;
+  border: 1.5px solid var(--rmd-line-strong) !important;
+  border-radius: 11px;
+  background: var(--rmd-bg);
+  color: var(--rmd-text);
+  font-size: 12.5px;
+  box-shadow: 0 1px 2px rgba(41, 86, 151, .045);
+}
+#riceMasterData[data-kind="products"] .rmd-readonly {
+  display:flex; align-items:center; font-weight:650; background:var(--rmd-soft);
+}
+#riceMasterData[data-kind="products"] .rmd-field :is(input,textarea):focus,
+#riceMasterData[data-kind="products"] .rmd-select-button[aria-expanded="true"] {
+  border-color:#4d86ec !important;
+  box-shadow: 0 0 0 3px rgba(64,126,234,.14) !important;
+}
+#riceMasterData[data-kind="products"] .rmd-field > small {
+  margin-top:6px; color:var(--rmd-muted); font-size:10.5px;
+}
+#riceMasterData[data-kind="products"] .rmd-form-group-title {
+  min-height:56px;
+  margin:22px 0 17px;
+  padding:11px 14px;
+  border:1.5px solid var(--rmd-line-strong);
+  border-left:4px solid #5284e8;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--rmd-blue-soft),var(--rmd-surface));
+}
+#riceMasterData[data-kind="products"] .rmd-form-group-title h3 {font-size:13px!important;}
+#riceMasterData[data-kind="products"] .rmd-form-group-title p {font-size:10.5px;}
+#riceMasterData[data-kind="products"] .rmd-form-panel-head {gap:14px;}
+#riceMasterData[data-kind="products"] .rmd-bag-field {grid-column:1/-1;}
+#riceMasterData[data-kind="products"] .rmd-bag-input-row {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;
+}
+#riceMasterData[data-kind="products"] .rmd-bag-select-area {min-width:0;}
+#riceMasterData[data-kind="products"] .rmd-bag-select-area .rmd-select-button {
+  min-height:46px;border:1.5px solid var(--rmd-line-strong)!important;border-radius:11px;
+}
+#riceMasterData[data-kind="products"] .rmd-bag-browse {
+  min-height:46px;padding:10px 16px;
+  border:1.5px solid #618ee1;border-radius:11px;
+  background:var(--rmd-blue-soft);color:var(--rmd-accent)!important;
+  font-size:11.5px;font-weight:780;box-shadow:none;white-space:nowrap;
+}
+#riceMasterData[data-kind="products"] .rmd-bag-browse:hover {
+  transform:translateY(-2px);background:var(--rmd-soft);
+  border-color:#4d86ec;box-shadow:0 7px 16px rgba(52,100,190,.11);
+}
+#riceMasterData[data-kind="products"] .rmd-bag-help {margin-top:7px;color:var(--rmd-muted);font-size:11px;}
+#riceMasterData .rmd-bag-help-copy {min-width:0;display:block;overflow-wrap:anywhere;}
+#riceMasterData[data-kind="products"] .rmd-card-option .rmd-check-chip {min-height:46px;padding:10px 13px;width:fit-content;}
+#riceMasterData[data-kind="products"] .rmd-bag-selection {margin-top:9px;}
+#riceMasterData[data-kind="products"] .rmd-inline-unit {
+  position:relative;grid-column:1/-1;padding:17px;
+  border:1.5px solid #6f9de4;border-radius:13px;
+  background:var(--rmd-blue-soft);
+}
+#riceMasterData[data-kind="products"] .rmd-inline-unit-head {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;
+}
+#riceMasterData[data-kind="products"] .rmd-inline-unit-title {display:grid;gap:3px;}
+#riceMasterData[data-kind="products"] .rmd-unit-close {
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  padding:0;border:1.5px solid var(--rmd-line-strong);border-radius:10px;
+  background:var(--rmd-surface);color:var(--rmd-text);
+  font-size:22px;line-height:1;cursor:pointer;transition:transform .16s,border-color .16s;
+}
+#riceMasterData[data-kind="products"] .rmd-unit-close:hover {transform:scale(1.05);border-color:#4d86ec;}
+#riceMasterData[data-kind="products"] #rmdAddUnit,
+#riceMasterData[data-kind="products"] #rmdSubmit,
+#riceMasterData[data-kind="products"] #rmdBagEditorSave {
+  color:#fff!important;background:linear-gradient(135deg,#405fe2,#256cd0)!important;
+  border:1.5px solid #3469d1!important;font-weight:800!important;
+  text-shadow:none!important;
+}
+#riceMasterData[data-kind="products"] #rmdAddUnit :is(span,.rmd-unit-label),
+#riceMasterData[data-kind="products"] #rmdSubmit .rmd-submit-label,
+#riceMasterData[data-kind="products"] #rmdBagEditorSave .rmd-bag-save-label {color:#fff!important;opacity:1!important;}
+#riceMasterData[data-kind="products"] :is(#rmdAddUnit,#rmdSubmit,#rmdBagEditorSave):disabled {opacity:.65;}
+#riceMasterData[data-kind="products"] .rmd-check-chip {
+  border:1.5px solid var(--rmd-line-strong);border-radius:10px;
+  background:var(--rmd-bg);font-size:11.5px;
+}
+#riceMasterData[data-kind="products"] .rmd-form-footer {margin-top:23px;}
+/* The user manages bags in a real popup, never within an expanded form dropdown. */
+#riceMasterData .rmd-bag-overlay {padding:16px;background:rgba(8,21,44,.61);backdrop-filter:blur(4px);}
+#riceMasterData .rmd-bag-dialog {
+  width:min(860px,100%);max-height:min(790px,94dvh);
+  border:1.5px solid var(--rmd-line-strong);border-radius:18px;
+  background:var(--rmd-surface);box-shadow:0 24px 80px rgba(5,21,57,.28);
+}
+#riceMasterData .rmd-bag-dialog::before {display:none;}
+#riceMasterData .rmd-bag-dialog-head,
+#riceMasterData .rmd-bag-toolbar,
+#riceMasterData .rmd-bag-dialog-foot {border-color:var(--rmd-line-strong);}
+#riceMasterData .rmd-bag-dialog h2 {color:var(--rmd-text)!important;}
+#riceMasterData .rmd-bag-dialog-head p {color:var(--rmd-muted);}
+#riceMasterData .rmd-bag-count {margin:0 23px;padding:9px 0;color:var(--rmd-muted);}
+#riceMasterData .rmd-bag-table-shell {border:1.5px solid var(--rmd-line-strong);}
+#riceMasterData .rmd-bag-table :is(th,td) {
+  border:1px solid var(--rmd-line-strong)!important;
+  padding:11px 7px;text-align:center!important;vertical-align:middle!important;
+}
+#riceMasterData .rmd-bag-table th {color:var(--rmd-text);background:var(--rmd-blue-soft);}
+#riceMasterData .rmd-bag-table td {color:var(--rmd-text);background:var(--rmd-surface);}
+#riceMasterData .rmd-bag-table th:last-child,
+#riceMasterData .rmd-bag-table td:last-child {width:184px;}
+#riceMasterData .rmd-bag-action-group {display:flex;gap:5px;flex-wrap:wrap;justify-content:center;}
+#riceMasterData .rmd-bag-action-btn {
+  min-width:47px;min-height:32px;padding:6px 8px;border:1px solid var(--rmd-line-strong);
+  background:var(--rmd-surface);color:var(--rmd-accent);
+}
+#riceMasterData .rmd-bag-primary {color:#fff!important;}
+#riceMasterData .rmd-bag-card {border:1.5px solid var(--rmd-line-strong);background:var(--rmd-surface);}
+#riceMasterData .rmd-bag-card h3,
+#riceMasterData .rmd-bag-card-fields span {color:var(--rmd-text)!important;}
+#riceMasterData .rmd-bag-editor,
+#riceMasterData .rmd-bag-confirm {background:var(--rmd-surface);color:var(--rmd-text);}
+#riceMasterData .rmd-bag-editor-head h3 {color:var(--rmd-text)!important;}
+#riceMasterData .rmd-bag-editor-note {border:1px solid var(--rmd-line-strong);background:var(--rmd-blue-soft);color:var(--rmd-muted);}
+#riceMasterData .rmd-bag-editor-field :is(input,select) {border:1.5px solid var(--rmd-line-strong);background:var(--rmd-bg);color:var(--rmd-text);}
+:is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-dialog {background:var(--rmd-surface);}
+:is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-search input {color:var(--rmd-text)!important;}
+:is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #riceMasterData .rmd-bag-close {background:var(--rmd-soft);color:var(--rmd-text);}
+@media(max-width:850px) {
+  #riceMasterData .rmd-bag-table-shell {display:none!important;}
+  #riceMasterData .rmd-bag-cards {display:grid!important;}
+}
+@media(max-width:760px) {
+  #riceMasterData[data-kind="products"] .rmd-form-grid {grid-template-columns:minmax(0,1fr);gap:14px;}
+  #riceMasterData[data-kind="products"] .rmd-form-grid>.rmd-col-full {grid-column:auto;}
+  #riceMasterData[data-kind="products"] .rmd-bag-field,
+  #riceMasterData[data-kind="products"] .rmd-inline-unit {grid-column:auto;}
+}
+@media(max-width:570px) {
+  #riceMasterData[data-kind="products"] .rmd-bag-input-row {grid-template-columns:minmax(0,1fr);}
+  #riceMasterData[data-kind="products"] .rmd-bag-browse {width:100%;}
+  #riceMasterData .rmd-bag-toolbar {grid-template-columns:minmax(0,1fr);gap:8px;}
+  #riceMasterData .rmd-bag-toolbar-actions {justify-content:space-between;}
+  #riceMasterData .rmd-bag-overlay {padding:8px;}
+  #riceMasterData .rmd-bag-dialog {max-height:96dvh;border-radius:14px;}
+  #riceMasterData .rmd-bag-dialog-head,#riceMasterData .rmd-bag-toolbar,#riceMasterData .rmd-bag-dialog-foot {padding-left:13px;padding-right:13px;}
+  #riceMasterData .rmd-bag-list {padding:0 13px 13px;}
+  #riceMasterData .rmd-bag-editor-grid {grid-template-columns:minmax(0,1fr);}
+}
+@media(prefers-reduced-motion:reduce) {
+  #riceMasterData .rmd-bag-overlay,#riceMasterData .rmd-bag-dialog {animation:none!important;transition:none!important;}
+}
+
+
+/* C10: Empty Bag popup is for management only; selection happens in Product form. */
+#riceMasterData .rmd-bag-toolbar { grid-template-columns:minmax(0,1fr) auto; }
+#riceMasterData .rmd-bag-toolbar-actions { display:flex;justify-content:flex-end;align-items:center;gap:10px; }
+#riceMasterData .rmd-bag-table th:last-child,
+#riceMasterData .rmd-bag-table td:last-child { width:145px; }
+#riceMasterData .rmd-bag-editor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#riceMasterData .rmd-bag-editor-field:not(.is-wide) { grid-column:1/-1; }
+#riceMasterData .rmd-bag-table .rmd-bag-action-group { flex-wrap:nowrap; }
+@media(max-width:570px) {
+  #riceMasterData .rmd-bag-toolbar {grid-template-columns:minmax(0,1fr);}
+  #riceMasterData .rmd-bag-toolbar-actions {display:flex;justify-content:stretch;}
+  #riceMasterData .rmd-bag-toolbar-actions .rmd-bag-primary {width:100%;}
+  #riceMasterData .rmd-bag-editor-grid {grid-template-columns:minmax(0,1fr);}
+}
+
+</style>
+
 <section id="riceMasterData" class="rmd rmd-v5" data-mode="form"
   data-kind="{{ initial_tab }}" data-root="{% url 'companies:master_data' company.slug %}"
   data-list-url="{{ list_url }}" data-company="{{ company.name }}"
   data-record-id="{{ record_id|default:'' }}"
   data-create="{% if can_create_master %}1{% else %}0{% endif %}"
   data-edit="{% if can_edit_master %}1{% else %}0{% endif %}"
-  data-delete="{% if can_delete_master %}1{% else %}0{% endif %}">
+  data-delete="{% if can_delete_master %}1{% else %}0{% endif %}"
+  data-bag-picker-url="{{ empty_bag_picker_url|default:'' }}"
+  data-bag-save-url="{{ empty_bag_save_url|default:'' }}"
+  data-bag-delete-url="{{ empty_bag_delete_url_template|default:'' }}">
   <nav class="rmd-crumb" aria-label="Breadcrumb">
     <a href="{% url 'companies:list' %}" hx-boost="false">Companies</a><span>/</span>
     <a href="{% url 'companies:detail' company.slug %}" hx-boost="false">{{ company.name }}</a><span>/</span>
@@ -101,7 +430,7 @@
             <input id="rmdSecondaryUnit" name="secondary_unit" type="text" maxlength="80" value="{{ record.secondary_unit|default:'' }}" placeholder="e.g. Kg"></div>
           {% if can_create_master %}
           <div id="rmdInlineUnit" class="rmd-inline-unit rmd-col-full" hidden>
-            <div class="rmd-inline-unit-head"><b>Register a new unit</b><span>Create it first, then use it in this product.</span></div>
+            <div class="rmd-inline-unit-head"><div class="rmd-inline-unit-title"><b>Register a new unit</b><span>Create it first, then use it in this product.</span></div><button type="button" id="rmdInlineUnitClose" class="rmd-unit-close" title="Close unit registration" aria-label="Close unit registration">&times;</button></div>
             <div class="rmd-inline-unit-grid">
               <div class="rmd-field"><label for="rmdNewUnitName">Unit name <b>*</b></label><input id="rmdNewUnitName" name="new_unit_name" maxlength="80" placeholder="e.g. Bag" type="text"></div>
               <div class="rmd-field"><label for="rmdNewUnitSymbol">Symbol <b>*</b></label><input id="rmdNewUnitSymbol" name="new_unit_symbol" maxlength="20" placeholder="e.g. bag" type="text"></div>
@@ -117,15 +446,39 @@
         <div class="rmd-form-group-title"><span class="rmd-step-num">02</span><div><h3>Unit conversion &amp; stock</h3><p>Weights, bag quantity, stock alerts and related packaging</p></div></div>
         <div class="rmd-form-grid">
           <div class="rmd-field"><label for="rmdUnitsBag">Unit / Bag <b>*</b></label><input id="rmdUnitsBag" name="units_per_bag" min="0" step="0.001" type="number" value="{% if record and record.units_per_bag != None %}{{ record.units_per_bag }}{% else %}1{% endif %}" required></div>
-          <div class="rmd-field"><label for="rmdUnitsMon">KG / Mon <b>*</b></label><input id="rmdUnitsMon" name="units_per_mon" min="0" step="0.001" type="number" value="{% if record and record.units_per_mon != None %}{{ record.units_per_mon }}{% else %}40{% endif %}" required></div>
+          <div class="rmd-field"><label for="rmdUnitsMon">Unit / Mon <b>*</b></label><input id="rmdUnitsMon" name="units_per_mon" min="0" step="0.001" type="number" value="{% if record and record.units_per_mon != None %}{{ record.units_per_mon }}{% else %}40{% endif %}" required></div>
           <div class="rmd-field"><label for="rmdKg">Kg Weight</label><input id="rmdKg" name="kg_weight" min="0" step="0.001" type="number" value="{{ record.kg_weight|default_if_none:'' }}" placeholder="0.000"></div>
-          <div class="rmd-field"><label for="rmdBagSize">Bag Size</label><input id="rmdBagSize" name="bag_size" min="0" step="0.001" type="number" value="{{ record.bag_size|default_if_none:'' }}" placeholder="0.000"></div>
+          <input type="hidden" name="bag_size" value="{{ record.bag_size|default_if_none:'' }}">
           <div class="rmd-field"><label for="rmdMinPrice">Minimum Price</label><input id="rmdMinPrice" name="minimum_price" min="0" step="0.01" type="number" value="{{ record.minimum_price|default_if_none:'' }}" placeholder="Optional"></div>
           <div class="rmd-field"><label for="rmdAlertQty">Alert Qty</label><input id="rmdAlertQty" name="alert_quantity" min="0" step="0.001" type="number" value="{{ record.alert_quantity|default_if_none:'' }}" placeholder="Low-stock alert"></div>
           <div class="rmd-field"><label for="rmdProjectUnit">Unit / Project Name</label><input id="rmdProjectUnit" name="unit_project_name" maxlength="140" type="text" list="rmdProjectSuggestions" value="{{ record.unit_project_name|default:'' }}" placeholder="Type or select from units"><datalist id="rmdProjectSuggestions">{% for option in unit_options %}<option value="{{ option.name }}"></option>{% endfor %}</datalist></div>
-          <div class="rmd-field"><label for="rmdEmptyBag">Empty Bag</label><select id="rmdEmptyBag" name="empty_bag_product" data-rmd-select><option value="">Select empty bag (optional)</option>{% for option in empty_bag_options %}{% if option.pk != record.pk %}<option value="{{ option.pk }}" {% if record.empty_bag_product_id == option.pk %}selected{% endif %}>{{ option.name }}{% if option.code %} ({{ option.code }}){% endif %}</option>{% endif %}{% endfor %}</select></div>
           <div class="rmd-field"><label for="rmdProductEnabled">Enabled</label><select id="rmdProductEnabled" name="is_active" data-rmd-select data-rmd-searchable="false"><option value="true" {% if not record or record.is_active %}selected{% endif %}>Yes</option><option value="false" {% if record and not record.is_active %}selected{% endif %}>No</option></select></div>
-          <div class="rmd-col-full rmd-toggle-tray"><label class="rmd-check-chip" for="rmdInsertBag"><input id="rmdInsertBag" name="insert_bag" value="on" type="checkbox" {% if record.insert_bag %}checked{% endif %}><span>Insert Bag</span></label><label class="rmd-check-chip" for="rmdInsertCard"><input id="rmdInsertCard" name="insert_card" value="on" type="checkbox" {% if record.insert_card %}checked{% endif %}><span>Insert Card</span></label></div>
+          <input type="hidden" name="insert_bag" value="{% if record.insert_bag %}true{% else %}false{% endif %}">
+          <div class="rmd-field rmd-card-option"><label for="rmdInsertCard">Insert Card</label><label class="rmd-check-chip" for="rmdInsertCard"><input id="rmdInsertCard" name="insert_card" value="on" type="checkbox" {% if record.insert_card %}checked{% endif %}><span>Include card</span></label></div>
+          <div class="rmd-field rmd-bag-field rmd-col-full">
+            <label for="rmdEmptyBag">Empty Bag <span class="rmd-optional">Optional</span></label>
+            <div class="rmd-bag-input-row">
+              <div class="rmd-bag-select-area">
+                <select id="rmdEmptyBag" name="empty_bag_product" data-rmd-select>
+                  <option value="">No empty bag selected</option>
+                  {% for option in empty_bag_options %}
+                    {% if option.pk != record.pk %}
+                      <option value="{{ option.pk }}" {% if record.empty_bag_product_id == option.pk %}selected{% endif %}>{{ option.name }}{% if option.code %} ({{ option.code }}){% endif %}</option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+              </div>
+              <button id="rmdBrowseBags" class="rmd-bag-browse" type="button" aria-haspopup="dialog" aria-controls="rmdBagPicker">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v16"/></svg>
+                Add / Manage Bags
+              </button>
+            </div>
+            <div class="rmd-bag-help">
+              <span class="rmd-bag-help-dot" aria-hidden="true"></span><span class="rmd-bag-help-copy">Select a registered bag from the dropdown. Use <strong>Add / Manage Bags</strong> to create, edit or delete bags in a popup.</span>
+            </div>
+            <div id="rmdBagSelectionNotice" class="rmd-bag-selection" role="status" aria-live="polite" hidden></div>
+          </div>
+
         </div>
 
         {% if is_editing %}
@@ -192,9 +545,676 @@
       </div>
     </form>
   </main>
+
+  {% if initial_tab == 'products' %}
+    <section id="rmdBagPicker" class="rmd-bag-overlay" role="dialog" aria-modal="true"
+      aria-labelledby="rmdBagPickerTitle" aria-describedby="rmdBagPickerDescription" hidden>
+      <div class="rmd-bag-dialog">
+        <div class="rmd-bag-dialog-head">
+          <div>
+            <span class="rmd-bag-eyebrow">PRODUCT / SUBITEM · EMPTY BAG</span>
+            <h2 id="rmdBagPickerTitle">Manage Empty Bags</h2>
+            <p id="rmdBagPickerDescription">Add, edit or delete Empty Bags here. Choose a bag from the Product form dropdown.</p>
+          </div>
+          <button type="button" id="rmdBagClose" class="rmd-bag-close" aria-label="Close Empty Bag dialog">×</button>
+        </div>
+        <div class="rmd-bag-toolbar">
+          <label class="rmd-bag-search" for="rmdBagSearch">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7"/><path d="m16.4 16.4 5 5"/></svg>
+            <input type="search" id="rmdBagSearch" autocomplete="off" placeholder="Search Empty Bag name or code…" aria-label="Search Empty Bags">
+          </label>
+          <div class="rmd-bag-toolbar-actions">
+            {% if can_create_master %}
+              <button type="button" id="rmdBagAdd" class="rmd-bag-primary">＋ Add Empty Bag</button>
+            {% endif %}
+          </div>
+        </div>
+        <span id="rmdBagCount" class="rmd-bag-count" aria-live="polite">Loading Empty Bags…</span>
+        <div class="rmd-bag-list" id="rmdBagScroll">
+          <div class="rmd-bag-table-shell" id="rmdBagTableShell">
+            <table class="rmd-bag-table" aria-label="Empty Bag products">
+              <thead><tr><th scope="col">Bag Name</th><th scope="col">Short ID</th><th scope="col">Unit</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+              <tbody id="rmdBagTableRows"></tbody>
+            </table>
+          </div>
+          <div class="rmd-bag-cards" id="rmdBagMobileCards" aria-label="Empty Bags on smaller screens"></div>
+          <div id="rmdBagLoading" class="rmd-bag-state rmd-bag-loader" role="status" hidden>
+            <span class="rmd-bag-spinner" aria-hidden="true"></span><span>Loading Empty Bags…</span>
+            <div class="rmd-bag-skeleton" aria-hidden="true"></div><div class="rmd-bag-skeleton" aria-hidden="true"></div>
+          </div>
+          <div id="rmdBagEmpty" class="rmd-bag-state" role="status" hidden>
+            <strong>No Empty Bags found</strong>
+            <p id="rmdBagEmptyDescription">Use Add Empty Bag to register your first bag here. No category registration is required.</p>
+          </div>
+          <div id="rmdBagError" class="rmd-bag-state rmd-bag-error" role="alert" hidden>
+            <strong>Unable to load Empty Bags</strong><p id="rmdBagErrorText">Please try again.</p>
+            <button type="button" class="rmd-bag-retry" id="rmdBagRetry">Retry</button>
+          </div>
+          <div id="rmdBagSentinel" class="rmd-sentinel" aria-hidden="true"></div>
+          <div id="rmdBagEnd" class="rmd-bag-modal-end" hidden>All matching Empty Bags loaded</div>
+          <button type="button" id="rmdBagMore" class="rmd-bag-select-btn" hidden>Load more bags</button>
+        </div>
+        <div class="rmd-bag-dialog-foot">
+          <span>Changes are saved immediately. To assign a bag, use the Empty Bag dropdown on the Product form.</span>
+          <button type="button" id="rmdBagCancel" class="rmd-bag-select-btn">Close</button>
+        </div>
+
+        {% if can_create_master or can_edit_master %}
+        <!-- In-popup Create/Edit: separate form, never submits the Product form. -->
+        <section id="rmdBagEditor" class="rmd-bag-editor" aria-labelledby="rmdBagEditorTitle" hidden>
+          <div class="rmd-bag-editor-head">
+            <div>
+              <span class="rmd-bag-eyebrow">EMPTY BAG REGISTRATION</span>
+              <h3 id="rmdBagEditorTitle">Add Empty Bag</h3>
+              <p id="rmdBagEditorSubtitle">Fill in the bag details and save.</p>
+            </div>
+            <button type="button" id="rmdBagEditorClose" class="rmd-bag-close" aria-label="Return to Empty Bag list">×</button>
+          </div>
+          <form id="rmdBagEditorForm" method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" id="rmdBagManageId" name="id" value="">
+            <div class="rmd-bag-editor-body">
+              <div id="rmdBagEditorError" class="rmd-bag-editor-error" role="alert" hidden></div>
+              <div class="rmd-bag-editor-grid">
+                <div class="rmd-bag-editor-field is-wide">
+                  <label for="rmdBagManageName">Empty Bag Name <span class="rmd-required">*</span></label>
+                  <input type="text" name="name" id="rmdBagManageName" maxlength="160" required autocomplete="off" placeholder="e.g. 50 KG PP Bag">
+                </div>
+                <div class="rmd-bag-editor-field">
+                  <label for="rmdBagManageCode">Short Name / ID <span class="rmd-optional">Optional</span></label>
+                  <input type="text" name="code" id="rmdBagManageCode" maxlength="60" autocomplete="off" placeholder="Automatically generated if blank">
+                  <small>On edit, blank keeps the existing code.</small>
+                </div>
+                <div class="rmd-bag-editor-field">
+                  <label for="rmdBagManageActive">Enabled</label>
+                  <select id="rmdBagManageActive" name="is_active"><option value="true">Yes — Active</option><option value="false">No — Inactive</option></select>
+                  <small>Only active bags are available for new Product selections.</small>
+                </div>
+              </div>
+              <div class="rmd-bag-editor-note">This is a Product / Subitem Empty Bag. The system assigns its internal classification automatically; you do not need to create or select a Bag Category. Existing prices, inventory and linked products are preserved when editing.</div>
+            </div>
+            <div class="rmd-bag-editor-actions">
+              <button type="button" id="rmdBagEditorCancel" class="rmd-btn">Cancel</button>
+              <button type="submit" id="rmdBagEditorSave" class="rmd-bag-primary"><span class="rmd-bag-save-label">Save Empty Bag</span><span class="rmd-button-spinner" aria-hidden="true" hidden></span></button>
+            </div>
+          </form>
+        </section>
+        {% endif %}
+
+        {% if can_delete_master %}
+        <!-- Confirmation is inside the existing popup, not a separate page. -->
+        <section id="rmdBagConfirm" class="rmd-bag-confirm" aria-labelledby="rmdBagConfirmTitle" hidden>
+          <div class="rmd-bag-confirm-icon" aria-hidden="true">!</div>
+          <h3 id="rmdBagConfirmTitle">Delete Empty Bag?</h3>
+          <p id="rmdBagConfirmText">This cannot be undone. Bags linked to a product, purchase or stock record cannot be deleted.</p>
+          <div id="rmdBagDeleteError" class="rmd-bag-editor-error" role="alert" hidden></div>
+          <div class="rmd-bag-confirm-actions">
+            <button type="button" id="rmdBagDeleteCancel" class="rmd-btn">Keep Bag</button>
+            <button type="button" id="rmdBagDeleteConfirm" class="rmd-bag-confirm-delete">Delete Empty Bag</button>
+          </div>
+        </section>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
   <div id="rmdToast" class="rmd-toast{% if form_error_message %} is-error{% endif %}" role="{% if form_error_message %}alert{% else %}status{% endif %}" aria-live="polite" {% if not form_error_message %}hidden{% endif %}>
     {% if form_error_message %}<span class="rmd-toast-symbol" aria-hidden="true">!</span><span class="rmd-toast-copy"><strong>Unable to save</strong><span>{{ form_error_message }}</span></span>{% endif %}
   </div>
 </section>
-<script src="{% static 'companies/js/master_data.js' %}?v=c06-product-optional-code-20261018" defer></script>
+<script src="{% static 'companies/js/master_data.js' %}?v=c10-simplified-bag-popup-20261107" defer></script>
+
+<script>
+/* Empty Bag management runs only on Product forms and uses existing Django APIs. */
+(() => {
+  "use strict";
+
+  function boot() {
+    const root = document.getElementById("riceMasterData");
+    if (!root || root.dataset.kind !== "products" || root.dataset.bagPickerReady === "1") return;
+
+    const picker = root.querySelector("#rmdBagPicker");
+    const browse = root.querySelector("#rmdBrowseBags");
+    const select = root.querySelector("#rmdEmptyBag");
+    const listURL = root.dataset.bagPickerUrl;
+    const saveURL = root.dataset.bagSaveUrl;
+    const deleteURLTemplate = root.dataset.bagDeleteUrl;
+    if (!picker || !browse || !select || !listURL) return;
+    root.dataset.bagPickerReady = "1";
+
+    const get = (id) => root.querySelector("#" + id);
+    const visible = (node, show) => { if (node) node.hidden = !show; };
+    const allowed = {
+      create: root.dataset.create === "1",
+      edit: root.dataset.edit === "1",
+      delete: root.dataset.delete === "1"
+    };
+    const state = {
+      open: false, mode: "list", query: "", page: 1,
+      hasMore: true, loading: false, generation: 0, controller: null,
+      observer: null, timer: 0, ids: new Set(), records: new Map(),
+      selectedItem: null, pendingDelete: null, submitting: false,
+      previousFocus: null, previousOverflow: "", editorFocus: null
+    };
+    let noticeTimer = 0;
+
+    function toast(message, isError = false) {
+      const host = get("rmdToast");
+      if (!host) return;
+      clearTimeout(noticeTimer);
+      const symbol = document.createElement("span");
+      symbol.className = "rmd-toast-symbol";
+      symbol.textContent = isError ? "!" : "✓";
+      const copy = document.createElement("span");
+      copy.className = "rmd-toast-copy";
+      const title = document.createElement("strong");
+      title.textContent = isError ? "Unable to complete" : "Success";
+      const description = document.createElement("span");
+      description.textContent = message;
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "rmd-toast-close";
+      closeButton.textContent = "×";
+      closeButton.setAttribute("aria-label", "Dismiss notification");
+      closeButton.addEventListener("click", () => visible(host, false));
+      copy.append(title, description);
+      host.replaceChildren(symbol, copy, closeButton);
+      host.classList.toggle("is-error", isError);
+      host.setAttribute("role", isError ? "alert" : "status");
+      host.setAttribute("aria-live", isError ? "assertive" : "polite");
+      visible(host, true);
+      noticeTimer = window.setTimeout(() => visible(host, false), isError ? 6000 : 4000);
+    }
+
+    function fieldMessages(errors) {
+      const messages = [];
+      if (!errors || typeof errors !== "object") return messages;
+      for (const [field, items] of Object.entries(errors)) {
+        const values = Array.isArray(items) ? items : [items];
+        for (const item of values) {
+          const value = typeof item === "object" && item !== null ? item.message : item;
+          if (value) messages.push(`${field === "__all__" ? "Error" : field}: ${String(value)}`);
+        }
+      }
+      return messages;
+    }
+
+    function reportError(node, message, errors = {}) {
+      if (!node) return;
+      const summary = document.createElement("strong");
+      summary.textContent = message || "Please check the information and try again.";
+      node.replaceChildren(summary);
+      const messages = fieldMessages(errors);
+      if (messages.length) {
+        const list = document.createElement("ul");
+        messages.forEach((message) => {
+          const li = document.createElement("li");
+          li.textContent = message;
+          list.append(li);
+        });
+        node.append(list);
+      }
+      visible(node, true);
+      node.scrollIntoView({block: "nearest"});
+    }
+
+    function csrfToken() {
+      return root.querySelector('#rmdForm input[name="csrfmiddlewaretoken"]')?.value ||
+        root.querySelector('#rmdBagEditorForm input[name="csrfmiddlewaretoken"]')?.value || "";
+    }
+
+    async function postJSON(url, body) {
+      let response;
+      try {
+        response = await fetch(url, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "X-CSRFToken": csrfToken(),
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+          },
+          body: new URLSearchParams(body)
+        });
+      } catch (error) {
+        throw new Error("Network error. Check your connection and try again.");
+      }
+      const data = await response.json().catch(() => null);
+      if (!data || typeof data !== "object") {
+        throw new Error(response.status === 403 ? "Access denied or your session has expired." :
+          `Unexpected server response (${response.status}).`);
+      }
+      if (!response.ok || !data.success) {
+        const error = new Error(data.message || `Request failed (${response.status}).`);
+        error.fields = data.errors || {};
+        throw error;
+      }
+      return data;
+    }
+
+    function synchronizeSelectedOption(item) {
+      // The Product form is the only place to choose an Empty Bag.
+      // Popup CRUD only maintains the available dropdown options.
+      const id = String(item.id);
+      let option = Array.from(select.options).find((entry) => entry.value === id);
+      const isSelected = select.value === id;
+      const isEligible = Boolean(item.is_active);
+
+      if (!isEligible && !isSelected) {
+        // A newly inactive bag cannot be assigned to another product.
+        option?.remove();
+        return;
+      }
+
+      const label = item.code ? `${item.name} (${item.code})` : item.name;
+      if (!option) {
+        option = new Option(label, id);
+        select.add(option);
+      } else {
+        option.textContent = label;
+        option.disabled = false;
+      }
+
+      // Keep a historical selected bag even when it becomes inactive.
+      // Trigger change only to refresh the existing custom select caption.
+      if (isSelected) {
+        select.dispatchEvent(new Event("change", {bubbles: true}));
+      }
+    }
+
+    function makeButton(label, cssClass, onClick, aria) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = cssClass;
+      button.textContent = label;
+      if (aria) button.setAttribute("aria-label", aria);
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function createActions(item) {
+      const actions = document.createElement("div");
+      actions.className = "rmd-bag-action-group";
+      if (allowed.edit && get("rmdBagEditor")) {
+        actions.append(makeButton("Edit", "rmd-bag-action-btn", () => openEditor(item), `Edit ${item.name}`));
+      }
+      if (allowed.delete && get("rmdBagConfirm")) {
+        actions.append(makeButton("Delete", "rmd-bag-action-btn is-danger", () => openDelete(item), `Delete ${item.name}`));
+      }
+      if (!actions.children.length) {
+        const text = document.createElement("small");
+        text.textContent = "View only";
+        actions.append(text);
+      }
+      return actions;
+    }
+
+    function appendItem(item) {
+      const id = Number(item?.id);
+      if (!Number.isSafeInteger(id) || id <= 0 || state.ids.has(id)) return;
+      state.ids.add(id);
+      state.records.set(id, item);
+      const row = document.createElement("tr");
+      const values = [item.name || "—", item.code || "—", item.unit_label || "—"];
+      values.forEach((value) => {
+        const td = document.createElement("td");
+        td.textContent = String(value);
+        row.append(td);
+      });
+      const statusCell = document.createElement("td");
+      const status = document.createElement("span");
+      status.className = "rmd-bag-status" + (item.is_active ? "" : " is-inactive");
+      status.textContent = item.is_active ? "Active" : "Inactive";
+      statusCell.append(status);
+      row.append(statusCell);
+      const actionCell = document.createElement("td");
+      actionCell.append(createActions(item));
+      row.append(actionCell);
+      get("rmdBagTableRows").append(row);
+
+      const card = document.createElement("article");
+      card.className = "rmd-bag-card";
+      const title = document.createElement("h3");
+      title.textContent = item.name || "Empty Bag";
+      const details = document.createElement("div");
+      details.className = "rmd-bag-card-fields";
+      for (const [label, value] of [["Short ID", item.code], ["Unit", item.unit_label], ["Status", item.is_active ? "Active" : "Inactive"]]) {
+        const cell = document.createElement("div");
+        const dt = document.createElement("small");
+        dt.textContent = label;
+        const dd = document.createElement("span");
+        dd.textContent = value || "—";
+        cell.append(dt, dd);
+        details.append(cell);
+      }
+      card.append(title, details, createActions(item));
+      get("rmdBagMobileCards").append(card);
+    }
+
+    function listURLForPage() {
+      const url = new URL(listURL, window.location.origin);
+      url.searchParams.set("bag_only", "1");
+      url.searchParams.set("bag_status", "all");
+      url.searchParams.set("sort", "name");
+      url.searchParams.set("page", String(state.page));
+      url.searchParams.set("q", state.query);
+      if (root.dataset.recordId) url.searchParams.set("exclude_id", root.dataset.recordId);
+      return url.toString();
+    }
+
+    function resetList() {
+      state.generation += 1;
+      state.controller?.abort();
+      state.controller = null;
+      state.loading = false;
+      state.page = 1;
+      state.hasMore = true;
+      state.ids.clear();
+      state.records.clear();
+      state.query = get("rmdBagSearch").value.trim().slice(0, 100);
+      get("rmdBagTableRows").replaceChildren();
+      get("rmdBagMobileCards").replaceChildren();
+      get("rmdBagCount").textContent = "Searching…";
+      visible(get("rmdBagLoading"), false);
+      visible(get("rmdBagError"), false);
+      visible(get("rmdBagEmpty"), false);
+      visible(get("rmdBagEnd"), false);
+      visible(get("rmdBagMore"), false);
+      if (state.open && state.mode === "list") load();
+    }
+
+    async function load() {
+      if (!state.open || state.mode !== "list" || state.loading || !state.hasMore || !get("rmdBagError").hidden) return;
+      state.loading = true;
+      const generation = state.generation;
+      const page = state.page;
+      const controller = new AbortController();
+      state.controller = controller;
+      visible(get("rmdBagLoading"), true);
+      visible(get("rmdBagMore"), false);
+      try {
+        const response = await fetch(listURLForPage(), {
+          credentials: "same-origin",
+          signal: controller.signal,
+          headers: {"X-Requested-With": "XMLHttpRequest"}
+        });
+        if (!response.ok) throw new Error(`Unable to load Empty Bags (${response.status}).`);
+        const data = await response.json();
+        if (!state.open || state.mode !== "list" || generation !== state.generation) return;
+        if (!data || !data.success || !Array.isArray(data.items)) throw new Error("Invalid Empty Bag response.");
+        data.items.forEach(appendItem);
+        const next = Number(data.next_page);
+        state.hasMore = Boolean(data.has_more) && Number.isSafeInteger(next) && next > page;
+        state.page = state.hasMore ? next : null;
+        const count = Number(data.count || 0);
+        get("rmdBagCount").textContent = `${count} Empty Bag${count === 1 ? "" : "s"}`;
+        const empty = state.ids.size === 0;
+        const help = get("rmdBagEmptyDescription");
+        if (help) help.textContent = state.query ? "Try another search term." :
+          allowed.create ? "Click Add Empty Bag to register one here. No Bag Category setup is required." :
+            "No Empty Bags are available for this company.";
+        visible(get("rmdBagEmpty"), empty);
+        visible(get("rmdBagEnd"), !state.hasMore && !empty);
+        visible(get("rmdBagMore"), state.hasMore && !state.observer);
+      } catch (error) {
+        if (generation === state.generation && error.name !== "AbortError") {
+          get("rmdBagErrorText").textContent = error.message || "Try again.";
+          visible(get("rmdBagError"), true);
+        }
+      } finally {
+        if (generation === state.generation) {
+          state.loading = false;
+          visible(get("rmdBagLoading"), false);
+          const scroller = get("rmdBagScroll");
+          if (state.open && state.mode === "list" && state.hasMore && get("rmdBagError").hidden && scroller.scrollHeight <= scroller.clientHeight + 80) {
+            queueMicrotask(load);
+          }
+        }
+      }
+    }
+
+    function showPanel(mode) {
+      state.mode = mode;
+      visible(get("rmdBagEditor"), mode === "editor");
+      visible(get("rmdBagConfirm"), mode === "delete");
+      if (mode === "list") {
+        state.pendingDelete = null;
+        state.selectedItem = null;
+      }
+    }
+
+    function openEditor(item = null) {
+      if (state.submitting || !get("rmdBagEditor") || (item ? !allowed.edit : !allowed.create)) return;
+      state.editorFocus = document.activeElement;
+      state.selectedItem = item;
+      const editor = get("rmdBagEditorForm");
+      editor.reset();
+      get("rmdBagManageId").value = item ? String(item.id) : "";
+      get("rmdBagEditorTitle").textContent = item ? "Edit Empty Bag" : "Add Empty Bag";
+      get("rmdBagEditorSubtitle").textContent = item ? "Update this Empty Bag without changing linked products or rates." : "Create a bag without using Category / Item registration.";
+      get("rmdBagManageName").value = item?.name || "";
+      get("rmdBagManageCode").value = item?.code || "";
+      get("rmdBagManageActive").value = item?.is_active === false ? "false" : "true";
+      get("rmdBagEditorSave").querySelector(".rmd-bag-save-label").textContent = item ? "Save Changes" : "Create Empty Bag";
+      visible(get("rmdBagEditorError"), false);
+      showPanel("editor");
+      get("rmdBagManageName").focus();
+    }
+
+    function returnToList() {
+      if (state.submitting) return;
+      showPanel("list");
+      if (state.editorFocus?.isConnected) state.editorFocus.focus();
+      else get("rmdBagSearch").focus();
+    }
+
+    function setBusy(button, yes) {
+      if (!button) return;
+      button.disabled = yes;
+      button.setAttribute("aria-busy", yes ? "true" : "false");
+      visible(button.querySelector(".rmd-button-spinner"), yes);
+    }
+
+    async function saveBag(event) {
+      event.preventDefault();
+      if (state.submitting || state.mode !== "editor" || !saveURL) return;
+      const name = get("rmdBagManageName").value.trim();
+      if (!name) {
+        reportError(get("rmdBagEditorError"), "Enter an Empty Bag name.");
+        get("rmdBagManageName").focus();
+        return;
+      }
+      const button = get("rmdBagEditorSave");
+      state.submitting = true;
+      setBusy(button, true);
+      visible(get("rmdBagEditorError"), false);
+      const editing = Boolean(get("rmdBagManageId").value);
+      try {
+        const data = await postJSON(saveURL, {
+          bag_manage: "1",
+          id: get("rmdBagManageId").value,
+          name,
+          code: get("rmdBagManageCode").value.trim(),
+          is_active: get("rmdBagManageActive").value
+        });
+        if (!state.open) return;
+        const item = data.item;
+        if (!item || !Number.isSafeInteger(Number(item.id))) throw new Error("The server did not return a valid Empty Bag.");
+        synchronizeSelectedOption(item);
+        toast(editing
+          ? (data.message || "Empty Bag updated.")
+          : "Empty Bag created. Choose it in the Product form's Empty Bag dropdown.");
+        showPanel("list");
+        resetList();
+        get("rmdBagSearch").focus();
+      } catch (error) {
+        reportError(get("rmdBagEditorError"), error.message, error.fields);
+        toast(error.message, true);
+      } finally {
+        state.submitting = false;
+        setBusy(button, false);
+      }
+    }
+
+    function openDelete(item) {
+      if (!allowed.delete || !get("rmdBagConfirm") || state.submitting) return;
+      state.editorFocus = document.activeElement;
+      state.pendingDelete = item;
+      get("rmdBagConfirmText").textContent = `Delete "${item.name}"? This cannot be undone. Empty Bags in use by products, purchasing or inventory are protected.`;
+      visible(get("rmdBagDeleteError"), false);
+      showPanel("delete");
+      get("rmdBagDeleteCancel").focus();
+    }
+
+    async function deleteBag() {
+      if (state.submitting || state.mode !== "delete" || !state.pendingDelete || !deleteURLTemplate) return;
+      const item = state.pendingDelete;
+      const button = get("rmdBagDeleteConfirm");
+      state.submitting = true;
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      visible(get("rmdBagDeleteError"), false);
+      try {
+        const endpoint = deleteURLTemplate.replace("999999999", String(item.id));
+        const data = await postJSON(endpoint, {bag_manage: "1"});
+        if (!state.open) return;
+        const option = Array.from(select.options).find((o) => o.value === String(item.id));
+        if (option) {
+          const wasSelected = select.value === option.value;
+          option.remove();
+          if (wasSelected) {
+            select.value = "";
+            select.dispatchEvent(new Event("change", {bubbles: true}));
+          }
+        }
+        toast(data.message || "Empty Bag deleted.");
+        showPanel("list");
+        resetList();
+        get("rmdBagSearch").focus();
+      } catch (error) {
+        reportError(get("rmdBagDeleteError"), error.message, error.fields);
+        toast(error.message, true);
+      } finally {
+        state.submitting = false;
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+      }
+    }
+
+    function open() {
+      if (state.open) return;
+      state.open = true;
+      state.previousFocus = document.activeElement;
+      state.previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      get("rmdBagSearch").value = "";
+      visible(picker, true);
+      showPanel("list");
+      get("rmdBagSearch").focus();
+      resetList();
+      if ("IntersectionObserver" in window) {
+        state.observer?.disconnect();
+        state.observer = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) load();
+        }, {root: get("rmdBagScroll"), rootMargin: "110px"});
+        state.observer.observe(get("rmdBagSentinel"));
+      }
+    }
+
+    function close() {
+      if (!state.open || state.submitting) return;
+      state.open = false;
+      state.generation += 1;
+      state.controller?.abort();
+      state.observer?.disconnect();
+      state.observer = null;
+      state.loading = false;
+      clearTimeout(state.timer);
+      visible(picker, false);
+      showPanel("list");
+      document.body.style.overflow = state.previousOverflow;
+      state.previousFocus?.focus?.();
+    }
+
+    browse.addEventListener("click", open);
+    get("rmdBagClose")?.addEventListener("click", close);
+    get("rmdBagCancel")?.addEventListener("click", close);
+    get("rmdBagAdd")?.addEventListener("click", () => openEditor());
+    get("rmdBagEditorClose")?.addEventListener("click", returnToList);
+    get("rmdBagEditorCancel")?.addEventListener("click", returnToList);
+    get("rmdBagEditorForm")?.addEventListener("submit", saveBag);
+    get("rmdBagDeleteCancel")?.addEventListener("click", returnToList);
+    get("rmdBagDeleteConfirm")?.addEventListener("click", deleteBag);
+    get("rmdBagRetry")?.addEventListener("click", () => {visible(get("rmdBagError"), false);load();});
+    get("rmdBagMore")?.addEventListener("click", load);
+    get("rmdBagSearch")?.addEventListener("input", () => {
+      clearTimeout(state.timer);
+      state.timer = window.setTimeout(resetList, 230);
+    });
+    picker.addEventListener("click", (event) => {
+      if (event.target === picker) close();
+    });
+    picker.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (state.mode !== "list") returnToList();
+        else close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const scope = state.mode === "editor" ? get("rmdBagEditor") :
+        state.mode === "delete" ? get("rmdBagConfirm") : picker;
+      const nodes = Array.from(scope.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])'))
+        .filter((node) => !node.closest("[hidden]") && node.getClientRects().length > 0);
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {event.preventDefault();last.focus();}
+      else if (!event.shiftKey && document.activeElement === last) {event.preventDefault();first.focus();}
+    });
+    window.addEventListener("pagehide", () => {
+      clearTimeout(state.timer);
+      clearTimeout(noticeTimer);
+      state.controller?.abort();
+      state.observer?.disconnect();
+    }, {once: true});
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, {once: true});
+  } else {
+    boot();
+  }
+  document.addEventListener("htmx:afterSwap", boot);
+
+  function wireUnitClose() {
+    const root = document.getElementById("riceMasterData");
+    if (!root || root.dataset.kind !== "products") return;
+    const closeButton = root.querySelector("#rmdInlineUnitClose");
+    if (!closeButton || closeButton.dataset.ready === "1") return;
+    closeButton.dataset.ready = "1";
+    closeButton.addEventListener("click", () => {
+      const select = root.querySelector("#rmdUnit");
+      const panel = root.querySelector("#rmdInlineUnit");
+      if (select && select.value === "__new__") {
+        select.value = "";
+        select.dispatchEvent(new Event("change", {bubbles: true}));
+      }
+      if (panel) {
+        panel.hidden = true;
+        panel.querySelectorAll("input").forEach(input => {
+          input.required = false;
+          input.value = "";
+        });
+      }
+      root.querySelector("#rmdUnit")?.closest(".rmd-select")?.querySelector(".rmd-select-button")?.focus();
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wireUnitClose, {once:true});
+  } else { wireUnitClose(); }
+  document.addEventListener("htmx:afterSwap", wireUnitClose);
+})();
+</script>
+
 {% endblock %}

@@ -31,6 +31,21 @@ MODULE_ROUTE_REGISTRY: Mapping[str, ModuleRoute] = MappingProxyType({
     ),
     "purchasing": ModuleRoute(home_url_name="companies:purchases"),
     "inventory": ModuleRoute(home_url_name="companies:inventory"),
+    # All eight registered Accounts sections use the existing company-scoped
+    # Accounting CRUD views and the same module permission checks.
+    "accounting": ModuleRoute(
+        home_url_name="companies:accounting",
+        children=(
+            ModuleChildRoute("Main Head", "companies:accounting_main_heads"),
+            ModuleChildRoute("Sub Head", "companies:accounting_subheads"),
+            ModuleChildRoute("Account Information", "companies:accounting_accounts"),
+            ModuleChildRoute("Transport Information", "companies:accounting_transports"),
+            ModuleChildRoute("Unit / Project", "companies:accounting_unit_projects"),
+            ModuleChildRoute("Region", "companies:accounting_regions"),
+            ModuleChildRoute("Territory", "companies:accounting_territories"),
+            ModuleChildRoute("Route", "companies:accounting_routes"),
+        ),
+    ),
 })
 
 

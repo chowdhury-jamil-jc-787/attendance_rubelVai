@@ -1,0 +1,1204 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} {{ section_title }} | {{ company.name }}{% endblock %}
+
+{% block content %}
+<style>
+  /* C09 standalone Accounting form. Scoped to avoid changing the legacy UI. */
+  #erpAccountingForm {
+    --eaf-ink:#182b49; --eaf-muted:#64748b; --eaf-line:#b8c8de;
+    --eaf-line-strong:#8ba4c6; --eaf-surface:#fff; --eaf-soft:#f6f9fd;
+    --eaf-brand:#345ce0; --eaf-brand-strong:#2649c0; --eaf-pale:#eef3ff;
+    --eaf-danger:#bf3448; --eaf-success:#137b58;
+    --eaf-shadow:0 14px 38px rgba(27,47,85,.075);
+    color:var(--eaf-ink); max-width:1200px; margin:0 auto;
+    padding:24px clamp(14px,3vw,32px) 52px;
+    isolation:isolate; min-width:0;
+  }
+  :is(.dark, [data-theme="dark"], [data-bs-theme="dark"]) #erpAccountingForm,
+  #erpAccountingForm[data-theme="dark"] {
+    --eaf-ink:#edf3ff; --eaf-muted:#a6b7d2; --eaf-line:#4b6181;
+    --eaf-line-strong:#718eae; --eaf-surface:#172338; --eaf-soft:#101b2d;
+    --eaf-brand:#93acff; --eaf-brand-strong:#b6c7ff; --eaf-pale:#213052;
+    --eaf-danger:#ff879a; --eaf-success:#80e4bc;
+    --eaf-shadow:0 16px 40px rgba(0,0,0,.23);
+    color-scheme:dark;
+  }
+  #erpAccountingForm, #erpAccountingForm *, #erpAccountingForm *::before,
+  #erpAccountingForm *::after { box-sizing:border-box; }
+  #erpAccountingForm [hidden] { display:none !important; }
+  #erpAccountingForm svg { flex-shrink:0; }
+  #erpAccountingForm .eaf-breadcrumb { display:flex; align-items:center; flex-wrap:wrap;
+    gap:8px; margin:0 0 17px; font-size:12px; font-weight:650; color:var(--eaf-muted); }
+  #erpAccountingForm .eaf-breadcrumb a { color:var(--eaf-brand); text-decoration:none; }
+  #erpAccountingForm .eaf-breadcrumb a:hover { text-decoration:underline; }
+  #erpAccountingForm .eaf-hero { display:flex; align-items:flex-start;
+    justify-content:space-between; gap:14px; margin:0 0 21px; }
+  #erpAccountingForm .eaf-heading { display:flex; gap:14px; align-items:flex-start; min-width:0; }
+  #erpAccountingForm .eaf-symbol { width:50px; height:50px; display:grid; place-items:center;
+    flex-shrink:0; border:1px solid var(--eaf-line); border-radius:16px;
+    background:var(--eaf-pale); color:var(--eaf-brand); }
+  #erpAccountingForm h1 { font-size:clamp(21px,2.5vw,29px); font-weight:850;
+    letter-spacing:-.035em; line-height:1.2; margin:0 0 7px; color:var(--eaf-ink); }
+  #erpAccountingForm .eaf-subtitle { color:var(--eaf-muted); font-size:13px;
+    line-height:1.6; margin:0; }
+  #erpAccountingForm .eaf-tag { border:1px solid var(--eaf-line); border-radius:30px;
+    background:var(--eaf-pale); color:var(--eaf-brand); font-weight:800;
+    font-size:11px; padding:8px 12px; white-space:nowrap; }
+  #erpAccountingForm .eaf-layout { display:grid;
+    grid-template-columns:minmax(0,1fr) 270px; gap:18px; align-items:start; }
+  #erpAccountingForm .eaf-card { min-width:0; background:var(--eaf-surface);
+    border:1.5px solid var(--eaf-line); border-radius:19px;
+    box-shadow:var(--eaf-shadow); overflow:hidden; }
+  #erpAccountingForm .eaf-card-head { padding:20px 23px;
+    border-bottom:1px solid var(--eaf-line); display:flex; align-items:center;
+    gap:12px; justify-content:space-between; }
+  #erpAccountingForm .eaf-card-title { margin:0; font-size:16px; font-weight:850; }
+  #erpAccountingForm .eaf-card-desc { margin:5px 0 0; font-size:12px;
+    color:var(--eaf-muted); line-height:1.6; }
+  #erpAccountingForm .eaf-body { padding:9px 23px 23px; }
+  #erpAccountingForm .eaf-form-grid { display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:17px;
+    row-gap:19px; min-width:0; }
+  #erpAccountingForm .eaf-section { grid-column:1/-1; display:flex; gap:9px;
+    align-items:center; margin-top:17px; padding:0 0 11px;
+    border-bottom:1px solid var(--eaf-line); font-size:12px;
+    font-weight:850; text-transform:uppercase; letter-spacing:.055em;
+    color:var(--eaf-brand); }
+  #erpAccountingForm .eaf-section:first-child { margin-top:12px; }
+  #erpAccountingForm .eaf-section-mark { width:8px; height:8px;
+    border-radius:3px; background:var(--eaf-brand); }
+  #erpAccountingForm .eaf-field { min-width:0; }
+  #erpAccountingForm .eaf-field.eaf-wide { grid-column:1/-1; }
+  #erpAccountingForm .eaf-label { display:block; font-size:12px; font-weight:750;
+    margin:0 0 8px; color:var(--eaf-ink); }
+  #erpAccountingForm .eaf-required { color:var(--eaf-danger); margin-left:3px; }
+  #erpAccountingForm .eaf-field :is(input:not([type="checkbox"]),select,textarea) {
+    display:block; width:100%; min-width:0; min-height:46px;
+    background:var(--eaf-surface); color:var(--eaf-ink); border:1.7px solid var(--eaf-line-strong);
+    border-radius:11px; padding:11px 12px; font:inherit; font-size:13px;
+    outline:none; transition:border-color .18s, box-shadow .18s, background .18s;
+  }
+  #erpAccountingForm .eaf-field textarea { min-height:95px; resize:vertical; }
+  #erpAccountingForm .eaf-field input::placeholder { color:var(--eaf-muted); opacity:.72; }
+  #erpAccountingForm .eaf-field :is(input:not([type="checkbox"]),select,textarea):focus {
+    border-color:var(--eaf-brand); box-shadow:0 0 0 3px rgba(53,92,224,.15);
+  }
+  #erpAccountingForm .eaf-field :is(input,select,textarea):disabled {
+    background:var(--eaf-soft); cursor:not-allowed; opacity:.7;
+  }
+  #erpAccountingForm .eaf-field.is-error :is(input:not([type="checkbox"]),select,textarea) {
+    border-color:var(--eaf-danger); }
+  #erpAccountingForm .eaf-field-help { margin:6px 0 0; color:var(--eaf-muted);
+    font-size:11.5px; line-height:1.5; }
+  #erpAccountingForm .eaf-field-error { margin:6px 0 0; color:var(--eaf-danger);
+    font-size:11.5px; font-weight:700; line-height:1.5; }
+  #erpAccountingForm .eaf-toggle { display:flex; gap:12px; align-items:center;
+    border:1.7px solid var(--eaf-line-strong); border-radius:12px;
+    min-height:49px; padding:11px 12px; cursor:pointer;
+    transition:border-color .18s, background .18s; }
+  #erpAccountingForm .eaf-toggle:hover { background:var(--eaf-pale); }
+  #erpAccountingForm .eaf-toggle input { appearance:none; -webkit-appearance:none;
+    width:38px; height:22px; border:1.5px solid var(--eaf-line-strong);
+    border-radius:50px; background:var(--eaf-line); position:relative;
+    margin:0; flex-shrink:0; transition:background .18s,border-color .18s; cursor:pointer; }
+  #erpAccountingForm .eaf-toggle input::before { content:""; width:16px; height:16px;
+    border-radius:50%; position:absolute; top:1.5px; left:2px;
+    background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.15);
+    transition:transform .18s; }
+  #erpAccountingForm .eaf-toggle input:checked { background:#345ce0; border-color:#345ce0; }
+  #erpAccountingForm .eaf-toggle input:checked::before { transform:translateX(15px); }
+  #erpAccountingForm .eaf-toggle input:focus-visible { outline:3px solid rgba(53,92,224,.3);
+    outline-offset:3px; }
+  #erpAccountingForm .eaf-toggle-text { font-size:12px; font-weight:750; }
+  #erpAccountingForm .eaf-card-foot { display:flex; justify-content:space-between;
+    gap:12px; align-items:center; flex-wrap:wrap; border-top:1px solid var(--eaf-line);
+    padding:18px 23px; background:var(--eaf-soft); }
+  #erpAccountingForm .eaf-actions { display:flex; justify-content:flex-end;
+    align-items:center; flex-wrap:wrap; gap:9px; }
+  #erpAccountingForm .eaf-btn { display:inline-flex; align-items:center;
+    justify-content:center; gap:9px; padding:11px 16px; min-height:43px;
+    text-decoration:none; border-radius:11px; border:1.5px solid var(--eaf-line-strong);
+    font-size:12px; font-weight:800; cursor:pointer;
+    transition:transform .15s, box-shadow .18s, background .18s,border-color .18s;
+    white-space:nowrap; }
+  #erpAccountingForm .eaf-btn:focus-visible { outline:3px solid rgba(53,92,224,.25);
+    outline-offset:2px; }
+  #erpAccountingForm .eaf-btn:hover { transform:translateY(-1px); }
+  #erpAccountingForm .eaf-btn:active { transform:scale(.985); }
+  #erpAccountingForm .eaf-btn:disabled { opacity:.7; cursor:wait; transform:none; }
+  #erpAccountingForm .eaf-btn-quiet { background:var(--eaf-surface); color:var(--eaf-ink); }
+  #erpAccountingForm .eaf-btn-primary { background:#345ce0; border-color:#345ce0;
+    color:#fff; box-shadow:0 6px 15px rgba(53,92,224,.18); }
+  #erpAccountingForm .eaf-btn-primary:hover { background:#2649c0; border-color:#2649c0; }
+  #erpAccountingForm .eaf-spinner { display:none; width:15px; height:15px;
+    border-radius:50%; border:2px solid rgba(255,255,255,.35);
+    border-top-color:#fff; animation:eafSpin .6s linear infinite; }
+  #erpAccountingForm .eaf-btn.is-loading .eaf-spinner { display:inline-block; }
+  #erpAccountingForm .eaf-footnote { color:var(--eaf-muted);
+    font-size:11px; line-height:1.5; }
+  #erpAccountingForm .eaf-side { display:grid; gap:15px; min-width:0; }
+  #erpAccountingForm .eaf-info { padding:20px; }
+  #erpAccountingForm .eaf-info h2 { display:flex; align-items:center;
+    gap:9px; font-size:13px; font-weight:850; margin:0 0 13px; }
+  #erpAccountingForm .eaf-info p { color:var(--eaf-muted); font-size:12px;
+    margin:0 0 10px; line-height:1.65; }
+  #erpAccountingForm .eaf-info p:last-child { margin-bottom:0; }
+  #erpAccountingForm .eaf-info strong { color:var(--eaf-ink); }
+  #erpAccountingForm .eaf-tip { border-left:3px solid var(--eaf-brand);
+    background:var(--eaf-pale); border-radius:8px; padding:11px 12px;
+    color:var(--eaf-ink); font-size:11.5px; line-height:1.65; }
+  #erpAccountingForm .eaf-message { margin:0 23px 5px; padding:12px 14px;
+    border:1px solid var(--eaf-line); border-radius:11px; font-size:12px;
+    font-weight:650; line-height:1.6; }
+  #erpAccountingForm .eaf-message.is-error { border-color:var(--eaf-danger);
+    color:var(--eaf-danger); background:rgba(191,52,72,.07); }
+  #erpAccountingForm .eaf-message.is-success { border-color:var(--eaf-success);
+    color:var(--eaf-success); background:rgba(19,123,88,.07); }
+  #erpAccountingForm .eaf-message:focus { outline:0; }
+  #erpAccountingForm .eaf-footer-help { display:flex; align-items:center;
+    gap:7px; color:var(--eaf-muted); font-size:11px; }
+
+  /* A01/A02: displayed numbers are generated by the backend, never guessed in JS. */
+  #erpAccountingForm .eaf-hero {
+    padding:20px 22px; border:1px solid var(--eaf-line); border-radius:19px;
+    background:linear-gradient(115deg,var(--eaf-surface),var(--eaf-pale));
+    box-shadow:0 6px 20px rgba(24,47,87,.045);
+  }
+  #erpAccountingForm .eaf-card {
+    transition:transform .22s ease,border-color .2s ease,box-shadow .2s ease;
+  }
+  #erpAccountingForm .eaf-card:hover {
+    border-color:var(--eaf-line-strong);
+  }
+  #erpAccountingForm .eaf-field :is(input:not([type="checkbox"]),select,textarea):hover:not(:disabled) {
+    border-color:var(--eaf-brand);
+  }
+  #erpAccountingForm .eaf-field select { cursor:pointer; }
+  #erpAccountingForm .eaf-field-error:empty { display:none; }
+  #erpAccountingForm .eaf-info-number {
+    padding:18px 20px;
+    border-color:var(--eaf-line-strong);
+    background:linear-gradient(145deg,var(--eaf-pale),var(--eaf-surface));
+  }
+  #erpAccountingForm .eaf-info-number .eaf-number-overline {
+    font-size:10px; text-transform:uppercase; font-weight:850;
+    letter-spacing:.11em; color:var(--eaf-brand);
+  }
+  #erpAccountingForm .eaf-info-number .eaf-number {
+    display:block; font-size:22px; font-weight:850; overflow-wrap:anywhere;
+    letter-spacing:-.04em; line-height:1.2; color:var(--eaf-ink); margin:9px 0;
+  }
+  #erpAccountingForm .eaf-info-number .eaf-number.is-pending {
+    font-size:15px; letter-spacing:0; line-height:1.45;
+  }
+  #erpAccountingForm .eaf-note {
+    grid-column:1/-1; display:flex; align-items:flex-start; gap:10px;
+    border:1px solid var(--eaf-line); border-radius:12px;
+    padding:13px 14px; background:var(--eaf-pale);
+    color:var(--eaf-ink); font-size:12px; line-height:1.55;
+  }
+  #erpAccountingForm .eaf-note svg {
+    width:18px; height:18px; margin-top:1px; color:var(--eaf-brand);
+  }
+  #erpAccountingForm .eaf-note strong { font-weight:850; }
+  #erpAccountingForm .eaf-side { align-content:start; }
+  #erpAccountingForm .eaf-company-name { overflow-wrap:anywhere; }
+  #erpAccountingForm .eaf-help-icon { width:17px; height:17px; }
+  #erpAccountingForm .eaf-save-state {
+    display:inline-flex; align-items:center; gap:7px;
+    font-weight:700; color:var(--eaf-muted); font-size:11px;
+  }
+  #erpAccountingForm .eaf-save-state::before {
+    content:""; display:inline-block; width:7px; height:7px;
+    background:var(--eaf-line-strong); border-radius:50%;
+  }
+  #erpAccountingForm .eaf-save-state.is-dirty::before { background:#d89131; }
+  #erpAccountingForm .eaf-save-state.is-saving::before { background:var(--eaf-brand); }
+  #erpAccountingForm .eaf-save-state.is-saved::before { background:var(--eaf-success); }
+  #erpAccountingForm .eaf-message:not([hidden]) { animation:eafEnter .25s ease both; }
+  /* A05: company-scoped reference controls, using the existing Django fields. */
+  #erpAccountingForm .eaf-reference-guide {
+    grid-column:1/-1; display:flex; align-items:center;
+    justify-content:space-between; gap:16px; flex-wrap:wrap;
+    padding:16px 17px; border:1.5px solid var(--eaf-line);
+    border-radius:14px; background:linear-gradient(130deg,var(--eaf-pale),var(--eaf-surface));
+  }
+  #erpAccountingForm .eaf-reference-copy { display:flex; align-items:flex-start;
+    gap:11px; min-width:0; flex:1 1 230px; }
+  #erpAccountingForm .eaf-reference-symbol { display:grid; place-items:center;
+    width:35px; height:35px; border:1px solid var(--eaf-line);
+    border-radius:11px; background:var(--eaf-surface); color:var(--eaf-brand); flex-shrink:0; }
+  #erpAccountingForm .eaf-reference-copy h3 { margin:1px 0 4px; font-size:12.5px;
+    font-weight:850; color:var(--eaf-ink); }
+  #erpAccountingForm .eaf-reference-copy p { margin:0; font-size:11.5px;
+    color:var(--eaf-muted); line-height:1.6; }
+  #erpAccountingForm .eaf-reference-actions { display:flex; flex:0 1 auto;
+    flex-wrap:wrap; gap:8px; }
+  #erpAccountingForm .eaf-ref-btn { display:inline-flex; justify-content:center;
+    align-items:center; gap:7px; border:1.5px solid var(--eaf-line-strong);
+    border-radius:10px; min-height:37px; padding:8px 11px;
+    background:var(--eaf-surface); color:var(--eaf-ink); font:inherit;
+    font-size:11.5px; font-weight:750; text-decoration:none;
+    cursor:pointer; transition:background .18s,border-color .18s,transform .18s; }
+  #erpAccountingForm .eaf-ref-btn:hover:not(:disabled) { border-color:var(--eaf-brand);
+    background:var(--eaf-pale); transform:translateY(-1px); }
+  #erpAccountingForm .eaf-ref-btn:focus-visible { outline:3px solid rgba(53,92,224,.23);
+    outline-offset:2px; }
+  #erpAccountingForm .eaf-ref-btn:disabled { opacity:.58; cursor:wait; transform:none; }
+  #erpAccountingForm .eaf-ref-btn svg { width:15px; height:15px; }
+  #erpAccountingForm .eaf-ref-btn.is-busy svg { animation:eafSpin .7s linear infinite; }
+  #erpAccountingForm .eaf-reference-status { grid-column:1/-1; width:100%;
+    color:var(--eaf-muted); font-size:11.5px; line-height:1.5; }
+  #erpAccountingForm .eaf-reference-status.is-error { color:var(--eaf-danger); }
+  #erpAccountingForm .eaf-reference-status.is-success { color:var(--eaf-success); }
+  #erpAccountingForm .eaf-reference-hint { display:flex; align-items:center;
+    gap:6px; color:var(--eaf-muted); font-size:11.5px; line-height:1.5;
+    margin:7px 0 0; }
+  #erpAccountingForm .eaf-reference-hint::before { content:""; width:6px; height:6px;
+    border-radius:50%; background:var(--eaf-line-strong); flex-shrink:0; }
+  #erpAccountingForm .eaf-reference-hint.is-managed::before { background:var(--eaf-success); }
+  #erpAccountingForm .eaf-reference-hint.is-legacy::before { background:#d89131; }
+  #erpAccountingForm .eaf-reference-hint.is-invalid::before { background:var(--eaf-danger); }
+  #erpAccountingForm .eaf-reference-footnote { grid-column:1/-1; margin-top:-4px;
+    font-size:11px; color:var(--eaf-muted); line-height:1.5; }
+  @media(max-width:650px) {
+    #erpAccountingForm .eaf-reference-guide { grid-column:auto; padding:13px; }
+    #erpAccountingForm .eaf-reference-actions { width:100%; }
+    #erpAccountingForm .eaf-reference-actions .eaf-ref-btn { flex:1 1 125px; }
+    #erpAccountingForm .eaf-reference-footnote { grid-column:auto; }
+  }
+
+  /* A06: company-scoped private account photo. No public media URL is used. */
+  #erpAccountingForm .eaf-photo-area {
+    grid-column:1/-1; min-width:0; border:1.5px solid var(--eaf-line);
+    background:linear-gradient(125deg,var(--eaf-pale),var(--eaf-surface));
+    border-radius:16px; padding:17px;
+  }
+  #erpAccountingForm .eaf-photo-top { display:flex; justify-content:space-between;
+    align-items:flex-start; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  #erpAccountingForm .eaf-photo-heading { display:flex; align-items:center; gap:10px; }
+  #erpAccountingForm .eaf-photo-heading-icon { width:36px; height:36px;
+    display:grid; place-items:center; flex:none; background:var(--eaf-surface);
+    border:1px solid var(--eaf-line); border-radius:11px; color:var(--eaf-brand); }
+  #erpAccountingForm .eaf-photo-heading-icon svg { width:19px; height:19px; }
+  #erpAccountingForm .eaf-photo-title { font-size:13px; font-weight:850; margin:0 0 3px; }
+  #erpAccountingForm .eaf-photo-description { color:var(--eaf-muted); margin:0;
+    font-size:11.5px; line-height:1.55; }
+  #erpAccountingForm .eaf-photo-badge { font-size:10.5px; font-weight:800;
+    color:var(--eaf-brand); background:var(--eaf-surface);
+    border:1px solid var(--eaf-line); border-radius:30px; padding:7px 10px; }
+  #erpAccountingForm .eaf-photo-content { display:grid;
+    grid-template-columns:140px minmax(0,1fr); align-items:start; gap:17px; }
+  #erpAccountingForm .eaf-photo-preview-frame { position:relative;
+    min-height:145px; width:140px; max-width:100%; border:1.5px dashed var(--eaf-line-strong);
+    border-radius:14px; overflow:hidden; background:var(--eaf-surface); display:grid;
+    place-items:center; }
+  #erpAccountingForm .eaf-photo-preview-frame img { display:block; width:100%;
+    height:145px; object-fit:cover; }
+  #erpAccountingForm .eaf-photo-placeholder { display:grid; justify-items:center;
+    gap:9px; color:var(--eaf-muted); padding:12px; font-size:11px;
+    text-align:center; line-height:1.4; }
+  #erpAccountingForm .eaf-photo-placeholder svg { width:35px; height:35px;
+    color:var(--eaf-line-strong); }
+  #erpAccountingForm .eaf-photo-controls { min-width:0; display:grid; gap:9px; }
+  #erpAccountingForm .eaf-photo-controls .eaf-label { margin-bottom:0; }
+  #erpAccountingForm .eaf-photo-input { width:100%; min-width:0; max-width:100%;
+    border:1.6px solid var(--eaf-line-strong); border-radius:11px;
+    background:var(--eaf-surface); color:var(--eaf-ink); padding:8px;
+    font:inherit; font-size:12px; }
+  #erpAccountingForm .eaf-photo-input::file-selector-button { border:1px solid var(--eaf-line);
+    border-radius:8px; padding:8px 11px; margin-right:10px;
+    background:var(--eaf-pale); color:var(--eaf-ink); cursor:pointer;
+    font-weight:750; transition:background .18s,transform .15s; }
+  #erpAccountingForm .eaf-photo-input::file-selector-button:hover { background:var(--eaf-soft); }
+  #erpAccountingForm .eaf-photo-input:focus-visible { outline:3px solid rgba(53,92,224,.27);
+    outline-offset:2px; }
+  #erpAccountingForm .eaf-photo-actions { display:flex; align-items:center;
+    gap:8px; flex-wrap:wrap; }
+  #erpAccountingForm .eaf-photo-actions .eaf-ref-btn { min-height:36px; }
+  #erpAccountingForm .eaf-photo-danger { color:var(--eaf-danger);
+    border-color:var(--eaf-danger); }
+  #erpAccountingForm .eaf-photo-status { margin:0; font-size:11.5px;
+    color:var(--eaf-muted); line-height:1.6; overflow-wrap:anywhere; }
+  #erpAccountingForm .eaf-photo-status.is-error { color:var(--eaf-danger); }
+  #erpAccountingForm .eaf-photo-error { color:var(--eaf-danger);
+    font-size:11.5px; font-weight:700; line-height:1.5; }
+  #erpAccountingForm .eaf-photo-error:empty { display:none; }
+  #erpAccountingForm .eaf-photo-area.is-error { border-color:var(--eaf-danger); }
+  #erpAccountingForm .eaf-photo-overlay { position:fixed; inset:0; z-index:10120;
+    background:rgba(6,15,32,.78); display:grid; place-items:center;
+    padding:14px; animation:eafEnter .2s ease both; }
+  #erpAccountingForm .eaf-photo-dialog { width:min(100%,720px); max-height:93vh;
+    display:flex; flex-direction:column; overflow:hidden; background:var(--eaf-surface);
+    color:var(--eaf-ink); border:1.5px solid var(--eaf-line-strong);
+    border-radius:18px; box-shadow:0 20px 65px rgba(0,0,0,.35); }
+  #erpAccountingForm .eaf-photo-dialog-header { padding:15px 17px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    border-bottom:1px solid var(--eaf-line); }
+  #erpAccountingForm .eaf-photo-dialog-header strong { font-size:14px; }
+  #erpAccountingForm .eaf-photo-dialog-body { padding:13px; min-height:130px;
+    overflow:auto; display:grid; place-items:center; }
+  #erpAccountingForm .eaf-photo-dialog-body img { max-width:100%;
+    max-height:72vh; object-fit:contain; border-radius:9px; }
+  #erpAccountingForm .eaf-photo-dialog-footer { padding:12px 17px; display:flex;
+    justify-content:flex-end; border-top:1px solid var(--eaf-line); }
+  @media(max-width:650px) {
+    #erpAccountingForm .eaf-photo-area { grid-column:auto; padding:14px; }
+    #erpAccountingForm .eaf-photo-content { grid-template-columns:1fr; }
+    #erpAccountingForm .eaf-photo-preview-frame { width:100%; min-height:160px; }
+    #erpAccountingForm .eaf-photo-preview-frame img { height:180px; }
+    #erpAccountingForm .eaf-photo-actions .eaf-ref-btn { flex:1 1 auto; }
+  }
+  @media(max-width:380px) {
+    #erpAccountingForm .eaf-photo-actions { display:grid; grid-template-columns:1fr; }
+    #erpAccountingForm .eaf-photo-input::file-selector-button { margin-right:6px; padding:7px; }
+  }
+
+  @media(max-width:650px){
+    #erpAccountingForm .eaf-hero { padding:16px; }
+    #erpAccountingForm .eaf-note { grid-column:auto; }
+    #erpAccountingForm .eaf-card-foot { align-items:stretch; }
+    #erpAccountingForm .eaf-footnote { width:100%; }
+  }
+  @keyframes eafSpin { to { transform:rotate(360deg); } }
+  @keyframes eafEnter { from { opacity:0; transform:translateY(9px); }
+    to { opacity:1; transform:translateY(0); } }
+  #erpAccountingForm .eaf-card { animation:eafEnter .3s ease both; }
+  #erpAccountingForm .eaf-side .eaf-card { animation-delay:.07s; }
+  @media(max-width:1050px){
+    #erpAccountingForm .eaf-layout { grid-template-columns:minmax(0,1fr); }
+    #erpAccountingForm .eaf-side { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media(max-width:650px){
+    #erpAccountingForm { padding:15px 12px 35px; }
+    #erpAccountingForm .eaf-hero { flex-wrap:wrap; }
+    #erpAccountingForm .eaf-symbol { width:43px; height:43px; border-radius:12px; }
+    #erpAccountingForm .eaf-form-grid { grid-template-columns:minmax(0,1fr); }
+    #erpAccountingForm .eaf-section, #erpAccountingForm .eaf-field.eaf-wide {
+      grid-column:auto; }
+    #erpAccountingForm .eaf-card-head { padding:17px; }
+    #erpAccountingForm .eaf-body { padding:6px 17px 19px; }
+    #erpAccountingForm .eaf-card-foot { padding:16px 17px; }
+    #erpAccountingForm .eaf-message { margin:0 17px 5px; }
+    #erpAccountingForm .eaf-side { grid-template-columns:minmax(0,1fr); }
+    #erpAccountingForm .eaf-actions { width:100%; }
+    #erpAccountingForm .eaf-actions .eaf-btn { flex:1; min-width:0; }
+  }
+  @media(max-width:380px){
+    #erpAccountingForm .eaf-btn { padding:10px; font-size:11px; }
+    #erpAccountingForm .eaf-tag { font-size:10px; padding:6px 9px; }
+  }
+  @media(prefers-reduced-motion:reduce){
+    #erpAccountingForm *,#erpAccountingForm *::before,#erpAccountingForm *::after {
+      animation-duration:.01ms !important; transition-duration:.01ms !important;
+    }
+  }
+</style>
+
+<div id="erpAccountingForm" data-accounting-kind="{{ kind }}">
+  <nav class="eaf-breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'companies:detail' slug=company.slug %}">{{ company.name }}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ list_url }}">Accounting</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{% if is_edit %}Edit{% else %}Add{% endif %} {{ section_title }}</span>
+  </nav>
+
+  <header class="eaf-hero">
+    <div class="eaf-heading">
+      <div class="eaf-symbol" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3"/>
+          <path d="M7 9h10M7 13h6M7 17h4"/>
+        </svg>
+      </div>
+      <div>
+        <h1 id="eafPageTitle">{% if is_edit %}Edit{% else %}Register{% endif %} {{ section_title }}</h1>
+        <p class="eaf-subtitle">{{ company.name }} &middot; Company accounting master data</p>
+      </div>
+    </div>
+    <span class="eaf-tag">{% if is_edit %}EDIT RECORD{% else %}NEW RECORD{% endif %}</span>
+  </header>
+
+  <div class="eaf-layout">
+    <section class="eaf-card" aria-labelledby="eafFormTitle">
+      <div class="eaf-card-head">
+        <div>
+          <h2 class="eaf-card-title" id="eafFormTitle">{{ section_title }} details</h2>
+          <p class="eaf-card-desc">Fields marked <span class="eaf-required">*</span> are required. Changes apply only to this company.</p>
+        </div>
+      </div>
+
+      <form id="eafEntryForm" action="{% url 'companies:accounting_save' slug=company.slug kind=kind %}"
+            method="post" enctype="multipart/form-data" hx-boost="false" autocomplete="on">
+        {% csrf_token %}
+        {% if is_edit %}<input type="hidden" name="id" value="{{ item.pk }}">{% endif %}
+        {# Preserve an explicit False for is_active, including on new records. #}
+        <input type="hidden" name="is_active" value="">
+
+        <div class="eaf-body">
+          <div id="eafGlobalError" class="eaf-message is-error" role="alert" tabindex="-1" hidden></div>
+          <div class="eaf-form-grid">
+            <div class="eaf-section"><span class="eaf-section-mark" aria-hidden="true"></span>Basic information</div>
+            {% for field in form %}
+              {% if kind == 'accounts' and field.name == 'father_or_proprietor' %}
+                <div class="eaf-section"><span class="eaf-section-mark" aria-hidden="true"></span>Personal and address details</div>
+              {% elif kind == 'accounts' and field.name == 'balance_type' %}
+                <div class="eaf-section"><span class="eaf-section-mark" aria-hidden="true"></span>Opening balance</div>
+              {% elif kind == 'accounts' and field.name == 'unit_project_name' %}
+                <div class="eaf-section"><span class="eaf-section-mark" aria-hidden="true"></span>Business references</div>
+                <div class="eaf-reference-guide" aria-label="Accounting reference data">
+                  <div class="eaf-reference-copy">
+                    <span class="eaf-reference-symbol" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h4m2 0h4M7 14h4m2 0h4"/></svg>
+                    </span>
+                    <div>
+                      <h3>Company reference data</h3>
+                      <p>Unit / Project, Route, Region and Territory use active choices belonging to {{ company.name }}. Historical values are preserved when editing.</p>
+                    </div>
+                  </div>
+                  <div class="eaf-reference-actions">
+                    <a class="eaf-ref-btn" href="{% url 'companies:accounting_accounts' slug=company.slug %}" id="eafManageReferences" title="Open Account Information, then choose Reference Data" hx-boost="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM8 9h8M8 13h8"/></svg>
+                      Manage references
+                    </a>
+                    <button type="button" class="eaf-ref-btn" id="eafRefreshReferences" title="Reload active reference choices for this company">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2m0 4v-4h-4"/></svg>
+                      <span id="eafRefreshReferencesText">Refresh choices</span>
+                    </button>
+                  </div>
+                  <div class="eaf-reference-status" id="eafReferenceStatus" role="status" aria-live="polite">Reference options come from the Accounting backend; no data is loaded from other company workspaces.</div>
+                </div>
+              {% elif kind == 'accounts' and field.name == 'contact_1' %}
+                <div class="eaf-section"><span class="eaf-section-mark" aria-hidden="true"></span>Contact information</div>
+              {% elif kind == 'transports' and field.name == 'manufacturing_year' %}
+                <div class="eaf-section"><span class="eaf-section-mark" aria-hidden="true"></span>Vehicle dates</div>
+              {% endif %}
+
+              <div id="eafField-{{ field.name }}" class="eaf-field{% if field.name == 'description' or field.name == 'name' and kind == 'accounts' %} eaf-wide{% endif %}{% if field.errors %} is-error{% endif %}"{% if kind == 'transports' and is_edit and field.name == 'renewal_date' and item.renewal_date %} data-existing-date="{{ item.renewal_date|date:'Y-m-d' }}"{% endif %}>
+                {% if field.field.widget.input_type == 'checkbox' %}
+                  <label class="eaf-toggle" for="{{ field.id_for_label }}">
+                    {{ field }}
+                    <span class="eaf-toggle-text">{{ field.label }}</span>
+                  </label>
+                {% else %}
+                  <label class="eaf-label" for="{{ field.id_for_label }}">
+                    {{ field.label }}{% if field.field.required %}<span class="eaf-required" aria-label="required">*</span>{% endif %}
+                  </label>
+                  {{ field }}
+                {% endif %}
+
+                {% if field.help_text %}
+                  <p class="eaf-field-help">{{ field.help_text }}</p>
+                {% endif %}
+                {% if field.name == 'opening_balance' %}
+                  <p class="eaf-field-help">Initial reference amount only. Saving this form does not post a financial journal or update a live ledger.</p>
+                {% elif field.name == 'account_is_user' %}
+                  <p class="eaf-field-help">This flag does not create or change a Django login.</p>
+                {% elif field.name == 'main_head' and kind == 'subheads' %}
+                  <p class="eaf-field-help">The selected Main Head determines the generated Sub Head number.</p>
+                {% elif field.name == 'subhead' and kind == 'accounts' %}
+                  <p class="eaf-field-help">The Sub Head's short name is used to generate the Account No.</p>
+                {% endif %}
+                {% if kind == 'accounts' %}
+                  {% if field.name == 'unit_project_name' or field.name == 'route_reference' or field.name == 'region_name' or field.name == 'territory_reference' %}
+                    <p class="eaf-reference-hint" id="eafReferenceHint-{{ field.name }}" aria-live="polite">Reference availability is based on this company's active records.</p>
+                  {% endif %}
+                {% endif %}
+                <div class="eaf-field-error" data-field-error="{{ field.name }}" aria-live="polite">
+                  {% for error in field.errors %}{{ error }}{% if not forloop.last %} · {% endif %}{% endfor %}
+                </div>
+              </div>
+              {% if kind == 'subheads' and field.name == 'main_head' and not is_edit %}
+                <div class="eaf-note" role="note">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                  <span><strong>Automatic Sub Head No.</strong> A unique number is assigned after saving, using the Main Head code and its next available sequence (for example, 10501).</span>
+                </div>
+              {% elif kind == 'accounts' and field.name == 'subhead' and not is_edit %}
+                <div class="eaf-note" role="note">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                  <span><strong>Automatic Account No.</strong> The saved account receives the next available number for its Sub Head prefix (for example, WC-1655). You do not need to enter it.</span>
+                </div>
+              {% endif %}
+            {% endfor %}
+            {% if kind == 'accounts' %}
+              <div class="eaf-section"><span class="eaf-section-mark" aria-hidden="true"></span>Private account photo</div>
+              <div class="eaf-photo-area" id="eafField-photo"
+                   data-existing-photo-url="{{ photo_preview_url|default:'' }}"
+                   data-has-existing-photo="{% if is_edit and item.photo %}1{% else %}0{% endif %}">
+                <div class="eaf-photo-top">
+                  <div class="eaf-photo-heading">
+                    <span class="eaf-photo-heading-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+                    </span>
+                    <div>
+                      <h3 class="eaf-photo-title">Account photo</h3>
+                      <p class="eaf-photo-description">Secure private storage. Only authorised Accounting users can access saved photos.</p>
+                    </div>
+                  </div>
+                  <span class="eaf-photo-badge">Optional</span>
+                </div>
+                <div class="eaf-photo-content">
+                  <div class="eaf-photo-preview-frame" id="eafPhotoFrame">
+                    <img id="eafPhotoPreview" alt="Account photo preview" hidden>
+                    <div id="eafPhotoEmpty" class="eaf-photo-placeholder">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+                      <span id="eafPhotoEmptyText">No photo selected</span>
+                    </div>
+                  </div>
+                  <div class="eaf-photo-controls">
+                    <label class="eaf-label" for="eafPhotoInput">{% if is_edit %}Upload or replace photo{% else %}Upload photo{% endif %}</label>
+                    <input class="eaf-photo-input" id="eafPhotoInput" type="file" name="photo"
+                           accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                           aria-describedby="eafPhotoHelp eafPhotoStatus">
+                    <input type="hidden" id="eafRemovePhoto" name="remove_photo" value="">
+                    <p class="eaf-photo-description" id="eafPhotoHelp">JPEG, PNG or WebP, maximum 5 MB. The server validates, converts to JPEG and removes image metadata.</p>
+                    <div class="eaf-photo-actions">
+                      <button type="button" class="eaf-ref-btn" id="eafPhotoView" hidden>View larger</button>
+                      <button type="button" class="eaf-ref-btn" id="eafPhotoClear" hidden>Clear selection</button>
+                      {% if is_edit %}
+                      <button type="button" class="eaf-ref-btn eaf-photo-danger" id="eafPhotoRemove" hidden>Remove saved photo</button>
+                      {% endif %}
+                    </div>
+                    <p class="eaf-photo-status" id="eafPhotoStatus" role="status" aria-live="polite">The saved photo is private to this company.</p>
+                    <div class="eaf-photo-error" data-field-error="photo" id="eafPhotoError" aria-live="polite"></div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <footer class="eaf-card-foot">
+          <div>
+            <span class="eaf-footnote">Changes are saved only to <strong>{{ company.name }}</strong>.</span>
+            <div class="eaf-save-state" id="eafSaveState" role="status" aria-live="polite">No unsaved changes</div>
+          </div>
+          <div class="eaf-actions">
+            <a class="eaf-btn eaf-btn-quiet" href="{{ list_url }}" id="eafCancel">Cancel</a>
+            <button class="eaf-btn eaf-btn-primary" type="submit" id="eafSubmit">
+              <span class="eaf-spinner" aria-hidden="true"></span>
+              <svg id="eafSaveIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>
+              </svg>
+              <span id="eafSubmitText">{% if is_edit %}Save changes{% else %}Create record{% endif %}</span>
+            </button>
+          </div>
+        </footer>
+      </form>
+    </section>
+
+    <aside class="eaf-side" aria-label="Record information">
+      {% if kind == 'subheads' or kind == 'accounts' %}
+      <section class="eaf-card eaf-info eaf-info-number">
+        <div class="eaf-number-overline">{% if kind == 'subheads' %}Sub Head No{% else %}Account No{% endif %}</div>
+        {% if kind == 'subheads' %}
+          {% if is_edit and item.code %}<strong class="eaf-number">{{ item.code }}</strong>
+          {% else %}<strong class="eaf-number is-pending">Assigned automatically on save</strong>{% endif %}
+        {% else %}
+          {% if is_edit and item.account_number %}<strong class="eaf-number">{{ item.account_number }}</strong>
+          {% else %}<strong class="eaf-number is-pending">Assigned automatically on save</strong>{% endif %}
+        {% endif %}
+        <p>{% if is_edit %}An existing number is preserved when you edit this record.{% else %}No manual entry is needed. The backend assigns a unique number within the company.{% endif %}</p>
+      </section>
+      {% endif %}
+      <section class="eaf-card eaf-info">
+        <h2>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Company workspace
+        </h2>
+        <p class="eaf-company-name"><strong>Company:</strong> {{ company.name }}</p>
+        <p><strong>Module:</strong> Accounting</p>
+        <p><strong>Section:</strong> {{ section_title }}</p>
+        {% if is_edit %}
+          <p><strong>Record ID:</strong> #{{ item.pk }}</p>
+        {% endif %}
+        <div class="eaf-tip">This form uses your existing multi-tenant company access rules. Records from other companies cannot be selected in the linked account fields.</div>
+      </section>
+      <section class="eaf-card eaf-info">
+        <h2>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+          Before you save
+        </h2>
+        {% if kind == 'subheads' %}
+          <p>Select an active <strong>Main Head</strong> belonging to this company.</p>
+          <p>The <strong>Sub Head No.</strong> is generated automatically, based on the Main Head code. Existing codes are preserved.</p>
+        {% elif kind == 'accounts' %}
+          <p>Select a <strong>Sub Head</strong> belonging to this company.</p>
+          <p>The <strong>Account No.</strong> is generated automatically from the Sub Head's short name; existing numbers do not change on edit.</p>
+          <p><strong>A05:</strong> Active Unit/Project, Route, Region and Territory records appear as dropdowns. If no choices exist yet, the backend permits free-text entry.</p>
+          <p>To create or change reference choices, open <strong>Account Information → Reference Data</strong>. Return here and use <strong>Refresh choices</strong> if needed.</p>
+          <p><strong>A06:</strong> Account photos use private storage and are delivered through the authenticated company-scoped photo endpoint. Uploading a new photo replaces the previous one; removal takes effect only after saving.</p>
+        {% elif kind == 'transports' %}
+          <p>Use your company's transport details, license information and registration dates.</p>
+          <p>A blank license number is permitted by the current model.</p>
+        {% else %}
+          <p>Main Heads group your accounting Sub Heads.</p>
+          <p>Create the appropriate Main Heads before registering Sub Heads.</p>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+  {% if kind == 'accounts' %}
+  <div class="eaf-photo-overlay" id="eafPhotoOverlay" role="presentation" hidden>
+    <div class="eaf-photo-dialog" role="dialog" aria-modal="true" aria-labelledby="eafPhotoDialogTitle" tabindex="-1">
+      <div class="eaf-photo-dialog-header">
+        <strong id="eafPhotoDialogTitle">Private account photo</strong>
+        <button type="button" class="eaf-ref-btn" id="eafPhotoDialogClose" aria-label="Close photo preview">Close ✕</button>
+      </div>
+      <div class="eaf-photo-dialog-body">
+        <img id="eafPhotoDialogImage" alt="Enlarged account photo">
+      </div>
+      <div class="eaf-photo-dialog-footer">
+        <button type="button" class="eaf-btn eaf-btn-quiet" id="eafPhotoDialogDone">Close</button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const form = document.getElementById('eafEntryForm');
+  const root = document.getElementById('erpAccountingForm');
+  if (!root || !form || form.dataset.bound === '1') return;
+  form.dataset.bound = '1';
+
+  const submit = document.getElementById('eafSubmit');
+  const submitText = document.getElementById('eafSubmitText');
+  const globalError = document.getElementById('eafGlobalError');
+  const saveIcon = document.getElementById('eafSaveIcon');
+  const returnUrl = '{{ list_url|escapejs }}';
+  const isEdit = {% if is_edit %}true{% else %}false{% endif %};
+  const saveState = document.getElementById('eafSaveState');
+  const isAccountForm = root.dataset.accountingKind === 'accounts';
+  const lookupUrl = "{% url 'companies:accounting_list' slug=company.slug kind='accounts' %}";
+  const referenceFields = [
+    { name: 'unit_project_name', lookup: 'unit_projects', label: 'Unit / Project' },
+    { name: 'route_reference', lookup: 'routes', label: 'Route' },
+    { name: 'region_name', lookup: 'regions', label: 'Region' },
+    { name: 'territory_reference', lookup: 'territories', label: 'Territory' },
+  ];
+  const refreshButton = document.getElementById('eafRefreshReferences');
+  const refreshButtonLabel = document.getElementById('eafRefreshReferencesText');
+  const referenceStatus = document.getElementById('eafReferenceStatus');
+  let refreshingReferences = false;
+  let saving = false;
+  let allowNavigation = false;
+  let originalValues = '';
+
+  function snapshot() {
+    // Compare all editable entries, including checkboxes and selects.
+    const data = new FormData(form);
+    return JSON.stringify(Array.from(data.entries()).map(([name, value]) => [name,
+      value instanceof File
+        ? (value.name || value.size
+            ? `file:${value.name}:${value.size}:${value.type}:${value.lastModified}`
+            : '')
+        : String(value)
+    ]));
+  }
+
+  function updateSaveState(message, status) {
+    if (!saveState) return;
+    saveState.textContent = message;
+    saveState.classList.toggle('is-dirty', status === 'dirty');
+    saveState.classList.toggle('is-saving', status === 'saving');
+    saveState.classList.toggle('is-saved', status === 'saved');
+  }
+
+  function reflectDirtyState() {
+    if (saving) return;
+    updateSaveState(snapshot() === originalValues ? 'No unsaved changes' : 'Unsaved changes',
+      snapshot() === originalValues ? 'clean' : 'dirty');
+  }
+
+  const activeField = form.querySelector('[name="is_active"][type="checkbox"]');
+  if (activeField) {
+    const text = activeField.closest('.eaf-field')?.querySelector('.eaf-toggle-text');
+    if (text) text.setAttribute('title', 'Controls whether this record is enabled');
+  }
+
+  const renewalDate = form.querySelector('[name="renewal_date"]');
+  if (renewalDate && renewalDate.tagName === 'INPUT') {
+    const existingDate = renewalDate.closest('.eaf-field')?.dataset.existingDate;
+    renewalDate.setAttribute('type', 'date');
+    // Django's default DateInput can emit a localized value. Use ISO for the browser.
+    if (existingDate) renewalDate.value = existingDate;
+  }
+
+  const manufactureYear = form.querySelector('[name="manufacturing_year"]');
+  if (manufactureYear) {
+    manufactureYear.setAttribute('min', '1800');
+    manufactureYear.setAttribute('max', '2500');
+  }
+
+  // Django's A05 ModelForm renders a company-scoped ChoiceField once at
+  // least one active reference exists. Retain that source of truth. A manual
+  // refresh lets users pick up newly created choices without a full reload.
+  function referenceControl(name) {
+    const result = form.elements.namedItem(name);
+    return result && result.nodeType === 1 ? result : null;
+  }
+
+  function updateReferenceHint(field, knownCount=null, issue='') {
+    const hint = document.getElementById('eafReferenceHint-' + field.name);
+    const control = referenceControl(field.name);
+    if (!hint || !control) return;
+    hint.classList.remove('is-managed','is-legacy','is-invalid');
+    if (issue) {
+      hint.classList.add('is-invalid');
+      hint.textContent = issue;
+    } else if (control.tagName === 'SELECT') {
+      hint.classList.add('is-managed');
+      const count = knownCount === null
+        ? [...control.options].filter(option => option.value !== '' && !option.textContent.includes('(existing value)')).length
+        : knownCount;
+      const current = control.selectedOptions[0];
+      const historical = current && (current.dataset.historical === '1' || current.textContent.includes('(existing value)'));
+      hint.textContent = historical
+        ? 'Historical account value retained. Select an active choice to replace it.'
+        : `${count} active company choice${count === 1 ? '' : 's'} available.`;
+      if (historical) { hint.classList.remove('is-managed'); hint.classList.add('is-legacy'); }
+    } else {
+      hint.textContent = 'No active company choices yet. Free-text entry is currently permitted by the backend.';
+    }
+  }
+
+  function validateReferenceSelection(control) {
+    if (!control || control.tagName !== 'SELECT') return;
+    const invalid = control.selectedOptions[0]?.dataset.notAllowed === '1';
+    control.setCustomValidity(invalid
+      ? 'This entry is not an active company reference. Choose an available option.'
+      : '');
+  }
+
+  function refreshReferenceControl(field, rows) {
+    const control = referenceControl(field.name);
+    if (!control) return;
+    const choices = (Array.isArray(rows) ? rows : [])
+      .filter(row => row && typeof row === 'object' && typeof (row.value ?? row.name) === 'string')
+      .map(row => ({ value: String(row.value ?? row.name).trim(), code: String(row.code || '').trim() }))
+      .filter(row => row.value);
+    const current = String(control.value || '');
+    if (!choices.length && control.tagName === 'INPUT') {
+      updateReferenceHint(field, 0);
+      return;
+    }
+    // When the backend has active entries, preserve an existing account's
+    // historic value, but never pretend a new arbitrary value is valid.
+    const select = control.tagName === 'SELECT' ? control : document.createElement('select');
+    if (select !== control) {
+      select.name = control.name;
+      select.id = control.id;
+      select.className = control.className;
+      select.required = control.required;
+      if (control.hasAttribute('aria-invalid')) select.setAttribute('aria-invalid', control.getAttribute('aria-invalid'));
+    }
+    const options = [new Option('Select ' + field.label, '')];
+    const availableValues = new Set();
+    for (const row of choices) {
+      if (availableValues.has(row.value)) continue;
+      availableValues.add(row.value);
+      options.push(new Option(row.code ? `${row.name || row.value} (${row.code})` : row.value, row.value));
+    }
+    if (current && !availableValues.has(current)) {
+      const historical = new Option(isEdit ? current + ' (existing value)' : current + ' (not an active choice)', current);
+      if (isEdit) historical.dataset.historical = '1';
+      else historical.dataset.notAllowed = '1';
+      options.push(historical);
+    }
+    select.replaceChildren(...options);
+    select.value = current;
+    if (select !== control) control.replaceWith(select);
+    validateReferenceSelection(select);
+    if (!choices.length && !current) {
+      // The page may have rendered a SELECT before all references were
+      // deactivated. Avoid forcing an empty value into an active choice.
+      updateReferenceHint(field, 0);
+    } else {
+      const unavailable = select.selectedOptions[0]?.dataset.notAllowed === '1';
+      updateReferenceHint(field, availableValues.size, unavailable
+        ? 'Your unsaved text is not in the active choices. Select an active reference before saving.'
+        : '');
+    }
+  }
+
+  async function refreshReferenceChoices() {
+    if (!isAccountForm || !refreshButton || refreshingReferences || saving) return;
+    refreshingReferences = true;
+    refreshButton.disabled = true;
+    refreshButton.classList.add('is-busy');
+    if (refreshButtonLabel) refreshButtonLabel.textContent = 'Refreshing...';
+    if (referenceStatus) {
+      referenceStatus.classList.remove('is-error','is-success');
+      referenceStatus.textContent = 'Checking active company references...';
+    }
+    try {
+      const url = new URL(lookupUrl, window.location.origin);
+      url.searchParams.set('page','1');
+      url.searchParams.set('lookups','1');
+      const response = await fetch(url, {
+        credentials:'same-origin',
+        headers: { Accept:'application/json', 'X-Requested-With':'XMLHttpRequest' },
+      });
+      if (!response.ok) throw new Error(response.status === 403
+        ? 'Your permission or session is no longer valid.'
+        : 'Unable to refresh company choices. Please try again.');
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) throw new Error('Your session may have expired. Reload the page and sign in again.');
+      const data = await response.json();
+      if (!data.success || !data.lookups || !referenceFields.every(field => Array.isArray(data.lookups[field.lookup]))) {
+        throw new Error('The server did not return the required A05 reference choices.');
+      }
+      for (const field of referenceFields) refreshReferenceControl(field, data.lookups[field.lookup]);
+      if (referenceStatus) {
+        referenceStatus.classList.add('is-success');
+        referenceStatus.textContent = 'Company reference choices refreshed. Your previously entered values are preserved.';
+      }
+      reflectDirtyState();
+    } catch(error) {
+      if (referenceStatus) {
+        referenceStatus.classList.add('is-error');
+        referenceStatus.textContent = error && error.message ? error.message : 'Unable to refresh references.';
+      }
+    } finally {
+      refreshingReferences = false;
+      refreshButton.disabled = false;
+      refreshButton.classList.remove('is-busy');
+      if (refreshButtonLabel) refreshButtonLabel.textContent = 'Refresh choices';
+    }
+  }
+
+  if (isAccountForm) {
+    referenceFields.forEach(field => updateReferenceHint(field));
+    refreshButton?.addEventListener('click', refreshReferenceChoices);
+  }
+
+  // A06 photo UI. The image URL is issued by the backend for this account,
+  // never constructed from filenames, MEDIA_URL or the selected local path.
+  const photoArea = isAccountForm ? document.getElementById('eafField-photo') : null;
+  const photoInput = isAccountForm ? document.getElementById('eafPhotoInput') : null;
+  const photoRemove = isAccountForm ? document.getElementById('eafRemovePhoto') : null;
+  const photoPreview = isAccountForm ? document.getElementById('eafPhotoPreview') : null;
+  const photoEmpty = isAccountForm ? document.getElementById('eafPhotoEmpty') : null;
+  const photoEmptyText = isAccountForm ? document.getElementById('eafPhotoEmptyText') : null;
+  const photoViewButton = isAccountForm ? document.getElementById('eafPhotoView') : null;
+  const photoClearButton = isAccountForm ? document.getElementById('eafPhotoClear') : null;
+  const photoRemoveButton = isAccountForm ? document.getElementById('eafPhotoRemove') : null;
+  const photoStatus = isAccountForm ? document.getElementById('eafPhotoStatus') : null;
+  const photoError = isAccountForm ? document.getElementById('eafPhotoError') : null;
+  const photoOverlay = isAccountForm ? document.getElementById('eafPhotoOverlay') : null;
+  const photoDialogImage = isAccountForm ? document.getElementById('eafPhotoDialogImage') : null;
+  const hasSavedPhoto = Boolean(photoArea && photoArea.dataset.hasExistingPhoto === '1');
+  const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+  let selectedPhotoUrl = '';
+  let lightboxFocusReturn = null;
+  let currentPhotoPreviewUrl = '';
+
+  function trustedSavedPhotoUrl(value) {
+    if (!value) return '';
+    try {
+      const url = new URL(value, window.location.origin);
+      if (url.origin !== window.location.origin) return '';
+      if (url.search || url.hash || url.username || url.password) return '';
+      if (!/\/accounting\/accounts\/[1-9][0-9]*\/photo\/$/.test(url.pathname)) return '';
+      return url.href;
+    } catch (_error) {
+      return '';
+    }
+  }
+  const savedPhotoUrl = trustedSavedPhotoUrl(photoArea?.dataset.existingPhotoUrl || '');
+
+  function releasePhotoObjectUrl() {
+    if (selectedPhotoUrl) {
+      URL.revokeObjectURL(selectedPhotoUrl);
+      selectedPhotoUrl = '';
+    }
+  }
+
+  function checkPhoto(file) {
+    if (!file || !file.size) return 'The selected photo is empty.';
+    if (file.size > MAX_PHOTO_BYTES) return 'Choose an image smaller than or equal to 5 MB.';
+    const extension = (file.name.split('.').pop() || '').toLowerCase();
+    if (!['jpg','jpeg','png','webp'].includes(extension) ||
+        (file.type && !['image/jpeg','image/png','image/webp'].includes(file.type))) {
+      return 'Only JPEG, PNG and WebP images are supported.';
+    }
+    return '';
+  }
+
+  function updatePhotoError(message = '') {
+    if (!photoArea) return;
+    photoArea.classList.toggle('is-error', Boolean(message));
+    photoStatus?.classList.toggle('is-error', Boolean(message));
+    if (photoError) photoError.textContent = message;
+    if (photoInput) {
+      photoInput.setCustomValidity(message);
+      if (message) photoInput.setAttribute('aria-invalid','true');
+      else photoInput.removeAttribute('aria-invalid');
+    }
+  }
+
+  function drawPhoto() {
+    if (!photoArea) return;
+    const file = photoInput.files?.[0] || null;
+    const removing = photoRemove.value === '1';
+    const bad = Boolean(file && checkPhoto(file));
+    const url = file && !bad ? selectedPhotoUrl : removing ? '' : savedPhotoUrl;
+    currentPhotoPreviewUrl = url;
+    if (url) {
+      photoPreview.src = url;
+      photoPreview.hidden = false;
+      photoEmpty.hidden = true;
+    } else {
+      photoPreview.removeAttribute('src');
+      photoPreview.hidden = true;
+      photoEmpty.hidden = false;
+      photoEmptyText.textContent = removing ? 'Removed on save'
+        : hasSavedPhoto && !savedPhotoUrl ? 'Saved photo unavailable'
+        : bad ? 'Unsupported photo' : 'No photo selected';
+    }
+    if (photoViewButton) photoViewButton.hidden = !url;
+    if (photoClearButton) photoClearButton.hidden = !file;
+    if (photoRemoveButton) {
+      photoRemoveButton.hidden = !hasSavedPhoto;
+      photoRemoveButton.textContent = removing ? 'Undo removal' : 'Remove saved photo';
+    }
+    if (!bad && photoStatus) {
+      photoStatus.textContent = file
+        ? `Selected ${file.name} (${(file.size/1024/1024).toFixed(2)} MB). It will be ${hasSavedPhoto ? 'replaced' : 'uploaded'} when you save.`
+        : removing ? 'The current photo will be removed when you save. Undo removal to keep it.'
+        : hasSavedPhoto ? 'The existing photo will stay unchanged unless you upload a replacement or remove it.'
+        : 'No photo added. You can save the account without a photo.';
+    }
+  }
+
+  function closePhotoLightbox() {
+    if (!photoOverlay || photoOverlay.hidden) return;
+    photoOverlay.hidden = true;
+    photoDialogImage.removeAttribute('src');
+    document.body.style.overflow = '';
+    if (lightboxFocusReturn?.isConnected) lightboxFocusReturn.focus();
+  }
+  function openPhotoLightbox() {
+    if (!photoOverlay || !currentPhotoPreviewUrl) return;
+    lightboxFocusReturn = document.activeElement;
+    photoDialogImage.src = currentPhotoPreviewUrl;
+    photoOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('eafPhotoDialogClose')?.focus();
+  }
+
+  if (photoArea) {
+    photoInput.addEventListener('change', () => {
+      releasePhotoObjectUrl();
+      photoRemove.value = '';
+      updatePhotoError('');
+      const file = photoInput.files?.[0] || null;
+      if (file) {
+        const error = checkPhoto(file);
+        if (error) updatePhotoError(error);
+        else selectedPhotoUrl = URL.createObjectURL(file);
+      }
+      drawPhoto();
+      reflectDirtyState();
+    });
+    photoClearButton?.addEventListener('click', () => {
+      photoInput.value = '';
+      releasePhotoObjectUrl();
+      updatePhotoError('');
+      drawPhoto();
+      reflectDirtyState();
+      photoInput.focus();
+    });
+    photoRemoveButton?.addEventListener('click', () => {
+      photoInput.value = '';
+      releasePhotoObjectUrl();
+      updatePhotoError('');
+      photoRemove.value = photoRemove.value === '1' ? '' : '1';
+      drawPhoto();
+      reflectDirtyState();
+    });
+    photoViewButton?.addEventListener('click', openPhotoLightbox);
+    document.getElementById('eafPhotoDialogClose')?.addEventListener('click',closePhotoLightbox);
+    document.getElementById('eafPhotoDialogDone')?.addEventListener('click',closePhotoLightbox);
+    photoOverlay?.addEventListener('mousedown',event => {
+      if (event.target === photoOverlay) closePhotoLightbox();
+    });
+    document.addEventListener('keydown',event => {
+      if (photoOverlay?.hidden !== false) return;
+      if (event.key === 'Escape') { event.preventDefault(); closePhotoLightbox(); }
+      if (event.key === 'Tab') {
+        const first = document.getElementById('eafPhotoDialogClose');
+        const last = document.getElementById('eafPhotoDialogDone');
+        if (event.shiftKey && document.activeElement === first) {event.preventDefault();last.focus();}
+        else if (!event.shiftKey && document.activeElement === last) {event.preventDefault();first.focus();}
+      }
+    });
+    photoPreview.addEventListener('error', () => {
+      // Never fall back to public media URLs or filenames on a permission error.
+      photoPreview.hidden = true;
+      photoEmpty.hidden = false;
+      photoEmptyText.textContent = 'Photo preview unavailable';
+      if (photoViewButton) photoViewButton.hidden = true;
+    });
+    drawPhoto();
+    window.addEventListener('pagehide',releasePhotoObjectUrl);
+  }
+
+  function setBusy(on) {
+    saving = on;
+    submit.disabled = on;
+    submit.classList.toggle('is-loading', on);
+    submit.setAttribute('aria-busy', on ? 'true' : 'false');
+    submitText.textContent = on ? 'Saving record...' : (isEdit ? 'Save changes' : 'Create record');
+    if (saveIcon) saveIcon.hidden = on;
+    if (on) updateSaveState('Saving securely...', 'saving');
+    else if (!allowNavigation) reflectDirtyState();
+  }
+
+  function clearErrors() {
+    globalError.hidden = true;
+    globalError.textContent = '';
+    form.querySelectorAll('.eaf-field.is-error').forEach(field => field.classList.remove('is-error'));
+    form.querySelectorAll('[data-field-error]').forEach(field => { field.textContent = ''; });
+    form.querySelectorAll('[aria-invalid="true"]').forEach(field => field.removeAttribute('aria-invalid'));
+  }
+
+  function displayError(message, errors) {
+    globalError.textContent = message || 'Please review your input and try again.';
+    globalError.hidden = false;
+    let firstInvalid = null;
+
+    if (errors && typeof errors === 'object') {
+      for (const [fieldName, fieldMessages] of Object.entries(errors)) {
+        if (fieldName === '__all__' || fieldName === 'non_field_errors') {
+          continue;
+        }
+        const container = document.getElementById('eafField-' + fieldName);
+        if (!container) continue;
+        const output = container.querySelector('[data-field-error]');
+        const messages = Array.isArray(fieldMessages) ? fieldMessages : [fieldMessages];
+        if (output) {
+          output.textContent = messages.map(v => (
+            typeof v === 'string' ? v : (v && v.message ? v.message : 'Invalid value')
+          )).join(' · ');
+        }
+        container.classList.add('is-error');
+        const field = container.querySelector('input:not([type="hidden"]),select,textarea');
+        if (field) {
+          field.setAttribute('aria-invalid', 'true');
+          if (!firstInvalid) firstInvalid = field;
+        }
+      }
+      const commonErrors = errors.__all__ || errors.non_field_errors;
+      if (commonErrors) {
+        const messages = Array.isArray(commonErrors) ? commonErrors : [commonErrors];
+        globalError.textContent += ' ' + messages.map(v => (
+          typeof v === 'string' ? v : (v && v.message ? v.message : '')
+        )).filter(Boolean).join(' · ');
+      }
+    }
+    if (firstInvalid) {
+      firstInvalid.focus({ preventScroll:true });
+      firstInvalid.scrollIntoView({ block:'center', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    } else {
+      globalError.focus({ preventScroll:true });
+      globalError.scrollIntoView({ block:'center', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
+
+  function onFieldChange(event) {
+    const control = event.target;
+    if (!control || !control.name) return;
+    // A06 photo validation is handled by its dedicated listener.
+    if (control.name === 'photo') { reflectDirtyState(); return; }
+    const container = document.getElementById('eafField-' + control.name);
+    if (container) {
+      container.classList.remove('is-error');
+      const error = container.querySelector('[data-field-error]');
+      if (error) error.textContent = '';
+    }
+    control.removeAttribute('aria-invalid');
+    if (isAccountForm) {
+      const reference = referenceFields.find(field => field.name === control.name);
+      if (reference && control.tagName === 'SELECT') {
+        validateReferenceSelection(control);
+        if (control.validationMessage) updateReferenceHint(reference, null, control.validationMessage);
+        else updateReferenceHint(reference);
+      }
+    }
+    reflectDirtyState();
+  }
+  form.addEventListener('input', onFieldChange);
+  form.addEventListener('change', onFieldChange);
+
+  originalValues = snapshot();
+  updateSaveState('No unsaved changes', 'clean');
+  window.addEventListener('beforeunload', function (event) {
+    if (allowNavigation || snapshot() === originalValues) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (saving) return;
+    clearErrors();
+    if (photoInput?.files?.[0]) updatePhotoError(checkPhoto(photoInput.files[0]));
+    if (!form.reportValidity()) return;
+
+    const controller = new AbortController();
+    setBusy(true);
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        credentials: 'same-origin',
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': form.querySelector('[name="csrfmiddlewaretoken"]')?.value || '',
+        },
+        signal: controller.signal,
+      });
+
+      const type = response.headers.get('content-type') || '';
+      if (!type.includes('application/json')) {
+        if (response.status === 403) {
+          throw new Error('Your session or permission is no longer valid. Refresh the page and try again.');
+        }
+        if (response.status === 404) {
+          throw new Error('This company workspace or record could not be found.');
+        }
+        if (response.redirected) {
+          throw new Error('Your session may have expired. Sign in again and retry.');
+        }
+        throw new Error('The server returned an unexpected response. Please check your session and retry.');
+      }
+
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        displayError(data.message || ('Unable to save (' + response.status + ').'), data.errors);
+        return;
+      }
+
+      submitText.textContent = 'Saved successfully';
+      updateSaveState('Saved successfully', 'saved');
+      allowNavigation = true;
+      window.location.assign(returnUrl + (returnUrl.includes('?') ? '&' : '?') +
+        'result=' + (isEdit ? 'updated' : 'created'));
+    } catch (error) {
+      displayError(error && error.message ? error.message : 'Network error. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  });
+})();
+</script>
+{% endblock %}

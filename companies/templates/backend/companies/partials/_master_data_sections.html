@@ -1,8 +1,113 @@
-<nav class="rmd-section-nav" aria-label="Master Data sections">
-  <a href="{% url 'companies:master_data_categories' company.slug %}" hx-boost="false" class="rmd-section-tab{% if initial_tab == 'categories' %} is-active{% endif %}" {% if initial_tab == 'categories' %}aria-current="page"{% endif %}><span class="rmd-tab-icon" aria-hidden="true">C</span><span>Category / Item</span></a>
-  <a href="{% url 'companies:master_data_products' company.slug %}" hx-boost="false" class="rmd-section-tab{% if initial_tab == 'products' %} is-active{% endif %}" {% if initial_tab == 'products' %}aria-current="page"{% endif %}><span class="rmd-tab-icon" aria-hidden="true">P</span><span>Product / Subitem</span></a>
-  <a href="{% url 'companies:master_data_sales_rates' company.slug %}" hx-boost="false" class="rmd-section-tab{% if initial_tab == 'sales-rates' %} is-active{% endif %}" {% if initial_tab == 'sales-rates' %}aria-current="page"{% endif %}><span class="rmd-tab-icon" aria-hidden="true">S</span><span>Sales Rates</span></a>
-  <a href="{% url 'companies:master_data_purchase_rates' company.slug %}" hx-boost="false" class="rmd-section-tab{% if initial_tab == 'purchase-rates' %} is-active{% endif %}" {% if initial_tab == 'purchase-rates' %}aria-current="page"{% endif %}><span class="rmd-tab-icon" aria-hidden="true">R</span><span>Purchase Rates</span></a>
-  <a href="{% url 'companies:master_data_godowns' company.slug %}" hx-boost="false" class="rmd-section-tab{% if initial_tab == 'godowns' %} is-active{% endif %}" {% if initial_tab == 'godowns' %}aria-current="page"{% endif %}><span class="rmd-tab-icon" aria-hidden="true">G</span><span>Godowns</span></a>
-  <a href="{% url 'companies:master_data_suppliers' company.slug %}" hx-boost="false" class="rmd-section-tab{% if initial_tab == 'suppliers' %} is-active{% endif %}" {% if initial_tab == 'suppliers' %}aria-current="page"{% endif %}><span class="rmd-tab-icon" aria-hidden="true">U</span><span>Suppliers</span></a>
+
+<style>
+  /* Five-section Master Data navigation */
+  .rmd.rmd-v5 .rmd-section-nav.rmd-section-nav-five {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .rmd.rmd-v5 .rmd-section-nav-five .rmd-section-tab {
+    min-width: 0;
+    justify-content: center;
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      background 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .rmd.rmd-v5 .rmd-section-nav-five .rmd-section-tab.is-active {
+    border-color: #598de9;
+    box-shadow:
+      inset 3px 0 #4c6ff6,
+      0 3px 0 rgba(70, 108, 165, 0.1),
+      0 8px 17px rgba(49, 103, 210, 0.14);
+  }
+
+  @media (max-width: 950px) {
+    .rmd.rmd-v5 .rmd-section-nav.rmd-section-nav-five {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .rmd.rmd-v5 .rmd-section-nav.rmd-section-nav-five {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 350px) {
+    .rmd.rmd-v5 .rmd-section-nav.rmd-section-nav-five {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rmd.rmd-v5 .rmd-section-nav-five .rmd-section-tab {
+      transition: none;
+    }
+  }
+</style>
+
+<nav
+  class="rmd-section-nav rmd-section-nav-five"
+  aria-label="Master Data sections"
+>
+  <!-- Category / Item -->
+  <a
+    href="{% url 'companies:master_data_categories' company.slug %}"
+    hx-boost="false"
+    class="rmd-section-tab{% if initial_tab == 'categories' %} is-active{% endif %}"
+    {% if initial_tab == 'categories' %}aria-current="page"{% endif %}
+  >
+    <span class="rmd-tab-icon" aria-hidden="true">C</span>
+    <span>Category / Item</span>
+  </a>
+
+  <!-- Product / Subitem -->
+  <a
+    href="{% url 'companies:master_data_products' company.slug %}"
+    hx-boost="false"
+    class="rmd-section-tab{% if initial_tab == 'products' %} is-active{% endif %}"
+    {% if initial_tab == 'products' %}aria-current="page"{% endif %}
+  >
+    <span class="rmd-tab-icon" aria-hidden="true">P</span>
+    <span>Product / Subitem</span>
+  </a>
+
+  <!-- Sales Rates -->
+  <a
+    href="{% url 'companies:master_data_sales_rates' company.slug %}"
+    hx-boost="false"
+    class="rmd-section-tab{% if initial_tab == 'sales-rates' %} is-active{% endif %}"
+    {% if initial_tab == 'sales-rates' %}aria-current="page"{% endif %}
+  >
+    <span class="rmd-tab-icon" aria-hidden="true">S</span>
+    <span>Sales Rates</span>
+  </a>
+
+  <!-- Purchase Rates -->
+  <a
+    href="{% url 'companies:master_data_purchase_rates' company.slug %}"
+    hx-boost="false"
+    class="rmd-section-tab{% if initial_tab == 'purchase-rates' %} is-active{% endif %}"
+    {% if initial_tab == 'purchase-rates' %}aria-current="page"{% endif %}
+  >
+    <span class="rmd-tab-icon" aria-hidden="true">R</span>
+    <span>Purchase Rates</span>
+  </a>
+
+  <!-- Godowns -->
+  <a
+    href="{% url 'companies:master_data_godowns' company.slug %}"
+    hx-boost="false"
+    class="rmd-section-tab{% if initial_tab == 'godowns' %} is-active{% endif %}"
+    {% if initial_tab == 'godowns' %}aria-current="page"{% endif %}
+  >
+    <span class="rmd-tab-icon" aria-hidden="true">G</span>
+    <span>Godowns</span>
+  </a>
 </nav>

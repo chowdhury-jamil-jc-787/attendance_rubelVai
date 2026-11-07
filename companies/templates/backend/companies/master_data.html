@@ -1,10 +1,99 @@
+
 {% extends 'components/backend/layouts/master.html' %}
 {% load static %}
-{% block title %}{{ section_title }} | {{ company.name }}{% endblock %}
+
+{% block title %}
+  {{ section_title }} | {{ company.name }}
+{% endblock %}
+
 {% block content %}
-<link rel="stylesheet" href="{% static 'companies/css/master_data_3d.css' %}?v=c06-product-submit-fix-20261018">
-<section id="riceMasterData" class="rmd rmd-v5" data-mode="list"
-  data-kind="{{ initial_tab }}" data-root="{% url 'companies:master_data' company.slug %}"
+
+<link
+  rel="stylesheet"
+  href="{% static 'companies/css/master_data_3d.css' %}?v=c06-empty-bag-register-20261030"
+>
+
+<style>
+  /* Register search and status: two controls with visible borders. */
+  #riceMasterData .rmd-filterbar.rmd-filterbar-two {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 230px);
+    align-items: end;
+    gap: 12px;
+  }
+
+  #riceMasterData .rmd-filterbar-two .rmd-filter,
+  #riceMasterData .rmd-filterbar-two .rmd-select {
+    min-width: 0;
+  }
+
+  /* master_data.js replaces the native select with this button. */
+  #riceMasterData .rmd-filterbar-two .rmd-select-button {
+    width: 100%;
+    min-height: 42px;
+    border: 2px solid #8da9d5 !important;
+    border-radius: 10px;
+    background: var(--rmd-surface) !important;
+    color: var(--rmd-text) !important;
+    box-shadow: 0 2px 5px rgba(31, 66, 128, 0.07);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  #riceMasterData .rmd-filterbar-two .rmd-select-button:hover:not(:disabled) {
+    border-color: #517fe0 !important;
+  }
+
+  #riceMasterData .rmd-filterbar-two .rmd-select-button:focus-visible,
+  #riceMasterData .rmd-filterbar-two .rmd-select-button[aria-expanded="true"] {
+    border-color: #356de1 !important;
+    box-shadow: 0 0 0 3px rgba(55, 111, 223, 0.16);
+  }
+
+  /* Native-select fallback if the enhancement script is unavailable. */
+  #riceMasterData .rmd-filterbar-two select:not(.rmd-native-select) {
+    border: 2px solid #8da9d5 !important;
+    background: var(--rmd-surface) !important;
+    color: var(--rmd-text) !important;
+  }
+
+  :is(.dark, [data-theme="dark"], [data-bs-theme="dark"])
+  #riceMasterData .rmd-filterbar-two .rmd-select-button,
+  :is(.dark, [data-theme="dark"], [data-bs-theme="dark"])
+  #riceMasterData .rmd-filterbar-two select:not(.rmd-native-select) {
+    border-color: #7092c3 !important;
+    background: var(--rmd-surface) !important;
+    color: var(--rmd-text) !important;
+  }
+
+  /* Keep both controls on one row on tablets, then stack on small screens. */
+  @media (min-width: 701px) and (max-width: 980px) {
+    #riceMasterData .rmd-filterbar-two .rmd-search-wrap {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 700px) {
+    #riceMasterData .rmd-filterbar.rmd-filterbar-two {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    #riceMasterData .rmd-filterbar-two .rmd-search-wrap {
+      grid-column: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #riceMasterData .rmd-filterbar-two .rmd-select-button {
+      transition: none;
+    }
+  }
+</style>
+
+<section
+  id="riceMasterData"
+  class="rmd rmd-v5"
+  data-mode="list"
+  data-kind="{{ initial_tab }}"
+  data-root="{% url 'companies:master_data' company.slug %}"
   data-suggestions="{% url 'companies:master_data_suggestions' company.slug initial_tab %}"
   data-create-url="{% url 'companies:master_data_create' company.slug initial_tab %}"
   data-edit-url="{% url 'companies:master_data_edit' company.slug initial_tab 999999999 %}"
@@ -12,58 +101,781 @@
   data-create="{% if can_create_master %}1{% else %}0{% endif %}"
   data-edit="{% if can_edit_master %}1{% else %}0{% endif %}"
   data-delete="{% if can_delete_master %}1{% else %}0{% endif %}"
-  data-company="{{ company.name }}">
+  data-company="{{ company.name }}"
+>
   {% csrf_token %}
-  <nav class="rmd-crumb" aria-label="Breadcrumb"><a href="{% url 'companies:list' %}" hx-boost="false">Companies</a><span>/</span><a href="{% url 'companies:detail' company.slug %}" hx-boost="false">{{ company.name }}</a><span>/</span><strong>{{ section_title }}</strong></nav>
-  <div class="rmd-hero rmd-enter">
-    <div class="rmd-hero-content"><div class="rmd-overline"><span class="rmd-pulse"></span> RICE MILL / MASTER DATA</div><h1>{{ section_title }}</h1><p>{{ section_description }}</p><div class="rmd-hero-meta">Company workspace <span class="rmd-hero-divider">·</span> {{ company.name }}</div></div>
-    <div class="rmd-hero-art" aria-hidden="true"><span></span><span></span><span></span><i>MD</i></div>
-  </div>
-  {% include 'backend/companies/partials/_master_data_sections.html' %}
-  <section class="rmd-panel rmd-register rmd-enter" aria-labelledby="rmdListTitle">
-    <div class="rmd-register-head">
-      <div class="rmd-title-area"><span class="rmd-overline">REGISTRY</span><h2 id="rmdListTitle">{{ section_title }}</h2><p>Search, review and manage company-specific records.</p></div>
-      <div class="rmd-heading-actions"><span id="rmdCount" class="rmd-result-count" aria-live="polite">Loading…</span>
-        {% if can_create_master and not is_rate_view %}<a class="rmd-btn rmd-btn-primary" href="{% url 'companies:master_data_create' company.slug initial_tab %}" hx-boost="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New {{ section_title|truncatechars:28 }}</a>{% endif %}
+
+  <!-- Breadcrumb -->
+  <nav class="rmd-crumb" aria-label="Breadcrumb">
+    <a
+      href="{% url 'companies:list' %}"
+      hx-boost="false"
+    >
+      Companies
+    </a>
+
+    <span aria-hidden="true">/</span>
+
+    <a
+      href="{% url 'companies:detail' company.slug %}"
+      hx-boost="false"
+    >
+      {{ company.name }}
+    </a>
+
+    <span aria-hidden="true">/</span>
+
+    <strong aria-current="page">
+      {{ section_title }}
+    </strong>
+  </nav>
+
+  <!-- Page Hero -->
+  <header class="rmd-hero rmd-enter">
+    <div class="rmd-hero-content">
+      <div class="rmd-overline">
+        <span class="rmd-pulse" aria-hidden="true"></span>
+        RICE MILL / MASTER DATA
+      </div>
+
+      <h1>{{ section_title }}</h1>
+
+      <p>{{ section_description }}</p>
+
+      <div class="rmd-hero-meta">
+        Company workspace
+
+        <span class="rmd-hero-divider" aria-hidden="true">
+          ·
+        </span>
+
+        {{ company.name }}
       </div>
     </div>
-    <div class="rmd-filterbar">
-      <div class="rmd-search-wrap"><label for="rmdSearch" class="rmd-filter-label">Find a record</label><div class="rmd-search-combo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="rmdSearch" type="search" placeholder="Search name, ID or username" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rmdSuggestions" aria-haspopup="listbox"><button class="rmd-clear-search" type="button" id="rmdClearSearch" aria-label="Clear search" hidden>×</button></div><div id="rmdSuggestions" class="rmd-suggestions" role="listbox" aria-label="Search suggestions" hidden></div></div>
-      <div class="rmd-filter"><label class="rmd-filter-label" for="rmdStatus">Status</label><select id="rmdStatus" data-rmd-select data-rmd-searchable="false"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
-      <div class="rmd-filter"><label class="rmd-filter-label" for="rmdSort">Sort records</label><select id="rmdSort" data-rmd-select data-rmd-searchable="false"><option value="name">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
+
+    <div class="rmd-hero-art" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+      <i>MD</i>
     </div>
-    <div class="rmd-table-frame" id="rmdTableFrame">
-      <table class="rmd-table" aria-label="{{ section_title }} records"><thead id="rmdHead"></thead><tbody id="rmdRows"></tbody></table>
+  </header>
+
+  <!-- Master Data Section Navigation -->
+  {% include 'backend/companies/partials/_master_data_sections.html' %}
+
+  <!-- Main Register -->
+  <section
+    class="rmd-panel rmd-register rmd-enter"
+    aria-labelledby="rmdListTitle"
+  >
+
+    <!-- Register Heading -->
+    <div class="rmd-register-head">
+
+      <div class="rmd-title-area">
+        <span class="rmd-overline">
+          COMPANY REGISTRY
+        </span>
+
+        <h2 id="rmdListTitle">
+          {{ section_title }}
+        </h2>
+
+        {% if initial_tab == 'products' %}
+          <p>
+            View registered products, their categories,
+            units, Empty Bag relationships and activity.
+          </p>
+        {% elif is_rate_view %}
+          <p>
+            Review current product rates and open a
+            product to update its pricing.
+          </p>
+        {% else %}
+          <p>
+            Search, review and manage company-specific records.
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="rmd-heading-actions">
+
+        <span
+          id="rmdCount"
+          class="rmd-result-count"
+          role="status"
+          aria-live="polite"
+        >
+          Loading records…
+        </span>
+
+        {% if can_create_master and not is_rate_view %}
+          <a
+            class="rmd-btn rmd-btn-primary"
+            href="{% url 'companies:master_data_create' company.slug initial_tab %}"
+            hx-boost="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+
+            {% if initial_tab == 'products' %}
+              New Product
+            {% elif initial_tab == 'categories' %}
+              New Category
+            {% elif initial_tab == 'godowns' %}
+              New Godown
+            {% elif initial_tab == 'suppliers' %}
+              New Supplier
+            {% else %}
+              New Record
+            {% endif %}
+          </a>
+        {% endif %}
+
+      </div>
     </div>
-    <div class="rmd-cards" id="rmdCards" aria-label="Records on smaller screens"></div>
-    <div class="rmd-skeleton-wrap" id="rmdLoading" aria-live="polite" aria-label="Loading Master Data"><div class="rmd-loading-indicator"><span class="rmd-loader-ring" aria-hidden="true"></span><span>Loading company records…</span></div>
-      <div class="rmd-skeleton-row"><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span></div>
-      <div class="rmd-skeleton-row"><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span></div>
-      <div class="rmd-skeleton-row"><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span></div>
+
+    <!-- Search and Filters -->
+    <div class="rmd-filterbar rmd-filterbar-two">
+
+      <!-- Live Search -->
+      <div class="rmd-search-wrap">
+
+        <label
+          for="rmdSearch"
+          class="rmd-filter-label"
+        >
+          {% if initial_tab == 'products' %}
+            Find a product
+          {% else %}
+            Find a record
+          {% endif %}
+        </label>
+
+        <div class="rmd-search-combo">
+
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 5 5"></path>
+          </svg>
+
+          <input
+            id="rmdSearch"
+            type="search"
+            {% if initial_tab == 'products' %}
+              placeholder="Search product, Short ID, category or username"
+            {% else %}
+              placeholder="Search name, ID or username"
+            {% endif %}
+            autocomplete="off"
+            role="combobox"
+            aria-label="{% if initial_tab == 'products' %}Search products{% else %}Search records{% endif %}"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="rmdSuggestions"
+            aria-haspopup="listbox"
+          >
+
+          <button
+            class="rmd-clear-search"
+            type="button"
+            id="rmdClearSearch"
+            aria-label="Clear search"
+            title="Clear search"
+            hidden
+          >
+            ×
+          </button>
+        </div>
+
+        <!-- AJAX Suggestions -->
+        <div
+          id="rmdSuggestions"
+          class="rmd-suggestions"
+          role="listbox"
+          aria-label="Search suggestions"
+          hidden
+        ></div>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="rmd-filter">
+
+        <label
+          class="rmd-filter-label"
+          for="rmdStatus"
+        >
+          Status
+        </label>
+
+        <select
+          id="rmdStatus"
+          data-rmd-select
+          data-rmd-searchable="false"
+        >
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+
     </div>
-    <div class="rmd-state rmd-empty" id="rmdEmpty" hidden><span class="rmd-empty-symbol">◎</span><h3>No matching records</h3><p>Try a different search or add your first record.</p>{% if can_create_master and not is_rate_view %}<a href="{% url 'companies:master_data_create' company.slug initial_tab %}" hx-boost="false" class="rmd-btn">Add a record</a>{% endif %}</div>
-    <div class="rmd-state rmd-error" id="rmdError" role="alert" hidden><h3>Unable to load records</h3><p>Check your connection and try again.</p><button id="rmdRetry" type="button" class="rmd-btn">Try again</button></div>
-    <div class="rmd-end" id="rmdEnd" hidden>You're all caught up · All records loaded</div>
-    <div id="rmdSentinel" class="rmd-sentinel" aria-hidden="true"></div>
-    <div class="rmd-load-more"><button id="rmdLoadMore" type="button" class="rmd-btn" hidden>Load more</button></div>
+
+    <!-- Desktop Register -->
+    <div
+      class="rmd-table-frame"
+      id="rmdTableFrame"
+    >
+      <table
+        class="rmd-table"
+        aria-label="{{ section_title }} records"
+      >
+        <thead id="rmdHead">
+          <!-- JavaScript renders section-specific table headers -->
+        </thead>
+
+        <tbody id="rmdRows">
+          <!-- JavaScript appends paginated records -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Responsive Mobile / Tablet Records -->
+    <div
+      class="rmd-cards"
+      id="rmdCards"
+      aria-label="{{ section_title }} records on smaller screens"
+    >
+      <!-- JavaScript creates fully detailed mobile cards -->
+    </div>
+
+    <!-- Initial and Infinite-scroll Loading State -->
+    <div
+      class="rmd-skeleton-wrap"
+      id="rmdLoading"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading Master Data"
+    >
+
+      <div class="rmd-loading-indicator">
+        <span
+          class="rmd-loader-ring"
+          aria-hidden="true"
+        ></span>
+
+        <span>
+          Loading company records…
+        </span>
+      </div>
+
+      <!-- Desktop Skeleton -->
+      <div
+        class="rmd-table-frame"
+        aria-hidden="true"
+      >
+
+        <div class="rmd-skeleton-row">
+          <span class="rmd-skeleton-block"></span>
+          <span class="rmd-skeleton-block"></span>
+          <span class="rmd-skeleton-block"></span>
+          <span class="rmd-skeleton-block"></span>
+        </div>
+
+        <div class="rmd-skeleton-row">
+          <span class="rmd-skeleton-block"></span>
+          <span class="rmd-skeleton-block"></span>
+          <span class="rmd-skeleton-block"></span>
+          <span class="rmd-skeleton-block"></span>
+        </div>
+
+        <div class="rmd-skeleton-row">
+          <span class="rmd-skeleton-block"></span>
+          <span class="rmd-skeleton-block"></span>
+          <span class="rmd-skeleton-block"></span>
+          <span class="rmd-skeleton-block"></span>
+        </div>
+
+      </div>
+
+      <!-- Mobile Skeleton Cards -->
+      <div
+        class="rmd-cards"
+        aria-hidden="true"
+      >
+
+        <div class="rmd-card">
+          <span
+            class="rmd-skeleton-block"
+            style="display: block; width: 68%; margin-bottom: 12px;"
+          ></span>
+
+          <span
+            class="rmd-skeleton-block"
+            style="display: block; width: 100%; margin-bottom: 10px;"
+          ></span>
+
+          <span
+            class="rmd-skeleton-block"
+            style="display: block; width: 85%; margin-bottom: 10px;"
+          ></span>
+
+          <span
+            class="rmd-skeleton-block"
+            style="display: block; width: 45%;"
+          ></span>
+        </div>
+
+        <div class="rmd-card">
+          <span
+            class="rmd-skeleton-block"
+            style="display: block; width: 75%; margin-bottom: 12px;"
+          ></span>
+
+          <span
+            class="rmd-skeleton-block"
+            style="display: block; width: 100%; margin-bottom: 10px;"
+          ></span>
+
+          <span
+            class="rmd-skeleton-block"
+            style="display: block; width: 80%; margin-bottom: 10px;"
+          ></span>
+
+          <span
+            class="rmd-skeleton-block"
+            style="display: block; width: 50%;"
+          ></span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Empty Register -->
+    <div
+      class="rmd-state rmd-empty"
+      id="rmdEmpty"
+      role="status"
+      hidden
+    >
+
+      <span class="rmd-empty-symbol" aria-hidden="true">
+        ◎
+      </span>
+
+      <h3>
+        {% if initial_tab == 'products' %}
+          No matching products
+        {% else %}
+          No matching records
+        {% endif %}
+      </h3>
+
+      <p>
+        {% if initial_tab == 'products' %}
+          Try another search, change the status filter,
+          or register your first product.
+        {% else %}
+          Try a different search or add your first record.
+        {% endif %}
+      </p>
+
+      {% if can_create_master and not is_rate_view %}
+        <a
+          href="{% url 'companies:master_data_create' company.slug initial_tab %}"
+          hx-boost="false"
+          class="rmd-btn"
+        >
+          {% if initial_tab == 'products' %}
+            Register Product
+          {% else %}
+            Add a record
+          {% endif %}
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Register Loading Error -->
+    <div
+      class="rmd-state rmd-error"
+      id="rmdError"
+      role="alert"
+      hidden
+    >
+
+      <span
+        class="rmd-empty-symbol"
+        aria-hidden="true"
+      >
+        !
+      </span>
+
+      <h3>Unable to load records</h3>
+
+      <p>
+        Check your connection or try again.
+      </p>
+
+      <button
+        id="rmdRetry"
+        type="button"
+        class="rmd-btn"
+      >
+        Try again
+      </button>
+    </div>
+
+    <!-- Infinite Scroll End -->
+    <div
+      class="rmd-end"
+      id="rmdEnd"
+      role="status"
+      hidden
+    >
+      You're all caught up · All records loaded
+    </div>
+
+    <!-- Infinite Scroll Sentinel -->
+    <div
+      id="rmdSentinel"
+      class="rmd-sentinel"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Manual Load More Fallback -->
+    <div class="rmd-load-more">
+      <button
+        id="rmdLoadMore"
+        type="button"
+        class="rmd-btn"
+        hidden
+      >
+        Load more
+      </button>
+    </div>
+
+    <noscript>
+      <div class="rmd-state">
+        <h3>JavaScript is required to view the register.</h3>
+        <p>
+          Enable JavaScript and reload this page to search
+          and manage company records.
+        </p>
+      </div>
+    </noscript>
+
   </section>
-  <details class="rmd-panel rmd-activity rmd-enter" id="rmdActivityDetails">
-    <summary><span class="rmd-activity-badge" aria-hidden="true">↺</span><span class="rmd-activity-copy"><strong>Activity history</strong><small>Every successful create, update and delete with username</small></span><span class="rmd-summary-arrow" aria-hidden="true">⌄</span></summary>
-    <div class="rmd-activity-body"><p class="rmd-muted-small">History is recorded by Django, including deleted records. Usernames cannot be overridden from a form.</p>
-      <div class="rmd-audit-frame"><table class="rmd-table rmd-audit-table" aria-label="Master Data activity history"><thead><tr><th>Action</th><th>Record</th><th>User</th><th>Changed fields</th><th>When</th></tr></thead><tbody id="rmdAuditRows"></tbody></table></div>
-      <div id="rmdAuditCards" class="rmd-cards"></div>
-      <div id="rmdAuditLoading" class="rmd-skeleton-wrap" hidden><div class="rmd-skeleton-row"><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span><span class="rmd-skeleton-block"></span></div></div>
-      <div id="rmdAuditEmpty" class="rmd-state" hidden>No activity has been recorded yet.</div>
-      <div id="rmdAuditError" class="rmd-state rmd-error" hidden><strong>Activity could not be loaded</strong><p>Try again in a moment.</p><button id="rmdAuditRetry" type="button" class="rmd-btn">Retry</button></div>
-      <button type="button" id="rmdAuditMore" class="rmd-btn" hidden>Load earlier activity</button>
+
+  <!-- Activity History -->
+  <details
+    class="rmd-panel rmd-activity rmd-enter"
+    id="rmdActivityDetails"
+  >
+
+    <summary>
+
+      <span
+        class="rmd-activity-badge"
+        aria-hidden="true"
+      >
+        ↺
+      </span>
+
+      <span class="rmd-activity-copy">
+
+        <strong>
+          Activity history
+        </strong>
+
+        <small>
+          Every successful create, update and delete with username
+        </small>
+
+      </span>
+
+      <span
+        class="rmd-summary-arrow"
+        aria-hidden="true"
+      >
+        ⌄
+      </span>
+
+    </summary>
+
+    <div class="rmd-activity-body">
+
+      <p class="rmd-muted-small">
+        History is recorded by Django, including deleted
+        records. Usernames are always taken from the
+        authenticated user and cannot be overridden
+        from a form.
+      </p>
+
+      <!-- Desktop Activity Table -->
+      <div class="rmd-audit-frame">
+
+        <table
+          class="rmd-table rmd-audit-table"
+          aria-label="Master Data activity history"
+        >
+
+          <thead>
+            <tr>
+              <th scope="col">Action</th>
+              <th scope="col">Record</th>
+              <th scope="col">User</th>
+              <th scope="col">Changed fields</th>
+              <th scope="col">When</th>
+            </tr>
+          </thead>
+
+          <tbody id="rmdAuditRows">
+            <!-- JavaScript loads activity records -->
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Mobile Activity Cards -->
+      <div
+        id="rmdAuditCards"
+        class="rmd-cards"
+        aria-label="Activity records on smaller screens"
+      ></div>
+
+      <!-- Activity Skeleton -->
+      <div
+        id="rmdAuditLoading"
+        class="rmd-skeleton-wrap"
+        role="status"
+        aria-label="Loading activity history"
+        hidden
+      >
+
+        <div class="rmd-loading-indicator">
+          <span
+            class="rmd-loader-ring"
+            aria-hidden="true"
+          ></span>
+
+          <span>
+            Loading activity history…
+          </span>
+        </div>
+
+        <div class="rmd-audit-frame" aria-hidden="true">
+
+          <div class="rmd-skeleton-row">
+            <span class="rmd-skeleton-block"></span>
+            <span class="rmd-skeleton-block"></span>
+            <span class="rmd-skeleton-block"></span>
+            <span class="rmd-skeleton-block"></span>
+          </div>
+
+          <div class="rmd-skeleton-row">
+            <span class="rmd-skeleton-block"></span>
+            <span class="rmd-skeleton-block"></span>
+            <span class="rmd-skeleton-block"></span>
+            <span class="rmd-skeleton-block"></span>
+          </div>
+
+        </div>
+
+        <div class="rmd-cards" aria-hidden="true">
+
+          <div class="rmd-card">
+            <span
+              class="rmd-skeleton-block"
+              style="display: block; width: 70%; margin-bottom: 12px;"
+            ></span>
+
+            <span
+              class="rmd-skeleton-block"
+              style="display: block; width: 100%; margin-bottom: 10px;"
+            ></span>
+
+            <span
+              class="rmd-skeleton-block"
+              style="display: block; width: 65%;"
+            ></span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Empty Activity History -->
+      <div
+        id="rmdAuditEmpty"
+        class="rmd-state"
+        role="status"
+        hidden
+      >
+        No activity has been recorded yet.
+      </div>
+
+      <!-- Activity Error -->
+      <div
+        id="rmdAuditError"
+        class="rmd-state rmd-error"
+        role="alert"
+        hidden
+      >
+
+        <strong>
+          Activity could not be loaded
+        </strong>
+
+        <p>
+          Check your connection and try again.
+        </p>
+
+        <button
+          id="rmdAuditRetry"
+          type="button"
+          class="rmd-btn"
+        >
+          Retry
+        </button>
+
+      </div>
+
+      <!-- Older Activity -->
+      <button
+        type="button"
+        id="rmdAuditMore"
+        class="rmd-btn"
+        hidden
+      >
+        Load earlier activity
+      </button>
+
     </div>
   </details>
+
+  <!-- Delete Confirmation Modal -->
   {% if can_delete_master and not is_rate_view %}
-  <div class="rmd-modal" id="rmdDeleteModal" role="alertdialog" aria-modal="true" aria-labelledby="rmdDeleteTitle" hidden><div class="rmd-modal-backdrop" data-rmd-delete-close></div><div class="rmd-modal-content"><div class="rmd-modal-top"><h2 id="rmdDeleteTitle">Delete record?</h2><button type="button" class="rmd-icon-btn" data-rmd-delete-close aria-label="Close dialog">×</button></div><p id="rmdDeleteMessage">Deleting a record cannot be undone.</p><div id="rmdDeleteError" class="rmd-inline-error" role="alert" hidden></div><div class="rmd-modal-actions"><button type="button" class="rmd-btn" data-rmd-delete-close>Keep record</button><button type="button" id="rmdDeleteConfirm" class="rmd-btn rmd-btn-danger">Delete record</button></div></div></div>
+
+    <div
+      class="rmd-modal"
+      id="rmdDeleteModal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="rmdDeleteTitle"
+      aria-describedby="rmdDeleteMessage"
+      hidden
+    >
+
+      <div
+        class="rmd-modal-backdrop"
+        data-rmd-delete-close
+      ></div>
+
+      <div class="rmd-modal-content">
+
+        <div class="rmd-modal-top">
+
+          <h2 id="rmdDeleteTitle">
+            Delete record?
+          </h2>
+
+          <button
+            type="button"
+            class="rmd-icon-btn"
+            data-rmd-delete-close
+            aria-label="Close dialog"
+            title="Close dialog"
+          >
+            ×
+          </button>
+
+        </div>
+
+        <p id="rmdDeleteMessage">
+          Deleting a record cannot be undone.
+        </p>
+
+        <div
+          id="rmdDeleteError"
+          class="rmd-inline-error"
+          role="alert"
+          hidden
+        ></div>
+
+        <div class="rmd-modal-actions">
+
+          <button
+            type="button"
+            class="rmd-btn"
+            data-rmd-delete-close
+          >
+            Keep record
+          </button>
+
+          <button
+            type="button"
+            id="rmdDeleteConfirm"
+            class="rmd-btn rmd-btn-danger"
+          >
+            <span
+              class="rmd-button-spinner"
+              aria-hidden="true"
+              hidden
+            ></span>
+
+            Delete record
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+
   {% endif %}
-  <div id="rmdToast" class="rmd-toast" role="status" aria-live="polite" {% if not server_notice %}hidden{% endif %}>
-    {% if server_notice %}<span class="rmd-toast-symbol" aria-hidden="true">✓</span><span class="rmd-toast-copy"><strong>Success</strong><span>{{ server_notice }}</span></span>{% endif %}
+
+  <!-- Top-right Notification -->
+  <div
+    id="rmdToast"
+    class="rmd-toast"
+    role="status"
+    aria-live="polite"
+    {% if not server_notice %}hidden{% endif %}
+  >
+
+    {% if server_notice %}
+
+      <span
+        class="rmd-toast-symbol"
+        aria-hidden="true"
+      >
+        ✓
+      </span>
+
+      <span class="rmd-toast-copy">
+
+        <strong>
+          Success
+        </strong>
+
+        <span>
+          {{ server_notice }}
+        </span>
+
+      </span>
+
+    {% endif %}
+
   </div>
+
 </section>
-<script src="{% static 'companies/js/master_data.js' %}?v=c06-product-submit-fix-20261018" defer></script>
+
+<script
+  src="{% static 'companies/js/master_data.js' %}?v=c06-empty-bag-register-20261030"
+  defer
+></script>
+
 {% endblock %}

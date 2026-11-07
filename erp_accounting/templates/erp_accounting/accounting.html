@@ -1,0 +1,2081 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}{{ section_title }} | {{ company.name }}{% endblock %}
+
+{% block content %}
+<style>
+  /* Company Accounting — self-contained until the separate static assets step. */
+  #erpAccounting {
+    --ea-ink: #172b4c;
+    --ea-muted: #64748b;
+    --ea-primary: #345ce0;
+    --ea-primary-hover: #2549c8;
+    --ea-primary-soft: #edf2ff;
+    --ea-surface: #ffffff;
+    --ea-soft: #f7f9fd;
+    --ea-border: #b6c5dd;
+    --ea-border-strong: #829abb;
+    --ea-error: #bd3346;
+    --ea-good: #137b58;
+    --ea-shadow: 0 12px 34px rgba(27, 47, 85, .075);
+    color: var(--ea-ink);
+    max-width: 1600px;
+    margin-inline: auto;
+    padding: 24px clamp(14px, 3vw, 32px) 48px;
+    isolation: isolate;
+  }
+  :is(.dark, [data-theme="dark"], [data-bs-theme="dark"]) #erpAccounting,
+  #erpAccounting[data-theme="dark"] {
+    --ea-ink: #edf3ff;
+    --ea-muted: #a4b5d0;
+    --ea-primary: #8daaff;
+    --ea-primary-hover: #adbeff;
+    --ea-primary-soft: #1d2a4b;
+    --ea-surface: #172338;
+    --ea-soft: #101b2d;
+    --ea-border: #4a5e7d;
+    --ea-border-strong: #7190b6;
+    --ea-error: #ff8297;
+    --ea-good: #79e2b5;
+    --ea-shadow: 0 12px 34px rgba(0, 0, 0, .22);
+    color-scheme: dark;
+  }
+  #erpAccounting, #erpAccounting *, #erpAccounting *::before,
+  #erpAccounting *::after { box-sizing: border-box; }
+  #erpAccounting [hidden] { display: none !important; }
+  #erpAccounting button, #erpAccounting input,
+  #erpAccounting select, #erpAccounting textarea { font: inherit; }
+  #erpAccounting button { cursor: pointer; }
+  #erpAccounting button:disabled { cursor: not-allowed; opacity: .55; }
+  #erpAccounting a { color: inherit; text-decoration: none; }
+  #erpAccounting svg { width: 18px; height: 18px; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #erpAccounting .ea-muted { color: var(--ea-muted); }
+  #erpAccounting .ea-crumb { display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    color:var(--ea-muted); font-size:12px; margin-bottom:18px; }
+  #erpAccounting .ea-crumb a:hover { color:var(--ea-primary); }
+  #erpAccounting .ea-hero { display:flex; justify-content:space-between; align-items:center;
+    position:relative; overflow:hidden; padding:clamp(22px,3.2vw,34px);
+    background:linear-gradient(113deg,#193a86,#3b62da 67%,#607cda);
+    border-radius:22px; color:#fff; box-shadow:0 12px 28px rgba(38,72,157,.16); }
+  #erpAccounting .ea-hero::after { content:""; position:absolute; inset:-65% -12% auto auto;
+    width:350px; aspect-ratio:1; border-radius:50%; border:46px solid rgba(255,255,255,.08);
+    pointer-events:none; }
+  #erpAccounting .ea-overline { font-size:11px; font-weight:800; letter-spacing:.15em;
+    text-transform:uppercase; opacity:.86; }
+  #erpAccounting h1, #erpAccounting h2, #erpAccounting h3 { margin:0; color:inherit; }
+  #erpAccounting .ea-hero h1 { font-size:clamp(25px,3vw,36px); margin:7px 0 8px;
+    font-weight:800; letter-spacing:-.035em; }
+  #erpAccounting .ea-hero p { color:#e0eaff; font-size:13px; margin:0;
+    line-height:1.6; max-width:710px; }
+  #erpAccounting .ea-hero-mark { display:grid; place-items:center; border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.12); width:84px; height:84px; border-radius:24px;
+    font-weight:800; font-size:24px; flex:none; margin-left:24px; }
+  #erpAccounting .ea-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:22px 0 17px; min-width:0; }
+  #erpAccounting .ea-tabs > .ea-tab { flex:0 1 auto; min-width:0; }
+  #erpAccounting .ea-tab { min-height:45px; display:flex; gap:9px; align-items:center;
+    padding:11px 16px; border:1.5px solid var(--ea-border); border-radius:13px;
+    font-size:13px; font-weight:700; background:var(--ea-surface); color:var(--ea-muted);
+    transition:background .18s, border-color .18s, transform .18s, box-shadow .18s; }
+  #erpAccounting .ea-tab:hover { color:var(--ea-ink); border-color:var(--ea-border-strong);
+    transform:translateY(-1px); }
+  #erpAccounting .ea-tab[aria-current="page"] { background:var(--ea-primary-soft);
+    color:var(--ea-primary); border-color:var(--ea-primary); box-shadow:0 3px 11px rgba(50,88,190,.09); }
+  #erpAccounting .ea-panel { background:var(--ea-surface); border:1.5px solid var(--ea-border);
+    border-radius:19px; box-shadow:var(--ea-shadow); padding:clamp(16px,2.4vw,26px);
+    margin-bottom:18px; min-width:0; }
+  #erpAccounting .ea-panel-head { display:flex; justify-content:space-between; align-items:flex-start;
+    flex-wrap:wrap; gap:14px; margin-bottom:20px; }
+  #erpAccounting .ea-panel-head h2 { font-size:20px; font-weight:800; letter-spacing:-.025em; }
+  #erpAccounting .ea-panel-head p { margin:6px 0 0; color:var(--ea-muted); font-size:13px; }
+  #erpAccounting .ea-head-actions { display:flex; gap:9px; align-items:center; flex-wrap:wrap; }
+  #erpAccounting .ea-count { font-size:12px; font-weight:700; color:var(--ea-muted);
+    padding:9px 11px; border:1px solid var(--ea-border); border-radius:10px;
+    background:var(--ea-soft); }
+  #erpAccounting .ea-btn { border:1.5px solid var(--ea-border-strong); background:var(--ea-surface);
+    color:var(--ea-ink); min-height:41px; display:inline-flex; gap:7px; align-items:center;
+    justify-content:center; padding:9px 13px; border-radius:11px; font-size:12.5px;
+    font-weight:750; line-height:1.2; transition:transform .15s, box-shadow .18s,
+    border-color .18s, background .18s; white-space:nowrap; }
+  #erpAccounting .ea-btn:hover:not(:disabled) { border-color:var(--ea-primary); transform:translateY(-1px);
+    box-shadow:0 5px 13px rgba(36,70,152,.11); }
+  #erpAccounting .ea-btn:active:not(:disabled) { transform:scale(.98); }
+  #erpAccounting .ea-btn-primary { background:#345ce0; color:#fff; border-color:#345ce0; }
+  #erpAccounting .ea-btn-primary:hover:not(:disabled) { background:#2449cf; color:#fff; }
+  #erpAccounting .ea-btn-danger { border-color:#dba4ad; background:rgba(211,47,74,.07);
+    color:var(--ea-error); }
+  #erpAccounting .ea-btn-sm { padding:7px 10px; min-height:34px; font-size:12px; }
+  #erpAccounting .ea-icon-btn { padding:8px; width:38px; height:38px; }
+  #erpAccounting .ea-btn:focus-visible, #erpAccounting a:focus-visible,
+  #erpAccounting input:focus-visible, #erpAccounting select:focus-visible,
+  #erpAccounting textarea:focus-visible, #erpAccounting summary:focus-visible {
+    outline:3px solid rgba(57,104,224,.28); outline-offset:2px; }
+  #erpAccounting .ea-filters { display:grid; grid-template-columns:minmax(240px,2fr) minmax(170px,1fr) minmax(190px,1fr);
+    gap:14px; align-items:end; margin-bottom:14px; }
+  #erpAccounting .ea-report-filters { display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(174px,1fr)); gap:12px;
+    padding:15px; margin-bottom:17px; background:var(--ea-soft);
+    border:1px solid var(--ea-border); border-radius:14px; }
+  #erpAccounting .ea-report-filters[hidden] { display:none; }
+  #erpAccounting .ea-filter-action { display:flex; align-items:end; }
+  #erpAccounting .ea-filter-action .ea-btn { width:100%; min-height:44px; }
+  #erpAccounting .ea-sort-shell { display:flex; gap:7px; min-width:0; }
+  #erpAccounting .ea-sort-shell select { min-width:0; flex:1; }
+  #erpAccounting .ea-sort-direction { flex:none; width:44px; padding:8px; }
+  #erpAccounting .ea-sort-direction svg { transition:transform .18s ease; }
+  #erpAccounting .ea-sort-direction.is-desc svg { transform:rotate(180deg); }
+  #erpAccounting .ea-report-summary { display:flex; flex-wrap:wrap; align-items:center;
+    gap:8px; min-height:22px; margin:0 0 14px; }
+  #erpAccounting .ea-filter-tag { display:inline-flex; align-items:center;
+    border:1px solid var(--ea-border); background:var(--ea-primary-soft);
+    color:var(--ea-primary); font-size:11px; font-weight:750;
+    padding:5px 9px; border-radius:8px; }
+  #erpAccounting .ea-filter-caption { font-size:11.5px; color:var(--ea-muted); }
+  #erpAccounting .ea-control:disabled { cursor:not-allowed; opacity:.55; }
+  #erpAccounting .ea-sort-head { display:inline-flex; align-items:center;
+    justify-content:center; gap:5px; width:100%; padding:3px 0;
+    border:0; background:none; color:inherit; font-size:inherit;
+    font-weight:inherit; cursor:pointer; text-align:center; line-height:1.35; }
+  #erpAccounting .ea-sort-head:hover { color:var(--ea-primary); }
+  #erpAccounting .ea-sort-head[aria-pressed="true"] { color:var(--ea-primary); }
+  #erpAccounting .ea-sort-indicator { flex:none; opacity:.55; }
+  #erpAccounting .ea-sort-head[aria-pressed="true"] .ea-sort-indicator { opacity:1; }
+  #erpAccounting .ea-sort-head:focus-visible { outline:2px solid var(--ea-primary); outline-offset:3px; border-radius:3px; }
+  #erpAccounting .ea-code { font-variant-numeric:tabular-nums; font-weight:800;
+    letter-spacing:.025em; color:var(--ea-primary); }
+  #erpAccounting .ea-icon-action { width:34px; height:34px; padding:7px; }
+  #erpAccounting .ea-icon-action svg { width:17px; height:17px; }
+  #erpAccounting .ea-inline-note { color:var(--ea-muted); font-size:11px; margin-top:6px; }
+  #erpAccounting .ea-field-label { display:block; margin-bottom:7px; font-size:12px;
+    font-weight:750; color:var(--ea-ink); }
+  #erpAccounting .ea-control { width:100%; min-height:44px; padding:10px 12px;
+    border:1.8px solid var(--ea-border-strong); border-radius:11px;
+    background:var(--ea-surface); color:var(--ea-ink); outline:none;
+    transition:border-color .17s, box-shadow .17s; }
+  #erpAccounting .ea-control::placeholder { color:var(--ea-muted); opacity:.8; }
+  #erpAccounting .ea-control:focus { border-color:var(--ea-primary);
+    box-shadow:0 0 0 3px rgba(58,103,218,.13); }
+  #erpAccounting .ea-search-shell { position:relative; }
+  #erpAccounting .ea-search-shell input { padding-left:42px; padding-right:42px; }
+  #erpAccounting .ea-search-icon { position:absolute; top:50%; left:13px;
+    transform:translateY(-50%); color:var(--ea-muted); pointer-events:none; }
+  #erpAccounting .ea-search-clear { position:absolute; top:50%; right:7px;
+    transform:translateY(-50%); width:32px; height:32px; border:0;
+    background:transparent; color:var(--ea-muted); border-radius:9px; }
+  #erpAccounting .ea-table-shell { border:1.5px solid var(--ea-border-strong);
+    border-radius:13px; overflow:hidden; }
+  #erpAccounting .ea-table { width:100%; border-spacing:0; border-collapse:collapse;
+    table-layout:auto; font-size:12.5px; }
+  #erpAccounting .ea-table thead { background:var(--ea-soft); position:sticky; top:0; z-index:1; }
+  #erpAccounting .ea-table th, #erpAccounting .ea-table td { padding:12px 9px;
+    text-align:center; vertical-align:middle; border:1px solid var(--ea-border);
+    overflow-wrap:anywhere; }
+  #erpAccounting .ea-table tr > :first-child { border-left:0; }
+  #erpAccounting .ea-table tr > :last-child { border-right:0; }
+  #erpAccounting .ea-table thead tr:first-child > * { border-top:0; }
+  #erpAccounting .ea-table tbody tr:last-child > * { border-bottom:0; }
+  #erpAccounting .ea-table th { font-weight:800; color:var(--ea-muted);
+    white-space:normal; font-size:11.5px; letter-spacing:.015em; }
+  #erpAccounting .ea-table tbody tr { transition:background .17s; }
+  #erpAccounting .ea-table tbody tr:hover { background:var(--ea-primary-soft); }
+  #erpAccounting .ea-cell-strong { font-weight:750; color:var(--ea-ink); }
+  #erpAccounting .ea-cell-muted { color:var(--ea-muted); }
+  #erpAccounting .ea-actions { display:flex; justify-content:center; align-items:center;
+    gap:6px; flex-wrap:wrap; }
+  #erpAccounting .ea-status { display:inline-flex; align-items:center; gap:6px;
+    padding:5px 9px; border-radius:30px; border:1px solid transparent;
+    font-size:11px; font-weight:800; white-space:nowrap; }
+  #erpAccounting .ea-status::before { content:""; width:6px; height:6px; background:currentColor;
+    border-radius:50%; }
+  #erpAccounting .ea-status.is-active { color:var(--ea-good);
+    border-color:rgba(20,151,107,.30); background:rgba(29,156,112,.09); }
+  #erpAccounting .ea-status.is-inactive { color:var(--ea-muted);
+    border-color:var(--ea-border); background:var(--ea-soft); }
+  #erpAccounting .ea-cards { display:none; gap:12px; }
+  #erpAccounting .ea-record-card { border:1.5px solid var(--ea-border-strong);
+    border-radius:14px; background:var(--ea-surface); overflow:hidden;
+    box-shadow:0 4px 16px rgba(16,39,80,.035);
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  #erpAccounting .ea-record-card:hover { border-color:var(--ea-primary);
+    transform:translateY(-2px); box-shadow:var(--ea-shadow); }
+  #erpAccounting .ea-record-card-head { padding:14px; display:flex; gap:10px;
+    justify-content:space-between; align-items:flex-start; background:var(--ea-soft);
+    border-bottom:1px solid var(--ea-border); }
+  #erpAccounting .ea-record-card-head strong { font-size:14px; overflow-wrap:anywhere; }
+  #erpAccounting .ea-record-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #erpAccounting .ea-card-field { min-width:0; padding:12px; border-bottom:1px solid var(--ea-border);
+    border-right:1px solid var(--ea-border); }
+  #erpAccounting .ea-card-field:nth-child(even) { border-right:0; }
+  #erpAccounting .ea-card-field small { display:block; color:var(--ea-muted);
+    font-size:11px; margin-bottom:4px; }
+  #erpAccounting .ea-card-field span { font-size:12px; font-weight:650; overflow-wrap:anywhere; }
+  #erpAccounting .ea-card-actions { display:flex; gap:7px; flex-wrap:wrap;
+    padding:12px; justify-content:flex-end; }
+  #erpAccounting .ea-state { padding:30px 16px; text-align:center; border:1.5px dashed var(--ea-border);
+    border-radius:13px; background:var(--ea-soft); margin-top:14px; }
+  #erpAccounting .ea-state h3 { font-size:16px; font-weight:800; margin-bottom:8px; }
+  #erpAccounting .ea-state p { font-size:12.5px; color:var(--ea-muted); margin:0 auto 15px;
+    max-width:420px; }
+  #erpAccounting .ea-loading { display:grid; gap:9px; margin-top:14px; }
+  #erpAccounting .ea-skeleton { height:49px; border-radius:9px;
+    background:linear-gradient(100deg,var(--ea-soft) 18%,var(--ea-primary-soft) 42%,var(--ea-soft) 65%);
+    background-size:230% 100%; animation:eaShimmer 1.4s ease-in-out infinite; }
+  #erpAccounting .ea-loading-mobile { display:none; }
+  #erpAccounting .ea-loading-mobile .ea-skeleton { min-height:142px; }
+  #erpAccounting .ea-fetching { display:flex; align-items:center; justify-content:center;
+    gap:8px; padding:12px; color:var(--ea-muted); font-size:12px; }
+  #erpAccounting .ea-fetching::before { content:""; width:15px; height:15px;
+    border:2px solid var(--ea-border); border-top-color:var(--ea-primary);
+    border-radius:50%; animation:eaSpin .7s linear infinite; }
+  #erpAccounting .ea-end { text-align:center; color:var(--ea-muted);
+    font-size:12px; font-weight:650; padding:15px 10px; }
+  #erpAccounting .ea-load-more-wrap { display:flex; justify-content:center; margin-top:12px; }
+  #erpAccounting .ea-sentinel { height:2px; pointer-events:none; }
+  #erpAccounting .ea-activity { padding:0; }
+  #erpAccounting .ea-activity summary { display:flex; justify-content:space-between;
+    align-items:center; gap:12px; padding:17px 20px; cursor:pointer; list-style:none; font-weight:800; }
+  #erpAccounting .ea-activity summary::-webkit-details-marker { display:none; }
+  #erpAccounting .ea-activity summary svg { transition:transform .2s; }
+  #erpAccounting .ea-activity[open] summary svg { transform:rotate(180deg); }
+  #erpAccounting .ea-activity-body { padding:0 20px 20px; }
+  #erpAccounting .ea-activity-note { font-size:12px; margin:0 0 12px; color:var(--ea-muted); }
+  #erpAccounting .ea-backdrop { position:fixed; inset:0; z-index:10030;
+    background:rgba(7,17,39,.67); backdrop-filter:blur(3px);
+    display:grid; place-items:center; padding:18px; animation:eaFade .18s ease-out; }
+  #erpAccounting .ea-dialog { background:var(--ea-surface); border:1.8px solid var(--ea-border-strong);
+    border-radius:19px; box-shadow:0 25px 85px rgba(0,0,0,.25);
+    width:min(100%,710px); max-height:min(90vh,900px); display:flex; flex-direction:column;
+    animation:eaDialog .2s ease-out; overflow:hidden; min-width:0; }
+  #erpAccounting .ea-dialog.is-wide { width:min(100%,930px); }
+  #erpAccounting .ea-dialog.is-small { width:min(100%,470px); }
+  /* Nested dialogs must stack above the Main Heads manager. */
+  #erpAccounting #eaMainHeadOverlay { z-index:10035; }
+  #erpAccounting #eaReferenceOverlay { z-index:10038; }
+  #erpAccounting #eaEditorOverlay { z-index:10045; }
+  #erpAccounting #eaViewOverlay { z-index:10055; }
+  #erpAccounting #eaPhotoOverlay { z-index:10060; }
+  #erpAccounting #eaDeleteOverlay { z-index:10065; }
+  #erpAccounting .ea-dialog-head { display:flex; gap:12px; align-items:flex-start;
+    justify-content:space-between; padding:20px 22px 14px;
+    border-bottom:1px solid var(--ea-border); }
+  #erpAccounting .ea-dialog-head h2 { font-size:19px; font-weight:800; }
+  #erpAccounting .ea-dialog-head p { margin:5px 0 0; font-size:12px; color:var(--ea-muted); }
+  #erpAccounting .ea-dialog-body { padding:20px 22px; overflow:auto; overscroll-behavior:contain; }
+  #erpAccounting .ea-dialog-foot { padding:15px 22px; border-top:1px solid var(--ea-border);
+    display:flex; justify-content:flex-end; flex-wrap:wrap; gap:9px; }
+  #erpAccounting .ea-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  #erpAccounting .ea-form-field { min-width:0; }
+  #erpAccounting .ea-form-field.is-wide { grid-column:1/-1; }
+  #erpAccounting .ea-form-field textarea { min-height:90px; resize:vertical; }
+  #erpAccounting .ea-required { color:var(--ea-error); }
+  #erpAccounting .ea-check-row { display:flex; align-items:center; gap:10px;
+    border:1.5px solid var(--ea-border); border-radius:11px; padding:10px 12px;
+    min-height:44px; cursor:pointer; }
+  #erpAccounting .ea-check-row input { accent-color:#345ce0; width:18px; height:18px; }
+  #erpAccounting .ea-inline-error { color:var(--ea-error); font-size:11.5px;
+    font-weight:650; margin-top:6px; }
+  #erpAccounting .ea-dialog-error { margin-bottom:14px; border:1px solid rgba(193,55,70,.5);
+    background:rgba(199,50,71,.08); color:var(--ea-error); padding:11px 13px;
+    font-size:12px; border-radius:10px; }
+  #erpAccounting .ea-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0;
+    border:1px solid var(--ea-border); border-radius:12px; overflow:hidden; }
+  #erpAccounting .ea-detail-item { min-width:0; padding:12px 14px;
+    border-right:1px solid var(--ea-border); border-bottom:1px solid var(--ea-border); }
+  #erpAccounting .ea-detail-item:nth-child(even) { border-right:0; }
+  #erpAccounting .ea-detail-item dt { color:var(--ea-muted); font-size:11px; margin-bottom:5px; }
+  #erpAccounting .ea-detail-item dd { margin:0; font-size:12.5px; font-weight:700;
+    overflow-wrap:anywhere; white-space:pre-wrap; }
+  #erpAccounting .ea-manager-tools { display:flex; flex-wrap:wrap; gap:10px;
+    align-items:center; margin-bottom:12px; }
+  #erpAccounting .ea-manager-tools input { flex:1; min-width:140px; }
+  #erpAccounting .ea-manager-list { max-height:45vh; overflow:auto; border:1px solid var(--ea-border);
+    border-radius:12px; overscroll-behavior:contain; }
+  #erpAccounting .ea-manager-item { display:flex; align-items:center; justify-content:space-between;
+    gap:10px; padding:13px; border-bottom:1px solid var(--ea-border); }
+  #erpAccounting .ea-manager-item:last-child { border-bottom:0; }
+  #erpAccounting .ea-manager-copy { min-width:0; overflow-wrap:anywhere; }
+  #erpAccounting .ea-manager-copy strong { display:block; font-size:12px; }
+  #erpAccounting .ea-manager-copy small { color:var(--ea-muted); font-size:11px; }
+  /* A05: reference master-data manager, limited to the Accounts workspace. */
+  #erpAccounting .ea-ref-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px; margin:0 0 15px; }
+  #erpAccounting .ea-ref-tab { min-width:0; min-height:44px; border:1.5px solid var(--ea-border);
+    background:var(--ea-soft); color:var(--ea-muted); border-radius:11px;
+    padding:10px 8px; font-size:12px; font-weight:750; text-align:center;
+    transition:color .18s,border-color .18s,background .18s,transform .18s; }
+  #erpAccounting .ea-ref-tab:hover { transform:translateY(-1px); border-color:var(--ea-primary); color:var(--ea-ink); }
+  #erpAccounting .ea-ref-tab[aria-pressed="true"] { color:var(--ea-primary);
+    border-color:var(--ea-primary); background:var(--ea-primary-soft); }
+  #erpAccounting .ea-ref-toolbar { display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,170px) auto;
+    align-items:end; gap:10px; margin-bottom:12px; }
+  #erpAccounting .ea-ref-scroll { max-height:min(49vh,490px); overflow:auto;
+    overscroll-behavior:contain; border:1.5px solid var(--ea-border); border-radius:12px; }
+  #erpAccounting .ea-ref-scroll .ea-table-shell { border:0; border-radius:0; }
+  #erpAccounting .ea-ref-scroll .ea-cards { padding:10px; }
+  #erpAccounting .ea-ref-foot { display:flex; align-items:center; justify-content:space-between;
+    gap:10px; flex-wrap:wrap; margin-top:12px; }
+  #erpAccounting .ea-ref-empty { margin:10px; }
+  #erpAccounting .ea-ref-info { color:var(--ea-muted); font-size:12px; line-height:1.5;
+    margin:0 0 16px; }
+  #erpAccounting .ea-ref-new { min-width:142px; }
+  /* A06: private account-photo thumbnails, secure viewer, and upload editor. */
+  #erpAccounting .ea-photo-cell { display:flex; align-items:center; justify-content:center; }
+  #erpAccounting .ea-photo-trigger { display:inline-flex; align-items:center; justify-content:center;
+    width:47px; height:47px; padding:0; border:2px solid var(--ea-border-strong);
+    border-radius:13px; overflow:hidden; background:var(--ea-soft); color:var(--ea-muted);
+    box-shadow:0 2px 9px rgba(27,47,85,.07); flex:none; cursor:zoom-in;
+    transition:transform .18s,border-color .18s,box-shadow .18s; }
+  #erpAccounting .ea-photo-trigger:hover { transform:translateY(-2px) scale(1.035);
+    border-color:var(--ea-primary); box-shadow:0 6px 17px rgba(27,47,85,.15); }
+  #erpAccounting .ea-photo-trigger:focus-visible { outline:3px solid var(--ea-primary); outline-offset:3px; }
+  #erpAccounting .ea-photo-trigger img { display:block; width:100%; height:100%; object-fit:cover; }
+  #erpAccounting .ea-photo-trigger.is-large { width:78px; height:78px; border-radius:17px; }
+  #erpAccounting .ea-photo-absent { display:inline-flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:650; color:var(--ea-muted); min-height:30px; }
+  #erpAccounting .ea-photo-detail-item { grid-column:1/-1; border-right:0; }
+  #erpAccounting .ea-photo-editor { grid-column:1/-1; min-width:0; padding:17px;
+    border:1.5px solid var(--ea-border); border-radius:14px; background:var(--ea-soft); }
+  #erpAccounting .ea-photo-editor-head { display:flex; justify-content:space-between; gap:10px;
+    align-items:flex-start; margin-bottom:13px; }
+  #erpAccounting .ea-photo-editor-head strong { color:var(--ea-ink); font-size:13px; }
+  #erpAccounting .ea-photo-editor-head small { display:block; color:var(--ea-muted);
+    font-size:11px; line-height:1.5; margin-top:4px; }
+  #erpAccounting .ea-photo-editor-body { display:grid; grid-template-columns:112px minmax(0,1fr);
+    align-items:start; gap:15px; }
+  #erpAccounting .ea-photo-editor-frame { height:112px; width:112px; background:var(--ea-surface);
+    display:grid; place-items:center; overflow:hidden; border-radius:15px;
+    border:1.5px dashed var(--ea-border-strong); color:var(--ea-muted); }
+  #erpAccounting .ea-photo-editor-frame img { width:100%; height:100%; object-fit:cover; display:block; }
+  #erpAccounting .ea-photo-editor-empty { font-size:11px; font-weight:650; text-align:center;
+    padding:9px; line-height:1.5; }
+  #erpAccounting .ea-photo-editor-controls { min-width:0; display:grid; gap:9px; }
+  #erpAccounting .ea-photo-input { display:block; width:100%; max-width:100%; min-width:0;
+    border:1.5px solid var(--ea-border-strong); border-radius:10px; padding:9px;
+    font-size:12px; background:var(--ea-surface); color:var(--ea-ink); }
+  #erpAccounting .ea-photo-input::file-selector-button { margin-right:10px; border:1px solid var(--ea-border-strong);
+    border-radius:8px; padding:7px 10px; background:var(--ea-primary-soft); color:var(--ea-primary);
+    font-weight:750; cursor:pointer; }
+  #erpAccounting .ea-photo-editor-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  #erpAccounting .ea-photo-editor-status { margin:0; color:var(--ea-muted);
+    font-size:11.5px; line-height:1.5; overflow-wrap:anywhere; }
+  #erpAccounting .ea-photo-view-frame { display:grid; place-items:center; min-height:240px;
+    max-height:60vh; overflow:hidden; border:1px solid var(--ea-border);
+    background:var(--ea-soft); border-radius:13px; }
+  #erpAccounting .ea-photo-view-frame img { display:block; width:100%; height:auto;
+    max-height:60vh; object-fit:contain; }
+  #erpAccounting .ea-photo-view-state { text-align:center; padding:24px 12px;
+    font-size:12px; color:var(--ea-muted); }
+  #erpAccounting .ea-photo-view-desc { font-size:12px; color:var(--ea-muted);
+    margin:12px 0 0; line-height:1.5; overflow-wrap:anywhere; }
+  @media(max-width:520px) {
+    #erpAccounting .ea-photo-editor-body { grid-template-columns:1fr; }
+    #erpAccounting .ea-photo-editor-frame { width:100%; max-width:150px; height:130px; }
+    #erpAccounting .ea-photo-input::file-selector-button { margin-right:6px; padding:7px; }
+    #erpAccounting .ea-photo-editor { padding:13px; }
+  }
+  #erpAccounting .ea-toast { position:fixed; top:20px; right:20px; z-index:10300;
+    width:min(380px,calc(100vw - 30px)); background:var(--ea-surface);
+    border:1.5px solid var(--ea-border-strong); border-left:4px solid var(--ea-good);
+    border-radius:12px; color:var(--ea-ink); padding:13px 16px;
+    box-shadow:var(--ea-shadow); font-size:12.5px; font-weight:700; }
+  #erpAccounting .ea-toast.is-error { border-left-color:var(--ea-error); }
+  @keyframes eaShimmer { to { background-position-x:-230%; } }
+  @keyframes eaSpin { to { transform:rotate(360deg); } }
+  @keyframes eaFade { from {opacity:0} to {opacity:1} }
+  @keyframes eaDialog { from {opacity:0; transform:translateY(10px) scale(.985)}
+    to {opacity:1;transform:translateY(0) scale(1)} }
+  /* Dense reports become full-detail cards before columns would overflow. */
+  @media (max-width: 1490px) {
+    #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table-shell { display:none; }
+    #erpAccounting[data-kind="accounts"] > .ea-panel .ea-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #erpAccounting[data-kind="accounts"] .ea-loading-desktop { display:none; }
+    #erpAccounting[data-kind="accounts"] .ea-loading-mobile { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  }
+  @media (max-width: 1320px) {
+    #erpAccounting[data-kind="subheads"] > .ea-panel .ea-table-shell { display:none; }
+    #erpAccounting[data-kind="subheads"] > .ea-panel .ea-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #erpAccounting[data-kind="subheads"] .ea-loading-desktop { display:none; }
+    #erpAccounting[data-kind="subheads"] .ea-loading-mobile { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  }
+  @media (max-width: 1050px) {
+    #erpAccounting .ea-table-shell { display:none; }
+    #erpAccounting .ea-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #erpAccounting .ea-loading-desktop { display:none; }
+    #erpAccounting .ea-loading-mobile { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  }
+  @media (max-width: 740px) {
+    #erpAccounting .ea-ref-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #erpAccounting .ea-ref-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #erpAccounting .ea-ref-toolbar > :first-child { grid-column:1/-1; }
+    #erpAccounting .ea-ref-toolbar .ea-ref-new { width:100%; min-width:0; }
+    #erpAccounting .ea-ref-scroll { max-height:49vh; }
+    #erpAccounting .ea-ref-scroll .ea-cards { grid-template-columns:1fr; }
+    #erpAccounting .ea-ref-scroll .ea-card-field { border-right:0; }
+
+    #erpAccounting { padding:14px 12px 32px; }
+    #erpAccounting .ea-hero { padding:22px; border-radius:17px; }
+    #erpAccounting .ea-hero-mark { display:none; }
+    #erpAccounting .ea-panel { padding:15px; border-radius:16px; }
+    #erpAccounting .ea-filters { grid-template-columns:1fr; gap:11px; }
+    #erpAccounting .ea-report-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:12px; }
+    #erpAccounting .ea-tabs { gap:7px; }
+    #erpAccounting .ea-tab { flex:1 1 calc(50% - 7px); min-width:0; justify-content:center;
+      padding:10px 8px; font-size:11.5px; text-align:center; white-space:normal; }
+    #erpAccounting .ea-panel-head { flex-direction:column; }
+    #erpAccounting .ea-head-actions { width:100%; }
+    #erpAccounting .ea-cards { grid-template-columns:1fr !important; }
+    #erpAccounting .ea-loading-mobile { grid-template-columns:1fr !important; }
+    #erpAccounting .ea-loading-mobile .ea-skeleton { min-height:135px; border:1px solid var(--ea-border); }
+    #erpAccounting .ea-loading-desktop { display:none; }
+    #erpAccounting .ea-dialog-head { padding:16px; }
+    #erpAccounting .ea-dialog-body { padding:15px; }
+    #erpAccounting .ea-dialog-foot { padding:13px 15px; }
+    #erpAccounting .ea-form-grid { grid-template-columns:1fr; }
+    #erpAccounting .ea-form-field.is-wide { grid-column:auto; }
+    #erpAccounting .ea-detail-grid { grid-template-columns:1fr; }
+    #erpAccounting .ea-detail-item { border-right:0 !important; }
+    #erpAccounting .ea-backdrop { padding:10px; }
+    #erpAccounting .ea-dialog { max-height:94vh; }
+  }
+  @media (max-width: 420px) {
+    #erpAccounting .ea-report-filters { grid-template-columns:1fr; }
+    #erpAccounting .ea-ref-toolbar { grid-template-columns:1fr; }
+    #erpAccounting .ea-ref-toolbar > :first-child { grid-column:auto; }
+    #erpAccounting .ea-ref-tabs { gap:6px; }
+    #erpAccounting .ea-ref-tab { padding:9px 6px; font-size:11px; }
+    #erpAccounting .ea-record-fields { grid-template-columns:1fr; }
+    #erpAccounting .ea-card-field { border-right:0; }
+    #erpAccounting .ea-manager-item { align-items:flex-start; flex-direction:column; }
+    #erpAccounting .ea-manager-item .ea-actions { width:100%; justify-content:flex-start; }
+    #erpAccounting .ea-head-actions .ea-btn-primary { flex:1; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #erpAccounting .ea-btn, #erpAccounting .ea-tab, #erpAccounting .ea-activity summary svg {
+      transition:none; }
+    #erpAccounting .ea-dialog, #erpAccounting .ea-backdrop,
+    #erpAccounting .ea-skeleton, #erpAccounting .ea-fetching::before { animation:none; }
+    #erpAccounting .ea-record-card, #erpAccounting .ea-sort-direction svg,
+    #erpAccounting .ea-ref-tab { transition:none; }
+    #erpAccounting .ea-record-card:hover, #erpAccounting .ea-photo-trigger:hover { transform:none; }
+    #erpAccounting .ea-photo-trigger { transition:none; }
+  }
+</style>
+
+<section
+  id="erpAccounting"
+  data-kind="{{ initial_tab }}"
+  data-can-create="{% if can_create_accounting %}1{% else %}0{% endif %}"
+  data-can-edit="{% if can_edit_accounting %}1{% else %}0{% endif %}"
+  data-can-delete="{% if can_delete_accounting %}1{% else %}0{% endif %}"
+  data-list-subheads="{% url 'companies:accounting_list' company.slug 'subheads' %}"
+  data-list-accounts="{% url 'companies:accounting_list' company.slug 'accounts' %}"
+  data-list-transports="{% url 'companies:accounting_list' company.slug 'transports' %}"
+  data-list-main-heads="{% url 'companies:accounting_list' company.slug 'main-heads' %}"
+  data-list-unit-projects="{% url 'companies:accounting_list' company.slug 'unit-projects' %}"
+  data-list-regions="{% url 'companies:accounting_list' company.slug 'regions' %}"
+  data-list-territories="{% url 'companies:accounting_list' company.slug 'territories' %}"
+  data-list-routes="{% url 'companies:accounting_list' company.slug 'routes' %}"
+  data-save-subheads="{% url 'companies:accounting_save' company.slug 'subheads' %}"
+  data-save-accounts="{% url 'companies:accounting_save' company.slug 'accounts' %}"
+  data-save-transports="{% url 'companies:accounting_save' company.slug 'transports' %}"
+  data-save-main-heads="{% url 'companies:accounting_save' company.slug 'main-heads' %}"
+  data-save-unit-projects="{% url 'companies:accounting_save' company.slug 'unit-projects' %}"
+  data-save-regions="{% url 'companies:accounting_save' company.slug 'regions' %}"
+  data-save-territories="{% url 'companies:accounting_save' company.slug 'territories' %}"
+  data-save-routes="{% url 'companies:accounting_save' company.slug 'routes' %}"
+  data-delete-subheads="{% url 'companies:accounting_delete' company.slug 'subheads' 999999999 %}"
+  data-delete-accounts="{% url 'companies:accounting_delete' company.slug 'accounts' 999999999 %}"
+  data-delete-transports="{% url 'companies:accounting_delete' company.slug 'transports' 999999999 %}"
+  data-delete-main-heads="{% url 'companies:accounting_delete' company.slug 'main-heads' 999999999 %}"
+  data-delete-unit-projects="{% url 'companies:accounting_delete' company.slug 'unit-projects' 999999999 %}"
+  data-delete-regions="{% url 'companies:accounting_delete' company.slug 'regions' 999999999 %}"
+  data-delete-territories="{% url 'companies:accounting_delete' company.slug 'territories' 999999999 %}"
+  data-delete-routes="{% url 'companies:accounting_delete' company.slug 'routes' 999999999 %}"
+  data-activity="{% url 'companies:accounting_activity' company.slug %}"
+>
+  <nav class="ea-crumb" aria-label="Breadcrumb">
+    <a href="{% url 'companies:list' %}" hx-boost="false">Companies</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'companies:detail' company.slug %}" hx-boost="false">{{ company.name }}</a>
+    <span aria-hidden="true">/</span>
+    <strong aria-current="page">Accounting</strong>
+  </nav>
+
+  <header class="ea-hero">
+    <div>
+      <span class="ea-overline">Company workspace / Finance master data</span>
+      <h1>Accounts</h1>
+      <p>Manage account classifications, account information and transport records for {{ company.name }}.</p>
+    </div>
+    <div class="ea-hero-mark" aria-hidden="true">ACC</div>
+  </header>
+
+  <nav class="ea-tabs" aria-label="Accounting sections">
+    <a class="ea-tab" href="{% url 'companies:accounting_main_heads' company.slug %}"
+       hx-boost="false" {% if initial_tab == 'main-heads' %}aria-current="page"{% endif %}>Main Head</a>
+    <a class="ea-tab" href="{% url 'companies:accounting_subheads' company.slug %}"
+       hx-boost="false" {% if initial_tab == 'subheads' %}aria-current="page"{% endif %}>Sub Head</a>
+    <a class="ea-tab" href="{% url 'companies:accounting_accounts' company.slug %}"
+       hx-boost="false" {% if initial_tab == 'accounts' %}aria-current="page"{% endif %}>Account Information</a>
+    <a class="ea-tab" href="{% url 'companies:accounting_transports' company.slug %}"
+       hx-boost="false" {% if initial_tab == 'transports' %}aria-current="page"{% endif %}>Transport Information</a>
+    <a class="ea-tab" href="{% url 'companies:accounting_unit_projects' company.slug %}"
+       hx-boost="false" {% if initial_tab == 'unit-projects' %}aria-current="page"{% endif %}>Unit / Project</a>
+    <a class="ea-tab" href="{% url 'companies:accounting_regions' company.slug %}"
+       hx-boost="false" {% if initial_tab == 'regions' %}aria-current="page"{% endif %}>Region</a>
+    <a class="ea-tab" href="{% url 'companies:accounting_territories' company.slug %}"
+       hx-boost="false" {% if initial_tab == 'territories' %}aria-current="page"{% endif %}>Territory</a>
+    <a class="ea-tab" href="{% url 'companies:accounting_routes' company.slug %}"
+       hx-boost="false" {% if initial_tab == 'routes' %}aria-current="page"{% endif %}>Route</a>
+  </nav>
+
+  <section class="ea-panel" aria-labelledby="eaRegisterTitle">
+    <div class="ea-panel-head">
+      <div>
+        <span class="ea-overline ea-muted">Company records</span>
+        <h2 id="eaRegisterTitle">{{ section_title }}</h2>
+        <p id="eaRegisterDescription">Search and manage company-specific records.</p>
+      </div>
+      <div class="ea-head-actions">
+        <span class="ea-count" id="eaCount" role="status" aria-live="polite">Loading...</span>
+        {% if initial_tab == 'subheads' %}
+          <button type="button" class="ea-btn" id="eaManageMainHeads">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            Main Heads
+          </button>
+        {% endif %}
+        {% if initial_tab == 'accounts' %}
+          <button type="button" class="ea-btn" id="eaManageReferences" title="Manage Unit / Project, Region, Territory and Route choices">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1"/><circle cx="8" cy="12" r="1"/><circle cx="8" cy="17" r="1"/></svg>
+            Reference Data
+          </button>
+        {% endif %}
+        {% if can_create_accounting %}
+          <button type="button" class="ea-btn ea-btn-primary" id="eaNewRecord">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="eaNewLabel">Add New</span>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ea-filters">
+      <div>
+        <label for="eaSearch" class="ea-field-label">Search records</label>
+        <div class="ea-search-shell">
+          <svg class="ea-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+          <input class="ea-control" id="eaSearch" type="search" maxlength="120"
+            placeholder="Search by name, code or related information" autocomplete="off">
+          <button type="button" class="ea-search-clear" id="eaClearSearch" aria-label="Clear search" hidden>×</button>
+        </div>
+      </div>
+      <div>
+        <label for="eaStatus" class="ea-field-label">Status</label>
+        <select class="ea-control" id="eaStatus">
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+      <div>
+        <label for="eaSort" class="ea-field-label">Sort records</label>
+        <div class="ea-sort-shell">
+          <select class="ea-control" id="eaSort" aria-label="Sort records"></select>
+          <button type="button" class="ea-btn ea-sort-direction" id="eaSortDirection"
+            aria-label="Sort descending" title="Toggle sort direction" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ea-report-filters" id="eaReportFilters" aria-label="Report filters" hidden></div>
+    <div class="ea-report-summary" id="eaReportSummary" aria-live="polite"></div>
+
+    <div class="ea-table-shell" id="eaTableShell">
+      <table class="ea-table" aria-label="{{ section_title }} register">
+        <thead id="eaTableHead"></thead>
+        <tbody id="eaTableBody"></tbody>
+      </table>
+    </div>
+    <div class="ea-cards" id="eaCards" aria-label="Responsive accounting records"></div>
+
+    <div class="ea-loading" id="eaLoading" role="status" aria-label="Loading records">
+      <div class="ea-loading-desktop ea-loading"><div class="ea-skeleton"></div><div class="ea-skeleton"></div><div class="ea-skeleton"></div></div>
+      <div class="ea-loading-mobile"><div class="ea-skeleton"></div><div class="ea-skeleton"></div><div class="ea-skeleton"></div></div>
+    </div>
+    <div class="ea-fetching" id="eaFetching" role="status" hidden>Loading more records...</div>
+    <div class="ea-state" id="eaEmpty" hidden>
+      <h3>No matching records</h3>
+      <p>Try another search or reset the report filters.</p>
+      {% if can_create_accounting %}<button type="button" class="ea-btn ea-btn-primary" id="eaEmptyAdd">Add first record</button>{% endif %}
+    </div>
+    <div class="ea-state" id="eaError" role="alert" hidden>
+      <h3>Unable to load accounting records</h3>
+      <p id="eaErrorText">Check your connection and retry.</p>
+      <button type="button" class="ea-btn" id="eaRetry">Retry</button>
+    </div>
+    <div class="ea-end" id="eaEnd" hidden>All matching records are loaded.</div>
+    <div class="ea-sentinel" id="eaSentinel" aria-hidden="true"></div>
+    <div class="ea-load-more-wrap"><button type="button" class="ea-btn" id="eaLoadMore" hidden>Load more</button></div>
+  </section>
+
+  <details class="ea-panel ea-activity" id="eaActivityDetails">
+    <summary>
+      <span>Activity history <span class="ea-muted" style="font-weight:500;font-size:12px">· Audit trail for this section</span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="ea-activity-body">
+      <p class="ea-activity-note">Creates, updates and deletions are recorded with the authenticated username.</p>
+      <div class="ea-loading" id="eaAuditLoading" hidden><div class="ea-skeleton"></div><div class="ea-skeleton"></div></div>
+      <div class="ea-table-shell" id="eaAuditTableShell" hidden>
+        <table class="ea-table" aria-label="Accounting activity history">
+          <thead><tr><th>Action</th><th>Record</th><th>User</th><th>Changed fields</th><th>Date</th></tr></thead>
+          <tbody id="eaAuditRows"></tbody>
+        </table>
+      </div>
+      <div class="ea-cards" id="eaAuditCards"></div>
+      <div class="ea-state" id="eaAuditEmpty" hidden>No activity has been recorded in this section yet.</div>
+      <div class="ea-state" id="eaAuditError" role="alert" hidden>
+        <h3>Unable to load activity</h3><p>Please try again.</p>
+        <button type="button" class="ea-btn" id="eaAuditRetry">Retry</button>
+      </div>
+      <div class="ea-sentinel" id="eaAuditSentinel" aria-hidden="true"></div>
+      <div class="ea-load-more-wrap"><button type="button" class="ea-btn" id="eaAuditMore" hidden>Load earlier activity</button></div>
+    </div>
+  </details>
+
+  <!-- Shared editor serves all eight full registers and quick-access managers. -->
+  <div class="ea-backdrop" id="eaEditorOverlay" role="presentation" hidden>
+    <section class="ea-dialog is-wide" role="dialog" aria-modal="true"
+      aria-labelledby="eaEditorTitle" aria-describedby="eaEditorSubtitle" tabindex="-1">
+      <div class="ea-dialog-head">
+        <div><h2 id="eaEditorTitle">Add record</h2><p id="eaEditorSubtitle">Complete the fields below.</p></div>
+        <button type="button" class="ea-btn ea-icon-btn" data-ea-close="editor" aria-label="Close editor" title="Close">×</button>
+      </div>
+      <form id="eaEditorForm" novalidate>
+        {% csrf_token %}
+        <div class="ea-dialog-body">
+          <div class="ea-dialog-error" id="eaFormError" role="alert" hidden></div>
+          <div class="ea-form-grid" id="eaFormFields"></div>
+        </div>
+        <div class="ea-dialog-foot">
+          <button class="ea-btn" type="button" data-ea-close="editor">Cancel</button>
+          <button class="ea-btn ea-btn-primary" type="submit" id="eaSaveButton">Save record</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Optional quick manager remains available from Sub Head. -->
+  <div class="ea-backdrop" id="eaMainHeadOverlay" role="presentation" hidden>
+    <section class="ea-dialog" role="dialog" aria-modal="true" aria-labelledby="eaMainHeadTitle" tabindex="-1">
+      <div class="ea-dialog-head">
+        <div><h2 id="eaMainHeadTitle">Manage Main Heads</h2>
+          <p>Create and maintain classifications used by Sub Heads.</p></div>
+        <button type="button" class="ea-btn ea-icon-btn" data-ea-close="main-heads" aria-label="Close Main Heads" title="Close">×</button>
+      </div>
+      <div class="ea-dialog-body">
+        <div class="ea-manager-tools">
+          <input class="ea-control" id="eaMainSearch" type="search" maxlength="120" placeholder="Search Main Heads...">
+          {% if can_create_accounting %}<button class="ea-btn ea-btn-primary" id="eaNewMainHead" type="button">+ Add Main Head</button>{% endif %}
+        </div>
+        <div id="eaMainError" class="ea-dialog-error" role="alert" hidden>
+          Unable to load Main Heads. <button class="ea-btn ea-btn-sm" type="button" id="eaMainRetry">Retry</button>
+        </div>
+        <div class="ea-manager-list" id="eaMainList" aria-label="Main Head records"></div>
+        <div class="ea-loading" id="eaMainLoading" hidden><div class="ea-skeleton"></div><div class="ea-skeleton"></div></div>
+        <div class="ea-state" id="eaMainEmpty" hidden>No matching Main Heads.</div>
+        <div class="ea-sentinel" id="eaMainSentinel" aria-hidden="true"></div>
+        <div class="ea-load-more-wrap"><button class="ea-btn ea-btn-sm" type="button" id="eaMainMore" hidden>Load more</button></div>
+      </div>
+      <div class="ea-dialog-foot"><button type="button" class="ea-btn" data-ea-close="main-heads">Close</button></div>
+    </section>
+  </div>
+
+  <!-- A05: Four company-specific master-data managers use the existing CRUD APIs. -->
+  {% if initial_tab == 'accounts' %}
+  <div class="ea-backdrop" id="eaReferenceOverlay" role="presentation" hidden>
+    <section class="ea-dialog is-wide" role="dialog" aria-modal="true"
+      aria-labelledby="eaReferenceTitle" aria-describedby="eaReferenceDescription" tabindex="-1">
+      <div class="ea-dialog-head">
+        <div>
+          <h2 id="eaReferenceTitle">Accounting Reference Data</h2>
+          <p id="eaReferenceDescription">Manage company-specific choices used in Account Information.</p>
+        </div>
+        <button type="button" class="ea-btn ea-icon-btn" data-ea-close="references" aria-label="Close reference data" title="Close">×</button>
+      </div>
+      <div class="ea-dialog-body">
+        <div class="ea-ref-tabs" id="eaReferenceTabs" aria-label="Reference categories">
+          <button type="button" class="ea-ref-tab" data-ea-ref="unit-projects" aria-pressed="true">Unit / Project</button>
+          <button type="button" class="ea-ref-tab" data-ea-ref="regions" aria-pressed="false">Region</button>
+          <button type="button" class="ea-ref-tab" data-ea-ref="territories" aria-pressed="false">Territory</button>
+          <button type="button" class="ea-ref-tab" data-ea-ref="routes" aria-pressed="false">Route</button>
+        </div>
+        <p class="ea-ref-info" id="eaReferenceInfo">Reference names are saved to Account Information. Existing records are not changed.</p>
+        <div class="ea-ref-toolbar">
+          <div>
+            <label for="eaReferenceSearch" class="ea-field-label">Search reference data</label>
+            <input id="eaReferenceSearch" type="search" class="ea-control" maxlength="120" placeholder="Search name or code" autocomplete="off">
+          </div>
+          <div>
+            <label for="eaReferenceStatus" class="ea-field-label">Status</label>
+            <select id="eaReferenceStatus" class="ea-control">
+              <option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option>
+            </select>
+          </div>
+          {% if can_create_accounting %}
+          <button type="button" class="ea-btn ea-btn-primary ea-ref-new" id="eaReferenceAdd" title="Add a reference record">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="eaReferenceAddLabel">Add Unit / Project</span>
+          </button>
+          {% endif %}
+        </div>
+        <div class="ea-dialog-error" id="eaReferenceError" role="alert" hidden>
+          <span id="eaReferenceErrorText">Unable to load records.</span>
+          <button type="button" class="ea-btn ea-btn-sm" id="eaReferenceRetry">Retry</button>
+        </div>
+        <div class="ea-ref-scroll" id="eaReferenceScroll" aria-label="Reference records">
+          <div class="ea-table-shell" id="eaReferenceTableShell" hidden>
+            <table class="ea-table" aria-label="Reference data list">
+              <thead><tr><th>Code</th><th>Name</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="eaReferenceRows"></tbody>
+            </table>
+          </div>
+          <div class="ea-cards" id="eaReferenceCards"></div>
+          <div class="ea-loading" id="eaReferenceLoading" hidden>
+            <div class="ea-skeleton"></div><div class="ea-skeleton"></div><div class="ea-skeleton"></div>
+          </div>
+          <div class="ea-state ea-ref-empty" id="eaReferenceEmpty" hidden>
+            <h3>No matching reference data</h3>
+            <p>Create your first entry or change the search and status filters.</p>
+            {% if can_create_accounting %}<button type="button" class="ea-btn ea-btn-primary" id="eaReferenceEmptyAdd">Add reference</button>{% endif %}
+          </div>
+          <div class="ea-sentinel" id="eaReferenceSentinel" aria-hidden="true"></div>
+        </div>
+        <div class="ea-ref-foot">
+          <span id="eaReferenceCount" class="ea-count" role="status" aria-live="polite">Loading...</span>
+          <span class="ea-muted" id="eaReferenceEnd" hidden>All matching records are loaded.</span>
+          <button type="button" class="ea-btn ea-btn-sm" id="eaReferenceMore" hidden>Load more</button>
+        </div>
+      </div>
+      <div class="ea-dialog-foot">
+        <button type="button" class="ea-btn" data-ea-close="references">Close</button>
+      </div>
+    </section>
+  </div>
+  {% endif %}
+
+  <div class="ea-backdrop" id="eaViewOverlay" role="presentation" hidden>
+    <section class="ea-dialog" role="dialog" aria-modal="true" aria-labelledby="eaViewTitle" tabindex="-1">
+      <div class="ea-dialog-head">
+        <div><h2 id="eaViewTitle">Record details</h2><p>Full registered information</p></div>
+        <button type="button" class="ea-btn ea-icon-btn" data-ea-close="view" aria-label="Close record details" title="Close">×</button>
+      </div>
+      <div class="ea-dialog-body"><dl class="ea-detail-grid" id="eaViewFields"></dl></div>
+      <div class="ea-dialog-foot"><button type="button" class="ea-btn" data-ea-close="view">Close</button></div>
+    </section>
+  </div>
+
+  <!-- A06: images are loaded only from the permission-checked accounting_photo route. -->
+  <div class="ea-backdrop" id="eaPhotoOverlay" role="presentation" hidden>
+    <section class="ea-dialog" role="dialog" aria-modal="true"
+      aria-labelledby="eaPhotoTitle" tabindex="-1">
+      <div class="ea-dialog-head">
+        <div><h2 id="eaPhotoTitle">Account photo</h2>
+          <p>Private photo · Only authorised company users can view it</p></div>
+        <button type="button" class="ea-btn ea-icon-btn" data-ea-close="photo"
+          aria-label="Close photo preview" title="Close">×</button>
+      </div>
+      <div class="ea-dialog-body">
+        <div class="ea-photo-view-frame" id="eaPhotoFrame">
+          <div class="ea-photo-view-state" id="eaPhotoLoading" role="status">Loading secure photo...</div>
+          <img id="eaPhotoImage" alt="Account photo" hidden>
+          <div class="ea-photo-view-state" id="eaPhotoError" role="alert" hidden>
+            Unable to display this photo. Your access may have changed or the photo may be unavailable.
+            <div style="margin-top:12px"><button type="button" class="ea-btn ea-btn-sm"
+              id="eaPhotoRetry">Retry photo</button></div>
+          </div>
+        </div>
+        <p class="ea-photo-view-desc" id="eaPhotoCaption"></p>
+      </div>
+      <div class="ea-dialog-foot">
+        <button type="button" class="ea-btn" data-ea-close="photo">Close</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="ea-backdrop" id="eaDeleteOverlay" role="presentation" hidden>
+    <section class="ea-dialog is-small" role="alertdialog" aria-modal="true"
+      aria-labelledby="eaDeleteTitle" aria-describedby="eaDeleteMessage" tabindex="-1">
+      <div class="ea-dialog-head">
+        <div><h2 id="eaDeleteTitle">Delete record?</h2><p>This action cannot be undone.</p></div>
+        <button type="button" class="ea-btn ea-icon-btn" data-ea-close="delete" aria-label="Close delete confirmation" title="Close">×</button>
+      </div>
+      <div class="ea-dialog-body">
+        <p id="eaDeleteMessage" class="ea-muted" style="margin:0;font-size:13px"></p>
+        <div class="ea-dialog-error" id="eaDeleteError" role="alert" hidden style="margin-top:12px"></div>
+      </div>
+      <div class="ea-dialog-foot">
+        <button class="ea-btn" type="button" data-ea-close="delete">Keep record</button>
+        <button class="ea-btn ea-btn-danger" type="button" id="eaDeleteConfirm">Delete record</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="ea-toast" id="eaToast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="ea-state">JavaScript is required for the Accounting register.</div></noscript>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const root = document.getElementById("erpAccounting");
+  if (!root || root.dataset.initialized === "1") return;
+  root.dataset.initialized = "1";
+
+  const $ = (id) => document.getElementById(id);
+  const kind = ["main-heads", "subheads", "accounts", "transports",
+    "unit-projects", "regions", "territories", "routes"].includes(root.dataset.kind)
+    ? root.dataset.kind : "subheads";
+  const allowed = {
+    create: root.dataset.canCreate === "1",
+    edit: root.dataset.canEdit === "1",
+    delete: root.dataset.canDelete === "1",
+  };
+  const csrf = root.querySelector('[name="csrfmiddlewaretoken"]')?.value || "";
+  const listUrl = (type) => root.dataset["list" + camel(type)];
+  const saveUrl = (type) => root.dataset["save" + camel(type)];
+  const deleteUrl = (type, id) => root.dataset["delete" + camel(type)]
+    ?.replace(/999999999(?=\/|$)/, String(id));
+  const camel = (value) => value.split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
+
+  const DEFINITIONS = {
+    "main-heads": {
+      title: "Main Head", singular: "Main Head", search: "Search Main Heads...",
+      fields: [
+        {key:"code", label:"Main Head Code", type:"text", required:true, max:32},
+        {key:"name", label:"Main Head Name", type:"text", required:true, max:160},
+        {key:"account_type", label:"Account Type / Classification", type:"text", max:80},
+        {key:"description", label:"Description", type:"textarea", wide:true, max:255},
+        {key:"is_active", label:"Active", type:"checkbox"},
+      ],
+      columns: ["code", "name", "account_type", "is_active"],
+      sortOptions:[["name","Name"],["code","Main Head Code"],["account_type","Classification"],["created_at","Created date"]],
+    },
+    subheads: {
+      title: "Sub Head", singular: "Sub Head", search: "Search Sub Head, code, Bengali name or Main Head...",
+      fields: [
+        {key:"main_head", label:"Main Head", type:"main-head", required:true},
+        {key:"name", label:"Sub Head", type:"text", required:true, max:180},
+        {key:"name_bn", label:"Sub Head (Bangla)", type:"text", max:180},
+        {key:"short_name", label:"Short Name", type:"text", max:40},
+        {key:"frequency", label:"Account Frequency", type:"select", options:[["1","This Application"],["2","This Client"],["3","This Project"]]},
+        {key:"is_active", label:"Active", type:"checkbox"},
+      ],
+      extra: [{key:"code", label:"Sub Head No", readonly:true}],
+      columns: ["code", "name", "name_bn", "main_head_display", "main_head_account_type", "short_name", "frequency", "created_by_username", "is_active"],
+      sortOptions: [["name","Name"],["code","Sub Head No"],["main_head","Main Head"],["account_type","Classification"],["frequency","Frequency"],["created_at","Created date"]],
+    },
+    accounts: {
+      title:"Account Information", singular:"Account", search:"Search account name, number, contact or Sub Head...",
+      fields: [
+        {key:"subhead", label:"Account Type / Sub Head", type:"subhead", required:true},
+        {key:"name", label:"Account Name", type:"text", required:true, max:200},
+        {key:"manual_account_number", label:"Manual Account Number", type:"text", max:60},
+        {key:"account_is_user", label:"Account Is User", type:"checkbox"},
+        {key:"father_or_proprietor", label:"Father / Proprietor", type:"text", max:180},
+        {key:"customer_group", label:"Customer Group", type:"text", max:120},
+        {key:"contact_1", label:"Contact Number 1", type:"tel", max:60},
+        {key:"contact_2", label:"Contact Number 2", type:"tel", max:60},
+        {key:"village_town", label:"Village / Town", type:"text", max:255},
+        {key:"post_office", label:"Post Office", type:"text", max:160},
+        {key:"upazila", label:"Upazila", type:"text", max:160},
+        {key:"police_station", label:"Police Station", type:"text", max:160},
+        {key:"balance_type", label:"Opening Balance Type", type:"select", options:[["P","Payment"],["R","Receive"]]},
+        {key:"opening_balance", label:"Opening Balance", type:"number", step:"0.01", min:"0"},
+        {key:"unit_project_name", label:"Unit / Project Name", type:"reference", lookup:"unit_projects", max:160},
+        {key:"route_reference", label:"Route", type:"reference", lookup:"routes", max:80},
+        {key:"region_name", label:"Region", type:"reference", lookup:"regions", max:120},
+        {key:"territory_reference", label:"Territory", type:"reference", lookup:"territories", max:80},
+        {key:"interest_rate", label:"Interest Rate", type:"number", step:"0.0001"},
+        {key:"loan_principal", label:"Loan Principal", type:"number", step:"0.01", min:"0"},
+        {key:"is_active", label:"Active", type:"checkbox"},
+      ],
+      extra:[{key:"account_number", label:"Account No", readonly:true},{key:"has_photo",label:"Photo uploaded",readonly:true}],
+      columns:["subhead_display","account_number","manual_account_number","name","address","contact_1","account_is_user","has_photo","opening_balance","is_active"],
+      sortOptions:[["name","Name"],["account_number","Account No"],["subhead","Account Type"],["main_head","Main Head"],["opening_balance","Opening Balance"],["created_at","Created date"]],
+    },
+    "unit-projects": {
+      title:"Units / Projects", singular:"Unit / Project", search:"Search units or projects...",
+      fields:[
+        {key:"name", label:"Unit / Project Name", type:"text", required:true, max:160},
+        {key:"code", label:"Reference Code", type:"text", max:40},
+        {key:"description", label:"Description", type:"textarea", max:255, wide:true},
+        {key:"is_active", label:"Active", type:"checkbox"},
+      ],
+      columns:["code","name","description","is_active"],
+      sortOptions:[["name","Name"],["code","Reference code"],["created_at","Created date"]],
+    },
+    regions: {
+      title:"Regions", singular:"Region", search:"Search regions...",
+      fields:[
+        {key:"name", label:"Region Name", type:"text", required:true, max:120},
+        {key:"code", label:"Reference Code", type:"text", max:40},
+        {key:"description", label:"Description", type:"textarea", max:255, wide:true},
+        {key:"is_active", label:"Active", type:"checkbox"},
+      ],
+      columns:["code","name","description","is_active"],
+      sortOptions:[["name","Name"],["code","Reference code"],["created_at","Created date"]],
+    },
+    territories: {
+      title:"Territories", singular:"Territory", search:"Search territories...",
+      fields:[
+        {key:"name", label:"Territory Name", type:"text", required:true, max:80},
+        {key:"code", label:"Reference Code", type:"text", max:40},
+        {key:"description", label:"Description", type:"textarea", max:255, wide:true},
+        {key:"is_active", label:"Active", type:"checkbox"},
+      ],
+      columns:["code","name","description","is_active"],
+      sortOptions:[["name","Name"],["code","Reference code"],["created_at","Created date"]],
+    },
+    routes: {
+      title:"Routes", singular:"Route", search:"Search routes...",
+      fields:[
+        {key:"name", label:"Route Name", type:"text", required:true, max:80},
+        {key:"code", label:"Reference Code", type:"text", max:40},
+        {key:"description", label:"Description", type:"textarea", max:255, wide:true},
+        {key:"is_active", label:"Active", type:"checkbox"},
+      ],
+      columns:["code","name","description","is_active"],
+      sortOptions:[["name","Name"],["code","Reference code"],["created_at","Created date"]],
+    },
+    transports: {
+      title:"Transport Information", singular:"Transport", search:"Search transport name, license, origin or vehicle details...",
+      fields:[
+        {key:"name", label:"Transport Name", type:"text", required:true, max:180},
+        {key:"license_number", label:"License No", type:"text", max:100},
+        {key:"origin", label:"Origin", type:"text", max:180},
+        {key:"transport_model", label:"Transport Model", type:"text", max:160},
+        {key:"engine_number", label:"Engine No", type:"text", max:120},
+        {key:"chassis_number", label:"Chassis No", type:"text", max:120},
+        {key:"manufacturing_year", label:"Manufacturing Year", type:"number", step:"1", min:"1900", max:"2100"},
+        {key:"renewal_date", label:"Renewal Date", type:"date"},
+        {key:"is_active", label:"Active", type:"checkbox"},
+      ],
+      columns:["name","license_number","origin","transport_model","renewal_date","is_active"],
+      sortOptions:[["name","Name"],["license_number","License No"],["renewal_date","Renewal Date"],["created_at","Created date"]],
+    },
+  };
+  const config = DEFINITIONS[kind];
+  const REFERENCE_TYPES = ["unit-projects","regions","territories","routes"];
+  const isReferenceKind = (type) => REFERENCE_TYPES.includes(type);
+  const REPORT_LABELS = {
+    main_head_display:"Main Head", main_head_account_type:"Classification",
+    subhead_display:"Account Type / Sub Head", address:"Address",
+    created_by_username:"Created By", account_number:"Account No",
+    account_is_user:"Account Is User", has_photo:"Photo",
+    opening_balance:"Opening Balance", name_bn:"Sub Head (Bangla)",
+  };
+  const REPORT_SORT_KEYS = {
+    "main-heads":{name:"name",code:"code",account_type:"account_type"},
+    subheads:{code:"code", name:"name", main_head_display:"main_head", main_head_account_type:"account_type", frequency:"frequency"},
+    accounts:{account_number:"account_number", name:"name", subhead_display:"subhead", opening_balance:"opening_balance"},
+    transports:{name:"name", license_number:"license_number", renewal_date:"renewal_date"},
+    "unit-projects":{name:"name",code:"code"},
+    regions:{name:"name",code:"code"},
+    territories:{name:"name",code:"code"},
+    routes:{name:"name",code:"code"},
+  };
+  const state = {records:[], ids:new Set(), page:1, more:true, loading:false,
+    controller:null, serial:0, query:"", status:"all", sort:"name", direction:"asc",
+    reportFilters:{}, reportControls:{}, lookupLoaded:false,
+    lookups:{main_heads:[],subheads:[],account_types:[],frequencies:[],balance_types:[],
+      unit_projects:[],regions:[],territories:[],routes:[]},
+    editor:{kind:null,item:null,saving:false}, deletion:{kind:null,item:null,busy:false},
+    manager:{records:[],ids:new Set(),page:1,more:true,loading:false,serial:0,
+      controller:null,query:""},
+    references:{kind:"unit-projects",records:[],ids:new Set(),page:1,more:true,
+      loading:false,serial:0,controller:null,query:"",status:"all",total:0,error:null},
+    audit:{records:[],ids:new Set(),page:1,more:true,loading:false,loaded:false,serial:0,controller:null}
+  };
+  let toastTimer = null;
+  const icon = (name) => {
+    const icons = {
+      eye:'<circle cx="12" cy="12" r="2.8"/><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7Z"/>',
+      edit:'<path d="m16 4 4 4-12 12-5 1 1-5L16 4Z"/><path d="m14 6 4 4"/>',
+      trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+    };
+    const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 24 24");
+    svg.setAttribute("aria-hidden","true");
+    svg.innerHTML = icons[name] || "";
+    return svg;
+  };
+  const node = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = String(text);
+    return el;
+  };
+  const show = (el, visible) => { if (el) el.hidden = !visible; };
+  const display = (value) => value === "" || value === null || value === undefined ? "—" : String(value);
+  const lookupName = (field, item) => item[field + "_label"] || "—";
+  // A06: accept only this company's same-origin, server-authorised photo URL.
+  // Never use a storage filename or public /media/ URL in the browser.
+  function securePhotoUrl(item) {
+    if (!item || !item.photo_url) return "";
+    try {
+      const value=new URL(String(item.photo_url),window.location.origin);
+      if (value.origin!==window.location.origin || value.search || value.hash) return "";
+      if (!/\/accounting\/accounts\/[1-9][0-9]*\/photo\/$/.test(value.pathname)) return "";
+      return value.pathname;
+    } catch(_error) { return ""; }
+  }
+  function photoControl(item,large=false) {
+    const url=securePhotoUrl(item);
+    if (!url) return node("span","ea-photo-absent",item?.has_photo ? "Unavailable" : "No photo");
+    const button=node("button","ea-photo-trigger"+(large?" is-large":""));
+    button.type="button";
+    button.title="View private account photo";
+    button.setAttribute("aria-label",`View photo for ${item.name || "account"}`);
+    const img=node("img");
+    img.src=url;img.alt="";img.loading="lazy";img.decoding="async";
+    img.referrerPolicy="same-origin";
+    img.addEventListener("error",()=>button.replaceChildren(node("span","ea-photo-absent","Unavailable")),{once:true});
+    button.append(img);
+    button.addEventListener("click",()=>openPhotoPreview(item));
+    return button;
+  }
+  let viewedPhoto=null;
+  function requestViewedPhoto() {
+    const url=securePhotoUrl(viewedPhoto);
+    const img=$("eaPhotoImage");
+    img.removeAttribute("src");
+    show(img,false);show($("eaPhotoLoading"),!!url);show($("eaPhotoError"),!url);
+    if (!url) return;
+    img.onload=()=>{show($("eaPhotoLoading"),false);show($("eaPhotoError"),false);show(img,true);};
+    img.onerror=()=>{show($("eaPhotoLoading"),false);show(img,false);show($("eaPhotoError"),true);};
+    img.src=url;
+  }
+  function openPhotoPreview(item) {
+    if (!securePhotoUrl(item)) { toast("The secure account photo is unavailable.",true); return; }
+    viewedPhoto=item;
+    $("eaPhotoCaption").textContent=`${item.name || "Account"}${item.account_number ? " · "+item.account_number : ""}`;
+    openOverlay("photo");
+    requestViewedPhoto();
+  }
+  $("eaPhotoRetry").addEventListener("click",requestViewedPhoto);
+  let editorPhotoObjectUrl="";
+  function releaseEditorPhoto() {
+    if (editorPhotoObjectUrl) {
+      URL.revokeObjectURL(editorPhotoObjectUrl);
+      editorPhotoObjectUrl="";
+    }
+  }
+  function buildPhotoEditor(item) {
+    releaseEditorPhoto();
+    const outer=node("div","ea-photo-editor ea-form-field is-wide");
+    outer.id="ea-field-photo";
+    const head=node("div","ea-photo-editor-head");
+    const description=node("div");
+    description.append(node("strong","","Account photo"),
+      node("small","","JPEG, PNG or WebP · Maximum 5 MB. Files are processed and stored privately."));
+    head.append(description);
+    const body=node("div","ea-photo-editor-body");
+    const frame=node("div","ea-photo-editor-frame");
+    const img=node("img");img.alt="Selected account photo preview";img.decoding="async";
+    const empty=node("span","ea-photo-editor-empty","No photo selected");
+    frame.append(img,empty);
+    const controls=node("div","ea-photo-editor-controls");
+    const label=node("label","ea-field-label","Upload or replace photo");label.htmlFor="ea-input-photo";
+    const file=node("input","ea-photo-input");file.type="file";file.name="photo";file.id="ea-input-photo";
+    file.accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";
+    file.setAttribute("aria-describedby","ea-photo-help");
+    const removeInput=node("input");removeInput.type="hidden";removeInput.name="remove_photo";removeInput.value="";
+    const note=node("p","ea-photo-editor-status");note.id="ea-photo-help";
+    const actions=node("div","ea-photo-editor-actions");
+    const clear=node("button","ea-btn ea-btn-sm","Clear selection");clear.type="button";
+    const remove=node("button","ea-btn ea-btn-sm ea-btn-danger","Remove saved photo");remove.type="button";
+    const error=node("div","ea-inline-error");error.id="ea-error-photo";error.hidden=true;
+    actions.append(clear,remove);
+    controls.append(label,file,removeInput,note,actions,error);
+    body.append(frame,controls);outer.append(head,body);
+    const existingUrl=securePhotoUrl(item);
+    const hasPrevious=!!(item && item.has_photo);
+    let markedRemove=false;
+    function draw() {
+      const selected=file.files?.[0] || null;
+      const preview=selected ? editorPhotoObjectUrl : markedRemove ? "" : existingUrl;
+      if (preview) {
+        img.src=preview;show(img,true);show(empty,false);
+      } else {
+        img.removeAttribute("src");show(img,false);show(empty,true);
+        empty.textContent=markedRemove ? "Removed on save" : hasPrevious && !existingUrl ? "Photo unavailable" : "No photo";
+      }
+      note.textContent=selected ? `${selected.name} · ${(selected.size/1024/1024).toFixed(2)} MB. Save to upload.`
+        : markedRemove ? "The saved photo will be removed after you save."
+        : hasPrevious ? "Current photo is preserved unless you replace or remove it."
+        : "Optional. You can add a photo now or later.";
+      show(clear,!!selected);
+      show(remove,hasPrevious);
+      remove.textContent=markedRemove ? "Undo removal" : "Remove saved photo";
+      file.disabled=markedRemove;
+    }
+    img.addEventListener("error",()=>{
+      show(img,false);show(empty,true);empty.textContent="Preview unavailable";
+    });
+    file.addEventListener("change",()=>{
+      show(error,false);error.textContent="";
+      releaseEditorPhoto();
+      const selected=file.files?.[0];
+      if (selected) {
+        const validExtensions=/\.(jpe?g|png|webp)$/i.test(selected.name);
+        const validTypes=["image/jpeg","image/png","image/webp"].includes(selected.type);
+        if (!validExtensions || !validTypes || !selected.size || selected.size>5*1024*1024) {
+          file.value="";
+          error.textContent="Choose a JPEG, PNG, or WebP photo under 5 MB.";
+          show(error,true);
+          draw();return;
+        }
+        editorPhotoObjectUrl=URL.createObjectURL(selected);
+        markedRemove=false;removeInput.value="";
+      }
+      draw();
+    });
+    clear.addEventListener("click",()=>{file.value="";releaseEditorPhoto();draw();file.focus();});
+    remove.addEventListener("click",()=>{
+      markedRemove=!markedRemove;removeInput.value=markedRemove?"1":"";
+      file.value="";releaseEditorPhoto();draw();
+    });
+    draw();
+    return outer;
+  }
+
+  function labelFor(field, type) {
+    return REPORT_LABELS[field] || [...DEFINITIONS[type].fields, ...(DEFINITIONS[type].extra || [])]
+      .find((x) => x.key === field)?.label || field.replaceAll("_", " ");
+  }
+  function fieldValue(item, key, type) {
+    if (key === "main_head_display") {
+      const code=item.main_head_code || "";
+      const name=item.main_head_name || item.main_head_label || "";
+      return [code,name].filter(Boolean).join(" — ") || "—";
+    }
+    if (key === "subhead_display") {
+      return [item.subhead_code,item.subhead_name || item.subhead_label]
+        .filter(Boolean).join(" — ") || "—";
+    }
+    if (key === "is_active") return item.is_active ? "Active" : "Inactive";
+    if (key === "account_is_user") return item.account_is_user ? "Yes" : "No";
+    if (key === "has_photo") return item.has_photo ? "Yes" : "No";
+    if (["main_head", "subhead"].includes(key)) return lookupName(key,item);
+    if (key === "frequency") return {1:"This Application",2:"This Client",3:"This Project"}[item[key]] || display(item[key]);
+    if (key === "balance_type") return {P:"Payment",R:"Receive"}[item[key]] || display(item[key]);
+    if (key === "opening_balance" || key === "loan_principal") {
+      const amount = Number(item[key]);
+      return item[key] === "" || item[key] == null || !Number.isFinite(amount)
+        ? "—" : amount.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+    }
+    if (key === "renewal_date" && item[key]) {
+      const [y,m,d] = String(item[key]).split("-");
+      return y && m && d ? `${d}/${m}/${y}` : String(item[key]);
+    }
+    return display(item[key]);
+  }
+  function statusNode(active) {
+    return node("span","ea-status " + (active ? "is-active" : "is-inactive"),active ? "Active" : "Inactive");
+  }
+  function actionButton(label, symbol, callback, danger=false) {
+    const button = node("button","ea-btn ea-btn-sm" + (danger ? " ea-btn-danger" : ""));
+    button.type = "button";
+    button.setAttribute("aria-label",label);
+    button.title = label;
+    button.classList.add("ea-icon-action");
+    button.append(icon(symbol));
+    button.addEventListener("click",callback);
+    return button;
+  }
+  function actionsFor(item,type) {
+    const box = node("div","ea-actions");
+    box.append(actionButton("View","eye",() => openDetails(item,type)));
+    if (allowed.edit) box.append(actionButton("Edit","edit",() => openEditor(type,item)));
+    if (allowed.delete) box.append(actionButton("Delete","trash",() => openDelete(type,item),true));
+    return box;
+  }
+  function toast(message,error=false) {
+    const el = $("eaToast");
+    clearTimeout(toastTimer);
+    el.textContent = message;
+    el.classList.toggle("is-error",!!error);
+    el.hidden=false;
+    toastTimer = setTimeout(()=>el.hidden=true,4500);
+  }
+  async function fetchJSON(url, options={}) {
+    const response = await fetch(url,{
+      credentials:"same-origin",
+      ...options,
+      headers:{"Accept":"application/json","X-Requested-With":"XMLHttpRequest",...(options.headers||{})},
+    });
+    const type = response.headers.get("content-type") || "";
+    if (!type.includes("application/json")) {
+      if (response.status === 403) throw new Error("You don't have permission for this action.");
+      if (response.status === 404) throw new Error("The record or company workspace could not be found.");
+      if (response.redirected) throw new Error("Your session may have expired. Reload the page and sign in.");
+      throw new Error("Unexpected server response. Please retry.");
+    }
+    const data = await response.json();
+    if (!response.ok || data.success === false) {
+      const error = new Error(data.message || "Request failed.");
+      error.fields = data.errors || {};
+      throw error;
+    }
+    return data;
+  }
+  function urlFor(type, params={}) {
+    const url = new URL(listUrl(type),window.location.origin);
+    for (const [key,value] of Object.entries(params)) url.searchParams.set(key,String(value));
+    return url;
+  }
+  function mainColumns(type) { return DEFINITIONS[type].columns; }
+
+  // Only exact backend-supported query keys are used. All options originate
+  // from tenant-scoped lookups, never from another company's records.
+  const REPORT_FILTERS = {
+    subheads:[
+      {key:"main_head",label:"Main Head",placeholder:"All Main Heads"},
+      {key:"classification",label:"Classification",placeholder:"All classifications"},
+      {key:"frequency",label:"Account Frequency",placeholder:"All frequencies"},
+    ],
+    accounts:[
+      {key:"main_head",label:"Main Head",placeholder:"All Main Heads"},
+      {key:"subhead",label:"Account Type / Sub Head",placeholder:"All Account Types"},
+      {key:"balance_type",label:"Balance Type",placeholder:"All balance types"},
+      {key:"account_is_user",label:"Account Is User",placeholder:"All user types"},
+      {key:"has_photo",label:"Photo",placeholder:"All photo statuses"},
+    ],
+    transports:[],
+  };
+
+  function sortOptions() {
+    const select=$("eaSort");
+    select.replaceChildren();
+    for(const [key,label] of config.sortOptions) select.add(new Option(label,key));
+    select.value=state.sort;
+    updateSortDirection();
+  }
+
+  function updateSortDirection() {
+    const descending=state.direction==="desc";
+    const button=$("eaSortDirection");
+    button.classList.toggle("is-desc",descending);
+    button.setAttribute("aria-pressed",String(descending));
+    button.setAttribute("aria-label",descending?"Sort ascending":"Sort descending");
+    button.title=descending?"Currently descending — click for ascending":"Currently ascending — click for descending";
+  }
+
+  function reportOptions(key) {
+    const lookup=state.lookups;
+    if(key==="main_head") return (lookup.main_heads||[]).map(x=>[String(x.id), `${x.code ? x.code+" — ":""}${x.name}`]);
+    if(key==="classification") return (lookup.account_types||[]).map(x=>[String(x),String(x)]);
+    if(key==="frequency") return (lookup.frequencies||[["1","This Application"],["2","This Client"],["3","This Project"]])
+      .map(x=>Array.isArray(x)?x:[String(x.value),x.label]);
+    if(key==="subhead") return (lookup.subheads||[])
+      .filter(x=>!state.reportFilters.main_head || String(x.main_head_id)===String(state.reportFilters.main_head))
+      .map(x=>[String(x.id),`${x.code ? x.code+" — ":""}${x.name}`]);
+    if(key==="balance_type") return (lookup.balance_types||[["P","Payment"],["R","Receive"]])
+      .map(x=>Array.isArray(x)?x:[String(x.value),x.label]);
+    if(key==="account_is_user") return [["yes","Yes"],["no","No"]];
+    if(key==="has_photo") return [["yes","Uploaded"],["no","Not uploaded"]];
+    return [];
+  }
+
+  function renderReportFilters() {
+    const wrapper=$("eaReportFilters");
+    const filters=REPORT_FILTERS[kind] || [];
+    show(wrapper,filters.length>0);
+    wrapper.replaceChildren();
+    state.reportControls={};
+    if(!filters.length){updateReportSummary();return;}
+    for(const filter of filters){
+      const outer=node("div");
+      const label=node("label","ea-field-label",filter.label);
+      const select=node("select","ea-control");
+      select.id="ea-filter-"+filter.key;
+      select.setAttribute("aria-label",filter.label);
+      label.htmlFor=select.id;
+      outer.append(label,select);
+      wrapper.append(outer);
+      state.reportControls[filter.key]=select;
+      select.addEventListener("change",()=>{
+        state.reportFilters[filter.key]=select.value;
+        if(filter.key==="main_head" && kind==="accounts"){
+          state.reportFilters.subhead="";
+          populateReportOptions();
+        }
+        updateReportSummary();
+        resetRegister();
+      });
+    }
+    const actions=node("div","ea-filter-action");
+    const reset=node("button","ea-btn ea-btn-sm","Reset filters");
+    reset.type="button";
+    reset.id="eaResetFilters";
+    reset.addEventListener("click",()=>{
+      state.reportFilters={};
+      state.query="";
+      state.status="all";
+      $("eaSearch").value="";
+      $("eaStatus").value="all";
+      show($("eaClearSearch"),false);
+      state.sort="name";state.direction="asc";
+      $("eaSort").value=state.sort;
+      updateSortDirection();
+      populateReportOptions();
+      updateReportSummary();
+      resetRegister();
+    });
+    actions.append(reset);
+    wrapper.append(actions);
+    populateReportOptions();
+  }
+
+  function populateReportOptions() {
+    for(const filter of REPORT_FILTERS[kind]||[]){
+      const select=state.reportControls[filter.key];
+      if(!select)continue;
+      const old=state.reportFilters[filter.key] || "";
+      select.replaceChildren(new Option(filter.placeholder,""));
+      const options=reportOptions(filter.key);
+      options.forEach(([value,label])=>select.add(new Option(label,value)));
+      // Keep a selection until the new company-scoped lookup proves it invalid.
+      const found=options.some(([value])=>String(value)===String(old));
+      if(old && !found && state.lookupLoaded){
+        state.reportFilters[filter.key]="";
+      }else if(old && !found && !state.lookupLoaded){
+        select.add(new Option(`Selected (${old})`,old));
+      }
+      select.value=state.reportFilters[filter.key] || "";
+    }
+    updateReportSummary();
+  }
+
+  function updateReportSummary() {
+    const summary=$("eaReportSummary");
+    summary.replaceChildren();
+    const values=[...REPORT_FILTERS[kind]||[]]
+      .filter(x=>Boolean(state.reportFilters[x.key]))
+      .map(x=>{
+        const value=state.reportControls[x.key]?.selectedOptions[0]?.textContent || state.reportFilters[x.key];
+        return `${x.label}: ${value}`;
+      });
+    if(state.status!=="all") values.push(`Status: ${state.status}`);
+    if(state.query) values.push(`Search: ${state.query}`);
+    if(!values.length){
+      summary.append(node("span","ea-filter-caption","Search, filter, or sort the report. Select a column heading to sort."));
+      return;
+    }
+    for(const value of values) summary.append(node("span","ea-filter-tag",value));
+  }
+
+  function selectedSort(field) {
+    return (REPORT_SORT_KEYS[kind]||{})[field] || null;
+  }
+
+  function chooseSort(field) {
+    if(state.sort===field) state.direction=state.direction==="asc"?"desc":"asc";
+    else {state.sort=field;state.direction="asc";}
+    $("eaSort").value=state.sort;
+    updateSortDirection();
+    renderHead();
+    resetRegister();
+  }
+
+  function renderHead() {
+    const tr = node("tr");
+    mainColumns(kind).forEach((field) => {
+      const th=node("th");
+      const sortKey=selectedSort(field);
+      if(sortKey){
+        const active=state.sort===sortKey;
+        th.setAttribute("aria-sort",active?(state.direction==="asc"?"ascending":"descending"):"none");
+        const button=node("button","ea-sort-head");
+        button.type="button";
+        button.setAttribute("aria-pressed",String(active));
+        button.title=`Sort by ${labelFor(field,kind)}`;
+        const indicator=node("span","ea-sort-indicator",active?(state.direction==="asc"?"↑":"↓"):"↕");
+        button.append(document.createTextNode(labelFor(field,kind)),indicator);
+        button.addEventListener("click",()=>chooseSort(sortKey));
+        th.append(button);
+      }else th.textContent=labelFor(field,kind);
+      tr.append(th);
+    });
+    tr.append(node("th","","Actions"));
+    $("eaTableHead").replaceChildren(tr);
+  }
+  function createRow(item) {
+    const tr=node("tr");
+    for (const field of mainColumns(kind)) {
+      const td=node("td",field === "name" ? "ea-cell-strong" : ["code","account_number"].includes(field)?"ea-code":"ea-cell-muted");
+      if (field === "is_active") td.append(statusNode(item.is_active));
+      else if (field === "has_photo" && kind === "accounts") {
+        const photoBox=node("div","ea-photo-cell");photoBox.append(photoControl(item));td.append(photoBox);
+      }
+      else td.textContent = fieldValue(item,field,kind);
+      tr.append(td);
+    }
+    const actionCell=node("td"); actionCell.append(actionsFor(item,kind)); tr.append(actionCell);
+    return tr;
+  }
+  function createCard(item) {
+    const card=node("article","ea-record-card");
+    const heading=node("div","ea-record-card-head");
+    heading.append(node("strong","",item.name || "Record"),statusNode(item.is_active));
+    const grid=node("div","ea-record-fields");
+    for (const field of mainColumns(kind).filter((key)=>!['name','is_active'].includes(key))) {
+      const cell=node("div","ea-card-field");
+      cell.append(node("small","",labelFor(field,kind)));
+      if(field === "has_photo" && kind === "accounts") cell.append(photoControl(item));
+      else cell.append(node("span",["code","account_number"].includes(field)?"ea-code":"",fieldValue(item,field,kind)));
+      grid.append(cell);
+    }
+    const footer=node("div","ea-card-actions"); footer.append(actionsFor(item,kind));
+    card.append(heading,grid,footer);
+    return card;
+  }
+  function updateRegisterStates() {
+    show($("eaLoading"),state.loading && !state.records.length);
+    show($("eaFetching"),state.loading && state.records.length>0);
+    show($("eaEmpty"),!state.loading && !state.records.length && !state.loadError);
+    show($("eaError"),!!state.loadError);
+    if (state.loadError) $("eaErrorText").textContent=state.loadError;
+    show($("eaEnd"),!state.loading && !state.loadError && state.records.length>0 && !state.more);
+    show($("eaLoadMore"),!state.loading && !state.loadError && state.more && state.records.length>0);
+    $("eaCount").textContent = state.loading && !state.records.length ? "Loading..."
+      : `${Number(state.total||0).toLocaleString()} record${state.total===1?'':'s'}`;
+  }
+  function resetRegister() {
+    state.serial++;
+    state.controller?.abort();
+    state.controller=null;
+    state.loading=false; state.records=[]; state.ids=new Set(); state.page=1;
+    state.total=0; state.more=true; state.loadError=null;
+    $("eaTableBody").replaceChildren(); $("eaCards").replaceChildren();
+    updateRegisterStates();
+    loadRegister();
+  }
+  async function loadRegister() {
+    if (state.loading || !state.more || state.loadError) return;
+    const serial=state.serial;
+    const controller=new AbortController();
+    state.controller=controller; state.loading=true; updateRegisterStates();
+    try {
+      const params={page:state.page,status:state.status,q:state.query,
+        sort:state.sort,direction:state.direction};
+      for(const [key,value] of Object.entries(state.reportFilters)) {
+        if(value) params[key]=value;
+      }
+      if (!state.lookupLoaded) params.lookups=1;
+      const data=await fetchJSON(urlFor(kind,params),{signal:controller.signal});
+      if (serial!==state.serial) return;
+      state.total=data.count ?? 0;
+      if (data.lookups && Object.keys(data.lookups).length) {
+        state.lookups=data.lookups;
+        state.lookupLoaded=true;
+        populateReportOptions();
+      }
+      const fragment=document.createDocumentFragment();
+      const cards=document.createDocumentFragment();
+      for (const item of data.items||[]) {
+        const id=String(item.id);
+        if (state.ids.has(id)) continue;
+        state.ids.add(id); state.records.push(item);
+        fragment.append(createRow(item)); cards.append(createCard(item));
+      }
+      $("eaTableBody").append(fragment); $("eaCards").append(cards);
+      state.more=Boolean(data.has_more);
+      state.page=data.next_page || state.page+1;
+    } catch(error) {
+      if (controller.signal.aborted || serial!==state.serial) return;
+      state.loadError=error.message || "Unable to load records.";
+    } finally {
+      if (serial===state.serial) {
+        state.loading=false; state.controller=null; updateRegisterStates();
+        if (state.more && !state.loadError) scheduleFill();
+      }
+    }
+  }
+  let fillPending=false;
+  function scheduleFill() {
+    if (fillPending) return;
+    fillPending=true;
+    requestAnimationFrame(()=>{
+      fillPending=false;
+      if (state.loading || !state.more || state.loadError) return;
+      const rect=$("eaSentinel").getBoundingClientRect();
+      if (rect.top <= window.innerHeight+160) loadRegister();
+    });
+  }
+  const hasObserver="IntersectionObserver" in window;
+  if (hasObserver) new IntersectionObserver((entries)=>{
+    if (entries.some((entry)=>entry.isIntersecting)) loadRegister();
+  },{rootMargin:"260px 0px"}).observe($("eaSentinel"));
+
+  // All records and their fields remain available through View on desktop and mobile.
+  function openDetails(item,type) {
+    $("eaViewTitle").textContent=`${DEFINITIONS[type].singular} details`;
+    const dl=$("eaViewFields"); dl.replaceChildren();
+    if(type === "accounts") {
+      const wrap=node("div","ea-detail-item ea-photo-detail-item");
+      const label=node("dt","","Account photo");
+      const value=node("dd");value.append(photoControl(item,true));
+      wrap.append(label,value);dl.append(wrap);
+    }
+    const fields=[...(DEFINITIONS[type].extra||[]),...DEFINITIONS[type].fields];
+    for (const f of fields) {
+      const div=node("div","ea-detail-item");
+      div.append(node("dt","",f.label),node("dd","",fieldValue(item,f.key,type)));
+      dl.append(div);
+    }
+    for (const [key,label] of [["created_by_username","Created by"],["updated_by_username","Updated by"],["created_at","Created at"],["updated_at","Updated at"]]) {
+      const div=node("div","ea-detail-item");
+      div.append(node("dt","",label),node("dd","",display(item[key])));
+      dl.append(div);
+    }
+    openOverlay("view");
+  }
+  const overlays={editor:$("eaEditorOverlay"),"main-heads":$("eaMainHeadOverlay"),
+    references:$("eaReferenceOverlay"),view:$("eaViewOverlay"),
+    photo:$("eaPhotoOverlay"),delete:$("eaDeleteOverlay")};
+  const focusReturn={};
+  function openOverlay(name) {
+    focusReturn[name]=document.activeElement;
+    if(!overlays[name])return;
+    overlays[name].hidden=false;
+    document.body.style.overflow="hidden";
+    setTimeout(()=>overlays[name].querySelector("input:not([type=hidden]),button,select")?.focus(),10);
+  }
+  function closeOverlay(name) {
+    if(!overlays[name])return;
+    if(name==="editor") releaseEditorPhoto();
+    if(name==="photo") {$("eaPhotoImage").removeAttribute("src");viewedPhoto=null;}
+    overlays[name].hidden=true;
+    if (Object.values(overlays).filter(Boolean).every((el)=>el.hidden)) document.body.style.overflow="";
+    if (focusReturn[name]?.isConnected) focusReturn[name].focus();
+  }
+  Object.entries(overlays).filter(([,element])=>element).forEach(([name,element])=>{
+    element.addEventListener("mousedown",(event)=>{
+      if(event.target===element) closeOverlay(name);
+    });
+  });
+  root.querySelectorAll("[data-ea-close]").forEach(button=>{
+    button.addEventListener("click",()=>closeOverlay(button.dataset.eaClose));
+  });
+  document.addEventListener("keydown",(event)=>{
+    const current=["delete","photo","view","editor","references","main-heads"]
+      .find((name)=>overlays[name] && !overlays[name].hidden);
+    if (!current) return;
+    if (event.key==="Escape") {event.preventDefault();closeOverlay(current);return;}
+    if (event.key!=="Tab") return;
+    const focusable=Array.from(overlays[current].querySelectorAll(
+      'button:not(:disabled):not([hidden]), input:not(:disabled):not([hidden]), select:not(:disabled), textarea:not(:disabled), a[href]'
+    )).filter((el)=>el.getClientRects().length>0);
+    if (!focusable.length) return;
+    const first=focusable[0], last=focusable.at(-1);
+    if (event.shiftKey && document.activeElement===first) {event.preventDefault();last.focus();}
+    else if (!event.shiftKey && document.activeElement===last) {event.preventDefault();first.focus();}
+  });
+  async function ensureLookups() {
+    if (state.lookupLoaded) return;
+    const data=await fetchJSON(urlFor("subheads",{page:1,lookups:1}));
+    state.lookups=data.lookups||{main_heads:[],subheads:[]};
+    state.lookupLoaded=true;
+    populateReportOptions();
+  }
+  async function refreshLookups() {
+    const data=await fetchJSON(urlFor("subheads",{page:1,lookups:1}));
+    state.lookups=data.lookups||{main_heads:[],subheads:[]};
+    state.lookupLoaded=true;
+    populateReportOptions();
+  }
+  function buildInput(field,item,type) {
+    const container=node("div","ea-form-field" + (field.wide?" is-wide":""));
+    // A05: reference dropdowns use *names* because AccountInformation's
+    // existing database columns are CharFields, not foreign keys.
+    const referenceRows=field.type==="reference"
+      ? (state.lookups[field.lookup]||[]) : [];
+    const useReferenceSelect=field.type==="reference" && referenceRows.length>0;
+    if (field.type==="checkbox") {
+      const label=node("label","ea-check-row");
+      const input=node("input"); input.type="checkbox"; input.name=field.key;
+      input.id="ea-input-"+field.key;
+      input.checked=item ? !!item[field.key] : field.key==="is_active";
+      label.append(input,node("span","",field.label)); container.append(label);
+    } else {
+      const label=node("label","ea-field-label",field.label);
+      label.htmlFor="ea-input-"+field.key;
+      if(field.required) label.append(node("span","ea-required"," *"));
+      container.append(label);
+      let input;
+      if(field.type==="textarea") input=node("textarea","ea-control");
+      else if (["select","main-head","subhead"].includes(field.type) || useReferenceSelect) input=node("select","ea-control");
+      else {input=node("input","ea-control");input.type=field.type==="reference"?"text":field.type||"text";}
+      input.id="ea-input-"+field.key; input.name=field.key;
+      if(field.max) input.maxLength=field.max;
+      if(field.step) input.step=field.step;
+      if(field.min!=null) input.min=field.min;
+      if(field.max!=null && field.type==="number") input.max=field.max;
+      if(field.required) input.required=true;
+      const value=item?.[field.key];
+      if(input.tagName==="SELECT") {
+        const opts=field.type==="main-head"
+          ? (state.lookups.main_heads||[]).map((row)=>[String(row.id),`${row.name}${row.code?` (${row.code})`:""}`])
+          : field.type==="subhead"
+          ? (state.lookups.subheads||[]).map((row)=>[String(row.id),row.name])
+          : useReferenceSelect
+          ? referenceRows.map((row)=>[String(row.value??row.name),
+              `${row.name}${row.code ? ` (${row.code})` : ""}`])
+          : (field.options||[]);
+        input.add(new Option("Select " + field.label,""));
+        opts.forEach(([value,label])=>input.add(new Option(label,value)));
+        if(value!==undefined && value!==null && value!=="") {
+          const selected=String(value);
+          if (!Array.from(input.options).some((opt)=>opt.value===selected)) {
+            input.add(new Option(item?.[field.key+"_label"]||`Existing selection (${selected})`,selected));
+          }
+          input.value=selected;
+        } else if (field.type==="select" && opts.length) input.value=opts[0][0];
+      } else if (value!=null && value!=="") input.value=String(value);
+      else if(field.key==="opening_balance") input.value="0";
+      container.append(input);
+      if(field.type==="reference"){
+        container.append(node("p","ea-inline-note",useReferenceSelect
+          ? "Choose a company-specific reference. Existing historical values are retained."
+          : "No active company references yet. You can enter text or add choices using Reference Data."));
+      }
+    }
+    const hint=node("div","ea-inline-error"); hint.id="ea-error-"+field.key;
+    hint.hidden=true; container.append(hint);
+    return container;
+  }
+  async function openEditor(type,item=null) {
+    if (!(item ? allowed.edit : allowed.create)) return;
+    try {if(type==="subheads" || type==="accounts") await ensureLookups();}
+    catch(error){toast(error.message,true);return;}
+    releaseEditorPhoto();
+    state.editor={kind:type,item,saving:false};
+    $("eaEditorTitle").textContent=`${item?"Edit":"Add"} ${DEFINITIONS[type].singular}`;
+    $("eaEditorSubtitle").textContent=item ? "Update the record and save your changes." : "Enter the details for this company.";
+    $("eaSaveButton").textContent=item?"Save Changes":"Create Record";
+    show($("eaFormError"),false);
+    $("eaFormFields").replaceChildren(...DEFINITIONS[type].fields.map((field)=>buildInput(field,item,type)));
+    if(type==="accounts") $("eaFormFields").append(buildPhotoEditor(item));
+    openOverlay("editor");
+  }
+  function showFieldErrors(errors) {
+    for (const [field,messages] of Object.entries(errors||{})) {
+      const target=$("ea-error-"+field);
+      const text=Array.isArray(messages) ? messages.map((x)=>x.message||String(x)).join(" ") : String(messages);
+      if(target){target.textContent=text;target.hidden=false;}
+    }
+  }
+  async function saveEditor(event) {
+    event.preventDefault();
+    if(state.editor.saving) return;
+    const {kind:type,item}=state.editor;
+    if(!type) return;
+    const form=$("eaEditorForm");
+    const submit=$("eaSaveButton");
+    if (!form.reportValidity()) return;
+    state.editor.saving=true; submit.disabled=true; submit.textContent="Saving...";
+    show($("eaFormError"),false);
+    root.querySelectorAll("[id^=ea-error-]").forEach((el)=>show(el,false));
+    const data=new FormData(form);
+    for(const field of DEFINITIONS[type].fields.filter((x)=>x.type==="checkbox")) {
+      data.set(field.key,form.elements.namedItem(field.key).checked ? "on" : "false");
+    }
+    if(item) data.set("id",item.id);
+    try {
+      const response=await fetchJSON(saveUrl(type),{
+        method:"POST",body:data,headers:{"X-CSRFToken":csrf},
+      });
+      closeOverlay("editor");
+      toast(response.message||"Record saved successfully.");
+      if(type==="main-heads" && overlays["main-heads"] && !overlays["main-heads"].hidden) resetMainHeads();
+      else if(isReferenceKind(type)) resetReferences();
+      else if(type===kind) resetRegister();
+      if(["main-heads","subheads"].includes(type) || isReferenceKind(type)) {
+        try{await refreshLookups();}catch(_error){state.lookupLoaded=false;}
+      }
+      if($("eaActivityDetails").open && type===kind) resetAudit();
+    } catch(error) {
+      $("eaFormError").textContent=error.message||"Unable to save the record.";
+      show($("eaFormError"),true);
+      showFieldErrors(error.fields);
+    } finally {
+      state.editor.saving=false; submit.disabled=false;
+      submit.textContent=item?"Save Changes":"Create Record";
+    }
+  }
+  function openDelete(type,item) {
+    if(!allowed.delete) return;
+    state.deletion={kind:type,item,busy:false};
+    $("eaDeleteMessage").textContent=`Are you sure you want to delete “${item.name || item.code || 'this record'}”? Referenced records cannot be deleted.`;
+    show($("eaDeleteError"),false);
+    openOverlay("delete");
+  }
+  async function deleteRecord() {
+    if(state.deletion.busy || !state.deletion.item) return;
+    const {kind:type,item}=state.deletion;
+    state.deletion.busy=true;
+    const button=$("eaDeleteConfirm"); button.disabled=true;button.textContent="Deleting...";
+    try {
+      const body=new FormData();body.set("csrfmiddlewaretoken",csrf);
+      const result=await fetchJSON(deleteUrl(type,item.id),{
+        method:"POST",body,headers:{"X-CSRFToken":csrf},
+      });
+      closeOverlay("delete");toast(result.message||"Record deleted.");
+      if(type==="main-heads" && overlays["main-heads"] && !overlays["main-heads"].hidden) resetMainHeads();
+      if(isReferenceKind(type)) resetReferences();
+      if(type===kind) resetRegister();
+      if(["main-heads","subheads"].includes(type) || isReferenceKind(type)) {
+        try{await refreshLookups();}catch(_error){state.lookupLoaded=false;}
+      }
+      if($("eaActivityDetails").open && type===kind) resetAudit();
+    } catch(error) {
+      $("eaDeleteError").textContent=error.message||"Unable to delete this record.";
+      show($("eaDeleteError"),true);
+    } finally {
+      state.deletion.busy=false;button.disabled=false;button.textContent="Delete record";
+    }
+  }
+
+  // Optional quick-access Main Head manager, also available as a full register.
+  let mainSearchTimer;
+  function resetMainHeads() {
+    const s=state.manager;
+    s.serial++;s.controller?.abort();s.controller=null;
+    s.records=[];s.ids=new Set();s.page=1;s.more=true;s.loading=false;s.error=null;
+    $("eaMainList").replaceChildren();updateMainStates();loadMainHeads();
+  }
+  function updateMainStates() {
+    const s=state.manager;
+    show($("eaMainLoading"),s.loading && !s.records.length);
+    show($("eaMainEmpty"),!s.loading && !s.error && !s.records.length);
+    show($("eaMainError"),!!s.error);
+    show($("eaMainMore"),!s.loading && !s.error && s.records.length>0 && s.more);
+  }
+  async function loadMainHeads() {
+    const s=state.manager;
+    if(s.loading||!s.more||s.error) return;
+    const serial=s.serial,controller=new AbortController();
+    s.controller=controller;s.loading=true;updateMainStates();
+    try {
+      const data=await fetchJSON(urlFor("main-heads",{page:s.page,status:"all",q:s.query}),{signal:controller.signal});
+      if(serial!==s.serial)return;
+      const frag=document.createDocumentFragment();
+      for(const item of data.items||[]) {
+        if(s.ids.has(String(item.id)))continue;
+        s.ids.add(String(item.id));s.records.push(item);
+        const wrapper=node("div","ea-manager-item");
+        const copy=node("div","ea-manager-copy");
+        copy.append(node("strong","",`${item.code} · ${item.name}`),
+          node("small","",`${item.account_type||"No classification"} · ${item.is_active?"Active":"Inactive"}`));
+        wrapper.append(copy,actionsFor(item,"main-heads"));frag.append(wrapper);
+      }
+      $("eaMainList").append(frag);
+      s.more=!!data.has_more;s.page=data.next_page||s.page+1;
+    } catch(error) {
+      if(controller.signal.aborted||serial!==s.serial)return;
+      s.error=error.message||"Unable to load Main Heads.";
+    } finally {
+      if(serial===s.serial) {
+        s.loading=false;s.controller=null;updateMainStates();
+        if(s.more && !s.error) requestAnimationFrame(()=>{
+          const viewport=$("eaMainList");
+          if(!s.loading && s.more && viewport.scrollHeight<=viewport.clientHeight+20) loadMainHeads();
+        });
+      }
+    }
+  }
+  $("eaMainList").addEventListener("scroll",()=>{
+    const el=$("eaMainList"),s=state.manager;
+    if(el.scrollTop+el.clientHeight>=el.scrollHeight-110 && !s.loading && s.more)loadMainHeads();
+  },{passive:true});
+  $("eaManageMainHeads")?.addEventListener("click",()=>{
+    $("eaMainSearch").value="";state.manager.query="";
+    openOverlay("main-heads");resetMainHeads();
+  });
+  $("eaMainSearch").addEventListener("input",()=>{
+    clearTimeout(mainSearchTimer);
+    mainSearchTimer=setTimeout(()=>{
+      state.manager.query=$("eaMainSearch").value.trim();resetMainHeads();
+    },280);
+  });
+  $("eaMainMore").addEventListener("click",loadMainHeads);
+  $("eaMainRetry").addEventListener("click",()=>{state.manager.error=null;loadMainHeads();});
+  $("eaNewMainHead")?.addEventListener("click",()=>openEditor("main-heads"));
+
+  // A05: one reusable reference-data manager for Unit/Project, Region,
+  // Territory, and Route. It shares the existing editor/delete modals.
+  let referenceSearchTimer=null;
+  const refEl=(id)=>$(id);
+  function updateReferenceStates(){
+    if(!refEl("eaReferenceOverlay"))return;
+    const r=state.references;
+    const hasRows=r.records.length>0;
+    show(refEl("eaReferenceTableShell"),hasRows);
+    show(refEl("eaReferenceCards"),hasRows);
+    show(refEl("eaReferenceLoading"),r.loading && !hasRows);
+    show(refEl("eaReferenceEmpty"),!r.loading && !r.error && !hasRows);
+    show(refEl("eaReferenceError"),!!r.error);
+    show(refEl("eaReferenceEnd"),!r.loading && !r.error && hasRows && !r.more);
+    show(refEl("eaReferenceMore"),!r.loading && !r.error && hasRows && r.more);
+    if(r.error)refEl("eaReferenceErrorText").textContent=r.error;
+    refEl("eaReferenceCount").textContent=r.loading && !hasRows
+      ? "Loading..." : `${Number(r.total||0).toLocaleString()} record${r.total===1?"":"s"}`;
+  }
+  function resetReferences(){
+    if(!refEl("eaReferenceOverlay"))return;
+    const r=state.references;
+    r.serial++;r.controller?.abort();r.controller=null;
+    r.page=1;r.more=true;r.loading=false;r.error=null;r.total=0;
+    r.records=[];r.ids=new Set();
+    refEl("eaReferenceRows").replaceChildren();
+    refEl("eaReferenceCards").replaceChildren();
+    refEl("eaReferenceScroll").scrollTop=0;
+    updateReferenceStates();loadReferences();
+  }
+  function referenceRow(item){
+    const tr=node("tr");
+    tr.append(node("td","ea-code",display(item.code)),
+      node("td","ea-cell-strong",display(item.name)),
+      node("td","ea-cell-muted",display(item.description)));
+    const status=node("td");status.append(statusNode(item.is_active));tr.append(status);
+    const actions=node("td");actions.append(actionsFor(item,state.references.kind));tr.append(actions);
+    return tr;
+  }
+  function referenceCard(item){
+    const card=node("article","ea-record-card");
+    const head=node("div","ea-record-card-head");
+    head.append(node("strong","",display(item.name)),statusNode(item.is_active));
+    const fields=node("div","ea-record-fields");
+    for(const [label,value] of [["Code",item.code],["Description",item.description]]){
+      const cell=node("div","ea-card-field");
+      cell.append(node("small","",label),node("span","",display(value)));fields.append(cell);
+    }
+    const foot=node("div","ea-card-actions");foot.append(actionsFor(item,state.references.kind));
+    card.append(head,fields,foot);return card;
+  }
+  async function loadReferences(){
+    const overlay=refEl("eaReferenceOverlay"),r=state.references;
+    if(!overlay || overlay.hidden || r.loading || !r.more || r.error)return;
+    const serial=r.serial,controller=new AbortController();
+    r.controller=controller;r.loading=true;updateReferenceStates();
+    try{
+      const result=await fetchJSON(urlFor(r.kind,{
+        page:r.page,status:r.status,q:r.query,sort:"name",direction:"asc"
+      }),{signal:controller.signal});
+      if(serial!==r.serial)return;
+      const rows=document.createDocumentFragment();
+      const cards=document.createDocumentFragment();
+      for(const item of result.items||[]){
+        const id=String(item.id);
+        if(r.ids.has(id))continue;
+        r.ids.add(id);r.records.push(item);
+        rows.append(referenceRow(item));cards.append(referenceCard(item));
+      }
+      refEl("eaReferenceRows").append(rows);
+      refEl("eaReferenceCards").append(cards);
+      r.total=result.count??0;
+      r.more=Boolean(result.has_more);
+      r.page=result.next_page||r.page+1;
+    }catch(error){
+      if(controller.signal.aborted||serial!==r.serial)return;
+      r.error=error.message||"Unable to load reference data.";
+    }finally{
+      if(serial===r.serial){
+        r.loading=false;r.controller=null;updateReferenceStates();
+        if(r.more&&!r.error)requestAnimationFrame(()=>{
+          if(overlay.hidden||r.loading||!r.more)return;
+          const viewport=refEl("eaReferenceScroll");
+          if(viewport.scrollHeight<=viewport.clientHeight+10)loadReferences();
+        });
+      }
+    }
+  }
+  function selectReferenceKind(type){
+    if(!isReferenceKind(type))return;
+    const r=state.references;
+    r.kind=type;r.query="";r.status="all";
+    refEl("eaReferenceSearch").value="";
+    refEl("eaReferenceStatus").value="all";
+    root.querySelectorAll("[data-ea-ref]").forEach(btn=>{
+      btn.setAttribute("aria-pressed",String(btn.dataset.eaRef===type));
+    });
+    const config=DEFINITIONS[type];
+    refEl("eaReferenceInfo").textContent=`Manage ${config.title.toLowerCase()} for this company. Active names appear in Account Information. Existing account values remain unchanged.`;
+    if(refEl("eaReferenceAddLabel"))refEl("eaReferenceAddLabel").textContent=`Add ${config.singular}`;
+    resetReferences();
+  }
+  refEl("eaManageReferences")?.addEventListener("click",()=>{
+    openOverlay("references");selectReferenceKind(state.references.kind);
+  });
+  refEl("eaReferenceTabs")?.addEventListener("click",event=>{
+    const target=event.target.closest("[data-ea-ref]");
+    if(target)selectReferenceKind(target.dataset.eaRef);
+  });
+  refEl("eaReferenceSearch")?.addEventListener("input",()=>{
+    clearTimeout(referenceSearchTimer);
+    referenceSearchTimer=setTimeout(()=>{
+      state.references.query=refEl("eaReferenceSearch").value.trim();
+      resetReferences();
+    },280);
+  });
+  refEl("eaReferenceStatus")?.addEventListener("change",()=>{
+    state.references.status=refEl("eaReferenceStatus").value;
+    resetReferences();
+  });
+  refEl("eaReferenceScroll")?.addEventListener("scroll",()=>{
+    const el=refEl("eaReferenceScroll"),r=state.references;
+    if(el.scrollTop+el.clientHeight>=el.scrollHeight-120 && !r.loading && r.more)loadReferences();
+  },{passive:true});
+  if(hasObserver && refEl("eaReferenceSentinel")){
+    new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting))loadReferences();
+    },{root:refEl("eaReferenceScroll"),rootMargin:"120px 0px"}).observe(refEl("eaReferenceSentinel"));
+  }
+  refEl("eaReferenceMore")?.addEventListener("click",loadReferences);
+  refEl("eaReferenceRetry")?.addEventListener("click",()=>{
+    state.references.error=null;loadReferences();
+  });
+  refEl("eaReferenceAdd")?.addEventListener("click",()=>openEditor(state.references.kind));
+  refEl("eaReferenceEmptyAdd")?.addEventListener("click",()=>openEditor(state.references.kind));
+
+  // Audit history, loaded only when the user expands the section.
+  function resetAudit() {
+    const s=state.audit;
+    s.serial++;s.controller?.abort();s.controller=null;
+    s.records=[];s.ids=new Set();s.page=1;s.more=true;s.loading=false;s.loaded=false;s.error=null;
+    $("eaAuditRows").replaceChildren();$("eaAuditCards").replaceChildren();
+    updateAuditStates();loadAudit();
+  }
+  function updateAuditStates() {
+    const s=state.audit;
+    show($("eaAuditLoading"),s.loading && !s.records.length);
+    show($("eaAuditTableShell"),s.records.length>0);
+    show($("eaAuditEmpty"),s.loaded && !s.loading && !s.error && !s.records.length);
+    show($("eaAuditError"),!!s.error);
+    show($("eaAuditMore"),!s.loading && !s.error && s.more && s.records.length>0);
+  }
+  async function loadAudit() {
+    const s=state.audit;
+    if(s.loading||!s.more||s.error)return;
+    const serial=s.serial, controller=new AbortController();
+    s.controller=controller;s.loading=true;updateAuditStates();
+    try {
+      const url=new URL(root.dataset.activity,window.location.origin);
+      url.searchParams.set("kind",kind);url.searchParams.set("page",s.page);
+      const data=await fetchJSON(url,{signal:controller.signal});
+      if(serial!==s.serial)return;
+      const rows=document.createDocumentFragment(), cards=document.createDocumentFragment();
+      for(const item of data.items||[]) {
+        if(s.ids.has(String(item.id)))continue;
+        s.ids.add(String(item.id));s.records.push(item);
+        const fields=[item.action,item.record_label,item.username,(item.changed_fields||[]).join(", ")||"—",item.date];
+        const tr=node("tr");fields.forEach((value)=>tr.append(node("td","",display(value))));rows.append(tr);
+        const card=node("article","ea-record-card");
+        const head=node("div","ea-record-card-head");
+        head.append(node("strong","",`${item.action} · ${item.record_label}`));
+        const content=node("div","ea-record-fields");
+        [["User",item.username],["Changed fields",fields[3]],["Date",item.date]]
+          .forEach(([label,value])=>{const cell=node("div","ea-card-field");
+            cell.append(node("small","",label),node("span","",display(value)));content.append(cell);});
+        card.append(head,content);cards.append(card);
+      }
+      $("eaAuditRows").append(rows);$("eaAuditCards").append(cards);
+      s.more=!!data.has_more;s.page=data.next_page||s.page+1;s.loaded=true;
+    } catch(error) {
+      if(controller.signal.aborted||serial!==s.serial)return;
+      s.error=error.message||"Unable to load activity.";
+    } finally {
+      if(serial===s.serial){
+        s.loading=false;s.controller=null;updateAuditStates();
+        if(s.more && !s.error) requestAnimationFrame(()=>{
+          if(!$("eaActivityDetails").open || s.loading || !s.more) return;
+          const rect=$("eaAuditSentinel").getBoundingClientRect();
+          if(rect.top <= window.innerHeight+150) loadAudit();
+        });
+      }
+    }
+  }
+  if(hasObserver) new IntersectionObserver((entries)=>{
+    if($("eaActivityDetails").open && entries.some((entry)=>entry.isIntersecting)) loadAudit();
+  },{rootMargin:"200px 0px"}).observe($("eaAuditSentinel"));
+  $("eaActivityDetails").addEventListener("toggle",()=>{
+    if($("eaActivityDetails").open && !state.audit.loaded && !state.audit.loading)loadAudit();
+  });
+  $("eaAuditMore").addEventListener("click",loadAudit);
+  $("eaAuditRetry").addEventListener("click",()=>{state.audit.error=null;loadAudit();});
+
+  // Register controls and first load.
+  let debounce;
+  $("eaSearch").placeholder=config.search;
+  $("eaNewLabel") && ($("eaNewLabel").textContent="New " + config.singular);
+  $("eaRegisterDescription").textContent={
+    "main-heads":"Maintain the Main Head classifications used by Sub Heads.",
+    subheads:"Organize Sub Heads under company Main Heads.",
+    accounts:"Maintain customer, supplier and other company account details.",
+    transports:"Maintain transport and vehicle registration information.",
+    "unit-projects":"Maintain company-specific Unit and Project names used in accounts.",
+    regions:"Manage company Region references available when registering accounts.",
+    territories:"Manage company Territory references available when registering accounts.",
+    routes:"Manage company Route references available when registering accounts.",
+  }[kind];
+  $("eaNewRecord")?.addEventListener("click",()=>openEditor(kind));
+  $("eaEmptyAdd")?.addEventListener("click",()=>openEditor(kind));
+  $("eaEditorForm").addEventListener("submit",saveEditor);
+  $("eaDeleteConfirm").addEventListener("click",deleteRecord);
+  $("eaSearch").addEventListener("input",()=>{
+    show($("eaClearSearch"),Boolean($("eaSearch").value));
+    clearTimeout(debounce);
+    debounce=setTimeout(()=>{
+      state.query=$("eaSearch").value.trim();
+      updateReportSummary();
+      resetRegister();
+    },280);
+  });
+  $("eaClearSearch").addEventListener("click",()=>{
+    $("eaSearch").value="";show($("eaClearSearch"),false);
+    clearTimeout(debounce);state.query="";updateReportSummary();resetRegister();$("eaSearch").focus();
+  });
+  $("eaStatus").addEventListener("change",()=>{
+    state.status=$("eaStatus").value;
+    updateReportSummary();
+    resetRegister();
+  });
+  $("eaSort").addEventListener("change",()=>{
+    state.sort=$("eaSort").value;
+    renderHead();
+    resetRegister();
+  });
+  $("eaSortDirection").addEventListener("click",()=>{
+    state.direction=state.direction==="asc"?"desc":"asc";
+    updateSortDirection();
+    renderHead();
+    resetRegister();
+  });
+  $("eaRetry").addEventListener("click",()=>{state.loadError=null;loadRegister();});
+  $("eaLoadMore").addEventListener("click",loadRegister);
+  sortOptions();
+  renderReportFilters();
+  renderHead();
+  resetRegister();
+  {% if server_notice %}
+  toast("{{ server_notice|escapejs }}");
+  {% endif %}
+})();
+</script>
+{% endblock %}
