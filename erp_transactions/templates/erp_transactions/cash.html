@@ -1,0 +1,125 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}Cash Transaction | {{ company.name }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'erp_transactions/cash.css' %}?v=t01-1">
+
+<section id="txApp" class="tx-shell"
+  data-list="{% url 'companies:transaction_cash_data' company.slug %}"
+  data-lookup="{% url 'companies:transaction_cash_lookup' company.slug %}"
+  data-save="{% url 'companies:transaction_cash_save' company.slug %}"
+  data-detail-template="{% url 'companies:transaction_cash_detail' company.slug 999999999 %}"
+  data-void-template="{% url 'companies:transaction_cash_void' company.slug 999999999 %}"
+  data-can-create="{% if can_create_transaction %}1{% else %}0{% endif %}"
+  data-can-edit="{% if can_edit_transaction %}1{% else %}0{% endif %}"
+  data-can-void="{% if can_void_transaction %}1{% else %}0{% endif %}">
+  {% csrf_token %}
+  <nav class="tx-crumb" aria-label="Breadcrumb">
+    <a href="{% url 'companies:list' %}" hx-boost="false">Companies</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'companies:detail' company.slug %}" hx-boost="false">{{ company.name }}</a>
+    <span aria-hidden="true">/</span><strong>Transaction</strong>
+  </nav>
+
+  <header class="tx-hero">
+    <div class="tx-hero-copy">
+      <span class="tx-eyebrow"><span class="tx-live-dot"></span> TRANSACTION WORKSPACE <span class="tx-hero-sep">/</span> T01</span>
+      <h1>Cash Transaction<span class="tx-title-dot">.</span></h1>
+      <p>One company. Connected accounts. Every entry traceable.</p>
+      <div class="tx-hero-tags"><span>Draft register</span><span>Company-scoped</span><span>Audit-ready</span></div>
+      {% if can_create_transaction %}
+      <button type="button" class="tx-btn tx-btn-white" id="txNew"><span class="tx-add">＋</span> New transaction</button>
+      {% endif %}
+    </div>
+    <div class="tx-hero-art" aria-hidden="true">
+      <div class="tx-art-glow"></div>
+      <div class="tx-coin tx-coin-back"><span>৳</span></div>
+      <div class="tx-coin tx-coin-mid"><span>৳</span></div>
+      <div class="tx-coin tx-coin-front"><span>৳</span></div>
+      <div class="tx-float-card"><span class="tx-mini-signal">↗</span><span>Connected<br><b>ERP Ledger</b></span></div>
+    </div>
+  </header>
+
+  <div class="tx-notice" role="note">
+    <span class="tx-notice-icon">i</span>
+    <div><strong>Safe draft mode</strong><span>T01 saves transaction drafts only. These amounts are <b>not posted</b> to cash balances, account ledgers, or stock.</span></div>
+  </div>
+
+  <div class="tx-stats" aria-label="Draft transaction overview">
+    <div class="tx-stat"><span class="tx-stat-icon tx-purple">▤</span><div><span class="tx-stat-label">Draft entries</span><strong id="txDraftCount">—</strong><small>Awaiting future posting workflow</small></div></div>
+    <div class="tx-stat"><span class="tx-stat-icon tx-mint">↙</span><div><span class="tx-stat-label">Receipts (draft)</span><strong id="txReceiveTotal">—</strong><small>Not received into ledger</small></div></div>
+    <div class="tx-stat"><span class="tx-stat-icon tx-rose">↗</span><div><span class="tx-stat-label">Payments (draft)</span><strong id="txPaymentTotal">—</strong><small>Not deducted from ledger</small></div></div>
+    <div class="tx-stat"><span class="tx-stat-icon tx-sky">⇄</span><div><span class="tx-stat-label">Transfers (draft)</span><strong id="txTransferTotal">—</strong><small>No inter-account movement</small></div></div>
+  </div>
+
+  <section class="tx-register" aria-label="Cash transaction draft register">
+    <div class="tx-register-top">
+      <div><span class="tx-eyebrow tx-muted">TRANSACTION REGISTER</span><h2>Recent entries</h2><p>Search, review and manage your company's transaction drafts.</p></div>
+      <div class="tx-top-controls"><span class="tx-count" id="txCount" aria-live="polite">Loading…</span><button class="tx-icon-button" id="txRefresh" type="button" title="Refresh" aria-label="Refresh transactions">↻</button></div>
+    </div>
+    <div class="tx-filters">
+      <label class="tx-filter tx-search"><span>Search transactions</span><span class="tx-field-shell"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="txSearch" type="search" placeholder="Reference, account, or note…" autocomplete="off"></span></label>
+      <label class="tx-filter"><span>Type</span><select id="txType"><option value="all">All types</option><option value="CASH">Cash</option><option value="TRANSFER">Transfer</option></select></label>
+      <label class="tx-filter"><span>Status</span><select id="txStatus"><option value="all">All statuses</option><option value="DRAFT">Draft</option><option value="VOID">Voided</option></select></label>
+      <label class="tx-filter"><span>Sort</span><select id="txSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="amount_desc">Amount: high</option><option value="amount_asc">Amount: low</option></select></label>
+    </div>
+    <div class="tx-date-filters">
+      <label class="tx-filter"><span>From date</span><input id="txFrom" type="date"></label>
+      <label class="tx-filter"><span>To date</span><input id="txTo" type="date"></label>
+      <button type="button" id="txClear" class="tx-btn tx-btn-ghost">Clear filters</button>
+    </div>
+
+    <div class="tx-table-frame" id="txTableFrame">
+      <table class="tx-table" aria-label="Cash transaction drafts">
+        <thead><tr><th>Reference</th><th>Date</th><th>Type</th><th>Account / Transfer</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="txRows"></tbody>
+      </table>
+    </div>
+    <div id="txCards" class="tx-mobile-cards" aria-label="Transaction cards"></div>
+    <div id="txSkeleton" class="tx-skeleton" role="status" aria-label="Loading transaction drafts">
+      <div class="tx-skeleton-line"></div><div class="tx-skeleton-line"></div><div class="tx-skeleton-line"></div>
+    </div>
+    <div id="txEmpty" class="tx-state" hidden><span class="tx-state-symbol">▤</span><h3>No matching transactions</h3><p>Adjust your filters or create your first draft entry.</p></div>
+    <div id="txError" class="tx-state tx-error" role="alert" hidden><span class="tx-state-symbol">!</span><h3>Unable to load transactions</h3><p id="txErrorMessage">Please check your connection and retry.</p><button type="button" id="txRetry" class="tx-btn tx-btn-primary">Try again</button></div>
+    <div id="txMoreLoading" class="tx-more-loading" hidden>Loading more transactions…</div>
+    <div id="txEnd" class="tx-end" hidden>All matching entries loaded</div>
+    <div id="txSentinel" class="tx-sentinel" aria-hidden="true"></div>
+    <div class="tx-fallback-wrap"><button type="button" id="txLoadMore" class="tx-btn tx-btn-ghost" hidden>Load more</button></div>
+  </section>
+
+  <dialog id="txDialog" class="tx-dialog" aria-labelledby="txDialogTitle">
+    <div class="tx-dialog-head"><div><span class="tx-eyebrow tx-muted">CONNECTED CASH DRAFT</span><h2 id="txDialogTitle">New transaction</h2><p>Choose existing company accounts.</p></div><button type="button" class="tx-dialog-close" data-close="txDialog" aria-label="Close">×</button></div>
+    <form id="txForm" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="id" id="txId"><input type="hidden" name="version" id="txVersion">
+      <div id="txFormError" class="tx-form-error" role="alert" hidden></div>
+      <div class="tx-form-grid">
+        <label class="tx-input"><span>Transaction date <em>*</em></span><input type="date" name="transaction_date" id="txDate" required></label>
+        <label class="tx-input"><span>Transaction type <em>*</em></span><select name="entry_type" id="txEntryType" required><option value="CASH">Cash transaction</option><option value="TRANSFER">Account transfer</option></select></label>
+        <label class="tx-input" id="txDirectionWrap"><span>Transaction mode <em>*</em></span><select name="direction" id="txDirection" required><option value="PAYMENT">Payment</option><option value="RECEIVE">Receive</option><option value="TRANSFER" hidden>Transfer</option></select></label>
+        <div class="tx-input tx-picker-wrap" data-picker="account"><label for="txAccountSearch" id="txAccountLabel">Account <em>*</em></label><input name="account" type="hidden" id="txAccount"><input type="search" id="txAccountSearch" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="txAccountOptions" placeholder="Search by name or account no." autocomplete="off"><div class="tx-options" id="txAccountOptions" role="listbox" hidden></div></div>
+        <div class="tx-input tx-picker-wrap" data-picker="transfer_account" id="txDestinationWrap" hidden><label for="txDestinationSearch">Destination account <em>*</em></label><input name="transfer_account" type="hidden" id="txDestination"><input type="search" id="txDestinationSearch" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="txDestinationOptions" placeholder="Search destination account" autocomplete="off"><div class="tx-options" id="txDestinationOptions" role="listbox" hidden></div></div>
+        <label class="tx-input"><span>Amount (BDT) <em>*</em></span><input name="amount" id="txAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></label>
+        <label class="tx-input tx-full"><span>Description / reference note</span><textarea name="description" id="txDescription" rows="3" maxlength="3000" placeholder="Write a clear reason for this draft…"></textarea></label>
+      </div>
+      <div class="tx-form-note">This action creates or updates an <strong>unposted draft</strong>. It does not affect accounting or inventory balances.</div>
+      <div class="tx-dialog-actions"><button type="button" class="tx-btn tx-btn-ghost" data-close="txDialog">Cancel</button><button type="submit" class="tx-btn tx-btn-primary" id="txSave">Save draft</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="txVoidDialog" class="tx-dialog tx-void-dialog" aria-labelledby="txVoidTitle">
+    <div class="tx-dialog-head"><div><span class="tx-eyebrow tx-muted">AUDIT-SAFE CORRECTION</span><h2 id="txVoidTitle">Void this draft?</h2><p>Entries are retained in the activity history.</p></div><button type="button" class="tx-dialog-close" data-close="txVoidDialog" aria-label="Close">×</button></div>
+    <form id="txVoidForm">
+      {% csrf_token %}
+      <p class="tx-void-reference" id="txVoidReference"></p>
+      <label class="tx-input"><span>Reason for voiding <em>*</em></span><textarea name="reason" id="txVoidReason" rows="3" maxlength="300" minlength="3" required placeholder="Why is this draft no longer valid?"></textarea></label>
+      <div class="tx-dialog-actions"><button type="button" class="tx-btn tx-btn-ghost" data-close="txVoidDialog">Cancel</button><button type="submit" class="tx-btn tx-btn-danger" id="txVoidSubmit">Void draft</button></div>
+    </form>
+  </dialog>
+
+  <div id="txToast" class="tx-toast" role="status" aria-live="polite" hidden></div>
+</section>
+<script defer src="{% static 'erp_transactions/cash.js' %}?v=t01-1"></script>
+{% endblock %}

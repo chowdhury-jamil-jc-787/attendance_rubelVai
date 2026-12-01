@@ -1,0 +1,1166 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+{% block title %}{{ workflow_title }} | {{ company.name }}{% endblock %}
+{% block content %}
+<section id="twPage" hx-boost="false" data-workflow="{{ workflow }}" data-actor="{{ request.user.pk|default:user.pk }}"
+ data-create="{% if can_create_transaction %}1{% else %}0{% endif %}"
+ data-edit="{% if can_edit_transaction %}1{% else %}0{% endif %}"
+ data-delete="{% if can_void_transaction %}1{% else %}0{% endif %}"
+ data-review="{% if can_review_transaction %}1{% else %}0{% endif %}">
+<style>
+#twPage {
+  --tr-bg: #f5f7fc;
+  --tr-surface: #ffffff;
+  --tr-surface-soft: #f8faff;
+  --tr-text: #16233b;
+  --tr-muted: #637188;
+  --tr-border: #dce4f1;
+  --tr-border-strong: #bdcee6;
+  --tr-primary: #485de6;
+  --tr-primary-hover: #344acb;
+  --tr-green: #159978;
+  --tr-red: #d84b63;
+  --tr-orange: #c98724;
+  --tr-shadow: 0 12px 35px rgba(22,37,76,.065);
+  --tr-elevated: 0 22px 60px rgba(22,37,76,.14);
+
+  color: var(--tr-text);
+  width: 100%;
+  min-width: 0;
+  padding: clamp(12px,2.2vw,30px);
+  padding-bottom: 50px;
+  font-family: inherit;
+  isolation: isolate;
+}
+
+:is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #twPage {
+  --tr-bg: #101828;
+  --tr-surface: #192438;
+  --tr-surface-soft: #202d43;
+  --tr-text: #f0f5ff;
+  --tr-muted: #a8b8d1;
+  --tr-border: #35445e;
+  --tr-border-strong: #536884;
+  --tr-primary: #8195ff;
+  --tr-primary-hover: #a0afff;
+  --tr-green: #59d9b5;
+  --tr-red: #ff8797;
+  --tr-orange: #f4c273;
+  --tr-shadow: 0 12px 35px rgba(0,0,0,.16);
+  --tr-elevated: 0 24px 70px rgba(0,0,0,.35);
+}
+
+#twPage *,
+#twPage *::before,
+#twPage *::after {
+  box-sizing: border-box;
+}
+
+#twPage button,
+#twPage input,
+#twPage select,
+#twPage textarea {
+  font: inherit;
+}
+
+#twPage button {
+  cursor: pointer;
+}
+
+#twPage button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+#twPage [hidden] {
+  display: none !important;
+}
+
+#twPage .tr-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: var(--tr-muted);
+}
+
+#twPage .tr-breadcrumb a {
+  text-decoration: none;
+  color: var(--tr-muted);
+}
+
+#twPage .tr-breadcrumb a:hover {
+  color: var(--tr-primary);
+}
+
+#twPage .tr-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  min-height: 205px;
+  padding: clamp(23px,4vw,42px);
+  margin-bottom: 22px;
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 80% 20%,rgba(180,205,255,.28),transparent 33%),
+    linear-gradient(125deg,#18264f 0%,#344ab8 60%,#5269ed 100%);
+  box-shadow: 0 25px 50px rgba(48,72,175,.19);
+}
+
+#twPage .tr-hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+
+#twPage .tr-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 750;
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .86;
+}
+
+#twPage .tr-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7ef3c7;
+  box-shadow: 0 0 0 5px rgba(126,243,199,.12);
+}
+
+#twPage .tr-hero h1 {
+  margin: 14px 0 10px;
+  font-size: clamp(28px,3vw,42px);
+  font-weight: 850;
+  letter-spacing: -.04em;
+  line-height: 1.12;
+}
+
+#twPage .tr-hero p {
+  margin: 0;
+  max-width: 560px;
+  color: #dce5ff;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#twPage .tr-hero-actions {
+  margin-top: 21px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#twPage .tr-hero-art {
+  position: relative;
+  flex-shrink: 0;
+  width: 155px;
+  height: 155px;
+  perspective: 500px;
+}
+
+#twPage .tr-cube {
+  width: 110px;
+  height: 110px;
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(255,255,255,.52);
+  border-radius: 23px;
+  transform: rotate(-18deg) skew(-5deg,5deg);
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.32),
+    rgba(255,255,255,.035)
+  );
+  box-shadow:
+    16px 20px 0 -3px rgba(191,216,255,.13),
+    30px 35px 0 -8px rgba(255,255,255,.07),
+    12px 25px 45px rgba(10,17,73,.2);
+  display: grid;
+  place-items: center;
+  transition: transform .35s ease;
+}
+
+#twPage .tr-cube span {
+  font-size: 25px;
+  font-weight: 900;
+  color: white;
+  letter-spacing: -.08em;
+}
+
+#twPage .tr-hero:hover .tr-cube {
+  transform: rotate(-12deg) skew(-5deg,5deg) translateY(-5px);
+}
+
+#twPage .tr-btn {
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid var(--tr-border-strong);
+  border-radius: 11px;
+  background: var(--tr-surface);
+  color: var(--tr-text);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 750;
+  font-size: 12px;
+  transition:
+    background .17s ease,
+    border-color .17s ease,
+    transform .17s ease,
+    box-shadow .17s ease;
+}
+
+#twPage .tr-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--tr-primary);
+  box-shadow: 0 7px 18px rgba(50,70,140,.12);
+}
+
+#twPage .tr-btn:active:not(:disabled) {
+  transform: translateY(0) scale(.98);
+}
+
+#twPage .tr-btn-primary {
+  background: #485de6;
+  border-color: #485de6;
+  color: #fff;
+}
+
+#twPage .tr-btn-primary:hover:not(:disabled) {
+  background: #344acb;
+  color: #fff;
+}
+
+#twPage .tr-hero .tr-btn-secondary {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.32);
+  color: #fff;
+}
+
+#twPage .tr-btn-danger {
+  color: #fff;
+  border-color: #c83d57;
+  background: #c83d57;
+}
+
+#twPage .tr-btn-small {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+
+#twPage .tr-stats {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+#twPage .tr-stat {
+  position: relative;
+  border: 1px solid var(--tr-border);
+  border-radius: 18px;
+  background: var(--tr-surface);
+  padding: 19px;
+  box-shadow: var(--tr-shadow);
+  overflow: hidden;
+  transition: transform .2s ease,box-shadow .2s ease;
+}
+
+#twPage .tr-stat:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--tr-elevated);
+}
+
+#twPage .tr-stat::after {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 24px;
+  top: -55px;
+  right: -40px;
+  transform: rotate(30deg);
+  background: color-mix(in srgb,var(--tr-primary) 9%,transparent);
+}
+
+#twPage .tr-stat-label {
+  color: var(--tr-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#twPage .tr-stat-number {
+  margin-top: 9px;
+  font-size: clamp(21px,2.4vw,31px);
+  line-height: 1.1;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+#twPage .tr-stat-note {
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--tr-muted);
+}
+
+#twPage .tr-panel {
+  background: var(--tr-surface);
+  border: 1px solid var(--tr-border);
+  border-radius: 20px;
+  box-shadow: var(--tr-shadow);
+  padding: clamp(14px,2vw,22px);
+  margin-bottom: 18px;
+}
+
+#twPage .tr-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+#twPage h2,
+#twPage h3 {
+  margin: 0;
+  color: var(--tr-text);
+}
+
+#twPage .tr-panel-heading h2 {
+  font-size: 17px;
+  letter-spacing: -.025em;
+  font-weight: 800;
+}
+
+#twPage .tr-panel-heading p {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--tr-muted);
+}
+
+#twPage .tr-filters {
+  display: grid;
+  grid-template-columns:
+    minmax(180px,1.6fr)
+    repeat(3,minmax(125px,1fr))
+    minmax(130px,1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+#twPage .tr-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+#twPage .tr-field > label,
+#twPage .tr-field > span.tr-label {
+  font-size: 11px;
+  color: var(--tr-muted);
+  font-weight: 750;
+}
+
+#twPage .tr-input,
+#twPage .tr-select,
+#twPage .tr-textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--tr-border-strong);
+  border-radius: 10px;
+  outline: none;
+  background: var(--tr-surface);
+  color: var(--tr-text);
+  font-size: 12px;
+  transition: border-color .18s ease,box-shadow .18s ease;
+}
+
+#twPage .tr-input:focus,
+#twPage .tr-select:focus,
+#twPage .tr-textarea:focus {
+  border-color: var(--tr-primary);
+  box-shadow: 0 0 0 3px color-mix(
+    in srgb,var(--tr-primary) 15%,transparent
+  );
+}
+
+#twPage .tr-input::placeholder,
+#twPage .tr-textarea::placeholder {
+  color: var(--tr-muted);
+  opacity: .77;
+}
+
+#twPage .tr-textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+#twPage .tr-table-frame {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--tr-border-strong);
+  border-radius: 13px;
+}
+
+#twPage .tr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+#twPage .tr-table th,
+#twPage .tr-table td {
+  border: 1px solid var(--tr-border);
+  padding: 12px 9px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+#twPage .tr-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--tr-muted);
+  background: var(--tr-surface-soft);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#twPage .tr-table tbody tr {
+  transition: background .18s ease;
+}
+
+#twPage .tr-table tbody tr:hover {
+  background: var(--tr-surface-soft);
+}
+
+#twPage .tr-ref {
+  font-weight: 800;
+  color: var(--tr-primary);
+}
+
+#twPage .tr-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#twPage .tr-badge.purchase {
+  color: var(--tr-primary);
+}
+
+#twPage .tr-badge.sale {
+  color: var(--tr-green);
+}
+
+#twPage .tr-badge.void {
+  color: var(--tr-red);
+}
+
+#twPage .tr-badge.draft {
+  color: var(--tr-orange);
+}
+
+#twPage .tr-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#twPage .tr-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--tr-border);
+  background: var(--tr-surface-soft);
+  color: var(--tr-text);
+  font-size: 15px;
+  transition: transform .16s ease,border-color .16s ease;
+}
+
+#twPage .tr-icon-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--tr-primary);
+}
+
+#twPage .tr-cards {
+  display: none;
+  gap: 12px;
+}
+
+#twPage .tr-mobile-card {
+  background: var(--tr-surface-soft);
+  border: 1px solid var(--tr-border);
+  border-radius: 15px;
+  padding: 14px;
+}
+
+#twPage .tr-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+#twPage .tr-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+
+#twPage .tr-card-grid > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#twPage .tr-card-grid small {
+  display: block;
+  color: var(--tr-muted);
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+#twPage .tr-card-grid strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#twPage .tr-card-footer {
+  margin-top: 14px;
+  border-top: 1px solid var(--tr-border);
+  padding-top: 12px;
+}
+
+#twPage .tr-empty,
+#twPage .tr-error {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--tr-muted);
+  font-size: 13px;
+}
+
+#twPage .tr-empty strong,
+#twPage .tr-error strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--tr-text);
+  font-size: 16px;
+}
+
+#twPage .tr-skeleton {
+  padding: 14px;
+  border: 1px solid var(--tr-border);
+  border-radius: 10px;
+  background: var(--tr-surface-soft);
+  margin-bottom: 8px;
+}
+
+#twPage .tr-shimmer {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--tr-border) 25%,
+    var(--tr-surface) 50%,
+    var(--tr-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: trShimmer 1.4s linear infinite;
+}
+
+@keyframes trShimmer {
+  to { background-position: -200% 0; }
+}
+
+#twPage .tr-end {
+  padding: 20px;
+  color: var(--tr-muted);
+  text-align: center;
+  font-size: 11px;
+}
+
+#twPage .tr-sentinel {
+  height: 1px;
+}
+
+#twPage .tr-dialog {
+  width: min(1060px,calc(100% - 20px));
+  max-height: min(94dvh,950px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--tr-border);
+  border-radius: 21px;
+  background: var(--tr-surface);
+  color: var(--tr-text);
+  box-shadow: 0 35px 90px rgba(0,0,0,.3);
+  overflow: auto;
+}
+
+#twPage .tr-dialog::backdrop {
+  background: rgba(9,17,39,.7);
+  backdrop-filter: blur(4px);
+}
+
+#twPage .tr-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  padding: 20px 24px;
+  background: var(--tr-surface);
+  border-bottom: 1px solid var(--tr-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+#twPage .tr-dialog-header h2 {
+  font-size: 19px;
+  font-weight: 850;
+}
+
+#twPage .tr-dialog-body {
+  padding: 24px;
+}
+
+#twPage .tr-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 15px;
+}
+
+#twPage .tr-form-section {
+  margin: 24px 0 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#twPage .tr-form-section h3 {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#twPage .tr-line-list {
+  display: grid;
+  gap: 10px;
+}
+
+#twPage .tr-line {
+  display: grid;
+  grid-template-columns:
+    minmax(150px,2fr)
+    minmax(88px,1fr)
+    minmax(75px,.8fr)
+    minmax(90px,.9fr)
+    minmax(85px,.9fr)
+    minmax(95px,1fr)
+    38px;
+  align-items: end;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid var(--tr-border);
+  background: var(--tr-surface-soft);
+  border-radius: 13px;
+}
+
+#twPage .tr-line .tr-input,
+#twPage .tr-line .tr-select {
+  min-height: 39px;
+}
+
+#twPage .tr-totals {
+  display: grid;
+  grid-template-columns: 1fr minmax(220px,330px);
+  margin-top: 19px;
+  gap: 20px;
+}
+
+#twPage .tr-total-card {
+  border: 1px solid var(--tr-border);
+  border-radius: 15px;
+  padding: 16px;
+  background: var(--tr-surface-soft);
+}
+
+#twPage .tr-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tr-border);
+  font-size: 12px;
+}
+
+#twPage .tr-total-row:last-child {
+  border-bottom: 0;
+  font-size: 18px;
+  font-weight: 850;
+}
+
+#twPage .tr-dialog-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding: 15px 24px;
+  background: var(--tr-surface);
+  border-top: 1px solid var(--tr-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#twPage .tr-lookup {
+  position: relative;
+  min-width: 0;
+}
+
+#twPage .tr-lookup-results {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 5px;
+  background: var(--tr-surface);
+  border: 1px solid var(--tr-border-strong);
+  box-shadow: var(--tr-elevated);
+}
+
+#twPage .tr-lookup-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--tr-text);
+  background: transparent;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+#twPage .tr-lookup-option:hover,
+#twPage .tr-lookup-option:focus {
+  background: var(--tr-surface-soft);
+  outline: 1px solid var(--tr-border);
+}
+
+#twPage .tr-form-error {
+  border: 1px solid var(--tr-red);
+  color: var(--tr-red);
+  background: var(--tr-surface-soft);
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  margin-top: 14px;
+  white-space: pre-line;
+}
+
+#twPage .tr-toast {
+  position: fixed;
+  z-index: 9999;
+  right: 24px;
+  bottom: 24px;
+  max-width: min(370px,calc(100vw - 30px));
+  border-radius: 13px;
+  padding: 15px 20px;
+  color: white;
+  background: #263a69;
+  box-shadow: 0 15px 35px rgba(0,0,0,.25);
+  font-size: 12px;
+  font-weight: 750;
+  animation: trEnter .2s ease;
+}
+
+@keyframes trEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#twPage .tr-spin {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: trRotate .7s linear infinite;
+}
+
+@keyframes trRotate {
+  to { transform: rotate(360deg); }
+}
+
+#twPage button:focus-visible,
+#twPage a:focus-visible {
+  outline: 3px solid var(--tr-primary);
+  outline-offset: 3px;
+}
+
+@media(max-width:1100px) {
+  #twPage .tr-filters {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #twPage .tr-line {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #twPage .tr-line > .tr-field:first-of-type {
+    grid-column: span 2;
+  }
+}
+
+@media(max-width:920px) {
+  #twPage .tr-table-frame {
+    display: none;
+  }
+  #twPage .tr-cards {
+    display: grid;
+  }
+  #twPage .tr-form-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:650px) {
+  #twPage .tr-hero-art {
+    display: none;
+  }
+  #twPage .tr-hero {
+    border-radius: 17px;
+  }
+  #twPage .tr-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  #twPage .tr-filters,
+  #twPage .tr-form-grid,
+  #twPage .tr-totals {
+    grid-template-columns: 1fr;
+  }
+  #twPage .tr-line {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  #twPage .tr-line > .tr-field:first-of-type {
+    grid-column: span 2;
+  }
+  #twPage .tr-dialog-body {
+    padding: 14px;
+  }
+  #twPage .tr-dialog-header,
+  #twPage .tr-dialog-footer {
+    padding: 14px;
+  }
+  #twPage .tr-dialog-footer .tr-btn {
+    flex: 1;
+  }
+}
+
+@media(max-width:390px) {
+  #twPage .tr-card-grid {
+    grid-template-columns: 1fr;
+  }
+  #twPage .tr-line {
+    grid-template-columns: 1fr;
+  }
+  #twPage .tr-line > .tr-field:first-of-type {
+    grid-column: auto;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #twPage *,
+  #twPage *::before,
+  #twPage *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* T04: use available workspace width, not viewport width alone. */
+#twPage { container: tw-workspace / inline-size; box-sizing:border-box; }
+#twPage .tr-filters { grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); }
+#twPage .tr-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#twPage .tr-table-frame { overflow:visible; }
+#twPage .tr-table { table-layout:fixed; }
+#twPage .tr-table th, #twPage .tr-table td { white-space:normal; overflow-wrap:anywhere; }
+#twPage .tr-table th { position:static; }
+#twPage .tr-table th:first-child { width:17%; }
+#twPage .tr-table th:last-child { width:15%; }
+#twPage .tr-line { grid-template-columns:minmax(150px,1.7fr) repeat(3,minmax(90px,1fr)) 36px; }
+#twPage .tr-line .tr-line-note { grid-column:1/-1; }
+#twPage .tr-line > .tr-field:first-of-type { grid-column:auto; }
+#twPage .tr-lookup-results { animation:trEnter .15s ease; }
+#twPage .tr-lookup-option[aria-selected="true"] { background:var(--tr-surface-soft); outline:1px solid var(--tr-primary); }
+#twPage .tr-lookup-msg { padding:10px; color:var(--tr-muted); font-size:11px; }
+#twPage .tr-dialog[open] { animation:trDialogEnter .2s ease; }
+#twPage .tr-stat { animation:trEnter .28s ease both; }
+#twPage .tr-stat:nth-child(2) { animation-delay:.05s; }
+#twPage .tr-stat:nth-child(3) { animation-delay:.10s; }
+#twPage .tr-line [data-line-total] { display:flex; align-items:center; justify-content:center; font-weight:800; overflow-wrap:anywhere; min-height:39px; }
+#twPage .tr-skeleton-cell { padding:13px 8px; }
+#twPage .tr-detail-meta { color:var(--tr-muted); font-size:12px; line-height:1.65; overflow-wrap:anywhere; margin:0 0 16px; }
+#twPage .tr-hint { font-size:11px; line-height:1.65; color:var(--tr-muted); }
+#twPage .tr-filter-clear { align-self:end; }
+#twPage .tr-lookup-input[aria-invalid="true"], #twPage [aria-invalid="true"] { border-color:var(--tr-red); }
+#twPage .tr-table-frame .tr-actions { gap:4px; }
+#twPage .tr-dialog .tr-total-card strong { overflow-wrap:anywhere; min-width:0; }
+#twPage .tr-total-row { text-align:right; }
+#twPage .tr-total-row span { text-align:left; }
+#twPage .tr-dialog-footer { justify-content:flex-end; }
+#twPage .tr-card-top strong { overflow-wrap:anywhere; min-width:0; }
+#twPage .tr-loading-text { text-align:center; color:var(--tr-muted); font-size:12px; padding:12px; }
+@keyframes trDialogEnter { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@container tw-workspace (max-width:900px) {
+  #twPage .tr-table-frame { display:none; }
+  #twPage .tr-cards { display:grid; }
+  #twPage .tr-hero-art { display:none; }
+}
+@container tw-workspace (max-width:550px) {
+  #twPage .tr-stats { grid-template-columns:1fr; }
+  #twPage .tr-filters { grid-template-columns:1fr; }
+  #twPage .tr-hero-actions > * { flex:1 1 100%; }
+}
+@media(max-width:820px) {
+  #twPage .tr-line { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #twPage .tr-line > .tr-field:first-of-type { grid-column:1/-1; }
+  #twPage .tr-line .tr-line-note { grid-column:1/-1; }
+}
+@media(max-width:460px) {
+  #twPage .tr-line, #twPage .tr-card-grid { grid-template-columns:1fr; }
+  #twPage .tr-line > .tr-field:first-of-type { grid-column:auto; }
+  #twPage .tr-total-row { flex-wrap:wrap; }
+}
+
+#twPage .tr-line { display:block; padding:16px; }
+#twPage .tr-line-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+#twPage .tr-line-grid, #twPage .tr-form-grid, #twPage .tr-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:12px; align-items:start; }
+#twPage .tr-field-wide { grid-column:1/-1; }
+#twPage .tr-field { overflow-wrap:anywhere; }
+#twPage .tr-field small { color:var(--tr-muted); font-size:11px; line-height:1.5; }
+#twPage .tr-lookup-wrap { display:flex; align-items:center; gap:5px; min-width:0; }
+#twPage .tr-lookup-wrap input { flex:1; min-width:0; }
+#twPage .tr-lookup-wrap button { flex:none; }
+#twPage .tr-lookup-results { z-index:40; }
+#twPage .tr-lookup-option { cursor:pointer; }
+#twPage .tr-line-summary { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--tr-border); color:var(--tr-muted); font-size:12px; }
+#twPage .tr-line-summary strong { color:var(--tr-text); font-size:15px; overflow-wrap:anywhere; }
+#twPage .tr-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr)); gap:10px; margin:16px 0; }
+#twPage .tr-metric { border:1px solid var(--tr-border); border-radius:12px; padding:12px; background:var(--tr-surface-soft); min-width:0; }
+#twPage .tr-metric small { color:var(--tr-muted); font-size:11px; display:block; }
+#twPage .tr-metric strong { font-size:16px; display:block; margin-top:6px; overflow-wrap:anywhere; }
+#twPage .tr-field input[type=checkbox] { width:19px; height:19px; accent-color:var(--tr-primary); }
+#twPage .tr-form-error { overflow-wrap:anywhere; }
+#twPage .tr-filter-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+#twPage .tr-table th:first-child { width:auto; } #twPage .tr-table th:last-child { width:110px; }
+#twPage .tr-table td { font-size:12px; }
+#twPage .tr-table td .tr-ref { overflow-wrap:anywhere; }
+#twPage .tr-detail-meta { margin-bottom:12px; }
+#twPage .tr-dialog fieldset { border:0; padding:0; margin:0; min-width:0; }
+#twPage .tr-dialog .tr-form-error { margin:0 0 14px; }
+#twPage .tr-register-loading { padding:12px 0; }
+#twPage .tr-role-select { width:auto; max-width:100%; min-width:0; }
+#twPage .tr-hero h1 { overflow-wrap:anywhere; }
+@container tw-workspace (max-width:1000px) { #twPage .tr-table-frame { display:none; } #twPage .tr-cards { display:grid; } }
+@media(max-width:600px) { #twPage .tr-line-grid, #twPage .tr-form-grid, #twPage .tr-filters { grid-template-columns:1fr; } #twPage .tr-line { padding:12px; } }
+@media(prefers-reduced-motion:reduce) { #twPage *, #twPage *::before, #twPage *::after { animation:none!important; transition:none!important; } }
+</style>
+<style>
+#twPage .tw-summary {grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));}
+#twPage .tw-summary .tr-stat-number {font-size:clamp(22px,3vw,30px);}
+#twPage .tw-notice {border:1px solid var(--tr-border); border-left:3px solid var(--tr-primary); border-radius:12px; padding:12px 15px; background:var(--tr-surface-soft); margin:12px 0; color:var(--tr-muted); font-size:13px;line-height:1.6;}
+#twPage .tw-detail {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:12px 0;}
+#twPage .tw-detail>div {border:1px solid var(--tr-border);border-radius:10px;padding:10px;min-width:0;overflow-wrap:anywhere;}
+#twPage .tw-detail small {display:block;color:var(--tr-muted);margin-bottom:5px;font-size:11px;}
+#twPage .tw-detail strong {white-space:pre-wrap;font-size:13px;font-weight:600;}
+#twPage .tw-badge {display:inline-flex;padding:5px 9px;border:1px solid var(--tr-border);border-radius:99px;background:var(--tr-surface-soft);font-size:11px;line-height:1.4;font-weight:700;color:var(--tr-muted);}
+#twPage .tw-badge.good {color:var(--tr-green);border-color:var(--tr-green);}
+#twPage .tw-badge.wait {color:var(--tr-orange);border-color:var(--tr-orange);}
+#twPage .tw-badge.bad {color:var(--tr-red);border-color:var(--tr-red);}
+#twPage .tr-table th:last-child {width:132px;}
+#twPage .tr-actions {flex-wrap:wrap;}
+#twPage .tr-form-error {white-space:pre-wrap;}
+#twPage .tw-detail-heading {font-size:15px;margin:18px 0 8px;font-weight:700;}
+#twPage .tr-card-grid>div {min-width:0;overflow-wrap:anywhere;}
+#twPage .tr-field input[disabled],#twPage .tr-field select[disabled] {opacity:.75;}
+#twPage .tr-stat:nth-child(n+4) {animation-delay:.12s;}
+#twPage .tr-lookup-option {overflow-wrap:anywhere;}
+</style>
+<nav class="tr-breadcrumb" aria-label="Breadcrumb">
+ <a href="{% url 'companies:list' %}">Companies</a><span>/</span><a href="{% url 'companies:detail' company.slug %}">{{ company.name }}</a><span>/</span><a href="{% url 'companies:transaction' company.slug %}">Transactions</a><span>/</span><strong>{{ workflow_title }}</strong>
+</nav>
+<header class="tr-hero">
+ <div class="tr-hero-copy"><div class="tr-eyebrow"><span class="tr-pulse"></span> Company workspace / Transactions</div><h1>{{ workflow_title }}</h1><p id="twIntro">Manage company-specific workflow records. No financial or inventory posting is performed.</p><div class="tr-hero-actions">{% if can_create_transaction %}<button class="tr-btn tr-btn-primary" id="twNew" type="button" disabled>+ New record</button>{% endif %}<a class="tr-btn tr-btn-secondary" href="{% url 'companies:transaction' company.slug %}">Transaction Home</a></div></div><div class="tr-hero-art" aria-hidden="true"><div class="tr-cube"><span>WF</span></div></div>
+</header>
+<section class="tr-stats tw-summary" id="twStats" aria-label="Filtered workflow summary"></section>
+<section class="tr-panel">
+ <div class="tr-panel-heading"><div><h2>Search &amp; filters</h2><p>Find records in the current company.</p></div><button class="tr-btn" id="twRefresh" type="button">&#8635; Refresh</button></div>
+ <div class="tr-filters" id="twFilters">
+  <div class="tr-field"><label for="twSearch">Search</label><input id="twSearch" class="tr-input" type="search" autocomplete="off" maxlength="110" placeholder="Search records..."></div>
+  <div class="tr-field" id="twStatusWrap"><label for="twStatus">Status</label><select id="twStatus" class="tr-select"><option value="all">All statuses</option></select></div>
+  <div class="tr-field"><label for="twFrom">From date</label><input id="twFrom" type="date" class="tr-input"></div>
+  <div class="tr-field"><label for="twTo">To date</label><input id="twTo" type="date" class="tr-input"></div>
+  <div class="tr-field"><label for="twSort">Sort</label><select id="twSort" class="tr-select"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
+ </div><div class="tr-filter-actions"><button id="twClear" class="tr-btn tr-btn-small" type="button">Clear filters</button></div>
+</section>
+<section class="tr-panel" aria-label="Workflow register">
+ <div class="tr-panel-heading"><div><h2>{{ workflow_title }} records</h2><p id="twCount" aria-live="polite">Loading workflow configuration...</p></div></div>
+ <div class="tr-table-frame"><table class="tr-table"><thead><tr id="twHead"></tr></thead><tbody id="twRows"></tbody></table></div><div class="tr-cards" id="twCards"></div>
+ <div class="tr-register-loading" id="twLoading" role="status"><div class="tr-loading-text">Loading records...</div><div class="tr-skeleton"><div class="tr-shimmer"></div></div></div>
+ <div class="tr-empty" id="twEmpty" hidden><strong>No matching records</strong><p>Create a record or change your search filters.</p></div>
+ <div class="tr-error" id="twError" role="alert" hidden><strong>Unable to load workflow</strong><p id="twErrorText"></p><button id="twRetry" class="tr-btn" type="button">Retry</button></div>
+ <div class="tr-end" id="twEnd" hidden>All matching records loaded.</div><div class="tr-sentinel" id="twSentinel"></div><div style="text-align:center"><button class="tr-btn" id="twMore" type="button" hidden>Load more</button></div>
+</section>
+<dialog id="twEditor" class="tr-dialog" aria-labelledby="twTitle">
+ <form id="twForm" method="post" novalidate>{% csrf_token %}
+ <div class="tr-dialog-header"><div><h2 id="twTitle">New record</h2><span class="tr-hint">Server validated &middot; No ledger or stock posting</span></div><button type="button" class="tr-icon-btn" data-close="editor" aria-label="Close editor">&times;</button></div>
+ <div class="tr-dialog-body"><div class="tr-form-error" id="twFormError" role="alert" tabindex="-1" hidden></div><div class="tw-notice" id="twEditorNote"></div>
+  <div id="twDetail" hidden></div>
+  <fieldset id="twFields"><div class="tr-form-grid" id="twHeader"></div>
+   <section id="twEntries" hidden><div class="tr-form-section"><div><h3>Proposed entries</h3><p class="tr-hint">Account entries use one debit or credit. Stock entries use signed quantities.</p></div><button class="tr-btn tr-btn-small" id="twAdd" type="button">+ Add entry</button></div><div class="tr-line-list" id="twEntryRows"></div></section>
+   <div class="tr-metrics" id="twMetrics"></div>
+  </fieldset>
+ </div><div class="tr-dialog-footer"><button type="button" class="tr-btn" data-close="editor" id="twCancel">Cancel</button><button class="tr-btn tr-btn-primary" id="twSave" type="submit">Save record</button></div>
+ </form>
+</dialog>
+<dialog id="twAction" class="tr-dialog" aria-labelledby="twActionTitle" style="width:min(560px,calc(100% - 20px))">
+ <form id="twActionForm" novalidate><div class="tr-dialog-header"><h2 id="twActionTitle">Record decision</h2><button class="tr-icon-btn" type="button" data-close="action" aria-label="Close">&times;</button></div>
+ <div class="tr-dialog-body"><div class="tw-notice" id="twActionNote"></div><div class="tr-form-grid" id="twActionFields"></div><div class="tr-form-error" id="twActionError" role="alert" tabindex="-1" hidden></div></div>
+ <div class="tr-dialog-footer"><button type="button" class="tr-btn" data-close="action">Cancel</button><button class="tr-btn tr-btn-primary" id="twConfirm" type="submit">Confirm</button></div></form>
+</dialog>
+<div class="tr-toast" id="twToast" role="status" hidden></div>
+<script>
+(()=>{
+ 'use strict';
+ const root=document.getElementById('twPage');if(!root||root.dataset.initialized)return;root.dataset.initialized='1';
+ const $=s=>root.querySelector(s), $$=s=>Array.from(root.querySelectorAll(s));
+ const make=(tag,cls,content)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=String(content);return e;};
+ const str=v=>v==null?'':String(v), text=v=>str(v)===''?'—':str(v), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const wf=root.dataset.workflow,actor=root.dataset.actor;
+ const labour=wf==='labour-rates', auth=['cash-authorization','inventory-authorization'].includes(wf), posting=wf==='posting-plans', recon=wf==='reconciliation';
+ if(!labour&&!auth&&!posting&&!recon)return;
+ const perms={create:root.dataset.create==='1',edit:root.dataset.edit==='1',remove:root.dataset.delete==='1',review:root.dataset.review==='1'};
+ const targets=['cash_transaction','purchase_sale','batch_transaction','purchase_mon','document'];
+ const editor=$('#twEditor'),actionDialog=$('#twAction'),form=$('#twForm');
+ const state={schema:null,initializing:false,rows:new Map(),page:1,more:true,loading:false,failed:false,epoch:0,controller:null,detailController:null,detailEpoch:0,header:new Map(),entries:[],filters:new Map(),actionFields:new Map(),editing:null,action:null,busy:false};
+ const config=labour?{intro:'Maintain company labour work rates. These rates do not create payroll payments.',newLabel:'New work rate',stats:[['total_count','Total rates'],['active_count','Active rates'],['inactive_count','Inactive rates']],statuses:[['active','Active'],['inactive','Inactive']],cols:[['work_name','Work'],['unit_name','Unit'],['rate','Rate'],['updated_at','Updated'],['is_active','Status']]}:auth?{intro:'Request or decide authorization for a specific transaction version. Approval does not post transactions.',newLabel:'New request',stats:[['total_count','Total requests'],['pending_count','Pending'],['approved_count','Approved'],['rejected_count','Rejected'],['cancelled_count','Cancelled']],statuses:[['PENDING','Pending'],['APPROVED','Approved'],['REJECTED','Rejected'],['CANCELLED','Cancelled']],cols:[['target_reference','Transaction'],['target_version','Version'],['requested_by_name','Requested by'],['requested_at','Requested'],['status','Status']]}:posting?{intro:'Prepare accounting and stock movement proposals, then review balanced plans. Reviewed plans are not actual postings.',newLabel:'New posting plan',stats:[['total_count','Total plans'],['draft_count','Draft plans'],['reviewed_count','Reviewed / unposted'],['cancelled_count','Cancelled']],statuses:[['DRAFT','Draft'],['REVIEWED','Reviewed (not posted)'],['CANCELLED','Cancelled']],cols:[['reference','Plan'],['target_reference','Transaction'],['posting_date','Proposed date'],['rule_version','Rule version'],['status','Status']]}:{intro:'Record observed evidence against a reviewed proposed entry. A matching comparison does not establish that a posting occurred.',newLabel:'New comparison',stats:[['total_count','Total comparisons'],['matched_count','Matched'],['difference_count','With differences']],statuses:[],cols:[['plan_name','Plan'],['basis','Basis'],['comparison_unit','Unit'],['expected_value','Expected'],['observed_value','Observed'],['difference','Difference'],['checked_at','Checked']]};
+ const columns=[...config.cols,['actions','Actions']];
+ const base=new URL(location.pathname.endsWith('/')?location.pathname:location.pathname+'/',location.origin);
+ const csrf=()=>form.querySelector('[name="csrfmiddlewaretoken"]').value;
+ let seq=0,searchTimer,toastTimer;
+ const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+ async function api(path,{params,body,signal}={}){const url=new URL(path,base);if(params)url.search=new URLSearchParams(params).toString();const headers={'Accept':'application/json','X-Requested-With':'XMLHttpRequest'};if(body)headers['X-CSRFToken']=csrf();const res=await fetch(url,{method:body?'POST':'GET',headers,body,signal,credentials:'same-origin',cache:'no-store'});let data;try{data=await res.json();}catch{throw new Error(res.status===403?'Permission denied.':res.status===404?'Record not found.':'Unexpected server response. Check your session.');}if(!res.ok||!data.success){const e=new Error(data.message||'Request failed.');e.details=data.errors;e.status=res.status;throw e;}return data;}
+ function notice(msg,error=false){const el=$('#twToast');clearTimeout(toastTimer);el.textContent=msg;el.style.background=error?'#a6324c':'#263b61';el.hidden=false;toastTimer=setTimeout(()=>el.hidden=true,4500);}
+ function errorBox(el,e){const messages=[];function walk(v,p=''){if(Array.isArray(v))v.forEach(x=>walk(x,p));else if(v&&typeof v==='object')Object.entries(v).forEach(([k,x])=>walk(x,k==='__all__'?p:k+': '));else if(v)messages.push(p+String(v));}walk(e.details);el.textContent=messages.length?[...new Set(messages)].join('\n'):e.message;el.hidden=false;el.focus();}
+ function scaled(v,places){const s=str(v).trim();if(!/^[+-]?\d+(?:\.\d+)?$/.test(s))return null;const neg=s.startsWith('-'),parts=s.replace(/^[+-]/,'').split('.');const fraction=parts[1]||'';if(fraction.length>places&&/[1-9]/.test(fraction.slice(places)))return null;const n=BigInt(parts[0])*10n**BigInt(places)+BigInt(fraction.slice(0,places).padEnd(places,'0')||'0');return neg?-n:n;}
+ function decimal(n,places){if(n===null)return '—';const sign=n<0n?'-':'';const v=(n<0n?-n:n).toString().padStart(places+1,'0');return sign+v.slice(0,-places)+'.'+v.slice(-places);}
+ const val=(map,k)=>map.get(k)?.value()||'';
+ function clearMap(map){for(const c of map.values())c.dispose();map.clear();}
+ function makeField(spec,data={},opts={}){
+  const {section='header',row=null,filter=false,onChange=()=>changed(spec.name,section,row)}=opts;
+  const id='twField'+(++seq),name=spec.name,wrap=make('div','tr-field');const label=make('label','',spec.label+(spec.required&&!filter?' *':''));label.htmlFor=id;
+  const initial=own(data,name)?data[name]:spec.initial;const locked=!!spec.disabled||(!filter&&section==='header'&&posting&&!!state.editing&&targets.includes(name));
+  let input,display,clearBtn,results,selection=null,controller,timer,epoch=0,options=[],active=-1;
+  function close(){clearTimeout(timer);controller?.abort();epoch++;if(results){results.hidden=true;display.setAttribute('aria-expanded','false');display.removeAttribute('aria-activedescendant');}active=-1;}
+  const c={spec,wrap,locked,enabled:!locked,dispose:close,value:()=>input.type==='checkbox'?(input.checked?'on':''):input.value,selected:()=>selection,invalid:()=>false,clear:()=>{if(input.type==='checkbox')input.checked=false;else input.value='';},set:v=>{input.value=str(v);},enable(enabled){c.enabled=!!enabled&&!locked;input.disabled=!c.enabled;if(display){display.disabled=!c.enabled;clearBtn.disabled=!c.enabled;}if(!c.enabled)close();}};
+  if(spec.type==='lookup'){
+   const holder=make('div','tr-lookup'),line=make('div','tr-lookup-wrap');display=make('input','tr-input tr-lookup-input');display.type='search';display.id=id;display.autocomplete='off';display.placeholder='Search '+spec.label.toLowerCase()+'...';display.setAttribute('role','combobox');display.setAttribute('aria-autocomplete','list');display.setAttribute('aria-expanded','false');
+   input=make('input');input.type='hidden';input.value=str(initial);display.value=input.value?str(data[name+'_name']||data[name+'_label']||'Record '+input.value):'';if(input.value)selection={id:input.value,name:display.value};
+   clearBtn=make('button','tr-icon-btn','×');clearBtn.type='button';clearBtn.setAttribute('aria-label','Clear '+spec.label);results=make('div','tr-lookup-results');results.id=id+'Results';results.hidden=true;results.setAttribute('role','listbox');display.setAttribute('aria-controls',results.id);line.append(display,clearBtn);holder.append(line,input,results);wrap.append(label,holder);
+   c.clear=()=>{selection=null;input.value='';display.value='';close();};c.invalid=()=>c.enabled&&!!display.value.trim()&&!input.value;c.set=()=>{throw new Error('Select a lookup item instead.');};
+   function pick(item){selection=item;input.value=str(item.id);display.value=str(item.name||item.reference||item.id);close();onChange();}
+   async function lookup(){if(!c.enabled||!wrap.isConnected||document.activeElement!==display)return;close();const token=++epoch;controller=new AbortController();results.hidden=false;display.setAttribute('aria-expanded','true');results.replaceChildren(make('div','tr-lookup-msg','Searching...'));const params={field:name,section:filter?'header':section,q:input.value?'':display.value.trim().slice(0,90)};if(!filter&&state.editing)params.id=state.editing.id;if(section==='line'&&row?.id)params.line_id=row.id;if(recon&&name==='entry')params.plan=val(state.header,'plan');try{const data=await api('lookup/',{params,signal:controller.signal});if(token!==epoch||!wrap.isConnected)return;results.replaceChildren();options=[];for(const item of data.items||[]){const b=make('div','tr-lookup-option',item.name||item.reference||item.id);b.id=id+'Opt'+options.length;b.setAttribute('role','option');b.setAttribute('aria-selected','false');const extra=item.code||item.number||item.account_number;if(extra&&extra!==item.name)b.append(make('small','',` · ${extra}`));b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>pick(item));options.push({b,item});results.append(b);}if(!options.length)results.append(make('div','tr-lookup-msg','No matching records.'));}catch(e){if(e.name!=='AbortError'&&token===epoch)results.replaceChildren(make('div','tr-lookup-msg',e.message));}}
+   display.addEventListener('input',()=>{selection=null;input.value='';close();onChange();timer=setTimeout(lookup,250);});display.addEventListener('focus',()=>{timer=setTimeout(lookup,100);});display.addEventListener('click',()=>{if(results.hidden){clearTimeout(timer);timer=setTimeout(lookup,100);}});display.addEventListener('blur',close);clearBtn.addEventListener('click',()=>{c.clear();onChange();display.focus();});
+   display.addEventListener('keydown',e=>{if(e.key==='Escape'&&!results.hidden){e.preventDefault();e.stopPropagation();close();return;}if(results.hidden||!options.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=e.key==='ArrowDown'?Math.min(active+1,options.length-1):Math.max(active-1,0);options.forEach(({b},i)=>b.setAttribute('aria-selected',String(i===active)));display.setAttribute('aria-activedescendant',options[active].b.id);options[active].b.scrollIntoView({block:'nearest'});}else if(e.key==='Enter'){e.preventDefault();if(active>=0)pick(options[active].item);else if(options.length===1)pick(options[0].item);}});
+  }else{
+   if(spec.type==='select'){input=make('select','tr-select');for(const opt of spec.choices||[]){const o=make('option','',opt.label);o.value=str(opt.value);input.append(o);}input.value=str(initial);if(input.selectedIndex<0)input.selectedIndex=0;}
+   else if(spec.type==='textarea'){input=make('textarea','tr-textarea');input.rows=3;input.value=str(initial);wrap.classList.add('tr-field-wide');}
+   else{input=make('input',spec.type==='checkbox'?'':'tr-input');input.type=spec.type||'text';if(spec.type==='checkbox')input.checked=initial===true||['true','1','on'].includes(str(initial));else if(spec.type==='date')input.value=str(initial).slice(0,10)||(name==='posting_date'?today():'');else if(spec.type==='datetime-local')input.value=str(initial).slice(0,16);else input.value=str(initial);}
+   input.id=id;input.autocomplete='off';input.required=!!spec.required&&!filter;for(const [k,a] of [['max_length','maxLength'],['min_length','minLength'],['min_value','min'],['max_value','max'],['step','step']])if(spec[k]!=null)input[a]=spec[k];if(spec.type==='number')input.addEventListener('wheel',()=>input.blur(),{passive:true});if(spec.type==='hidden')wrap.hidden=true;else wrap.append(label);wrap.append(input);input.addEventListener(['select','checkbox'].includes(spec.type)?'change':'input',onChange);
+  }
+  c.input=input;c.enable(!locked);if(spec.help_text&&!filter&&!wrap.hidden)wrap.append(make('small','',spec.help_text));return c;
+ }
+ function fields(container,specs,data={},opts={}){const map=new Map();for(const spec of specs){const c=makeField(spec,data,opts);map.set(spec.name,c);container.append(c.wrap);}return map;}
+ function changed(name,section,row){if(section==='header'&&targets.includes(name)&&val(state.header,name)){for(const k of targets)if(k!==name)state.header.get(k)?.clear();}if(recon&&section==='header'&&name==='plan'){state.header.get('entry')?.clear();state.header.get('entry')?.enable(!!val(state.header,'plan'));}if(recon&&section==='header'&&name==='entry'){const item=state.header.get('entry')?.selected();if(item?.kind==='STOCK'){state.header.get('basis')?.set('QUANTITY');state.header.get('comparison_unit')?.set(item.stock_unit||'');}else if(item?.kind==='ACCOUNT'){state.header.get('basis')?.set('AMOUNT');state.header.get('comparison_unit')?.set('');}}if(section==='line'&&name==='kind')syncEntry(row,true);preview();}
+ function syncEntry(row,reset=false){const account=val(row.fields,'kind')==='ACCOUNT';for(const k of ['account','debit','credit','product','godown','stock_unit','quantity_delta']){const c=row.fields.get(k);if(!c)continue;const show=account?['account','debit','credit'].includes(k):['product','godown','stock_unit','quantity_delta'].includes(k);if(!show&&reset){if(['debit','credit','quantity_delta'].includes(k))c.set('0');else c.clear();}c.wrap.hidden=!show;c.enable(show);if(!show&&['debit','credit','quantity_delta'].includes(k)&&!c.value())c.set('0');}}
+ const activeEntries=()=>state.entries.filter(r=>!r.deleted);
+ function addEntry(data={}){if(activeEntries().length>=state.schema.max_lines||state.entries.length>=state.schema.absolute_max){notice('Entry limit reached. Save changes before adding more.',true);return;}const row={id:data.id||null,deleted:false,fields:new Map(),element:make('article','tr-line')};const head=make('div','tr-line-head'),title=make('strong','','Proposed entry'),remove=make('button','tr-btn tr-btn-small','Remove');remove.type='button';head.append(title,remove);const grid=make('div','tr-line-grid');row.element.append(head,grid);state.entries.push(row);row.fields=fields(grid,state.schema.line_fields,{kind:'ACCOUNT',debit:'0',credit:'0',quantity_delta:'0',sort_order:state.entries.length-1,...data},{section:'line',row});$('#twEntryRows').append(row.element);syncEntry(row,!row.id);remove.addEventListener('click',()=>{if(row.id){row.deleted=true;row.element.hidden=true;for(const c of row.fields.values())c.dispose();}else{clearMap(row.fields);row.element.remove();state.entries=state.entries.filter(r=>r!==row);}preview();});preview();}
+ function metric(label,value){const el=make('div','tr-metric');el.append(make('small','',label),make('strong','',value));return el;}
+ function preview(){const container=$('#twMetrics');container.replaceChildren();if(posting){let d=0n,c=0n,valid=true;for(const row of activeEntries()){if(val(row.fields,'kind')!=='ACCOUNT')continue;const dr=scaled(val(row.fields,'debit'),2),cr=scaled(val(row.fields,'credit'),2);if(dr===null||cr===null){valid=false;continue;}d+=dr;c+=cr;}container.append(metric('Proposed debit',valid?decimal(d,2):'—'),metric('Proposed credit',valid?decimal(c,2):'—'),metric('Debit less credit',valid?decimal(d-c,2):'—'),metric('Balance preview',!valid?'Incomplete':d===c?'Balanced':'Unbalanced draft'));}else if(recon){const selected=state.header.get('entry')?.selected();if(!selected)return;const basis=val(state.header,'basis'),observed=scaled(val(state.header,'observed_value'),3);let expected=null;if(selected.kind==='STOCK'&&basis==='QUANTITY'&&val(state.header,'comparison_unit')===selected.stock_unit)expected=scaled(selected.quantity_delta,3);if(selected.kind==='ACCOUNT'&&basis==='AMOUNT'){const dr=scaled(selected.debit,3),cr=scaled(selected.credit,3);if(dr!==null&&cr!==null)expected=dr-cr;}container.append(metric('Expected (preview)',decimal(expected,3)),metric('Observed',decimal(observed,3)),metric('Difference (observed − expected)',decimal(expected===null||observed===null?null:observed-expected,3)));}}
+ function cleanup(){clearMap(state.header);for(const r of state.entries)clearMap(r.fields);state.entries=[];state.editing=null;$('#twHeader').replaceChildren();$('#twEntryRows').replaceChildren();$('#twDetail').replaceChildren();$('#twMetrics').replaceChildren();}
+ function detailGrid(data,exclude=[]){const out=make('div','tw-detail');for(const [k,v] of Object.entries(data)){if(['entries','lines','company','id',...exclude].includes(k)||k.endsWith('_name')&&own(data,k.slice(0,-5))||k.endsWith('_label')&&own(data,k.slice(0,-6)))continue;if(v===null||v===''||typeof v==='object')continue;const el=make('div');const label=k.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());el.append(make('small','',label),make('strong','',typeof v==='boolean'?(v?'Yes':'No'):text(data[k+'_name']??data[k+'_label']??v)));out.append(el);}return out;}
+ function showEditor(mode,item=null){cleanup();state.editing=item;const view=mode==='view';$('#twTitle').textContent=view?'Record details':mode==='edit'?'Edit record':config.newLabel;$('#twFormError').hidden=true;$('#twFields').hidden=view;$('#twDetail').hidden=!view;$('#twSave').hidden=view;$('#twCancel').textContent=view?'Close':'Cancel';$('#twEditorNote').textContent=view?'Recorded values and audit metadata. No actual financial or stock posting.':posting?(item?'The original transaction target is fixed. Edit the proposed entries only while the plan is a current draft.':'Select exactly one source transaction and enter proposed accounting or stock entries. Unbalanced drafts cannot be reviewed.'):auth?'Select exactly one transaction. Approval requires a different authorized user.':recon?'Select a reviewed plan and one entry. Expected value and difference are calculated by the server.':'Rates are company-specific and do not create payroll payments.';
+  if(view){const box=$('#twDetail');box.append(detailGrid(item));if(posting){box.append(make('h3','tw-detail-heading','Proposed entries'));for(const entry of item.entries||[]){const card=make('article','tr-line');card.append(detailGrid(entry,['plan','sort_order']));box.append(card);}}}else{state.header=fields($('#twHeader'),state.schema.header_fields,item||{});if(recon)state.header.get('entry')?.enable(!!val(state.header,'plan'));$('#twEntries').hidden=!posting;if(posting){for(const entry of item?.entries||[])addEntry(entry);if(!item)addEntry();}preview();}editor.showModal();}
+ function canEdit(item){return perms.edit&&state.schema.can_update&&(labour||posting&&item.status==='DRAFT'&&item.target_current);}
+ function decisions(item){if(!perms.edit||!actor)return [];if(auth&&item.status==='PENDING'){const same=str(item.requested_by)===actor;return [...(!same&&perms.review&&item.target_current?['APPROVED']:[]),...(!same&&perms.review?['REJECTED']:[]),...(same||perms.review?['CANCELLED']:[])];}if(posting&&item.status==='DRAFT'){const same=str(item.created_by)===actor;return [...(!same&&perms.review&&item.target_current?['REVIEWED']:[]),...(same||perms.review?['CANCELLED']:[])];}return [];}
+ async function open(mode,id){if(state.busy||editor.open||actionDialog.open||!state.schema)return;state.detailController?.abort();const epoch=++state.detailEpoch;if(mode==='new'){if(perms.create)showEditor(mode);return;}state.detailController=new AbortController();try{const data=await api(`${id}/`,{signal:state.detailController.signal});if(epoch!==state.detailEpoch||editor.open||actionDialog.open)return;if(mode==='edit'&&!canEdit(data.item)){notice('Record is no longer editable. Refresh the register.',true);return;}if(mode==='decision'||mode==='deactivate')showAction(mode,data.item);else showEditor(mode,data.item);}catch(e){if(e.name!=='AbortError'&&epoch===state.detailEpoch)notice(e.message,true);}}
+ function validate(map){for(const c of map.values()){if(!c.enabled||c.wrap.hidden)continue;if(c.invalid())return `Select a valid ${c.spec.label} from the lookup.`;if(c.spec.required&&c.spec.type!=='checkbox'&&!c.value())return `${c.spec.label} is required.`;if(!c.input.checkValidity())return `${c.spec.label}: ${c.input.validationMessage}`;}return '';}
+ function append(body,map,prefix=''){for(const [key,c] of map){if(c.spec.type==='checkbox'&&!c.value())continue;body.set(prefix+key,c.value());}}
+ function newBody(){const b=new FormData();b.set('csrfmiddlewaretoken',csrf());return b;}
+ function validation(){let err=validate(state.header);if(err)return err;if((auth||posting)&&targets.filter(k=>val(state.header,k)).length!==1)return 'Select exactly one source transaction.';if(posting){const rows=activeEntries();if(rows.length<state.schema.min_lines||rows.length>state.schema.max_lines)return 'Enter between 1 and 100 proposed entries.';for(const [i,row] of rows.entries()){err=validate(row.fields);if(err)return `Entry ${i+1}: ${err}`;const v=k=>val(row.fields,k);if(v('kind')==='ACCOUNT'){const d=scaled(v('debit'),2),c=scaled(v('credit'),2);if(!v('account')||d===null||c===null||!((d>0n&&c===0n)||(c>0n&&d===0n)))return `Entry ${i+1}: Select an account and enter one positive debit or credit.`;}else if(v('kind')==='STOCK'){const q=scaled(v('quantity_delta'),3);if(!v('product')||!v('godown')||!v('stock_unit').trim()||q===null||q===0n)return `Entry ${i+1}: Product, Godown, stock unit and nonzero signed quantity are required.`;}else return `Entry ${i+1}: Invalid entry type.`;}}return '';}
+ async function save(e){e.preventDefault();if(state.busy||!editor.open||$('#twSave').hidden)return;const err=validation();if(err){errorBox($('#twFormError'),new Error(err));return;}const body=newBody();if(state.editing){body.set('id',state.editing.id);if(posting)body.set('version',state.editing.version);if(labour)body.set('updated_at',state.editing.updated_at);}append(body,state.header);if(posting){const existing=state.entries.filter(r=>r.id),rows=[...existing,...state.entries.filter(r=>!r.id&&!r.deleted)],prefix=state.schema.line_prefix;body.set(`${prefix}-TOTAL_FORMS`,rows.length);body.set(`${prefix}-INITIAL_FORMS`,existing.length);body.set(`${prefix}-MIN_NUM_FORMS`,state.schema.min_lines);body.set(`${prefix}-MAX_NUM_FORMS`,state.schema.max_lines);for(const [i,row] of rows.entries()){const p=`${prefix}-${i}-`;body.set(p+'id',row.id||'');if(row.deleted){body.set(p+'DELETE','on');continue;}append(body,row.fields,p);body.set(p+'sort_order',String(i));}}
+  state.busy=true;$('#twSave').disabled=true;$('#twFields').disabled=true;$('#twSave').textContent='Saving…';$('#twFormError').hidden=true;try{const res=await api('save/',{body});editor.close();notice(res.message);await load(true);}catch(e){errorBox($('#twFormError'),e);}finally{state.busy=false;$('#twSave').disabled=false;$('#twFields').disabled=false;$('#twSave').textContent='Save record';}}
+ function showAction(mode,item){clearMap(state.actionFields);$('#twActionFields').replaceChildren();$('#twActionError').hidden=true;state.action={mode,item};if(mode==='deactivate'){if(!labour||!perms.remove||!item.is_active)return;$('#twActionTitle').textContent='Deactivate labour rate';$('#twActionNote').textContent=`Deactivate ${item.work_name} (${item.unit_name})? Existing records remain available for audit.`;}else{const allowed=decisions(item);if(!allowed.length){notice('No permitted decision for this record.',true);return;}$('#twActionTitle').textContent=posting?'Review posting plan':'Authorization decision';$('#twActionNote').textContent=`${item.reference||item.target_reference} · ${item.target_current?'Current source version':'Source changed; approval/review unavailable'}. No posting will occur.`;const specs=state.schema.decision_fields.map(s=>s.name==='decision'?{...s,choices:s.choices.filter(c=>allowed.includes(c.value)),initial:allowed[0]}:s);state.actionFields=fields($('#twActionFields'),specs,{version:item.version},{section:'decision',onChange:()=>{}});if(posting)state.actionFields.get('version').wrap.hidden=true;}actionDialog.showModal();}
+ async function confirm(e){e.preventDefault();if(state.busy||!state.action||!actionDialog.open)return;const {mode,item}=state.action;const body=newBody();if(mode==='deactivate'){body.set('updated_at',item.updated_at);}else{const err=validate(state.actionFields);if(err){errorBox($('#twActionError'),new Error(err));return;}const decision=val(state.actionFields,'decision'),reason=val(state.actionFields,'reason').trim();if(!decisions(item).includes(decision)||((posting||['REJECTED','CANCELLED'].includes(decision))&&!reason)){errorBox($('#twActionError'),new Error('Choose a permitted decision and enter the required reason.'));return;}append(body,state.actionFields);if(posting)body.set('version',item.version);}
+  state.busy=true;$('#twConfirm').disabled=true;$('#twConfirm').textContent='Saving…';$('#twActionError').hidden=true;try{const data=await api(`${item.id}/${mode==='deactivate'?'deactivate':'decision'}/`,{body});actionDialog.close();notice(data.message);await load(true);}catch(e){errorBox($('#twActionError'),e);}finally{state.busy=false;$('#twConfirm').disabled=false;$('#twConfirm').textContent='Confirm';}}
+ function badge(value,label){const style=['APPROVED','REVIEWED','active','matched'].includes(value)?'good':['PENDING','DRAFT'].includes(value)?'wait':['REJECTED','CANCELLED','inactive'].includes(value)?'bad':'';return make('span','tw-badge '+style,label);}
+ function actions(item){const box=make('div','tr-actions');const add=(mode,label)=>{const b=make('button','tr-btn tr-btn-small',label);b.type='button';b.setAttribute('aria-label',label+' '+(item.reference||item.work_name||item.target_reference||item.id));b.addEventListener('click',()=>open(mode,item.id));box.append(b);};add('view','View');if(canEdit(item))add('edit','Edit');if(decisions(item).length)add('decision',posting?'Review':'Decide');if(labour&&perms.remove&&item.is_active)add('deactivate','Deactivate');return box;}
+ function cell(item,key){if(key==='actions')return actions(item);if(key==='status')return badge(item.status,item.status_label||item.status);if(key==='is_active')return badge(item.is_active?'active':'inactive',item.is_active?'Active':'Inactive');if(key==='target_reference'){const el=make('div');el.append(make('strong','tr-ref',text(item.target_reference)));if(!item.target_current)el.append(make('div','tr-hint','Source changed'));return el;}if(key==='difference'){const v=scaled(item.difference,3);return badge(v===0n?'matched':'bad',text(item.difference));}const v=item[key+'_label']??item[key];return make(['reference','work_name'].includes(key)?'strong':'span','',key.endsWith('_at')?text(str(v).replace('T',' ').slice(0,19)):text(v));}
+ function render(item){const tr=make('tr'),card=make('article','tr-mobile-card'),top=make('div','tr-card-top'),grid=make('div','tr-card-grid'),foot=make('div','tr-card-footer');for(const [i,[key,label]] of columns.entries()){const td=make('td');td.append(cell(item,key));tr.append(td);if(i===0||key==='status'||key==='is_active')top.append(cell(item,key));else if(key==='actions')foot.append(cell(item,key));else{const block=make('div');block.append(make('small','',label),cell(item,key));grid.append(block);}}card.append(top,grid,foot);$('#twRows').append(tr);$('#twCards').append(card);}
+ function stats(values={}){const box=$('#twStats');box.replaceChildren(...config.stats.map(([key,label])=>{const c=make('article','tr-stat');c.append(make('div','tr-stat-label',label),make('div','tr-stat-number',text(values[key])),make('div','tr-stat-note','Matching records'));return c;}));}
+ function skeleton(show){$('#twLoading').hidden=!show;$$('[data-tw-skeleton]').forEach(e=>e.remove());if(!show)return;for(let i=0;i<3;i++){const tr=make('tr');tr.dataset.twSkeleton='1';for(const _ of columns){const td=make('td','tr-skeleton-cell');td.append(make('div','tr-shimmer'));tr.append(td);}$('#twRows').append(tr);const card=make('div','tr-skeleton');card.dataset.twSkeleton='1';card.append(make('div','tr-shimmer'));$('#twCards').append(card);}}
+ function filterParams(){const params={q:$('#twSearch').value.trim(),from:$('#twFrom').value,to:$('#twTo').value,sort:$('#twSort').value};if(!recon)params.status=$('#twStatus').value;for(const [k,c] of state.filters){if(c.value())params[k]=c.value();}return params;}
+ function resetSoon(delay=250){clearTimeout(searchTimer);searchTimer=setTimeout(()=>{if(state.schema)load(true);},delay);}
+ async function load(reset=false){if(!state.schema)return;if(reset){state.controller?.abort();state.epoch++;state.page=1;state.more=true;state.failed=false;state.rows.clear();$('#twRows').replaceChildren();$('#twCards').replaceChildren();$('#twCount').textContent='Loading matching records...';$('#twEmpty').hidden=true;$('#twEnd').hidden=true;stats();}else if(state.loading||!state.more||state.failed)return;const epoch=state.epoch,controller=new AbortController();state.controller=controller;state.loading=true;$('#twError').hidden=true;$('#twMore').hidden=true;skeleton(true);try{const params={...filterParams(),page:String(state.page)};if(params.from&&params.to&&params.from>params.to)throw new Error('From date cannot be after To date.');const data=await api('data/',{params,signal:controller.signal});if(epoch!==state.epoch)return;skeleton(false);for(const item of data.items||[]){if(state.rows.has(str(item.id)))continue;state.rows.set(str(item.id),item);render(item);}state.page=Number(data.page)+1;state.more=!!data.has_more;stats(data.summary);$('#twCount').textContent=`${state.rows.size} of ${data.total} matching records`;$('#twEmpty').hidden=state.rows.size!==0;$('#twEnd').hidden=state.more||!state.rows.size;}catch(e){if(e.name==='AbortError'||epoch!==state.epoch)return;state.failed=true;$('#twError').hidden=false;$('#twErrorText').textContent=e.message;$('#twCount').textContent=state.rows.size?`${state.rows.size} records loaded · request failed`:'Unable to load records';}finally{if(epoch===state.epoch){state.loading=false;skeleton(false);$('#twMore').hidden=!state.more||state.failed;if(observer&&state.more&&!state.failed){observer.unobserve($('#twSentinel'));observer.observe($('#twSentinel'));}}}}
+ async function init(){if(state.initializing)return;state.initializing=true;$('#twError').hidden=true;$('#twLoading').hidden=false;try{const schema=await api('schema/');if(schema.workflow!==wf||!Array.isArray(schema.header_fields)||!Array.isArray(schema.line_fields)||!Array.isArray(schema.decision_fields)||schema.line_prefix!=='entries')throw new Error('Unexpected workflow schema.');state.schema=schema;if(recon){for(const spec of schema.header_fields.filter(s=>['plan','basis'].includes(s.name))){const c=makeField({...spec,required:false,initial:spec.type==='select'?'all':'',choices:spec.type==='select'?[{value:'all',label:'All bases'},...spec.choices.filter(x=>x.value)]:undefined},{},{filter:true,onChange:()=>resetSoon()});state.filters.set(spec.name,c);$('#twFilters').append(c.wrap);}}if($('#twNew'))$('#twNew').disabled=false;await load(true);}catch(e){state.schema=null;$('#twError').hidden=false;$('#twErrorText').textContent=e.message;$('#twLoading').hidden=true;$('#twCount').textContent='Unable to load configuration';}finally{state.initializing=false;}}
+ $('#twIntro').textContent=config.intro;if($('#twNew'))$('#twNew').textContent='+ '+config.newLabel;$('#twHead').replaceChildren(...columns.map(([,label])=>{const e=make('th','',label);e.scope='col';return e;}));$('#twStatusWrap').hidden=recon;for(const [value,label] of config.statuses){const o=make('option','',label);o.value=value;$('#twStatus').append(o);}stats();
+ $('#twSearch').addEventListener('input',()=>resetSoon());for(const id of ['twStatus','twFrom','twTo','twSort'])$('#'+id).addEventListener('change',()=>resetSoon(0));$('#twClear').addEventListener('click',()=>{$('#twSearch').value='';$('#twStatus').value='all';$('#twFrom').value='';$('#twTo').value='';$('#twSort').value='newest';for(const c of state.filters.values()){c.clear();if(c.spec.type==='select')c.set('all');}resetSoon(0);});
+ $('#twRefresh').addEventListener('click',()=>state.schema?load(true):init());$('#twRetry').addEventListener('click',()=>{if(!state.schema)init();else{state.failed=false;load();}});$('#twMore').addEventListener('click',()=>load());$('#twNew')?.addEventListener('click',()=>open('new'));$('#twAdd').addEventListener('click',()=>addEntry());form.addEventListener('submit',save);$('#twActionForm').addEventListener('submit',confirm);
+ for(const b of $$('[data-close]'))b.addEventListener('click',()=>{if(!state.busy)(b.dataset.close==='editor'?editor:actionDialog).close();});for(const dialog of [editor,actionDialog])dialog.addEventListener('cancel',e=>{if(state.busy)e.preventDefault();});editor.addEventListener('close',cleanup);actionDialog.addEventListener('close',()=>{clearMap(state.actionFields);state.action=null;});
+ const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&state.rows.size&&state.more&&!state.failed&&!state.loading)load();},{rootMargin:'180px'}):null;observer?.observe($('#twSentinel'));
+ window.addEventListener('pagehide',()=>{observer?.disconnect();state.controller?.abort();state.detailController?.abort();clearTimeout(searchTimer);clearTimeout(toastTimer);for(const c of [...state.filters.values(),...state.header.values(),...state.actionFields.values(),...state.entries.flatMap(r=>[...r.fields.values()])])c.dispose();},{once:true});
+ init();
+})();
+</script>
+</section>
+{% endblock %}

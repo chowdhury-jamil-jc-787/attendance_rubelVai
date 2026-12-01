@@ -1,0 +1,1321 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+{% block title %}Purchase Mon Rate | {{ company.name }}{% endblock %}
+{% block content %}
+<section id="pmPage" class="pm" hx-boost="false"
+  data-list="{% url 'companies:transaction_purchase_mon_data' company.slug %}"
+  data-detail="{% url 'companies:transaction_purchase_mon_detail' company.slug 999999999 %}"
+  data-save="{% url 'companies:transaction_purchase_mon_save' company.slug %}"
+  data-lookup="{% url 'companies:transaction_purchase_mon_lookup' company.slug %}"
+  data-void="{% url 'companies:transaction_purchase_mon_void' company.slug 999999999 %}"
+  data-create="{% if can_create_transaction %}1{% else %}0{% endif %}"
+  data-edit="{% if can_edit_transaction %}1{% else %}0{% endif %}"
+  data-delete="{% if can_void_transaction %}1{% else %}0{% endif %}">
+<style>
+#pmPage {
+  --pm-bg: #f5f7fc;
+  --pm-surface: #ffffff;
+  --pm-surface-soft: #f8faff;
+  --pm-text: #16233b;
+  --pm-muted: #637188;
+  --pm-border: #dce4f1;
+  --pm-border-strong: #bdcee6;
+  --pm-primary: #485de6;
+  --pm-primary-hover: #344acb;
+  --pm-green: #159978;
+  --pm-red: #d84b63;
+  --pm-orange: #c98724;
+  --pm-shadow: 0 12px 35px rgba(22,37,76,.065);
+  --pm-elevated: 0 22px 60px rgba(22,37,76,.14);
+
+  color: var(--pm-text);
+  width: 100%;
+  min-width: 0;
+  padding: clamp(12px,2.2vw,30px);
+  padding-bottom: 50px;
+  font-family: inherit;
+  isolation: isolate;
+}
+
+:is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #pmPage {
+  --pm-bg: #101828;
+  --pm-surface: #192438;
+  --pm-surface-soft: #202d43;
+  --pm-text: #f0f5ff;
+  --pm-muted: #a8b8d1;
+  --pm-border: #35445e;
+  --pm-border-strong: #536884;
+  --pm-primary: #8195ff;
+  --pm-primary-hover: #a0afff;
+  --pm-green: #59d9b5;
+  --pm-red: #ff8797;
+  --pm-orange: #f4c273;
+  --pm-shadow: 0 12px 35px rgba(0,0,0,.16);
+  --pm-elevated: 0 24px 70px rgba(0,0,0,.35);
+}
+
+#pmPage *,
+#pmPage *::before,
+#pmPage *::after {
+  box-sizing: border-box;
+}
+
+#pmPage button,
+#pmPage input,
+#pmPage select,
+#pmPage textarea {
+  font: inherit;
+}
+
+#pmPage button {
+  cursor: pointer;
+}
+
+#pmPage button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+#pmPage [hidden] {
+  display: none !important;
+}
+
+#pmPage .pm-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: var(--pm-muted);
+}
+
+#pmPage .pm-breadcrumb a {
+  text-decoration: none;
+  color: var(--pm-muted);
+}
+
+#pmPage .pm-breadcrumb a:hover {
+  color: var(--pm-primary);
+}
+
+#pmPage .pm-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  min-height: 205px;
+  padding: clamp(23px,4vw,42px);
+  margin-bottom: 22px;
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 80% 20%,rgba(180,205,255,.28),transparent 33%),
+    linear-gradient(125deg,#18264f 0%,#344ab8 60%,#5269ed 100%);
+  box-shadow: 0 25px 50px rgba(48,72,175,.19);
+}
+
+#pmPage .pm-hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+
+#pmPage .pm-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 750;
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .86;
+}
+
+#pmPage .pm-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7ef3c7;
+  box-shadow: 0 0 0 5px rgba(126,243,199,.12);
+}
+
+#pmPage .pm-hero h1 {
+  margin: 14px 0 10px;
+  font-size: clamp(28px,3vw,42px);
+  font-weight: 850;
+  letter-spacing: -.04em;
+  line-height: 1.12;
+}
+
+#pmPage .pm-hero p {
+  margin: 0;
+  max-width: 560px;
+  color: #dce5ff;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#pmPage .pm-hero-actions {
+  margin-top: 21px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#pmPage .pm-hero-art {
+  position: relative;
+  flex-shrink: 0;
+  width: 155px;
+  height: 155px;
+  perspective: 500px;
+}
+
+#pmPage .pm-cube {
+  width: 110px;
+  height: 110px;
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(255,255,255,.52);
+  border-radius: 23px;
+  transform: rotate(-18deg) skew(-5deg,5deg);
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.32),
+    rgba(255,255,255,.035)
+  );
+  box-shadow:
+    16px 20px 0 -3px rgba(191,216,255,.13),
+    30px 35px 0 -8px rgba(255,255,255,.07),
+    12px 25px 45px rgba(10,17,73,.2);
+  display: grid;
+  place-items: center;
+  transition: transform .35s ease;
+}
+
+#pmPage .pm-cube span {
+  font-size: 25px;
+  font-weight: 900;
+  color: white;
+  letter-spacing: -.08em;
+}
+
+#pmPage .pm-hero:hover .pm-cube {
+  transform: rotate(-12deg) skew(-5deg,5deg) translateY(-5px);
+}
+
+#pmPage .pm-btn {
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid var(--pm-border-strong);
+  border-radius: 11px;
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 750;
+  font-size: 12px;
+  transition:
+    background .17s ease,
+    border-color .17s ease,
+    transform .17s ease,
+    box-shadow .17s ease;
+}
+
+#pmPage .pm-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--pm-primary);
+  box-shadow: 0 7px 18px rgba(50,70,140,.12);
+}
+
+#pmPage .pm-btn:active:not(:disabled) {
+  transform: translateY(0) scale(.98);
+}
+
+#pmPage .pm-btn-primary {
+  background: #485de6;
+  border-color: #485de6;
+  color: #fff;
+}
+
+#pmPage .pm-btn-primary:hover:not(:disabled) {
+  background: #344acb;
+  color: #fff;
+}
+
+#pmPage .pm-hero .pm-btn-secondary {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.32);
+  color: #fff;
+}
+
+#pmPage .pm-btn-danger {
+  color: #fff;
+  border-color: #c83d57;
+  background: #c83d57;
+}
+
+#pmPage .pm-btn-small {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+
+#pmPage .pm-stats {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+#pmPage .pm-stat {
+  position: relative;
+  border: 1px solid var(--pm-border);
+  border-radius: 18px;
+  background: var(--pm-surface);
+  padding: 19px;
+  box-shadow: var(--pm-shadow);
+  overflow: hidden;
+  transition: transform .2s ease,box-shadow .2s ease;
+}
+
+#pmPage .pm-stat:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--pm-elevated);
+}
+
+#pmPage .pm-stat::after {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 24px;
+  top: -55px;
+  right: -40px;
+  transform: rotate(30deg);
+  background: color-mix(in srgb,var(--pm-primary) 9%,transparent);
+}
+
+#pmPage .pm-stat-label {
+  color: var(--pm-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#pmPage .pm-stat-number {
+  margin-top: 9px;
+  font-size: clamp(21px,2.4vw,31px);
+  line-height: 1.1;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+#pmPage .pm-stat-note {
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--pm-muted);
+}
+
+#pmPage .pm-panel {
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-border);
+  border-radius: 20px;
+  box-shadow: var(--pm-shadow);
+  padding: clamp(14px,2vw,22px);
+  margin-bottom: 18px;
+}
+
+#pmPage .pm-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+#pmPage h2,
+#pmPage h3 {
+  margin: 0;
+  color: var(--pm-text);
+}
+
+#pmPage .pm-panel-heading h2 {
+  font-size: 17px;
+  letter-spacing: -.025em;
+  font-weight: 800;
+}
+
+#pmPage .pm-panel-heading p {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--pm-muted);
+}
+
+#pmPage .pm-filters {
+  display: grid;
+  grid-template-columns:
+    minmax(180px,1.6fr)
+    repeat(3,minmax(125px,1fr))
+    minmax(130px,1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+#pmPage .pm-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+#pmPage .pm-field > label,
+#pmPage .pm-field > span.pm-label {
+  font-size: 11px;
+  color: var(--pm-muted);
+  font-weight: 750;
+}
+
+#pmPage .pm-input,
+#pmPage .pm-select,
+#pmPage .pm-textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--pm-border-strong);
+  border-radius: 10px;
+  outline: none;
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  font-size: 12px;
+  transition: border-color .18s ease,box-shadow .18s ease;
+}
+
+#pmPage .pm-input:focus,
+#pmPage .pm-select:focus,
+#pmPage .pm-textarea:focus {
+  border-color: var(--pm-primary);
+  box-shadow: 0 0 0 3px color-mix(
+    in srgb,var(--pm-primary) 15%,transparent
+  );
+}
+
+#pmPage .pm-input::placeholder,
+#pmPage .pm-textarea::placeholder {
+  color: var(--pm-muted);
+  opacity: .77;
+}
+
+#pmPage .pm-textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+#pmPage .pm-table-frame {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--pm-border-strong);
+  border-radius: 13px;
+}
+
+#pmPage .pm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+#pmPage .pm-table th,
+#pmPage .pm-table td {
+  border: 1px solid var(--pm-border);
+  padding: 12px 9px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+#pmPage .pm-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--pm-muted);
+  background: var(--pm-surface-soft);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#pmPage .pm-table tbody tr {
+  transition: background .18s ease;
+}
+
+#pmPage .pm-table tbody tr:hover {
+  background: var(--pm-surface-soft);
+}
+
+#pmPage .pm-ref {
+  font-weight: 800;
+  color: var(--pm-primary);
+}
+
+#pmPage .pm-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#pmPage .pm-badge.purchase {
+  color: var(--pm-primary);
+}
+
+#pmPage .pm-badge.sale {
+  color: var(--pm-green);
+}
+
+#pmPage .pm-badge.void {
+  color: var(--pm-red);
+}
+
+#pmPage .pm-badge.draft {
+  color: var(--pm-orange);
+}
+
+#pmPage .pm-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#pmPage .pm-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--pm-border);
+  background: var(--pm-surface-soft);
+  color: var(--pm-text);
+  font-size: 15px;
+  transition: transform .16s ease,border-color .16s ease;
+}
+
+#pmPage .pm-icon-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--pm-primary);
+}
+
+#pmPage .pm-cards {
+  display: none;
+  gap: 12px;
+}
+
+#pmPage .pm-mobile-card {
+  background: var(--pm-surface-soft);
+  border: 1px solid var(--pm-border);
+  border-radius: 15px;
+  padding: 14px;
+}
+
+#pmPage .pm-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+#pmPage .pm-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+
+#pmPage .pm-card-grid > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#pmPage .pm-card-grid small {
+  display: block;
+  color: var(--pm-muted);
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+#pmPage .pm-card-grid strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#pmPage .pm-card-footer {
+  margin-top: 14px;
+  border-top: 1px solid var(--pm-border);
+  padding-top: 12px;
+}
+
+#pmPage .pm-empty,
+#pmPage .pm-error {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--pm-muted);
+  font-size: 13px;
+}
+
+#pmPage .pm-empty strong,
+#pmPage .pm-error strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--pm-text);
+  font-size: 16px;
+}
+
+#pmPage .pm-skeleton {
+  padding: 14px;
+  border: 1px solid var(--pm-border);
+  border-radius: 10px;
+  background: var(--pm-surface-soft);
+  margin-bottom: 8px;
+}
+
+#pmPage .pm-shimmer {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--pm-border) 25%,
+    var(--pm-surface) 50%,
+    var(--pm-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: pmShimmer 1.4s linear infinite;
+}
+
+@keyframes pmShimmer {
+  to { background-position: -200% 0; }
+}
+
+#pmPage .pm-end {
+  padding: 20px;
+  color: var(--pm-muted);
+  text-align: center;
+  font-size: 11px;
+}
+
+#pmPage .pm-sentinel {
+  height: 1px;
+}
+
+#pmPage .pm-dialog {
+  width: min(1060px,calc(100% - 20px));
+  max-height: min(94dvh,950px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--pm-border);
+  border-radius: 21px;
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  box-shadow: 0 35px 90px rgba(0,0,0,.3);
+  overflow: auto;
+}
+
+#pmPage .pm-dialog::backdrop {
+  background: rgba(9,17,39,.7);
+  backdrop-filter: blur(4px);
+}
+
+#pmPage .pm-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  padding: 20px 24px;
+  background: var(--pm-surface);
+  border-bottom: 1px solid var(--pm-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+#pmPage .pm-dialog-header h2 {
+  font-size: 19px;
+  font-weight: 850;
+}
+
+#pmPage .pm-dialog-body {
+  padding: 24px;
+}
+
+#pmPage .pm-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 15px;
+}
+
+#pmPage .pm-form-section {
+  margin: 24px 0 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#pmPage .pm-form-section h3 {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#pmPage .pm-line-list {
+  display: grid;
+  gap: 10px;
+}
+
+#pmPage .pm-line {
+  display: grid;
+  grid-template-columns:
+    minmax(150px,2fr)
+    minmax(88px,1fr)
+    minmax(75px,.8fr)
+    minmax(90px,.9fr)
+    minmax(85px,.9fr)
+    minmax(95px,1fr)
+    38px;
+  align-items: end;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid var(--pm-border);
+  background: var(--pm-surface-soft);
+  border-radius: 13px;
+}
+
+#pmPage .pm-line .pm-input,
+#pmPage .pm-line .pm-select {
+  min-height: 39px;
+}
+
+#pmPage .pm-totals {
+  display: grid;
+  grid-template-columns: 1fr minmax(220px,330px);
+  margin-top: 19px;
+  gap: 20px;
+}
+
+#pmPage .pm-total-card {
+  border: 1px solid var(--pm-border);
+  border-radius: 15px;
+  padding: 16px;
+  background: var(--pm-surface-soft);
+}
+
+#pmPage .pm-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--pm-border);
+  font-size: 12px;
+}
+
+#pmPage .pm-total-row:last-child {
+  border-bottom: 0;
+  font-size: 18px;
+  font-weight: 850;
+}
+
+#pmPage .pm-dialog-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding: 15px 24px;
+  background: var(--pm-surface);
+  border-top: 1px solid var(--pm-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#pmPage .pm-lookup {
+  position: relative;
+  min-width: 0;
+}
+
+#pmPage .pm-lookup-results {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 5px;
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-border-strong);
+  box-shadow: var(--pm-elevated);
+}
+
+#pmPage .pm-lookup-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--pm-text);
+  background: transparent;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+#pmPage .pm-lookup-option:hover,
+#pmPage .pm-lookup-option:focus {
+  background: var(--pm-surface-soft);
+  outline: 1px solid var(--pm-border);
+}
+
+#pmPage .pm-form-error {
+  border: 1px solid var(--pm-red);
+  color: var(--pm-red);
+  background: var(--pm-surface-soft);
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  margin-top: 14px;
+  white-space: pre-line;
+}
+
+#pmPage .pm-toast {
+  position: fixed;
+  z-index: 9999;
+  right: 24px;
+  bottom: 24px;
+  max-width: min(370px,calc(100vw - 30px));
+  border-radius: 13px;
+  padding: 15px 20px;
+  color: white;
+  background: #263a69;
+  box-shadow: 0 15px 35px rgba(0,0,0,.25);
+  font-size: 12px;
+  font-weight: 750;
+  animation: pmEnter .2s ease;
+}
+
+@keyframes pmEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#pmPage .pm-spin {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: pmRotate .7s linear infinite;
+}
+
+@keyframes pmRotate {
+  to { transform: rotate(360deg); }
+}
+
+#pmPage button:focus-visible,
+#pmPage a:focus-visible {
+  outline: 3px solid var(--pm-primary);
+  outline-offset: 3px;
+}
+
+@media(max-width:1100px) {
+  #pmPage .pm-filters {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #pmPage .pm-line {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #pmPage .pm-line > .pm-field:first-of-type {
+    grid-column: span 2;
+  }
+}
+
+@media(max-width:920px) {
+  #pmPage .pm-table-frame {
+    display: none;
+  }
+  #pmPage .pm-cards {
+    display: grid;
+  }
+  #pmPage .pm-form-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:650px) {
+  #pmPage .pm-hero-art {
+    display: none;
+  }
+  #pmPage .pm-hero {
+    border-radius: 17px;
+  }
+  #pmPage .pm-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  #pmPage .pm-filters,
+  #pmPage .pm-form-grid,
+  #pmPage .pm-totals {
+    grid-template-columns: 1fr;
+  }
+  #pmPage .pm-line {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  #pmPage .pm-line > .pm-field:first-of-type {
+    grid-column: span 2;
+  }
+  #pmPage .pm-dialog-body {
+    padding: 14px;
+  }
+  #pmPage .pm-dialog-header,
+  #pmPage .pm-dialog-footer {
+    padding: 14px;
+  }
+  #pmPage .pm-dialog-footer .pm-btn {
+    flex: 1;
+  }
+}
+
+@media(max-width:390px) {
+  #pmPage .pm-card-grid {
+    grid-template-columns: 1fr;
+  }
+  #pmPage .pm-line {
+    grid-template-columns: 1fr;
+  }
+  #pmPage .pm-line > .pm-field:first-of-type {
+    grid-column: auto;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #pmPage *,
+  #pmPage *::before,
+  #pmPage *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* T04: use available workspace width, not viewport width alone. */
+#pmPage { container: pm-workspace / inline-size; box-sizing:border-box; }
+#pmPage .pm-filters { grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); }
+#pmPage .pm-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#pmPage .pm-table-frame { overflow:visible; }
+#pmPage .pm-table { table-layout:fixed; }
+#pmPage .pm-table th, #pmPage .pm-table td { white-space:normal; overflow-wrap:anywhere; }
+#pmPage .pm-table th { position:static; }
+#pmPage .pm-table th:first-child { width:17%; }
+#pmPage .pm-table th:last-child { width:15%; }
+#pmPage .pm-line { grid-template-columns:minmax(150px,1.7fr) repeat(3,minmax(90px,1fr)) 36px; }
+#pmPage .pm-line .pm-line-note { grid-column:1/-1; }
+#pmPage .pm-line > .pm-field:first-of-type { grid-column:auto; }
+#pmPage .pm-lookup-results { animation:pmEnter .15s ease; }
+#pmPage .pm-lookup-option[aria-selected="true"] { background:var(--pm-surface-soft); outline:1px solid var(--pm-primary); }
+#pmPage .pm-lookup-msg { padding:10px; color:var(--pm-muted); font-size:11px; }
+#pmPage .pm-dialog[open] { animation:pmDialogEnter .2s ease; }
+#pmPage .pm-stat { animation:pmEnter .28s ease both; }
+#pmPage .pm-stat:nth-child(2) { animation-delay:.05s; }
+#pmPage .pm-stat:nth-child(3) { animation-delay:.10s; }
+#pmPage .pm-line [data-line-total] { display:flex; align-items:center; justify-content:center; font-weight:800; overflow-wrap:anywhere; min-height:39px; }
+#pmPage .pm-skeleton-cell { padding:13px 8px; }
+#pmPage .pm-detail-meta { color:var(--pm-muted); font-size:12px; line-height:1.65; overflow-wrap:anywhere; margin:0 0 16px; }
+#pmPage .pm-hint { font-size:11px; line-height:1.65; color:var(--pm-muted); }
+#pmPage .pm-filter-clear { align-self:end; }
+#pmPage .pm-lookup-input[aria-invalid="true"], #pmPage [aria-invalid="true"] { border-color:var(--pm-red); }
+#pmPage .pm-table-frame .pm-actions { gap:4px; }
+#pmPage .pm-dialog .pm-total-card strong { overflow-wrap:anywhere; min-width:0; }
+#pmPage .pm-total-row { text-align:right; }
+#pmPage .pm-total-row span { text-align:left; }
+#pmPage .pm-dialog-footer { justify-content:flex-end; }
+#pmPage .pm-card-top strong { overflow-wrap:anywhere; min-width:0; }
+#pmPage .pm-loading-text { text-align:center; color:var(--pm-muted); font-size:12px; padding:12px; }
+@keyframes pmDialogEnter { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@container pm-workspace (max-width:900px) {
+  #pmPage .pm-table-frame { display:none; }
+  #pmPage .pm-cards { display:grid; }
+  #pmPage .pm-hero-art { display:none; }
+}
+@container pm-workspace (max-width:550px) {
+  #pmPage .pm-stats { grid-template-columns:1fr; }
+  #pmPage .pm-filters { grid-template-columns:1fr; }
+  #pmPage .pm-hero-actions > * { flex:1 1 100%; }
+}
+@media(max-width:820px) {
+  #pmPage .pm-line { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #pmPage .pm-line > .pm-field:first-of-type { grid-column:1/-1; }
+  #pmPage .pm-line .pm-line-note { grid-column:1/-1; }
+}
+@media(max-width:460px) {
+  #pmPage .pm-line, #pmPage .pm-card-grid { grid-template-columns:1fr; }
+  #pmPage .pm-line > .pm-field:first-of-type { grid-column:auto; }
+  #pmPage .pm-total-row { flex-wrap:wrap; }
+}
+</style>
+
+<nav class="pm-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'companies:list' %}">Companies</a><span>/</span>
+  <a href="{% url 'companies:detail' company.slug %}">{{ company.name }}</a><span>/</span>
+  <strong>Purchase Mon Rate</strong>
+</nav>
+<header class="pm-hero">
+  <div class="pm-hero-copy">
+    <div class="pm-eyebrow"><span class="pm-pulse"></span> Company workspace / Transaction management</div>
+    <h1>Purchase Mon Rate</h1>
+    <p>Manage purchase drafts priced per Mon. Select existing company products, enter Mon quantities and purchase rates, and review the calculated amounts before saving.</p>
+    <div class="pm-hero-actions">
+      {% if can_create_transaction %}<button type="button" id="pmNew" class="pm-btn pm-btn-primary">+ New Purchase</button>{% endif %}
+      <a class="pm-btn pm-btn-secondary" href="{% url 'companies:transaction_purchase_sales' company.slug %}">Purchase / Sales</a>
+      <a class="pm-btn pm-btn-secondary" href="{% url 'companies:transaction_batch' company.slug %}">Batch Transaction</a>
+    </div>
+  </div>
+  <div class="pm-hero-art" aria-hidden="true"><div class="pm-cube"><span>MON</span></div></div>
+</header>
+<section class="pm-stats" aria-label="Filtered draft purchase summary">
+  <article class="pm-stat"><div class="pm-stat-label">Draft Purchases</div><div class="pm-stat-number" id="pmDraftCount">—</div><div class="pm-stat-note" id="pmVoidCount">Voided: —</div></article>
+  <article class="pm-stat"><div class="pm-stat-label">Draft Quantity (Mon)</div><div class="pm-stat-number" id="pmQuantityKpi">—</div><div class="pm-stat-note">Entered Mon quantity, no conversion</div></article>
+  <article class="pm-stat"><div class="pm-stat-label">Draft Purchase Value</div><div class="pm-stat-number" id="pmAmountKpi">—</div><div class="pm-stat-note">Unposted value, excluding voids</div></article>
+</section>
+<section class="pm-panel">
+  <div class="pm-panel-heading"><div><h2>Purchase register</h2><p>Search and filter purchase drafts</p></div><button type="button" class="pm-btn" id="pmRefresh">↻ Refresh</button></div>
+  <div class="pm-filters">
+    <div class="pm-field"><label for="pmSearch">Search</label><input id="pmSearch" class="pm-input" type="search" maxlength="110" placeholder="Reference, product, account…" autocomplete="off"></div>
+    <div class="pm-field"><label for="pmStatus">Status</label><select id="pmStatus" class="pm-select"><option value="all">All statuses</option><option value="DRAFT">Draft</option><option value="VOID">Voided</option></select></div>
+    <div class="pm-field"><label for="pmFrom">From date</label><input id="pmFrom" class="pm-input" type="date"></div>
+    <div class="pm-field"><label for="pmTo">To date</label><input id="pmTo" class="pm-input" type="date"></div>
+    <div class="pm-field"><label for="pmSort">Sort</label><select id="pmSort" class="pm-select"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="date_desc">Purchase date: newest</option><option value="date_asc">Purchase date: oldest</option><option value="reference_asc">Reference A–Z</option><option value="total_desc">Highest amount</option><option value="total_asc">Lowest amount</option></select></div>
+<div class="pm-field"><label for="pmFilterAccount">Account</label>
+      <div class="pm-lookup" data-kind="accounts" data-filter-lookup>
+        <input id="pmFilterAccount" class="pm-input pm-lookup-input" type="search" placeholder="Search account..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false">
+        <input type="hidden" data-filter="account">
+        <div class="pm-lookup-results" role="listbox" hidden></div>
+      </div></div>
+<div class="pm-field"><label for="pmFilterSupplier">Supplier</label>
+      <div class="pm-lookup" data-kind="suppliers" data-filter-lookup>
+        <input id="pmFilterSupplier" class="pm-input pm-lookup-input" type="search" placeholder="Search supplier..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false">
+        <input type="hidden" data-filter="supplier">
+        <div class="pm-lookup-results" role="listbox" hidden></div>
+      </div></div>
+<div class="pm-field"><label for="pmFilterGodown">Godown</label>
+      <div class="pm-lookup" data-kind="godowns" data-filter-lookup>
+        <input id="pmFilterGodown" class="pm-input pm-lookup-input" type="search" placeholder="Search godown..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false">
+        <input type="hidden" data-filter="godown">
+        <div class="pm-lookup-results" role="listbox" hidden></div>
+      </div></div>
+<div class="pm-field"><label for="pmFilterTransport">Transport</label>
+      <div class="pm-lookup" data-kind="transports" data-filter-lookup>
+        <input id="pmFilterTransport" class="pm-input pm-lookup-input" type="search" placeholder="Search transport..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false">
+        <input type="hidden" data-filter="transport">
+        <div class="pm-lookup-results" role="listbox" hidden></div>
+      </div></div>
+    <button type="button" class="pm-btn pm-filter-clear" id="pmClear">Clear filters</button>
+  </div>
+</section>
+<section class="pm-panel" id="pmRegister">
+  <div class="pm-panel-heading"><div><h2>Purchase Mon Rate Records</h2><p id="pmResultCount" aria-live="polite">Loading purchases…</p></div></div>
+  <div class="pm-table-frame"><table class="pm-table" aria-label="Purchase Mon Rate register">
+    <thead><tr><th scope="col">Reference</th><th scope="col">Date</th><th scope="col">Account</th><th scope="col">Godown</th><th scope="col">Quantity (Mon)</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+    <tbody id="pmRows"></tbody><tbody id="pmSkeletonRows" aria-hidden="true"></tbody>
+  </table></div>
+  <div class="pm-cards" id="pmCards"></div><div class="pm-cards" id="pmSkeletonCards" aria-hidden="true"></div>
+  <div id="pmLoading" class="pm-loading-text" role="status" hidden><span class="pm-spin" aria-hidden="true"></span> Loading purchases…</div>
+  <div id="pmEmpty" class="pm-empty" hidden><strong>No purchases found</strong><p>Create a draft or adjust the search filters.</p></div>
+  <div id="pmError" class="pm-error" role="alert" hidden><strong>Unable to load purchases</strong><p id="pmErrorText"></p><button id="pmRetry" type="button" class="pm-btn">Retry</button></div>
+  <div id="pmEnd" class="pm-end" hidden>All records loaded</div>
+  <div id="pmSentinel" class="pm-sentinel" aria-hidden="true"></div>
+  <div style="text-align:center;padding-top:10px"><button id="pmMore" class="pm-btn" type="button" hidden>Load more</button></div>
+</section>
+<dialog id="pmEditor" class="pm-dialog" aria-labelledby="pmEditorTitle">
+  <form id="pmForm" method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="id" id="pmId"><input type="hidden" name="version" id="pmVersion">
+    <div class="pm-dialog-header"><div><h2 id="pmEditorTitle">New Purchase Draft</h2><span class="pm-hint">Draft only · No stock or accounting posting</span></div><button type="button" class="pm-icon-btn" data-close-editor aria-label="Close editor">×</button></div>
+    <div class="pm-dialog-body">
+      <div id="pmDetailLoading" class="pm-loading-text" role="status" hidden><span class="pm-spin"></span> Loading purchase details…</div>
+      <p id="pmDetailMeta" class="pm-detail-meta" hidden></p>
+      <fieldset id="pmFields" style="padding:0;margin:0;border:0;min-width:0">
+        <div class="pm-form-grid">
+          <div class="pm-field"><label for="pmDate">Purchase date *</label><input id="pmDate" name="purchase_date" class="pm-input" type="date" required></div>
+<div class="pm-field"><label for="pmFieldAccount">Account *</label>
+      <div class="pm-lookup" data-kind="accounts">
+        <input id="pmFieldAccount" class="pm-input pm-lookup-input" type="search" placeholder="Search account..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false">
+        <input type="hidden" name="account">
+        <div class="pm-lookup-results" role="listbox" hidden></div>
+      </div></div>
+<div class="pm-field"><label for="pmFieldSupplier">Supplier</label>
+      <div class="pm-lookup" data-kind="suppliers">
+        <input id="pmFieldSupplier" class="pm-input pm-lookup-input" type="search" placeholder="Search supplier..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false">
+        <input type="hidden" name="supplier">
+        <div class="pm-lookup-results" role="listbox" hidden></div>
+      </div></div>
+<div class="pm-field"><label for="pmFieldGodown">Godown *</label>
+      <div class="pm-lookup" data-kind="godowns">
+        <input id="pmFieldGodown" class="pm-input pm-lookup-input" type="search" placeholder="Search godown..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false">
+        <input type="hidden" name="godown">
+        <div class="pm-lookup-results" role="listbox" hidden></div>
+      </div></div>
+<div class="pm-field"><label for="pmFieldTransport">Transport</label>
+      <div class="pm-lookup" data-kind="transports">
+        <input id="pmFieldTransport" class="pm-input pm-lookup-input" type="search" placeholder="Search transport..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false">
+        <input type="hidden" name="transport">
+        <div class="pm-lookup-results" role="listbox" hidden></div>
+      </div></div>
+          <div class="pm-field"><label for="pmExternal">External reference</label><input id="pmExternal" name="external_reference" class="pm-input" maxlength="120" placeholder="Supplier memo / reference"></div>
+        </div>
+        <div class="pm-form-section"><div><h3>Product line items</h3><span class="pm-hint">Enter quantity in Mon and the purchase rate per Mon. No kg or bag conversion is performed.</span></div><button type="button" class="pm-btn pm-btn-small" id="pmAdd">+ Add product</button></div>
+        <div class="pm-line-list" id="pmLines"></div>
+        <div class="pm-totals">
+          <div class="pm-field"><label for="pmNotes">Notes</label><textarea id="pmNotes" name="notes" class="pm-textarea" maxlength="3000" placeholder="Additional purchase details…"></textarea></div>
+          <div class="pm-total-card">
+            <div class="pm-total-row"><span>Active lines</span><strong id="pmLineCount">0</strong></div>
+            <div class="pm-total-row"><span>Total quantity (Mon)</span><strong id="pmTotalQty">0.000</strong></div>
+            <div class="pm-total-row"><span>Purchase total</span><strong id="pmTotalAmount">0.00</strong></div>
+            <p class="pm-hint">Each line = Mon × rate, rounded to two decimals. Final amounts are recalculated by the server.</p>
+          </div>
+        </div>
+      </fieldset>
+      <div id="pmFormError" class="pm-form-error" role="alert" tabindex="-1" hidden></div>
+    </div>
+    <div class="pm-dialog-footer"><button type="button" class="pm-btn" data-close-editor id="pmCancel">Cancel</button><button id="pmSave" type="submit" class="pm-btn pm-btn-primary">Save Draft</button></div>
+  </form>
+</dialog>
+<dialog id="pmVoidDialog" class="pm-dialog" aria-labelledby="pmVoidTitle" style="width:min(460px,calc(100% - 20px))">
+  <div class="pm-dialog-header"><h2 id="pmVoidTitle">Void purchase draft</h2><button type="button" class="pm-icon-btn" data-close-void aria-label="Close void dialog">×</button></div>
+  <div class="pm-dialog-body"><p id="pmVoidReference" class="pm-hint"></p><p class="pm-hint">Voiding retains the purchase and its product lines for audit. No inventory or financial balances are affected.</p><div class="pm-field"><label for="pmVoidReason">Reason *</label><textarea id="pmVoidReason" class="pm-textarea" maxlength="300" placeholder="Reason for voiding this draft…"></textarea></div><div id="pmVoidError" class="pm-form-error" role="alert" hidden></div></div>
+  <div class="pm-dialog-footer"><button type="button" class="pm-btn" data-close-void>Cancel</button><button id="pmVoidConfirm" type="button" class="pm-btn pm-btn-danger">Confirm Void</button></div>
+</dialog>
+<div id="pmToast" class="pm-toast" role="status" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('pmPage');
+  if (!root || root.dataset.initialized === '1') return;
+  root.dataset.initialized = '1';
+  const $ = (s, scope = root) => scope.querySelector(s);
+  const $$ = (s, scope = root) => [...scope.querySelectorAll(s)];
+  const form = $('#pmForm'), fields = $('#pmFields'), editor = $('#pmEditor');
+  const voidDialog = $('#pmVoidDialog'), lineList = $('#pmLines');
+  const allow = {create:root.dataset.create==='1', edit:root.dataset.edit==='1', remove:root.dataset.delete==='1'};
+  const state = {page:1, more:true, loading:false, failed:false, revision:0, request:null,
+    rows:new Map(), filters:null, detail:null, detailRevision:0, editing:null, voiding:null,
+    saving:false, voidBusy:false, readonly:false, lineSerial:0};
+  const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = new Intl.NumberFormat('en-BD',{maximumFractionDigits:0});
+  // Exact positive decimal quantities: thousandths of Mon, ten-thousandths of rate, cents of money.
+  function scaled(value, places, maxDigits = 40) {
+    const str = String(value ?? '').trim();
+    const match = /^(\d*)(?:\.(\d+))?$/.exec(str);
+    if (!match || (!match[1] && !match[2]) || (match[2]||'').length > places) return null;
+    const whole = (match[1]||'0').replace(/^0+(?=\d)/,'');
+    if (whole.length > maxDigits-places) return null;
+    return BigInt(whole)*10n**BigInt(places)+BigInt((match[2]||'').padEnd(places,'0'));
+  }
+  const display = (value, places) => {
+    const n = typeof value === 'bigint' ? value : scaled(value,places);
+    if(n===null) return '—';
+    const factor=10n**BigInt(places);
+    return fmt.format(n/factor)+(places?'.'+String(n%factor).padStart(places,'0'):'');
+  };
+  const amount = (q,r) => (q*r+50000n)/100000n;
+  const MAX_MONEY = 10n**20n-1n;
+  const localDate = () => {const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+  const csrf = () => $('input[name="csrfmiddlewaretoken"]',form).value;
+  const route = (key,id) => root.dataset[key].replace('999999999',encodeURIComponent(String(id)));
+  function toast(message,error=false){
+    const t=$('#pmToast');t.textContent=message;t.style.background=error?'#a6324c':'#263a69';t.hidden=false;
+    clearTimeout(t._timer);t._timer=setTimeout(()=>t.hidden=true,3800);
+  }
+  async function json(url,options={}){
+    const {headers={},...rest}=options;
+    const response=await fetch(url,{credentials:'same-origin',...rest,headers:{'X-Requested-With':'XMLHttpRequest',...headers}});
+    let data;
+    try{data=await response.json();}catch{throw new Error(response.status===403?'Permission denied.':response.status===404?'Purchase not found.':'Unexpected server response. Check your session and try again.');}
+    if(!response.ok||!data.success){const e=new Error(data.message||'Request failed.');e.details=data.errors;e.status=response.status;throw e;}
+    return data;
+  }
+  function errorsText(error){
+    const details=error?.details,messages=[];
+    const collect=(obj,prefix='')=>{if(!obj)return;Object.entries(obj).forEach(([k,v])=>{if(Array.isArray(v))messages.push(`${prefix}${k==='__all__'?'':k.replaceAll('_',' ')+': '}${v.join(', ')}`);});};
+    if(details?.header||details?.lines){collect(details.header);(details.lines||[]).forEach((v,i)=>collect(v,`Line ${i+1}, `));messages.push(...(details.lines_non_form||[]));}
+    else collect(details);
+    return messages.length?messages.join('\n'):error?.message||String(error);
+  }
+  function showError(error){const e=$('#pmFormError');e.textContent=errorsText(error);e.hidden=false;e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'});}
+  // Lookup search. A typed label is not a selected ID. Cancel pending requests on close/reset.
+  const lookups=new WeakMap();let lookupSerial=0;
+  function initLookup(box){
+    if(lookups.has(box))return lookups.get(box);
+    const input=$('.pm-lookup-input',box), hidden=$('input[type="hidden"]',box), results=$('.pm-lookup-results',box);
+    results.id='pmLookupOptions'+(++lookupSerial);input.setAttribute('aria-controls',results.id);
+    let timer,controller,revision=0,active=-1,items=[],selectedLabel='';
+    const isFilter=box.hasAttribute('data-filter-lookup');
+    function close(){clearTimeout(timer);controller?.abort();revision++;results.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;items=[];}
+    function set(id='',label='',emit=false){const previous=hidden.value;close();hidden.value=id?String(id):'';selectedLabel=hidden.value?String(label||id):'';input.value=selectedLabel;input.removeAttribute('aria-invalid');if(emit&&isFilter&&previous!==hidden.value)resetList();}
+    function choose(item){const label=item.name||item.number||String(item.id), extra=item.code||item.number;set(item.id,extra&&extra!==label?`${label} · ${extra}`:label,true);input.focus();close();}
+    function selectActive(next){const buttons=$$('[role="option"]',results);if(!buttons.length)return;active=Math.max(0,Math.min(buttons.length-1,next));buttons.forEach((b,i)=>b.setAttribute('aria-selected',String(i===active)));input.setAttribute('aria-activedescendant',buttons[active].id);buttons[active].scrollIntoView({block:'nearest'});}
+    async function search(){
+      if(!box.isConnected||input.disabled||(!isFilter&&!editor.open)||!box.contains(document.activeElement))return;
+      controller?.abort();controller=new AbortController();const current=++revision;
+      results.hidden=false;input.setAttribute('aria-expanded','true');results.innerHTML='<div class="pm-lookup-msg">Searching…</div>';active=-1;items=[];
+      try{
+        const params=new URLSearchParams({kind:box.dataset.kind,q:hidden.value?'':input.value.trim()});
+        const data=await json(`${root.dataset.lookup}?${params}`,{signal:controller.signal});
+        if(current!==revision||!box.isConnected||!box.contains(document.activeElement))return;
+        items=data.items||[];results.replaceChildren();
+        if(!items.length){results.innerHTML='<div class="pm-lookup-msg">No matching records</div>';return;}
+        items.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.className='pm-lookup-option';b.id=results.id+'-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.tabIndex=-1;const name=item.name||item.number||String(item.id),extra=item.code||item.number;b.textContent=(extra&&extra!==name?`${name} · ${extra}`:name)+(box.dataset.kind==='products'&&item.unit?` · Master unit: ${item.unit}`:'');b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>choose(item));results.append(b);});
+      }catch(e){if(e.name!=='AbortError'&&current===revision){results.innerHTML='<div class="pm-lookup-msg">Lookup failed. Type again to retry.</div>';}}
+    }
+    input.addEventListener('input',()=>{const old=hidden.value;close();hidden.value='';selectedLabel='';if(isFilter&&old)resetList();timer=setTimeout(search,250);});
+    input.addEventListener('focus',()=>{if(input.disabled)return;clearTimeout(timer);timer=setTimeout(search,100);});
+    input.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!results.hidden){e.preventDefault();e.stopPropagation();close();}
+      else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(results.hidden){search();return;}selectActive(active+(e.key==='ArrowDown'?1:-1));}
+      else if(e.key==='Enter'&&!results.hidden){e.preventDefault();if(items[active]||items.length===1)choose(items[active]||items[0]);}
+    });
+    box.addEventListener('focusout',()=>setTimeout(()=>{if(!box.contains(document.activeElement)){close();if(hidden.value)input.value=selectedLabel;}},0));
+    const api={set,close,input,hidden};lookups.set(box,api);return api;
+  }
+  const closeLookups=scope=>$$('.pm-lookup',scope).forEach(b=>lookups.get(b)?.close());
+  function headerLookup(name){return initLookup($(`input[name="${name}"]`,form).closest('.pm-lookup'));}
+  function getFilters(){const out={q:$('#pmSearch').value.trim(),status:$('#pmStatus').value,from:$('#pmFrom').value,to:$('#pmTo').value,sort:$('#pmSort').value};$$('[data-filter]').forEach(el=>out[el.dataset.filter]=el.value);return out;}
+  function actions(item){const id=esc(item.id);return `<div class="pm-actions"><button type="button" class="pm-icon-btn" data-action="view" data-id="${id}" title="View" aria-label="View purchase">◉</button>${allow.edit&&item.status==='DRAFT'?`<button type="button" class="pm-icon-btn" data-action="edit" data-id="${id}" title="Edit" aria-label="Edit purchase">✎</button>`:''}${allow.remove&&item.status==='DRAFT'?`<button type="button" class="pm-icon-btn" data-action="void" data-id="${id}" title="Void" aria-label="Void purchase" style="color:var(--pm-red)">⊘</button>`:''}</div>`;}
+  function renderRecord(item){
+    const badge=`<span class="pm-badge ${item.status==='VOID'?'void':'draft'}">${esc(item.status)}</span>`;
+    const cols=[['Reference',`<span class="pm-ref">${esc(item.reference)}</span>`],['Date',esc(item.purchase_date)],['Account',esc(item.account_name)],['Godown',esc(item.godown_name)],['Quantity (Mon)',display(item.total_quantity_mon,3)],['Amount',`<strong>${display(item.total_amount,2)}</strong>`],['Status',badge]];
+    $('#pmRows').insertAdjacentHTML('beforeend',`<tr>${cols.map(([_,v])=>`<td>${v}</td>`).join('')}<td>${actions(item)}</td></tr>`);
+    $('#pmCards').insertAdjacentHTML('beforeend',`<article class="pm-mobile-card"><div class="pm-card-top">${cols[0][1]}${badge}</div><div class="pm-card-grid">${cols.slice(1,6).map(([label,v])=>`<div><small>${label}</small><strong>${v}</strong></div>`).join('')}<div><small>Supplier</small><strong>${esc(item.supplier_name||'—')}</strong></div><div><small>Transport</small><strong>${esc(item.transport_name||'—')}</strong></div></div><div class="pm-card-footer">${actions(item)}</div></article>`);
+  }
+  function skeleton(show){
+    $('#pmLoading').hidden=!show;$('#pmRegister').setAttribute('aria-busy',String(show));
+    $('#pmSkeletonRows').innerHTML=show?Array.from({length:state.rows.size?2:5},()=>`<tr>${'<td class="pm-skeleton-cell"><div class="pm-shimmer"></div></td>'.repeat(8)}</tr>`).join(''):'';
+    $('#pmSkeletonCards').innerHTML=show?Array.from({length:state.rows.size?2:3},()=>'<article class="pm-mobile-card"><div class="pm-shimmer" style="width:55%;margin-bottom:16px"></div><div class="pm-card-grid">'+ '<div class="pm-shimmer"></div>'.repeat(6)+'</div></article>').join(''):'';
+  }
+  let searchTimer,observer;
+  function resetList(){clearTimeout(searchTimer);state.request?.abort();state.revision++;state.page=1;state.more=true;state.loading=false;state.failed=false;state.rows.clear();state.filters=getFilters();$('#pmRows').replaceChildren();$('#pmCards').replaceChildren();$('#pmError').hidden=true;$('#pmEmpty').hidden=true;$('#pmEnd').hidden=true;$('#pmMore').hidden=true;$('#pmResultCount').textContent='Loading purchases…';['#pmDraftCount','#pmQuantityKpi','#pmAmountKpi'].forEach(s=>$(s).textContent='—');$('#pmVoidCount').textContent='Voided: —';load();}
+  async function load(){
+    if(state.loading||!state.more||state.failed||!root.isConnected)return;
+    const rev=state.revision,page=state.page;state.request=new AbortController();state.loading=true;skeleton(true);$('#pmMore').hidden=true;observer?.unobserve($('#pmSentinel'));
+    try{
+      const params=new URLSearchParams({...state.filters,page:String(page)});const data=await json(`${root.dataset.list}?${params}`,{signal:state.request.signal});if(rev!==state.revision)return;
+      for(const item of data.items||[]){const key=String(item.id);if(!state.rows.has(key)){state.rows.set(key,item);renderRecord(item);}}
+      state.more=Boolean(data.has_more)&&Number(data.page)===page;state.page=page+1;
+      $('#pmDraftCount').textContent=fmt.format(Number(data.summary?.draft_count||0));$('#pmVoidCount').textContent='Voided: '+fmt.format(Number(data.summary?.void_count||0));$('#pmQuantityKpi').textContent=display(data.summary?.total_quantity_mon??'0',3);$('#pmAmountKpi').textContent=display(data.summary?.total_amount??'0',2);
+      $('#pmResultCount').textContent=`${fmt.format(state.rows.size)} of ${fmt.format(Number(data.total||0))} matching records`;
+      $('#pmEmpty').hidden=state.rows.size>0;$('#pmEnd').hidden=state.more||!state.rows.size;$('#pmError').hidden=true;
+    }catch(e){if(rev!==state.revision||e.name==='AbortError')return;state.failed=true;$('#pmError').hidden=false;$('#pmErrorText').textContent=e.message;$('#pmResultCount').textContent=state.rows.size?`${state.rows.size} records loaded · Retry for more`:'Could not load purchases';}
+    finally{if(rev===state.revision){state.loading=false;skeleton(false);$('#pmMore').hidden=!state.more||state.failed;if(state.more&&!state.failed)observer?.observe($('#pmSentinel'));}}
+  }
+  // Keep persisted lines (including DELETE) and compact only newly added rows.
+  const activeLines=()=>$$('.pm-line',lineList).filter(row=>!row.hidden);
+  function updateTotals(){let qTotal=0n,mTotal=0n;for(const row of activeLines()){
+      const q=scaled($('[data-quantity]',row).value,3,18),r=scaled($('[data-rate]',row).value,4,18);
+      if(q!==null&&q>0n)qTotal+=q;
+      const a=q!==null&&r!==null&&q>0n&&r>0n?amount(q,r):null;
+      if(a!==null)mTotal+=a;$('[data-line-total]',row).textContent=a===null?'—':display(a,2);
+    }
+    $('#pmLineCount').textContent=String(activeLines().length);$('#pmTotalQty').textContent=display(qTotal,3);$('#pmTotalAmount').textContent=display(mTotal,2);
+    $('#pmAdd').disabled=activeLines().length>=100||lineList.children.length>=125;
+  }
+  function addLine(data={}){
+    const key=++state.lineSerial,row=document.createElement('div');row.className='pm-line';row.dataset.id=data.id?String(data.id):'';
+    row.innerHTML=`<div class="pm-field"><label for="pmProduct${key}">Product *</label><div class="pm-lookup" data-kind="products"><input id="pmProduct${key}" class="pm-input pm-lookup-input" type="search" placeholder="Search product…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><input type="hidden" data-product><div class="pm-lookup-results" role="listbox" hidden></div></div></div>
+    <div class="pm-field"><label for="pmQty${key}">Quantity (Mon) *</label><input id="pmQty${key}" data-quantity class="pm-input" type="text" inputmode="decimal" maxlength="19" value="${esc(data.quantity_mon??'1.000')}" required></div>
+    <div class="pm-field"><label for="pmRate${key}">Rate / Mon *</label><input id="pmRate${key}" data-rate class="pm-input" type="text" inputmode="decimal" maxlength="19" value="${esc(data.rate_per_mon??'')}" placeholder="0.0000" required></div>
+    <div class="pm-field"><span class="pm-label">Line amount</span><output class="pm-input" data-line-total>—</output></div>
+    <button type="button" class="pm-icon-btn" data-remove-line title="Remove product" aria-label="Remove product" style="color:var(--pm-red);margin-bottom:4px">×</button>
+    <div class="pm-field pm-line-note"><label for="pmNote${key}">Line note</label><input id="pmNote${key}" data-note class="pm-input" maxlength="255" placeholder="Optional note" value="${esc(data.line_note||'')}"></div>`;
+    lineList.append(row);const box=$('.pm-lookup',row);initLookup(box).set(data.product,`${data.product_name||''}${data.product_code?' · '+data.product_code:''}`);
+    row.addEventListener('input',e=>{if(e.target.matches('[data-quantity],[data-rate]'))updateTotals();});
+    $('[data-remove-line]',row).addEventListener('click',()=>{closeLookups(row);if(row.dataset.id)row.hidden=true;else row.remove();updateTotals();});
+    updateTotals();return row;
+  }
+  function setReadonly(readonly){state.readonly=readonly;fields.disabled=readonly;$('#pmSave').hidden=readonly;$('#pmAdd').hidden=readonly;$('#pmCancel').textContent=readonly?'Close':'Cancel';$$('[data-remove-line]',lineList).forEach(b=>b.hidden=readonly);}
+  function clearEditor(){closeLookups(form);form.reset();lineList.replaceChildren();state.editing=null;$('#pmDate').value=localDate();$('#pmId').value='';$('#pmVersion').value='';for(const n of ['account','supplier','godown','transport'])headerLookup(n).set();$('#pmDetailMeta').hidden=true;$('#pmDetailLoading').hidden=true;$('#pmFormError').hidden=true;fields.hidden=false;setReadonly(false);updateTotals();}
+  function populate(item){
+    state.editing=item;$('#pmId').value=item.id;$('#pmVersion').value=item.version;$('#pmDate').value=item.purchase_date;$('#pmExternal').value=item.external_reference||'';$('#pmNotes').value=item.notes||'';
+    headerLookup('account').set(item.account,[item.account_name,item.account_number].filter(Boolean).join(' · '));for(const n of ['supplier','godown','transport'])headerLookup(n).set(item[n],item[n+'_name']);
+    closeLookups(lineList);lineList.replaceChildren();(item.lines||[]).forEach(addLine);
+    const meta=$('#pmDetailMeta');meta.textContent=`${item.status} · Created by ${item.created_by_username||'—'} · Updated by ${item.updated_by_username||'—'}${item.void_reason?' · Void reason: '+item.void_reason:''}${item.voided_at?' · Voided: '+item.voided_at:''}`;meta.hidden=false;updateTotals();
+  }
+  async function openEditor(mode,id=null){
+    if(state.saving||state.voidBusy||editor.open||voidDialog.open)return;
+    if(mode==='new'&&!allow.create||mode==='edit'&&!allow.edit)return;
+    state.detail?.abort();const rev=++state.detailRevision;clearEditor();$('#pmEditorTitle').textContent=mode==='new'?'New Purchase Mon Draft':'Loading purchase…';
+    if(mode==='new'){addLine();editor.showModal();return;}
+    fields.hidden=true;setReadonly(true);$('#pmDetailLoading').hidden=false;editor.showModal();state.detail=new AbortController();
+    try{const data=await json(route('detail',id),{signal:state.detail.signal});if(rev!==state.detailRevision||!editor.open)return;populate(data.item);fields.hidden=false;setReadonly(mode==='view'||data.item.status!=='DRAFT');$('#pmEditorTitle').textContent=`${state.readonly?'View':'Edit'} ${data.item.reference}`;}
+    catch(e){if(rev===state.detailRevision&&e.name!=='AbortError'){showError(e);$('#pmEditorTitle').textContent='Unable to load purchase';}}
+    finally{if(rev===state.detailRevision)$('#pmDetailLoading').hidden=true;}
+  }
+  function buildPayload(){
+    const current=activeLines();if(!current.length||current.length>100)throw new Error('Enter between 1 and 100 product lines.');
+    if(!$('#pmDate').value)throw new Error('Select the purchase date.');
+    if(state.editing&&$('#pmDate').value.slice(0,4)!==state.editing.purchase_date.slice(0,4))throw new Error('The reference year cannot change.');
+    for(const n of ['account','supplier','godown','transport']){const l=headerLookup(n);if((['account','godown'].includes(n)||l.input.value.trim())&&!l.hidden.value)throw new Error(`Select a valid ${n} from the lookup.`);}
+    let total=0n;
+    current.forEach((row,i)=>{if(!$('[data-product]',row).value)throw new Error(`Line ${i+1}: select a product.`);const q=scaled($('[data-quantity]',row).value,3,18),r=scaled($('[data-rate]',row).value,4,18);if(q===null||q<=0n)throw new Error(`Line ${i+1}: enter a positive quantity with up to 3 decimal places (18 digits maximum).`);if(r===null||r<=0n)throw new Error(`Line ${i+1}: enter a positive rate with up to 4 decimal places (18 digits maximum).`);const a=amount(q,r);if(a>MAX_MONEY)throw new Error(`Line ${i+1}: amount exceeds supported precision.`);total+=a;});
+    if(total>MAX_MONEY)throw new Error('Purchase total exceeds supported precision.');
+    const rows=$$('.pm-line',lineList), persisted=rows.filter(r=>r.dataset.id), added=rows.filter(r=>!r.dataset.id&&!r.hidden), all=[...persisted,...added];
+    if(all.length>125)throw new Error('Too many submitted lines. Save current changes before adding more.');
+    const payload=new FormData(form);payload.set('lines-TOTAL_FORMS',String(all.length));payload.set('lines-INITIAL_FORMS',String(persisted.length));payload.set('lines-MIN_NUM_FORMS','1');payload.set('lines-MAX_NUM_FORMS','100');let order=0;
+    all.forEach((row,i)=>{const prefix=`lines-${i}-`;payload.set(prefix+'id',row.dataset.id||'');payload.set(prefix+'product',$('[data-product]',row).value);payload.set(prefix+'quantity_mon',$('[data-quantity]',row).value);payload.set(prefix+'rate_per_mon',$('[data-rate]',row).value);payload.set(prefix+'line_note',$('[data-note]',row).value);payload.set(prefix+'sort_order',String(row.hidden?i:order++));if(row.hidden)payload.set(prefix+'DELETE','on');});
+    return payload;
+  }
+  async function save(event){event.preventDefault();if(state.saving||state.readonly||!editor.open)return;let payload;try{payload=buildPayload();}catch(e){showError(e);return;}
+    state.saving=true;closeLookups(form);fields.disabled=true;$('#pmSave').disabled=true;$('#pmSave').textContent='Saving…';$$('[data-close-editor]').forEach(b=>b.disabled=true);$('#pmFormError').hidden=true;
+    try{const data=await json(root.dataset.save,{method:'POST',headers:{'X-CSRFToken':csrf()},body:payload});editor.close();toast(data.message||'Purchase draft saved.');resetList();}
+    catch(e){showError(e);if(e.status===409)toast('Draft changed. Close and reopen before trying again.',true);}
+    finally{state.saving=false;fields.disabled=state.readonly;$('#pmSave').disabled=false;$('#pmSave').textContent='Save Draft';$$('[data-close-editor]').forEach(b=>b.disabled=false);}
+  }
+  function openVoid(id){if(!allow.remove||state.voidBusy||editor.open||voidDialog.open)return;const item=state.rows.get(String(id));if(!item||item.status!=='DRAFT')return;state.voiding=item;$('#pmVoidReference').textContent=item.reference;$('#pmVoidReason').value='';$('#pmVoidError').hidden=true;voidDialog.showModal();}
+  async function confirmVoid(){if(state.voidBusy||!state.voiding)return;const reason=$('#pmVoidReason').value.trim(),err=$('#pmVoidError');if(reason.length<3||reason.length>300){err.textContent='Enter a reason of 3–300 characters.';err.hidden=false;return;}
+    const item=state.voiding;state.voidBusy=true;err.hidden=true;$('#pmVoidConfirm').disabled=true;$('#pmVoidConfirm').textContent='Voiding…';$('#pmVoidReason').disabled=true;$$('[data-close-void]').forEach(b=>b.disabled=true);
+    try{const body=new FormData();body.set('reason',reason);body.set('version',String(item.version));body.set('csrfmiddlewaretoken',csrf());const data=await json(route('void',item.id),{method:'POST',headers:{'X-CSRFToken':csrf()},body});voidDialog.close();toast(data.message||'Purchase voided.');resetList();}
+    catch(e){err.textContent=errorsText(e);err.hidden=false;}
+    finally{state.voidBusy=false;$('#pmVoidConfirm').disabled=false;$('#pmVoidConfirm').textContent='Confirm Void';$('#pmVoidReason').disabled=false;$$('[data-close-void]').forEach(b=>b.disabled=false);}
+  }
+  $$('.pm-lookup').forEach(initLookup);
+  $('#pmSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(resetList,300);});
+  ['#pmStatus','#pmFrom','#pmTo','#pmSort'].forEach(s=>$(s).addEventListener('change',resetList));
+  $('#pmClear').addEventListener('click',()=>{$('#pmSearch').value='';$('#pmStatus').value='all';$('#pmFrom').value='';$('#pmTo').value='';$('#pmSort').value='newest';$$('[data-filter-lookup]').forEach(b=>initLookup(b).set());resetList();});
+  $('#pmRefresh').addEventListener('click',resetList);$('#pmRetry').addEventListener('click',()=>{state.failed=false;$('#pmError').hidden=true;load();});$('#pmMore').addEventListener('click',load);
+  $('#pmNew')?.addEventListener('click',()=>openEditor('new'));$('#pmAdd').addEventListener('click',()=>{if(!state.readonly&&activeLines().length<100&&lineList.children.length<125)addLine();});form.addEventListener('submit',save);
+  $$('[data-close-editor]').forEach(b=>b.addEventListener('click',()=>{if(!state.saving)editor.close();}));$$('[data-close-void]').forEach(b=>b.addEventListener('click',()=>{if(!state.voidBusy)voidDialog.close();}));$('#pmVoidConfirm').addEventListener('click',confirmVoid);
+  editor.addEventListener('cancel',e=>{if(state.saving)e.preventDefault();});voidDialog.addEventListener('cancel',e=>{if(state.voidBusy)e.preventDefault();});
+  editor.addEventListener('close',()=>{state.detail?.abort();state.detailRevision++;closeLookups(form);});voidDialog.addEventListener('close',()=>{state.voiding=null;});
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-action][data-id]');if(!b)return;const id=b.dataset.id;if(b.dataset.action==='void')openVoid(id);else openEditor(b.dataset.action,id);});
+  if('IntersectionObserver' in window)observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&state.rows.size&&!state.loading&&!state.failed&&state.more)load();},{rootMargin:'180px'});
+  // Disconnect detached pages after a workspace navigation.
+  root.addEventListener('htmx:beforeCleanupElement',e=>{if(e.target===root){observer?.disconnect();state.request?.abort();state.detail?.abort();closeLookups(root);clearTimeout(searchTimer);}});
+  resetList();
+})();
+
+</script>
+</section>
+{% endblock %}

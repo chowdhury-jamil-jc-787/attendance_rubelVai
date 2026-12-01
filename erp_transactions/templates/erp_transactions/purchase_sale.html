@@ -1,0 +1,2392 @@
+
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}
+Purchase / Sales | {{ company.name }}
+{% endblock %}
+
+{% block content %}
+
+<section
+  id="psPage"
+  class="ps"
+  data-list="{% url 'companies:transaction_purchase_sales_data' company.slug %}"
+  data-detail="{% url 'companies:transaction_purchase_sales_detail' company.slug 999999999 %}"
+  data-save="{% url 'companies:transaction_purchase_sales_save' company.slug %}"
+  data-lookup="{% url 'companies:transaction_purchase_sales_lookup' company.slug %}"
+  data-void="{% url 'companies:transaction_purchase_sales_void' company.slug 999999999 %}"
+  data-create="{% if can_create_transaction %}1{% else %}0{% endif %}"
+  data-edit="{% if can_edit_transaction %}1{% else %}0{% endif %}"
+  data-delete="{% if can_void_transaction %}1{% else %}0{% endif %}"
+>
+
+<style>
+#psPage {
+  --ps-bg: #f5f7fc;
+  --ps-surface: #ffffff;
+  --ps-surface-soft: #f8faff;
+  --ps-text: #16233b;
+  --ps-muted: #637188;
+  --ps-border: #dce4f1;
+  --ps-border-strong: #bdcee6;
+  --ps-primary: #485de6;
+  --ps-primary-hover: #344acb;
+  --ps-green: #159978;
+  --ps-red: #d84b63;
+  --ps-orange: #c98724;
+  --ps-shadow: 0 12px 35px rgba(22,37,76,.065);
+  --ps-elevated: 0 22px 60px rgba(22,37,76,.14);
+
+  color: var(--ps-text);
+  width: 100%;
+  min-width: 0;
+  padding: clamp(12px,2.2vw,30px);
+  padding-bottom: 50px;
+  font-family: inherit;
+  isolation: isolate;
+}
+
+:is(.dark,[data-theme="dark"],[data-bs-theme="dark"]) #psPage {
+  --ps-bg: #101828;
+  --ps-surface: #192438;
+  --ps-surface-soft: #202d43;
+  --ps-text: #f0f5ff;
+  --ps-muted: #a8b8d1;
+  --ps-border: #35445e;
+  --ps-border-strong: #536884;
+  --ps-primary: #8195ff;
+  --ps-primary-hover: #a0afff;
+  --ps-green: #59d9b5;
+  --ps-red: #ff8797;
+  --ps-orange: #f4c273;
+  --ps-shadow: 0 12px 35px rgba(0,0,0,.16);
+  --ps-elevated: 0 24px 70px rgba(0,0,0,.35);
+}
+
+#psPage *,
+#psPage *::before,
+#psPage *::after {
+  box-sizing: border-box;
+}
+
+#psPage button,
+#psPage input,
+#psPage select,
+#psPage textarea {
+  font: inherit;
+}
+
+#psPage button {
+  cursor: pointer;
+}
+
+#psPage button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+#psPage [hidden] {
+  display: none !important;
+}
+
+#psPage .ps-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: var(--ps-muted);
+}
+
+#psPage .ps-breadcrumb a {
+  text-decoration: none;
+  color: var(--ps-muted);
+}
+
+#psPage .ps-breadcrumb a:hover {
+  color: var(--ps-primary);
+}
+
+#psPage .ps-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  min-height: 205px;
+  padding: clamp(23px,4vw,42px);
+  margin-bottom: 22px;
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 80% 20%,rgba(180,205,255,.28),transparent 33%),
+    linear-gradient(125deg,#18264f 0%,#344ab8 60%,#5269ed 100%);
+  box-shadow: 0 25px 50px rgba(48,72,175,.19);
+}
+
+#psPage .ps-hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+
+#psPage .ps-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 750;
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .86;
+}
+
+#psPage .ps-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7ef3c7;
+  box-shadow: 0 0 0 5px rgba(126,243,199,.12);
+}
+
+#psPage .ps-hero h1 {
+  margin: 14px 0 10px;
+  font-size: clamp(28px,3vw,42px);
+  font-weight: 850;
+  letter-spacing: -.04em;
+  line-height: 1.12;
+}
+
+#psPage .ps-hero p {
+  margin: 0;
+  max-width: 560px;
+  color: #dce5ff;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#psPage .ps-hero-actions {
+  margin-top: 21px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#psPage .ps-hero-art {
+  position: relative;
+  flex-shrink: 0;
+  width: 155px;
+  height: 155px;
+  perspective: 500px;
+}
+
+#psPage .ps-cube {
+  width: 110px;
+  height: 110px;
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(255,255,255,.52);
+  border-radius: 23px;
+  transform: rotate(-18deg) skew(-5deg,5deg);
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.32),
+    rgba(255,255,255,.035)
+  );
+  box-shadow:
+    16px 20px 0 -3px rgba(191,216,255,.13),
+    30px 35px 0 -8px rgba(255,255,255,.07),
+    12px 25px 45px rgba(10,17,73,.2);
+  display: grid;
+  place-items: center;
+  transition: transform .35s ease;
+}
+
+#psPage .ps-cube span {
+  font-size: 25px;
+  font-weight: 900;
+  color: white;
+  letter-spacing: -.08em;
+}
+
+#psPage .ps-hero:hover .ps-cube {
+  transform: rotate(-12deg) skew(-5deg,5deg) translateY(-5px);
+}
+
+#psPage .ps-btn {
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid var(--ps-border-strong);
+  border-radius: 11px;
+  background: var(--ps-surface);
+  color: var(--ps-text);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 750;
+  font-size: 12px;
+  transition:
+    background .17s ease,
+    border-color .17s ease,
+    transform .17s ease,
+    box-shadow .17s ease;
+}
+
+#psPage .ps-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--ps-primary);
+  box-shadow: 0 7px 18px rgba(50,70,140,.12);
+}
+
+#psPage .ps-btn:active:not(:disabled) {
+  transform: translateY(0) scale(.98);
+}
+
+#psPage .ps-btn-primary {
+  background: #485de6;
+  border-color: #485de6;
+  color: #fff;
+}
+
+#psPage .ps-btn-primary:hover:not(:disabled) {
+  background: #344acb;
+  color: #fff;
+}
+
+#psPage .ps-hero .ps-btn-secondary {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.32);
+  color: #fff;
+}
+
+#psPage .ps-btn-danger {
+  color: #fff;
+  border-color: #c83d57;
+  background: #c83d57;
+}
+
+#psPage .ps-btn-small {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+
+#psPage .ps-stats {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+#psPage .ps-stat {
+  position: relative;
+  border: 1px solid var(--ps-border);
+  border-radius: 18px;
+  background: var(--ps-surface);
+  padding: 19px;
+  box-shadow: var(--ps-shadow);
+  overflow: hidden;
+  transition: transform .2s ease,box-shadow .2s ease;
+}
+
+#psPage .ps-stat:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--ps-elevated);
+}
+
+#psPage .ps-stat::after {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 24px;
+  top: -55px;
+  right: -40px;
+  transform: rotate(30deg);
+  background: color-mix(in srgb,var(--ps-primary) 9%,transparent);
+}
+
+#psPage .ps-stat-label {
+  color: var(--ps-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#psPage .ps-stat-number {
+  margin-top: 9px;
+  font-size: clamp(21px,2.4vw,31px);
+  line-height: 1.1;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+#psPage .ps-stat-note {
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--ps-muted);
+}
+
+#psPage .ps-panel {
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-border);
+  border-radius: 20px;
+  box-shadow: var(--ps-shadow);
+  padding: clamp(14px,2vw,22px);
+  margin-bottom: 18px;
+}
+
+#psPage .ps-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+#psPage h2,
+#psPage h3 {
+  margin: 0;
+  color: var(--ps-text);
+}
+
+#psPage .ps-panel-heading h2 {
+  font-size: 17px;
+  letter-spacing: -.025em;
+  font-weight: 800;
+}
+
+#psPage .ps-panel-heading p {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--ps-muted);
+}
+
+#psPage .ps-filters {
+  display: grid;
+  grid-template-columns:
+    minmax(180px,1.6fr)
+    repeat(3,minmax(125px,1fr))
+    minmax(130px,1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+#psPage .ps-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+#psPage .ps-field > label,
+#psPage .ps-field > span.ps-label {
+  font-size: 11px;
+  color: var(--ps-muted);
+  font-weight: 750;
+}
+
+#psPage .ps-input,
+#psPage .ps-select,
+#psPage .ps-textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ps-border-strong);
+  border-radius: 10px;
+  outline: none;
+  background: var(--ps-surface);
+  color: var(--ps-text);
+  font-size: 12px;
+  transition: border-color .18s ease,box-shadow .18s ease;
+}
+
+#psPage .ps-input:focus,
+#psPage .ps-select:focus,
+#psPage .ps-textarea:focus {
+  border-color: var(--ps-primary);
+  box-shadow: 0 0 0 3px color-mix(
+    in srgb,var(--ps-primary) 15%,transparent
+  );
+}
+
+#psPage .ps-input::placeholder,
+#psPage .ps-textarea::placeholder {
+  color: var(--ps-muted);
+  opacity: .77;
+}
+
+#psPage .ps-textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+#psPage .ps-table-frame {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ps-border-strong);
+  border-radius: 13px;
+}
+
+#psPage .ps-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+#psPage .ps-table th,
+#psPage .ps-table td {
+  border: 1px solid var(--ps-border);
+  padding: 12px 9px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+#psPage .ps-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--ps-muted);
+  background: var(--ps-surface-soft);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#psPage .ps-table tbody tr {
+  transition: background .18s ease;
+}
+
+#psPage .ps-table tbody tr:hover {
+  background: var(--ps-surface-soft);
+}
+
+#psPage .ps-ref {
+  font-weight: 800;
+  color: var(--ps-primary);
+}
+
+#psPage .ps-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#psPage .ps-badge.purchase {
+  color: var(--ps-primary);
+}
+
+#psPage .ps-badge.sale {
+  color: var(--ps-green);
+}
+
+#psPage .ps-badge.void {
+  color: var(--ps-red);
+}
+
+#psPage .ps-badge.draft {
+  color: var(--ps-orange);
+}
+
+#psPage .ps-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#psPage .ps-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ps-border);
+  background: var(--ps-surface-soft);
+  color: var(--ps-text);
+  font-size: 15px;
+  transition: transform .16s ease,border-color .16s ease;
+}
+
+#psPage .ps-icon-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--ps-primary);
+}
+
+#psPage .ps-cards {
+  display: none;
+  gap: 12px;
+}
+
+#psPage .ps-mobile-card {
+  background: var(--ps-surface-soft);
+  border: 1px solid var(--ps-border);
+  border-radius: 15px;
+  padding: 14px;
+}
+
+#psPage .ps-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+#psPage .ps-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+
+#psPage .ps-card-grid > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#psPage .ps-card-grid small {
+  display: block;
+  color: var(--ps-muted);
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+#psPage .ps-card-grid strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#psPage .ps-card-footer {
+  margin-top: 14px;
+  border-top: 1px solid var(--ps-border);
+  padding-top: 12px;
+}
+
+#psPage .ps-empty,
+#psPage .ps-error {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--ps-muted);
+  font-size: 13px;
+}
+
+#psPage .ps-empty strong,
+#psPage .ps-error strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ps-text);
+  font-size: 16px;
+}
+
+#psPage .ps-skeleton {
+  padding: 14px;
+  border: 1px solid var(--ps-border);
+  border-radius: 10px;
+  background: var(--ps-surface-soft);
+  margin-bottom: 8px;
+}
+
+#psPage .ps-shimmer {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--ps-border) 25%,
+    var(--ps-surface) 50%,
+    var(--ps-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: psShimmer 1.4s linear infinite;
+}
+
+@keyframes psShimmer {
+  to { background-position: -200% 0; }
+}
+
+#psPage .ps-end {
+  padding: 20px;
+  color: var(--ps-muted);
+  text-align: center;
+  font-size: 11px;
+}
+
+#psPage .ps-sentinel {
+  height: 1px;
+}
+
+#psPage .ps-dialog {
+  width: min(1060px,calc(100% - 20px));
+  max-height: min(94dvh,950px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ps-border);
+  border-radius: 21px;
+  background: var(--ps-surface);
+  color: var(--ps-text);
+  box-shadow: 0 35px 90px rgba(0,0,0,.3);
+  overflow: auto;
+}
+
+#psPage .ps-dialog::backdrop {
+  background: rgba(9,17,39,.7);
+  backdrop-filter: blur(4px);
+}
+
+#psPage .ps-dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  padding: 20px 24px;
+  background: var(--ps-surface);
+  border-bottom: 1px solid var(--ps-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+#psPage .ps-dialog-header h2 {
+  font-size: 19px;
+  font-weight: 850;
+}
+
+#psPage .ps-dialog-body {
+  padding: 24px;
+}
+
+#psPage .ps-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 15px;
+}
+
+#psPage .ps-form-section {
+  margin: 24px 0 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#psPage .ps-form-section h3 {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#psPage .ps-line-list {
+  display: grid;
+  gap: 10px;
+}
+
+#psPage .ps-line {
+  display: grid;
+  grid-template-columns:
+    minmax(150px,2fr)
+    minmax(88px,1fr)
+    minmax(75px,.8fr)
+    minmax(90px,.9fr)
+    minmax(85px,.9fr)
+    minmax(95px,1fr)
+    38px;
+  align-items: end;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid var(--ps-border);
+  background: var(--ps-surface-soft);
+  border-radius: 13px;
+}
+
+#psPage .ps-line .ps-input,
+#psPage .ps-line .ps-select {
+  min-height: 39px;
+}
+
+#psPage .ps-totals {
+  display: grid;
+  grid-template-columns: 1fr minmax(220px,330px);
+  margin-top: 19px;
+  gap: 20px;
+}
+
+#psPage .ps-total-card {
+  border: 1px solid var(--ps-border);
+  border-radius: 15px;
+  padding: 16px;
+  background: var(--ps-surface-soft);
+}
+
+#psPage .ps-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ps-border);
+  font-size: 12px;
+}
+
+#psPage .ps-total-row:last-child {
+  border-bottom: 0;
+  font-size: 18px;
+  font-weight: 850;
+}
+
+#psPage .ps-dialog-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding: 15px 24px;
+  background: var(--ps-surface);
+  border-top: 1px solid var(--ps-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#psPage .ps-lookup {
+  position: relative;
+  min-width: 0;
+}
+
+#psPage .ps-lookup-results {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 5px;
+  background: var(--ps-surface);
+  border: 1px solid var(--ps-border-strong);
+  box-shadow: var(--ps-elevated);
+}
+
+#psPage .ps-lookup-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--ps-text);
+  background: transparent;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+#psPage .ps-lookup-option:hover,
+#psPage .ps-lookup-option:focus {
+  background: var(--ps-surface-soft);
+  outline: 1px solid var(--ps-border);
+}
+
+#psPage .ps-form-error {
+  border: 1px solid var(--ps-red);
+  color: var(--ps-red);
+  background: var(--ps-surface-soft);
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  margin-top: 14px;
+  white-space: pre-line;
+}
+
+#psPage .ps-toast {
+  position: fixed;
+  z-index: 9999;
+  right: 24px;
+  bottom: 24px;
+  max-width: min(370px,calc(100vw - 30px));
+  border-radius: 13px;
+  padding: 15px 20px;
+  color: white;
+  background: #263a69;
+  box-shadow: 0 15px 35px rgba(0,0,0,.25);
+  font-size: 12px;
+  font-weight: 750;
+  animation: psEnter .2s ease;
+}
+
+@keyframes psEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#psPage .ps-spin {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: psRotate .7s linear infinite;
+}
+
+@keyframes psRotate {
+  to { transform: rotate(360deg); }
+}
+
+#psPage button:focus-visible,
+#psPage a:focus-visible {
+  outline: 3px solid var(--ps-primary);
+  outline-offset: 3px;
+}
+
+@media(max-width:1100px) {
+  #psPage .ps-filters {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #psPage .ps-line {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #psPage .ps-line > .ps-field:first-of-type {
+    grid-column: span 2;
+  }
+}
+
+@media(max-width:920px) {
+  #psPage .ps-table-frame {
+    display: none;
+  }
+  #psPage .ps-cards {
+    display: grid;
+  }
+  #psPage .ps-form-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:650px) {
+  #psPage .ps-hero-art {
+    display: none;
+  }
+  #psPage .ps-hero {
+    border-radius: 17px;
+  }
+  #psPage .ps-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  #psPage .ps-filters,
+  #psPage .ps-form-grid,
+  #psPage .ps-totals {
+    grid-template-columns: 1fr;
+  }
+  #psPage .ps-line {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  #psPage .ps-line > .ps-field:first-of-type {
+    grid-column: span 2;
+  }
+  #psPage .ps-dialog-body {
+    padding: 14px;
+  }
+  #psPage .ps-dialog-header,
+  #psPage .ps-dialog-footer {
+    padding: 14px;
+  }
+  #psPage .ps-dialog-footer .ps-btn {
+    flex: 1;
+  }
+}
+
+@media(max-width:390px) {
+  #psPage .ps-card-grid {
+    grid-template-columns: 1fr;
+  }
+  #psPage .ps-line {
+    grid-template-columns: 1fr;
+  }
+  #psPage .ps-line > .ps-field:first-of-type {
+    grid-column: auto;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #psPage *,
+  #psPage *::before,
+  #psPage *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+
+<!-- BREADCRUMB -->
+<nav class="ps-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'companies:list' %}" hx-boost="false">Companies</a>
+  <span>/</span>
+  <a href="{% url 'companies:detail' company.slug %}" hx-boost="false">
+    {{ company.name }}
+  </a>
+  <span>/</span>
+  <strong>Purchase / Sales</strong>
+</nav>
+
+<!-- 3D HERO -->
+<header class="ps-hero">
+  <div class="ps-hero-copy">
+    <div class="ps-eyebrow">
+      <span class="ps-pulse"></span>
+      Company workspace / Transaction management
+    </div>
+
+    <h1>Purchase / Sales</h1>
+
+    <p>
+      Create and manage company-specific purchase and sales drafts.
+      Connect existing accounts, products, warehouses and suppliers
+      in one consistent workflow.
+    </p>
+
+    <div class="ps-hero-actions">
+      {% if can_create_transaction %}
+      <button
+        type="button"
+        class="ps-btn ps-btn-primary"
+        id="psNewPurchase"
+      >
+        + New Purchase
+      </button>
+
+      <button
+        type="button"
+        class="ps-btn ps-btn-secondary"
+        id="psNewSale"
+      >
+        + New Sale
+      </button>
+      {% endif %}
+
+      <a
+        class="ps-btn ps-btn-secondary"
+        href="{% url 'companies:transaction_cash' company.slug %}"
+        hx-boost="false"
+      >
+        Cash Transaction
+      </a>
+    </div>
+  </div>
+
+  <div class="ps-hero-art" aria-hidden="true">
+    <div class="ps-cube">
+      <span>P/S</span>
+    </div>
+  </div>
+</header>
+
+<!-- KPI CARDS -->
+<section class="ps-stats" aria-label="Draft transaction summary">
+  <article class="ps-stat">
+    <div class="ps-stat-label">Draft Documents</div>
+    <div class="ps-stat-number" id="psDraftCount">—</div>
+    <div class="ps-stat-note">Unposted purchase and sales documents</div>
+  </article>
+
+  <article class="ps-stat">
+    <div class="ps-stat-label">Purchase Draft Value</div>
+    <div class="ps-stat-number" id="psPurchaseValue">—</div>
+    <div class="ps-stat-note">Not included in financial balances</div>
+  </article>
+
+  <article class="ps-stat">
+    <div class="ps-stat-label">Sales Draft Value</div>
+    <div class="ps-stat-number" id="psSalesValue">—</div>
+    <div class="ps-stat-note">Not included in inventory balances</div>
+  </article>
+</section>
+
+<!-- FILTERS -->
+<section class="ps-panel">
+  <div class="ps-panel-heading">
+    <div>
+      <h2>Transaction Register</h2>
+      <p>Search and filter company transaction drafts</p>
+    </div>
+
+    <button type="button" class="ps-btn" id="psRefresh">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div class="ps-filters">
+    <div class="ps-field">
+      <label for="psSearch">Search</label>
+      <input
+        id="psSearch"
+        class="ps-input"
+        type="search"
+        placeholder="Reference, account or supplier..."
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="ps-field">
+      <label for="psTypeFilter">Transaction Type</label>
+      <select id="psTypeFilter" class="ps-select">
+        <option value="all">All Types</option>
+        <option value="PURCHASE">Purchase</option>
+        <option value="SALE">Sale</option>
+      </select>
+    </div>
+
+    <div class="ps-field">
+      <label for="psStatusFilter">Status</label>
+      <select id="psStatusFilter" class="ps-select">
+        <option value="all">All Statuses</option>
+        <option value="DRAFT">Draft</option>
+        <option value="VOID">Voided</option>
+      </select>
+    </div>
+
+    <div class="ps-field">
+      <label for="psPaymentFilter">Payment Mode</label>
+      <select id="psPaymentFilter" class="ps-select">
+        <option value="all">All Modes</option>
+        <option value="CASH">Cash</option>
+        <option value="CREDIT">Credit</option>
+      </select>
+    </div>
+
+    <div class="ps-field">
+      <label for="psSort">Sort</label>
+      <select id="psSort" class="ps-select">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="date_desc">Date: Newest</option>
+        <option value="date_asc">Date: Oldest</option>
+        <option value="total_desc">Highest Total</option>
+        <option value="total_asc">Lowest Total</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section class="ps-panel">
+  <div class="ps-panel-heading">
+    <div>
+      <h2>Purchase / Sales Records</h2>
+      <p id="psResultCount" aria-live="polite">
+        Loading transactions...
+      </p>
+    </div>
+  </div>
+
+  <div class="ps-table-frame">
+    <table class="ps-table" aria-label="Purchase and Sales register">
+      <thead>
+        <tr>
+          <th scope="col">Reference</th>
+          <th scope="col">Date</th>
+          <th scope="col">Type</th>
+          <th scope="col">Account</th>
+          <th scope="col">Godown</th>
+          <th scope="col">Mode</th>
+          <th scope="col">Total</th>
+          <th scope="col">Status</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="psRows"></tbody>
+    </table>
+  </div>
+
+  <div class="ps-cards" id="psCards"></div>
+
+  <div id="psLoading" role="status" aria-live="polite">
+    <div class="ps-skeleton"><div class="ps-shimmer"></div></div>
+    <div class="ps-skeleton"><div class="ps-shimmer"></div></div>
+    <div class="ps-skeleton"><div class="ps-shimmer"></div></div>
+  </div>
+
+  <div class="ps-empty" id="psEmpty" hidden>
+    <strong>No transactions found</strong>
+    <p>Create your first Purchase/Sales draft or change the filters.</p>
+  </div>
+
+  <div class="ps-error" id="psError" hidden role="alert">
+    <strong>Unable to load transactions</strong>
+    <p id="psErrorText">Please try again.</p>
+    <button class="ps-btn" id="psRetry" type="button">
+      Retry
+    </button>
+  </div>
+
+  <div id="psEnd" class="ps-end" hidden>
+    All records loaded
+  </div>
+
+  <div id="psSentinel" class="ps-sentinel" aria-hidden="true"></div>
+
+  <div style="text-align:center;padding-top:10px">
+    <button
+      id="psLoadMore"
+      class="ps-btn"
+      type="button"
+      hidden
+    >
+      Load More
+    </button>
+  </div>
+</section>
+
+<!-- PURCHASE / SALES EDITOR -->
+<dialog id="psEditor" class="ps-dialog" aria-labelledby="psEditorTitle">
+  <form id="psForm" method="post" novalidate>
+    {% csrf_token %}
+
+    <input type="hidden" name="id" id="psRecordId">
+    <input type="hidden" name="version" id="psVersion">
+
+    <div class="ps-dialog-header">
+      <div>
+        <h2 id="psEditorTitle">New Purchase</h2>
+        <span style="font-size:11px;color:var(--ps-muted)">
+          Safe Draft Mode · No financial or stock posting
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="ps-icon-btn"
+        data-close-editor
+        aria-label="Close editor"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="ps-dialog-body">
+      <fieldset
+        id="psFormFields"
+        style="padding:0;margin:0;border:0;min-width:0"
+      >
+        <div class="ps-form-grid">
+          <div class="ps-field">
+            <label for="psDocumentType">Transaction Type *</label>
+            <select
+              id="psDocumentType"
+              name="document_type"
+              class="ps-select"
+              required
+            >
+              <option value="PURCHASE">Purchase</option>
+              <option value="SALE">Sale</option>
+            </select>
+          </div>
+
+          <div class="ps-field">
+            <label for="psDate">Transaction Date *</label>
+            <input
+              type="date"
+              id="psDate"
+              name="transaction_date"
+              class="ps-input"
+              required
+            >
+          </div>
+
+          <div class="ps-field">
+            <label for="psPaymentMode">Payment Mode</label>
+            <select
+              id="psPaymentMode"
+              name="payment_mode"
+              class="ps-select"
+            >
+              <option value="CREDIT">Credit</option>
+              <option value="CASH">Cash</option>
+            </select>
+          </div>
+
+          <div class="ps-field">
+            <label>Account *</label>
+            <div class="ps-lookup" data-kind="accounts">
+              <input
+                type="search"
+                class="ps-input ps-lookup-input"
+                placeholder="Search account..."
+                autocomplete="off"
+                aria-label="Search account"
+              >
+              <input type="hidden" name="account" required>
+              <div class="ps-lookup-results" role="listbox" hidden></div>
+            </div>
+          </div>
+
+          <div class="ps-field">
+            <label>Supplier</label>
+            <div class="ps-lookup" data-kind="suppliers">
+              <input
+                type="search"
+                class="ps-input ps-lookup-input"
+                placeholder="Search supplier..."
+                autocomplete="off"
+                aria-label="Search supplier"
+              >
+              <input type="hidden" name="supplier">
+              <div class="ps-lookup-results" role="listbox" hidden></div>
+            </div>
+          </div>
+
+          <div class="ps-field">
+            <label>Godown / Warehouse *</label>
+            <div class="ps-lookup" data-kind="godowns">
+              <input
+                type="search"
+                class="ps-input ps-lookup-input"
+                placeholder="Search godown..."
+                autocomplete="off"
+                aria-label="Search godown"
+              >
+              <input type="hidden" name="godown" required>
+              <div class="ps-lookup-results" role="listbox" hidden></div>
+            </div>
+          </div>
+
+          <div class="ps-field">
+            <label>Transport</label>
+            <div class="ps-lookup" data-kind="transports">
+              <input
+                type="search"
+                class="ps-input ps-lookup-input"
+                placeholder="Search transport..."
+                autocomplete="off"
+                aria-label="Search transport"
+              >
+              <input type="hidden" name="transport">
+              <div class="ps-lookup-results" role="listbox" hidden></div>
+            </div>
+          </div>
+
+          <div class="ps-field">
+            <label>Linked Purchase Order</label>
+            <div class="ps-lookup" data-kind="purchase_orders">
+              <input
+                type="search"
+                class="ps-input ps-lookup-input"
+                placeholder="Search purchase order..."
+                autocomplete="off"
+                aria-label="Search purchase order"
+              >
+              <input type="hidden" name="source_purchase_order">
+              <div class="ps-lookup-results" role="listbox" hidden></div>
+            </div>
+          </div>
+
+          <div class="ps-field">
+            <label for="psExternalReference">External Reference</label>
+            <input
+              id="psExternalReference"
+              name="external_reference"
+              class="ps-input"
+              maxlength="120"
+              placeholder="Supplier memo / reference"
+            >
+          </div>
+        </div>
+
+        <!-- PRODUCT LINES -->
+        <div class="ps-form-section">
+          <div>
+            <h3>Product Line Items</h3>
+            <span style="font-size:11px;color:var(--ps-muted)">
+              Add products belonging to this company
+            </span>
+          </div>
+
+          <button
+            type="button"
+            id="psAddLine"
+            class="ps-btn ps-btn-small"
+          >
+            + Add Product
+          </button>
+        </div>
+
+        <input type="hidden" name="lines-TOTAL_FORMS" id="psTotalForms" value="1">
+        <input type="hidden" name="lines-INITIAL_FORMS" id="psInitialForms" value="0">
+        <input type="hidden" name="lines-MIN_NUM_FORMS" value="1">
+        <input type="hidden" name="lines-MAX_NUM_FORMS" value="100">
+
+        <div id="psLineRows" class="ps-line-list"></div>
+
+        <!-- TOTALS -->
+        <div class="ps-totals">
+          <div class="ps-field">
+            <label for="psNotes">Notes</label>
+            <textarea
+              id="psNotes"
+              name="notes"
+              class="ps-textarea"
+              placeholder="Additional transaction details..."
+            ></textarea>
+          </div>
+
+          <div class="ps-total-card">
+            <div class="ps-total-row">
+              <span>Product Subtotal</span>
+              <strong id="psSubtotalText">0.00</strong>
+            </div>
+
+            <div class="ps-field" style="margin-top:10px">
+              <label for="psHeaderDiscount">Header Discount</label>
+              <input
+                id="psHeaderDiscount"
+                class="ps-input"
+                name="discount_amount"
+                type="number"
+                min="0"
+                step="0.01"
+                value="0.00"
+                required
+              >
+            </div>
+
+            <div class="ps-field" style="margin-top:10px">
+              <label for="psFreight">Freight / Transport Charge</label>
+              <input
+                id="psFreight"
+                class="ps-input"
+                name="freight_amount"
+                type="number"
+                min="0"
+                step="0.01"
+                value="0.00"
+                required
+              >
+            </div>
+
+            <div class="ps-total-row">
+              <span>Grand Total</span>
+              <strong id="psGrandTotal">0.00</strong>
+            </div>
+
+            <div class="ps-field" style="margin-top:10px">
+              <label for="psSettlement">Draft Settlement Amount</label>
+              <input
+                id="psSettlement"
+                class="ps-input"
+                name="settlement_amount"
+                type="number"
+                min="0"
+                step="0.01"
+                value="0.00"
+                required
+              >
+            </div>
+
+            <p style="font-size:10px;line-height:1.6;color:var(--ps-muted)">
+              Draft settlement is informational. No payment or balance
+              will be posted from this screen.
+            </p>
+          </div>
+        </div>
+
+        <div id="psFormError" class="ps-form-error" role="alert" hidden></div>
+      </fieldset>
+    </div>
+
+    <div class="ps-dialog-footer">
+      <button type="button" class="ps-btn" data-close-editor>
+        Cancel
+      </button>
+
+      <button
+        id="psSaveButton"
+        type="submit"
+        class="ps-btn ps-btn-primary"
+      >
+        Save Draft
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- VOID CONFIRMATION -->
+<dialog id="psVoidDialog" class="ps-dialog" aria-labelledby="psVoidTitle"
+  style="width:min(460px,calc(100% - 20px))">
+  <div class="ps-dialog-header">
+    <h2 id="psVoidTitle">Void Transaction</h2>
+    <button type="button" class="ps-icon-btn" id="psVoidClose">×</button>
+  </div>
+  <div class="ps-dialog-body">
+    <p style="color:var(--ps-muted);font-size:12px;line-height:1.7">
+      Voiding retains the transaction for audit history.
+      This action does not affect financial balances or inventory.
+    </p>
+    <div class="ps-field">
+      <label for="psVoidReason">Reason *</label>
+      <textarea
+        id="psVoidReason"
+        class="ps-textarea"
+        maxlength="300"
+        placeholder="Explain why the draft is being voided..."
+      ></textarea>
+    </div>
+    <div id="psVoidError" class="ps-form-error" role="alert" hidden></div>
+  </div>
+  <div class="ps-dialog-footer">
+    <button type="button" id="psVoidCancel" class="ps-btn">Cancel</button>
+    <button type="button" id="psVoidConfirm" class="ps-btn ps-btn-danger">
+      Confirm Void
+    </button>
+  </div>
+</dialog>
+
+<div id="psToast" class="ps-toast" role="status" hidden></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const root = document.getElementById("psPage");
+  if (!root || root.dataset.initialized === "1") return;
+  root.dataset.initialized = "1";
+
+  const $ = (selector, context = root) =>
+    context.querySelector(selector);
+
+  const $$ = (selector, context = root) =>
+    Array.from(context.querySelectorAll(selector));
+
+  const endpoints = {
+    list: root.dataset.list,
+    detail: root.dataset.detail,
+    save: root.dataset.save,
+    lookup: root.dataset.lookup,
+    void: root.dataset.void
+  };
+
+  const permissions = {
+    create: root.dataset.create === "1",
+    edit: root.dataset.edit === "1",
+    remove: root.dataset.delete === "1"
+  };
+
+  const editor = $("#psEditor");
+  const form = $("#psForm");
+  const formFields = $("#psFormFields");
+  const voidDialog = $("#psVoidDialog");
+
+  const state = {
+    page: 1,
+    hasMore: true,
+    loading: false,
+    serial: 0,
+    controller: null,
+    ids: new Set(),
+    rows: [],
+    lineIndex: 0,
+    initialLines: 0,
+    editing: null,
+    voiding: null,
+    saving: false,
+    voidBusy: false
+  };
+
+  const money = (value) =>
+    new Intl.NumberFormat("en-BD", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(Number(value || 0));
+
+  const esc = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[character]));
+
+  const rounded = (value) =>
+    Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+
+  const number = (value) => {
+    const result = Number(value);
+    return Number.isFinite(result) ? result : 0;
+  };
+
+  const today = () => {
+    const now = new Date();
+    const local = new Date(
+      now.getTime() - now.getTimezoneOffset() * 60000
+    );
+    return local.toISOString().slice(0, 10);
+  };
+
+  const csrf = () =>
+    $('input[name="csrfmiddlewaretoken"]', form)?.value || "";
+
+  const notify = (message, error = false) => {
+    const toast = $("#psToast");
+    toast.textContent = message;
+    toast.style.background = error ? "#a6324c" : "#263a69";
+    toast.hidden = false;
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { toast.hidden = true; }, 3800);
+  };
+
+  async function fetchJSON(url, options = {}) {
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      headers: {
+        "X-Requested-With": "XMLHttpRequest",
+        ...(options.headers || {})
+      },
+      ...options
+    });
+
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(
+        response.status === 403
+          ? "You do not have permission to access this transaction."
+          : "The server returned an unexpected response."
+      );
+    }
+
+    if (!response.ok || !data.success) {
+      const error = new Error(
+        data.message || "The request could not be completed."
+      );
+      error.details = data.errors || null;
+      throw error;
+    }
+
+    return data;
+  }
+
+  const detailURL = (id) =>
+    endpoints.detail.replace("999999999", String(id));
+
+  const voidURL = (id) =>
+    endpoints.void.replace("999999999", String(id));
+
+  function showLoading(show) {
+    $("#psLoading").hidden = !show;
+  }
+
+  function renderActions(item) {
+    const view = `
+      <button class="ps-icon-btn" type="button"
+        data-action="view" data-id="${item.id}"
+        aria-label="View transaction" title="View transaction">◉</button>`;
+
+    const edit = permissions.edit && item.status === "DRAFT"
+      ? `<button class="ps-icon-btn" type="button"
+          data-action="edit" data-id="${item.id}"
+          aria-label="Edit draft" title="Edit draft">✎</button>`
+      : "";
+
+    const remove = permissions.remove && item.status === "DRAFT"
+      ? `<button class="ps-icon-btn" type="button"
+          data-action="void" data-id="${item.id}"
+          aria-label="Void draft" title="Void draft"
+          style="color:var(--ps-red)">⊘</button>`
+      : "";
+
+    return `<div class="ps-actions">${view}${edit}${remove}</div>`;
+  }
+
+  function renderRecord(item) {
+    const typeClass = item.document_type === "PURCHASE"
+      ? "purchase" : "sale";
+
+    const tableRow = `
+      <tr>
+        <td><span class="ps-ref">${esc(item.reference)}</span></td>
+        <td>${esc(item.transaction_date)}</td>
+        <td><span class="ps-badge ${typeClass}">
+          ${esc(item.document_type)}</span></td>
+        <td>${esc(item.account_name)}</td>
+        <td>${esc(item.godown_name)}</td>
+        <td>${esc(item.payment_mode)}</td>
+        <td><strong>${money(item.total)}</strong></td>
+        <td><span class="ps-badge ${item.status === "VOID" ? "void" : "draft"}">
+          ${esc(item.status)}</span></td>
+        <td>${renderActions(item)}</td>
+      </tr>`;
+
+    const card = `
+      <article class="ps-mobile-card">
+        <div class="ps-card-top">
+          <strong class="ps-ref">${esc(item.reference)}</strong>
+          <span class="ps-badge ${typeClass}">
+            ${esc(item.document_type)}</span>
+        </div>
+        <div class="ps-card-grid">
+          <div><small>Date</small><strong>${esc(item.transaction_date)}</strong></div>
+          <div><small>Account</small><strong>${esc(item.account_name)}</strong></div>
+          <div><small>Godown</small><strong>${esc(item.godown_name)}</strong></div>
+          <div><small>Supplier</small><strong>${esc(item.supplier_name || "—")}</strong></div>
+          <div><small>Payment Mode</small><strong>${esc(item.payment_mode)}</strong></div>
+          <div><small>Total</small><strong>${money(item.total)}</strong></div>
+          <div><small>Status</small><strong>${esc(item.status)}</strong></div>
+          <div><small>Reference</small><strong>${esc(item.external_reference || "—")}</strong></div>
+          <div><small>Transport</small><strong>${esc(item.transport_name || "—")}</strong></div>
+          <div><small>Created By</small><strong>${esc(item.created_by_username)}</strong></div>
+        </div>
+        <div class="ps-card-footer">${renderActions(item)}</div>
+      </article>`;
+
+    $("#psRows").insertAdjacentHTML("beforeend", tableRow);
+    $("#psCards").insertAdjacentHTML("beforeend", card);
+  }
+
+  function filters() {
+    return {
+      q: $("#psSearch").value.trim(),
+      document_type: $("#psTypeFilter").value,
+      status: $("#psStatusFilter").value,
+      payment_mode: $("#psPaymentFilter").value,
+      sort: $("#psSort").value
+    };
+  }
+
+  async function load(reset = false) {
+    if (reset) {
+      state.controller?.abort();
+      state.serial++;
+      state.page = 1;
+      state.hasMore = true;
+      state.ids.clear();
+      state.rows = [];
+      $("#psRows").innerHTML = "";
+      $("#psCards").innerHTML = "";
+      $("#psEnd").hidden = true;
+      $("#psEmpty").hidden = true;
+      $("#psError").hidden = true;
+    } else if (state.loading || !state.hasMore) {
+      return;
+    }
+
+    const currentSerial = state.serial;
+    const controller = new AbortController();
+    state.controller = controller;
+    state.loading = true;
+
+    showLoading(true);
+    $("#psLoadMore").hidden = true;
+
+    try {
+      const params = new URLSearchParams({
+        ...filters(),
+        page: String(state.page)
+      });
+
+      const result = await fetchJSON(
+        `${endpoints.list}?${params.toString()}`,
+        { signal: controller.signal }
+      );
+
+      if (currentSerial !== state.serial) return;
+
+      for (const item of result.items || []) {
+        if (state.ids.has(item.id)) continue;
+        state.ids.add(item.id);
+        state.rows.push(item);
+        renderRecord(item);
+      }
+
+      state.hasMore = !!result.has_more;
+      state.page = Number(result.page || state.page) + 1;
+
+      $("#psDraftCount").textContent =
+        Number(result.summary?.draft_count || 0).toLocaleString("en-BD");
+
+      $("#psPurchaseValue").textContent =
+        money(result.summary?.purchase_total);
+
+      $("#psSalesValue").textContent =
+        money(result.summary?.sales_total);
+
+      $("#psResultCount").textContent =
+        `${result.total || 0} matching records`;
+
+      $("#psEmpty").hidden = state.rows.length > 0;
+      $("#psEnd").hidden = state.hasMore || state.rows.length === 0;
+      $("#psError").hidden = true;
+
+    } catch (error) {
+      if (currentSerial !== state.serial ||
+          error.name === "AbortError") return;
+
+      $("#psError").hidden = false;
+      $("#psErrorText").textContent = error.message;
+      notify(error.message, true);
+
+    } finally {
+      if (currentSerial === state.serial) {
+        state.loading = false;
+        showLoading(false);
+        $("#psLoadMore").hidden =
+          !state.hasMore || !$("#psError").hidden;
+      }
+    }
+  }
+
+  // LOOKUP COMPONENTS
+  function setLookup(container, id = "", label = "") {
+    if (!container) return;
+    $(".ps-lookup-input", container).value = label;
+    $('input[type="hidden"]', container).value = id || "";
+    $(".ps-lookup-results", container).hidden = true;
+  }
+
+  function initLookup(container) {
+    if (container.dataset.ready === "1") return;
+    container.dataset.ready = "1";
+
+    const input = $(".ps-lookup-input", container);
+    const hidden = $('input[type="hidden"]', container);
+    const results = $(".ps-lookup-results", container);
+    const kind = container.dataset.kind;
+
+    let timer = null;
+    let controller = null;
+    let sequence = 0;
+    let entries = [];
+    let activeIndex = -1;
+
+    function close() {
+      results.hidden = true;
+      activeIndex = -1;
+    }
+
+    async function search() {
+      controller?.abort();
+      controller = new AbortController();
+      const current = ++sequence;
+
+      results.hidden = false;
+      results.textContent = "Searching...";
+
+      try {
+        const params = new URLSearchParams({
+          kind,
+          q: input.value.trim()
+        });
+
+        const response = await fetchJSON(
+          `${endpoints.lookup}?${params}`,
+          { signal: controller.signal }
+        );
+
+        if (current !== sequence) return;
+
+        entries = response.items || [];
+        results.innerHTML = "";
+
+        if (!entries.length) {
+          results.textContent = "No matching records";
+          return;
+        }
+
+        entries.forEach((item, index) => {
+          const label = item.name || item.number || "";
+          const extra = item.code || item.number || "";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "ps-lookup-option";
+          button.setAttribute("role", "option");
+          button.textContent = extra && extra !== label
+            ? `${label} · ${extra}`
+            : label;
+
+          button.addEventListener("click", () => {
+            setLookup(container, item.id, button.textContent);
+
+            if (kind === "purchase_orders") {
+              const supplier = $('.ps-lookup[data-kind="suppliers"]', form);
+              const godown = $('.ps-lookup[data-kind="godowns"]', form);
+
+              if (item.supplier) {
+                setLookup(
+                  supplier,
+                  item.supplier,
+                  item.supplier_name || ""
+                );
+              }
+
+              if (item.godown) {
+                setLookup(
+                  godown,
+                  item.godown,
+                  item.godown_name || ""
+                );
+              }
+            }
+
+            if (kind === "products") updateTotals();
+          });
+
+          button.dataset.index = index;
+          results.appendChild(button);
+        });
+
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          results.textContent = "Lookup unavailable. Try again.";
+        }
+      }
+    }
+
+    input.addEventListener("input", () => {
+      hidden.value = "";
+      clearTimeout(timer);
+      timer = setTimeout(search, 250);
+    });
+
+    input.addEventListener("focus", () => {
+      if (formFields.disabled) return;
+      clearTimeout(timer);
+      timer = setTimeout(search, 100);
+    });
+
+    input.addEventListener("keydown", event => {
+      const buttons = $$(".ps-lookup-option", results);
+
+      if (event.key === "Escape") {
+        close();
+      } else if (event.key === "ArrowDown" && buttons.length) {
+        event.preventDefault();
+        activeIndex = Math.min(activeIndex + 1, buttons.length - 1);
+        buttons[activeIndex].focus();
+      } else if (event.key === "Enter" && !results.hidden) {
+        if (buttons.length === 1) {
+          event.preventDefault();
+          buttons[0].click();
+        }
+      }
+    });
+
+    container.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (!container.contains(document.activeElement)) close();
+      }, 150);
+    });
+  }
+
+  // PRODUCT LINES
+  function addLine(data = {}, persisted = false) {
+    const index = state.lineIndex++;
+
+    const row = document.createElement("div");
+    row.className = "ps-line";
+    row.dataset.line = index;
+
+    row.innerHTML = `
+      <input type="hidden" name="lines-${index}-id"
+        value="${esc(data.id || "")}">
+      <input type="hidden" name="lines-${index}-sort_order"
+        value="${index}">
+      <input type="checkbox" name="lines-${index}-DELETE" hidden>
+
+      <div class="ps-field">
+        <label>Product *</label>
+        <div class="ps-lookup" data-kind="products">
+          <input class="ps-input ps-lookup-input" type="search"
+            placeholder="Search product..." autocomplete="off"
+            aria-label="Search product">
+          <input type="hidden" name="lines-${index}-product">
+          <div class="ps-lookup-results" role="listbox" hidden></div>
+        </div>
+      </div>
+
+      <div class="ps-field">
+        <label>Unit</label>
+        <select name="lines-${index}-quantity_unit" class="ps-select">
+          <option value="PRODUCT">Product Unit</option>
+          <option value="BAG">Bag</option>
+          <option value="MON">Mon</option>
+        </select>
+      </div>
+
+      <div class="ps-field">
+        <label>Quantity *</label>
+        <input class="ps-input" name="lines-${index}-quantity"
+          type="number" min="0.001" step="0.001"
+          value="${esc(data.quantity || "1")}" required>
+      </div>
+
+      <div class="ps-field">
+        <label>Rate *</label>
+        <input class="ps-input" name="lines-${index}-rate"
+          type="number" min="0" step="0.0001"
+          value="${esc(data.rate ?? "0")}" required>
+      </div>
+
+      <div class="ps-field">
+        <label>Discount</label>
+        <input class="ps-input" name="lines-${index}-discount_amount"
+          type="number" min="0" step="0.01"
+          value="${esc(data.discount_amount ?? "0")}" required>
+      </div>
+
+      <div class="ps-field">
+        <label>Line Total</label>
+        <div class="ps-input" data-line-total
+          style="display:flex;align-items:center;font-weight:800">
+          0.00
+        </div>
+      </div>
+
+      <button type="button" class="ps-icon-btn"
+        data-remove-line aria-label="Remove product"
+        title="Remove product"
+        style="color:var(--ps-red);margin-bottom:4px">
+        ×
+      </button>
+    `;
+
+    $("#psLineRows").appendChild(row);
+
+    const lookup = $(".ps-lookup", row);
+    initLookup(lookup);
+
+    setLookup(
+      lookup,
+      data.product || "",
+      data.product_name || ""
+    );
+
+    $(`select[name="lines-${index}-quantity_unit"]`, row).value =
+      data.quantity_unit || "PRODUCT";
+
+    $('[data-remove-line]', row).addEventListener("click", () => {
+      $('[name$="-DELETE"]', row).checked = true;
+      row.hidden = true;
+      updateTotals();
+    });
+
+    $$("input[type=number],select", row).forEach(element => {
+      element.addEventListener("input", updateTotals);
+      element.addEventListener("change", updateTotals);
+    });
+
+    $("#psTotalForms").value = String(state.lineIndex);
+
+    updateTotals();
+    return row;
+  }
+
+  function updateTotals() {
+    let subtotal = 0;
+
+    $$(".ps-line", $("#psLineRows")).forEach(row => {
+      if (row.hidden) return;
+
+      const quantity = number($('[name$="-quantity"]', row).value);
+      const rate = number($('[name$="-rate"]', row).value);
+      const discount = number($('[name$="-discount_amount"]', row).value);
+
+      const gross = rounded(quantity * rate);
+      const total = rounded(gross - discount);
+
+      $('[data-line-total]', row).textContent = money(total);
+      subtotal += total;
+    });
+
+    subtotal = rounded(subtotal);
+
+    const discount = number($("#psHeaderDiscount").value);
+    const freight = number($("#psFreight").value);
+    const total = rounded(subtotal - discount + freight);
+
+    $("#psSubtotalText").textContent = money(subtotal);
+    $("#psGrandTotal").textContent = money(total);
+  }
+
+  function clearEditor() {
+    form.reset();
+    $("#psRecordId").value = "";
+    $("#psVersion").value = "";
+    $("#psLineRows").innerHTML = "";
+    $("#psFormError").hidden = true;
+    $("#psFormError").textContent = "";
+
+    state.lineIndex = 0;
+    state.initialLines = 0;
+    state.editing = null;
+
+    $("#psInitialForms").value = "0";
+    $("#psTotalForms").value = "0";
+    $("#psDate").value = today();
+    $("#psHeaderDiscount").value = "0.00";
+    $("#psFreight").value = "0.00";
+    $("#psSettlement").value = "0.00";
+
+    $$(".ps-lookup", form).forEach(container => {
+      setLookup(container);
+    });
+
+    formFields.disabled = false;
+    $("#psSaveButton").hidden = false;
+    $("#psAddLine").hidden = false;
+
+    addLine();
+    updateTotals();
+  }
+
+  function populateEditor(item) {
+    $("#psRecordId").value = item.id;
+    $("#psVersion").value = item.version;
+
+    $("#psDocumentType").value = item.document_type;
+    $("#psDate").value = item.transaction_date;
+    $("#psPaymentMode").value = item.payment_mode;
+    $("#psExternalReference").value = item.external_reference || "";
+    $("#psHeaderDiscount").value = item.discount_amount;
+    $("#psFreight").value = item.freight_amount;
+    $("#psSettlement").value = item.settlement_amount;
+    $("#psNotes").value = item.notes || "";
+
+    const lookupValues = {
+      accounts: [
+        item.account,
+        `${item.account_name || ""} ${item.account_number || ""}`.trim()
+      ],
+      suppliers: [item.supplier, item.supplier_name],
+      godowns: [item.godown, item.godown_name],
+      transports: [item.transport, item.transport_name],
+      purchase_orders: [
+        item.source_purchase_order,
+        item.purchase_order_number
+      ]
+    };
+
+    Object.entries(lookupValues).forEach(([kind, values]) => {
+      setLookup(
+        $(`.ps-lookup[data-kind="${kind}"]`, form),
+        values[0],
+        values[1] || ""
+      );
+    });
+
+    $("#psLineRows").innerHTML = "";
+    state.lineIndex = 0;
+
+    const existingLines = item.lines || [];
+    state.initialLines = existingLines.length;
+    $("#psInitialForms").value = String(state.initialLines);
+
+    existingLines.forEach(line => addLine(line, true));
+
+    if (!existingLines.length) addLine();
+
+    state.editing = item;
+    updateTotals();
+  }
+
+  async function openEditor(mode, itemId = null) {
+    if (itemId && mode !== "view" && !permissions.edit) return;
+
+    clearEditor();
+
+    if (!itemId) {
+      $("#psDocumentType").value = mode === "SALE" ? "SALE" : "PURCHASE";
+      $("#psEditorTitle").textContent =
+        mode === "SALE" ? "New Sale Draft" : "New Purchase Draft";
+      editor.showModal();
+      return;
+    }
+
+    try {
+      const result = await fetchJSON(detailURL(itemId));
+      populateEditor(result.item);
+
+      const readonly = mode === "view" ||
+        result.item.status !== "DRAFT";
+
+      formFields.disabled = readonly;
+      $("#psSaveButton").hidden = readonly;
+      $("#psAddLine").hidden = readonly;
+
+      $("#psEditorTitle").textContent =
+        `${readonly ? "View" : "Edit"} ${result.item.reference}`;
+
+      editor.showModal();
+
+    } catch (error) {
+      notify(error.message, true);
+    }
+  }
+
+  function showServerErrors(details, fallback) {
+    const messages = [];
+
+    if (details?.header) {
+      Object.entries(details.header).forEach(([field, errors]) => {
+        messages.push(`${field}: ${errors.join(", ")}`);
+      });
+    }
+
+    if (Array.isArray(details?.lines)) {
+      details.lines.forEach((errors, index) => {
+        Object.entries(errors).forEach(([field, texts]) => {
+          messages.push(`Line ${index + 1}, ${field}: ${texts.join(", ")}`);
+        });
+      });
+    }
+
+    if (Array.isArray(details?.lines_non_form)) {
+      messages.push(...details.lines_non_form);
+    }
+
+    if (details && !details.header && !details.lines) {
+      Object.values(details).forEach(value => {
+        if (Array.isArray(value)) messages.push(...value);
+      });
+    }
+
+    $("#psFormError").textContent =
+      messages.length ? messages.join("\n") : fallback;
+
+    $("#psFormError").hidden = false;
+  }
+
+  async function saveEditor(event) {
+    event.preventDefault();
+
+    if (state.saving || formFields.disabled) return;
+
+    const active = $$(".ps-line", $("#psLineRows"))
+      .filter(row => !row.hidden);
+
+    if (!active.length) {
+      showServerErrors(null, "Add at least one product line.");
+      return;
+    }
+
+    // A lookup must be selected, not merely typed.
+    if (
+      !$('input[name="account"]', form).value ||
+      !$('input[name="godown"]', form).value ||
+      active.some(row => !$('[name$="-product"]', row).value)
+    ) {
+      showServerErrors(
+        null,
+        "Select a valid Account, Godown and Product for every line."
+      );
+      return;
+    }
+
+    const payload = new FormData(form);
+    payload.set("lines-TOTAL_FORMS", String(state.lineIndex));
+    payload.set("lines-INITIAL_FORMS", String(state.initialLines));
+    payload.set("lines-MIN_NUM_FORMS", "1");
+    payload.set("lines-MAX_NUM_FORMS", "100");
+
+    $("#psFormError").hidden = true;
+    state.saving = true;
+
+    const button = $("#psSaveButton");
+    const oldText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+      const response = await fetchJSON(endpoints.save, {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": csrf()
+        },
+        body: payload
+      });
+
+      editor.close();
+      notify(response.message || "Transaction draft saved.");
+      await load(true);
+
+    } catch (error) {
+      showServerErrors(error.details, error.message);
+
+    } finally {
+      state.saving = false;
+      button.disabled = false;
+      button.textContent = oldText;
+    }
+  }
+
+  function openVoid(id) {
+    state.voiding = state.rows.find(
+      row => row.id === Number(id)
+    );
+
+    if (!state.voiding) return;
+
+    $("#psVoidReason").value = "";
+    $("#psVoidError").hidden = true;
+    voidDialog.showModal();
+  }
+
+  async function confirmVoid() {
+    if (state.voidBusy || !state.voiding) return;
+
+    const reason = $("#psVoidReason").value.trim();
+
+    if (reason.length < 3 || reason.length > 300) {
+      $("#psVoidError").textContent =
+        "Enter a reason between 3 and 300 characters.";
+      $("#psVoidError").hidden = false;
+      return;
+    }
+
+    state.voidBusy = true;
+    $("#psVoidConfirm").disabled = true;
+
+    try {
+      const payload = new FormData();
+      payload.set("reason", reason);
+      payload.set("version", state.voiding.version);
+      payload.set("csrfmiddlewaretoken", csrf());
+
+      const result = await fetchJSON(
+        voidURL(state.voiding.id),
+        {
+          method: "POST",
+          headers: { "X-CSRFToken": csrf() },
+          body: payload
+        }
+      );
+
+      voidDialog.close();
+      notify(result.message || "Draft voided.");
+      await load(true);
+
+    } catch (error) {
+      $("#psVoidError").textContent = error.message;
+      $("#psVoidError").hidden = false;
+
+    } finally {
+      state.voidBusy = false;
+      $("#psVoidConfirm").disabled = false;
+    }
+  }
+
+  // EVENTS
+  let searchTimer;
+
+  $("#psSearch").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => load(true), 300);
+  });
+
+  [
+    "#psTypeFilter",
+    "#psStatusFilter",
+    "#psPaymentFilter",
+    "#psSort"
+  ].forEach(selector => {
+    $(selector).addEventListener("change", () => load(true));
+  });
+
+  $("#psRefresh").addEventListener("click", () => load(true));
+  $("#psRetry").addEventListener("click", () => load(true));
+  $("#psLoadMore").addEventListener("click", () => load());
+
+  $("#psNewPurchase")?.addEventListener("click", () =>
+    openEditor("PURCHASE")
+  );
+
+  $("#psNewSale")?.addEventListener("click", () =>
+    openEditor("SALE")
+  );
+
+  $("#psAddLine").addEventListener("click", () => {
+    if (state.lineIndex >= 100) {
+      notify("A document supports a maximum of 100 lines.", true);
+      return;
+    }
+    addLine();
+  });
+
+  $("#psDocumentType").addEventListener("change", event => {
+    if (state.editing) {
+      event.target.value = state.editing.document_type;
+      notify("The type of an existing draft cannot be changed.", true);
+      return;
+    }
+
+    if (event.target.value === "SALE") {
+      setLookup(
+        $('.ps-lookup[data-kind="purchase_orders"]', form)
+      );
+    }
+  });
+
+  ["#psHeaderDiscount", "#psFreight"].forEach(selector => {
+    $(selector).addEventListener("input", updateTotals);
+  });
+
+  form.addEventListener("submit", saveEditor);
+
+  $$("[data-close-editor]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!state.saving) editor.close();
+    });
+  });
+
+  $("#psVoidClose").addEventListener("click", () => voidDialog.close());
+  $("#psVoidCancel").addEventListener("click", () => voidDialog.close());
+  $("#psVoidConfirm").addEventListener("click", confirmVoid);
+
+  root.addEventListener("click", event => {
+    const button = event.target.closest("[data-action][data-id]");
+    if (!button) return;
+
+    const id = Number(button.dataset.id);
+
+    if (button.dataset.action === "view") openEditor("view", id);
+    if (button.dataset.action === "edit") openEditor("edit", id);
+    if (button.dataset.action === "void") openVoid(id);
+  });
+
+  $$('dialog.ps-dialog').forEach(dialog => {
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+
+  $$(".ps-lookup", form).forEach(initLookup);
+
+  const observer = new IntersectionObserver(entries => {
+    if (entries[0]?.isIntersecting && !state.loading &&
+        state.hasMore && state.rows.length > 0) {
+      load();
+    }
+  }, { rootMargin: "180px" });
+
+  observer.observe($("#psSentinel"));
+
+  load(true);
+})();
+</script>
+
+</section>
+
+{% endblock %}

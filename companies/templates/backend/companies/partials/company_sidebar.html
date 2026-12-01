@@ -427,6 +427,42 @@
   }
   @media (max-width: 991.98px) { .erp-company-sidebar .ec-side-close { display: grid; } }
   @media (prefers-reduced-motion: reduce) { .erp-company-sidebar, .erp-company-sidebar *, .erp-company-sidebar *::before, .erp-company-sidebar *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  /* Third-level transaction navigation. Existing layout remains unchanged. */
+  .modern-sidebar.erp-company-sidebar .ec-side-subgroup { min-width: 0; }
+  .modern-sidebar.erp-company-sidebar .ec-side-subgroup-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; min-width: 0; min-height: 36px; padding: 8px 9px;
+    color: var(--ec-side-text); background: var(--ec-side-surface);
+    border: 1px solid var(--ec-side-border); border-radius: 9px;
+    font-size: .72rem; font-weight: 600; text-align: left; cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+  }
+  .erp-company-sidebar .ec-side-subgroup-toggle span { min-width: 0; overflow-wrap: anywhere; }
+  .erp-company-sidebar .ec-side-subgroup-toggle svg { flex: 0 0 15px; width: 15px; height: 15px; transition: transform .2s ease; }
+  .erp-company-sidebar .ec-side-subgroup-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .modern-sidebar.erp-company-sidebar .ec-side-subgroup-toggle:hover,
+  .modern-sidebar.erp-company-sidebar .ec-side-subgroup.has-active-page > .ec-side-subgroup-toggle {
+    color: var(--ec-side-text); background: var(--ec-side-accent); border-color: #93c5fd;
+  }
+  .erp-company-sidebar .ec-side-subgroup-toggle:active { transform: scale(.98); }
+  .erp-company-sidebar .ec-side-subgroup-panel {
+    display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+    transition: grid-template-rows .22s ease, opacity .18s ease, visibility 0s linear .22s;
+  }
+  .erp-company-sidebar .ec-side-subgroup-panel.is-open {
+    grid-template-rows: 1fr; opacity: 1; visibility: visible;
+    transition: grid-template-rows .22s ease, opacity .18s ease, visibility 0s;
+  }
+  .erp-company-sidebar .ec-side-subgroup-inner { min-height: 0; overflow: hidden; }
+  .erp-company-sidebar .ec-side-subgroup-links {
+    display: grid; gap: 3px; margin: 4px 0 6px 8px; padding-left: 7px;
+    border-left: 1px solid var(--ec-side-border);
+  }
+  .erp-company-sidebar .ec-side-brand, .erp-company-sidebar .ec-side-bottom { flex-shrink: 0; }
+  .erp-company-sidebar .ec-side-scroll { min-width: 0; }
+  @media (max-width: 575.98px) {
+    .modern-sidebar.erp-company-sidebar .ec-side-subgroup-toggle { min-height: 40px; font-size: .75rem; }
+  }
 </style>
 
 <div class="modern-sidebar erp-company-sidebar" data-company-slug="{{ company.slug }}" aria-label="{{ company.name }} workspace navigation">
@@ -474,9 +510,39 @@
               </div>
               {% if item.children %}
                 <div class="ec-side-children" id="ecModuleChildren{{ item.id }}">
-                  {% for child in item.children %}
-                    <a href="{{ child.url }}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.view_name == child.url_name %} is-current{% endif %}" {% if request.resolver_match.view_name == child.url_name %}aria-current="page"{% endif %}>{{ child.title }}</a>
-                  {% endfor %}
+                  {% if item.sidebar_children %}
+                    {% for child in item.sidebar_children %}
+                      {% if child.type == 'group' %}
+                        <div class="ec-side-subgroup" data-subgroup-key="{{ item.module_key }}:{{ child.key }}">
+                          <button type="button" class="ec-side-subgroup-toggle" data-subgroup-toggle aria-expanded="true" aria-controls="ecSubgroup{{ item.id }}-{{ child.key }}">
+                            <span>{{ child.title }}</span>
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          </button>
+                          <div class="ec-side-subgroup-panel is-open" id="ecSubgroup{{ item.id }}-{{ child.key }}">
+                            <div class="ec-side-subgroup-inner"><div class="ec-side-subgroup-links">
+                              {% for link in child.children %}
+                                <a href="{{ link.url }}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.view_name == link.url_name %} is-current{% endif %}" {% if request.resolver_match.view_name == link.url_name %}aria-current="page"{% endif %}>{% if link.url_name == 'companies:transaction_delivery_order' %}Delivery Order (DO){% else %}{{ link.title }}{% endif %}</a>
+                                {% if item.module_key == 'transaction' and child.key == 'order' and link.url_name == 'companies:transaction_delivery_order' %}
+                                  {# Reuse only the permission-filtered Purchasing module. #}
+                                  {% for purchase in module_navigation %}
+                                    {% if purchase.module_key == 'purchasing' and purchase.is_implemented and purchase.url %}
+                                      <a href="{{ purchase.url }}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.view_name == purchase.home_url_name %} is-current{% endif %}" {% if request.resolver_match.view_name == purchase.home_url_name %}aria-current="page"{% endif %}>Purchase Order</a>
+                                    {% endif %}
+                                  {% endfor %}
+                                {% endif %}
+                              {% endfor %}
+                            </div></div>
+                          </div>
+                        </div>
+                      {% else %}
+                        <a href="{{ child.url }}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.view_name == child.url_name %} is-current{% endif %}" {% if request.resolver_match.view_name == child.url_name %}aria-current="page"{% endif %}>{{ child.title }}</a>
+                      {% endif %}
+                    {% endfor %}
+                  {% else %}
+                    {% for child in item.children %}
+                      <a href="{{ child.url }}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.view_name == child.url_name %} is-current{% endif %}" {% if request.resolver_match.view_name == child.url_name %}aria-current="page"{% endif %}>{{ child.display_title|default:child.title }}</a>
+                    {% endfor %}
+                  {% endif %}
                 </div>
               {% endif %}
             {% else %}
@@ -540,6 +606,7 @@
   const appsButton = sidebar.querySelector("[data-erp-apps-toggle]");
   const appsBody = sidebar.querySelector("#erpSidebarModuleBody");
   const list = sidebar.querySelector(".ec-side-modules");
+  const scrollArea = sidebar.querySelector(".ec-side-scroll");
   const storageKey = "erpCompanySidebar:" + (sidebar.dataset.companySlug || "default");
   const navigationUrl = "{% url 'companies:module_navigation_data' company.slug %}";
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
@@ -558,6 +625,10 @@
   let stored = getStored();
   if (!stored.modules || typeof stored.modules !== "object") {
     stored.modules = {};
+  }
+
+  if (!stored.subgroups || typeof stored.subgroups !== "object") {
+    stored.subgroups = {};
   }
 
   function remember() {
@@ -582,7 +653,9 @@
   }
 
   function validPath(value) {
-    return typeof value === "string" && value.startsWith("/") && !value.startsWith("//");
+    if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return false;
+    try { return new URL(value, window.location.origin).origin === window.location.origin; }
+    catch (_) { return false; }
   }
 
   function isDesktopCollapsed() {
@@ -601,6 +674,8 @@
     if (!appsButton || !appsBody) return;
     appsButton.setAttribute("aria-expanded", String(open));
     appsBody.classList.toggle("is-open", open);
+    appsBody.inert = !open;
+    appsBody.setAttribute("aria-hidden", String(!open));
     if (persist) {
       stored.apps = open;
       remember();
@@ -628,6 +703,41 @@
     }
   }
 
+  function setSubgroup(button, open, persist) {
+    const group = button.closest(".ec-side-subgroup");
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    if (!group || !panel || !group.contains(panel)) return;
+    button.setAttribute("aria-expanded", String(open));
+    panel.classList.toggle("is-open", open);
+    panel.inert = !open;
+    panel.setAttribute("aria-hidden", String(!open));
+    if (persist && group.dataset.subgroupKey) {
+      stored.subgroups[group.dataset.subgroupKey] = open;
+      remember();
+    }
+  }
+
+  function initSubgroups() {
+    if (!list) return;
+    list.querySelectorAll(".ec-side-subgroup").forEach(function (group) {
+      const button = group.querySelector("[data-subgroup-toggle]");
+      if (!button) return;
+      const active = Boolean(group.querySelector(".ec-side-child-link.is-current"));
+      group.classList.toggle("has-active-page", active);
+      setSubgroup(button, active || stored.subgroups[group.dataset.subgroupKey] === true, false);
+    });
+  }
+
+  function revealActive() {
+    if (!scrollArea || !list) return;
+    const active = list.querySelector(".ec-side-child-link.is-current") || list.querySelector(".ec-side-module-link.is-current");
+    if (!active || !active.getClientRects().length || isDesktopCollapsed()) return;
+    const rect = active.getBoundingClientRect();
+    const bounds = scrollArea.getBoundingClientRect();
+    if (rect.top < bounds.top + 8) scrollArea.scrollTop += rect.top - bounds.top - 8;
+    else if (rect.bottom > bounds.bottom - 12) scrollArea.scrollTop += rect.bottom - bounds.bottom + 12;
+  }
+
   function initGroups() {
     if (!list) return;
     list.querySelectorAll(".ec-side-module-group").forEach(function (group) {
@@ -647,7 +757,7 @@
   }
 
   if (appsButton && appsBody) {
-    setApps(stored.apps !== false, false);
+    setApps(Boolean(list && list.querySelector(".is-current")) || stored.apps !== false, false);
     appsButton.addEventListener("click", function () {
       if (expandDesktopSidebar()) return;
       setApps(appsButton.getAttribute("aria-expanded") !== "true", true);
@@ -655,6 +765,9 @@
   }
 
   initGroups();
+  initSubgroups();
+  if (scrollArea && Number.isFinite(stored.scrollTop)) scrollArea.scrollTop = Math.max(0, stored.scrollTop);
+  requestAnimationFrame(revealActive);
 
   function createArrowSvg() {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -678,6 +791,79 @@
     return element;
   }
 
+  function makeChildLink(child) {
+    const link = document.createElement("a");
+    link.href = child.url;
+    link.className = "ec-side-child-link";
+    link.setAttribute("hx-boost", "false");
+    link.textContent = child.url_name === "companies:transaction_delivery_order"
+      ? "Delivery Order (DO)" : String(child.display_title || child.title || "Open");
+    if (samePath(child.url)) {
+      link.classList.add("is-current");
+      link.setAttribute("aria-current", "page");
+    }
+    return link;
+  }
+
+  function groupedChildren(item) {
+    // Accept the new grouped contract, and fall back to the old flat contract.
+    if (Array.isArray(item.sidebar_children) && item.sidebar_children.length) {
+      return item.sidebar_children;
+    }
+    const output = [];
+    const groups = new Map();
+    for (const child of Array.isArray(item.children) ? item.children : []) {
+      if (!child || !validPath(child.url)) continue;
+      if (!child.group) { output.push({...child, type: "link"}); continue; }
+      if (!groups.has(child.group)) {
+        const group = {type: "group", title: child.group, key: String(child.group).toLowerCase().replace(/\s+/g, "-"), children: []};
+        groups.set(child.group, group);
+        output.push(group);
+      }
+      groups.get(child.group).children.push(child);
+    }
+    return output;
+  }
+
+  function appendChildGroup(submenu, child, item, purchasing) {
+    if (!child) return;
+    if (child.type !== "group") {
+      if (validPath(child.url)) submenu.append(makeChildLink(child));
+      return;
+    }
+    const links = Array.isArray(child.children) ? child.children.filter(link => link && validPath(link.url)) : [];
+    if (!links.length) return;
+    const key = String(child.key || child.title || "group");
+    const group = document.createElement("div");
+    group.className = "ec-side-subgroup";
+    group.dataset.subgroupKey = String(item.module_key) + ":" + key;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ec-side-subgroup-toggle";
+    button.dataset.subgroupToggle = "";
+    button.setAttribute("aria-expanded", "true");
+    const id = "ecSubgroup" + String(item.id) + "-" + key;
+    button.setAttribute("aria-controls", id);
+    button.append(createIconText("", child.title), createArrowSvg());
+    const panel = document.createElement("div");
+    panel.className = "ec-side-subgroup-panel is-open";
+    panel.id = id;
+    const inner = document.createElement("div");
+    inner.className = "ec-side-subgroup-inner";
+    const linkList = document.createElement("div");
+    linkList.className = "ec-side-subgroup-links";
+    for (const link of links) {
+      linkList.append(makeChildLink(link));
+      if (item.module_key === "transaction" && key === "order" && link.url_name === "companies:transaction_delivery_order" && purchasing) {
+        linkList.append(makeChildLink({title: "Purchase Order", url: purchasing.url, url_name: purchasing.home_url_name}));
+      }
+    }
+    inner.append(linkList);
+    panel.append(inner);
+    group.append(button, panel);
+    submenu.append(group);
+  }
+
   function refreshMenu(items) {
     if (!list || !Array.isArray(items)) return;
 
@@ -690,17 +876,19 @@
       }
     });
 
+    const savedScrollTop = scrollArea ? scrollArea.scrollTop : 0;
+    const purchasing = items.find(item => item && item.module_key === "purchasing" && item.is_implemented && validPath(item.url));
     const fragment = document.createDocumentFragment();
 
     items.forEach(function (item) {
       const key = String(item.module_key || "");
       const name = String(item.module_name || "Application");
       const works = Boolean(item.is_implemented && validPath(item.url));
-      const children = works && Array.isArray(item.children)
-        ? item.children.filter(child => validPath(child.url))
-        : [];
+      const children = works ? groupedChildren(item).filter(Boolean) : [];
       const isCurrent = works && samePath(item.url);
-      const hasCurrentChild = children.some(child => samePath(child.url));
+      const hasCurrentChild = children.some(child => child.type === "group"
+        ? (Array.isArray(child.children) && child.children.some(link => link && samePath(link.url)))
+        : samePath(child.url));
 
       const group = document.createElement("div");
       group.className = "ec-side-module-group";
@@ -751,16 +939,7 @@
         submenu.className = "ec-side-children";
         submenu.id = id;
         children.forEach(function (child) {
-          const link = document.createElement("a");
-          link.href = child.url;
-          link.className = "ec-side-child-link";
-          link.setAttribute("hx-boost", "false");
-          link.textContent = String(child.title || "Open");
-          if (samePath(child.url)) {
-            link.classList.add("is-current");
-            link.setAttribute("aria-current", "page");
-          }
-          submenu.append(link);
+          appendChildGroup(submenu, child, item, purchasing);
         });
         group.append(row, submenu);
       } else {
@@ -780,9 +959,20 @@
     const count = sidebar.querySelector(".ec-side-count");
     if (count) count.textContent = String(items.length);
     initGroups();
+    initSubgroups();
+    if (list.querySelector(".is-current")) setApps(true, false);
+    if (scrollArea) scrollArea.scrollTop = savedScrollTop;
+    requestAnimationFrame(revealActive);
   }
 
   sidebar.addEventListener("click", function (event) {
+    const subgroupToggle = event.target.closest("[data-subgroup-toggle]");
+    if (subgroupToggle && sidebar.contains(subgroupToggle)) {
+      event.preventDefault();
+      const expanded = expandDesktopSidebar();
+      setSubgroup(subgroupToggle, expanded || subgroupToggle.getAttribute("aria-expanded") !== "true", true);
+      return;
+    }
     const toggle = event.target.closest("[data-module-children-toggle]");
     if (toggle && sidebar.contains(toggle)) {
       event.preventDefault();
@@ -826,6 +1016,7 @@
   });
 
   window.addEventListener("pagehide", function () {
+    if (scrollArea) { stored.scrollTop = scrollArea.scrollTop; remember(); }
     if (refreshController) refreshController.abort();
   }, {once: true});
 })();

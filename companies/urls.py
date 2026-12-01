@@ -62,7 +62,12 @@ from .access_views import (
 app_name = "companies"
 
 
+from django.urls import include as _t01_include
+
 urlpatterns = [
+    # T01: Cash Transaction drafts; no financial/stock posting
+    path("<slug:slug>/transaction/", _t01_include("erp_transactions.urls")),
+
 
     # ============================================================
     # C09 — ACCOUNTING (MULTI-TENANT)
