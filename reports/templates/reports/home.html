@@ -1,0 +1,16 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+{% block title %}Reports | {{ company.name }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'reports/reports.css' %}">
+<section class="rp-shell" id="rpHome" hx-boost="false">
+  <nav class="rp-crumb" aria-label="Breadcrumb"><a href="{% url 'companies:list' %}">Companies</a><span>/</span><a href="{% url 'companies:detail' company.slug %}">{{ company.name }}</a><span>/</span><strong>Reports</strong></nav>
+  <header class="rp-hero"><div><span class="rp-eyebrow"><i></i> ERP INTELLIGENCE / REPORTS</span><h1>Reports workspace<span>.</span></h1><p>Explore your company's transaction, inventory and management records in one place.</p><div class="rp-hero-tags"><span>Read-only</span><span>Company-scoped</span><span>Live ERP records</span></div></div><div class="rp-hero-mark" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none"><rect x="13" y="15" width="74" height="70" rx="12" stroke="currentColor" stroke-width="2"/><path d="M29 65V51M44 65V39M59 65V47M74 65V29" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M25 75H76" stroke="currentColor" stroke-width="2"/></svg></div></header>
+  <div class="rp-kpis"><article><span>Report categories</span><strong>3</strong><small>Connected modules</small></article><article><span>Legacy report screens</span><strong>{{ reports_count }}</strong><small>All included in the menu</small></article><article><span>Default data views</span><strong>{{ available_count }}</strong><small>Including labelled draft previews</small></article></div>
+  <div class="rp-notice"><strong>Data integrity first.</strong> Financial drafts are not posted balances. Reports without validated ledger data are explicitly marked unavailable.</div>
+  <div class="rp-section-head"><div><h2>Report library</h2><p>Choose a category or search by report name.</p></div><label class="rp-search"><span class="rp-sr">Search report library</span><input type="search" id="rpLibrarySearch" placeholder="Search reports…" autocomplete="off"></label></div>
+  {% for group in groups %}<section class="rp-group" data-group><h3><span class="rp-group-index">0{{ forloop.counter }}</span>{{ group.name }}</h3><div class="rp-report-grid">{% for report in group.reports %}<a class="rp-report-card" data-report="{{ report.title|lower }} {{ group.name|lower }}" href="{% url 'companies:reports_detail' company.slug report.key %}"><span class="rp-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></svg></span><div><strong>{{ report.title }}</strong><small>{% if report.available %}Data view available{% else %}Data prerequisite required{% endif %}{% if report.variants %} · {{ report.variants|length }} formats{% endif %}</small></div><span class="rp-arrow" aria-hidden="true">›</span></a>{% endfor %}</div></section>{% endfor %}
+  <div id="rpNoReports" class="rp-state" hidden>No matching reports.</div>
+</section>
+<script src="{% static 'reports/reports.js' %}" defer></script>
+{% endblock %}

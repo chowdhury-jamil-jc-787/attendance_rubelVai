@@ -1,0 +1,395 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static %}
+
+{% block title %}
+    {{ report.title }} | {{ company.name }}
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'reports/reports.css' %}">
+
+<section
+    class="rp-shell"
+    id="rpDetail"
+    hx-boost="false"
+    data-endpoint="{% url 'companies:reports_data' company.slug report.key %}"
+    data-lookup="{% url 'companies:reports_lookup' company.slug 'FIELD' %}"
+    data-xlsx="{% url 'companies:reports_export' company.slug report.key 'xlsx' %}"
+    data-pdf="{% url 'companies:reports_export' company.slug report.key 'pdf' %}"
+    data-variant="{{ variant }}"
+>
+
+    <!-- =====================================================
+         BREADCRUMB
+    ====================================================== -->
+
+    <nav class="rp-crumb" aria-label="Breadcrumb">
+
+        <a href="{% url 'companies:list' %}">
+            Companies
+        </a>
+
+        <span>/</span>
+
+        <a href="{% url 'companies:detail' company.slug %}">
+            {{ company.name }}
+        </a>
+
+        <span>/</span>
+
+        <span>Reports</span>
+
+        <span>/</span>
+
+        <span>{{ report.group }}</span>
+
+        <span>/</span>
+
+        <strong aria-current="page">
+            {{ report.title }}
+        </strong>
+
+    </nav>
+
+
+    <!-- =====================================================
+         REPORT HEADER
+    ====================================================== -->
+
+    <header class="rp-hero rp-hero-small">
+
+        <div>
+
+            <span class="rp-eyebrow">
+                <i></i>
+                {{ report.group|upper }}
+            </span>
+
+            <h1>
+                {{ report.title }}<span>.</span>
+            </h1>
+
+            <p>
+                {{ company.name }} · Read-only report workspace
+            </p>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         REPORT FORMATS
+    ====================================================== -->
+
+    <div class="rp-panel rp-variants">
+
+        <div>
+
+            <h2>Report format</h2>
+
+            <p>
+                Choose the original report option or its
+                supported data view.
+            </p>
+
+        </div>
+
+        <div class="rp-variant-list">
+
+            {% for key,label,available in variants %}
+
+                <a
+                    href="?variant={{ key }}"
+                    class="rp-chip{% if key == variant %} rp-chip-active{% endif %}"
+                    {% if key == variant %}
+                        aria-current="page"
+                    {% endif %}
+                >
+
+                    {{ label }}
+
+                    {% if not available %}
+                        <span
+                            class="rp-chip-lock"
+                            aria-label="Data prerequisite"
+                        >
+                            •
+                        </span>
+                    {% endif %}
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         REPORT DATA NOTICE
+    ====================================================== -->
+
+    <div class="rp-notice{% if not dataset_available %} rp-warning{% endif %}">
+
+        <strong>
+
+            {% if dataset_available %}
+                Data basis
+            {% else %}
+                Data prerequisite required
+            {% endif %}
+
+        </strong>
+
+        <span>{{ chosen.note }}</span>
+
+    </div>
+
+
+    {% if dataset_available %}
+
+
+        <!-- =================================================
+             REPORT FILTERS
+        ================================================== -->
+
+        <section class="rp-panel">
+
+            <div class="rp-section-head">
+
+                <div>
+
+                    <h2>Report filters</h2>
+
+                    <p>
+                        Apply filters to the entire
+                        company-scoped dataset.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <form id="rpFilters" novalidate>
+
+                <div
+                    id="rpFields"
+                    class="rp-filter-grid"
+                ></div>
+
+                <div class="rp-actions">
+
+                    <button
+                        type="submit"
+                        class="rp-btn rp-primary"
+                    >
+                        Run report
+                    </button>
+
+                    <button
+                        type="button"
+                        id="rpReset"
+                        class="rp-btn"
+                    >
+                        Reset filters
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- =================================================
+             REPORT RESULTS
+        ================================================== -->
+
+        <section
+            class="rp-panel rp-results"
+            id="rpResults"
+            aria-busy="true"
+        >
+
+            <div class="rp-section-head">
+
+                <div>
+
+                    <h2>{{ chosen.label }}</h2>
+
+                    <p id="rpSummary" aria-live="polite">
+                        Loading records…
+                    </p>
+
+                </div>
+
+
+                <!-- EXPORT ACTIONS -->
+
+                <div class="rp-actions rp-export">
+
+                    <button
+                        type="button"
+                        class="rp-btn"
+                        id="rpExcel"
+                    >
+                        ↓ Excel
+                    </button>
+
+                    <button
+                        type="button"
+                        class="rp-btn"
+                        id="rpPdf"
+                    >
+                        ↓ PDF
+                    </button>
+
+                    <button
+                        type="button"
+                        class="rp-btn"
+                        id="rpPrint"
+                    >
+                        Print / PDF
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- RESPONSIVE REPORT TABLE -->
+
+            <div
+                class="rp-table-wrap"
+                id="rpTableWrap"
+            >
+
+                <table
+                    class="rp-table"
+                    id="rpTable"
+                >
+
+                    <thead>
+
+                        <tr>
+
+                            {% for column in column_names %}
+
+                                <th scope="col">
+                                    {{ column }}
+                                </th>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="rpBody"></tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- LOADING / EMPTY / ERROR STATES -->
+
+            <div
+                class="rp-state"
+                id="rpState"
+                role="status"
+            ></div>
+
+
+            <!-- INFINITE SCROLL -->
+
+            <div
+                id="rpSentinel"
+                aria-hidden="true"
+            ></div>
+
+            <button
+                type="button"
+                class="rp-btn rp-load"
+                id="rpLoad"
+                hidden
+            >
+                Load more
+            </button>
+
+            <button
+                type="button"
+                class="rp-btn rp-load"
+                id="rpRetry"
+                hidden
+            >
+                Retry
+            </button>
+
+        </section>
+
+
+        <!-- REPORT CONFIGURATION -->
+
+        {{ schema|json_script:"rpSchema" }}
+        {{ column_names|json_script:"rpColumns" }}
+
+
+    {% else %}
+
+
+        <!-- =================================================
+             UNAVAILABLE REPORT
+        ================================================== -->
+
+        <div class="rp-panel rp-unavailable">
+
+            <span
+                class="rp-unavailable-icon"
+                aria-hidden="true"
+            >
+                !
+            </span>
+
+            <h2>{{ chosen.label }}</h2>
+
+            <p>
+                This report cannot be calculated reliably
+                from the current ERP database.
+                No estimated or fabricated figures are displayed.
+            </p>
+
+            <p>
+                Select another report from the Reports
+                dropdown in the sidebar.
+            </p>
+
+        </div>
+
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         TOAST NOTIFICATIONS
+    ====================================================== -->
+
+    <div
+        id="rpToast"
+        class="rp-toast"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></div>
+
+</section>
+
+<script
+    src="{% static 'reports/reports.js' %}"
+    defer
+></script>
+
+{% endblock %}

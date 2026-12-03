@@ -1,9 +1,5 @@
 """
 URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views.
-For more information please see:
-https://docs.djangoproject.com/en/5.2/topics/http/urls/
 """
 
 from django.conf import settings
@@ -107,7 +103,16 @@ urlpatterns = [
     ),
 
     # =========================================================
-    # NEW MULTI-COMPANY SYSTEM
+    # MULTI-COMPANY ERP SYSTEM
+    # =========================================================
+    # Includes:
+    # - Company Management
+    # - Master Data
+    # - Accounting
+    # - Purchases
+    # - Inventory
+    # - Transactions
+    # - Reports (after companies/urls.py integration)
     # =========================================================
     path(
         "companies/",

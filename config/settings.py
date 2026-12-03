@@ -56,7 +56,11 @@ INSTALLED_APPS = [
     # Company-Specific Accounting Module
     'erp_accounting',
 
+    # Transaction Module
     'erp_transactions',
+
+    # Reports Module (NEW)
+    'reports.apps.ReportsConfig',
 ]
 
 

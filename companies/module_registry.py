@@ -6,6 +6,8 @@ from typing import Mapping
 
 from django.urls import NoReverseMatch, reverse
 
+from reports.catalog import REPORTS
+
 
 @dataclass(frozen=True)
 class ModuleChildRoute:
@@ -307,6 +309,22 @@ MODULE_ROUTE_REGISTRY: Mapping[str, ModuleRoute] = MappingProxyType({
                 "Reconciliation",
                 "companies:transaction_reconciliation",
             ),
+        ),
+    ),
+
+    # ========================================================
+    # REPORTS
+    # ========================================================
+
+    "reports": ModuleRoute(
+        home_url_name="companies:reports",
+        children=tuple(
+            ModuleChildRoute(
+                title=report.title,
+                url_name=f"companies:reports_{report.key.replace('-', '_')}",
+                group=report.group,
+            )
+            for report in REPORTS
         ),
     ),
 

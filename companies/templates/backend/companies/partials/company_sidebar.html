@@ -427,7 +427,21 @@
   }
   @media (max-width: 991.98px) { .erp-company-sidebar .ec-side-close { display: grid; } }
   @media (prefers-reduced-motion: reduce) { .erp-company-sidebar, .erp-company-sidebar *, .erp-company-sidebar *::before, .erp-company-sidebar *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-  /* Third-level transaction navigation. Existing layout remains unchanged. */
+  /* Full-width Reports dropdown, using existing sidebar colours and spacing. */
+  .modern-sidebar.erp-company-sidebar .ec-side-reports-toggle {
+    appearance: none; cursor: pointer; text-align: left; width: 100%;
+  }
+  .erp-company-sidebar .ec-side-reports-toggle .ec-side-report-chevron {
+    flex: 0 0 16px; width: 16px; height: 16px;
+    transition: transform .2s ease;
+  }
+  .erp-company-sidebar .ec-side-reports-toggle[aria-expanded="true"] .ec-side-report-chevron {
+    transform: rotate(180deg);
+  }
+  .erp-company-sidebar .ec-side-reports-toggle:focus-visible {
+    outline: 2px solid var(--ec-side-primary); outline-offset: 2px;
+  }
+  /* Third-level transaction and report navigation. */
   .modern-sidebar.erp-company-sidebar .ec-side-subgroup { min-width: 0; }
   .modern-sidebar.erp-company-sidebar .ec-side-subgroup-toggle {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -497,6 +511,13 @@
           <div class="ec-side-module-group" data-module-key="{{ item.module_key }}">
             {% if item.is_implemented and item.url %}
               <div class="ec-side-module-row">
+                {% if item.module_key == 'reports' and item.children %}
+                  <button type="button" class="ec-side-module ec-side-module-link ec-side-reports-toggle{% if request.resolver_match.view_name == item.home_url_name %} is-current{% endif %}" data-module-children-toggle aria-expanded="true" aria-controls="ecModuleChildren{{ item.id }}" title="Toggle Reports menu">
+                    <span class="ec-side-module-icon" aria-hidden="true">R</span>
+                    <span class="ec-side-module-text"><span class="ec-side-module-name">{{ item.module_name }}</span><span class="ec-side-module-status">Browse reports</span></span>
+                    <svg class="ec-side-report-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                {% else %}
                 <a href="{{ item.url }}" hx-boost="false" class="ec-side-module ec-side-module-link{% if request.resolver_match.view_name == item.home_url_name %} is-current{% endif %}" title="Open {{ item.module_name }}" {% if request.resolver_match.view_name == item.home_url_name %}aria-current="page"{% endif %}>
                   <span class="ec-side-module-icon" aria-hidden="true">{{ item.module_name|slice:':1'|upper }}</span>
                   <span class="ec-side-module-text"><span class="ec-side-module-name">{{ item.module_name }}</span><span class="ec-side-module-status">Open application</span></span>
@@ -506,6 +527,7 @@
                   <button class="ec-side-child-toggle" type="button" aria-expanded="true" aria-controls="ecModuleChildren{{ item.id }}" title="Toggle {{ item.module_name }} menu" aria-label="Toggle {{ item.module_name }} menu" data-module-children-toggle>
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
+                {% endif %}
                 {% endif %}
               </div>
               {% if item.children %}
@@ -897,11 +919,19 @@
 
       const row = document.createElement("div");
       row.className = "ec-side-module-row";
-      const box = document.createElement(works ? "a" : "div");
+      const reportsMenu = key === "reports" && works && children.length > 0;
+      const box = document.createElement(reportsMenu ? "button" : works ? "a" : "div");
       box.className = "ec-side-module " +
         (works ? "ec-side-module-link" : "ec-side-module-disabled") +
         (isCurrent ? " is-current" : "");
-      if (works) {
+      if (reportsMenu) {
+        box.type = "button";
+        box.classList.add("ec-side-reports-toggle");
+        box.dataset.moduleChildrenToggle = "";
+        box.setAttribute("aria-expanded", "false");
+        box.setAttribute("aria-controls", "ecModuleChildren" + String(item.id));
+        box.title = "Toggle Reports menu";
+      } else if (works) {
         box.href = item.url;
         box.setAttribute("hx-boost", "false");
         box.title = "Open " + name;
@@ -917,23 +947,30 @@
       text.className = "ec-side-module-text";
       text.append(
         createIconText("ec-side-module-name", name),
-        createIconText("ec-side-module-status", works ? "Open application" : "Setup pending")
+        createIconText("ec-side-module-status", reportsMenu ? "Browse reports" : works ? "Open application" : "Setup pending")
       );
       box.append(icon, text);
+      if (reportsMenu) {
+        const arrow = createArrowSvg();
+        arrow.classList.add("ec-side-report-chevron");
+        box.append(arrow);
+      }
       row.append(box);
 
       if (children.length) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "ec-side-child-toggle";
-        button.dataset.moduleChildrenToggle = "";
-        button.setAttribute("aria-expanded", "false");
-        button.setAttribute("aria-label", "Toggle " + name + " menu");
-        button.title = "Toggle " + name + " menu";
         const id = "ecModuleChildren" + String(item.id);
-        button.setAttribute("aria-controls", id);
-        button.append(createArrowSvg());
-        row.append(button);
+        if (!reportsMenu) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "ec-side-child-toggle";
+          button.dataset.moduleChildrenToggle = "";
+          button.setAttribute("aria-expanded", "false");
+          button.setAttribute("aria-label", "Toggle " + name + " menu");
+          button.title = "Toggle " + name + " menu";
+          button.setAttribute("aria-controls", id);
+          button.append(createArrowSvg());
+          row.append(button);
+        }
 
         const submenu = document.createElement("div");
         submenu.className = "ec-side-children";

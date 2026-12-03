@@ -1,4 +1,3 @@
-
 from django.urls import include, path
 
 from .inventory import (
@@ -62,23 +61,36 @@ from .access_views import (
 app_name = "companies"
 
 
-from django.urls import include as _t01_include
-
 urlpatterns = [
-    # T01: Cash Transaction drafts; no financial/stock posting
-    path("<slug:slug>/transaction/", _t01_include("erp_transactions.urls")),
+    # ============================================================
+    # REPORTS MODULE (NEW)
+    # ============================================================
+    # Transaction Reports
+    # Inventory Reports
+    # Management Reports
+    # Report filters, data, lookups and exports
+    # ============================================================
 
+    path(
+        "<slug:slug>/reports/",
+        include("reports.urls"),
+    ),
+
+    # ============================================================
+    # T01 — TRANSACTIONS
+    # ============================================================
+    # Cash Transaction drafts; no financial/stock posting
+
+    path(
+        "<slug:slug>/transaction/",
+        include("erp_transactions.urls"),
+    ),
 
     # ============================================================
     # C09 — ACCOUNTING (MULTI-TENANT)
     # ============================================================
     # Uses the existing company slug and permissions.
     # Child route names stay in the "companies" namespace.
-    # Example:
-    # /companies/<slug>/accounting/
-    # /companies/<slug>/accounting/subheads/
-    # /companies/<slug>/accounting/accounts/
-    # /companies/<slug>/accounting/transports/
 
     path(
         "<slug:slug>/accounting/",
