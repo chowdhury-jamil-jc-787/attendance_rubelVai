@@ -1,96 +1,271 @@
-
 {% extends 'components/backend/layouts/master.html' %}
 {% load static %}
 
-{% block title %}
-  {{ section_title }} | {{ company.name }}
-{% endblock %}
+{% block title %}{{ section_title }} | {{ company.name }}{% endblock %}
 
 {% block content %}
-
-<link
-  rel="stylesheet"
-  href="{% static 'companies/css/master_data_3d.css' %}?v=c06-empty-bag-register-20261030"
->
+<link rel="stylesheet" href="{% static 'companies/css/master_data_3d.css' %}?v=master-register-20261207-r2">
 
 <style>
-  /* Register search and status: two controls with visible borders. */
-  #riceMasterData .rmd-filterbar.rmd-filterbar-two {
-    grid-template-columns: minmax(0, 1fr) minmax(170px, 230px);
-    align-items: end;
-    gap: 12px;
+  /* List-only glass styling. The shared create/edit forms are unaffected. */
+  #riceMasterData.rmd-list-glass {
+    --glass-surface: rgba(255, 255, 255, .83);
+    --glass-line: #c2d2e9;
+    --glass-shadow: 0 3px 0 rgba(42, 77, 135, .045), 0 15px 36px rgba(36, 67, 115, .08);
+    --glass-highlight: rgba(255, 255, 255, .9);
+    --glass-head: #edf3fc;
+    --glass-primary: #315fda;
+    --glass-tooltip: #182941;
+    font-size: 13px;
+    padding-bottom: 24px;
   }
-
-  #riceMasterData .rmd-filterbar-two .rmd-filter,
-  #riceMasterData .rmd-filterbar-two .rmd-select {
-    min-width: 0;
+  :is(.dark, [data-theme="dark"], [data-bs-theme="dark"]) #riceMasterData.rmd-list-glass {
+    --glass-surface: rgba(25, 36, 58, .92);
+    --glass-line: #48617f;
+    --glass-shadow: 0 3px 0 rgba(0, 0, 0, .15), 0 15px 36px rgba(0, 0, 0, .22);
+    --glass-highlight: rgba(255, 255, 255, .07);
+    --glass-head: #263954;
+    --glass-primary: #315fda;
+    --glass-tooltip: #304662;
   }
-
-  /* master_data.js replaces the native select with this button. */
-  #riceMasterData .rmd-filterbar-two .rmd-select-button {
-    width: 100%;
-    min-height: 42px;
-    border: 2px solid #8da9d5 !important;
-    border-radius: 10px;
-    background: var(--rmd-surface) !important;
-    color: var(--rmd-text) !important;
-    box-shadow: 0 2px 5px rgba(31, 66, 128, 0.07);
-    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  #riceMasterData.rmd-list-glass .rmd-crumb { font-size: 12px; margin-bottom: 16px; }
+  #riceMasterData.rmd-list-glass .rmd-crumb a { transition: color 160ms ease; }
+  #riceMasterData.rmd-list-glass .rmd-crumb a:hover { text-decoration: underline; }
+  #riceMasterData.rmd-list-glass .rmd-panel {
+    background: var(--glass-surface);
+    border: 1px solid var(--glass-line);
+    border-radius: 20px;
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+    overflow: visible;
   }
-
-  #riceMasterData .rmd-filterbar-two .rmd-select-button:hover:not(:disabled) {
-    border-color: #517fe0 !important;
+  #riceMasterData.rmd-list-glass .rmd-register { padding: clamp(14px, 2vw, 25px); }
+  #riceMasterData.rmd-list-glass .rmd-register-head { gap: 16px; margin-bottom: 24px; }
+  #riceMasterData.rmd-list-glass .rmd-page-kicker {
+    display: block; font-size: 10px; font-weight: 750; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--rmd-accent); margin-bottom: 5px;
   }
-
-  #riceMasterData .rmd-filterbar-two .rmd-select-button:focus-visible,
-  #riceMasterData .rmd-filterbar-two .rmd-select-button[aria-expanded="true"] {
-    border-color: #356de1 !important;
-    box-shadow: 0 0 0 3px rgba(55, 111, 223, 0.16);
+  #riceMasterData.rmd-list-glass .rmd-register-head h2 {
+    font-size: clamp(20px, 2.1vw, 28px) !important;
+    font-weight: 760 !important; line-height: 1.24 !important; letter-spacing: -.025em;
+    margin: 0 0 6px !important; overflow-wrap: anywhere;
   }
-
-  /* Native-select fallback if the enhancement script is unavailable. */
-  #riceMasterData .rmd-filterbar-two select:not(.rmd-native-select) {
-    border: 2px solid #8da9d5 !important;
-    background: var(--rmd-surface) !important;
-    color: var(--rmd-text) !important;
+  #riceMasterData.rmd-list-glass .rmd-register-head p { font-size: 12px; line-height: 1.6; }
+  #riceMasterData.rmd-list-glass .rmd-btn {
+    min-height: 44px; padding: 10px 16px; font-size: 12px; border-radius: 12px;
   }
-
-  :is(.dark, [data-theme="dark"], [data-bs-theme="dark"])
-  #riceMasterData .rmd-filterbar-two .rmd-select-button,
-  :is(.dark, [data-theme="dark"], [data-bs-theme="dark"])
-  #riceMasterData .rmd-filterbar-two select:not(.rmd-native-select) {
-    border-color: #7092c3 !important;
-    background: var(--rmd-surface) !important;
-    color: var(--rmd-text) !important;
+  #riceMasterData.rmd-list-glass .rmd-btn-primary {
+    color: white !important; background: linear-gradient(145deg, #5279ed, #285acb);
+    border-color: #547ce1; box-shadow: 0 3px 0 #1d3d8c44, 0 7px 15px #315fda25;
   }
-
-  /* Keep both controls on one row on tablets, then stack on small screens. */
-  @media (min-width: 701px) and (max-width: 980px) {
-    #riceMasterData .rmd-filterbar-two .rmd-search-wrap {
-      grid-column: auto;
-    }
+  #riceMasterData.rmd-list-glass .rmd-filterbar.rmd-search-toolbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end; gap: 12px; margin-bottom: 20px;
   }
-
+  #riceMasterData.rmd-list-glass .rmd-search-wrap { grid-column: auto; }
+  #riceMasterData.rmd-list-glass .rmd-filter-label { font-size: 12px; margin-bottom: 7px; }
+  #riceMasterData.rmd-list-glass .rmd-search-combo {
+    min-height: 46px; border-radius: 12px; border-color: var(--glass-line);
+    background: var(--rmd-bg); padding-inline: 13px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  #riceMasterData.rmd-list-glass .rmd-search-combo:focus-within {
+    border-color: var(--rmd-blue); box-shadow: 0 0 0 3px #4d83f025;
+  }
+  #riceMasterData.rmd-list-glass .rmd-search-combo input { font-size: 13px; }
+  #riceMasterData.rmd-list-glass .rmd-search-combo input::-webkit-search-cancel-button { display: none; }
+  #riceMasterData.rmd-list-glass .rmd-search-actions { display: flex; gap: 8px; align-items: center; }
+  #riceMasterData.rmd-list-glass .rmd-search-actions .rmd-btn { min-height: 46px; white-space: nowrap; }
+  #riceMasterData.rmd-list-glass .rmd-suggestions {
+    border-radius: 14px; border-color: var(--glass-line); padding: 6px;
+    max-height: min(320px, 45vh); box-shadow: 0 15px 40px #172f6529;
+  }
+  #riceMasterData.rmd-list-glass .rmd-table-frame {
+    border: 1px solid var(--glass-line); border-radius: 13px; overflow: visible;
+    box-shadow: 0 2px 0 rgba(35, 68, 125, .05);
+  }
+  #riceMasterData.rmd-list-glass .rmd-table {
+    border: 0; border-collapse: separate; border-spacing: 0;
+  }
+  #riceMasterData.rmd-list-glass .rmd-table :is(th, td) {
+    text-align: center !important; vertical-align: middle !important;
+    border: 0 !important; border-right: 1px solid var(--glass-line) !important;
+    border-bottom: 1px solid var(--glass-line) !important;
+    padding: 13px 10px; font-size: 12px; overflow-wrap: anywhere;
+  }
+  #riceMasterData.rmd-list-glass .rmd-table tr > :last-child { border-right: 0 !important; }
+  #riceMasterData.rmd-list-glass .rmd-table tbody tr:last-child > td { border-bottom: 0 !important; }
+  #riceMasterData.rmd-list-glass .rmd-table thead th {
+    background: var(--glass-head); font-size: 10px; letter-spacing: .055em; font-weight: 750;
+  }
+  #riceMasterData.rmd-list-glass .rmd-table thead th:first-child { border-top-left-radius: 12px; }
+  #riceMasterData.rmd-list-glass .rmd-table thead th:last-child { border-top-right-radius: 12px; }
+  #riceMasterData.rmd-list-glass .rmd-table .rmd-sl-cell { width: 68px; font-variant-numeric: tabular-nums; }
+  #riceMasterData.rmd-list-glass .rmd-table tbody .rmd-sl-cell { color: var(--rmd-muted); font-weight: 650; }
+  #riceMasterData.rmd-list-glass .rmd-row-title { font-size: 13px; }
+  #riceMasterData.rmd-list-glass .rmd-row-subtitle { font-size: 11px; }
+  #riceMasterData.rmd-list-glass .rmd-row-actions { gap: 8px; }
+  #riceMasterData.rmd-list-glass .rmd-icon-btn { width: 36px; height: 36px; flex-basis: 36px; border-radius: 11px; }
+  #riceMasterData.rmd-list-glass :is(.rmd-row-actions, .rmd-card-actions) [data-tooltip] { position: relative; }
+  #riceMasterData.rmd-list-glass :is(.rmd-row-actions, .rmd-card-actions) [data-tooltip]::after {
+    content: attr(data-tooltip); position: absolute; z-index: 60; bottom: calc(100% + 8px);
+    left: 50%; transform: translate(-50%, 4px); opacity: 0; pointer-events: none;
+    color: white; background: var(--glass-tooltip); border-radius: 7px; padding: 5px 9px;
+    font-size: 11px; font-weight: 550; white-space: nowrap;
+    box-shadow: 0 5px 16px #0002; transition: opacity 150ms ease, transform 150ms ease;
+  }
+  #riceMasterData.rmd-list-glass :is(.rmd-row-actions, .rmd-card-actions) [data-tooltip]:is(:hover, :focus-visible)::after {
+    opacity: 1; transform: translate(-50%, 0);
+  }
+  #riceMasterData.rmd-list-glass .rmd-card {
+    border: 1px solid var(--glass-line); border-radius: 15px; background: var(--rmd-surface);
+    box-shadow: 0 3px 0 #243d6e0a, 0 8px 19px #243d6e0d; padding: 15px;
+  }
+  #riceMasterData.rmd-list-glass .rmd-card-fields { margin: 12px 0 0; }
+  #riceMasterData.rmd-list-glass .rmd-card-fields dt { font-size: 11px; }
+  #riceMasterData.rmd-list-glass .rmd-card-fields dd { font-size: 12px; }
+  #riceMasterData.rmd-list-glass .rmd-card-head strong { font-size: 14px; }
+  #riceMasterData.rmd-list-glass .rmd-state { padding: 32px 12px; }
+  #riceMasterData.rmd-list-glass .rmd-end { padding: 15px 8px 4px; font-size: 11px; }
+  /* Activity history uses a normal bordered table when there is room.
+     Plain cards preserve all activity fields on smaller screens. */
+  #riceMasterData.rmd-list-glass .rmd-activity { margin-top: 18px; padding: 0; }
+  #riceMasterData.rmd-list-glass .rmd-activity > summary { padding: 16px 20px; gap: 12px; }
+  #riceMasterData.rmd-list-glass .rmd-activity-badge {
+    width: 38px; height: 38px; flex-basis: 38px; border-radius: 11px;
+    border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+  #riceMasterData.rmd-list-glass .rmd-activity-badge svg { width: 20px; height: 20px; }
+  #riceMasterData.rmd-list-glass .rmd-activity-copy { min-width: 0; }
+  #riceMasterData.rmd-list-glass .rmd-activity-copy strong { font-size: 14px; }
+  #riceMasterData.rmd-list-glass .rmd-activity-copy small { font-size: 11px; line-height: 1.5; }
+  #riceMasterData.rmd-list-glass .rmd-activity-body { padding: 5px 20px 20px; }
+  #riceMasterData.rmd-list-glass .rmd-audit-footer { margin-top: 13px; text-align: center; }
+  /* Native dialog sits above the application layout and supports Escape. */
+  #riceMasterData.rmd-list-glass .rmd-view-dialog {
+    position: fixed; inset: 0; margin: auto; padding: 0; width: min(720px, calc(100% - 28px));
+    max-width: none; max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px);
+    color: var(--rmd-text); background: var(--rmd-surface); border: 1px solid var(--glass-line);
+    border-radius: 22px; box-shadow: 0 30px 80px #0f1e4255, inset 0 1px 0 var(--glass-highlight);
+    overflow: hidden;
+  }
+  #riceMasterData.rmd-list-glass .rmd-view-dialog:not([open]) { display: none; }
+  #riceMasterData.rmd-list-glass .rmd-view-dialog[open] { display: flex; flex-direction: column; animation: rmdGlassOpen 220ms ease both; }
+  #riceMasterData.rmd-list-glass .rmd-view-dialog::backdrop { background: #101e3873; backdrop-filter: blur(5px); }
+  #riceMasterData.rmd-list-glass .rmd-view-header, #riceMasterData.rmd-list-glass .rmd-view-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px;
+    background: var(--glass-surface); flex-shrink: 0;
+  }
+  #riceMasterData.rmd-list-glass .rmd-view-header { border-bottom: 1px solid var(--glass-line); }
+  #riceMasterData.rmd-list-glass .rmd-view-header h2 { margin: 3px 0 !important; font-size: 20px !important; overflow-wrap: anywhere; }
+  #riceMasterData.rmd-list-glass .rmd-view-header p { margin: 3px 0 0; color: var(--rmd-muted); font-size: 12px; overflow-wrap: anywhere; }
+  #riceMasterData.rmd-list-glass .rmd-view-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 22px; }
+  #riceMasterData.rmd-list-glass .rmd-view-body .rmd-detail-grid { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #riceMasterData.rmd-list-glass .rmd-view-body .rmd-detail-field { padding: 13px; border-color: var(--glass-line); border-radius: 12px; }
+  #riceMasterData.rmd-list-glass .rmd-view-body .rmd-detail-field dt { font-size: 11px; }
+  #riceMasterData.rmd-list-glass .rmd-view-body .rmd-detail-field dd { font-size: 13px; }
+  #riceMasterData.rmd-list-glass .rmd-view-footer { border-top: 1px solid var(--glass-line); justify-content: flex-end; flex-wrap: wrap; }
+  #riceMasterData.rmd-list-glass .rmd-modal-content { border-radius: 20px; max-height: calc(100dvh - 24px); overflow: auto; }
+  @keyframes rmdGlassOpen { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+  @container (max-width: 580px) {
+    #riceMasterData.rmd-list-glass .rmd-filterbar.rmd-search-toolbar { grid-template-columns: minmax(0, 1fr); }
+    #riceMasterData.rmd-list-glass .rmd-search-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #riceMasterData.rmd-list-glass .rmd-heading-actions { width: 100%; }
+    #riceMasterData.rmd-list-glass .rmd-heading-actions .rmd-btn { width: 100%; }
+  }
   @media (max-width: 700px) {
-    #riceMasterData .rmd-filterbar.rmd-filterbar-two {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
-    }
-    #riceMasterData .rmd-filterbar-two .rmd-search-wrap {
-      grid-column: auto;
+    #riceMasterData.rmd-list-glass .rmd-filterbar.rmd-search-toolbar { grid-template-columns: minmax(0, 1fr); }
+    #riceMasterData.rmd-list-glass .rmd-search-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #riceMasterData.rmd-list-glass .rmd-heading-actions { width: 100%; }
+    #riceMasterData.rmd-list-glass .rmd-heading-actions .rmd-btn { width: 100%; }
+    #riceMasterData.rmd-list-glass .rmd-register-head { margin-bottom: 18px; }
+    #riceMasterData.rmd-list-glass .rmd-activity > summary { padding: 14px; }
+    #riceMasterData.rmd-list-glass .rmd-activity-body { padding: 0 14px 14px; }
+    #riceMasterData.rmd-list-glass .rmd-view-header, #riceMasterData.rmd-list-glass .rmd-view-footer, #riceMasterData.rmd-list-glass .rmd-view-body { padding: 15px; }
+    #riceMasterData.rmd-list-glass .rmd-icon-btn { width: 44px; height: 44px; flex-basis: 44px; }
+    #riceMasterData.rmd-list-glass .rmd-search-combo input { font-size: 16px; }
+  }
+  @media (max-width: 460px) {
+    #riceMasterData.rmd-list-glass .rmd-view-body .rmd-detail-grid { grid-template-columns: minmax(0, 1fr); }
+    #riceMasterData.rmd-list-glass .rmd-view-footer .rmd-btn { flex: 1 1 100%; }
+    #riceMasterData.rmd-list-glass .rmd-card-fields { grid-template-columns: minmax(0, 1fr); }
+    #riceMasterData.rmd-list-glass .rmd-activity-copy small { font-size: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #riceMasterData.rmd-list-glass *, #riceMasterData.rmd-list-glass *::before, #riceMasterData.rmd-list-glass *::after {
+      animation-duration: .01ms !important; transition-duration: .01ms !important;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    #riceMasterData .rmd-filterbar-two .rmd-select-button {
-      transition: none;
+  /* Register v2: override the shared stylesheet's old timeline treatment. */
+  #riceMasterData.rmd.rmd-list-glass .rmd-activity {
+    container: rmd-activity / inline-size;
+  }
+  #riceMasterData.rmd.rmd-list-glass #rmdAuditCards {
+    padding-left: 0; position: static; gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #riceMasterData.rmd.rmd-list-glass #rmdAuditCards::before,
+  #riceMasterData.rmd.rmd-list-glass #rmdAuditCards .rmd-audit-card::before {
+    content: none !important; display: none !important;
+  }
+  #riceMasterData.rmd.rmd-list-glass #rmdAuditCards .rmd-audit-card {
+    padding: 14px; border: 1px solid var(--glass-line); border-radius: 12px;
+    background: var(--rmd-surface); box-shadow: 0 2px 0 var(--glass-edge, #0001);
+  }
+  #riceMasterData.rmd.rmd-list-glass .rmd-activity .rmd-audit-frame {
+    border: 1px solid var(--glass-line); border-radius: 12px;
+    background: var(--rmd-surface); overflow: hidden; box-shadow: none;
+  }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-table {
+    width: 100%; table-layout: fixed; border-spacing: 0; border-collapse: separate;
+  }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-table :is(th, td) {
+    padding: 10px 8px; text-align: center !important; vertical-align: middle !important;
+    overflow-wrap: anywhere; white-space: normal !important;
+  }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-table tr > :nth-child(1) { width: 14%; }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-table tr > :nth-child(2) { width: 24%; }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-table tr > :nth-child(3) { width: 16%; }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-table tr > :nth-child(4) { width: 26%; }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-table tr > :nth-child(5) { width: 20%; }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-table .rmd-audit-tags { justify-content: center; }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-table .rmd-audit-time { align-items: center; }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-skeleton-row {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+    padding: 12px 9px; border-bottom: 1px solid var(--glass-line);
+  }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-skeleton-row:last-child { border-bottom: 0; }
+  #riceMasterData.rmd.rmd-list-glass .rmd-audit-skeleton-row .rmd-skeleton-block { height: 17px; }
+  /* A populated table takes precedence. Older scripts that only generate
+     cards still have a readable fallback until the new JS is installed. */
+  #riceMasterData.rmd.rmd-list-glass .rmd-activity .rmd-audit-frame { display: none !important; }
+  #riceMasterData.rmd.rmd-list-glass .rmd-activity .rmd-cards { display: grid !important; }
+  #riceMasterData.rmd.rmd-list-glass #rmdAuditCards:empty { display: none !important; }
+  @container rmd-activity (min-width: 680px) {
+    #riceMasterData.rmd.rmd-list-glass .rmd-activity .rmd-audit-frame:has(#rmdAuditRows > tr),
+    #riceMasterData.rmd.rmd-list-glass #rmdAuditLoading .rmd-audit-frame { display: block !important; }
+    #riceMasterData.rmd.rmd-list-glass .rmd-activity-body:has(#rmdAuditRows > tr) #rmdAuditCards,
+    #riceMasterData.rmd.rmd-list-glass #rmdAuditLoading .rmd-cards { display: none !important; }
+  }
+  @supports not (container-type: inline-size) {
+    @media (min-width: 1000px) {
+      #riceMasterData.rmd.rmd-list-glass .rmd-activity .rmd-audit-frame:has(#rmdAuditRows > tr),
+      #riceMasterData.rmd.rmd-list-glass #rmdAuditLoading .rmd-audit-frame { display: block !important; }
+      #riceMasterData.rmd.rmd-list-glass .rmd-activity-body:has(#rmdAuditRows > tr) #rmdAuditCards,
+      #riceMasterData.rmd.rmd-list-glass #rmdAuditLoading .rmd-cards { display: none !important; }
     }
   }
+  #riceMasterData.rmd.rmd-list-glass #rmdTableFrame,
+  #riceMasterData.rmd.rmd-list-glass #rmdRows td:last-child { overflow: visible; }
+  #riceMasterData.rmd.rmd-list-glass :is(.rmd-row-actions,.rmd-card-actions) [data-tooltip]:is(:hover,:focus-visible) { z-index: 5; }
+  #riceMasterData.rmd.rmd-list-glass :is(.rmd-row-actions,.rmd-card-actions) [data-tooltip]::after {
+    color: #fff; background: #172942; pointer-events: none;
+  }
+
 </style>
 
-<section
-  id="riceMasterData"
-  class="rmd rmd-v5"
+<section id="riceMasterData"
+  class="rmd rmd-v5 rmd-list-glass relative w-full min-w-0"
   data-mode="list"
   data-kind="{{ initial_tab }}"
   data-root="{% url 'companies:master_data' company.slug %}"
@@ -101,781 +276,205 @@
   data-create="{% if can_create_master %}1{% else %}0{% endif %}"
   data-edit="{% if can_edit_master %}1{% else %}0{% endif %}"
   data-delete="{% if can_delete_master %}1{% else %}0{% endif %}"
-  data-company="{{ company.name }}"
->
+  data-company="{{ company.name }}">
   {% csrf_token %}
 
-  <!-- Breadcrumb -->
-  <nav class="rmd-crumb" aria-label="Breadcrumb">
-    <a
-      href="{% url 'companies:list' %}"
-      hx-boost="false"
-    >
-      Companies
-    </a>
-
+  <nav class="rmd-crumb flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+    <a href="{% url 'companies:list' %}" hx-boost="false">Companies</a>
     <span aria-hidden="true">/</span>
-
-    <a
-      href="{% url 'companies:detail' company.slug %}"
-      hx-boost="false"
-    >
-      {{ company.name }}
-    </a>
-
+    <a href="{% url 'companies:detail' company.slug %}" hx-boost="false">{{ company.name }}</a>
     <span aria-hidden="true">/</span>
-
-    <strong aria-current="page">
-      {{ section_title }}
-    </strong>
+    <strong aria-current="page">{{ section_title }}</strong>
   </nav>
 
-  <!-- Page Hero -->
-  <header class="rmd-hero rmd-enter">
-    <div class="rmd-hero-content">
-      <div class="rmd-overline">
-        <span class="rmd-pulse" aria-hidden="true"></span>
-        RICE MILL / MASTER DATA
-      </div>
-
-      <h1>{{ section_title }}</h1>
-
-      <p>{{ section_description }}</p>
-
-      <div class="rmd-hero-meta">
-        Company workspace
-
-        <span class="rmd-hero-divider" aria-hidden="true">
-          ·
-        </span>
-
-        {{ company.name }}
-      </div>
-    </div>
-
-    <div class="rmd-hero-art" aria-hidden="true">
-      <span></span>
-      <span></span>
-      <span></span>
-      <i>MD</i>
-    </div>
-  </header>
-
-  <!-- Master Data Section Navigation -->
-  {% include 'backend/companies/partials/_master_data_sections.html' %}
-
-  <!-- Main Register -->
-  <section
-    class="rmd-panel rmd-register rmd-enter"
-    aria-labelledby="rmdListTitle"
-  >
-
-    <!-- Register Heading -->
-    <div class="rmd-register-head">
-
-      <div class="rmd-title-area">
-        <span class="rmd-overline">
-          COMPANY REGISTRY
-        </span>
-
-        <h2 id="rmdListTitle">
-          {{ section_title }}
-        </h2>
-
+  <section class="rmd-panel rmd-register rmd-enter min-w-0 rounded-2xl" aria-labelledby="rmdListTitle">
+    <header class="rmd-register-head flex flex-wrap items-center justify-between gap-4">
+      <div class="rmd-title-area min-w-0">
+        <span class="rmd-page-kicker">Master data</span>
+        <h2 id="rmdListTitle">{{ section_title }}</h2>
         {% if initial_tab == 'products' %}
-          <p>
-            View registered products, their categories,
-            units, Empty Bag relationships and activity.
-          </p>
+          <p>Manage products, categories, units and empty bag relationships.</p>
         {% elif is_rate_view %}
-          <p>
-            Review current product rates and open a
-            product to update its pricing.
-          </p>
+          <p>Review product rates and update pricing.</p>
         {% else %}
-          <p>
-            Search, review and manage company-specific records.
-          </p>
+          <p>Search, review and manage company records.</p>
         {% endif %}
       </div>
-
-      <div class="rmd-heading-actions">
-
-        <span
-          id="rmdCount"
-          class="rmd-result-count"
-          role="status"
-          aria-live="polite"
-        >
-          Loading records…
-        </span>
-
-        {% if can_create_master and not is_rate_view %}
-          <a
-            class="rmd-btn rmd-btn-primary"
-            href="{% url 'companies:master_data_create' company.slug initial_tab %}"
-            hx-boost="false"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 5v14M5 12h14"></path>
-            </svg>
-
-            {% if initial_tab == 'products' %}
-              New Product
-            {% elif initial_tab == 'categories' %}
-              New Category
-            {% elif initial_tab == 'godowns' %}
-              New Godown
-            {% elif initial_tab == 'suppliers' %}
-              New Supplier
-            {% else %}
-              New Record
-            {% endif %}
+      <!-- Hidden for compatibility with the current list renderer. -->
+      <span id="rmdCount" hidden aria-hidden="true"></span>
+      {% if can_create_master and not is_rate_view %}
+        <div class="rmd-heading-actions flex items-center gap-2">
+          <a class="rmd-btn rmd-btn-primary" href="{% url 'companies:master_data_create' company.slug initial_tab %}" hx-boost="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            {% if initial_tab == 'products' %}New Product
+            {% elif initial_tab == 'categories' %}New Category
+            {% elif initial_tab == 'godowns' %}New Godown
+            {% elif initial_tab == 'suppliers' %}New Supplier
+            {% else %}New Record{% endif %}
           </a>
-        {% endif %}
-
-      </div>
-    </div>
-
-    <!-- Search and Filters -->
-    <div class="rmd-filterbar rmd-filterbar-two">
-
-      <!-- Live Search -->
-      <div class="rmd-search-wrap">
-
-        <label
-          for="rmdSearch"
-          class="rmd-filter-label"
-        >
-          {% if initial_tab == 'products' %}
-            Find a product
-          {% else %}
-            Find a record
-          {% endif %}
-        </label>
-
-        <div class="rmd-search-combo">
-
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="m16 16 5 5"></path>
-          </svg>
-
-          <input
-            id="rmdSearch"
-            type="search"
-            {% if initial_tab == 'products' %}
-              placeholder="Search product, Short ID, category or username"
-            {% else %}
-              placeholder="Search name, ID or username"
-            {% endif %}
-            autocomplete="off"
-            role="combobox"
-            aria-label="{% if initial_tab == 'products' %}Search products{% else %}Search records{% endif %}"
-            aria-autocomplete="list"
-            aria-expanded="false"
-            aria-controls="rmdSuggestions"
-            aria-haspopup="listbox"
-          >
-
-          <button
-            class="rmd-clear-search"
-            type="button"
-            id="rmdClearSearch"
-            aria-label="Clear search"
-            title="Clear search"
-            hidden
-          >
-            ×
-          </button>
         </div>
+      {% endif %}
+    </header>
 
-        <!-- AJAX Suggestions -->
-        <div
-          id="rmdSuggestions"
-          class="rmd-suggestions"
-          role="listbox"
-          aria-label="Search suggestions"
-          hidden
-        ></div>
-      </div>
-
-      <!-- Status Filter -->
-      <div class="rmd-filter">
-
-        <label
-          class="rmd-filter-label"
-          for="rmdStatus"
-        >
-          Status
+    <!-- Search suggestions do not apply the register filter until Search is pressed. -->
+    <div class="rmd-filterbar rmd-search-toolbar grid gap-3">
+      <div class="rmd-search-wrap relative min-w-0">
+        <label for="rmdSearch" class="rmd-filter-label">
+          {% if initial_tab == 'products' %}Find a product{% else %}Find a record{% endif %}
         </label>
-
-        <select
-          id="rmdStatus"
-          data-rmd-select
-          data-rmd-searchable="false"
-        >
-          <option value="all">All statuses</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-        </select>
+        <div class="rmd-search-combo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+          <input id="rmdSearch" type="search" maxlength="100"
+            placeholder="{% if initial_tab == 'products' %}Search product, Short ID, category or username{% else %}Search name, ID or username{% endif %}"
+            autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"
+            aria-controls="rmdSuggestions" aria-haspopup="listbox"
+            aria-label="{% if initial_tab == 'products' %}Search products{% else %}Search records{% endif %}">
+          <button class="rmd-clear-search" type="button" id="rmdClearSearch" aria-label="Clear search input" title="Clear search input" hidden>&times;</button>
+        </div>
+        <div id="rmdSuggestions" class="rmd-suggestions" role="listbox" aria-label="Search suggestions" hidden></div>
       </div>
-
-
+      <div class="rmd-search-actions flex items-center gap-2">
+        <button id="rmdSearchButton" type="button" class="rmd-btn rmd-btn-primary" aria-controls="rmdRows rmdCards" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+          Search
+        </button>
+        <button id="rmdResetSearch" type="button" class="rmd-btn" aria-controls="rmdRows rmdCards" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/></svg>
+          Reset
+        </button>
+      </div>
     </div>
 
-    <!-- Desktop Register -->
-    <div
-      class="rmd-table-frame"
-      id="rmdTableFrame"
-    >
-      <table
-        class="rmd-table"
-        aria-label="{{ section_title }} records"
-      >
-        <thead id="rmdHead">
-          <!-- JavaScript renders section-specific table headers -->
-        </thead>
-
-        <tbody id="rmdRows">
-          <!-- JavaScript appends paginated records -->
-        </tbody>
+    <div class="rmd-table-frame" id="rmdTableFrame">
+      <table class="rmd-table w-full text-center" aria-label="{{ section_title }} records">
+        <thead id="rmdHead"></thead>
+        <tbody id="rmdRows"></tbody>
       </table>
     </div>
+    <div class="rmd-cards" id="rmdCards" aria-label="{{ section_title }} records on smaller screens"></div>
 
-    <!-- Responsive Mobile / Tablet Records -->
-    <div
-      class="rmd-cards"
-      id="rmdCards"
-      aria-label="{{ section_title }} records on smaller screens"
-    >
-      <!-- JavaScript creates fully detailed mobile cards -->
-    </div>
-
-    <!-- Initial and Infinite-scroll Loading State -->
-    <div
-      class="rmd-skeleton-wrap"
-      id="rmdLoading"
-      role="status"
-      aria-live="polite"
-      aria-label="Loading Master Data"
-    >
-
-      <div class="rmd-loading-indicator">
-        <span
-          class="rmd-loader-ring"
-          aria-hidden="true"
-        ></span>
-
-        <span>
-          Loading company records…
-        </span>
+    <div class="rmd-skeleton-wrap" id="rmdLoading" role="status" aria-live="polite" aria-label="Loading company records">
+      <div class="rmd-loading-indicator"><span class="rmd-loader-ring" aria-hidden="true"></span><span>Loading company records&hellip;</span></div>
+      <div class="rmd-table-frame" aria-hidden="true">
+        {% for row in '123' %}
+          <div class="rmd-skeleton-row">
+            {% for cell in '1234' %}<span class="rmd-skeleton-block"></span>{% endfor %}
+          </div>
+        {% endfor %}
       </div>
-
-      <!-- Desktop Skeleton -->
-      <div
-        class="rmd-table-frame"
-        aria-hidden="true"
-      >
-
-        <div class="rmd-skeleton-row">
-          <span class="rmd-skeleton-block"></span>
-          <span class="rmd-skeleton-block"></span>
-          <span class="rmd-skeleton-block"></span>
-          <span class="rmd-skeleton-block"></span>
-        </div>
-
-        <div class="rmd-skeleton-row">
-          <span class="rmd-skeleton-block"></span>
-          <span class="rmd-skeleton-block"></span>
-          <span class="rmd-skeleton-block"></span>
-          <span class="rmd-skeleton-block"></span>
-        </div>
-
-        <div class="rmd-skeleton-row">
-          <span class="rmd-skeleton-block"></span>
-          <span class="rmd-skeleton-block"></span>
-          <span class="rmd-skeleton-block"></span>
-          <span class="rmd-skeleton-block"></span>
-        </div>
-
-      </div>
-
-      <!-- Mobile Skeleton Cards -->
-      <div
-        class="rmd-cards"
-        aria-hidden="true"
-      >
-
-        <div class="rmd-card">
-          <span
-            class="rmd-skeleton-block"
-            style="display: block; width: 68%; margin-bottom: 12px;"
-          ></span>
-
-          <span
-            class="rmd-skeleton-block"
-            style="display: block; width: 100%; margin-bottom: 10px;"
-          ></span>
-
-          <span
-            class="rmd-skeleton-block"
-            style="display: block; width: 85%; margin-bottom: 10px;"
-          ></span>
-
-          <span
-            class="rmd-skeleton-block"
-            style="display: block; width: 45%;"
-          ></span>
-        </div>
-
-        <div class="rmd-card">
-          <span
-            class="rmd-skeleton-block"
-            style="display: block; width: 75%; margin-bottom: 12px;"
-          ></span>
-
-          <span
-            class="rmd-skeleton-block"
-            style="display: block; width: 100%; margin-bottom: 10px;"
-          ></span>
-
-          <span
-            class="rmd-skeleton-block"
-            style="display: block; width: 80%; margin-bottom: 10px;"
-          ></span>
-
-          <span
-            class="rmd-skeleton-block"
-            style="display: block; width: 50%;"
-          ></span>
-        </div>
-
+      <div class="rmd-cards" aria-hidden="true">
+        {% for row in '12' %}
+          <div class="rmd-card">
+            <span class="rmd-skeleton-block" style="display:block;width:68%;margin-bottom:12px;"></span>
+            <span class="rmd-skeleton-block" style="display:block;width:100%;margin-bottom:10px;"></span>
+            <span class="rmd-skeleton-block" style="display:block;width:85%;margin-bottom:10px;"></span>
+            <span class="rmd-skeleton-block" style="display:block;width:45%;"></span>
+          </div>
+        {% endfor %}
       </div>
     </div>
-
-    <!-- Empty Register -->
-    <div
-      class="rmd-state rmd-empty"
-      id="rmdEmpty"
-      role="status"
-      hidden
-    >
-
-      <span class="rmd-empty-symbol" aria-hidden="true">
-        ◎
-      </span>
-
-      <h3>
-        {% if initial_tab == 'products' %}
-          No matching products
-        {% else %}
-          No matching records
-        {% endif %}
-      </h3>
-
-      <p>
-        {% if initial_tab == 'products' %}
-          Try another search, change the status filter,
-          or register your first product.
-        {% else %}
-          Try a different search or add your first record.
-        {% endif %}
-      </p>
-
+    <div class="rmd-state rmd-empty" id="rmdEmpty" role="status" hidden>
+      <span class="rmd-empty-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10.5h5"/></svg></span>
+      <h3>{% if initial_tab == 'products' %}No matching products{% else %}No matching records{% endif %}</h3>
+      <p>Try a different search{% if can_create_master and not is_rate_view %} or add a new record{% endif %}.</p>
       {% if can_create_master and not is_rate_view %}
-        <a
-          href="{% url 'companies:master_data_create' company.slug initial_tab %}"
-          hx-boost="false"
-          class="rmd-btn"
-        >
-          {% if initial_tab == 'products' %}
-            Register Product
-          {% else %}
-            Add a record
-          {% endif %}
-        </a>
+        <a href="{% url 'companies:master_data_create' company.slug initial_tab %}" hx-boost="false" class="rmd-btn">{% if initial_tab == 'products' %}Register Product{% else %}Add a record{% endif %}</a>
       {% endif %}
     </div>
-
-    <!-- Register Loading Error -->
-    <div
-      class="rmd-state rmd-error"
-      id="rmdError"
-      role="alert"
-      hidden
-    >
-
-      <span
-        class="rmd-empty-symbol"
-        aria-hidden="true"
-      >
-        !
-      </span>
-
-      <h3>Unable to load records</h3>
-
-      <p>
-        Check your connection or try again.
-      </p>
-
-      <button
-        id="rmdRetry"
-        type="button"
-        class="rmd-btn"
-      >
-        Try again
-      </button>
+    <div class="rmd-state rmd-error" id="rmdError" role="alert" hidden>
+      <span class="rmd-empty-symbol" aria-hidden="true">!</span><h3>Unable to load records</h3>
+      <p>Check your connection and try again.</p><button id="rmdRetry" type="button" class="rmd-btn">Try again</button>
     </div>
-
-    <!-- Infinite Scroll End -->
-    <div
-      class="rmd-end"
-      id="rmdEnd"
-      role="status"
-      hidden
-    >
-      You're all caught up · All records loaded
-    </div>
-
-    <!-- Infinite Scroll Sentinel -->
-    <div
-      id="rmdSentinel"
-      class="rmd-sentinel"
-      aria-hidden="true"
-    ></div>
-
-    <!-- Manual Load More Fallback -->
-    <div class="rmd-load-more">
-      <button
-        id="rmdLoadMore"
-        type="button"
-        class="rmd-btn"
-        hidden
-      >
-        Load more
-      </button>
-    </div>
-
-    <noscript>
-      <div class="rmd-state">
-        <h3>JavaScript is required to view the register.</h3>
-        <p>
-          Enable JavaScript and reload this page to search
-          and manage company records.
-        </p>
-      </div>
-    </noscript>
-
+    <div class="rmd-end" id="rmdEnd" role="status" hidden>All records loaded</div>
+    <div id="rmdSentinel" class="rmd-sentinel" aria-hidden="true"></div>
+    <div class="rmd-load-more"><button id="rmdLoadMore" type="button" class="rmd-btn" hidden>Load more</button></div>
+    <noscript><div class="rmd-state"><h3>JavaScript is required</h3><p>Enable JavaScript and reload this page to manage company records.</p></div></noscript>
   </section>
 
-  <!-- Activity History -->
-  <details
-    class="rmd-panel rmd-activity rmd-enter"
-    id="rmdActivityDetails"
-  >
-
+  <details class="rmd-panel rmd-activity rmd-enter" id="rmdActivityDetails">
     <summary>
-
-      <span
-        class="rmd-activity-badge"
-        aria-hidden="true"
-      >
-        ↺
-      </span>
-
-      <span class="rmd-activity-copy">
-
-        <strong>
-          Activity history
-        </strong>
-
-        <small>
-          Every successful create, update and delete with username
-        </small>
-
-      </span>
-
-      <span
-        class="rmd-summary-arrow"
-        aria-hidden="true"
-      >
-        ⌄
-      </span>
-
+      <span class="rmd-activity-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+      <span class="rmd-activity-copy"><strong>Activity history</strong><small>Track record changes, users and timestamps.</small></span>
+      <span class="rmd-summary-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
     </summary>
-
     <div class="rmd-activity-body">
-
-      <p class="rmd-muted-small">
-        History is recorded by Django, including deleted
-        records. Usernames are always taken from the
-        authenticated user and cannot be overridden
-        from a form.
-      </p>
-
-      <!-- Desktop Activity Table -->
-      <div class="rmd-audit-frame">
-
-        <table
-          class="rmd-table rmd-audit-table"
-          aria-label="Master Data activity history"
-        >
-
-          <thead>
-            <tr>
-              <th scope="col">Action</th>
-              <th scope="col">Record</th>
-              <th scope="col">User</th>
-              <th scope="col">Changed fields</th>
-              <th scope="col">When</th>
-            </tr>
-          </thead>
-
-          <tbody id="rmdAuditRows">
-            <!-- JavaScript loads activity records -->
-          </tbody>
-
+      <p class="rmd-muted-small">A chronological record of successful creates, updates and deletions.</p>
+      <div class="rmd-audit-frame" id="rmdAuditTableFrame">
+        <table class="rmd-table rmd-audit-table" aria-label="Master Data activity history">
+          <thead><tr><th scope="col">Action</th><th scope="col">Record</th><th scope="col">User</th><th scope="col">Changed fields</th><th scope="col">When</th></tr></thead>
+          <tbody id="rmdAuditRows"></tbody>
         </table>
-
       </div>
-
-      <!-- Mobile Activity Cards -->
-      <div
-        id="rmdAuditCards"
-        class="rmd-cards"
-        aria-label="Activity records on smaller screens"
-      ></div>
-
-      <!-- Activity Skeleton -->
-      <div
-        id="rmdAuditLoading"
-        class="rmd-skeleton-wrap"
-        role="status"
-        aria-label="Loading activity history"
-        hidden
-      >
-
-        <div class="rmd-loading-indicator">
-          <span
-            class="rmd-loader-ring"
-            aria-hidden="true"
-          ></span>
-
-          <span>
-            Loading activity history…
-          </span>
-        </div>
-
+      <div id="rmdAuditCards" class="rmd-cards" aria-label="Activity records on smaller screens"></div>
+      <div id="rmdAuditLoading" class="rmd-skeleton-wrap" role="status" aria-label="Loading activity history" hidden>
+        <div class="rmd-loading-indicator"><span class="rmd-loader-ring" aria-hidden="true"></span><span>Loading activity&hellip;</span></div>
         <div class="rmd-audit-frame" aria-hidden="true">
-
-          <div class="rmd-skeleton-row">
-            <span class="rmd-skeleton-block"></span>
-            <span class="rmd-skeleton-block"></span>
-            <span class="rmd-skeleton-block"></span>
-            <span class="rmd-skeleton-block"></span>
-          </div>
-
-          <div class="rmd-skeleton-row">
-            <span class="rmd-skeleton-block"></span>
-            <span class="rmd-skeleton-block"></span>
-            <span class="rmd-skeleton-block"></span>
-            <span class="rmd-skeleton-block"></span>
-          </div>
-
+          {% for row in '123' %}<div class="rmd-audit-skeleton-row">
+            {% for cell in '12345' %}<span class="rmd-skeleton-block"></span>{% endfor %}
+          </div>{% endfor %}
         </div>
-
         <div class="rmd-cards" aria-hidden="true">
-
-          <div class="rmd-card">
-            <span
-              class="rmd-skeleton-block"
-              style="display: block; width: 70%; margin-bottom: 12px;"
-            ></span>
-
-            <span
-              class="rmd-skeleton-block"
-              style="display: block; width: 100%; margin-bottom: 10px;"
-            ></span>
-
-            <span
-              class="rmd-skeleton-block"
-              style="display: block; width: 65%;"
-            ></span>
-          </div>
-
+          {% for row in '12' %}<div class="rmd-card">
+            <span class="rmd-skeleton-block" style="display:block;width:65%;margin-bottom:10px;"></span>
+            <span class="rmd-skeleton-block" style="display:block;width:90%;margin-bottom:10px;"></span>
+            <span class="rmd-skeleton-block" style="display:block;width:50%;"></span>
+          </div>{% endfor %}
         </div>
-
       </div>
-
-      <!-- Empty Activity History -->
-      <div
-        id="rmdAuditEmpty"
-        class="rmd-state"
-        role="status"
-        hidden
-      >
-        No activity has been recorded yet.
+      <div id="rmdAuditEmpty" class="rmd-state" role="status" hidden>No activity has been recorded yet.</div>
+      <div id="rmdAuditError" class="rmd-state rmd-error" role="alert" hidden>
+        <strong>Activity could not be loaded</strong><p>Check your connection and try again.</p>
+        <button id="rmdAuditRetry" type="button" class="rmd-btn">Retry</button>
       </div>
-
-      <!-- Activity Error -->
-      <div
-        id="rmdAuditError"
-        class="rmd-state rmd-error"
-        role="alert"
-        hidden
-      >
-
-        <strong>
-          Activity could not be loaded
-        </strong>
-
-        <p>
-          Check your connection and try again.
-        </p>
-
-        <button
-          id="rmdAuditRetry"
-          type="button"
-          class="rmd-btn"
-        >
-          Retry
-        </button>
-
-      </div>
-
-      <!-- Older Activity -->
-      <button
-        type="button"
-        id="rmdAuditMore"
-        class="rmd-btn"
-        hidden
-      >
-        Load earlier activity
-      </button>
-
+      <div id="rmdAuditEnd" class="rmd-end" role="status" hidden>All activity loaded</div>
+      <div id="rmdAuditSentinel" class="rmd-sentinel" aria-hidden="true"></div>
+      <div class="rmd-audit-footer"><button type="button" id="rmdAuditMore" class="rmd-btn" hidden>Load earlier activity</button></div>
     </div>
   </details>
 
-  <!-- Delete Confirmation Modal -->
+  <!-- Record details: populated from the selected record by master_data.js. -->
+  <dialog id="rmdViewModal" class="rmd-view-dialog" aria-labelledby="rmdViewTitle" aria-describedby="rmdViewSubtitle">
+    <header class="rmd-view-header">
+      <div class="min-w-0">
+        <span class="rmd-page-kicker">Record details</span>
+        <h2 id="rmdViewTitle">View record</h2>
+        <p id="rmdViewSubtitle">{{ section_title }}</p>
+      </div>
+      <form method="dialog"><button type="submit" class="rmd-icon-btn" data-rmd-view-close aria-label="Close record details" title="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button></form>
+    </header>
+    <div class="rmd-view-body"><dl class="rmd-detail-grid" id="rmdViewFields"></dl></div>
+    <footer class="rmd-view-footer">
+      <form method="dialog"><button type="submit" class="rmd-btn" data-rmd-view-close>Close</button></form>
+      {% if can_edit_master %}<a id="rmdViewEdit" class="rmd-btn rmd-btn-primary" hx-boost="false" hidden>Edit record</a>{% endif %}
+    </footer>
+  </dialog>
+
   {% if can_delete_master and not is_rate_view %}
-
-    <div
-      class="rmd-modal"
-      id="rmdDeleteModal"
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="rmdDeleteTitle"
-      aria-describedby="rmdDeleteMessage"
-      hidden
-    >
-
-      <div
-        class="rmd-modal-backdrop"
-        data-rmd-delete-close
-      ></div>
-
+    <div class="rmd-modal" id="rmdDeleteModal" role="alertdialog" aria-modal="true" aria-labelledby="rmdDeleteTitle" aria-describedby="rmdDeleteMessage" hidden>
+      <div class="rmd-modal-backdrop" data-rmd-delete-close></div>
       <div class="rmd-modal-content">
-
         <div class="rmd-modal-top">
-
-          <h2 id="rmdDeleteTitle">
-            Delete record?
-          </h2>
-
-          <button
-            type="button"
-            class="rmd-icon-btn"
-            data-rmd-delete-close
-            aria-label="Close dialog"
-            title="Close dialog"
-          >
-            ×
-          </button>
-
+          <h2 id="rmdDeleteTitle">Delete record?</h2>
+          <button type="button" class="rmd-icon-btn" data-rmd-delete-close aria-label="Close dialog" title="Close dialog">&times;</button>
         </div>
-
-        <p id="rmdDeleteMessage">
-          Deleting a record cannot be undone.
-        </p>
-
-        <div
-          id="rmdDeleteError"
-          class="rmd-inline-error"
-          role="alert"
-          hidden
-        ></div>
-
+        <p id="rmdDeleteMessage">Deleting a record cannot be undone.</p>
+        <div id="rmdDeleteError" class="rmd-inline-error" role="alert" hidden></div>
         <div class="rmd-modal-actions">
-
-          <button
-            type="button"
-            class="rmd-btn"
-            data-rmd-delete-close
-          >
-            Keep record
-          </button>
-
-          <button
-            type="button"
-            id="rmdDeleteConfirm"
-            class="rmd-btn rmd-btn-danger"
-          >
-            <span
-              class="rmd-button-spinner"
-              aria-hidden="true"
-              hidden
-            ></span>
-
-            Delete record
-          </button>
-
+          <button type="button" class="rmd-btn" data-rmd-delete-close>Keep record</button>
+          <button type="button" id="rmdDeleteConfirm" class="rmd-btn rmd-btn-danger"><span class="rmd-button-spinner" aria-hidden="true" hidden></span>Delete record</button>
         </div>
-
       </div>
     </div>
-
   {% endif %}
 
-  <!-- Top-right Notification -->
-  <div
-    id="rmdToast"
-    class="rmd-toast"
-    role="status"
-    aria-live="polite"
-    {% if not server_notice %}hidden{% endif %}
-  >
-
+  <div id="rmdToast" class="rmd-toast" role="status" aria-live="polite" {% if not server_notice %}hidden{% endif %}>
     {% if server_notice %}
-
-      <span
-        class="rmd-toast-symbol"
-        aria-hidden="true"
-      >
-        ✓
-      </span>
-
-      <span class="rmd-toast-copy">
-
-        <strong>
-          Success
-        </strong>
-
-        <span>
-          {{ server_notice }}
-        </span>
-
-      </span>
-
+      <span class="rmd-toast-symbol" aria-hidden="true">&#10003;</span>
+      <span class="rmd-toast-copy"><strong>Success</strong><span>{{ server_notice }}</span></span>
     {% endif %}
-
   </div>
-
 </section>
-
-<script
-  src="{% static 'companies/js/master_data.js' %}?v=c06-empty-bag-register-20261030"
-  defer
-></script>
-
+<script src="{% static 'companies/js/master_data.js' %}?v=master-register-20261207-r2" defer></script>
 {% endblock %}
