@@ -61,6 +61,9 @@ INSTALLED_APPS = [
 
     # Reports Module (NEW)
     'reports.apps.ReportsConfig',
+
+    # Rice mill books: vouchers, ledger, stock
+    'mill',
 ]
 
 
@@ -104,7 +107,10 @@ DATABASES = {
         'USER': 'root',
         'PASSWORD': 'bdc0m987#',
         'HOST': '127.0.0.1',
-        'PORT': '3306',
+        'PORT': '3307',
+                'OPTIONS': {
+            'charset': 'utf8mb4',
+        },
     }
 }
 

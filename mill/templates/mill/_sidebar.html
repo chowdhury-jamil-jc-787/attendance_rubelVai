@@ -1,0 +1,34 @@
+{% load mill_format %}{% with n=company.slug a=menu.active %}
+<style>
+.ms{display:flex;flex-direction:column;height:100vh;height:100dvh;background:#fff;border-right:1px solid #e2e8f0;padding:12px 10px;color:#172033;overflow:hidden}
+.ms *{box-sizing:border-box}.ms a{text-decoration:none!important;color:inherit}
+.ms-brand{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #bfdbfe;border-radius:14px;background:#eff6ff;margin-bottom:12px}
+.ms-logo{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#2563eb;color:#fff!important;font-weight:700;font-size:17px;overflow:hidden}.ms-logo img{width:100%;height:100%;object-fit:cover}
+.ms-brand b{display:block;font-size:14px;line-height:1.25;font-weight:700}.ms-brand small{color:#2563eb;font-size:12px}
+.ms-close{display:none;margin-left:auto;border:0;background:none;width:40px;height:40px;font-size:24px;color:#475569}
+.ms nav{flex:1;overflow-y:auto}.ms h6{font-size:12px;font-weight:600;color:#64748b;margin:14px 10px 6px}
+.ms nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:500;color:#334155;margin-bottom:2px}
+.ms nav a svg{flex:none;width:20px;height:20px;color:#2563eb}.ms nav a:hover{background:#eff6ff}
+.ms nav a.on{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 8px 18px -8px rgba(37,99,235,.7)}.ms nav a.on svg{color:#fff}
+.ms :focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:1px}
+.ms-foot{border-top:1px solid #e2e8f0;padding-top:8px}.ms-foot a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;color:#475569}.ms-foot a:hover{background:#f1f5f9}
+@media(max-width:991.98px){.ms{padding-top:92px}.ms-close{display:block}}
+@media(min-width:992px){body.master.sidebar-collapsed .ms :is(.ms-brand div,h6,nav span,.ms-foot){display:none}body.master.sidebar-collapsed .ms nav a{justify-content:center;padding:0}body.master.sidebar-collapsed .ms-brand{justify-content:center}}
+</style>
+<div class="modern-sidebar ms" data-mill-menu aria-label="{{ company.name }}">
+  <div class="ms-brand"><a class="ms-logo" href="{% url 'companies:mill_home' n %}" hx-boost="false" aria-label="{% t 'Dashboard' %}">{% if company.logo %}<img src="{{ company.logo.url }}" alt="">{% else %}{{ company.name|slice:':1'|upper }}{% endif %}</a><div><b>{{ company.name }}</b><small>{% t 'Rice Mill' %}</small></div><button type="button" class="ms-close" data-sidebar-close aria-label="{% t 'Close menu' %}">&times;</button></div>
+  <nav hx-boost="false">
+    <a href="{% url 'companies:mill_home' n %}" {% if a == 'home' %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13H10V20H4V13ZM14 4H20V20H14V4ZM4 4H10V9H4V4Z"/></svg><span>{% t 'Dashboard' %}</span></a>
+    <h6>{% t 'Daily work' %}</h6>
+    <a href="{% url 'companies:mill_purchase' n %}" {% if a == 'purchase' %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5H6L8 16H18L20 8H7M9 20H9.01M17 20H17.01"/></svg><span>{% t 'Purchase' %}</span></a>
+    <a href="{% url 'companies:mill_production' n %}" {% if a == 'production' %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10L9 13V10L14 13V6H20V20H4ZM8 17H8.01M12 17H12.01M16 17H16.01"/></svg><span>{% t 'Production' %}</span></a>
+    <a href="{% url 'companies:mill_sale' n %}" {% if a == 'sale' %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H14V17H3V6ZM14 10H18L21 13V17H14V10Z"/><circle cx="7" cy="18" r="1.6" fill="#fff"/><circle cx="17" cy="18" r="1.6" fill="#fff"/></svg><span>{% t 'Sale' %}</span></a>
+    <a href="{% url 'companies:mill_cash' n %}" {% if a == 'cash' %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6H21V18H3V6ZM6 9V9.01M18 15V15.01"/><circle cx="12" cy="12" r="2.5"/></svg><span>{% t 'Cash' %}</span></a>
+    <a href="{% url 'companies:mill_stock' n %}" {% if a == 'stock' %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3ZM4 7.5L12 12L20 7.5M12 12V21"/></svg><span>{% t 'Stock' %}</span></a>
+    {% if menu.manage %}<h6>{% t 'Admin' %}</h6>
+    <a href="{% url 'companies:mill_reports' n %}" {% if a == 'reports' %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20H20M7 16V11M12 16V6M17 16V13"/></svg><span>{% t 'Reports' %}</span></a>
+    <a href="{% url 'companies:mill_day_end' n %}" {% if a == 'day_end' %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6H20V20H4V6ZM4 10H20M8 3V6M16 3V6M9 15L11 17L15 13"/></svg><span>{% t 'Day End' %}</span></a>
+    <a href="{% url 'companies:mill_masters' n %}" {% if a == 'settings' %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7H14M18 7H20M4 17H6M10 17H20"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>{% t 'Settings' %}</span></a>{% endif %}
+  </nav>
+  {% if menu.platform %}<div class="ms-foot"><a href="{% url 'dashboard' %}" hx-boost="false">{% t 'Attendance and salary' %}</a><a href="{% url 'companies:list' %}" hx-boost="false">{% t 'All companies' %}</a></div>{% endif %}
+</div>{% endwith %}

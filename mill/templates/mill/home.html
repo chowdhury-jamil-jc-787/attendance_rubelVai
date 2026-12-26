@@ -1,0 +1,4 @@
+{% extends 'mill/base.html' %}{% load mill_format %}
+{% block mill %}
+{% if f %}{% include 'mill/_dashboard.html' %}{% endif %}
+{% if d.pending or d.low %}<div class="ml-note">{% if d.pending %}<a href="{% url 'companies:mill_rate_fixing' company.slug %}">{% t 'Purchases waiting for a rate' %}: {{ d.pending }}</a>{% if d.low %}<br>{% endif %}{% endif %}{% for l in d.low %}{% if forloop.first %}{% t 'Low stock' %}: {% endif %}<a href="{% url 'companies:mill_product_ledger' company.slug l.product_id %}">{{ l.product.name }}</a> ({{ l.kg|qty }} {% t 'kg' %}){% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'mill/base.html' %}{% load mill_format %}
+{% block mill %}{% include 'mill/_need.html' %}
+<form class="ml-card mm mm-{{ kind }}" data-save="{{ save_url }}" data-kind="{{ kind }}" data-token="{{ token }}" data-mon="{{ mill.mon_kg }}" data-next="list" data-list="{% if kind == 'purchase' %}{% url 'companies:mill_purchase' company.slug %}{% else %}{% url 'companies:mill_sale' company.slug %}{% endif %}" data-add-party="{% url 'companies:mill_master_add' company.slug 'party' %}" data-quick="{% if kind == 'purchase' %}supplier{% else %}customer{% endif %}" data-add-cash="{% url 'companies:mill_cash_add' company.slug %}" data-account="{% url 'companies:mill_lookup' company.slug 'account' %}" autocomplete="off">
+<div class="ml-head"><div><h1>{% if old %}{% if kind == 'purchase' %}{% t 'Change purchase' %}{% else %}{% t 'Change sale' %}{% endif %} {{ old.number }}{% else %}{% t title %}{% endif %}</h1><p>{{ mill.business_date|date:"l, j F Y" }}</p></div>
+{% if not old %}<div class="ml-seg"><label><input type="radio" name="side_pick" value="{% url 'companies:mill_purchase_new' company.slug %}" {% if kind == 'purchase' %}checked{% endif %}><span>{% t 'Purchase' %}</span></label><label><input type="radio" name="side_pick" value="{% url 'companies:mill_sale_new' company.slug %}" {% if kind == 'sale' %}checked{% endif %}><span>{% t 'Sales' %}</span></label></div>{% endif %}</div>
+<div class="mm-grid">
+<section class="mm-box mm-entry" data-entry data-products="{% url 'companies:mill_lookup' company.slug 'product' %}?rate={{ kind }}{% if kind == 'sale' %}&amp;stock=1{% endif %}">
+  <h2>{% if kind == 'purchase' %}{% t 'Purchase from' %}{% else %}{% t 'Sell to' %}{% endif %}</h2>
+  <div class="mm-party">
+    <div class="mm-pickside">
+      <div><span class="lab">{% t 'Transaction Mode' %}</span><div class="ml-seg"><label><input type="radio" name="mode" value="cash"><span>{% t 'Cash' %}</span></label><label><input type="radio" name="mode" value="credit" {% if not old or old.mode != 'cash' %}checked{% endif %}><span>{% t 'Credit' %}</span></label></div></div>
+      <div class="ml-pick" data-party data-pick="{% url 'companies:mill_lookup' company.slug 'party' %}?group=memo"><label for="pt">{% if kind == 'purchase' %}{% t 'Supplier name' %}{% else %}{% t 'Customer name' %}{% endif %}</label><input type="hidden" name="party"><input id="pt" type="text" name="party_name" maxlength="200" placeholder="{% t 'Type a name or phone' %}"></div>
+      <input type="hidden" name="contact"><input type="hidden" name="address">
+    </div>
+    <div class="mm-info" data-info aria-live="polite"></div>
+  </div>
+  <h2>{% t 'Product' %}</h2>
+  <div class="mm-fields">
+    <div class="ml-pick wide2" data-product><label>{% t 'Product' %}</label><input type="hidden"><input type="text" placeholder="{% t 'Search product' %}" aria-label="{% t 'Product' %}"></div>
+    <div class="mm-stock"><span class="lab">{% t 'Stock' %}</span><b data-stock>—</b></div>
+    <div><label>{% t 'Godown' %}</label><select data-e="godown"><option value="">{% t 'Select godown' %}</option>{% for g in godowns %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></div>
+    <div><label>{% t 'Bag qty' %}</label><input class="n" data-e="bags" inputmode="decimal"></div>
+    <div data-nobag><label>{% t 'Kg per bag' %}</label><input class="n" data-e="bag_kg" inputmode="decimal"></div>
+    <div data-kgonly><label>{% t 'Mon qty' %}</label><input class="n" data-e="mon" inputmode="decimal"></div>
+    <div><label>{% t 'Unit qty' %} (<span data-uom>{% t 'kg' %}</span>)</label><input class="n" data-e="kg" inputmode="decimal"></div>
+    <div><label>{% t 'Bag rate' %}</label><input class="n" data-e="bag_rate" inputmode="decimal"></div>
+    <div data-kgonly><label>{% t 'Mon rate' %}</label><input class="n" data-e="mon_rate" inputmode="decimal"></div>
+    <div><label>{% t 'Unit rate' %}</label><input class="n" data-e="unit_rate" inputmode="decimal"></div>
+    <div class="mm-stock"><span class="lab">{% t 'Amount' %}</span><b data-amount>0.00</b></div>
+    <div class="wide3"><label>{% t 'Product comment' %}</label><input data-e="note" maxlength="160"></div>
+  </div>
+  <div class="mm-actions"><button type="button" class="ml-btn" data-clear>{% t 'Clear' %}</button><button type="button" class="ml-btn go" data-put>+ {% t 'Add Product' %}</button></div>
+  {% if kind == 'purchase' %}<p class="soft small">{% t 'Rate not agreed yet? Leave it empty and fix it later.' %}</p>{% endif %}
+</section>
+<section class="mm-box mm-cart" data-cart>
+  <h2>{% if kind == 'purchase' %}{% t 'Purchase list' %}{% else %}{% t 'Sales list' %}{% endif %}</h2>
+  <table class="mm-table"><thead><tr><th class="sl">{% t 'SL' %}</th><th class="nm">{% t 'Product' %}</th><th>{% t 'Bag qty' %}</th><th>{% t 'Bag rate' %}</th>{% if kind == 'purchase' %}<th class="opt">{% t 'Mon qty' %}</th><th class="opt">{% t 'Mon rate' %}</th>{% endif %}<th>{% t 'Unit qty' %}</th><th>{% t 'Unit rate' %}</th><th>{% t 'Amount' %}</th><th class="del"></th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+  <div class="mm-sum">
+    <label>{% t 'Previous balance' %}</label><b data-out="before">—</b>
+    <label>{% t 'Memo value' %}</label><b data-out="goods">0.00</b>
+    <label for="ds">{% t 'Discount' %}</label><span class="two"><input class="n pct" data-pct inputmode="decimal" placeholder="%" aria-label="{% t 'Discount' %} %"><input id="ds" class="n" name="discount" inputmode="decimal" placeholder="0"></span>
+    <label for="mn">{% t 'Manual memo no.' %}</label><input id="mn" name="manual_memo" maxlength="60">
+    <label for="vh">{% t 'Vehicle no.' %}</label><input id="vh" name="vehicle_no" maxlength="60" list="vhs"><datalist id="vhs">{% for x in vehicles %}<option value="{{ x }}">{% endfor %}</datalist>
+    <label for="tr">{% t 'Vehicle rent' %}</label><input id="tr" class="n" name="transport" inputmode="decimal" placeholder="0">
+    <label for="ra">{% t 'Rent advance' %}</label><input id="ra" class="n" name="rent_advance" inputmode="decimal" placeholder="0">
+    <label for="ld">{% t 'Load / unload' %}</label><input id="ld" class="n" name="loading" inputmode="decimal" placeholder="0">
+    <label class="strong">{% t 'Memo total' %}</label><b class="strong" data-out="total">0.00</b>
+    <label for="pd">{% if kind == 'sale' %}{% t 'Received now' %}{% else %}{% t 'Paid now' %}{% endif %}</label><input id="pd" class="n" name="paid" inputmode="decimal" placeholder="0">
+    <label class="strong">{% t 'Current due' %}</label><b class="strong" data-out="left">0.00</b>
+    <label for="cm">{% t 'Note' %}</label><input id="cm" name="comment" maxlength="255">
+  </div>
+  <div class="mm-actions"><button class="ml-btn" type="submit" data-print="1">{% t 'Save and print' %}</button><button class="ml-btn go" type="submit">{% t 'Save' %}</button></div>
+</section>
+</div></form>{% endblock %}

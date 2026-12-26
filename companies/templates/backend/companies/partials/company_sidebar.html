@@ -1,4 +1,4 @@
-{% load static %}
+{% load mill_format %}{% load static %}
 <style>
   .modern-sidebar.erp-company-sidebar,
   .modern-sidebar.erp-company-sidebar *,
@@ -478,6 +478,7 @@
     .modern-sidebar.erp-company-sidebar .ec-side-subgroup-toggle { min-height: 40px; font-size: .75rem; }
   }
 </style>
+<link rel="stylesheet" href="{% static 'companies/css/company_sidebar.css' %}?v=4">
 
 <div class="modern-sidebar erp-company-sidebar" data-company-slug="{{ company.slug }}" aria-label="{{ company.name }} workspace navigation">
   <div class="ec-side-brand">
@@ -496,9 +497,9 @@
   <nav class="ec-side-scroll" aria-label="Company pages">
     <div class="ec-side-section">
       <div class="ec-side-section-label">Workspace</div>
-      <a href="{% url 'companies:detail' company.slug %}" hx-boost="false" class="ec-side-nav-link{% if request.resolver_match.url_name == 'detail' %} is-current{% endif %}" {% if request.resolver_match.url_name == 'detail' %}aria-current="page"{% endif %} title="Company dashboard">
+      <a href="{% if mill %}{% url 'companies:mill_home' company.slug %}{% else %}{% url 'companies:detail' company.slug %}{% endif %}" hx-boost="false" class="ec-side-nav-link{% if request.resolver_match.url_name == 'detail' or request.resolver_match.url_name == 'mill_home' %} is-current{% endif %}" {% if request.resolver_match.url_name == 'detail' %}aria-current="page"{% endif %} title="Company dashboard">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
-        <span class="ec-side-link-text">Dashboard</span>
+        <span class="ec-side-link-text">{% t 'Dashboard' %}</span>
       </a>
       <button type="button" class="ec-side-group-toggle" data-erp-apps-toggle aria-expanded="true" aria-controls="erpSidebarModuleBody" title="Enabled applications">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -543,7 +544,7 @@
                           <div class="ec-side-subgroup-panel is-open" id="ecSubgroup{{ item.id }}-{{ child.key }}">
                             <div class="ec-side-subgroup-inner"><div class="ec-side-subgroup-links">
                               {% for link in child.children %}
-                                <a href="{{ link.url }}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.view_name == link.url_name %} is-current{% endif %}" {% if request.resolver_match.view_name == link.url_name %}aria-current="page"{% endif %}>{% if link.url_name == 'companies:transaction_delivery_order' %}Delivery Order (DO){% else %}{{ link.title }}{% endif %}</a>
+                                <a href="{{ link.url }}" hx-boost="false" class="ec-side-child-link{% if request.path == link.url or request.resolver_match.view_name == link.url_name %} is-current{% endif %}" {% if request.path == link.url or request.resolver_match.view_name == link.url_name %}aria-current="page"{% endif %}>{% if link.url_name == 'companies:transaction_delivery_order' %}Delivery Order (DO){% else %}{{ link.title }}{% endif %}</a>
                                 {% if item.module_key == 'transaction' and child.key == 'order' and link.url_name == 'companies:transaction_delivery_order' %}
                                   {# Reuse only the permission-filtered Purchasing module. #}
                                   {% for purchase in module_navigation %}
@@ -557,12 +558,12 @@
                           </div>
                         </div>
                       {% else %}
-                        <a href="{{ child.url }}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.view_name == child.url_name %} is-current{% endif %}" {% if request.resolver_match.view_name == child.url_name %}aria-current="page"{% endif %}>{{ child.title }}</a>
+                        <a href="{{ child.url }}" hx-boost="false" class="ec-side-child-link{% if request.path == child.url or request.resolver_match.view_name == child.url_name %} is-current{% endif %}" {% if request.path == child.url or request.resolver_match.view_name == child.url_name %}aria-current="page"{% endif %}>{{ child.title }}</a>
                       {% endif %}
                     {% endfor %}
                   {% else %}
                     {% for child in item.children %}
-                      <a href="{{ child.url }}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.view_name == child.url_name %} is-current{% endif %}" {% if request.resolver_match.view_name == child.url_name %}aria-current="page"{% endif %}>{{ child.display_title|default:child.title }}</a>
+                      <a href="{{ child.url }}" hx-boost="false" class="ec-side-child-link{% if request.path == child.url or request.resolver_match.view_name == child.url_name %} is-current{% endif %}" {% if request.path == child.url or request.resolver_match.view_name == child.url_name %}aria-current="page"{% endif %}>{{ child.display_title|default:child.title }}</a>
                     {% endfor %}
                   {% endif %}
                 </div>
@@ -581,7 +582,25 @@
       </div></div></div>
     </div>
 
-    <div class="ec-side-section">
+    {% if mill %}<div class="ec-side-section">
+      <details class="ec-side-settings"{% if request.resolver_match.url_name in 'mill_day_end mill_banks module_manage access_center' %} open{% endif %}>
+        <summary class="ec-side-settings-head">
+          <span class="ec-side-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4 5.3 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="ec-side-module-name">{% t 'Settings' %}</span>
+          <svg class="ec-side-settings-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="ec-side-settings-links">
+        {% if mill.manage %}<a href="{% url 'companies:mill_day_end' company.slug %}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.url_name == 'mill_day_end' %} is-current{% endif %}">{% t 'Day End' %}</a>{% endif %}
+        {% if mill.manage %}<a href="{% url 'companies:mill_banks' company.slug %}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.url_name == 'mill_banks' %} is-current{% endif %}">{% t 'Banks' %}</a>{% endif %}
+        {% if can_manage_modules %}<a href="{% url 'companies:module_manage' company.slug %}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.url_name == 'module_manage' %} is-current{% endif %}">Manage Applications</a>{% endif %}
+        {% if can_view_access_center %}<a href="{% url 'companies:access_center' company.slug %}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.url_name == 'access_center' %} is-current{% endif %}">Users &amp; Permissions</a>{% endif %}
+        {% if can_manage_company %}<a href="{% url 'companies:update' company.slug %}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.url_name == 'update' %} is-current{% endif %}">Edit Company</a>{% endif %}
+        {% if can_manage_company %}<a href="{% url 'companies:list' %}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.url_name == 'list' %} is-current{% endif %}">All Companies</a>{% endif %}
+        <a href="{% url 'dashboard' %}" hx-boost="false" class="ec-side-child-link{% if request.resolver_match.url_name == 'dashboard' %} is-current{% endif %}">Management System</a>
+        </div>
+      </details>
+    </div>
+      {% else %}<div class="ec-side-section">
       <div class="ec-side-section-label">Company management</div>
       {% if can_manage_modules %}
       <a href="{% url 'companies:module_manage' company.slug %}" hx-boost="false" class="ec-side-nav-link{% if request.resolver_match.url_name == 'module_manage' %} is-current{% endif %}" {% if request.resolver_match.url_name == 'module_manage' %}aria-current="page"{% endif %} title="Manage company applications">
@@ -610,6 +629,7 @@
         <span class="ec-side-link-text">Management System</span>
       </a>
     </div>
+  {% endif %}
   </nav>
 
   <div class="ec-side-bottom"><div class="ec-side-status" title="Company {{ company.is_active|yesno:'active,inactive' }}">
@@ -725,6 +745,21 @@
     }
   }
 
+  // Only one menu stays open: opening one closes the others.
+  function closeOthers(keep) {
+    list.querySelectorAll("[data-module-children-toggle]").forEach(function (button) {
+      if (button !== keep) setChildren(button, false, true);
+    });
+    const settings = sidebar.querySelector(".ec-side-settings");
+    if (settings) settings.open = false;
+  }
+
+  function closeOtherSubgroups(keep) {
+    list.querySelectorAll("[data-subgroup-toggle]").forEach(function (button) {
+      if (button !== keep) setSubgroup(button, false, true);
+    });
+  }
+
   function setSubgroup(button, open, persist) {
     const group = button.closest(".ec-side-subgroup");
     const panel = document.getElementById(button.getAttribute("aria-controls"));
@@ -762,17 +797,17 @@
 
   function initGroups() {
     if (!list) return;
+    const hasActivePage = Boolean(list.querySelector(".ec-side-child-link.is-current, .ec-side-module-link.is-current"));
+    let opened = false;
     list.querySelectorAll(".ec-side-module-group").forEach(function (group) {
       const button = group.querySelector("[data-module-children-toggle]");
       if (!button) return;
       const key = group.dataset.moduleKey || "";
       const activeChild = Boolean(group.querySelector(".ec-side-child-link.is-current"));
       const activeHome = Boolean(group.querySelector(".ec-side-module-link.is-current"));
-      const hasSavedValue = Object.prototype.hasOwnProperty.call(stored.modules, key);
-      // Open the selected page. Otherwise honor the user's last choice.
-      // Master Data starts expanded on first use for easy discovery.
-      const open = activeChild || activeHome ||
-        (hasSavedValue ? Boolean(stored.modules[key]) : key === "master-data");
+      // Open the selected page's menu, otherwise the one the user left open.
+      const open = !opened && (activeChild || activeHome || (!hasActivePage && stored.modules[key] === true));
+      opened = opened || open;
       group.classList.toggle("has-active-page", activeChild || activeHome);
       setChildren(button, open, false);
     });
@@ -1007,17 +1042,19 @@
     if (subgroupToggle && sidebar.contains(subgroupToggle)) {
       event.preventDefault();
       const expanded = expandDesktopSidebar();
-      setSubgroup(subgroupToggle, expanded || subgroupToggle.getAttribute("aria-expanded") !== "true", true);
+      const openSubgroup = expanded || subgroupToggle.getAttribute("aria-expanded") !== "true";
+      if (openSubgroup) closeOtherSubgroups(subgroupToggle);
+      setSubgroup(subgroupToggle, openSubgroup, true);
       return;
     }
-    const toggle = event.target.closest("[data-module-children-toggle]");
+    let toggle = event.target.closest("[data-module-children-toggle]");
+    const moduleName = event.target.closest("a.ec-side-module-link");
+    if (!toggle && moduleName) toggle = moduleName.parentElement.querySelector("[data-module-children-toggle]");
     if (toggle && sidebar.contains(toggle)) {
       event.preventDefault();
-      if (expandDesktopSidebar()) {
-        setChildren(toggle, true, true);
-        return;
-      }
-      setChildren(toggle, toggle.getAttribute("aria-expanded") !== "true", true);
+      const openMenu = expandDesktopSidebar() || toggle.getAttribute("aria-expanded") !== "true";
+      if (openMenu) closeOthers(toggle);
+      setChildren(toggle, openMenu, true);
       return;
     }
 
@@ -1027,6 +1064,16 @@
       window.AdminLayout.closeMobileSidebar();
     }
   });
+
+  const settingsHead = sidebar.querySelector(".ec-side-settings-head");
+  if (settingsHead) {
+    settingsHead.addEventListener("click", function () {
+      if (settingsHead.parentElement.open) return;   // it is closing
+      closeOthers(null);
+      settingsHead.parentElement.open = false;       // the browser opens it next
+    });
+    if (settingsHead.parentElement.open) closeOthers(null), settingsHead.parentElement.open = true;
+  }
 
   document.addEventListener("company:navigation-updated", async function () {
     if (!list) return;

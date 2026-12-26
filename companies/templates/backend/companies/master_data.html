@@ -290,15 +290,7 @@
   <section class="rmd-panel rmd-register rmd-enter min-w-0 rounded-2xl" aria-labelledby="rmdListTitle">
     <header class="rmd-register-head flex flex-wrap items-center justify-between gap-4">
       <div class="rmd-title-area min-w-0">
-        <span class="rmd-page-kicker">Master data</span>
         <h2 id="rmdListTitle">{{ section_title }}</h2>
-        {% if initial_tab == 'products' %}
-          <p>Manage products, categories, units and empty bag relationships.</p>
-        {% elif is_rate_view %}
-          <p>Review product rates and update pricing.</p>
-        {% else %}
-          <p>Search, review and manage company records.</p>
-        {% endif %}
       </div>
       <!-- Hidden for compatibility with the current list renderer. -->
       <span id="rmdCount" hidden aria-hidden="true"></span>
@@ -477,4 +469,28 @@
   </div>
 </section>
 <script src="{% static 'companies/js/master_data.js' %}?v=master-register-20261207-r2" defer></script>
+<link rel="stylesheet" href="{% static 'companies/css/master_data_ui.css' %}?v=3">
+<script>
+/* Tell the popups where the side menu ends and the top bar ends. */
+(function () {
+  const page = document.getElementById("riceMasterData");
+  if (!page) return;
+  const popups = page.querySelectorAll("#rmdViewModal, #rmdDeleteModal");
+  function place() {
+    const side = document.querySelector(".erp-company-sidebar");
+    const bar = document.querySelector(".modern-topbar");
+    const left = side && window.innerWidth >= 992 ? Math.max(0, side.getBoundingClientRect().right) : 0;
+    const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    popups.forEach(function (popup) {
+      popup.style.setProperty("--pop-left", left + "px");
+      popup.style.setProperty("--pop-top", top + "px");
+    });
+  }
+  popups.forEach(function (popup) {
+    new MutationObserver(place).observe(popup, {attributes: true, attributeFilter: ["open", "hidden", "class"]});
+  });
+  window.addEventListener("resize", place);
+  place();
+})();
+</script>
 {% endblock %}

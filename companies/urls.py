@@ -412,4 +412,13 @@ urlpatterns = [
         company_toggle_status,
         name="toggle_status",
     ),
+
+    # ============================================================
+    # RICE MILL (vouchers, stock, cash, reports)
+    # ============================================================
+
+    path(
+        "<slug:slug>/mill/",
+        include("mill.urls"),
+    ),
 ]

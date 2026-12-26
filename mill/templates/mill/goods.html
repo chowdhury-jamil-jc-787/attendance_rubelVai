@@ -1,0 +1,8 @@
+{% extends 'mill/base.html' %}{% load mill_format %}
+{% block mill %}{% include 'mill/_need.html' %}{% include 'mill/_line.html' %}
+<form class="ml-card" data-save="{{ save_url }}" data-kind="{{ kind }}" data-token="{{ token }}" data-mon="{{ mill.mon_kg }}" autocomplete="off">
+<div class="ml-head"><div><h1>{% t title %}</h1><p>{% if kind == 'open_stock' %}{% t 'Goods already in the godowns on the first day, with their cost' %} ({{ mill.books_start|date:"j F Y" }}){% else %}{% t 'Move goods from one godown to another' %}{% endif %}</p></div>{% if can_manage %}<a class="ml-btn" href="{% url 'companies:mill_entries' company.slug %}?kind={{ kind }}">{% t 'Earlier entries' %}</a>{% endif %}</div>
+<div data-lines="lines" data-side="{% if kind == 'open_stock' %}in{% else %}out{% endif %}" {% if kind != 'open_stock' %}data-rate="no"{% endif %} data-products="{% url 'companies:mill_lookup' company.slug 'product' %}">{% if kind == 'open_stock' %}{% include 'mill/_goods.html' with add='Add another product' %}{% else %}{% include 'mill/_goods.html' with norate=1 add='Add another product' %}{% endif %}</div>
+<div class="ml-fields three top">{% if kind == 'godown_transfer' %}<div><label for="tg">{% t 'Send to godown' %}</label><select id="tg" name="to_godown">{% for g in godowns %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></div>{% endif %}<div><label for="cm">{% t 'Note' %}</label><input id="cm" name="comment" maxlength="255" placeholder="{% t 'Optional' %}"></div></div>
+<div class="ml-save">{% if kind == 'open_stock' %}<div><span>{% t 'Total value' %}</span><b data-out="total">0.00</b></div>{% endif %}<button class="ml-btn go" type="submit">{% t 'Save' %}</button></div>
+</form>{% endblock %}

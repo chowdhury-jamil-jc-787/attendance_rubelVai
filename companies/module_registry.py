@@ -26,6 +26,24 @@ class ModuleRoute:
 MODULE_ROUTE_REGISTRY: Mapping[str, ModuleRoute] = MappingProxyType({
 
     # ========================================================
+    # RICE MILL (books, stock, production)
+    # ========================================================
+
+    "rice-mill": ModuleRoute(
+        home_url_name="companies:mill_home",
+        children=(
+            ModuleChildRoute("Purchase", "companies:mill_purchase"),
+            ModuleChildRoute("Production", "companies:mill_production"),
+            ModuleChildRoute("Sale", "companies:mill_sale"),
+            ModuleChildRoute("Cash", "companies:mill_cash"),
+            ModuleChildRoute("Stock", "companies:mill_stock"),
+            ModuleChildRoute("Reports", "companies:mill_reports"),
+            ModuleChildRoute("Day End", "companies:mill_day_end"),
+            ModuleChildRoute("Settings", "companies:mill_masters"),
+        ),
+    ),
+
+    # ========================================================
     # MASTER DATA
     # ========================================================
 

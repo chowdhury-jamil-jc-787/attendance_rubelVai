@@ -1,0 +1,16 @@
+{% extends 'mill/base.html' %}{% load mill_format %}
+{% block mill %}{% include 'mill/_need.html' %}{% include 'mill/_line.html' %}
+<form class="ml-card" data-save="{{ save_url }}" data-kind="production" data-token="{{ token }}" data-mon="{{ mill.mon_kg }}" data-next="list" data-list="{% url 'companies:mill_production' company.slug %}" {% if can_manage %}data-manage="1"{% endif %} autocomplete="off">
+<div class="ml-head"><div><h1>{% if old %}{% t 'Change production' %} {{ old.number }}{% else %}{% t title %}{% endif %}</h1><p>{{ mill.business_date|date:"l, j F Y" }}</p></div></div>
+<h2><i>{% t '1' %}</i>{% t 'Dryer slip' %}</h2>
+<div class="ml-fields three"><div><label for="dn">{% t 'Dryer no.' %}</label><input id="dn" name="dryer_no" maxlength="40" inputmode="numeric"></div><div><label for="un">{% t 'Unit' %}</label><input id="un" name="unit_name" maxlength="80" placeholder="{% t 'Optional' %}"></div><div><label for="cm">{% t 'Note' %}</label><input id="cm" name="comment" maxlength="255" placeholder="{% t 'Optional' %}"></div></div>
+<h2><i>{% t '2' %}</i>{% t 'Paddy in' %}</h2>
+<div data-lines="inputs" data-side="out" data-rate="no" data-products="{% url 'companies:mill_lookup' company.slug 'product' %}">{% include 'mill/_goods.html' with norate=1 add='Add another paddy' out='in' %}</div>
+<h2><i>{% t '3' %}</i>{% t 'Rice and by-products out' %}</h2>
+<div data-lines="outputs" data-side="in" data-auto="1" data-per="kg" data-products="{% url 'companies:mill_lookup' company.slug 'product' %}">{% include 'mill/_goods.html' with add='Add another output' out='out' %}</div>
+<p class="soft small">{% t 'Leave the main rice rate empty. The system finds it from the paddy cost. Write a rate only for bran, khud and other by-products.' %}</p>
+<h2><i>{% t '4' %}</i>{% t 'Check and save' %}</h2>
+<div class="ml-end even"><table class="ml-sum"><tbody><tr><td>{% t 'Paddy in' %}</td><td class="n" data-out="in"></td></tr><tr><td>{% t 'Total out' %}</td><td class="n" data-out="out"></td></tr><tr class="sum"><td>{% t 'Husk, dust, moisture' %}</td><td class="n" data-out="left"></td></tr></tbody></table>
+<table class="ml-sum"><tbody><tr><td>{% t 'Paddy cost' %}</td><td class="n" data-out="cost"></td></tr><tr><td><label for="ec">{% t 'Milling cost to add' %}</label></td><td><input id="ec" class="n" name="extra_cost" inputmode="decimal" placeholder="0"></td></tr><tr><td>{% t 'By-product value' %}</td><td class="n" data-out="by"></td></tr><tr class="sum"><td>{% t 'Rice cost' %}</td><td class="n" data-out="rice"></td></tr></tbody></table></div>
+<div class="ml-save"><div><span>{% t 'Husk, dust, moisture' %}</span><b data-out="left"></b></div><button class="ml-btn go" type="submit">{% t 'Save' %}</button></div>
+</form>{% endblock %}

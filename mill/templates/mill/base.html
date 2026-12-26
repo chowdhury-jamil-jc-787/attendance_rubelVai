@@ -1,0 +1,22 @@
+{% extends 'components/backend/layouts/master.html' %}
+{% load static mill_format %}
+{% block title %}{% t title %} | {{ company.name }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'mill/mill.css' %}?v=14">
+<div class="ml-load" id="mlLoad" role="status" aria-live="polite"><div>
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <path d="M28 18h64L70 44H50z" fill="#c9d4ea"/><path d="M28 18h64l-4 5H32z" fill="#fff"/>
+    <g fill="#e0ab1f"><ellipse class="g" cx="60" cy="36" rx="2.6" ry="5"/><ellipse class="g" style="animation-delay:-.35s" cx="57" cy="36" rx="2.6" ry="5"/><ellipse class="g" style="animation-delay:-.7s" cx="63" cy="36" rx="2.6" ry="5"/></g>
+    <g class="r1"><circle cx="46" cy="62" r="13" fill="#2563eb"/><circle cx="46" cy="62" r="4" fill="#dbe7ff"/><path d="M46 49v6M46 69v6M33 62h6M53 62h6" stroke="#dbe7ff" stroke-width="3"/></g>
+    <g class="r2"><circle cx="74" cy="62" r="13" fill="#1e40af"/><circle cx="74" cy="62" r="4" fill="#dbe7ff"/><path d="M74 49v6M74 69v6M61 62h6M81 62h6" stroke="#dbe7ff" stroke-width="3"/></g>
+    <g fill="#fff" stroke="#b9c8e6" stroke-width=".8"><ellipse class="w" cx="57" cy="76" rx="2.3" ry="4.6"/><ellipse class="w" style="animation-delay:-.35s" cx="63" cy="76" rx="2.3" ry="4.6"/><ellipse class="w" style="animation-delay:-.7s" cx="60" cy="76" rx="2.3" ry="4.6"/></g>
+  </svg><p>{% t 'Loading' %}</p></div></div>
+<div class="ml" hx-boost="false" lang="{{ request.mill_lang }}">
+  {% csrf_token %}
+  {% if bar %}<nav class="ml-tabs" aria-label="{% if bar_name == 'reports' %}{% t 'Reports' %}{% else %}{% t 'Settings' %}{% endif %}">{% for key, name, extra, label in bar %}<a href="{% url 'companies:'|add:name company.slug %}{{ extra }}" {% if key == bar_on %}class="on" aria-current="page"{% endif %}>{% t label %}</a>{% endfor %}</nav>
+  <select class="ml-tabs-phone" aria-label="{% if bar_name == 'reports' %}{% t 'Reports' %}{% else %}{% t 'Settings' %}{% endif %}">{% for key, name, extra, label in bar %}<option value="{% url 'companies:'|add:name company.slug %}{{ extra }}" {% if key == bar_on %}selected{% endif %}>{% t label %}</option>{% endfor %}</select>{% endif %}
+  {% block mill %}{% endblock %}
+</div>
+{% if js_words %}{{ js_words|json_script:"mlWords" }}{% endif %}
+<script src="{% static 'mill/mill.js' %}?v=13"></script>
+{% endblock %}

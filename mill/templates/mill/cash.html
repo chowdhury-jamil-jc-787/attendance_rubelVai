@@ -1,0 +1,51 @@
+{% extends 'mill/base.html' %}{% load mill_format %}
+{% block mill %}{% include 'mill/_need.html' with godowns=1 %}
+<div class="cx">
+{% if not old %}<nav class="cx-tabs"><a href="?kind=receive" {% if kind != 'transfer' %}class="on"{% endif %}>{% t 'Cash Transaction' %}</a><a href="?kind=transfer" {% if kind == 'transfer' %}class="on"{% endif %}>{% t 'Transfer Transaction' %}</a></nav>{% endif %}
+<form data-save="{{ save_url }}" data-cash data-kind="{{ kind }}" data-token="{{ token }}" data-next="list" data-list="{% url 'companies:mill_cash' company.slug %}?kind={{ kind }}" data-account="{% url 'companies:mill_lookup' company.slug 'account' %}" data-cash-id="{{ cash_id }}" data-cash-balance="{{ cash_balance|stringformat:'s' }}" autocomplete="off">
+<input type="hidden" name="cash_kind" value="{{ kind }}">
+{% if kind == 'transfer' %}
+<div class="ml-card cx-main">
+  <div class="cx-head"><h1>{% if old %}{% t 'Change cash entry' %} {{ old.number }}{% else %}{% t 'Transfer Transaction' %}{% endif %}</h1><span>{{ mill.business_date|date:"j M Y" }}</span></div>
+  <div class="cx-flow">
+    <section class="cx-side"><div class="ml-pick" data-other data-pick="{% url 'companies:mill_lookup' company.slug 'party' %}"><label for="ot">{% t 'From account' %}</label><input type="hidden" name="other"><input id="ot" type="text" placeholder="{% t 'Type a name or phone' %}"></div>
+      <dl data-bal="from" data-sign="-1"><div><dt>{% t 'Balance now' %}</dt><dd data-now>-</dd></div><div><dt>{% t 'After this entry' %}</dt><dd data-after>-</dd></div></dl></section>
+    <i class="cx-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m0 0l-6-6m6 6l-6 6"/></svg></i>
+    <section class="cx-side"><div class="ml-pick" data-party data-pick="{% url 'companies:mill_lookup' company.slug 'party' %}"><label for="pt">{% t 'To account' %}</label><input type="hidden" name="party"><input id="pt" type="text" placeholder="{% t 'Type a name or phone' %}"></div>
+      <dl data-bal="to" data-sign="1"><div><dt>{% t 'Balance now' %}</dt><dd data-now>-</dd></div><div><dt>{% t 'After this entry' %}</dt><dd data-after>-</dd></div></dl></section>
+  </div>
+  <div class="cx-row"><div><label for="am">{% t 'Amount' %}</label><input id="am" class="cx-amount" name="amount" inputmode="decimal" placeholder="0.00" required></div>
+    <div><label for="cm">{% t 'Description' %}</label><input id="cm" name="comment" maxlength="255" placeholder="{% t 'Optional' %}"></div></div>
+  <div class="ml-save"><button class="ml-btn" type="submit" data-print="1">{% t 'Save and print' %}</button><button class="ml-btn go" type="submit">{% t 'Save' %}</button></div>
+</div>
+{% else %}
+<div class="cx-grid">
+<div class="ml-card cx-main">
+  <div class="cx-head"><h1>{% if old %}{% t 'Change cash entry' %} {{ old.number }}{% else %}{% t 'Cash Transaction' %}{% endif %}</h1><span>{{ mill.business_date|date:"j M Y" }}</span></div>
+  <div class="cx-dir">
+    <label><input type="radio" name="direction" value="receive" {% if kind == 'receive' %}checked{% endif %} {% if old %}disabled{% endif %}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg><b>{% t 'Receive' %}</b></span></label>
+    <label><input type="radio" name="direction" value="payment" {% if kind != 'receive' %}checked{% endif %} {% if old %}disabled{% endif %}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14"/></svg><b>{% t 'Payment' %}</b></span></label>
+  </div>
+  <div class="ml-pick" data-party data-pick="{% url 'companies:mill_lookup' company.slug 'party' %}?nocash=1"><label for="pt">{% t 'Account name' %} / {% t 'Account No' %}</label><input type="hidden" name="party"><input id="pt" type="text" placeholder="{% t 'Type a name or phone' %}"></div>
+  <p class="cx-lab"><span data-dir="receive">{% t 'Received into' %}</span><span data-dir="payment">{% t 'Paid from' %}</span></p>
+  <div class="cx-source">
+    <label><input type="radio" name="source" value="cash" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg><b>{% t 'Cash in hand' %}</b><small>{{ cash_balance|taka }}</small></span></label>
+    <label><input type="radio" name="source" value="other"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8m5-8v8m4-8v8m5-8v8M3 20h18"/></svg><b>{% t 'Bank or other account' %}</b></span></label>
+  </div>
+  <div class="ml-pick cx-other" data-other data-pick="{% url 'companies:mill_lookup' company.slug 'party' %}?nocash=1" hidden><input type="hidden" name="other"><input id="ot" type="text" aria-label="{% t 'Bank or other account' %}" placeholder="{% t 'Type a name or phone' %}"></div>
+  <div class="cx-row"><div><label for="am">{% t 'Amount' %}</label><input id="am" class="cx-amount" name="amount" inputmode="decimal" placeholder="0.00" required></div>
+    <div><label for="cm">{% t 'Description' %}</label><input id="cm" name="comment" maxlength="255" placeholder="{% t 'Optional' %}"></div></div>
+  <div class="ml-save"><button class="ml-btn" type="submit" data-print="1">{% t 'Save and print' %}</button><button class="ml-btn go" type="submit">{% t 'Save' %}</button></div>
+</div>
+<aside class="ml-card cx-info">
+  <h2>{% t 'Account details' %}</h2>
+  <div data-info><p>{% t 'No account selected.' %}</p></div>
+  <h2>{% t 'After this entry' %}</h2>
+  <dl data-bal="party"><dt data-name>{% t 'Account' %}</dt><dd><span data-now>-</span><em>→</em><b data-after>-</b></dd></dl>
+  <dl data-bal="money"><dt data-name>{% t 'Cash in hand' %}</dt><dd><span data-now>-</span><em>→</em><b data-after>-</b></dd></dl>
+</aside>
+</div>
+{% endif %}
+</form>
+{% if recent %}<div class="ml-card cx-recent"><div class="ml-scroll"><table><thead><tr><th>{% t 'No.' %}</th><th class="hm">{% t 'Date' %}</th><th class="hm">{% t 'Type' %}</th><th>{% t 'Account name' %}</th><th class="n">{% t 'Payment' %}</th><th class="n">{% t 'Receive' %}</th><th class="hm">{% t 'Description' %}</th><th class="hm">{% t 'By' %}</th><th class="hm">{% t 'Authorized by' %}</th></tr></thead><tbody>{% for v in recent %}<tr{% if v.status == 'cancelled' %} style="text-decoration:line-through;opacity:.6"{% endif %}><td><a href="{% url 'companies:mill_entry' company.slug v.pk %}">{{ v|vno }}</a></td><td class="hm">{{ v.date|date:"j M Y" }}</td><td class="hm">{{ v.get_kind_display|tr }}</td><td>{{ v.party_name|tr }}{% if v.other_account %}<small>{{ v.other_account.name|tr }}</small>{% endif %}</td><td class="n">{% if v.kind != 'receive' %}{{ v.total|taka }}{% endif %}</td><td class="n">{% if v.kind == 'receive' %}{{ v.total|taka }}{% endif %}</td><td class="hm">{{ v.comment }}</td><td class="hm">{{ v.created_by_username }}</td><td class="hm">{{ v.authorized_by_username }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+</div>{% endblock %}

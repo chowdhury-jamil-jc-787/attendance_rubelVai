@@ -67,7 +67,11 @@ def company_sidebar_state(context):
         visible_modules,
     )
 
+    from mill import menu
+    navigation = menu.shape(navigation, company, access, request.COOKIES.get("mill_lang", "en"))
+
     return {
+        "mill": menu.info(company, access),
         "company": company,
         "module_navigation": navigation,
         "module_count": len(navigation),
