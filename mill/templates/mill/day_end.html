@@ -1,0 +1,17 @@
+{% extends 'mill/base.html' %}{% load mill_format %}
+{% block mill %}
+<form class="ml-card" method="post" id="dayEnd" data-closing="{{ closing }}">{% csrf_token %}<input type="hidden" name="closing" value="{{ mill.business_date|date:'Y-m-d' }}">
+<div class="ml-head"><h1>{% t 'Day End' %}</h1></div>
+{% if error %}<div class="ml-note red" role="alert">{{ error }}</div>{% endif %}{% if done %}<div class="ml-note green">{% t 'The day was closed. New entries now take this date' %}: {{ mill.business_date|date:"j F Y" }}</div>{% endif %}
+{% if problems %}<div class="ml-note red">{% t 'The books do not match' %}: {{ problems|join:", " }}</div>{% endif %}{% if pending %}<div class="ml-note">{% t 'Purchases waiting for a rate' %}: {{ pending }}</div>{% endif %}
+<div class="de"><div><table class="report"><tbody>
+<tr><td>{% t 'Current date' %}</td><td class="n">{{ mill.business_date|date:"d/m/Y" }}</td></tr>
+<tr><td><label for="nd">{% t 'Next date' %}</label></td><td><input id="nd" type="date" name="next" value="{{ next_date|date:'Y-m-d' }}" min="{{ next_date|date:'Y-m-d' }}" required></td></tr>
+<tr><td>{% t 'Opening balance' %}</td><td class="n">{{ opening|taka }}</td></tr><tr><td>{% t 'Debit' %}</td><td class="n">{{ debit|taka }}</td></tr><tr><td>{% t 'Credit side' %}</td><td class="n">{{ credit|taka }}</td></tr><tr class="sum"><td>{% t 'Closing balance' %}</td><td class="n">{{ closing|taka }}</td></tr>
+<tr><td>{% t 'Counted' %}</td><td class="n" id="deSum">0</td></tr><tr><td>{% t 'Difference' %}</td><td class="n" id="deDiff"></td></tr></tbody></table></div>
+<div><table class="report"><thead><tr><th>{% t 'Note / coin' %}</th><th>{% t 'Qty' %}</th><th class="n">{% t 'Total' %}</th></tr></thead><tbody>{% for n, q in notes %}<tr><td>{{ n }}</td><td><input class="n" type="number" min="0" step="1" name="n{{ n }}" value="{{ q }}" data-note="{{ n }}" aria-label="{{ n }}"></td><td class="n" data-line>0</td></tr>{% endfor %}</tbody></table></div></div>
+<p class="soft small">{% t "After closing, today's entries cannot be changed." %}</p><div class="ml-save"><button class="ml-btn go" {% if problems %}disabled{% endif %}>{% t 'Close the day' %}</button></div></form>
+{% if history %}<div class="ml-card"><div class="ml-scroll"><table><thead><tr><th>{% t 'Date' %}</th><th class="n">{% t 'Opening balance' %}</th><th class="n">{% t 'Debit' %}</th><th class="n">{% t 'Credit side' %}</th><th class="n">{% t 'Closing balance' %}</th><th class="hm">{% t 'By' %}</th></tr></thead><tbody>{% for h in history %}<tr><td>{{ h.date|date:"j M Y" }}</td><td class="n">{{ h.opening|taka }}</td><td class="n">{{ h.debit|taka }}</td><td class="n">{{ h.credit|taka }}</td><td class="n">{{ h.closing|taka }}</td><td class="hm">{{ h.username }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+<style>.de{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}.de input{width:100%;max-width:160px;min-height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px}</style>
+<script>(function(){var f=document.getElementById('dayEnd');function w(){var s=0;f.querySelectorAll('[data-note]').forEach(function(i){var v=i.dataset.note*(parseInt(i.value,10)||0);s+=v;i.closest('tr').querySelector('[data-line]').textContent=v.toLocaleString('en-IN')});document.getElementById('deSum').textContent=s.toLocaleString('en-IN');document.getElementById('deDiff').textContent=(s-Math.trunc(Number(f.dataset.closing))).toLocaleString('en-IN')}f.addEventListener('input',w);w()})();</script>
+{% endblock %}

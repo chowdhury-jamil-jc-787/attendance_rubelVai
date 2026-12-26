@@ -668,7 +668,7 @@
         <div><h2 id="eaEditorTitle">Add record</h2><p id="eaEditorSubtitle">Complete the fields below.</p></div>
         <button type="button" class="ea-btn ea-icon-btn" data-ea-close="editor" aria-label="Close editor" title="Close">×</button>
       </div>
-      <form id="eaEditorForm" novalidate>
+      <form id="eaEditorForm" novalidate hx-boost="false">
         {% csrf_token %}
         <div class="ea-dialog-body">
           <div class="ea-dialog-error" id="eaFormError" role="alert" hidden></div>
@@ -1057,7 +1057,7 @@
       button.setAttribute("aria-describedby",error.id);
       const control={id,select,wrap,button,value,error,label};controls.set(select,control);
       select.before(wrap);wrap.append(select,button,error);
-      select.classList.add("ea-native-select");select.tabIndex=-1;select.setAttribute("aria-hidden","true");
+      select.classList.add("ea-native-select");select.style.setProperty("display","none","important");select.tabIndex=-1;select.setAttribute("aria-hidden","true");
       select.addEventListener("change",()=>{sync(control);if(current?.control===control)renderOptions();});
       select.addEventListener("focus",()=>button.focus({preventScroll:true}));
       select.addEventListener("invalid",event=>{
@@ -1585,7 +1585,9 @@
       });
     }
     const actions=node("div","ea-filter-action");
-    const reset=node("button","ea-btn ea-btn-sm","Reset filters");
+    const reset=node("button","ea-btn ea-btn-sm ea-reset-icon");
+    reset.title="Reset filters"; reset.setAttribute("aria-label","Reset filters");
+    reset.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
     reset.type="button";
     reset.id="eaResetFilters";
     reset.addEventListener("click",()=>{
@@ -2350,6 +2352,88 @@
   {% if server_notice %}
   toast("{{ server_notice|escapejs }}");
   {% endif %}
+})();
+</script>
+<link rel="stylesheet" href="{% static 'companies/css/accounting_ui.css' %}?v=7">
+<script>
+(function () {
+  /* keep the popups beside the side menu, not under it */
+  const root = document.getElementById("erpAccounting");
+  if (!root) return;
+  function place() {
+    const side = document.querySelector(".erp-company-sidebar");
+    const left = side && window.innerWidth >= 992 ? Math.max(0, side.getBoundingClientRect().right) : 0;
+    root.style.setProperty("--pop-left", left + "px");
+  }
+  root.querySelectorAll(".ea-backdrop").forEach(function (popup) {
+    new MutationObserver(place).observe(popup, {attributes: true, attributeFilter: ["hidden", "class"]});
+  });
+  window.addEventListener("resize", place);
+  place();
+})();
+</script>
+<script>
+(function () {
+  /* Add / Edit opens as its own page (not a popup) */
+  const root = document.getElementById("erpAccounting");
+  const editor = document.getElementById("eaEditorOverlay");
+  if (!root || !editor) return;
+  let open = false, listScroll = 0;
+  const closeButton = () => editor.querySelector('[data-ea-close="editor"]');
+  new MutationObserver(function () {
+    if (!editor.hidden && !open) {
+      open = true; listScroll = window.scrollY;
+      root.classList.add("ea-page");
+      document.body.style.overflow = "";
+      history.pushState({eaPage: true}, "", "#form");
+      setTimeout(() => window.scrollTo(0, 0), 0);
+    } else if (editor.hidden && open) {
+      open = false;
+      root.classList.remove("ea-page");
+      if (history.state && history.state.eaPage) history.back();
+      setTimeout(() => window.scrollTo(0, listScroll), 30);
+    }
+  }).observe(editor, {attributes: true, attributeFilter: ["hidden"]});
+  /* browser Back returns to the list without reloading */
+  window.addEventListener("popstate", function (event) {
+    if (!root.isConnected || (event.state && event.state.eaPage)) return;
+    if (open) { event.stopImmediatePropagation(); closeButton().click(); }
+    else if (root.dataset.eaBack) { event.stopImmediatePropagation(); }
+    root.dataset.eaBack = "";
+  }, true);
+  new MutationObserver(() => { if (editor.hidden && history.state && history.state.eaPage) root.dataset.eaBack = "1"; })
+    .observe(editor, {attributes: true, attributeFilter: ["hidden"]});
+  /* a click on empty space must not throw the typed form away */
+  editor.addEventListener("mousedown", e => { if (e.target === editor) e.stopImmediatePropagation(); }, true);
+})();
+</script>
+<script>
+(function () {
+  /* cut text shows "..." ; hover or tap shows the full text */
+  const root = document.getElementById("erpAccounting");
+  if (!root) return;
+  const tip = document.createElement("div");
+  tip.className = "ea-tip"; tip.setAttribute("role", "tooltip"); tip.hidden = true;
+  document.body.append(tip);
+  const cut = el => el.scrollWidth > el.clientWidth + 1;
+  function target(e) {
+    const cell = e.target.closest(".ea-table th, .ea-table td, .ea-report-filters label, .ea-select-trigger span");
+    if (!cell) return null;
+    return [cell, ...cell.querySelectorAll("*")].some(cut) ? cell : null;
+  }
+  function show(cell) {
+    tip.textContent = cell.textContent.replace(/[\u2191\u2193\u2195]/g, "").trim();
+    if (!tip.textContent) return;
+    tip.hidden = false;
+    const r = cell.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+    tip.style.top = (r.top - tip.offsetHeight - 6) + "px";
+  }
+  const hide = () => { tip.hidden = true; };
+  root.addEventListener("mouseover", e => { const c = target(e); c ? show(c) : hide(); });
+  root.addEventListener("click", e => { const c = target(e); c ? show(c) : hide(); });
+  root.addEventListener("mouseleave", hide);
+  window.addEventListener("scroll", hide, {capture: true, passive: true});
 })();
 </script>
 {% endblock %}

@@ -1,0 +1,8 @@
+{% load mill_format %}<div class="db-legend"><span><i class="s0"></i>{{ c.names.0 }}</span><span><i class="s1"></i>{{ c.names.1 }}</span></div>
+<div class="db-plot"><svg viewBox="0 0 720 240" role="img" aria-label="{{ c.names.0 }}, {{ c.names.1 }}">
+{% for g in c.grid %}<line class="grid" x1="62" x2="712" y1="{{ g.y|stringformat:'s' }}" y2="{{ g.y|stringformat:'s' }}"/><text x="56" y="{{ g.y|stringformat:'s' }}" dy="4" text-anchor="end">{{ g.text }}</text>{% endfor %}
+{% for l in c.labels %}<text x="{{ l.x|stringformat:'s' }}" y="224" text-anchor="middle">{{ l.text }}</text>{% endfor %}
+{% if kind == 'line' %}<polyline class="ln s0" points="{{ c.lines.0 }}"/><polyline class="ln s1" points="{{ c.lines.1 }}"/>{% for m in c.marks %}<circle class="dot s{{ m.s }}" cx="{{ m.x|stringformat:'s' }}" cy="{{ m.y|stringformat:'s' }}" r="4"><title>{{ m.tip }}</title></circle>{% endfor %}
+{% else %}{% for m in c.marks %}{% if m.h %}<rect class="bar s{{ m.s }}" x="{{ m.x|stringformat:'s' }}" y="{{ m.y|stringformat:'s' }}" width="{{ m.w|stringformat:'s' }}" height="{{ m.h|stringformat:'s' }}" rx="2"><title>{{ m.tip }}</title></rect>{% endif %}{% endfor %}{% endif %}
+</svg></div>
+<details class="db-table"><summary>{% t 'Show as table' %}</summary><div class="ml-scroll"><table><thead><tr><th>{% t 'Date' %}</th><th class="n">{{ c.names.0 }}</th><th class="n">{{ c.names.1 }}</th></tr></thead><tbody>{% for label, a, b in c.table %}<tr><td>{{ label }}</td><td class="n">{{ a|taka }}</td><td class="n">{{ b|taka }}</td></tr>{% endfor %}</tbody></table></div></details>

@@ -1,0 +1,93 @@
+{% load mill_format %}
+<div class="ml-card db-filter">
+  <select id="dbBy" aria-label="{% t 'Period' %}">
+    <option value="day" {% if f.mode == 'day' %}selected{% endif %}>{% t 'Daily' %}</option>
+    <option value="week" {% if f.mode == 'week' %}selected{% endif %}>{% t 'Weekly' %}</option>
+    <option value="month" {% if f.mode == 'month' %}selected{% endif %}>{% t 'Monthly' %}</option>
+    <option value="year" {% if f.mode == 'year' %}selected{% endif %}>{% t 'Yearly' %}</option>
+    <option value="single" {% if f.mode == 'single' %}selected{% endif %}>{% t 'One date' %}</option>
+    <option value="range" {% if f.mode == 'range' %}selected{% endif %}>{% t 'Date range' %}</option>
+    <option value="many" {% if f.mode == 'many' %}selected{% endif %}>{% t 'Many dates' %}</option>
+  </select>
+  <form data-form="single" {% if f.mode != 'single' %}hidden{% endif %}><input type="hidden" name="by" value="single"><input type="date" name="date" required aria-label="{% t 'One date' %}" value="{{ f.last|date:'Y-m-d' }}"><button class="ml-btn small db-go">{% t 'Show' %}</button></form>
+  <form data-form="range" {% if f.mode != 'range' %}hidden{% endif %}><input type="hidden" name="by" value="range"><input type="date" name="from" required aria-label="{% t 'From' %}" value="{{ f.first|date:'Y-m-d' }}"><span>–</span><input type="date" name="to" required aria-label="{% t 'To' %}" value="{{ f.last|date:'Y-m-d' }}"><button class="ml-btn small db-go">{% t 'Show' %}</button></form>
+  <form data-form="many" {% if f.mode != 'many' %}hidden{% endif %}><input type="hidden" name="by" value="many"><input type="date" id="dbAdd" aria-label="{% t 'Add date' %}"><button type="button" class="ml-btn small" id="dbAddBtn">+ {% t 'Add date' %}</button><span id="dbChips">{% for d in f.picked %}<button type="button" class="db-chip"><input type="hidden" name="d" value="{{ d|date:'Y-m-d' }}">{{ d|date:'j M Y' }} ×</button>{% endfor %}</span><button class="ml-btn small db-go">{% t 'Show' %}</button></form>
+  <div class="db-badge">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    <em>{% if f.mode == 'day' %}{% t 'Daily' %}{% elif f.mode == 'week' %}{% t 'Weekly' %}{% elif f.mode == 'month' %}{% t 'Monthly' %}{% elif f.mode == 'year' %}{% t 'Yearly' %}{% elif f.mode == 'single' %}{% t 'One date' %}{% elif f.mode == 'range' %}{% t 'Date range' %}{% else %}{% t 'Many dates' %}{% endif %}</em>
+    <b>{% if f.mode == 'year' %}{{ f.first|date:'Y' }}{% elif f.mode == 'month' %}{{ f.first|date:'F Y' }}{% elif f.mode == 'many' and f.count > 1 %}{{ f.count }} {% t 'dates' %} · {{ f.first|date:'j M' }} – {{ f.last|date:'j M Y' }}{% elif f.count > 1 %}{{ f.first|date:'j M' }} – {{ f.last|date:'j M Y' }}{% else %}{{ f.first|date:'j M Y' }}{% endif %}</b>
+  </div>
+</div>
+<div class="db-kpis">
+  {% with c=f.cards %}
+  <section class="db-kpi">
+    <header><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-7M15 8h5v5"/></svg></i><span>{% t c.0.0 %}</span></header>
+    <b>{{ c.0.1|taka }}</b>
+    <dl><div><dt>{% t c.1.0 %}</dt><dd>{{ c.1.1|taka }}</dd></div><div><dt>{% t c.2.0 %}</dt><dd>{{ c.2.1|taka }}</dd></div></dl>
+  </section>
+  <section class="db-kpi">
+    <header><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></i><span>{% t c.3.0 %}</span></header>
+    <b>{{ c.3.1|taka }}</b>
+    <dl><div><dt>{% t c.4.0 %}</dt><dd>{{ c.4.1|taka }}</dd></div><div><dt>{% t c.5.0 %}</dt><dd>{{ c.5.1|taka }}</dd></div></dl>
+  </section>
+  <section class="db-kpi db-flow">
+    <header><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14m0 0l-4-4m4 4l4-4M17 20V6m0 0l-4 4m4-4l4 4"/></svg></i><span>{% t 'Cash' %}</span></header>
+    <dl><div><dt>{% t c.6.0 %}</dt><dd>{{ c.6.1|taka }}</dd></div><div><dt>{% t c.7.0 %}</dt><dd>{{ c.7.1|taka }}</dd></div></dl>
+  </section>
+  <section class="db-kpi db-hand">
+    <header><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V7zm0 0l11-3v3"/><circle cx="16" cy="13.5" r="1.3"/></svg></i><span>{% t c.8.0 %}</span></header>
+    <b>{{ c.8.1|taka }}</b>
+    <small>{% t 'at the end of' %} {{ f.last|date:'j M' }}</small>
+  </section>
+  {% endwith %}
+</div>
+<div class="db-charts">
+  <div class="ml-card"><h2>{% t 'Sales and purchase' %}</h2>{% include 'mill/_chart.html' with c=f.bars kind='bar' %}</div>
+  <div class="ml-card"><h2>{% t 'Cash received and paid' %}</h2>{% include 'mill/_chart.html' with c=f.lines kind='line' %}</div>
+</div>
+<style>
+.ml .db-filter{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;margin-bottom:14px}
+.ml .db-filter select{width:175px!important;flex:none;margin:0;min-height:40px;font-weight:600}
+.db-filter form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}.db-filter form[hidden]{display:none}
+.ml .db-filter input[type=date]{width:165px!important;margin:0;min-height:40px;border:1px solid #cbd5e1;border-radius:10px;padding:0 10px}
+.ml .db-filter .db-go{background:#2563eb;border-color:#2563eb;color:#fff}
+.db-chip{border:1px solid #bfdbfe;background:#eff6ff;color:#1e40af;border-radius:99px;padding:6px 11px;margin:2px;font-size:13px;cursor:pointer}
+.db-badge{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 14px 5px 6px;border:1px solid #bfdbfe;border-radius:99px;background:#eff6ff;color:#1e3a8a;font-size:13.5px}
+.db-badge svg{width:17px;height:17px;fill:none;stroke:#2563eb;stroke-width:2;stroke-linecap:round;margin-left:6px}
+.db-badge em{order:-1;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#2563eb;border-radius:99px;padding:4px 10px}.db-badge svg{margin-left:0}
+.db-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px;container-type:inline-size}
+.db-kpi{display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 24px rgba(30,64,175,.07);transition:transform .18s,box-shadow .18s}
+.db-kpi:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(30,64,175,.13)}
+.db-kpi header{display:flex;align-items:center;gap:10px;color:#64748b;font-size:13.5px;font-weight:600}
+.db-kpi header i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eaf1ff}.db-kpi header svg{width:20px;height:20px;fill:none;stroke:#2563eb;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.db-kpi>b{font-size:25px;line-height:1.15;color:#0f172a;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.db-kpi dl{margin:auto 0 0;display:flex;flex-direction:column;gap:6px}
+.db-kpi dl div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;padding:9px 11px;background:#f4f8ff;border-radius:11px}
+.db-kpi dt{font-size:12px;color:#64748b;font-weight:500}.db-kpi dd{margin:0 0 0 auto;font-size:14px;font-weight:700;color:#1e293b;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.db-flow dl{margin:auto 0}
+.db-kpi{container-type:inline-size}@container(max-width:250px){.db-kpi dl div{flex-direction:column;align-items:flex-start}.db-kpi dd{margin:0}}
+.db-kpi.db-hand{background:linear-gradient(135deg,#2563eb,#1d4ed8);border-color:#1d4ed8;justify-content:space-between}.db-hand header,.db-hand>b,.db-hand small{color:#fff}.db-kpi.db-hand header i{background:rgba(255,255,255,.18)}.db-hand header svg{stroke:#fff}.db-hand small{font-size:12px;opacity:.85}
+@container(max-width:860px){.db-kpi{grid-column:span 2}}
+@container(max-width:560px){.db-kpi{grid-column:1/-1}}
+.db-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:14px;margin-bottom:14px}.db-charts .ml-card{margin:0;padding:16px;min-width:0;container-type:inline-size}.db-charts h2{font-size:15px;margin:0 0 8px}
+.db-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#475569}.db-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.db-legend .s0{background:#1d4ed8}.db-legend .s1{background:#7cb3f5}
+.db-plot svg{display:block;width:100%;height:auto}.db-plot text{font-size:11px;fill:#64748b}.db-plot .grid{stroke:#eef2f7}.db-plot .bar.s0,.db-plot .dot.s0{fill:#1d4ed8}.db-plot .bar.s1,.db-plot .dot.s1{fill:#7cb3f5}.db-plot .dot{stroke:#fff;stroke-width:2}.db-plot .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.db-plot .ln.s0{stroke:#1d4ed8}.db-plot .ln.s1{stroke:#7cb3f5;stroke-dasharray:7 5}.ml .db-table{border:0;background:none;box-shadow:none;padding:0;margin:6px 0 0}.ml .db-table summary{min-height:0;padding:4px 0;font-size:13px;color:#2563eb;cursor:pointer}
+@container(max-width:460px){.db-plot text{font-size:22px}}
+@media(max-width:600px){.ml .db-filter select,.db-filter form,.db-badge{width:100%!important}.ml .db-filter input[type=date]{width:auto!important;flex:1 1 130px;min-width:0}.db-badge{margin-left:0;justify-content:center}.db-kpi>b{font-size:24px}}
+</style>
+<script>
+(function(){
+  var box=document.querySelector('.db-filter'); if(!box) return;
+  box.querySelector('#dbBy').addEventListener('change',function(){
+    var v=this.value;
+    if(v==='day'||v==='week'||v==='month'||v==='year'){location.search='?by='+v; return;}
+    box.querySelectorAll('form').forEach(function(f){f.hidden=f.dataset.form!==v});
+  });
+  var chips=box.querySelector('#dbChips'), input=box.querySelector('#dbAdd');
+  function add(){var v=input.value; if(!v||chips.querySelector('input[value="'+v+'"]')) return;
+    var c=document.createElement('button'); c.type='button'; c.className='db-chip'; c.textContent=new Date(v+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' ×';
+    var h=document.createElement('input'); h.type='hidden'; h.name='d'; h.value=v; c.appendChild(h); chips.appendChild(c); input.value='';}
+  box.querySelector('#dbAddBtn').addEventListener('click',add);
+  chips.addEventListener('click',function(e){var c=e.target.closest('.db-chip'); if(c) c.remove();});
+})();
+</script>

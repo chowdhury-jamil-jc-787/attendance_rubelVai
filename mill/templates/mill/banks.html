@@ -1,0 +1,18 @@
+{% extends 'mill/base.html' %}{% load mill_format %}
+{% block mill %}
+{% if done %}<div class="ml-note">{% t done %}</div>{% endif %}{% if error %}<div class="ml-note" role="alert">{{ error }}</div>{% endif %}
+<div class="ml-card"><div class="ml-head"><h1>{% if item.pk %}{% t 'Change bank' %}{% else %}{% t 'Add bank' %}{% endif %}</h1></div>
+<form method="post" class="bk-form">{% csrf_token %}
+<label>{% t 'Bank name' %}<input name="name" maxlength="120" required value="{{ item.name|default:'' }}"></label>
+<label>{% t 'Branch name' %}<input name="branch" maxlength="120" value="{{ item.branch|default:'' }}"></label>
+<label>{% t 'Contact' %}<input name="contact" maxlength="120" value="{{ item.contact|default:'' }}"></label>
+<label class="bk-check"><input type="checkbox" name="enabled" {% if not item or item.enabled %}checked{% endif %}> {% t 'Enabled' %}</label>
+<button class="ml-btn">{% t 'Save' %}</button>{% if item.pk %} <a class="ml-btn small" href="{% url 'companies:mill_banks' company.slug %}">{% t 'Cancel' %}</a>{% endif %}
+</form></div>
+<div class="ml-card">{% if rows %}<div class="ml-scroll"><table><thead><tr><th>{% t 'Bank name' %}</th><th>{% t 'Branch name' %}</th><th>{% t 'Contact' %}</th><th>{% t 'Enabled' %}</th><th></th></tr></thead><tbody>
+{% for b in rows %}<tr><td>{{ b.name }}</td><td>{{ b.branch }}</td><td>{{ b.contact }}</td><td>{% if b.enabled %}{% t 'Yes' %}{% else %}—{% endif %}</td>
+<td class="bk-act"><a class="ml-btn small" href="?edit={{ b.pk }}">{% t 'Edit' %}</a>
+<form method="post" action="{% url 'companies:mill_bank_delete' company.slug b.pk %}" onsubmit="return confirm(this.dataset.ask)" data-ask="{% t 'Delete this bank?' %}">{% csrf_token %}<button class="ml-btn small">{% t 'Delete' %}</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% include 'mill/_pages.html' %}{% else %}<div class="ml-empty"><strong>{% t 'No bank yet' %}</strong></div>{% endif %}</div>
+<style>.bk-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end;padding:14px}.bk-form label{display:grid;gap:4px;font-size:14px}.bk-form input:not([type=checkbox]){min-height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:0 10px}.bk-form .bk-check{display:flex;gap:8px;align-items:center;min-height:42px}.bk-act{display:flex;gap:6px}.bk-act form{margin:0}</style>
+{% endblock %}

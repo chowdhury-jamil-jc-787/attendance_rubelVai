@@ -16,6 +16,7 @@ from .forms import CompanyForm, CompanyModuleForm
 from .company_access import company_permission_required, ensure_company_roles
 from .models import Company, CompanyModule
 from .module_registry import company_module_navigation
+from mill.access import mill_is_open
 
 
 COMPANIES_PER_PAGE = 15
@@ -635,6 +636,11 @@ def company_detail(request, slug):
     access = request.company_access
     company = access.company
 
+    # A company with a ready Rice Mill opens on its simple dashboard.
+    # The old page stays available from Settings > Company page.
+    if not request.GET.get("manage") and mill_is_open(company, access):
+        return redirect("companies:mill_home", company.slug)
+
     # Active, actually configured modules are the only ones shown in
     # navigation. A module row alone does not mean its ERP screens exist.
     modules = list(
@@ -1183,7 +1189,9 @@ def company_module_navigation_data(request, slug):
     if for_sidebar:
         # A sidebar is a menu, not a data table. Return the complete enabled
         # set so applications are not dropped when there are many entries.
-        entries = company_module_navigation(company, queryset)
+        from mill import menu
+        entries = menu.shape(company_module_navigation(company, queryset), company, access,
+                             request.COOKIES.get("mill_lang", "en"))
         return JsonResponse({
             "success": True,
             "company_slug": company.slug,
