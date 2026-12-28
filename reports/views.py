@@ -53,6 +53,10 @@ def report_access(view):
         request.company_access = access
         request.workspace_company = access.company
 
+        from mill.access import mill_is_open
+        if mill_is_open(access.company, access):   # the mill company has its own reports
+            return redirect("companies:mill_reports", slug=slug)
+
         return view(request, slug, *args, **kwargs)
 
     return wrapped

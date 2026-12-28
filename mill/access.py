@@ -17,12 +17,7 @@ from .words import js_words, tr
 
 LANGUAGES = ("en", "bn")
 COOKIE = "mill_lang"
-# Shown as tabs on top of every report / settings page: (key, page name, extra query, title)
-REPORTS = (("daily", "mill_reports", "", "Daily report"), ("stock", "mill_stock_report", "", "Stock report"),
-           ("production", "mill_production_report", "", "Production report"), ("dues", "mill_accounts", "", "Dues"),
-           ("cash", "mill_cash_book", "", "Cash book"), ("profit", "mill_profit", "", "Profit and loss"),
-           ("balance", "mill_balance", "", "Balance sheet"), ("changes", "mill_changes", "", "Changed entries"),
-           ("entries", "mill_entries", "", "All entries"))
+# Shown as tabs on top of every settings page: (key, page name, extra query, title)
 SETTINGS = (("product", "mill_masters", "?tab=product", "Products"), ("category", "mill_masters", "?tab=category", "Categories"),
             ("party", "mill_masters", "?tab=party", "Customers and suppliers"), ("godown", "mill_masters", "?tab=godown", "Godowns"),
             ("open_balance", "mill_open_balance", "", "Opening balance"), ("open_stock", "mill_open_stock", "", "Opening stock"),
@@ -73,7 +68,7 @@ def mill_view(action="view", needs_ready=True):
 def page(request, company, template, tabs="", tab="", **context):
     can = lambda a: request.company_access.can_module(MODULE_KEY, a)
     can_setup = request.company_access.can("modules.manage")
-    bar = {"reports": REPORTS, "settings": SETTINGS}.get(tabs, ()) if can("delete") and tabs != "settings" else ()   # Settings lives in the left menu
+    bar = ()   # Settings and reports live in the left menu
     if not can_setup:
         bar = [t for t in bar if t[0] != "rules"]
     context.setdefault("page_heading", tr(context.get("title", "Rice Mill")))

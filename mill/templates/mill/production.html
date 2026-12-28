@@ -1,16 +1,46 @@
 {% extends 'mill/base.html' %}{% load mill_format %}
-{% block mill %}{% include 'mill/_need.html' %}{% include 'mill/_line.html' %}
-<form class="ml-card" data-save="{{ save_url }}" data-kind="production" data-token="{{ token }}" data-mon="{{ mill.mon_kg }}" data-next="list" data-list="{% url 'companies:mill_production' company.slug %}" {% if can_manage %}data-manage="1"{% endif %} autocomplete="off">
+{% block mill %}{% include 'mill/_need.html' %}
+<form class="ml-card mm pf" data-side="input" data-save="{{ save_url }}" data-kind="production" data-token="{{ token }}" data-mon="{{ mill.mon_kg }}" data-next="list" data-list="{% url 'companies:mill_production' company.slug %}" {% if can_manage %}data-manage="1"{% endif %} autocomplete="off">
 <div class="ml-head"><div><h1>{% if old %}{% t 'Change production' %} {{ old.number }}{% else %}{% t title %}{% endif %}</h1><p>{{ mill.business_date|date:"l, j F Y" }}</p></div></div>
-<h2><i>{% t '1' %}</i>{% t 'Dryer slip' %}</h2>
-<div class="ml-fields three"><div><label for="dn">{% t 'Dryer no.' %}</label><input id="dn" name="dryer_no" maxlength="40" inputmode="numeric"></div><div><label for="un">{% t 'Unit' %}</label><input id="un" name="unit_name" maxlength="80" placeholder="{% t 'Optional' %}"></div><div><label for="cm">{% t 'Note' %}</label><input id="cm" name="comment" maxlength="255" placeholder="{% t 'Optional' %}"></div></div>
-<h2><i>{% t '2' %}</i>{% t 'Paddy in' %}</h2>
-<div data-lines="inputs" data-side="out" data-rate="no" data-products="{% url 'companies:mill_lookup' company.slug 'product' %}">{% include 'mill/_goods.html' with norate=1 add='Add another paddy' out='in' %}</div>
-<h2><i>{% t '3' %}</i>{% t 'Rice and by-products out' %}</h2>
-<div data-lines="outputs" data-side="in" data-auto="1" data-per="kg" data-products="{% url 'companies:mill_lookup' company.slug 'product' %}">{% include 'mill/_goods.html' with add='Add another output' out='out' %}</div>
-<p class="soft small">{% t 'Leave the main rice rate empty. The system finds it from the paddy cost. Write a rate only for bran, khud and other by-products.' %}</p>
-<h2><i>{% t '4' %}</i>{% t 'Check and save' %}</h2>
-<div class="ml-end even"><table class="ml-sum"><tbody><tr><td>{% t 'Paddy in' %}</td><td class="n" data-out="in"></td></tr><tr><td>{% t 'Total out' %}</td><td class="n" data-out="out"></td></tr><tr class="sum"><td>{% t 'Husk, dust, moisture' %}</td><td class="n" data-out="left"></td></tr></tbody></table>
-<table class="ml-sum"><tbody><tr><td>{% t 'Paddy cost' %}</td><td class="n" data-out="cost"></td></tr><tr><td><label for="ec">{% t 'Milling cost to add' %}</label></td><td><input id="ec" class="n" name="extra_cost" inputmode="decimal" placeholder="0"></td></tr><tr><td>{% t 'By-product value' %}</td><td class="n" data-out="by"></td></tr><tr class="sum"><td>{% t 'Rice cost' %}</td><td class="n" data-out="rice"></td></tr></tbody></table></div>
-<div class="ml-save"><div><span>{% t 'Husk, dust, moisture' %}</span><b data-out="left"></b></div><button class="ml-btn go" type="submit">{% t 'Save' %}</button></div>
-</form>{% endblock %}
+<input type="hidden" name="unit_name">
+<div class="pf-grid" data-prod>
+<section class="mm-box" data-entry data-products="{% url 'companies:mill_lookup' company.slug 'product' %}">
+  <h2 class="pf-title"><span data-only="input">{% t 'Paddy taken from warehouse' %}</span><span data-only="output">{% t 'Rice and by-products made' %}</span></h2>
+  <div class="pf-fields">
+    <span class="lab">{% t 'Inventory' %}</span><div class="pf-wide ml-seg"><label><input type="radio" name="what" value="input" checked><span>{% t 'Production Input' %}</span></label><label><input type="radio" name="what" value="output"><span>{% t 'Production Output' %}</span></label></div>
+    <span class="lab"><span data-only="input">{% t 'Input No.' %}</span><span data-only="output">{% t 'Output No.' %}</span></span><div class="pf-wide"><b class="pf-no">{% if old %}{{ old.number }}{% else %}{% t 'Auto' %}{% endif %}</b></div>
+    <label for="dn">{% t 'Dryer no.' %}</label><div class="pf-wide pf-dryer"><b data-prefix>{{ dryer_prefix }}</b><input id="dn" name="dryer_no" maxlength="30" inputmode="numeric"></div>
+    <span class="lab">{% t 'Product' %}</span><div class="ml-pick pf-wide" data-product><input type="hidden"><input type="text" placeholder="{% t 'Search product' %}" aria-label="{% t 'Product' %}"></div>
+    <label>{% t 'Bag Qty' %}</label><input class="n" data-e="bags" inputmode="decimal">
+    <label>{% t 'Bag Size' %}</label><input class="n" data-e="bag_kg" inputmode="decimal">
+    <label>{% t 'Mon Qty' %}</label><input class="n" data-e="mon" inputmode="decimal">
+    <label>{% t 'Mon Size' %}</label><input class="n" data-e="mon_size" inputmode="decimal">
+    <label>{% t 'Kg/Pc Qty' %}</label><input class="n" data-e="kg" inputmode="decimal">
+    <span class="lab">{% t 'Stock' %}</span><div class="mm-stock"><b data-stock>—</b></div>
+    <label data-only="output">{% t 'Bag Rate' %}</label><input class="n" data-only="output" data-e="bag_rate" inputmode="decimal">
+    <label data-only="output">{% t 'Mon Rate' %}</label><input class="n" data-only="output" data-e="mon_rate" inputmode="decimal">
+    <label data-only="output">{% t 'Kg/Pc Rate' %}</label><input class="n" data-only="output" data-e="unit_rate" inputmode="decimal">
+    <span class="lab"><span data-only="input">{% t 'Stock cost' %}</span><span data-only="output">{% t 'Amount' %}</span></span><div class="mm-stock pf-cost"><b data-amount>0.00</b></div>
+    <label><span data-only="input">{% t 'From warehouse' %}</span><span data-only="output">{% t 'To warehouse' %}</span></label><select class="pf-wide" data-e="godown"><option value="">{% t 'Select warehouse' %}</option>{% for g in godowns %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select>
+    <label>{% t 'Comment' %}</label><input class="pf-wide" data-e="note" maxlength="160">
+  </div>
+  <div class="mm-actions pf-actions"><button type="button" class="ml-btn" data-clear>{% t 'Cancel' %}</button><button type="button" class="ml-btn go" data-put>+ {% t 'Add Product' %}</button></div>
+</section>
+<section class="mm-box pf-side">
+  <div data-only="input">
+  <h2 class="pf-title">{% t 'Input list' %}</h2>
+  <table class="mm-table" data-list="input"><thead><tr><th class="sl">{% t 'SL' %}</th><th class="nm">{% t 'Product' %}</th><th>{% t 'Bag Qty' %}</th><th>{% t 'Mon Qty' %}</th><th>{% t 'Kg/Pc Qty' %}</th><th>{% t 'Cost rate' %}</th><th>{% t 'Stock cost' %}</th><th class="del"></th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+  <div class="mm-actions"><button type="button" class="ml-btn go" data-next-side>{% t 'Next: Production Output' %} →</button></div>
+  </div>
+  <div data-only="output">
+  <h2 class="pf-title">{% t 'Output list' %}</h2>
+  <table class="mm-table" data-list="output"><thead><tr><th class="sl">{% t 'SL' %}</th><th class="nm">{% t 'Product' %}</th><th>{% t 'Bag Qty' %}</th><th>{% t 'Mon Qty' %}</th><th>{% t 'Kg/Pc Qty' %}</th><th data-ratio>{% t 'Ratio %' %}</th><th>{% t 'Rate' %}</th><th>{% t 'Amount' %}</th><th class="del"></th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+  <div class="pf-check">
+    <table class="ml-sum"><tbody><tr><td>{% t 'Paddy in' %}</td><td class="n" data-out="in"></td></tr><tr><td>{% t 'Total out' %}</td><td class="n" data-out="out"></td></tr><tr class="sum"><td>{% t 'Husk, dust, moisture' %}</td><td class="n" data-out="left"></td></tr></tbody></table>
+    <table class="ml-sum"><tbody><tr><td>{% t 'Output amount' %}</td><td class="n" data-out="made"></td></tr><tr><td>{% t 'Input amount (paddy cost)' %}</td><td class="n" data-out="cost"></td></tr><tr class="sum"><td>{% t 'Production profit' %}</td><td class="n" data-out="profit"></td></tr></tbody></table>
+  </div>
+  <p class="pf-warn" data-warn hidden>{% t 'Output amount must be bigger than input amount.' %}</p>
+  <div class="mm-actions"><button class="ml-btn go" type="submit">{% t 'Save' %}</button></div>
+  </div>
+</section>
+</div></form>{% endblock %}

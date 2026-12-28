@@ -136,7 +136,8 @@
           try { const a = await send(f.dataset.addParty, d); choose({ id: a.id, text: a.text, balance: "0" }); toast(a.message); } catch (err) { b.disabled = false; toast(err.message, true); } };
         list.append(b);
       }
-      text.after(list); text.setAttribute("aria-expanded", "true"); mark(rows.length ? 0 : -1);
+      const typed = party && f?.elements.mode?.value === "cash";   // a cash name may be new: pick only with the arrow keys
+      text.after(list); text.setAttribute("aria-expanded", "true"); mark(rows.length && !typed && !(party && !text.value.trim()) ? 0 : -1);   // an empty name box picks nobody by itself
     }
     function mark(i) { at = i; $$("button:not(.new)", list).forEach((b, n) => { b.classList.toggle("on", n === i); if (n === i) b.scrollIntoView({ block: "nearest" }); }); }
     async function search() {
@@ -198,48 +199,76 @@
     const entry = $("[data-entry]", f), table = $(".mm-table", f), body = $("tbody", table), foot = $("tfoot", table);
     const e = k => $(`[data-e=${k}]`, entry), box = $("[data-product]", entry), hidden = $("input[type=hidden]", box), text = $("input[type=text]", box);
     const buying = f.dataset.kind === "purchase", rows = [], RATES = ["bag_rate", "mon_rate", "unit_rate"];
-    let item = null, editing = null, src = "";   // src: the rate box the user typed in; the other two are locked
+    let item = null, editing = null, src = "";   // src: the rate typed last. Amount is only calculated.
     const trim = n => n ? +n.toFixed(3) : "";
     const isKg = uom => !uom || /^(kg|kgs|kilogram|কেজি)$/i.test(uom.trim());
     const isBag = uom => !!uom && /^(bag|bags|বস্তা|ব্যাগ)$/i.test(uom.trim());
-    const weigh = l => isKg(l.uom) ? num(l.kg) : isBag(l.uom) ? num(l.bags) * num(l.bag_kg) : 0;   // real kg, for mon
+    const weigh = l => isKg(l.uom) ? num(l.kg) : isBag(l.uom) ? num(l.weight) || num(l.bags) * num(l.bag_kg) : 0;   // real kg, for mon
+    const packed = l => isBag(l.uom) && num(l.bag_kg) > 0;   // counted in bags, shown on screen in kg
+    const shown = l => packed(l) ? weigh(l) : num(l.kg);   // the Unit Qty the user sees
     function figure(l) {
-      const bags = num(l.bags), units = num(l.kg), w = weigh(l), rate = num(l.rate);
-      l.amount = r2(l.rate_per === "bag" ? bags * rate : l.rate_per === "kg" ? units * rate : w * rate / monKg);
-      l.per = { bag: l.rate_per === "bag" ? rate : bags && l.amount ? l.amount / bags : 0, mon: l.rate_per === "mon" ? rate : w && l.amount ? l.amount / w * monKg : 0, unit: l.rate_per === "kg" ? rate : units && l.amount ? l.amount / units : 0 };
+      const bags = num(l.bags), units = num(l.kg), w = weigh(l), rate = num(l.rate), full = packed(l) ? w / num(l.bag_kg) : bags;   // full: bags before rounding
+      l.amount = r2(l.rate_per === "bag" ? full * rate : l.rate_per === "kg" ? units * rate : w * rate / monKg);
+      l.per = { bag: l.rate_per === "bag" ? rate : full && l.amount ? l.amount / full : 0, mon: l.rate_per === "mon" ? rate : w && l.amount ? l.amount / w * monKg : 0,
+        unit: l.rate_per === "kg" && !packed(l) ? rate : shown(l) && l.amount ? l.amount / shown(l) : 0 };
       return l;
     }
+    const PER = { bag_rate: "bag", mon_rate: "mon", unit_rate: "kg" };
     function current() {
-      const used = src && num(e(src).value) ? src : "";
-      return figure({ product: hidden.value, product_text: text.value, uom: item?.uom, godown: e("godown").value, bags: e("bags").value, bag_kg: e("bag_kg").value, kg: e("kg").value,
-        rate: used ? e(used).value : "", rate_per: used === "bag_rate" ? "bag" : used === "unit_rate" ? "kg" : "mon", note: e("note").value });
+      const used = src && num(e(src).value) ? src : "", uom = item?.uom, size = num(e("bag_kg").value), bag = packed({ uom, bag_kg: size });
+      let rate = used ? e(used).value : "", per = PER[used] || "mon";
+      if (bag && per === "kg") { per = "bag"; rate = +(num(rate) * size).toFixed(4); }   // rate per kg -> rate per bag
+      const bags = !isBag(uom) ? e("bags").value : size ? +(num(e("kg").value) / size).toFixed(3) || "" : e("kg").value;   // stock of a Bag product is counted in bags
+      return figure({ side: mode, product: hidden.value, product_text: text.value, uom, godown: e("godown").value, bags, bag_kg: e("bag_kg").value,
+        kg: bag ? bags : e("kg").value, weight: bag ? e("kg").value : "", rate, rate_per: per, note: e("note").value });
     }
-    const noSize = () => isBag(item?.uom) && !num(e("bag_kg").value);   // a Bag product with unknown weight has no mon
-    function lock() {
-      if (noSize()) { e("mon").value = ""; if (src === "mon_rate") src = ""; }
-      e("mon").disabled = noSize();
+    let mode = "";   // quantity side in use, "bag" or "mon": the other side stays empty
+    let waiting = 0;   // Mon Qty typed before the bag count, for a product with no bag size. No box is ever disabled.
+    function show(from) {   // fill every box the user did not just type
       const l = current(), per = { bag_rate: l.per.bag, mon_rate: l.per.mon, unit_rate: l.per.unit };
-      RATES.forEach(k => {
-        const x = e(k), other = !!src && k !== src, off = k === "mon_rate" && noSize();
-        if (off) x.value = "";
-        else if (other) x.value = per[k] ? +per[k].toFixed(2) : "";
-        else if (x.disabled) x.value = "";
-        x.disabled = other || off;
-      });
+      const side = src === "bag_rate" || src === "mon_rate" ? src : mode ? mode + "_rate" : "";
+      RATES.forEach(k => { if (k !== from && k !== src) e(k).value = src && per[k] && (k === "unit_rate" || k === side) ? +per[k].toFixed(2) : ""; });
+      $("[data-amount]", entry).textContent = fmt(l.amount);
+      mark(l);
     }
     function work(from) {
-      const bags = num(e("bags").value), size = num(e("bag_kg").value), bag = isBag(item?.uom);
-      if (from === "mon") {
-        if (!bag) e("kg").value = trim(num(e("mon").value) * monKg);
-        else if (size) e("bags").value = e("kg").value = trim(num(e("mon").value) * monKg / size);
-      } else if (bag) {   // one unit is one bag
-        if (from === "kg") e("bags").value = e("kg").value;
-        else if (from === "bags" || from === "bag_kg") e("kg").value = e("bags").value;
-      } else if ((from === "bags" || from === "bag_kg") && bags && size) e("kg").value = trim(bags * size);
-      if (from !== "mon") e("mon").value = trim(weigh({ uom: item?.uom, kg: e("kg").value, bags: e("bags").value, bag_kg: e("bag_kg").value }) / monKg);
+      const bag = isBag(item?.uom), own = bag && !num(item?.bag_kg);   // own: the weight of a bag comes from what is typed here
+      let bags = num(e("bags").value || (bag ? e("kg").value : "")), size = num(e("bag_kg").value);
+      if (own && from === "mon") { waiting = bags ? 0 : num(e("mon").value); if (bags) e("bag_kg").value = trim(num(e("mon").value) * monKg / bags); }
+      else if (own && waiting && bags && (from === "bags" || from === "kg")) e("bag_kg").value = trim(waiting * monKg / bags);
+      bags = num(e("bags").value); size = num(e("bag_kg").value);
+      if (from === "mon") { mode = "mon"; if (!own) { e("bags").value = ""; bags = 0; if (src === "bag_rate") src = ""; } }
+      else if (from === "bags" && (bag || size)) { mode = "bag"; if (!own) { e("mon").value = ""; if (src === "mon_rate") src = ""; } }
+      if (from === "mon") {   // Unit Qty = Mon Qty x 40
+        e("kg").value = bag && !size ? "" : trim(num(e("mon").value) * monKg);
+      } else if (from === "bags" || from === "bag_kg") {   // Unit Qty = bags x Unit/Bag
+        if (size && (bags || from === "bags")) e("kg").value = trim(bags * size);
+        else if (bag && from === "bags") e("kg").value = e("bags").value;
+      } else if (from === "kg" && bag && mode !== "mon") { e("bags").value = size ? trim(num(e("kg").value) / size) : e("kg").value; mode = "bag"; }
+      if (from !== "mon" && !(waiting && !num(e("bags").value))) {
+        const weight = !bag || size ? num(e("kg").value) : 0;
+        e("mon").value = (own || mode === "mon") && (isKg(item?.uom) || bag) ? trim(weight / monKg) : "";
+      }
+      if (bag) $("[data-uom]", entry).textContent = num(e("bag_kg").value) ? T("kg") : item.uom;
       if (RATES.includes(from)) src = e(from).value.trim() ? from : "";
-      lock();
-      $("[data-amount]", entry).textContent = fmt(current().amount);
+      show(from);
+    }
+    const saved = [];   // lines of the sale being changed: their stock is free to sell again
+    function left(l) {   // what a sale can still take; null when buying or not known
+      if (buying || item?.kg === undefined) return null;
+      const g = String(l.godown || ""), same = x => String(x.product) === String(l.product) && (!g || String(x.godown) === g);
+      const add = list => list.filter(x => same(x) && x !== editing).reduce((a, x) => a + num(x.kg), 0);
+      return +(num(g ? item.places?.[g] : item.kg) + saved.filter(same).reduce((a, x) => a + num(x.kg), 0) - add(rows)).toFixed(3);
+    }
+    const tooMuch = (l, have) => have !== null && (num(l.kg) > have || num(l.bags) > have);
+    const noStock = (l, have) => `${T("Not enough stock. Available:")} ${kg(Math.max(0, have))} ${isKg(l.uom) ? T("kg") : l.uom}`;
+    function mark(l) {   // a sale over the stock is stopped while it is being typed
+      const have = left(l), over = tooMuch(l, have);
+      $("[data-stock]", entry).classList.toggle("over", over);
+      ["bags", "kg", "mon"].forEach(k => e(k).classList.toggle("ml-over", over));
+      $("[data-put]", entry).disabled = over;
+      if (over) toast(noStock(l, have), true); else if (entry.wasOver) $$(".ml-toast").forEach(t => t.remove());
+      entry.wasOver = over;
     }
     function stock() {   // no godown chosen: all godowns together
       const g = e("godown").value, have = item?.kg === undefined ? null : num(g ? item.places?.[g] : item.kg);
@@ -254,20 +283,21 @@
       $("[data-clear]", entry).textContent = T(editing ? "Cancel" : "Clear");
     }
     function clear(focus) {
-      src = ""; editing = null;
+      src = ""; mode = ""; waiting = 0; editing = null;
       ["bags", "bag_kg", "mon", "kg", "note", ...RATES].forEach(k => e(k).value = "");
       hidden.value = ""; text.value = ""; box.item = null; item = null; unit(); stock(); work(); labels(); draw();
       if (focus) { text.mlQuiet = true; text.focus(); text.mlQuiet = false; }
     }
     function picked(p) {
       item = p; unit(p.uom); stock();
-      if (isBag(p.uom)) e("bag_kg").value = p.bag_kg ? +num(p.bag_kg) : ""; else if (p.bag_kg && !e("bag_kg").value) e("bag_kg").value = +num(p.bag_kg);
+      e("bag_kg").value = p.bag_kg ? +num(p.bag_kg) : "";   // from the product setup
+      waiting = 0; mode = num(e("bags").value) ? "bag" : num(e("mon").value) ? "mon" : "";
       if (!src) { if (num(p.bag_rate)) { src = "bag_rate"; e(src).value = +num(p.bag_rate); } else if (num(p.unit_rate)) { src = "unit_rate"; e(src).value = +num(p.unit_rate); } }
       work("bag_kg"); e("bags").focus();
     }
     async function refresh(id) {   // stock of a row that is being edited
       const u = new URL(box.dataset.pick, location.href); u.searchParams.set("id", id);
-      try { const p = (await (await fetch(u)).json()).items[0]; if (p && hidden.value === String(id)) { item = p; stock(); } } catch (err) { /* offline */ }
+      try { const p = (await (await fetch(u)).json()).items[0]; if (p && hidden.value === String(id)) { item = p; stock(); mark(current()); } } catch (err) { /* offline */ }
     }
     const td = (tr, value, cls) => { const c = el("td", cls, value); tr.append(c); return c; };
     function draw() {
@@ -278,45 +308,263 @@
         td(tr, i + 1, "sl");
         const name = td(tr, l.product_text, "nm"); if (l.note) name.append(el("small", "", l.note));
         name.title = l.product_text;
-        td(tr, show(num(l.bags) && kg(num(l.bags)))); td(tr, show(l.per.bag && fmt(l.per.bag)));
-        if (buying) { td(tr, show(w && kg(w / monKg)), "opt"); td(tr, show(w && l.per.mon && fmt(l.per.mon)), "opt"); }
-        td(tr, kg(num(l.kg)) + (isKg(l.uom) ? "" : " " + l.uom)); td(tr, show(l.per.unit && fmt(l.per.unit))); td(tr, show(l.amount && fmt(l.amount)));
+        const bagSide = l.side === "bag", monSide = l.side === "mon";
+        td(tr, show((!monSide && num(l.bags)) && kg(num(l.bags)))); td(tr, show((bagSide && l.per.bag) && fmt(l.per.bag)));
+        if (buying) { td(tr, show((!bagSide && w) && kg(w / monKg)), "opt"); td(tr, show((monSide && w && l.per.mon) && fmt(l.per.mon)), "opt"); }
+        td(tr, kg(shown(l)) + (isKg(l.uom) || packed(l) ? "" : " " + l.uom)); td(tr, show(l.per.unit && fmt(l.per.unit))); td(tr, show(l.amount && fmt(l.amount)));
         const x = el("button", "ml-x", "×"); x.type = "button"; x.title = T("Remove"); td(tr, "", "del").append(x);
         x.onclick = ev => { ev.stopPropagation(); const gone = rows.splice(i, 1)[0]; gone === editing ? clear() : draw(); changed(); };
         tr.onclick = () => { load(l); changed(); };
         body.append(tr);
       });
       if (!rows.length) { const tr = el("tr"), c = td(tr, T("No product added yet."), "none"); c.colSpan = buying ? 10 : 8; body.append(tr); return; }
-      const sum = k => rows.reduce((a, l) => a + num(l[k]), 0), tr = el("tr"), weight = rows.reduce((a, l) => a + weigh(l), 0);
-      const same = new Set(rows.map(l => isKg(l.uom) ? "kg" : l.uom.trim().toLowerCase())).size === 1;
-      td(tr, "", "sl"); td(tr, T("Total"), "nm"); td(tr, show(sum("bags") && kg(sum("bags")))); td(tr, "-");
+      const sum = k => rows.reduce((a, l) => a + num(l[k]), 0), tr = el("tr"), weight = rows.reduce((a, l) => a + (l.side === "bag" ? 0 : weigh(l)), 0), count = rows.reduce((a, l) => a + (l.side === "mon" ? 0 : num(l.bags)), 0);
+      const same = new Set(rows.map(l => isKg(l.uom) || packed(l) ? "kg" : l.uom.trim().toLowerCase())).size === 1;
+      td(tr, "", "sl"); td(tr, T("Total"), "nm"); td(tr, show(count && kg(count))); td(tr, "-");
       if (buying) { td(tr, show(weight && kg(weight / monKg)), "opt"); td(tr, "-", "opt"); }
-      td(tr, show(same && kg(sum("kg")))); td(tr, "-"); td(tr, show(sum("amount") && fmt(r2(sum("amount"))))); td(tr, "", "del"); foot.append(tr);
+      td(tr, show(same && kg(rows.reduce((a, l) => a + shown(l), 0)))); td(tr, "-"); td(tr, show(sum("amount") && fmt(r2(sum("amount"))))); td(tr, "", "del"); foot.append(tr);
     }
     function load(l) {
-      clear(); editing = l; hidden.value = l.product; text.value = l.product_text; item = { uom: l.uom }; unit(l.uom);
+      clear(); editing = l; hidden.value = l.product; text.value = l.product_text; item = { uom: l.uom, bag_kg: l.bag_kg }; unit(l.uom);
       ["godown", "bags", "bag_kg", "kg", "note"].forEach(k => e(k).value = l[k] === undefined ? "" : l[k]);
-      if (l.rate !== "") { src = l.rate_per === "bag" ? "bag_rate" : l.rate_per === "kg" ? "unit_rate" : "mon_rate"; e(src).value = l.rate; }
+      mode = l.side || ""; if (mode === "mon") { e("bags").value = ""; e("mon").value = trim(weigh(l) / monKg); }
+      const basis = l.rate_per === "bag" ? "bag_rate" : l.rate_per === "kg" ? "unit_rate" : "mon_rate";
+      if (l.rate !== "") { src = basis; e(src).value = l.rate; }
+      if (packed(l)) e("kg").value = trim(shown(l));
       work("loaded"); labels(); draw(); refresh(l.product);
     }
     function put() {
       const l = current();
       if (!l.product) { toast(T("Choose the product."), true); return text.focus(); }
-      if (!l.godown) { toast(T("Choose the godown."), true); return e("godown").focus(); }
+      if (!l.godown) { toast(T("Choose the warehouse."), true); return e("godown").focus(); }
       if (num(l.kg) <= 0) { toast(T("Enter the quantity."), true); return e("kg").focus(); }
+      const have = left(l);
+      if (tooMuch(l, have)) { toast(noStock(l, have), true); return e(isBag(l.uom) ? "bags" : "kg").focus(); }
+      if (l.rate_per === "mon" && num(l.rate) && !weigh(l)) { toast(T("Enter Mon Qty to use Mon Rate."), true); return e("mon").focus(); }
       if (editing) rows[rows.indexOf(editing)] = l; else rows.push(l);
       clear(true); changed();
     }
     box.dataset.pick = new URL(entry.dataset.products, location.href); pick(box, picked);
+    entry.addEventListener("focusin", ev => { const x = ev.target; if (x.matches("input.n[data-e]")) setTimeout(() => document.activeElement === x && x.select(), 0); });
     text.addEventListener("input", () => { item = null; stock(); });
-    e("godown").addEventListener("change", stock);
+    e("godown").addEventListener("change", () => { stock(); mark(current()); });
     entry.addEventListener("input", ev => work(ev.target.dataset.e));
-    entry.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches("[data-e]")) { ev.preventDefault(); put(); } });
+    /* Enter and Tab do the same: next field; after the last product field, Add Product. Shift+Tab goes back. */
+    const usable = x => !x.disabled && !x.readOnly && x.type !== "hidden" && (x.type !== "radio" || x.checked) && x.offsetParent !== null;
+    function ahead(from) {
+      const inEntry = entry.contains(from), all = $$("input, select", inEntry ? entry : $(".mm-sum", f)).filter(x => x === from || usable(x));
+      const next = all[all.indexOf(from) + 1];
+      if (next) { next.focus(); return void next.select?.(); }
+      if (inEntry) return put();
+      $(".mm-cart button[type=submit].go", f).focus();
+    }
+    f.addEventListener("keydown", ev => {
+      const x = ev.target;
+      if ((ev.key !== "Enter" && ev.key !== "Tab") || ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey || ev.isComposing) return;
+      if (!x.matches("input, select") || !(entry.contains(x) || x.closest(".mm-sum"))) return;
+      if (document.activeElement !== x) return ev.preventDefault();   // picking from a list already moved on
+      if (ev.key === "Enter" && x.matches("select")) {
+        if ($(".ml-drop")) return void setTimeout(() => ahead(x), 0);   // choose from the list, then move
+        if (!x.value) return;                                          // nothing chosen: Enter opens the list
+      }
+      ev.preventDefault(); ev.stopPropagation();
+      if (x === text && !hidden.value) return void x.click();          // a product is needed first
+      ahead(x);
+    });
     $("[data-put]", entry).onclick = put; $("[data-clear]", entry).onclick = () => clear(true);
     draw();
-    return { add: data => { if (!data) return; const l = { ...data }; ["bags", "bag_kg", "kg", "rate"].forEach(k => l[k] = l[k] === "" ? "" : +num(l[k])); rows.push(figure(l)); draw(); },
+    return { add: data => { if (!data) return; const l = { ...data }; ["bags", "bag_kg", "kg", "rate"].forEach(k => l[k] = l[k] === "" ? "" : +num(l[k])); l.side = num(l.rate) && l.rate_per === "mon" ? "mon" : num(l.bags) ? "bag" : ""; const full = l.bags * l.bag_kg; if (Math.abs(full - Math.round(full)) <= l.bag_kg * .0005) l.weight = Math.round(full); figure(l); rows.push(l); saved.push({ ...l }); draw(); },
       all: () => rows, kg: () => rows.reduce((a, l) => a + num(l.kg), 0), money: () => r2(rows.reduce((a, l) => a + l.amount, 0)), waiting: () => hidden.value ? (editing ? "Press Update Product or Cancel first." : "Press Add Product first, or Clear it.") : "",
-      read: () => rows.map(({ product, godown, bags, bag_kg, kg, rate, rate_per, note }) => ({ product, godown, bags, bag_kg, kg, rate, rate_per, note })) };
+      read: () => rows.map(({ product, godown, bags, bag_kg, kg, rate, rate_per, weight, note }) => ({ product, godown, bags, bag_kg, kg, rate, rate_per, weight: weight || "", note })) };
+  }
+
+  /* production: one short form; each product goes to the input list or the output list */
+  function prod(f, monKg, changed) {
+    const entry = $("[data-entry]", f), box = $("[data-product]", entry), text = $("input[type=text]", box), hidden = $("input[type=hidden]", box);
+    const e = k => $(`[data-e=${k}]`, entry), RATES = ["bag_rate", "mon_rate", "unit_rate"], dryer = f.elements.dryer_no;
+    const trim = n => n ? +n.toFixed(3) : "";
+    const isKg = uom => !uom || /^(kg|kgs|kilogram|কেজি)$/i.test(uom.trim());
+    const isBag = uom => !!uom && /^(bag|bags|বস্তা|ব্যাগ)$/i.test(uom.trim());
+    const rows = { input: [], output: [] }, saved = [];
+    let item = null, editing = null, src = "", mode = "";   // src: rate typed last; mode: "bag" or "mon", the other side stays empty
+    const side = () => $("[name=what]:checked", entry).value, taking = () => side() === "input";
+    const size = () => num(e("bag_kg").value), monSize = () => num(e("mon_size").value) || monKg;
+    function figure(l) {
+      const packed = isBag(l.uom) && l.bag_kg > 0, full = packed ? l.weight / l.bag_kg : num(l.bags), units = packed ? l.weight : num(l.kg);
+      if (l.side === "input") l.amount = r2((packed ? full : num(l.kg)) * num(l.cost_each));
+      else l.amount = r2(l.src === "bag_rate" ? full * l.rate : l.src === "mon_rate" ? l.weight * l.rate / l.mon_size : l.src === "unit_rate" ? units * l.rate : 0);
+      return l;
+    }
+    function current() {
+      const uom = item?.uom, bag = isBag(uom), s = size(), typed = num(e("kg").value);
+      const bags = bag ? (s ? trim(typed / s) : "") : e("bags").value;
+      const cost = taking() ? num(item?.rate_kg) || num(editing?.cost_each) : 0;
+      return figure({ side: side(), product: hidden.value, product_text: text.value, uom, godown: e("godown").value, godown_text: e("godown").selectedOptions[0]?.text || "",
+        bags, bag_kg: s, kg: bag ? num(bags) : typed, weight: isKg(uom) || bag ? typed : 0, mon_size: monSize(), mode, note: e("note").value, cost_each: cost,
+        src: !taking() && src && num(e(src).value) ? src : "", rate: !taking() && src ? num(e(src).value) : 0 });
+    }
+    const unitsOf = l => isBag(l.uom) && l.bag_kg > 0 ? l.weight : num(l.kg);   // the quantity as shown on screen
+    function left(l) {   // stock that can still be taken as input; null when not known
+      if (l.side !== "input" || item?.kg === undefined) return null;
+      const g = String(l.godown || ""), same = x => x.side === "input" && String(x.product) === String(l.product) && (!g || String(x.godown) === g);
+      const add = list => list.filter(x => same(x) && x !== editing).reduce((a, x) => a + num(x.kg), 0);
+      return +(num(g ? item.places?.[g] : item.kg) + add(saved) - add(rows.input)).toFixed(3);
+    }
+    const tooMuch = (l, have) => have !== null && (num(l.kg) > have || num(l.bags) > have);
+    const noStock = (l, have) => `${T("Not enough stock. Available:")} ${kg(Math.max(0, have))} ${isKg(l.uom) ? T("kg") : l.uom}`;
+    let wasOver = false;
+    function show(from) {   // fill the boxes that are calculated
+      const l = current(), take = taking();
+      RATES.forEach(k => e(k).readOnly = take);   // input cost always comes from stock
+      const units = unitsOf(l), each = take ? (units ? l.amount / units : 0) : 0, s = size(), w = l.weight;
+      const perUnit = take ? each : l.src === "unit_rate" ? l.rate : units && l.amount ? l.amount / units : 0;
+      const per = { unit_rate: perUnit, bag_rate: take ? (s ? each * s : num(l.bags) ? l.amount / num(l.bags) : 0) : s && w ? l.amount / (w / s) : num(l.bags) ? l.amount / num(l.bags) : 0, mon_rate: w ? l.amount / w * l.mon_size : 0 };
+      const use = l.src === "bag_rate" || l.src === "mon_rate" ? l.src : mode ? mode + "_rate" : "";
+      RATES.forEach(k => { if (k !== from && (take || k !== src)) e(k).value = (take || src) && per[k] && (k === "unit_rate" || k === use) ? +per[k].toFixed(2) : ""; });
+      $("[data-amount]", entry).textContent = fmt(l.amount);
+      const have = left(l), over = tooMuch(l, have);
+      $("[data-stock]", entry).classList.toggle("over", over);
+      ["bags", "kg", "mon"].forEach(k => e(k).classList.toggle("ml-over", over));
+      $("[data-put]", entry).disabled = over;
+      if (over) toast(noStock(l, have), true); else if (wasOver) $$(".ml-toast").forEach(t => t.remove());
+      wasOver = over;
+    }
+    function work(from) {
+      const bag = isBag(item?.uom), s = size();
+      if (from === "bags") { mode = "bag"; e("mon").value = ""; if (src === "mon_rate") src = ""; }
+      else if (from === "mon") { mode = "mon"; e("bags").value = ""; if (src === "bag_rate") src = ""; }
+      if (from === "mon") e("kg").value = trim(num(e("mon").value) * monSize());
+      else if ((from === "bags" || from === "bag_kg") && mode !== "mon" && s) { if (e("bags").value || from === "bags") e("kg").value = trim(num(e("bags").value) * s); }
+      else if (from === "bags" && bag) e("kg").value = e("bags").value;
+      else if (from === "kg" && mode === "bag" && bag && s) e("bags").value = trim(num(e("kg").value) / s);
+      if (from !== "mon") e("mon").value = mode === "mon" && (isKg(item?.uom) || bag) ? trim(num(e("kg").value) / monSize()) : "";
+      if (RATES.includes(from)) src = e(from).value.trim() ? from : "";
+      show(from);
+    }
+    function stock() {
+      const g = e("godown").value, have = item?.kg === undefined ? null : num(g ? item.places?.[g] : item.kg);
+      $("[data-stock]", entry).textContent = have === null ? "—" : `${kg(have)} ${isKg(item.uom) ? T("kg") : item.uom}`;
+    }
+    const labels = () => { f.dataset.side = side(); $("[data-put]", entry).textContent = editing ? T("Update Product") : `+ ${T(taking() ? "Add Input" : "Add Output")}`; };
+    function source() {   // input: only what is in stock; output: every product
+      const u = new URL(entry.dataset.products, location.href); if (taking()) u.searchParams.set("stock", 1); box.dataset.pick = u;
+    }
+    function clear(focus) {
+      src = ""; mode = ""; editing = null; item = null; box.item = null; hidden.value = ""; text.value = "";
+      ["bags", "bag_kg", "mon", "kg", "note", ...RATES].forEach(k => e(k).value = ""); e("mon_size").value = monKg;
+      labels(); stock(); show(); draw();
+      if (focus) { text.mlQuiet = true; text.focus(); text.mlQuiet = false; }
+    }
+    function picked(p) {
+      item = p; stock(); e("bag_kg").value = p.bag_kg ? +num(p.bag_kg) : "";
+      if (!taking() && !src) { if (num(p.bag_rate)) { src = "bag_rate"; e(src).value = +num(p.bag_rate); } else if (num(p.unit_rate)) { src = "unit_rate"; e(src).value = +num(p.unit_rate); } }
+      work("bag_kg"); e("bags").focus();
+    }
+    async function refresh(id) {   // stock of a row that is being edited
+      const u = new URL(box.dataset.pick, location.href); u.searchParams.set("id", id);
+      try { const p = (await (await fetch(u)).json()).items[0]; if (p && hidden.value === String(id)) { item = p; stock(); show(); } } catch (err) { /* offline */ }
+    }
+    function load(l) {
+      $(`[name=what][value=${l.side}]`, entry).checked = true; source(); clear();
+      editing = l; hidden.value = l.product; text.value = l.product_text; item = { uom: l.uom }; src = l.src; mode = l.mode;
+      e("godown").value = l.godown; e("note").value = l.note || ""; e("bag_kg").value = l.bag_kg || ""; e("mon_size").value = l.mon_size;
+      e("bags").value = mode === "mon" ? "" : l.bags; e("kg").value = trim(unitsOf(l)); e("mon").value = mode === "mon" ? trim(l.weight / l.mon_size) : "";
+      if (src) e(src).value = l.rate;
+      show(); labels(); draw(); refresh(l.product);
+    }
+    function put() {
+      const l = current(), stop = (message, k) => { toast(message, true); (k === "product" ? text : e(k)).focus(); };
+      if (!l.product) return stop(T("Choose the product."), "product");
+      if (isBag(l.uom) && !l.bag_kg) return stop(T("Enter Bag Size."), "bag_kg");
+      if (!l.godown) return stop(T("Choose the warehouse."), "godown");
+      if (num(l.kg) <= 0) return stop(T("Enter the quantity."), "kg");
+      const have = left(l);
+      if (tooMuch(l, have)) return stop(noStock(l, have), "kg");
+      if (l.side === "output" && !(l.src && l.rate > 0)) return stop(T("Enter the rate."), isBag(l.uom) || num(l.bags) ? "bag_rate" : "unit_rate");
+      if (l.src === "bag_rate" && !num(l.bags)) return stop(T("Enter Bag Qty to use Bag Rate."), "bags");
+      if (l.src === "mon_rate" && !l.weight) return stop(T("Enter Mon Qty to use Mon Rate."), "mon");
+      const old = editing;
+      if (old && old.side === l.side) rows[l.side][rows[l.side].indexOf(old)] = l;
+      else { if (old) rows[old.side].splice(rows[old.side].indexOf(old), 1); rows[l.side].push(l); }
+      clear(true); changed();
+    }
+    const rateText = l => {
+      if (l.side === "input") { const u = unitsOf(l); return u && l.amount ? fmt(l.amount / u) : "-"; }
+      return l.src ? `${fmt(l.rate)} /${l.src === "bag_rate" ? T("bag") : l.src === "mon_rate" ? T("mon") : T("kg")}` : T("Auto");
+    };
+    function draw() {
+      $$("[data-list]", f).filter(t => t.tagName === "TABLE").forEach(table => {
+        const list = rows[table.dataset.list], body = $("tbody", table), foot = $("tfoot", table), dash = v => v || "-";
+        body.textContent = ""; foot.textContent = "";
+        const share = $("[data-ratio]", table) && rows.input.reduce((a, l) => a + l.weight, 0);   // output kg as % of the paddy put in
+        const pct = w => share && w ? (w * 100 / share).toFixed(2) + "%" : "-";
+        const td = (tr, value, cls) => { const c = el("td", cls, value); tr.append(c); return c; };
+        if (!list.length) { const tr = el("tr"); td(tr, T("No product added yet."), "none").colSpan = $$("th", table).filter(x => x.offsetParent).length || 8; body.append(tr); return; }
+        list.forEach((l, i) => {
+          const tr = el("tr", l === editing ? "editing" : "");
+          td(tr, i + 1, "sl"); const name = td(tr, l.product_text, "nm"); name.title = l.product_text; name.append(el("small", "", [l.godown_text, l.note].filter(Boolean).join(" · ")));
+          td(tr, dash(l.mode !== "mon" && num(l.bags) && kg(num(l.bags)))); td(tr, dash(l.mode === "mon" && l.weight && kg(l.weight / l.mon_size)));
+          td(tr, kg(unitsOf(l)) + (isKg(l.uom) || (isBag(l.uom) && l.bag_kg) ? "" : " " + l.uom)); if ($("[data-ratio]", table)) td(tr, pct(l.weight)); td(tr, rateText(l)); td(tr, l.side === "output" && !l.src ? T("Auto") : fmt(l.amount));
+          const x = el("button", "ml-x", "×"); x.type = "button"; x.title = T("Remove"); td(tr, "", "del").append(x);
+          x.onclick = ev => { ev.stopPropagation(); const gone = list.splice(i, 1)[0]; gone === editing ? clear() : draw(); changed(); };
+          tr.onclick = () => { load(l); changed(); };
+          body.append(tr);
+        });
+        const tr = el("tr"); td(tr, "", "sl"); td(tr, T("Total"), "nm");
+        td(tr, dash(list.reduce((a, l) => a + (l.mode === "mon" ? 0 : num(l.bags)), 0) && kg(list.reduce((a, l) => a + (l.mode === "mon" ? 0 : num(l.bags)), 0)))); td(tr, dash(list.reduce((a, l) => a + (l.mode === "mon" ? l.weight / l.mon_size : 0), 0) && kg(list.reduce((a, l) => a + (l.mode === "mon" ? l.weight / l.mon_size : 0), 0))));
+        td(tr, kg(list.reduce((a, l) => a + unitsOf(l), 0))); if ($("[data-ratio]", table)) td(tr, pct(list.reduce((a, l) => a + l.weight, 0))); td(tr, "-"); td(tr, fmt(r2(list.reduce((a, l) => a + l.amount, 0)))); td(tr, "", "del"); foot.append(tr);
+      });
+    }
+    function payload(l) {   // what the server gets
+      let rate = l.src ? l.rate : "", per = "kg";
+      const packed = isBag(l.uom) && l.bag_kg > 0, four = n => +n.toFixed(4);
+      if (l.src === "bag_rate") per = "bag";
+      else if (l.src === "mon_rate") { if (l.mon_size === monKg) per = "mon"; else if (packed) { per = "bag"; rate = four(l.rate * l.bag_kg / l.mon_size); } else rate = four(l.rate / l.mon_size); }
+      else if (l.src === "unit_rate" && packed) { per = "bag"; rate = four(l.rate * l.bag_kg); }
+      return { product: l.product, godown: l.godown, bags: l.bags, bag_kg: l.bag_kg || "", kg: l.kg, weight: packed ? l.weight : "", rate, rate_per: per, note: l.note };
+    }
+    const waiting = () => hidden.value ? (editing ? "Press Update Product or Cancel first." : "Press Add Product first, or Clear it.") : "";
+    function add(data) {   // a line of a saved entry
+      if (!data) return;
+      const l = { ...data, side: data.side === "out" ? "input" : "output", bags: num(data.bags) || "", bag_kg: num(data.bag_kg), kg: num(data.kg), mon_size: monKg };
+      const full = num(l.bags) * l.bag_kg, packed = isBag(l.uom) && l.bag_kg > 0;
+      l.weight = packed ? (Math.abs(full - Math.round(full)) <= l.bag_kg * .0005 ? Math.round(full) : full) : isKg(l.uom) || isBag(l.uom) ? l.kg : 0;
+      l.cost_each = l.side === "input" && l.kg ? (num(data.cost) || num(data.amount)) / l.kg : 0;
+      l.rate = num(data.rate); l.src = l.side === "output" && l.rate ? (data.rate_per === "mon" ? "mon_rate" : data.rate_per === "bag" || isBag(l.uom) ? "bag_rate" : "unit_rate") : "";
+      l.mode = l.src === "mon_rate" ? "mon" : num(l.bags) ? "bag" : "";
+      rows[l.side].push(figure(l)); saved.push({ ...l }); draw();
+    }
+    const api = name => ({ add, all: () => rows[name === "inputs" ? "input" : "output"],
+      kg: () => rows[name === "inputs" ? "input" : "output"].reduce((a, l) => a + l.weight, 0), money: () => r2(rows[name === "inputs" ? "input" : "output"].reduce((a, l) => a + l.amount, 0)),
+      main: () => rows.output.filter(l => !l.src).reduce((a, l) => a + l.weight, 0), read: () => rows[name === "inputs" ? "input" : "output"].map(payload), waiting });
+    source(); pick(box, picked);
+    entry.addEventListener("focusin", ev => { const x = ev.target; if (x.matches("input.n[data-e]")) setTimeout(() => document.activeElement === x && x.select(), 0); });
+    text.addEventListener("input", () => { item = null; stock(); });
+    e("godown").addEventListener("change", () => { stock(); show(); });
+    entry.addEventListener("input", ev => { if (ev.target.dataset.e) work(ev.target.dataset.e === "mon_size" ? (mode === "mon" ? "mon" : "mon_size") : ev.target.dataset.e); });
+    $$("[name=what]", entry).forEach(r => r.addEventListener("change", () => { source(); clear(); }));
+    /* Enter and Tab: next field; after the last one, Add Product. Shift+Tab goes back. */
+    const usable = x => !x.disabled && !x.readOnly && x.type !== "hidden" && x.type !== "radio" && x.offsetParent !== null;
+    function ahead(from) {
+      const all = $$("input, select", entry).filter(x => x === from || usable(x)), next = all[all.indexOf(from) + 1];
+      if (next) { next.focus(); return void next.select?.(); }
+      put();
+    }
+    f.addEventListener("keydown", ev => {
+      const x = ev.target;
+      if (x === f.elements.extra_cost && ev.key === "Enter") { ev.preventDefault(); return $("button[type=submit]", f).focus(); }
+      if ((ev.key !== "Enter" && ev.key !== "Tab") || ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey || ev.isComposing) return;
+      if (!x.matches("input, select") || !entry.contains(x) || x.type === "radio") return;
+      if (document.activeElement !== x) return ev.preventDefault();
+      if (ev.key === "Enter" && x.matches("select")) { if ($(".ml-drop")) return void setTimeout(() => ahead(x), 0); if (!x.value) return; }
+      ev.preventDefault(); ev.stopPropagation();
+      if (x === text && !hidden.value) return void x.click();
+      ahead(x);
+    });
+    $("[data-put]", entry).onclick = put; $("[data-clear]", entry).onclick = () => clear(true);
+    $("[data-next-side]", f).onclick = () => { if (hidden.value) return toast(T(waiting()), true); $("[name=what][value=output]", entry).checked = true; source(); clear(true); };
+    clear();
+    return { inputs: api("inputs"), outputs: api("outputs") };
   }
 
   /* account or cash name on the left, its details on the right, new ones by popup */
@@ -333,6 +581,7 @@
     }
     async function show() {
       const mine = ++turn, id = f.elements.party.value;
+      apply();
       if (cash()) {
         if (!text.value.trim()) return void (info.textContent = T("No name selected."));
         return card(text.value, [[T("Contact no."), f.elements.contact.value], [T("Address"), f.elements.address.value]]);
@@ -341,16 +590,20 @@
       try {
         const u = new URL(f.dataset.account, location.href); u.searchParams.set("id", id);
         const a = await (await fetch(u)).json();
+        if (mine === turn) { who[0].value = a.contact; who[1].value = a.address; }
         if (mine === turn) card(a.name, [...a.rows, [T("Current balance"), due(num(a.balance))]], a.photo);
       } catch (err) { if (mine === turn) info.textContent = T("Try again"); }
     }
-    const apply = () => { box.dataset.pick = url + (cash() ? "&cash=1" : ""); };
+    const who = [f.elements.contact, f.elements.address];
+    let filled = false;   // contact and address came from a picked name, not typed
+    const apply = () => { box.dataset.pick = url + (cash() ? "&cash=1" : ""); who.forEach(x => x.readOnly = !cash()); };
+    who.forEach(x => x.addEventListener("input", () => { filled = false; show(); }));
     $$("[name=mode]", f).forEach(r => r.addEventListener("change", () => {
       apply(); box.set({ id: "", text: "" }); box.item = null; f.elements.contact.value = f.elements.address.value = ""; show();
     }));
     box.addEventListener("pick", ev => {
       const item = ev.detail;
-      f.elements.contact.value = cash() && item?.contact || ""; f.elements.address.value = cash() && item?.address || "";
+      if (item || filled || !cash()) { who[0].value = item?.contact || ""; who[1].value = item?.address || ""; filled = !!item; }
       show();
     });
     f.mlNew = name => {
@@ -438,11 +691,13 @@
     function total() {
       const party = $("[data-party]", f)?.item, bal = num(party?.balance);
       if (f.dataset.kind === "production") {
-        const a = boxes.inputs.kg(), b = boxes.outputs.kg(), cost = boxes.inputs.all().reduce((s, r) => s + (r.kg || 0) * num($(".ml-pick", r).item?.rate_kg), 0);
-        put("in", kg(a) + " " + T("kg")); put("out", kg(b) + " " + T("kg")); put("left", a ? `${kg(a - b)} ${T("kg")} (${((a - b) / a * 100).toFixed(1)}%)` : "0 " + T("kg")); put("cost", cost ? fmt(cost) : T("From stock")); put("by", fmt(boxes.outputs.money()));
+        const a = boxes.inputs.kg(), b = boxes.outputs.kg(), cost = boxes.inputs.money(), made = boxes.outputs.money(), profit = r2(made - cost - val("extra_cost"));
+        put("in", kg(a) + " " + T("kg")); put("out", kg(b) + " " + T("kg")); put("left", a ? `${kg(a - b)} ${T("kg")} (${((a - b) / a * 100).toFixed(1)}%)` : "0 " + T("kg"));
+        put("made", fmt(made)); put("cost", fmt(cost)); const any = boxes.outputs.all().length > 0; put("profit", any ? fmt(profit) : "—");
         out("left").forEach(x => x.classList.toggle("bad", b > a));
-        const main = boxes.outputs.all().filter(r => !num($("[data-k=rate]", r).value)).reduce((s, r) => s + (r.kg || 0), 0), rest = cost + val("extra_cost") - boxes.outputs.money();
-        put("rice", main && cost ? fmt(rest / main * mon) + " / " + T("mon") : main && a ? T("After saving") : "0.00"); return;
+        const short = boxes.inputs.all().length > 0 && boxes.outputs.all().length > 0 && profit <= 0;
+        out("profit").forEach(x => { x.classList.toggle("bad", any && (profit < 0 || short)); x.classList.toggle("good", any && profit > 0); });
+        $("[data-warn]", f).hidden = !short; $("button[type=submit]", f).disabled = short; return;
       }
       const goods = boxes.lines ? boxes.lines.money() : 0, sum = r2(goods - val("discount") + val("transport") + val("loading")), memo = !!f.elements.paid, walkIn = memo && (f.elements.mode ? f.elements.mode.value === "cash" : !f.elements.party.value), paid = memo ? (walkIn ? sum : val("paid")) : 0;
       put("before", party ? due(bal) : "—");
@@ -455,10 +710,11 @@
       f.elements.paid.disabled = walkIn; f.elements.paid.placeholder = walkIn ? fmt(sum) : "0";
       put("after", party ? `${T("After this memo")}: ${due(r2(bal + (f.dataset.kind === "sale" ? 1 : -1) * (sum - paid)))}` : walkIn && sum ? T("Cash memo: full payment") : "");
     }
-    const changed = e => { if (e?.target?.name !== "side_pick") dirty = true; if ($("[data-cart]", f) && num($("[data-pct]", f).value)) f.elements.discount.value = r2(boxes.lines.money() * num($("[data-pct]", f).value) / 100); total(); };
+    const changed = e => { if (!["side_pick", "what"].includes(e?.target?.name)) dirty = true; if ($("[data-cart]", f) && num($("[data-pct]", f).value)) f.elements.discount.value = r2(boxes.lines.money() * num($("[data-pct]", f).value) / 100); total(); };
     window.mlUnsaved = () => dirty && f.isConnected; window.mlForget = () => { dirty = false; };
     $$("[data-pick]", f).forEach(b => { if (!b.closest("template")) pick(b); });
     $$("[data-lines]", f).forEach(b => boxes[b.dataset.lines] = lines(b, mon, changed));
+    if ($("[data-prod]", f)) Object.assign(boxes, prod(f, mon, changed));
     if ($("[data-cart]", f)) {
       boxes.lines = cart(f, mon, changed); memoParty(f);
       const pct = $("[data-pct]", f);
@@ -476,10 +732,13 @@
     window.onbeforeunload = () => { if (dirty && f.isConnected) { loading(false); return ""; } };
     f.addEventListener("submit", async e => {
       e.preventDefault(); e.stopPropagation();
-      const wait = f.mlCheck?.() || boxes.lines?.waiting?.(); if (wait) return toast(T(wait), true);
+      const wait = f.mlCheck?.() || boxes.lines?.waiting?.() || boxes.inputs?.waiting?.(); if (wait) return toast(T(wait), true);
       const buttons = $$("button", f), print = e.submitter?.dataset.print; if (f.busy) return;
+      const prefix = $("[data-prefix]", f)?.textContent || "";
+      if (prefix && !f.elements.dryer_no.value.trim()) { toast(T("Enter the dryer number."), true); return f.elements.dryer_no.focus(); }
       const d = { token: f.dataset.token }; if (old) Object.assign(d, { id: old.id, revision: old.revision });
       new FormData(f).forEach((v, k) => { if (k !== "csrfmiddlewaretoken" && k !== "side_pick" && k !== "what") d[k] = v; }); for (const [k, b] of Object.entries(boxes)) d[k] = b.read();
+      if (prefix) d.dryer_no = prefix + d.dryer_no.trim();
       const url = f.elements.cash_kind ? f.dataset.save.replace(/[^/]+\/$/, f.elements.cash_kind.value + "/") : f.dataset.save;
       if (f.elements.cash_kind?.value !== "transfer") delete d.direction;
       const go = async extra => {
