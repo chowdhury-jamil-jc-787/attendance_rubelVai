@@ -1,0 +1,27 @@
+{% extends 'mill/base.html' %}{% load mill_format %}
+{% block mill %}
+<div class="ml-card rp-bar">
+  <form method="get" class="rp-form">
+    {% for c in controls %}<label><span>{% t c.label %}</span>
+      {% if c.options %}<select name="{{ c.name }}">{% for v, text in c.options %}<option value="{{ v }}" {% if v == c.value %}selected{% endif %}>{{ text }}</option>{% endfor %}</select>
+      {% elif c.number %}<input name="{{ c.name }}" inputmode="decimal" value="{{ c.number }}">
+      {% else %}<input type="date" name="{{ c.name }}" value="{{ c.date|date:'Y-m-d' }}">{% endif %}</label>{% endfor %}
+    <button class="ml-btn go">{% t 'Show' %}</button><button type="button" class="ml-btn" onclick="print()">{% t 'Print' %}</button>
+    <a class="ml-btn" href="{% url 'companies:mill_reports' company.slug %}">{% t 'All reports' %}</a>
+  </form>
+</div>
+<div class="ml-card rp-sheet">
+  <header class="rp-head">
+    <div class="rp-when">{% t 'Print Date' %}: {{ now|date:'d/m/Y' }}<br>{% t 'Print Time' %}: {{ now|date:'h:i A' }}</div>
+    <h1>{{ company.name }}</h1>{% if company.address %}<p>{{ company.address }}</p>{% endif %}<h2>{{ report_title }}</h2>
+    <div class="rp-range">{% if has_from %}{% t 'Date' %}: {{ f.from|date:'d/m/Y' }} – {{ f.to|date:'d/m/Y' }}{% else %}{% t 'Date' %}: {{ f.to|date:'d/m/Y' }}{% endif %}</div>
+  </header>
+  {% if r.meta %}<dl class="rp-meta">{% for label, value in r.meta %}<div><dt>{% t label %}</dt><dd>{{ value|default:'-' }}</dd></div>{% endfor %}</dl>{% endif %}
+  {% if r.ask %}<p class="rp-ask">{% t r.ask %}</p>{% endif %}
+  {% for table in r.tables %}{% if table.title %}<h3>{{ table.title }}</h3>{% endif %}
+  <div class="rp-scroll"><table class="rp-table {{ table.cls }}"><thead><tr>{% for h in table.head %}<th{% if forloop.counter0 in table.num %} class="n"{% endif %}>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in table.rows %}<tr{% if row.cls %} class="{{ row.cls }}"{% endif %}>{% for cell in row.cells %}<td{% if forloop.counter0 in table.num %} class="n"{% endif %}>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endfor %}
+  {% if r.tables %}<footer class="rp-signs"><div><b>{{ request.user.username }}</b><span>{% t 'Printed by' %}</span></div>{% for s in r.signs %}<div><b></b><span>{% t s %}</span></div>{% endfor %}</footer>{% endif %}
+</div>
+{% if r.wide %}<style>@media print{@page{size:A4 landscape}}</style>{% endif %}
+{% endblock %}

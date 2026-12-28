@@ -18,28 +18,15 @@
     <b>{% if f.mode == 'year' %}{{ f.first|date:'Y' }}{% elif f.mode == 'month' %}{{ f.first|date:'F Y' }}{% elif f.mode == 'many' and f.count > 1 %}{{ f.count }} {% t 'dates' %} · {{ f.first|date:'j M' }} – {{ f.last|date:'j M Y' }}{% elif f.count > 1 %}{{ f.first|date:'j M' }} – {{ f.last|date:'j M Y' }}{% else %}{{ f.first|date:'j M Y' }}{% endif %}</b>
   </div>
 </div>
-<div class="db-kpis">
-  {% with c=f.cards %}
-  <section class="db-kpi">
-    <header><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-7M15 8h5v5"/></svg></i><span>{% t c.0.0 %}</span></header>
-    <b>{{ c.0.1|taka }}</b>
-    <dl><div><dt>{% t c.1.0 %}</dt><dd>{{ c.1.1|taka }}</dd></div><div><dt>{% t c.2.0 %}</dt><dd>{{ c.2.1|taka }}</dd></div></dl>
+<div class="db-tiles">
+  {% for c in f.cards %}
+  <section class="db-tile t{{ forloop.counter0 }}">
+    <i><svg viewBox="0 0 24 24" aria-hidden="true">{% if forloop.counter0 < 3 %}<path d="M4 17l6-6 4 4 6-7M15 8h5v5"/>{% elif forloop.counter0 < 6 %}<path d="M3 4h2l2.4 11h11l2-8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>{% elif forloop.counter0 == 6 %}<path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/>{% elif forloop.counter0 == 7 %}<path d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14"/>{% else %}<path d="M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V7zm0 0l11-3v3"/><circle cx="16" cy="13.5" r="1.3"/>{% endif %}</svg></i>
+    <span>{% t c.0 %}</span>
+    <b>{{ c.1|taka }}</b>
+    {% if forloop.last %}<small>{% t 'at the end of' %} {{ f.last|date:'j M' }}</small>{% endif %}
   </section>
-  <section class="db-kpi">
-    <header><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></i><span>{% t c.3.0 %}</span></header>
-    <b>{{ c.3.1|taka }}</b>
-    <dl><div><dt>{% t c.4.0 %}</dt><dd>{{ c.4.1|taka }}</dd></div><div><dt>{% t c.5.0 %}</dt><dd>{{ c.5.1|taka }}</dd></div></dl>
-  </section>
-  <section class="db-kpi db-flow">
-    <header><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14m0 0l-4-4m4 4l4-4M17 20V6m0 0l-4 4m4-4l4 4"/></svg></i><span>{% t 'Cash' %}</span></header>
-    <dl><div><dt>{% t c.6.0 %}</dt><dd>{{ c.6.1|taka }}</dd></div><div><dt>{% t c.7.0 %}</dt><dd>{{ c.7.1|taka }}</dd></div></dl>
-  </section>
-  <section class="db-kpi db-hand">
-    <header><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V7zm0 0l11-3v3"/><circle cx="16" cy="13.5" r="1.3"/></svg></i><span>{% t c.8.0 %}</span></header>
-    <b>{{ c.8.1|taka }}</b>
-    <small>{% t 'at the end of' %} {{ f.last|date:'j M' }}</small>
-  </section>
-  {% endwith %}
+  {% endfor %}
 </div>
 <div class="db-charts">
   <div class="ml-card"><h2>{% t 'Sales and purchase' %}</h2>{% include 'mill/_chart.html' with c=f.bars kind='bar' %}</div>
@@ -55,25 +42,25 @@
 .db-badge{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 14px 5px 6px;border:1px solid #bfdbfe;border-radius:99px;background:#eff6ff;color:#1e3a8a;font-size:13.5px}
 .db-badge svg{width:17px;height:17px;fill:none;stroke:#2563eb;stroke-width:2;stroke-linecap:round;margin-left:6px}
 .db-badge em{order:-1;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#2563eb;border-radius:99px;padding:4px 10px}.db-badge svg{margin-left:0}
-.db-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px;container-type:inline-size}
-.db-kpi{display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 24px rgba(30,64,175,.07);transition:transform .18s,box-shadow .18s}
-.db-kpi:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(30,64,175,.13)}
-.db-kpi header{display:flex;align-items:center;gap:10px;color:#64748b;font-size:13.5px;font-weight:600}
-.db-kpi header i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eaf1ff}.db-kpi header svg{width:20px;height:20px;fill:none;stroke:#2563eb;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.db-kpi>b{font-size:25px;line-height:1.15;color:#0f172a;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.db-kpi dl{margin:auto 0 0;display:flex;flex-direction:column;gap:6px}
-.db-kpi dl div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;padding:9px 11px;background:#f4f8ff;border-radius:11px}
-.db-kpi dt{font-size:12px;color:#64748b;font-weight:500}.db-kpi dd{margin:0 0 0 auto;font-size:14px;font-weight:700;color:#1e293b;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.db-flow dl{margin:auto 0}
-.db-kpi{container-type:inline-size}@container(max-width:250px){.db-kpi dl div{flex-direction:column;align-items:flex-start}.db-kpi dd{margin:0}}
-.db-kpi.db-hand{background:linear-gradient(135deg,#2563eb,#1d4ed8);border-color:#1d4ed8;justify-content:space-between}.db-hand header,.db-hand>b,.db-hand small{color:#fff}.db-kpi.db-hand header i{background:rgba(255,255,255,.18)}.db-hand header svg{stroke:#fff}.db-hand small{font-size:12px;opacity:.85}
-@container(max-width:860px){.db-kpi{grid-column:span 2}}
-@container(max-width:560px){.db-kpi{grid-column:1/-1}}
+.db-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.db-tile{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-content:center;min-height:112px;padding:18px;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 10px 22px color-mix(in srgb,var(--a) 30%,transparent);transition:transform .18s}
+.db-tile:hover{transform:translateY(-3px)}
+.db-tile::after{content:"";position:absolute;right:-34px;top:-44px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.db-tile i{grid-row:span 3;align-self:center;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2)}
+.db-tile svg{width:25px;height:25px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.db-tile span{font-size:14px;font-weight:600}
+.db-tile b{font-size:27px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.db-tile small{font-size:12px}
+.db-tile.t0{--a:#1d4ed8;--b:#2f6bea}.db-tile.t1{--a:#0369a1;--b:#0880b8}.db-tile.t2{--a:#4338ca;--b:#5b52e6}
+.db-tile.t3{--a:#c2410c;--b:#d9530f}.db-tile.t4{--a:#a16207;--b:#b4700a}.db-tile.t5{--a:#9a3412;--b:#bd470f}
+.db-tile.t6{--a:#047857;--b:#05875f}.db-tile.t7{--a:#be123c;--b:#dc2049}.db-tile.t8{--a:#6d28d9;--b:#8347e8}
+@media(max-width:1100px){.db-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.db-tile.t0,.db-tile.t3,.db-tile.t8{grid-column:1/-1}}
+@media(max-width:600px){.db-tiles{gap:10px}.db-tile{grid-template-columns:minmax(0,1fr);min-height:96px;padding:13px}.db-tile i{display:none}.db-tile b{font-size:20px}.db-tile.t0,.db-tile.t3,.db-tile.t8{grid-column:1/-1}.db-tile.t0 b,.db-tile.t3 b,.db-tile.t8 b{font-size:27px}}
 .db-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:14px;margin-bottom:14px}.db-charts .ml-card{margin:0;padding:16px;min-width:0;container-type:inline-size}.db-charts h2{font-size:15px;margin:0 0 8px}
-.db-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#475569}.db-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.db-legend .s0{background:#1d4ed8}.db-legend .s1{background:#7cb3f5}
-.db-plot svg{display:block;width:100%;height:auto}.db-plot text{font-size:11px;fill:#64748b}.db-plot .grid{stroke:#eef2f7}.db-plot .bar.s0,.db-plot .dot.s0{fill:#1d4ed8}.db-plot .bar.s1,.db-plot .dot.s1{fill:#7cb3f5}.db-plot .dot{stroke:#fff;stroke-width:2}.db-plot .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.db-plot .ln.s0{stroke:#1d4ed8}.db-plot .ln.s1{stroke:#7cb3f5;stroke-dasharray:7 5}.ml .db-table{border:0;background:none;box-shadow:none;padding:0;margin:6px 0 0}.ml .db-table summary{min-height:0;padding:4px 0;font-size:13px;color:#2563eb;cursor:pointer}
-@container(max-width:460px){.db-plot text{font-size:22px}}
-@media(max-width:600px){.ml .db-filter select,.db-filter form,.db-badge{width:100%!important}.ml .db-filter input[type=date]{width:auto!important;flex:1 1 130px;min-width:0}.db-badge{margin-left:0;justify-content:center}.db-kpi>b{font-size:24px}}
+.db-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#475569}.db-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.db-legend .s0{background:var(--s0)}.db-legend .s1{background:var(--s1)}.db-charts .ml-card{--s0:#2563eb;--s1:#ea580c;border-top:4px solid #2563eb}.db-charts .ml-card+.ml-card{--s0:#059669;--s1:#be123c;border-top-color:#059669}
+.db-plot svg{display:block;width:100%;height:auto}.db-plot text{font-size:11px;fill:#64748b}.db-plot .grid{stroke:#eef2f7}.db-plot .bar.s0,.db-plot .dot.s0{fill:var(--s0)}.db-plot .bar.s1,.db-plot .dot.s1{fill:var(--s1)}.db-plot .dot{stroke:#fff;stroke-width:2}.db-plot .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.db-plot .ln.s0{stroke:var(--s0)}.db-plot .ln.s1{stroke:var(--s1);stroke-dasharray:7 5}.ml .db-table{border:0;background:none;box-shadow:none;padding:0;margin:6px 0 0}.ml .db-table summary{min-height:0;padding:4px 0;font-size:13px;color:#2563eb;cursor:pointer}
+@container(max-width:460px){.db-plot text{font-size:18px}.db-plot svg{overflow:visible}}
+@media(max-width:600px){.ml .db-filter select,.db-filter form,.db-badge{width:100%!important}.ml .db-filter input[type=date]{width:auto!important;flex:1 1 130px;min-width:0}.db-badge{margin-left:0;justify-content:center}}
 </style>
 <script>
 (function(){

@@ -4,8 +4,10 @@ from collections import OrderedDict
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Case, Count, DecimalField, F, Q, Sum, When
+from django.db.models.functions import Round
 
+from .posting import real_kg
 from .models import (AccountBalance, AccountDay, LedgerEntry, StockCost, StockDay, SystemAccount, Voucher)
 
 ZERO = Decimal("0")
@@ -166,11 +168,11 @@ def add_yield(voucher):
     voucher.kg_paddy = voucher.kg_rice = voucher.kg_by = ZERO
     for l in voucher.lines.all():
         if l.side == "out":
-            voucher.kg_paddy += l.kg
+            voucher.kg_paddy += real_kg(l)
         elif is_rice(l):
-            voucher.kg_rice += l.kg
+            voucher.kg_rice += real_kg(l)
         else:
-            voucher.kg_by += l.kg
+            voucher.kg_by += real_kg(l)
     voucher.rice_pct = voucher.kg_rice * 100 / voucher.kg_paddy if voucher.kg_paddy else ZERO
     return voucher
 
@@ -180,7 +182,10 @@ def production_report(company, start, end):
     lines = VoucherLine.objects.filter(voucher__company=company, voucher__kind=K.PRODUCTION, voucher__status="posted",
                                        voucher__date__range=(start, end))
     grouped = lines.values("product", "side", "is_main", name=F("product__name"), category=F("product__category__name")).annotate(
-        bags=Sum("bags"), kg=Sum("kg"), cost=Sum("cost")).order_by()
+        bags=Sum("bags"), weight=Sum(Case(
+        When(product__unit__name__iregex=r"^\s*(bag|bags|বস্তা|ব্যাগ)\s*$", bag_kg__gt=0, then=Round(F("kg") * F("bag_kg"), 1)),
+        default=F("kg"), output_field=DecimalField(max_digits=18, decimal_places=3))), cost=Sum("cost")).order_by()
+    grouped = [{**g, "kg": g.pop("weight")} for g in grouped]
     paddy, out, rice = [], [], ZERO
     total_in = sum((g["kg"] for g in grouped if g["side"] == "out"), ZERO)
     merged = {}

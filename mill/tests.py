@@ -302,8 +302,10 @@ class BagTests(Base, TestCase):
 
 class ScreenTests(Base, TestCase):
     PAGES = ("home", "purchase", "purchase_new", "sale", "sale_new", "production", "production_new", "cash", "cash_new", "rate_fixing",
-             "godown_transfer", "entries", "stock", "accounts", "profit", "balance", "day_end", "setup", "masters", "open_balance",
-             "open_stock", "reports", "stock_report", "production_report", "changes", "banks", "statement", "final_account", "product_profit", "serial_profit")
+             "godown_transfer", "entries", "stock", "accounts", "day_end", "setup", "masters", "open_balance",
+             "open_stock", "reports", "banks")
+    OLD_REPORTS = ("profit", "balance", "stock_report", "production_report", "changes", "statement", "final_account", "product_profit",
+                   "serial_profit")
 
     def setUp(self):
         self.make()
@@ -339,6 +341,47 @@ class ScreenTests(Base, TestCase):
                         self.url("account_ledger", self.sup.pk), self.url("lookup", "party"), self.url("lookup", "product")):
             self.assertEqual(self.client.get(address).status_code, 200, address)
         self.assertEqual(self.bal(self.sup), D("-22500"))
+
+    def test_every_report_in_every_view_and_language(self):
+        from .reports import BY_KEY, VIEWS
+        self.purchase()
+        self.send("sale", token="r1", mode="cash", lines=[
+            {"product": self.paddy.pk, "godown": self.g1.pk, "kg": "400", "rate": "1500", "rate_per": "mon"}])
+        pick = {"account": self.sup.pk, "product": self.paddy.pk}
+        for lang in ("en", "bn"):
+            self.client.cookies["mill_lang"] = lang
+            for key, (_, filters) in BY_KEY.items():
+                address = self.url("report", key)
+                self.assertEqual(self.client.get(address).status_code, 200, key)
+                views = next((VIEWS[f] for f in filters if f.startswith("view")), ((None, None),))
+                name = next((f for f in filters if f.startswith("view")), "")
+                for value, _label in views:
+                    query = {k: v for k, v in pick.items() if k in filters}
+                    if value:
+                        query[name] = value
+                    r = self.client.get(address, query)
+                    self.assertContains(r, "rp-table", msg_prefix=f"{key} {value} {lang}")
+        self.assertEqual(self.client.get(self.url("report", "nothing")).status_code, 404)
+        for name in self.OLD_REPORTS:
+            self.assertEqual(self.client.get(self.url(name)).status_code, 302, name)
+
+    def test_report_figures(self):
+        from .reports import BUILD, read_filters
+        from .views import day
+        self.purchase()   # 750 kg of paddy at 1,200 a mon on credit
+        self.send("sale", token="r2", mode="cash", lines=[
+            {"product": self.paddy.pk, "godown": self.g1.pk, "kg": "400", "rate": "1500", "rate_per": "mon"}])
+        today = self.co.mill_settings.business_date
+        def total(key, **params):
+            return BUILD[key](self.co, read_filters(params, today, day))["tables"][0]["rows"][-1]["cells"]
+        self.assertEqual(total("stock")[-1], "10,500.00")                       # 350 kg left at cost
+        self.assertEqual(total("account-statement", account=str(self.sup.pk))[5], "-22,500.00")
+        self.assertEqual(total("cash-book")[-1], "15,000.00")
+        self.assertEqual(total("final-account")[-1], "15,000.00")
+        self.assertEqual(total("profit-loss")[-1], "3,000.00")
+        self.assertEqual(total("product-profit")[-1], "3,000.00")
+        self.assertEqual(total("inventory", mode="purchase")[-1], "22,500.00")
+        self.assertEqual(total("interest", account=str(self.sup.pk), rate="3")[-1], "-22.50")
 
     def test_bad_input_is_a_message_not_a_crash(self):
         for bad in ({"lines": []}, {"lines": "x"}, {"party": "zz"}, {"discount": "abc"}, {"discount": "NaN"}, {"paid": "1e99"},
@@ -407,14 +450,14 @@ class ScreenTests(Base, TestCase):
     def test_bangla_and_english(self):
         r = self.client.get(self.url("purchase_new") + "?edit=1&lang=bn")
         self.assertEqual((r.status_code, r["Location"]), (302, self.url("purchase_new") + "?edit=1"))
-        self.assertContains(self.client.get(self.url("purchase_new")), "সরবরাহকারীর নাম")
+        self.assertContains(self.client.get(self.url("purchase_new")), "বস্তা/কার্টন সংখ্যা")
         self.assertIn("লাইন 1", self.purchase(lines=[{"kg": "5"}]).json()["message"])
         pk = self.purchase().json()["id"]
         for name in self.PAGES:
             self.assertEqual(self.client.get(self.url(name)).status_code, 200, name)
         self.assertContains(self.client.get(self.url("print", pk)), "বাইশ হাজার পাঁচ শত টাকা মাত্র")
         self.client.get(self.url("home") + "?lang=en")
-        self.assertContains(self.client.get(self.url("purchase_new")), "Supplier name")
+        self.assertContains(self.client.get(self.url("purchase_new")), "Bag/Ctn Qty")
 
     def test_lists_search_and_edit_in_settings(self):
         self.purchase()
@@ -434,7 +477,7 @@ class ScreenTests(Base, TestCase):
         from . import queries
         self.purchase(paid="5000")
         self.send("production", token="p1", dryer_no="9", inputs=[{"product": self.paddy.pk, "godown": self.g1.pk, "kg": "400"}],
-                  outputs=[{"product": self.rice.pk, "godown": self.g1.pk, "kg": "240"}])
+                  outputs=[{"product": self.rice.pk, "godown": self.g1.pk, "kg": "240", "rate": "60", "rate_per": "kg"}])
         day = self.co.mill_settings.business_date
         rows = {r["name"]: r for r in queries.stock_report(self.co, day, day)}
         self.assertEqual((rows[self.paddy.name]["kg_in"], rows[self.paddy.name]["kg_out"], rows[self.paddy.name]["closing"]), (750, 400, 350))
@@ -443,6 +486,33 @@ class ScreenTests(Base, TestCase):
         self.assertEqual((made["total_in"], made["rice"], made["rice_pct"]), (400, 240, 60))
         daily = queries.daily_report(self.co, day)
         self.assertEqual((daily["buy_total"], daily["buy_paid"], daily["paid"], daily["closing"]), (22500, 5000, 5000, -5000))
+
+    def test_production_screen_needs_a_profit(self):
+        self.purchase(paid="5000")
+        inputs = [{"product": self.paddy.pk, "godown": self.g1.pk, "kg": "400"}]   # costs 12,000
+        out = lambda **more: [{"product": self.rice.pk, "godown": self.g1.pk, "kg": "240", **more}]
+        for token, outputs, words in (("q1", out(), "Enter the rate"), ("q2", out(rate="50", rate_per="kg"), "must be bigger")):
+            r = self.send("production", token=token, inputs=inputs, outputs=outputs)
+            self.assertEqual(r.status_code, 400, r.content)
+            self.assertIn(words, r.json()["message"])
+        r = self.send("production", token="q3", inputs=inputs, outputs=out(rate="60", rate_per="kg"))
+        self.assertEqual(r.status_code, 200, r.content)   # 14,400 made, 2,400 profit, no percentage limit
+        v = Voucher.objects.get(pk=r.json()["id"])
+        self.assertEqual((v.goods_total, v.total), (12000, 14400))
+
+    def test_production_weighs_bag_products_in_kg(self):
+        from . import queries
+        self.purchase(paid="5000")
+        unit = MasterUnit.objects.get_or_create(company=self.co, name="Bag")[0]
+        self.rice.unit, self.rice.units_per_bag = unit, 25
+        self.rice.save()
+        r = self.send("production", token="b1", inputs=[{"product": self.paddy.pk, "godown": self.g1.pk, "kg": "40"}],
+                      outputs=[{"product": self.rice.pk, "godown": self.g1.pk, "bags": "1", "bag_kg": "25", "kg": "1",
+                                "rate": "5000", "rate_per": "bag"}])
+        self.assertEqual(r.status_code, 200, r.content)   # 25 kg out of 40 kg, not "1 bag against 40"
+        day = self.co.mill_settings.business_date
+        made = queries.production_report(self.co, day, day)
+        self.assertEqual((made["total_in"], made["total_out"]), (40, 25))
 
     def test_a_cancelled_entry_does_not_swell_the_reports(self):
         from . import queries
@@ -474,7 +544,7 @@ class PartOneTests(Base, TestCase):
     def test_dashboard_cards_for_every_date_choice(self):
         self.buy(10, 1200, mode="cash", paid=12000)
         day = Voucher.objects.get(company=self.co).date
-        for query in ("?by=day", "?by=week", "?by=month", f"?by=single&date={day}",
+        for query in ("?by=day", "?by=week", "?by=month", "?by=year", f"?by=single&date={day}",
                       f"?by=range&from={day}&to={day}", f"?by=many&d={day}&d={day - timedelta(days=40)}"):
             cards = dict(self.client.get(self.url("home") + query).context["f"]["cards"])
             self.assertEqual((cards["Cash Purchase"], cards["Total Purchase"], cards["Cash Paid"]), (12000, 12000, 0), query)

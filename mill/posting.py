@@ -43,7 +43,7 @@ class Line:
     """One goods row as typed by the user, with weight and money worked out."""
 
     def __init__(self, product, godown, side, *, bags=0, bag_kg=0, kg=None, rate=None, rate_per="mon",
-                 is_main=False, note="", mon_kg=Decimal("40")):
+                 is_main=False, note="", mon_kg=Decimal("40"), amount=None):
         self.product, self.godown, self.side = product, godown, side
         self.bags, self.bag_kg = k3(bags), k3(bag_kg)
         self.kg = k3(kg) if kg not in (None, "") else k3(self.bags * self.bag_kg)
@@ -66,6 +66,12 @@ class Line:
         else:
             self.rate_kg, self.amount = rate / mon_kg, m2(self.kg * rate / mon_kg)
         self.mon_rate = rate if rate_per == "mon" else self.rate_kg * mon_kg
+        if amount:   # worked out from the exact weight: the rates follow the amount
+            if amount < 0:
+                raise PostingError(f"{name}: amount cannot be negative.")
+            self.amount, self.bag_rate, self.has_rate = m2(amount), Decimal("0"), True
+            self.rate_kg = self.amount / self.kg
+            self.mon_rate = self.rate_kg * mon_kg
         self.cost = ZERO
 
 
@@ -394,7 +400,17 @@ def _issue(b, v, lines):
     return total
 
 
-def _production(b, v_args, *, inputs, outputs, extra_cost=0, dryer_no="", accept_difference=False, **extra):
+def real_kg(line):
+    """Weight in kg. A product whose unit is the bag keeps its number of bags in `kg`."""
+    unit = line.product.unit.name.strip().lower() if line.product.unit_id else "kg"
+    if unit not in ("bag", "bags", "বস্তা", "ব্যাগ") or not line.bag_kg:
+        return line.kg
+    weight = line.kg * line.bag_kg
+    whole = weight.quantize(Decimal("1"))
+    return whole if abs(weight - whole) <= line.bag_kg * Decimal("0.0005") else weight
+
+
+def _production(b, v_args, *, inputs, outputs, extra_cost=0, dryer_no="", accept_difference=False, need_profit=False, **extra):
     _need(inputs)
     _need(outputs)
     dryer_no = dryer_no.strip()
@@ -404,14 +420,17 @@ def _production(b, v_args, *, inputs, outputs, extra_cost=0, dryer_no="", accept
             same = same.exclude(pk=v_args["voucher"].pk)
         if same.exists():
             raise PostingError(f"Dryer no. {dryer_no} was already entered (production no. {same.first().number}).")
-    goods = lambda ls: sum(l.kg for l in ls if not l.product.category.is_bag)
-    if goods(outputs) > goods(inputs):
+    goods = lambda ls: sum(real_kg(l) for l in ls if not l.product.category.is_bag)
+    slack = sum(l.bag_kg for l in [*inputs, *outputs]) * Decimal("0.0005")   # bag counts are stored with 3 decimals
+    if goods(outputs) > goods(inputs) + slack:
         raise PostingError(f"Output is {goods(outputs):,.3f} kg but input is only {goods(inputs):,.3f} kg. Check the bags.")
     extra_cost = m2(extra_cost)
     v = b.new_voucher(K.PRODUCTION, dryer_no=dryer_no, extra_cost=extra_cost, **extra, **v_args)
     cost = _issue(b, v, inputs) + extra_cost
     rated = sum(l.amount for l in outputs if l.has_rate)
     auto = [l for l in outputs if not l.has_rate]
+    if need_profit and auto:   # profit is real only when every output has its own rate
+        raise PostingError(f"Enter the rate for {auto[0].product.name}.")
     if auto:
         rest = cost - rated
         if rest < 0:
@@ -422,7 +441,10 @@ def _production(b, v_args, *, inputs, outputs, extra_cost=0, dryer_no="", accept
     made = sum(l.amount for l in outputs)
     gap = made - cost
     limit = b.settings.output_rate_diff_pct
-    if cost and abs(gap) * 100 > cost * limit and not accept_difference:
+    if need_profit:
+        if gap <= 0:
+            raise PostingError(f"Output amount {made:,.2f} must be bigger than input amount {cost:,.2f}.")
+    elif cost and abs(gap) * 100 > cost * limit and not accept_difference:
         raise PostingError(
             f"Output value differs from cost by {abs(gap):,.2f} ({abs(gap) * 100 / cost:.1f}%). "
             f"The limit is {limit}%. Check the rates.")

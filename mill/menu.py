@@ -2,6 +2,7 @@
 pages the mill does not use taken out and the pages that post to the books put in."""
 from django.urls import reverse
 
+from .reports import MENU
 from .words import translate_to
 
 HIDDEN = {"companies:master_data_suppliers", "companies:accounting_unit_projects",
@@ -22,16 +23,6 @@ REPLACE = {
     "companies:master_data_sales_rates": (("Sales Rate Information", "mill_rates", "sale"),),
     "companies:master_data_purchase_rates": (("Purchase Rate Information", "mill_rates", "purchase"),),
 }
-# Old report menu item -> the report made from the mill's books.
-REPORT_PAGES = {
-    "balance_report": "mill_accounts", "account_ledger": "mill_statement", "stock_report": "mill_stock_report",
-    "godown_stock": "mill_stock_report", "inventory_master": "mill_entries", "production_summary": "mill_production_report",
-    "product_ledger": "mill_stock", "final_account": "mill_final_account", "receive_payment": "mill_final_account",
-    "balance_sheet": "mill_balance", "profit_loss": "mill_profit", "product_profit": "mill_product_profit",
-    "cash_delete": "mill_changes", "inventory_delete": "mill_changes",
-}
-
-
 def shape(navigation, company, access, lang):
     from .access import MODULE_KEY, mill_is_open
     if not mill_is_open(company, access):
@@ -49,22 +40,32 @@ def shape(navigation, company, access, lang):
                 out.append({**item, "title": translate_to(item["title"], lang), "children": walk(item["children"])})
             elif name in REPLACE:
                 out.extend(link(*pair) for pair in REPLACE[name])
-            elif name and name.startswith("companies:reports_"):
-                key = name.removeprefix("companies:reports_")
-                page = next((v for k, v in REPORT_PAGES.items() if key == k or key.startswith(k)), None)
-                out.append({**(link(item["title"], page) if page else item), **({"group": item["group"]} if item.get("group") else {})})
             elif name not in HIDDEN:
                 out.append({**item, "title": translate_to(item["title"], lang)})
         return out
 
+    def reports_menu():
+        return [{"type": "group", "title": translate_to(group, lang), "key": group.split()[0].lower(),
+                 "children": [link(title, "mill_report", name) for name, title, _ in items]} for group, items in MENU]
+
+    manage = access.can_module(MODULE_KEY, "delete")
     result, has_transaction = [], False
     for module in navigation:
         key = module.get("module_key")
         if key == MODULE_KEY:
             continue
-        children = walk(module.get("sidebar_children") or [])
+        if key == "reports":   # only the reports the mill uses; they are for the admin
+            if not manage:
+                continue
+            children = reports_menu()
+            module = {**module, "url": reverse("companies:mill_reports", args=[company.slug]), "home_url_name": "companies:mill_reports",
+                      "is_implemented": True}
+        else:
+            children = walk(module.get("sidebar_children") or [])
         if key == "transaction":
             has_transaction = True
+        if key == "transaction" and manage:
+            children = [*children, link("All entries", "mill_entries")]
         flat = [c for child in children for c in child.get("children", [child])]
         result.append({**module, "module_name": translate_to(module["module_name"], lang),
                        "sidebar_children": children, "children": flat})
@@ -73,6 +74,11 @@ def shape(navigation, company, access, lang):
         result.insert(0, {"id": "mill", "module_key": "mill-entry", "module_name": translate_to("Transaction", lang),
                           "is_implemented": True, "url": reverse("companies:mill_home", args=[company.slug]),
                           "home_url_name": "companies:mill_home", "children": children, "sidebar_children": children})
+    if manage and not any(m.get("module_key") == "reports" for m in result):
+        children = reports_menu()
+        result.append({"id": "mill-reports", "module_key": "reports", "module_name": translate_to("Reports", lang), "is_implemented": True,
+                       "url": reverse("companies:mill_reports", args=[company.slug]), "home_url_name": "companies:mill_reports",
+                       "sidebar_children": children, "children": [c for g in children for c in g["children"]]})
     return result
 
 

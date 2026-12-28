@@ -1,8 +1,9 @@
 import json
 import re
 import uuid
+from zoneinfo import ZoneInfo
 from datetime import date as Date, datetime, time, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -18,10 +19,10 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from companies.models import MasterCategory, MasterGodown, MasterProduct, MasterUnit
 from erp_accounting.models import AccountInformation, AccountSubHead
 
-from . import posting, queries
+from . import posting, queries, reports
 from .access import mill_view, page
 from .dashboard import figures
-from .models import (AccountBalance, Bank, CashParty, DayClose, ProductRate, VoucherLine, LedgerEntry, StockCost, StockEntry, StockPosition, SystemAccount, Voucher, VoucherRevision)
+from .models import (AccountBalance, Bank, CashParty, DayClose, ProductRate, VoucherLine, LedgerEntry, StockCost, StockEntry, StockPosition, SystemAccount, Voucher)
 from .posting import Line, PostingError
 from .setup import MODULE_KEY, is_ready, prepare_company
 from .templatetags.mill_format import PREFIX, vno
@@ -80,6 +81,12 @@ def is_kg(product):
     return unit_of(product).strip().lower() in ("kg", "kgs", "kilogram", "কেজি")
 
 
+def bag_weight(product):
+    """Unit/Bag from the product setup; 1 is the form's default and means not set."""
+    n = product.units_per_bag
+    return n if n and n > 1 else product.bag_size
+
+
 def is_bag(product):
     return unit_of(product).strip().lower() in ("bag", "bags", "বস্তা", "ব্যাগ")
 
@@ -113,17 +120,24 @@ def read_lines(company, rows, side, mill):
             raise PostingError(f"Line {i}: choose the godown.")
         bags, bag_kg, qty = number(r.get("bags"), "Bags") or 0, number(r.get("bag_kg"), "Bag size") or 0, number(r.get("kg"), "Kg")
         rate, per = number(r.get("rate"), "Rate"), r.get("rate_per") if r.get("rate_per") in ("mon", "kg", "bag") else "mon"
+        amount = None
         if is_bag(product):   # the unit is the bag itself: quantity and bags are the same number
             bags = bags or qty or 0
             qty = bags
-            if per == "mon" and rate:   # a mon rate is turned into a rate for one bag
-                if bag_kg <= 0:
-                    raise PostingError(f"Line {i}: enter kg per bag to use a mon rate.")
-                rate, per = (rate * bag_kg / mill.mon_kg).quantize(Decimal("0.0001")), "bag"
-        line = Line(product, godown, side, bags=bags, bag_kg=bag_kg, kg=qty, rate=rate,
+            if per == "mon" and rate and bag_kg <= 0:
+                raise PostingError(f"Line {i}: enter kg per bag to use a mon rate.")
+            # bags are stored with 3 decimals, so the money is worked out from the kg the user saw
+            weight, seen = bags * bag_kg, number(r.get("weight"), "Weight")
+            if seen and abs(seen - weight) <= bag_kg * Decimal("0.0005") + Decimal("0.001"):
+                weight = seen
+            if rate and weight and per in ("mon", "bag"):
+                amount = (weight * rate / (mill.mon_kg if per == "mon" else bag_kg)).quantize(Decimal("0.01"), ROUND_HALF_UP)
+        line = Line(product, godown, side, bags=bags, bag_kg=bag_kg, kg=qty, rate=rate, amount=amount,
                     note=str(r.get("note") or "").strip()[:160], rate_per=per, mon_kg=mill.mon_kg)
         if is_bag(product):
-            line.mon_rate = line.amount / (bags * bag_kg) * mill.mon_kg if bags and bag_kg else ZERO
+            line.mon_rate = rate if per == "mon" and rate else line.amount / weight * mill.mon_kg if weight else ZERO
+            if per == "bag" and rate:
+                line.bag_rate = rate
         lines.append(line)
     return lines
 
@@ -151,7 +165,7 @@ def read_entry(company, kind, d, mill):
         return dict(
             inputs=read_lines(company, d.get("inputs"), "out", mill), outputs=read_lines(company, d.get("outputs"), "in", mill),
             dryer_no=text("dryer_no", 40), unit_name=text("unit_name", 80), extra_cost=amount("extra_cost"),
-            accept_difference=d.get("accept_difference") is True, comment=text("comment", 255))
+            need_profit=True, comment=text("comment", 255))
     if kind == K.GODOWN_TRANSFER:
         return dict(lines=read_lines(company, d.get("lines"), "out", mill),
                     to_godown=find(MasterGodown, company, d.get("to_godown"), "godown to send to"), comment=text("comment", 255))
@@ -174,15 +188,17 @@ def fail(message, status=400):
 
 def voucher_json(v):
     """Fill a form again when an entry is edited."""
+    worked = lambda l: l.is_main or (v.kind == K.PRODUCTION and l.side == "out")   # rate comes from cost, never typed
     row = lambda l: {
+        "cost": f"{l.cost:f}",
         "product": l.product_id, "product_text": l.product.name, "godown": l.godown_id, "godown_text": l.godown.name,
         "bags": str(l.bags.normalize()) if l.bags else "", "bag_kg": str(l.bag_kg.normalize()) if l.bag_kg else "",
-        "kg": f"{l.kg:f}", "rate": f"{l.mon_rate:.4f}" if l.amount and not l.is_main and not (v.kind == K.PRODUCTION and l.side == "out") else "",
+        "kg": f"{l.kg:f}", "amount": f"{l.amount:f}", "rate": f"{l.mon_rate:.4f}" if l.amount and not worked(l) else "",
         "rate_per": "mon", "side": l.side, "note": l.note,
         "uom": unit_of(l.product),
-        **({"bag_kg": f"{l.product.bag_size.normalize():f}"} if is_bag(l.product) and not l.bag_kg and l.product.bag_size else {}),
-        **({"rate": f"{l.rate_kg.normalize():f}", "rate_per": "kg"} if l.rate_kg and not is_kg(l.product) else {}),
-        **({"rate": f"{l.bag_rate:f}", "rate_per": "bag"} if l.bag_rate else {})}
+        **({"bag_kg": f"{bag_weight(l.product).normalize():f}"} if is_bag(l.product) and not l.bag_kg and bag_weight(l.product) else {}),
+        **({"rate": f"{l.rate_kg.normalize():f}", "rate_per": "kg"} if l.rate_kg and not worked(l) and (v.kind == K.PRODUCTION or not is_kg(l.product)) else {}),
+        **({"rate": f"{l.bag_rate:f}", "rate_per": "bag"} if l.bag_rate and not worked(l) else {})}
     data = {k: str(getattr(v, k) or "") for k in (
         "manual_memo", "vehicle_no", "dryer_no", "unit_name", "comment", "mode", "discount", "transport", "loading",
         "paid", "extra_cost", "contact", "address", "rent_advance")}
@@ -205,6 +221,11 @@ def form_page(request, company, template, kind, **context):
             return page(request, company, "mill/message.html", title="Not allowed", text="Your role cannot edit entries.")
         old = voucher_json(v)
         context["title"] = context["title"].replace("New ", "Change ")
+    if kind == K.PRODUCTION:   # the dryer no. starts with a fixed date: today in Bangladesh, or the entry's own when changing it
+        context["dryer_prefix"] = f"{datetime.now(ZoneInfo('Asia/Dhaka')):%d%m%y}-"
+        if old:
+            found = re.match(r"(\d{6}-)?(.*)", old["dryer_no"], re.S)
+            context["dryer_prefix"], old["dryer_no"] = found.group(1) or "", found.group(2)
     godowns = list(MasterGodown.objects.filter(company=company, is_active=True).values("id", "name")[:300])
     if kind in (K.PURCHASE, K.SALE):
         seen = Voucher.objects.filter(company=company).exclude(vehicle_no="").order_by("-pk").values_list("vehicle_no", flat=True)[:300]
@@ -368,12 +389,6 @@ def home(request, company):
     _figures(d["recent"])
     f = figures(company, request.GET, today, request.mill_lang) if request.company_access.can_module(MODULE_KEY, "delete") else None
     return page(request, company, "mill/home.html", title="Dashboard", d=d, f=f)
-
-
-def _ratio(company, start, end):
-    rows = dict(VoucherLine.objects.filter(voucher__company=company, voucher__kind=K.PRODUCTION, voucher__status="posted",
-                                           voucher__date__range=(start, end)).values_list("side").annotate(Sum("kg")).order_by())
-    return f"{rows.get('in', 0) * 100 / rows['out']:.2f}" if rows.get("out") else ""
 
 
 def _figures(vouchers):
@@ -543,7 +558,7 @@ def entries(request, company):
     if request.GET.get("part"):
         return page(request, company, "mill/_rows.html", part="all", **context)
     used = [K.PURCHASE, K.SALE, K.PRODUCTION, K.RECEIVE, K.PAYMENT, K.TRANSFER, K.GODOWN_TRANSFER, K.RATE_FIX, K.OPEN_STOCK, K.OPEN_BALANCE]
-    return page(request, company, "mill/list.html", tabs="reports", tab="entries", title="All entries", text="Every entry, newest first",
+    return page(request, company, "mill/list.html", title="All entries", text="Every entry, newest first",
                 part="all", kinds=[(k.value, k.label) for k in used], kind=kind, **context)
 
 
@@ -665,7 +680,7 @@ def accounts(request, company):
         rows = rows.exclude(balance=0).order_by("account__subhead__main_head__name", "account__name")
     if q:
         rows = rows.filter(Q(account__name__icontains=q) | Q(account__account_number__iexact=q) | Q(account__contact_1__startswith=q))
-    return page(request, company, "mill/accounts.html", tabs="reports", tab="dues", title="Dues", q=q, show=show,
+    return page(request, company, "mill/accounts.html", title="Dues", q=q, show=show,
                 sums=rows.order_by().aggregate(dr=Sum("balance", filter=Q(balance__gt=0)), cr=Sum("balance", filter=Q(balance__lt=0))),
                 rows=Paginator(rows, 50).get_page(request.GET.get("page")))
 
@@ -679,7 +694,7 @@ def account_ledger(request, company, pk):
     rows = LedgerEntry.objects.filter(company=company, account=account, date__range=(start, end)).select_related("voucher").order_by("date", "id")
     sums = queries.AccountDay.objects.filter(account=account, date__range=(start, end)).aggregate(d=Sum("debit"), c=Sum("credit"))
     dr, cr = sums["d"] or ZERO, sums["c"] or ZERO
-    return page(request, company, "mill/account_ledger.html", tabs="reports", tab="cash" if is_cash else "dues", is_cash=is_cash, title=account.name, account=account, start=start, end=end,
+    return page(request, company, "mill/account_ledger.html", is_cash=is_cash, title=account.name, account=account, start=start, end=end,
                 opening=opening, dr=dr, cr=cr, closing=opening + dr - cr,
                 rows=_running(rows, opening, request.GET.get("page"), 100, "debit", "credit"))
 
@@ -689,60 +704,6 @@ def cash_book(request, company):
     account = queries.sys_account(company, SystemAccount.Role.CASH)
     today = request.mill.business_date.isoformat()
     return redirect(reverse("companies:mill_account_ledger", args=[company.slug, account.pk]) + f"?from={today}&to={today}")
-
-
-@mill_view("delete")
-def report_profit(request, company):
-    start, end = period(request)
-    return page(request, company, "mill/report_profit.html", tabs="reports", tab="profit", title="Profit and loss", start=start, end=end,
-                r=queries.profit_loss(company, start, end))
-
-
-@mill_view("delete")
-def report_balance(request, company):
-    end = day(request.GET.get("to"), request.mill.business_date)
-    return page(request, company, "mill/report_balance.html", tabs="reports", tab="balance", title="Balance sheet", end=end, r=queries.balance_sheet(company, end))
-
-
-@mill_view("delete")
-def report_daily(request, company):
-    date = day(request.GET.get("date"), request.mill.business_date)
-    return page(request, company, "mill/report_daily.html", tabs="reports", tab="daily", title="Reports", date=date,
-                earlier=date - timedelta(days=1), later=date + timedelta(days=1), r=queries.daily_report(company, date))
-
-
-@mill_view("delete")
-def report_stock(request, company):
-    start, end = period(request)
-    rows = queries.stock_report(company, start, end)
-    places = list(MasterGodown.objects.filter(company=company).order_by("number")[:12])
-    grid = {}
-    for p in StockPosition.objects.filter(company=company, godown__in=places).exclude(kg=0).select_related("product"):
-        grid.setdefault(p.product.name, {})[p.godown_id] = p.kg
-    return page(request, company, "mill/report_stock.html", tabs="reports", tab="stock", title="Stock report", start=start, end=end,
-                rows=rows, value=sum((r["value"] for r in rows), ZERO), places=places,
-                grid=[(name, [kg.get(g.pk) for g in places], sum(kg.values())) for name, kg in sorted(grid.items())])
-
-
-@mill_view("delete")
-def report_production(request, company):
-    start, end = period(request)
-    slips = Paginator(Voucher.objects.filter(company=company, kind=K.PRODUCTION, status="posted", date__range=(start, end)).prefetch_related(
-        "lines__product__category").order_by("-date", "-id"), 50).get_page(request.GET.get("page"))
-    for v in slips:
-        queries.add_yield(v)
-    return page(request, company, "mill/report_production.html", tabs="reports", tab="production", title="Production report",
-                start=start, end=end, rows=slips, r=queries.production_report(company, start, end), ratio=_ratio(company, start, end))
-
-
-@mill_view("delete")
-def report_changes(request, company):
-    """Who changed or cancelled what, and what it was before."""
-    start, end = period(request)
-    rows = VoucherRevision.objects.filter(voucher__company=company, created_at__gte=timezone.make_aware(datetime.combine(start, time.min)),
-                                          created_at__lt=timezone.make_aware(datetime.combine(end + timedelta(days=1), time.min))).select_related("voucher")
-    return page(request, company, "mill/report_changes.html", tabs="reports", tab="changes", title="Changed entries",
-                start=start, end=end, rows=Paginator(rows, 50).get_page(request.GET.get("page")))
 
 
 NOTES = (1000, 500, 200, 100, 50, 20, 10, 5, 2, 1)
@@ -846,81 +807,6 @@ def rates(request, company, kind):
                 title="Sales Rate Information" if kind == "sale" else "Purchase Rate Information")
 
 
-@mill_view("delete")
-def statement(request, company):
-    """Pick an account and dates, then read its ledger."""
-    pick = request.GET.get("account", "")
-    if pick.isdigit() and AccountInformation.objects.filter(company=company, pk=pick).exists():
-        q = urlencode({k: request.GET[k] for k in ("from", "to") if request.GET.get(k)})
-        return redirect(reverse("companies:mill_account_ledger", args=[company.slug, int(pick)]) + "?" + q)
-    start, end = period(request)
-    return page(request, company, "mill/statement.html", title="Account statement", start=start, end=end,
-                accounts=AccountInformation.objects.filter(company=company, is_active=True).order_by("name")[:3000])
-
-
-@mill_view("delete")
-def final_account(request, company):
-    """Receive / account name / payment for a period, with cash before and after."""
-    start, end = period(request)
-    cash = queries.sys_account(company, SystemAccount.Role.CASH)
-    rows = {}
-    entries = Voucher.objects.filter(company=company, status="posted", date__range=(start, end), ledger__account=cash)
-    for r in LedgerEntry.objects.filter(company=company, account=cash, voucher__in=entries.values("pk")).values(
-            "voucher", "voucher__party_name", "voucher__kind").annotate(d=Sum("debit"), c=Sum("credit")).order_by():
-        net = r["d"] - r["c"]
-        if not net or r["voucher__kind"] == K.OPEN_BALANCE:
-            continue
-        name = r["voucher__party_name"] or tr(K(r["voucher__kind"]).label)
-        row = rows.setdefault(name, [ZERO, name, ZERO])
-        row[0 if net > 0 else 2] += abs(net)
-    lines = sorted(rows.values(), key=lambda x: x[1])
-    got, gave = sum((x[0] for x in lines), ZERO), sum((x[2] for x in lines), ZERO)
-    closing = queries.balance_before(cash, end + timedelta(days=1))
-    return page(request, company, "mill/final_account.html", title="Final account", start=start, end=end, lines=lines,
-                got=got, gave=gave, opening=closing - got + gave, closing=closing)
-
-
-@mill_view("delete")
-def product_profit(request, company):
-    start, end = period(request)
-    rows = list(VoucherLine.objects.filter(voucher__company=company, voucher__kind=K.SALE, voucher__status="posted",
-                                           voucher__date__range=(start, end)).values(name=F("product__name")).annotate(
-        kg_=Sum("kg"), sold=Sum("amount"), cost_=Sum("cost")).order_by("name"))
-    for r in rows:
-        r["profit"] = r["sold"] - r["cost_"]
-    total = {k: sum((r[k] for r in rows), ZERO) for k in ("sold", "cost_", "profit")}
-    return page(request, company, "mill/product_profit.html", title="Product profit", start=start, end=end, rows=rows, total=total)
-
-
-@mill_view("delete")
-def serial_profit(request, company):
-    """Per production: value of what came out (at the sales rate) minus cost of what went in."""
-    start, end = period(request)
-    slips = list(Voucher.objects.filter(company=company, kind=K.PRODUCTION, status="posted", date__range=(start, end)
-                                        ).prefetch_related("lines__product").order_by("date", "id")[:2000])
-    prices = {r.product_id: r for r in ProductRate.objects.filter(company=company, kind="sale")}
-    running, rows = ZERO, []
-    for v in slips:
-        cost = worth = ZERO
-        missing = []
-        for line in v.lines.all():
-            if line.side == "out":
-                cost += line.cost
-                continue
-            price = prices.get(line.product_id)
-            if price and price.unit_rate:
-                worth += (line.kg * price.unit_rate).quantize(Decimal("0.01"))
-            elif price and price.bag_rate and line.bags:
-                worth += (line.bags * price.bag_rate).quantize(Decimal("0.01"))
-            else:
-                missing.append(line.product.name)
-        profit = None if missing else worth - cost - v.extra_cost
-        running += profit or ZERO
-        rows.append({"v": v, "cost": cost + v.extra_cost, "worth": worth, "profit": profit, "balance": running, "missing": missing})
-    return page(request, company, "mill/serial_profit.html", title="Serial wise production profit", start=start, end=end,
-                rows=rows, total=running)
-
-
 # ------------------------------------------------------------------ lookup
 @mill_view("create")
 @require_POST
@@ -958,7 +844,7 @@ def lookup(request, company, what):
             price = prices.get(p.pk)
             cost = getattr(p, "mill_cost", None)
             kg = cost.kg if cost else ZERO
-            items.append({"id": p.pk, "uom": p.unit.name if p.unit_id else "kg", "text": p.name, "sub": f"{tr(p.category.name)} · {tr('stock')} {kg:,.0f} {tr(unit_of(p))}", "bag_kg": f"{p.bag_size:f}" if p.bag_size else "",
+            items.append({"id": p.pk, "uom": p.unit.name if p.unit_id else "kg", "text": p.name, "sub": f"{tr(p.category.name)} · {tr('stock')} {kg:,.0f} {tr(unit_of(p))}", "bag_kg": f"{bag_weight(p).normalize():f}" if bag_weight(p) else "",
                           "kg": f"{kg:f}", "places": places.get(p.pk, {}), "rate_kg": f"{cost.value / cost.kg:.6f}" if cost and cost.kg else "0",
                           "bag_rate": f"{price.bag_rate:f}" if price and price.bag_rate else "",
                           "unit_rate": f"{price.unit_rate:f}" if price and price.unit_rate else ""})
@@ -973,7 +859,7 @@ def lookup(request, company, what):
                 ("Main head", tr(a.subhead.main_head.name)), ("Sub head", tr(a.subhead.name)),
                 ("Father / proprietor", a.father_or_proprietor), ("Contact no.", " / ".join(x for x in (a.contact_1, a.contact_2) if x)),
                 ("Address", address), ("Opening balance", f"{a.opening_balance:,.2f}")]
-        return JsonResponse({"name": a.name, "rows": [[tr(k), x or "-"] for k, x in rows],
+        return JsonResponse({"name": a.name, "contact": a.contact_1, "address": a.village_town, "rows": [[tr(k), x or "-"] for k, x in rows],
                              "balance": f"{balance.balance:f}" if balance else "0",
                              "photo": reverse("companies:accounting_photo", args=[company.slug, a.pk]) if a.photo else ""})
     if request.GET.get("cash"):
@@ -1001,3 +887,30 @@ def lookup(request, company, what):
                       "balance": f"{balance.balance:f}" if balance else "0",
                       "contact": a.contact_1, "address": a.village_town})
     return JsonResponse({"items": items})
+
+
+# ------------------------------------------------------------------ reports
+@mill_view("delete")
+def reports_home(request, company):
+    return page(request, company, "mill/reports_home.html", title="Reports", menu=reports.MENU)
+
+
+@mill_view("delete")
+def report(request, company, key):
+    if key not in reports.BY_KEY:
+        raise Http404
+    title, filters = reports.BY_KEY[key]
+    f = reports.read_filters(request.GET, request.mill.business_date, day)
+    if "from" in filters and not request.GET.get("from"):
+        f["from"] = min(f["to"].replace(day=1), f["from"])
+    return page(request, company, "mill/report.html", title=title, report_title=tr(title), f=f, has_from="from" in filters,
+                controls=reports.controls(company, filters, f, key), r=reports.BUILD[key](company, f), now=timezone.localtime())
+
+
+def moved_to(key, **query):
+    """An old report address opens the new report."""
+    @mill_view("delete")
+    def view(request, company):
+        params = {**query, **{k: v for k, v in request.GET.items() if k in ("from", "to", "account")}}
+        return redirect(reverse("companies:mill_report", args=[company.slug, key]) + ("?" + urlencode(params) if params else ""))
+    return view
