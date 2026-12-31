@@ -207,3 +207,7 @@ ACCOUNTING_PHOTO_MAX_PIXELS = 16_000_000
 ACCOUNTING_PHOTO_MAX_DIMENSION = 6000
 ACCOUNTING_PHOTO_OUTPUT_MAX_DIMENSION = 1800
 ACCOUNTING_PHOTO_ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP")
+
+# Local test database, only when config/settings_local.py exists
+if (BASE_DIR / "config" / "settings_local.py").exists():
+    from .settings_local import *  # noqa

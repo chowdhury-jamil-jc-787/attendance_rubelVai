@@ -29,7 +29,7 @@ MENU = (
         ("godown-stock", "Godown wise Stock", ("godown", "to")),
         ("product-ledger", "Product Ledger", ("product", "from", "to")),
         ("production", "Production Summary", ("from", "to")),
-        ("bag-ledger", "Bag Ledger", ("account", "from", "to")),
+        ("bag-ledger", "Bag Ledger", ("account", "bag", "from", "to")),
         ("inventory", "Inventory Details", ("view_inventory", "mode", "category", "product", "account", "from", "to")))),
     ("Management Reports", (
         ("cash-book", "Cash Book / Journal", ("view_cash", "from", "to")),
@@ -44,8 +44,8 @@ NEEDS = {"account-statement": ("account", "Select account"), "interest": ("accou
          "product-ledger": ("product", "Select product")}
 BY_KEY = {key: (title, filters) for _, items in MENU for key, title, filters in items}
 VIEWS = {
-    "view": (("summary", "Summary"), ("details", "Details")),
-    "view_stock": (("all", "Stock Report"), ("details", "Stock Report Details"), ("item", "Stock Report (Item)")),
+    "view": (("details", "Details"), ("summary", "Summary")),
+    "view_stock": (("details", "Stock Report Details"), ("all", "Stock Report"), ("item", "Stock Report (Item)")),
     "view_inventory": (("details", "Details"), ("summary", "Summary"), ("purchase", "Purchase Ledger")),
     "view_cash": (("scroll", "Cash Scroll"), ("journal", "Journal")),
     "view_sheet": (("summary", "Balance Sheet"), ("parties", "Customer & Supplier")),
@@ -119,7 +119,18 @@ def address(a):
 
 
 def account_meta(a):
-    return [("Account No", a.account_number), ("Account Name", a.name), ("Contact", a.contact_1), ("Address", address(a))]
+    return [("Account No", a.account_number), ("Account Name", a.name), ("Proprietor", a.father_or_proprietor),
+            ("Contact", a.contact_1), ("Address", address(a))]
+
+
+def named(a, name=""):
+    """Account name with its proprietor beside it."""
+    name = name or (a.name if a else "")
+    return f"{name} ({a.father_or_proprietor})" if a and a.father_or_proprietor else name
+
+
+def party_of(v):
+    return named(v.party, v.party_name)
 
 
 def voucher_text(v, lines=True):
@@ -219,10 +230,10 @@ def balance(company, f):
     rows = party_balances(company, f["to"], f["subhead"])
     last = {r["account"]: r["d"] for r in AccountDay.objects.filter(company=company, date__lte=f["to"], account__in=[a.pk for a, _ in rows])
             .values("account").annotate(d=Max("date")).order_by()}
-    t = table(["SL", "Account No", "Account Name", "Address", "Contact", "Last Tran Dt.", "Current Balance"], (6,))
+    t = table(["SL", "Account No", "Account Name", "Proprietor", "Address", "Contact", "Last Tran Dt.", "Current Balance"], (7,))
     for i, (a, net) in enumerate(rows, 1):
-        t["rows"].append(row([i, a.account_number, a.name, address(a), a.contact_1, dmy(last[a.pk]) if a.pk in last else "", m(net)]))
-    t["rows"].append(row(["", "", tr("Total"), "", "", "", m(sum((n for _, n in rows), ZERO))], "total"))
+        t["rows"].append(row([i, a.account_number, a.name, a.father_or_proprietor, address(a), a.contact_1, dmy(last[a.pk]) if a.pk in last else "", m(net)]))
+    t["rows"].append(row(["", "", tr("Total"), "", "", "", "", m(sum((n for _, n in rows), ZERO))], "total"))
     return {"tables": [t]}
 
 
@@ -337,7 +348,7 @@ def product_ledger(company, f):
         v, n = book[r["voucher"]], r["n"]
         stored += n
         got, gave = got + max(n, ZERO), gave + max(-n, ZERO)
-        t["rows"].append(row([dmy(r["date"]), vno(v), voucher_text(v, False), v.party_name or (v.party.name if v.party else ""),
+        t["rows"].append(row([dmy(r["date"]), vno(v), voucher_text(v, False), party_of(v),
                               q(n) if n > 0 else "", q(-n) if n < 0 else "", q(stored)]))
     t["rows"].append(row(["", "", tr("Total"), "", q(got), q(gave), q(stored)], "total"))
     return {"tables": [t], "meta": [("Product", p.name), ("Unit", p.unit.name if p.unit_id else "Kg")]}
@@ -375,6 +386,9 @@ def bag_ledger(company, f):
                                        voucher__kind__in=[K.PURCHASE, K.SALE, K.PURCHASE_RETURN, K.SALE_RETURN])
     if a:
         lines = lines.filter(voucher__party=a)
+    bag = MasterProduct.objects.filter(company=company, category__is_bag=True, pk=f["bag"] or 0).first()
+    if bag:
+        lines = lines.filter(product=bag)
     came = lambda kind: kind in (K.PURCHASE, K.SALE_RETURN)
     previous = [ZERO, ZERO]
     for r in lines.filter(voucher__date__lt=f["from"]).values("voucher__kind").annotate(n=Sum("kg")).order_by():
@@ -382,14 +396,14 @@ def bag_ledger(company, f):
     t = table(["Date", "Description", "Vehicle No", "Memo No", "Manual No", "Receive", "Payment", "Balance"], (5, 6, 7))
     got, gave = previous
     t["rows"].append(row(["", tr("Previous Balance"), "", "", "", q(got), q(gave), q(gave - got)], "sub"))
-    for l in lines.filter(voucher__date__range=(f["from"], f["to"])).select_related("voucher", "product").order_by("voucher__date", "voucher", "id")[:LIMIT]:
+    for l in lines.filter(voucher__date__range=(f["from"], f["to"])).select_related("voucher__party", "product").order_by("voucher__date", "voucher", "id")[:LIMIT]:
         v = l.voucher
         in_, out = (l.kg, ZERO) if came(v.kind) else (ZERO, l.kg)
         got, gave = got + in_, gave + out
-        name = l.product.name if a else f"{l.product.name} - {v.party_name}"
+        name = l.product.name if a else f"{l.product.name} - {party_of(v)}"
         t["rows"].append(row([dmy(v.date), name, v.vehicle_no, vno(v), v.manual_memo, q(in_), q(out), q(gave - got)]))
     t["rows"].append(row(["", tr("Total"), "", "", "", q(got), q(gave), q(gave - got)], "total"))
-    return {"tables": [t], "meta": account_meta(a) if a else [("Account Name", tr("All"))]}
+    return {"tables": [t], "meta": (account_meta(a) if a else [("Account Name", tr("All"))]) + [("Bag type", bag.name if bag else tr("All"))]}
 
 
 def trade_lines(company, f, kinds):
@@ -430,7 +444,7 @@ def inventory(company, f):
         for l in group_:
             figures = line_figures(l, mon)
             weight, amount = weight + figures[4], amount + l.amount
-            t["rows"].append(row([dmy(v.date), v.party_name, vno(v), v.manual_memo, v.vehicle_no, l.product.name, *cells6(figures), m(l.amount)]))
+            t["rows"].append(row([dmy(v.date), party_of(v), vno(v), v.manual_memo, v.vehicle_no, l.product.name, *cells6(figures), m(l.amount)]))
         t["rows"].append(row([tr("Total")] + [""] * 9 + [q(weight), "", m(amount)], "sub"))
         weight_all, amount_all = weight_all + weight, amount_all + amount
     t["rows"].append(row([tr("Grand Total")] + [""] * 9 + [q(weight_all), "", m(amount_all)], "total"))
@@ -485,7 +499,7 @@ def cash_book(company, f):
         found = [book[v] for _, v in moved if book[v].kind != K.OPEN_BALANCE]
     for v in found:
         net = moved.get((v.date, v.pk), ZERO)
-        who = v.party_name or (v.party.name if v.party else "") or (v.other_account.name if v.other_account else "")
+        who = party_of(v) or named(v.other_account)
         text = f"{vno(v)} - {voucher_text(v)}" + (f" - {who}" if who else "")
         if journal and v.mode != "cash" and v.kind in (K.PURCHASE, K.SALE, K.PURCHASE_RETURN, K.SALE_RETURN):
             got.append((text, v.total))
@@ -511,7 +525,7 @@ def balance_sheet(company, f):
     if f["view_sheet"] == "parties":
         rows = party_balances(company, f["to"])
         rows = [(a, n) for a, n in rows if queries.kind_of({"type": a.subhead.main_head.account_type}) in ("asset", "liability")]
-        name = lambda a: ", ".join(x for x in (a.name, address(a), a.contact_1) if x)
+        name = lambda a: ", ".join(x for x in (named(a), address(a), a.contact_1) if x)
         owe = [(name(a), m(-n)) for a, n in rows if n < 0]
         own = [(name(a), m(n)) for a, n in rows if n > 0]
         t = sides(owe, own, ["Liability", "Amount", "Asset", "Amount"])
@@ -565,7 +579,7 @@ def final_account(company, f):
         if v.kind == K.OPEN_BALANCE:
             opening += net
             continue
-        name = v.party_name or (v.other_account.name if v.other_account else "") or tr(K(v.kind).label)
+        name = party_of(v) or named(v.other_account) or tr(K(v.kind).label)
         got = heads.setdefault(name, [ZERO, ZERO])
         got[0 if net > 0 else 1] += abs(net)
     t = table(["Receive", "Account Name", "Payment"], (0, 2))
@@ -619,7 +633,7 @@ def interest(company, f):
 def delete_history(company, f):
     cash = f["view_delete"] == "cash"
     kinds = [K.RECEIVE, K.PAYMENT, K.TRANSFER] if cash else [K.PURCHASE, K.SALE, K.PURCHASE_RETURN, K.SALE_RETURN, K.PRODUCTION]
-    found = Voucher.objects.filter(company=company, status="cancelled", kind__in=kinds, date__range=(f["from"], f["to"])).order_by("date", "id")[:LIMIT]
+    found = Voucher.objects.filter(company=company, status="cancelled", kind__in=kinds, date__range=(f["from"], f["to"])).select_related("party").order_by("date", "id")[:LIMIT]
     t = table(["Date", "Memo No", "Type", "Account", "Amount", "Deleted By", "Deleted At", "Reason"], (4,))
     total = ZERO
     for v in found:
@@ -627,7 +641,7 @@ def delete_history(company, f):
         when = ""
         if v.cancelled_at:
             when = timezone.localtime(v.cancelled_at).strftime("%d/%m/%Y %I:%M %p")
-        t["rows"].append(row([dmy(v.date), vno(v), tr(K(v.kind).label), v.party_name, m(v.total), v.cancelled_by_username, when, v.cancel_reason]))
+        t["rows"].append(row([dmy(v.date), vno(v), tr(K(v.kind).label), party_of(v), m(v.total), v.cancelled_by_username, when, v.cancel_reason]))
     t["rows"].append(row([tr("Total"), "", "", "", m(total), "", "", ""], "total"))
     return {"tables": [t], "wide": True}
 
@@ -640,7 +654,7 @@ BUILD = {"account-statement": account_statement, "balance": balance, "stock": st
 
 def read_filters(params, today, day):
     number = lambda key: params.get(key, "") if params.get(key, "").isdigit() else ""
-    f = {key: number(key) for key in ("account", "subhead", "category", "product", "godown")}
+    f = {key: number(key) for key in ("account", "subhead", "category", "product", "godown", "bag")}
     for key, options in VIEWS.items():
         f[key] = params.get(key) if params.get(key) in dict(options) else options[0][0]
     f["from"], f["to"] = day(params.get("from"), today), day(params.get("to"), today)
@@ -668,10 +682,15 @@ def controls(company, filters, f, report=""):
         else:
             model, label = {"account": (AccountInformation, "Account"), "subhead": (AccountSubHead, "Sub Head"),
                             "category": (MasterCategory, "Category"), "product": (MasterProduct, "Product"),
-                            "godown": (MasterGodown, "Godown")}[key]
+                            "godown": (MasterGodown, "Godown"), "bag": (MasterProduct, "Bag type")}[key]
             rows = model.objects.filter(company=company)
-            if key == "account":
-                rows = rows.exclude(pk__in=sys_ids(company))
+            if key == "bag":
+                rows = rows.filter(category__is_bag=True).exclude(name__iregex=r"^ *(bags?|বস্তা) *$")   # only kinds of bag
+            if key == "account":   # searched by typing, in columns
+                chosen = rows.filter(pk=f[key] or 0).values_list("name", flat=True).first()
+                out.append({"name": key, "label": label, "pick": True, "value": f[key] if chosen else "", "text": chosen or "",
+                            "hint": tr(NEEDS[report][1]) if NEEDS.get(report, ("",))[0] == key else tr("All")})
+                continue
             out.append({"name": key, "label": label, "value": f[key],
                         "options": [("", tr(NEEDS[report][1]) if NEEDS.get(report, ("",))[0] == key else tr("All"))] + [(str(pk), name) for pk, name in rows.order_by("name").values_list("pk", "name")[:5000]]})
     return out

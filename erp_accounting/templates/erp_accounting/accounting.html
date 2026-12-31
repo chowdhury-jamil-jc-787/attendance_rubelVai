@@ -502,6 +502,40 @@
     #erpAccounting .ea-select-menu { animation:none; }
     #erpAccounting .ea-select-trigger,#erpAccounting .ea-select-chevron,#erpAccounting .ea-select-option { transition:none; }
   }
+  /* Account Information stays a table that always fits: long text ends in "..." (full text on hover),
+     and smaller screens leave out the less needed columns. The view button shows everything. */
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table-shell { display:block; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-cards,
+  #erpAccounting[data-kind="accounts"] .ea-loading-mobile { display:none; }
+  #erpAccounting[data-kind="accounts"] .ea-loading-desktop { display:grid; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table { table-layout:fixed; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table :is(th,td) { padding:10px 6px; overflow:hidden;
+    white-space:nowrap; text-overflow:ellipsis; overflow-wrap:normal; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table .ea-sort-head { max-width:100%; overflow:hidden; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table th[data-col="account_number"] { width:82px; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table th[data-col="manual_account_number"] { width:86px; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table th[data-col="contact_1"] { width:104px; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table th[data-col="account_is_user"] { width:64px; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table th[data-col="has_photo"] { width:64px; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table th[data-col="opening_balance"] { width:92px; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table th[data-col="is_active"] { width:84px; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table th[data-col="actions"] { width:112px; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table .ea-actions { flex-wrap:nowrap; gap:3px; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table .ea-actions > * { width:31px; height:31px; min-width:0; min-height:0; padding:0; }
+  #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table [data-col="father_or_proprietor"] { display:table-cell !important; }
+  @media (max-width:1650px) {
+    #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table :is([data-col="manual_account_number"],[data-col="account_is_user"]) { display:none; }
+  }
+  @media (max-width:1350px) {
+    #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table :is([data-col="has_photo"],[data-col="subhead_display"]) { display:none; }
+  }
+  @media (max-width:1050px) {
+    #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table :is([data-col="address"],[data-col="opening_balance"]) { display:none; }
+  }
+  @media (max-width:700px) {
+    #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table :is([data-col="account_number"],[data-col="contact_1"],[data-col="is_active"]) { display:none; }
+    #erpAccounting[data-kind="accounts"] > .ea-panel .ea-table th[data-col="actions"] { width:104px; }
+  }
 </style>
 
 <section
@@ -1169,7 +1203,7 @@
         {key:"is_active", label:"Active", type:"checkbox"},
       ],
       extra:[{key:"account_number", label:"Account No", readonly:true},{key:"has_photo",label:"Photo uploaded",readonly:true}],
-      columns:["subhead_display","account_number","manual_account_number","name","address","contact_1","account_is_user","has_photo","opening_balance","is_active"],
+      columns:["subhead_display","account_number","manual_account_number","name","father_or_proprietor","address","contact_1","account_is_user","has_photo","opening_balance","is_active"],
       sortOptions:[["name","Name"],["account_number","Account No"],["subhead","Account Type"],["main_head","Main Head"],["opening_balance","Opening Balance"],["created_at","Created date"]],
     },
     "unit-projects": {
@@ -1237,6 +1271,7 @@
   const REFERENCE_TYPES = ["unit-projects","regions","territories","routes"];
   const isReferenceKind = (type) => REFERENCE_TYPES.includes(type);
   const REPORT_LABELS = {
+    father_or_proprietor:"Proprietor",
     main_head_display:"Main Head", main_head_account_type:"Classification",
     subhead_display:"Account Type / Sub Head", address:"Address",
     created_by_username:"Created By", account_number:"Account No",
@@ -1665,6 +1700,7 @@
     const tr = node("tr");
     mainColumns(kind).forEach((field) => {
       const th=node("th");
+      th.dataset.col=field;th.title=labelFor(field,kind);
       const sortKey=selectedSort(field);
       if(sortKey){
         const active=state.sort===sortKey;
@@ -1680,7 +1716,8 @@
       }else th.textContent=labelFor(field,kind);
       tr.append(th);
     });
-    tr.append(node("th","","Actions"));
+    const actionsHead=node("th","","Actions");actionsHead.dataset.col="actions";
+    tr.append(actionsHead);
     $("eaTableHead").replaceChildren(tr);
   }
   function createRow(item) {
@@ -1691,10 +1728,11 @@
       else if (field === "has_photo" && kind === "accounts") {
         const photoBox=node("div","ea-photo-cell");photoBox.append(photoControl(item));td.append(photoBox);
       }
-      else td.textContent = fieldValue(item,field,kind);
+      else { td.textContent = fieldValue(item,field,kind); td.title = td.textContent; }
+      td.dataset.col=field;
       tr.append(td);
     }
-    const actionCell=node("td"); actionCell.append(actionsFor(item,kind)); tr.append(actionCell);
+    const actionCell=node("td"); actionCell.dataset.col="actions"; actionCell.append(actionsFor(item,kind)); tr.append(actionCell);
     return tr;
   }
   function createCard(item) {

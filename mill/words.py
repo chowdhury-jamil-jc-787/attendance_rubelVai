@@ -115,10 +115,15 @@ BN = {
     "Write the name.": "নাম লিখুন।", "This name already exists.": "এই নাম আগেই আছে।", "This account is kept by the system.": "এই হিসাব সিস্টেম নিজে রাখে।", "The account type cannot change after entries are made.": "এন্ট্রি দেওয়ার পর হিসাবের ধরন বদলানো যাবে না।",
     "Some value in the form is not correct.": "ফর্মের কোনো তথ্য ঠিক নেই।", "Check the mon weight and the difference limit.": "মণের কেজি ও পার্থক্যের সীমা দেখুন।", "1 mon cannot change after goods are entered, because old rates would change.": "মাল এন্ট্রির পর মণের কেজি বদলানো যাবে না।",
 }
-JS = ("Enter the dryer number.", "Enter the rate.", "Choose the warehouse.", "Add Input", "Add Output", "Enter Bag Size.", "Enter Bag Qty to use Bag Rate.", "bag", "Not enough stock. Available:", "Enter Mon Qty to use Mon Rate.", "Choose the account.", "No cash name yet.", "No supplier or customer account yet.", "Name", "Save", "Cancel", "New account", "New cash name", "Contact no.", "Address", "No account selected.", "No name selected.", "Current balance", "Update Product", "Add Product", "Clear", "Press Update Product or Cancel first.", "Choose the godown.", "Remove", "Total", "No product added yet.", "Choose the product.", "Enter the quantity.", "Press Add Product first, or Clear it.", "Stay here", "Leave page", "Leave this page?", "This entry is not saved. If you leave, it will be lost.", "Saving", "Loading", "Load more", "No due", "due to us", "we owe", "After this memo", "Nothing found.", "Add new", "Auto", "After saving", "From stock",
+JS = ("Enter the dryer number.", "Enter the rate.", "Choose the warehouse.", "Add Input", "Add Output", "Enter Bag Size.", "Enter Bag Qty to use Bag Rate.", "bag", "Not enough stock. Available:", "Enter Mon Qty to use Mon Rate.", "Choose the account.", "No cash name yet.", "No supplier or customer account yet.", "Today receive", "Today payment", "Name", "Save", "Cancel", "New account", "New cash name", "Contact no.", "Address", "No account selected.", "No name selected.", "Current balance", "Update Product", "Add Product", "Clear", "Press Update Product or Cancel first.", "Choose the godown.", "Remove", "Total", "No product added yet.", "Choose the product.", "Enter the quantity.", "Press Add Product first, or Clear it.", "Stay here", "Leave page", "Leave this page?", "This entry is not saved. If you leave, it will be lost.", "Saving", "Loading", "Load more", "No due", "due to us", "we owe", "After this memo", "Nothing found.", "Add new", "Auto", "After saving", "From stock",
       "Try again", "kg", "mon", "Cash memo: full payment", "No connection. Your entry is still on the screen; press Save again.",
       "Your session ended or your role does not allow this.", "The server could not save this. Press Save again.",
-      "Save anyway and keep the difference as production profit or loss?")
+      "Save anyway and keep the difference as production profit or loss?",
+      "Account name", "Proprietor", "Type", "Address", "Account No")
+BN.update({"Previous balance": "আগের ব্যালেন্স", "Today receive": "আজকের জমা", "Today payment": "আজকের পেমেন্ট"})
+
+BN.update({"Bag type": "বস্তার ধরন"})
+
 _PATTERNS = [(re.compile("^" + re.escape(k).replace(r"\{\}", "(.+?)") + "$"), v) for k, v in BN.items() if "{}" in k]
 
 
@@ -227,6 +232,10 @@ BN.update({
 
 
 BN.update({"Select account": "অ্যাকাউন্ট বেছে নিন", "Select product": "পণ্য বেছে নিন"})
+
+
+BN.update({k: v for k, v in {"Account name": "অ্যাকাউন্টের নাম", "Proprietor": "মালিক", "Type": "ধরন", "Address": "ঠিকানা",
+                           "Account No": "অ্যাকাউন্ট নং"}.items() if k not in BN})
 
 
 def tr(text):
