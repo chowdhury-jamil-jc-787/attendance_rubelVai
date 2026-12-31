@@ -383,6 +383,22 @@ class ScreenTests(Base, TestCase):
         self.assertEqual(total("inventory", mode="purchase")[-1], "22,500.00")
         self.assertEqual(total("interest", account=str(self.sup.pk), rate="3")[-1], "-22.50")
 
+    def test_account_box_searches_every_column(self):
+        AccountInformation.objects.filter(pk=self.sup.pk).update(father_or_proprietor="Bhaveshwar Sarkar", village_town="Golna Bazar",
+                                                                manual_account_number="7788")
+        def found(q):
+            return [i["id"] for i in self.client.get(self.url("lookup", "party"), {"q": q}).json()["items"]]
+        a = AccountInformation.objects.get(pk=self.sup.pk)
+        for q in (a.name, "bhaveshwar", "golna", a.account_number, "7788", a.subhead.name, "bhaveshwar golna"):
+            self.assertIn(self.sup.pk, found(q), q)
+        self.assertEqual(found("bhaveshwar nowhere"), [])
+        auto = SystemAccount.objects.get(company=self.co, role="sales").account
+        self.assertNotIn(auto.pk, found(auto.name))
+        report = self.client.get(self.url("lookup", "party"), {"q": auto.name, "all": 1}).json()["items"]
+        self.assertIn(auto.pk, [i["id"] for i in report])
+        item = self.client.get(self.url("lookup", "party"), {"q": "golna"}).json()["items"][0]
+        self.assertEqual((item["prop"], item["place"], item["no"]), ("Bhaveshwar Sarkar", "Golna Bazar", a.account_number))
+
     def test_bad_input_is_a_message_not_a_crash(self):
         for bad in ({"lines": []}, {"lines": "x"}, {"party": "zz"}, {"discount": "abc"}, {"discount": "NaN"}, {"paid": "1e99"},
                     {"lines": [{"product": self.paddy.pk, "godown": self.g1.pk, "kg": "-5", "rate": "1"}]},

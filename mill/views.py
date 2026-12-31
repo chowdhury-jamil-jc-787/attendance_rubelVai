@@ -8,7 +8,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.core.paginator import Paginator
-from django.db.models import F, Q, Sum
+from django.db.models import F, Q, Sum, Case, IntegerField, Max, When
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -479,9 +479,11 @@ def production(request, company):
 def cash(request, company):
     kind = request.GET.get("kind") if request.GET.get("kind") in (K.RECEIVE, K.PAYMENT, K.TRANSFER) else K.RECEIVE
     recent = Voucher.objects.filter(company=company, kind__in=[K.RECEIVE, K.PAYMENT, K.TRANSFER]).select_related("other_account").order_by("-id")[:20]
+    past = (Voucher.objects.filter(company=company, kind__in=[K.RECEIVE, K.PAYMENT, K.TRANSFER], status="posted").exclude(comment="")
+            .values("comment").annotate(last=Max("id")).order_by("-last")[:500])   # typed descriptions, newest first
     cash_account = queries.sys_account(company, SystemAccount.Role.CASH)
     balance = AccountBalance.objects.filter(account=cash_account).first()
-    return form_page(request, company, "mill/cash.html", kind, title="Cash Transaction", recent=recent,
+    return form_page(request, company, "mill/cash.html", kind, title="Cash Transaction", recent=recent, past=[r["comment"] for r in past],
                      cash_id=cash_account.pk, cash_balance=balance.balance if balance else ZERO)
 
 
@@ -808,6 +810,10 @@ def rates(request, company, kind):
 
 
 # ------------------------------------------------------------------ lookup
+ACCOUNT_SEARCH = ("name", "father_or_proprietor", "subhead__name", "subhead__name_bn", "village_town", "post_office", "upazila",
+                  "police_station", "account_number", "manual_account_number", "contact_1", "contact_2")
+
+
 @mill_view("create")
 @require_POST
 def cash_party_add(request, company):
@@ -868,9 +874,14 @@ def lookup(request, company, what):
             rows = rows.filter(Q(name__icontains=q) | Q(contact__startswith=q))
         return JsonResponse({"items": [{"id": "", "text": r.name, "contact": r.contact, "address": r.address,
                                         "sub": " · ".join(x for x in (r.contact, r.address) if x)} for r in rows.order_by("name")[:25]]})
-    rows = AccountInformation.objects.filter(company=company, is_active=True).select_related("subhead", "mill_balance")
-    if q:
-        rows = rows.filter(Q(name__icontains=q) | Q(account_number__istartswith=q) | Q(contact_1__startswith=q))
+    rows = AccountInformation.objects.filter(company=company).select_related("subhead", "mill_balance")
+    if not request.GET.get("all"):   # a report may look at a closed account
+        rows = rows.filter(is_active=True)
+    for word in q.split():   # every word must be found, each in any column
+        match = Q()
+        for field in ACCOUNT_SEARCH:
+            match |= Q(**{f"{field}__icontains": word})
+        rows = rows.filter(match)
     group = request.GET.get("group")
     if group == "trade":
         rows = rows.filter(subhead__main_head__name__in=["Customer", "Suppliers"])
@@ -881,9 +892,15 @@ def lookup(request, company, what):
         system = system.exclude(role=SystemAccount.Role.CASH)
     system = system.values("account")
     items = []
-    for a in rows.exclude(pk__in=system).order_by("name")[:25]:
+    # Purchase, Sales and reports list every account; the other boxes hide the automatic ones.
+    if group != "memo" and not request.GET.get("all"):
+        rows = rows.exclude(pk__in=system)
+    automatic = SystemAccount.objects.filter(company=company).values("account")
+    own_first = Case(When(pk__in=automatic, then=1), default=0, output_field=IntegerField())
+    for a in rows.order_by(own_first, "name")[:100]:
         balance = getattr(a, "mill_balance", None)
-        items.append({"id": a.pk, "text": a.name, "sub": " · ".join(x for x in (tr(a.subhead.name), a.village_town, a.contact_1) if x),
+        items.append({"id": a.pk, "text": a.name, "prop": a.father_or_proprietor, "type": tr(a.subhead.name),
+                      "place": ", ".join(x for x in (a.village_town, a.post_office, a.upazila, a.police_station) if x), "no": a.account_number,
                       "balance": f"{balance.balance:f}" if balance else "0",
                       "contact": a.contact_1, "address": a.village_town})
     return JsonResponse({"items": items})
@@ -901,8 +918,6 @@ def report(request, company, key):
         raise Http404
     title, filters = reports.BY_KEY[key]
     f = reports.read_filters(request.GET, request.mill.business_date, day)
-    if "from" in filters and not request.GET.get("from"):
-        f["from"] = min(f["to"].replace(day=1), f["from"])
     return page(request, company, "mill/report.html", title=title, report_title=tr(title), f=f, has_from="from" in filters,
                 controls=reports.controls(company, filters, f, key), r=reports.BUILD[key](company, f), now=timezone.localtime())
 

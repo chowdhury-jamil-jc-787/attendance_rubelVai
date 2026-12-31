@@ -127,7 +127,11 @@
       items = rows; close(); list = el("div", "ml-list");
       const party = box.hasAttribute("data-party"), newable = party && !!box.closest("form")?.mlNew;
       if (!rows.length) list.append(el("p", "", T(newable && !text.value.trim() ? (box.closest("form").elements.mode.value === "cash" ? "No cash name yet." : "No supplier or customer account yet.") : "Nothing found.")));
-      rows.forEach(item => { const b = el("button", "", item.text); b.type = "button"; b.tabIndex = -1; b.append(el("small", "", item.sub));
+      const table = rows.length && rows[0].no !== undefined;   // accounts are shown in columns
+      if (table) { list.classList.add("acc"); const head = el("div", "head"); ["Account name", "Proprietor", "Type", "Address", "Account No"].forEach(h => head.append(el("span", "", T(h)))); list.append(head); }
+      rows.forEach(item => { const b = el("button", "", table ? "" : item.text); b.type = "button"; b.tabIndex = -1;
+        if (table) [item.text, item.prop, item.type, item.place, item.no].forEach(v => { const c = el("span", v ? "" : "none", v || "—"); c.title = v || ""; b.append(c); });
+        else b.append(el("small", "", item.sub));
         b.onmousedown = e => { e.preventDefault(); choose(item); }; list.append(b); });
       const f = box.closest("form"), name = id.value ? "" : text.value.trim();
       if (box.hasAttribute("data-party") && f?.dataset.addParty && (f.mlNew || (f.elements.mode?.value !== "cash" && name)) && !rows.some(r => r.text.toLowerCase() === name.toLowerCase())) {
@@ -137,7 +141,12 @@
         list.append(b);
       }
       const typed = party && f?.elements.mode?.value === "cash";   // a cash name may be new: pick only with the arrow keys
-      text.after(list); text.setAttribute("aria-expanded", "true"); mark(rows.length && !typed && !(party && !text.value.trim()) ? 0 : -1);   // an empty name box picks nobody by itself
+      text.after(list); if (table) place(); text.setAttribute("aria-expanded", "true"); mark(rows.length && !typed && !(party && !text.value.trim()) ? 0 : -1);   // an empty name box picks nobody by itself
+    }
+    function place() {   // as wide as the columns need, and always inside the screen
+      const edge = document.documentElement.clientWidth, wide = Math.min(780, edge - 16), left = box.getBoundingClientRect().left;
+      list.style.width = list.style.maxWidth = wide + "px"; list.style.left = Math.min(0, edge - 8 - wide - left) + "px";
+      list.classList.toggle("narrow", wide < 560);
     }
     function mark(i) { at = i; $$("button:not(.new)", list).forEach((b, n) => { b.classList.toggle("on", n === i); if (n === i) b.scrollIntoView({ block: "nearest" }); }); }
     async function search() {
@@ -633,6 +642,32 @@
     f.mlInfo = show; show();
   }
 
+  /* description box: offers what was typed before; a chosen one can be cleared with the cross */
+  function history(f) {
+    const text = f.elements.comment, wrap = text.closest(".cx-note"), cross = $(".cx-clear", wrap);
+    const past = JSON.parse($("#mlPast", f)?.textContent || "[]");
+    let list, at = -1;
+    const close = () => { list?.remove(); list = null; at = -1; };
+    const mark = i => { at = i; [...list.children].forEach((b, n) => b.classList.toggle("on", n === at)); list.children[at]?.scrollIntoView({ block: "nearest" }); };
+    const choose = value => { close(); text.value = value; cross.hidden = false; text.dispatchEvent(new Event("change", { bubbles: true })); };
+    text.addEventListener("input", () => {
+      close(); cross.hidden = true;
+      const q = text.value.trim().toLowerCase(), found = q ? past.filter(p => p.toLowerCase().includes(q) && p.toLowerCase() !== q).slice(0, 8) : [];
+      if (!found.length) return;
+      list = el("div", "ml-list");
+      found.forEach(p => { const b = el("button", "", p); b.type = "button"; b.tabIndex = -1; b.onmousedown = e => { e.preventDefault(); choose(p); }; list.append(b); });
+      wrap.append(list);
+    });
+    text.addEventListener("keydown", e => {
+      if (!list) return;
+      if (e.key === "Escape") return close();
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = list.children.length; mark((at + (e.key === "ArrowDown" ? 1 : at < 0 ? 0 : -1) + n) % n); }
+      if ((e.key === "Enter" || e.key === "Tab") && at >= 0) { if (e.key === "Enter") e.preventDefault(); choose(list.children[at].textContent); }
+    });
+    text.addEventListener("blur", close);
+    cross.onclick = () => { text.value = ""; text.dispatchEvent(new Event("input", { bubbles: true })); text.focus(); };
+  }
+
   /* cash and transfer pages: balances now and after this entry */
   function cashForm(f) {
     const url = f.dataset.account, cashId = f.dataset.cashId, seen = {}, transfer = f.dataset.kind === "transfer";
@@ -648,6 +683,16 @@
       $("[data-now]", box).textContent = bal === null ? "-" : shown(id, bal);
       $("[data-after]", box).textContent = bal === null || f.dataset.editing ? "-" : shown(id, r2(bal + sign * amount));
     }
+    /* + : we will get it from them, - : they will get it from us */
+    const signed = n => !n ? fmt(0) : (n > 0 ? "+ " : "\u2212 ") + fmt(Math.abs(n));
+    function statement(bal, receive) {
+      const box = $("[data-bal=party]", f), amount = num(f.elements.amount.value);
+      const known = bal !== null && !f.dataset.editing, change = receive ? -amount : amount;
+      $("[data-name]", box).textContent = T(receive ? "Today receive" : "Today payment");
+      $("[data-now]", box).textContent = bal === null ? "-" : signed(bal);
+      $("[data-add]", box).textContent = amount && !f.dataset.editing ? signed(change) : "-";
+      $("[data-after]", box).textContent = known ? signed(r2(bal + change)) : "-";
+    }
     let turn = 0;
     async function refresh() {
       const mine = ++turn;
@@ -656,12 +701,9 @@
         if (mine !== turn) return;
         row("from", from, a ? num(a.balance) : null, -1); row("to", to, b ? num(b.balance) : null, 1); return;
       }
-      const receive = f.elements.direction.value === "receive", other = f.elements.source.value === "other", sign = receive ? 1 : -1;
+      const receive = f.elements.direction.value === "receive";
       if (!f.dataset.editing) f.elements.cash_kind.value = f.elements.direction.value;
-      $$("[data-dir]", f).forEach(x => x.hidden = x.dataset.dir !== f.elements.direction.value);
-      $("[data-other]", f).hidden = !other;
-      const id = f.elements.party.value, oid = other ? f.elements.other.value : "";
-      const [a, o] = await Promise.all([account(id), account(oid)]);
+      const id = f.elements.party.value, a = await account(id);
       if (mine !== turn) return;
       const info = $("[data-info]", f); info.textContent = "";
       if (!a) info.append(el("p", "", T("No account selected.")));
@@ -669,16 +711,11 @@
         if (a.photo) { const img = el("img"); img.src = a.photo; img.alt = ""; img.onerror = () => img.remove(); info.append(img); }
         const list = el("dl"); a.rows.forEach(([k, v]) => list.append(el("dt", "", k), el("dd", "", v || "-"))); info.append(el("b", "", a.name), list);
       }
-      row("party", id, a ? num(a.balance) : null, -sign);
-      const name = $("[data-bal=money] [data-name]", f); name.dataset.cash ||= name.textContent; name.textContent = o ? o.name : name.dataset.cash;
-      row("money", other ? oid : cashId, other ? (o ? num(o.balance) : null) : num(f.dataset.cashBalance), sign);
+      statement(a ? num(a.balance) : null, receive);
     }
-    if (!transfer) {
-      $$("[name=source]", f).forEach(r => r.addEventListener("change", () => { if (f.elements.source.value === "cash") $("[data-other]", f).set({ id: "", text: "" }); }));
-      f.mlCheck = () => f.elements.source.value === "other" && !f.elements.other.value ? "Choose the account." : "";
-    }
+    history(f);
     f.addEventListener("input", refresh); f.addEventListener("change", refresh); f.addEventListener("pick", refresh);
-    f.mlInfo = () => { if (!transfer && f.elements.other.value) f.elements.source.value = "other"; refresh(); };
+    f.mlInfo = refresh;
     f.mlInfo();
   }
 
@@ -747,7 +784,7 @@
         try {
           const a = await send(url, { ...d, ...extra }); dirty = false; sessionStorage.mlSaid = a.message;
           if (paper) paper.location = a.print;
-          location.href = f.dataset.next === "list" ? f.dataset.list : f.dataset.next === "same" ? location.pathname : a.url;
+          location.href = f.dataset.next === "stay" ? location.pathname + "?kind=" + f.elements.cash_kind.value : f.dataset.next === "list" ? f.dataset.list : f.dataset.next === "same" ? location.pathname : a.url;
         }
         catch (err) { paper?.close(); loading(false); f.busy = false; buttons.forEach(b => b.disabled = false);
           if (err.ask && f.dataset.manage && confirm(err.message + "\n\n" + T("Save anyway and keep the difference as production profit or loss?"))) return go({ accept_difference: true });
@@ -792,7 +829,7 @@
   function start() {
     const root = $(".ml"); if (!root || root.ready) return; root.ready = true; loading(false);
     if (sessionStorage.mlSaid) { toast(sessionStorage.mlSaid); delete sessionStorage.mlSaid; }
-    form(root); rates(root); simple(root); more(root); small(root);
+    form(root); rates(root); simple(root); more(root); small(root); $$(".rp-form .ml-pick", root).forEach(b => pick(b));
   }
   if (!window.millReady) {
     window.millReady = true;
